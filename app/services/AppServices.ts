@@ -1,0 +1,985 @@
+import ApiConfig from "./apiConfig";
+import instance from "./interceptor";
+
+class AppService {
+  async signUp(payload: any) {
+    try {
+      const response = await instance.post(`${ApiConfig.signup}`, payload);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async signIn(payload: any) {
+    try {
+      const response = await instance.post(`${ApiConfig.signin}`, payload);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async loginWithGoogle(payload: any) {
+    try {
+      const response = await instance.post(
+        `${ApiConfig.loginWithGoogle}`,
+        payload
+      );
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+  async loginWithFacebook(payload: any) {
+    try {
+      const response = await instance.post(
+        `${ApiConfig.loginWithFacebook}`,
+        payload
+      );
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async resetPassword(payload: any) {
+    try {
+      const response = await instance.post(
+        `${ApiConfig.resetPassword}`,
+        payload
+      );
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async updatePassword(payload: any) {
+    try {
+      const response = await instance.patch(
+        `${ApiConfig.updatePassword}`,
+        payload
+      );
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async signOut() {
+    try {
+      const response = await instance.post(`${ApiConfig.signout}`);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async verifyUserEmail(token: string) {
+    try {
+      const response = await instance.get(
+        `${ApiConfig.verifyEmail}?token=${token}`
+      );
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async refreshToken(token: string) {
+    try {
+      const response = await instance.get(`${ApiConfig.refreshToken}`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async resendVerificationEmail(email: string) {
+    try {
+      const response = await instance.post(
+        `${ApiConfig.resendVerificationEmail}`,
+        { email }
+      );
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async verifyUserResetPasswordToken(token: string) {
+    try {
+      const response = await instance.get(
+        `${ApiConfig.verifyResPassToken}?token=${token}`
+      );
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async ForgotPassword(payload: any) {
+    try {
+      const response = await instance.post(
+        `${ApiConfig.forgotPassword}`,
+        payload
+      );
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async ResetPasswordField(Payload: any) {
+    try {
+      const response = await instance.post(
+        `${ApiConfig.resetPasswordField}`,
+        Payload
+      );
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  // trusted contacts
+  async addTrustedContacts(payload: any) {
+    try {
+      const response = await instance.post(
+        `${ApiConfig.trustedContacts}`,
+        payload
+      );
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async getTrustedContacts() {
+    try {
+      const response = await instance.get(`${ApiConfig.trustedContacts}`);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async deleteTrustedContact(id: string) {
+    try {
+      const response = await instance.delete(
+        `${ApiConfig.trustedContacts}/${id}`
+      );
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  // get UserInfo
+  async getUserInfo() {
+    try {
+      const response = await instance.get(`${ApiConfig.getUserInfo}`);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  // update UserProfile
+
+  async updateUserProfile(payload: any) {
+    try {
+      const response = await instance.patch(
+        `${ApiConfig.getUserInfo}`,
+        payload
+      );
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  // media
+  async addMedia(payload: any) {
+    try {
+      const response = await instance.post(`${ApiConfig.media}`, payload);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async getAllMedia(params?: {
+    fileType?: string;
+    page?: number;
+    limit?: number;
+    startDate?: any;
+    endDate?: any;
+    search?: any;
+  }) {
+    try {
+      const response = await instance.get(ApiConfig.media, { params });
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async updateMedia(id: string, payload: any) {
+    try {
+      const response = await instance.patch(
+        `${ApiConfig.media}/${id}`,
+        payload
+      );
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async deleteMedia(id: string) {
+    try {
+      const response = await instance.delete(`${ApiConfig.media}/${id}`);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  // createSlideshow
+  async createSlideshow(payload: any) {
+    try {
+      const response = await instance.post(
+        `${ApiConfig.createSlideshow}`,
+        payload
+      );
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  // getContent
+  async getContent() {
+    try {
+      const response = await instance.get(`${ApiConfig.content}`);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async updateContent(id: string, payload: any) {
+    try {
+      const response = await instance.put(
+        `${ApiConfig.content}/${id}`,
+        payload
+      );
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async deleteContent(id: string) {
+    try {
+      const response = await instance.delete(`${ApiConfig.content}/${id}`);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  // timeline
+  async createTimeline(payload: any) {
+    try {
+      const response = await instance.post(`${ApiConfig.timeline}`, payload);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async getTimeline() {
+    try {
+      const response = await instance.get(`${ApiConfig.timeline}`);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async deleteTimeline(id: string) {
+    try {
+      const response = await instance.delete(`${ApiConfig.timeline}/${id}`);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+  async updateTimeline(id: string, payload: any) {
+    try {
+      const response = await instance.patch(
+        `${ApiConfig.timeline}/${id}`,
+        payload
+      );
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  // <------regester trusted--------->
+  async RegisterTrustedContact(payload: any) {
+    try {
+      const response = await instance.post(ApiConfig.registerTrusted, payload);
+      return response;
+    } catch (err: any) {
+      return err.response;
+    }
+  }
+
+  async getAllLeagcyCreator() {
+    try {
+      const response = await instance.get(`${ApiConfig.getAllLeagcyCreator}`);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async getCreatorDetail(id: string) {
+    try {
+      const response = await instance.get(
+        `${ApiConfig.getCreatorProfile}/${id}/profile`
+      );
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async acceptRejectRequest(payload: any, id: string) {
+    try {
+      const response = await instance.post(
+        `${ApiConfig.acceptRequest}/${id}`,
+        payload
+      );
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  // update date of death and certificate by trustee
+  async updateCreatorDate(id: string, payload: any) {
+    try {
+      const response = await instance.patch(
+        `${ApiConfig.getCreatorProfile}/${id}`,
+        payload
+      );
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  // published profile
+  async handlePublish(id: string) {
+    try {
+      const response = await instance.post(
+        `${ApiConfig.handlePublish}/${id}/publish`
+      );
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  // published profile
+  async handleUnPublish(id: string) {
+    try {
+      const response = await instance.put(
+        `${ApiConfig.handlePublish}/${id}/unpublish`
+      );
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  // fetch data from slug
+
+  async handleFetchFromSlug(slug: string) {
+    try {
+      const response = await instance.get(`${ApiConfig.slugFetch}/${slug}`);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  // <---------Admin--------->
+  async getAllUsersAdmin({
+    page,
+    limit,
+    isActive,
+    search,
+    sortBy,
+    sortOrder,
+    role,
+  }: any) {
+    try {
+      const response = await instance.get(`${ApiConfig.allusers}`, {
+        params: {
+          page,
+          limit,
+          isActive,
+          search,
+          sortBy,
+          sortOrder,
+          role,
+        },
+      });
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async updateUserStatus(id: string, payload: any) {
+    try {
+      const response = await instance.patch(
+        `${ApiConfig.allusers}/${id}/status`,
+        payload
+      );
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async addContentAdmin(payload: any) {
+    try {
+      const response = await instance.post(
+        `${ApiConfig.publishContent}`,
+        payload
+      );
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async getContentDataBySlug(slug: string) {
+    try {
+      const response = await instance.get(
+        `${ApiConfig.publishContent}/public/${slug}`
+      );
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async callContactUs(payload: any) {
+    try {
+      const response = await instance.post(
+        `${ApiConfig.callContactUs}`,
+        payload
+      );
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async updateContentAdmin(id: string, payload: any) {
+    try {
+      const response = await instance.patch(
+        `${ApiConfig.publishContent}/${id}`,
+        payload
+      );
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async getAllLeagcyCreatorAdmin({
+    page,
+    limit,
+    isActive,
+    search,
+    sortBy,
+    sortOrder,
+    role,
+    from,
+    to,
+    planType,
+  }: any) {
+    try {
+      const response = await instance.get(
+        `${ApiConfig.getAllLeagcyCreatorAdmin}`,
+        {
+          params: {
+            page,
+            limit,
+            isActive,
+            search,
+            sortBy,
+            sortOrder,
+            role,
+            from,
+            to,
+            planType,
+          },
+        }
+      );
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async getLegacyProfileAdmin(id: string) {
+    try {
+      const response = await instance.get(
+        `${ApiConfig.getAllLeagcyCreatorAdmin}/${id}/profile`
+      );
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  // legacycreator remove trustee by Admin
+  async removeTrustee(creatorId: string, contactId: any) {
+    try {
+      const response = await instance.delete(
+        `${ApiConfig.removeTrusteeAdmin}/${creatorId}/trusted-contacts/${contactId}`
+      );
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async getAllTrusteeByAdmin({
+    page,
+    limit,
+    isActive,
+    search,
+    sortBy,
+    sortOrder,
+    role,
+  }: any) {
+    try {
+      const response = await instance.get(`${ApiConfig.getAllTrusteeByAdmin}`, {
+        params: {
+          page,
+          limit,
+          isActive,
+          search,
+          sortBy,
+          sortOrder,
+          role,
+        },
+      });
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async removeLegacyCreator(creatorId: string, contactId: any) {
+    try {
+      const response = await instance.delete(
+        `${ApiConfig.getAllTrusteeByAdmin}/${creatorId}/legacy-creators/${contactId}`
+      );
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  // admin plan
+
+  async getAllPlansAdmin() {
+    try {
+      const response = await instance.get(`${ApiConfig.adminPlan}`);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async deactivatePlan(id: string) {
+    try {
+      const response = await instance.delete(`${ApiConfig.adminPlan}/${id}`);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async updatePlan(id: string, payload: any) {
+    try {
+      const response = await instance.put(
+        `${ApiConfig.adminPlan}/${id}`,
+        payload
+      );
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async activatePlan(id: string) {
+    try {
+      const response = await instance.put(`${ApiConfig.adminPlan}/${id}`);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async getPlanAnalytic(id: string) {
+    try {
+      const response = await instance.get(`${ApiConfig.adminPlan}/${id}`);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  // <---plans-->
+  async getPlans() {
+    try {
+      const response = await instance.get(`${ApiConfig.plans}`);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async purchasePlan(payload: any) {
+    try {
+      const response = await instance.post(
+        `${ApiConfig.plans}/purchase`,
+        payload
+      );
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async upgradePlan(payload: any) {
+    try {
+      const response = await instance.post(
+        `${ApiConfig.plans}/upgrade`,
+        payload
+      );
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async getUserPlanDetails() {
+    try {
+      const response = await instance.get(`${ApiConfig.plans}/user`);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  // Packages (NEW system)
+  async getPackages() {
+    try {
+      const response = await instance.get(`${ApiConfig.packages}`);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async updatePackage(id: string, payload: any) {
+    try {
+      const response = await instance.put(
+        `${ApiConfig.packages}/${id}`,
+        payload
+      );
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  // transactions detail
+  async getAllTransactionByAdmin({
+    page,
+    limit,
+    type,
+    status,
+    startDate,
+    endDate,
+    userId,
+    planId,
+    search,
+  }) {
+    try {
+      const response = await instance.get(`${ApiConfig.adminTransaction}`, {
+        params: {
+          page,
+          limit,
+          type,
+          status,
+          startDate,
+          endDate,
+          userId,
+          planId,
+          search,
+        },
+      });
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async exportTransactions() {
+    try {
+      const response = await instance.get(
+        `${ApiConfig.adminTransaction}/export`
+      );
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  // obituatires
+  async createObituary(payload: any) {
+    try {
+      const response = await instance.post(`${ApiConfig.obituary}`, payload);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async getObituaryContent(type: string) {
+    try {
+      const response = await instance.get(
+        `${ApiConfig.obituary}?page&limit&type=${type}`
+      );
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async updateObituary(id: string, payload: any) {
+    try {
+      const response = await instance.put(
+        `${ApiConfig.obituary}/${id}`,
+        payload
+      );
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  // <--------------trustee-------------->
+
+  async getAllObituaryByTrustee() {
+    try {
+      const response = await instance.get(
+        `${ApiConfig.obituary}/trusted-contact`
+      );
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async getObituaryContentByTrustee(userId: string) {
+    try {
+      const response = await instance.get(
+        `${ApiConfig.obituary}/trusted-contact/${userId}`
+      );
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async getObituaryContentByAdmin(userId: string) {
+    try {
+      const response = await instance.get(
+        `${ApiConfig.obituary}/admin/${userId}`
+      );
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async getObituaryContentPublic(slug: string) {
+    try {
+      const response = await instance.get(
+        `${ApiConfig.obituary}/public/${slug}`
+      );
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  // get all obituary by admin
+  async getAllObituaryAdmin({
+    page,
+    limit,
+    isActive,
+    search,
+    sortBy,
+    sortOrder,
+    role,
+  }: any) {
+    try {
+      const response = await instance.get(`${ApiConfig.obituary}`, {
+        params: {
+          page,
+          limit,
+          isActive,
+          search,
+          sortBy,
+          sortOrder,
+          role,
+        },
+      });
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async submitSupportTicket(payload: any) {
+    try {
+      const response = await instance.post(
+        `${ApiConfig.supportTicket}`,
+        payload
+      );
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async getSupportTickets() {
+    try {
+      const response = await instance.get(`${ApiConfig.getSupportTickets}`);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async getUserTickets() {
+    try {
+      const response = await instance.get(`${ApiConfig.getUserTickets}`);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async getAllSupportTicketsAdmin({ page, limit, search, type, status }: any) {
+    try {
+      const response = await instance.get(`${ApiConfig.getSupportTickets}`, {
+        params: {
+          page,
+          limit,
+          search,
+          type,
+          status,
+        },
+      });
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async updateReportStatus(reportId: string, payload: any) {
+    try {
+      const response = await instance.patch(
+        `${ApiConfig.reports}/${reportId}`,
+        payload
+      );
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async getAllTransactionByUser({ page, limit }) {
+    try {
+      const response = await instance.get(`${ApiConfig.usreTransaction}`, {
+        params: {
+          page,
+          limit,
+        },
+      });
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async getTransactionDetail(id: string) {
+    try {
+      const response = await instance.get(`${ApiConfig.usreTransaction}/${id}`);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async getTransactionDetailByAdmin(id: string) {
+    try {
+      const response = await instance.get(
+        `${ApiConfig.adminTransaction}/${id}`
+      );
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async getTransactionAnalytics({ month, years }) {
+    try {
+      const response = await instance.get(`${ApiConfig.adminTransaction}`, {
+        params: {
+          month,
+          years,
+        },
+      });
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+}
+
+const appServiceInstance = new AppService();
+export default appServiceInstance;

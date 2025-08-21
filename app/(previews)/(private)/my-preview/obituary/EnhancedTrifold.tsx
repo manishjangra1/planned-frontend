@@ -1,0 +1,754 @@
+"use client";
+
+import React, { useRef } from 'react';
+import Image from "next/image";
+import PlatformBranding from '@/app/components/common/PlatformBranding';
+import { Printer } from 'lucide-react';
+import QRCode from 'react-qr-code';
+import TrifoldPDFGenerator from './TrifoldPDFGenerator';
+import TrackedPDFDownload from './TrackedPDFDownload';
+
+export default function EnhancedTrifold({ data, loading }: any) {
+    const printRef = useRef<HTMLDivElement>(null);
+    const contentRef = useRef<HTMLDivElement>(null);
+
+    // Generate unique memorial URL based on user ID or profile ID
+    const generateMemorialUrl = () => {
+        // Use the user's ID or a unique identifier from the data
+        const userId = data?.user?._id || data?.userId || data?._id || 'sample-id';
+        const baseUrl = typeof window !== 'undefined' ? window.location.origin : 'https://mylifemystory.com';
+        return `${baseUrl}/public/obituary/${userId}`;
+    };
+
+    const handlePrint = () => {
+        window.print();
+    };
+
+    if (loading)
+        return (
+            <div className="flex justify-center items-center py-8">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#425586]" />
+            </div>
+        );
+
+    // Use actual data without demo fallbacks for new users
+    const defaultContent = {
+        page1: {
+            section1: {
+                bgImg: data?.content?.page1?.section1?.bgImg || "",
+                tagQuote: data?.content?.page1?.section1?.tagQuote || ""
+            },
+            section2: {
+                heading: data?.content?.page1?.section2?.heading || "",
+                date: data?.content?.page1?.section2?.date || "",
+                visitation: data?.content?.page1?.section2?.visitation || "",
+                service: data?.content?.page1?.section2?.service || "",
+                location: data?.content?.page1?.section2?.location || "",
+                eventList: data?.content?.page1?.section2?.eventList?.length > 0 ? data?.content?.page1?.section2?.eventList : []
+            },
+            section3: {
+                name: data?.content?.page1?.section3?.name || "",
+                description: data?.content?.page1?.section3?.description || "",
+                bgImg: data?.content?.page1?.section3?.bgImg || "",
+                DOB: data?.content?.page1?.section3?.DOB || "",
+                DOD: data?.content?.page1?.section3?.DOD || ""
+            }
+        },
+        page2: {
+            section1: {
+                bgImg1: data?.content?.page2?.section1?.bgImg1 || "",
+                bgImg2: data?.content?.page2?.section1?.bgImg2 || "",
+                heading: data?.content?.page2?.section1?.heading || "",
+                description: data?.content?.page2?.section1?.description || ""
+            },
+            section2: {
+                heading: data?.content?.page2?.section2?.heading || "",
+                bgImg: data?.content?.page2?.section2?.bgImg || "",
+                description: data?.content?.page2?.section2?.description || ""
+            },
+            section3: {
+                heading: data?.content?.page2?.section3?.heading || "",
+                description: data?.content?.page2?.section3?.description || "",
+                bgImg1: data?.content?.page2?.section3?.bgImg1 || "",
+                bgImg2: data?.content?.page2?.section3?.bgImg2 || ""
+            }
+        }
+    };
+
+    // Ensure we always have a complete content structure
+    const content = {
+        page1: {
+            section1: data?.content?.page1?.section1 || defaultContent.page1.section1,
+            section2: data?.content?.page1?.section2 || defaultContent.page1.section2,
+            section3: data?.content?.page1?.section3 || defaultContent.page1.section3
+        },
+        page2: {
+            section1: data?.content?.page2?.section1 || defaultContent.page2.section1,
+            section2: data?.content?.page2?.section2 || defaultContent.page2.section2,
+            section3: data?.content?.page2?.section3 || defaultContent.page2.section3
+        }
+    };
+
+    return (
+        <>
+            {/* Print/Download Controls */}
+            <div className="no-print bg-white shadow-lg rounded-lg p-4 mb-6 flex justify-between items-center max-w-7xl mx-auto">
+                <div>
+                    <h2 className="text-xl font-semibold text-gray-800">Trifold Memorial Program</h2>
+                    <p className="text-sm text-gray-600 mt-1">Ready for printing on 8.5" x 11" paper (US Letter)</p>
+                </div>
+                <div className="flex items-center gap-3">
+                    <TrackedPDFDownload data={data} type="trifold" />
+                    <button
+                        onClick={handlePrint}
+                        className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+                    >
+                        <Printer className="w-5 h-5" />
+                        Print
+                    </button>
+                </div>
+            </div>
+
+            {/* Print Styles */}
+            <style jsx global>{`
+                @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Open+Sans:wght@300;400;600&display=swap');
+                
+                @media print {
+                    @page {
+                        size: 11in 8.5in landscape;
+                        margin: 0;
+                    }
+                    
+                    body {
+                        margin: 0;
+                        padding: 0;
+                        -webkit-print-color-adjust: exact;
+                        print-color-adjust: exact;
+                    }
+                    
+                    .no-print {
+                        display: none !important;
+                    }
+                    
+                    .print-container {
+                        width: 11in !important;
+                        height: 8.5in !important;
+                        margin: 0 !important;
+                        padding: 0 !important;
+                        overflow: visible !important;
+                        page-break-inside: avoid;
+                    }
+                }
+            `}</style>
+
+            {/* Trifold Container */}
+            <div className="no-print text-center mb-4 text-gray-600">
+                <p className="text-sm">Scroll down to see both sides of the trifold</p>
+            </div>
+
+            {/* Content wrapper for PDF generation */}
+            <div ref={contentRef}>
+                {/* OUTSIDE PANELS (When Folded) */}
+                <div 
+                    ref={printRef}
+                    className="print-container trifold-outside-panel bg-white mx-auto mb-8 shadow-xl"
+                style={{
+                    width: '11in',
+                    height: '8.5in',
+                    position: 'relative',
+                    overflow: 'visible'
+                }}
+            >
+                <div className="absolute top-2 left-2 text-xs text-gray-400 no-print">OUTSIDE (when folded)</div>
+                
+                {/* Three Panels Layout - OUTSIDE */}
+                <div 
+                    style={{
+                        display: 'grid',
+                        gridTemplateColumns: '1fr 1fr 1fr',
+                        height: '100%',
+                        width: '100%'
+                    }}
+                >
+                    {/* Panel 1 - Left (Back Cover) */}
+                    <div 
+                        style={{
+                            padding: '0.5in 0.4in',
+                            backgroundColor: '#f8f9fa',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            borderRight: '1px dashed #ddd',
+                            background: 'linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%)'
+                        }}
+                    >
+                        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+                            {/* Acknowledgments */}
+                            <div>
+                                <h3 style={{
+                                    fontFamily: "'Playfair Display', serif",
+                                    fontSize: '16pt',
+                                    color: '#425586',
+                                    marginBottom: '0.15in',
+                                    textAlign: 'center'
+                                }}>
+                                    Acknowledgments
+                                </h3>
+                                
+                                <p style={{
+                                    fontSize: '9pt',
+                                    lineHeight: '1.4',
+                                    color: '#333',
+                                    textAlign: 'center',
+                                    marginBottom: '0.15in'
+                                }}>
+                                    The family wishes to express their heartfelt gratitude for the love, support, and kindness shown during this difficult time.
+                                </p>
+
+                                {/* Pallbearers */}
+                                {(data?.content?.page1?.section2?.pallbearers?.length > 0 && 
+                                  data.content.page1.section2.pallbearers.some((p: string) => p.trim())) && (
+                                    <div style={{
+                                        backgroundColor: 'white',
+                                        padding: '0.15in',
+                                        borderRadius: '8px',
+                                        marginBottom: '0.15in',
+                                        boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
+                                    }}>
+                                        <h4 style={{
+                                            fontSize: '11pt',
+                                            color: '#425586',
+                                            marginBottom: '0.1in',
+                                            textAlign: 'center'
+                                        }}>
+                                            Pallbearers
+                                        </h4>
+                                        <p style={{
+                                            fontSize: '9pt',
+                                            color: '#666',
+                                            textAlign: 'center',
+                                            lineHeight: '1.3'
+                                        }}>
+                                            {data.content.page1.section2.pallbearers
+                                                .filter((p: string) => p.trim())
+                                                .map((pallbearer: string, index: number) => (
+                                                    <React.Fragment key={index}>
+                                                        {pallbearer}
+                                                        {index < data.content.page1.section2.pallbearers.filter((p: string) => p.trim()).length - 1 && <br/>}
+                                                    </React.Fragment>
+                                                ))}
+                                        </p>
+                                    </div>
+                                )}
+                            </div>
+
+                            {/* Memorial Donations */}
+                            <div style={{
+                                backgroundColor: 'white',
+                                padding: '0.15in',
+                                borderRadius: '8px',
+                                marginBottom: '0.15in',
+                                boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
+                            }}>
+                                <p style={{
+                                    fontSize: '8pt',
+                                    color: '#666',
+                                    textAlign: 'center',
+                                    fontStyle: 'italic',
+                                    lineHeight: '1.3'
+                                }}>
+                                    {content.page2.section3.description}
+                                </p>
+                            </div>
+
+                            {/* QR Code Section */}
+                            <div style={{
+                                backgroundColor: 'white',
+                                padding: '0.15in',
+                                borderRadius: '8px',
+                                marginBottom: '0.1in',
+                                boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
+                                textAlign: 'center'
+                            }}>
+                                <p style={{
+                                    fontSize: '9pt',
+                                    color: '#425586',
+                                    fontWeight: 'bold',
+                                    marginBottom: '0.05in'
+                                }}>
+                                    View Online Memorial
+                                </p>
+                                <div style={{
+                                    width: '1.2in',
+                                    height: '1.2in',
+                                    margin: '0 auto',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    backgroundColor: 'white',
+                                    padding: '0.05in',
+                                    borderRadius: '4px'
+                                }}>
+                                    <QRCode 
+                                        value={generateMemorialUrl()}
+                                        size={96} // Smaller size
+                                        style={{ height: "auto", maxWidth: "100%", width: "100%" }}
+                                        viewBox={`0 0 256 256`}
+                                        fgColor="#425586"
+                                        bgColor="#FFFFFF"
+                                    />
+                                </div>
+                                <p style={{
+                                    fontSize: '7pt',
+                                    color: '#666',
+                                    marginTop: '0.05in'
+                                }}>
+                                    Scan to view online
+                                </p>
+                            </div>
+
+                            {/* Platform Branding */}
+                            <div style={{
+                                textAlign: 'center',
+                                paddingTop: '0.1in',
+                                borderTop: '1px solid #ddd'
+                            }}>
+                                <Image
+                                    src="/img/logo-new.png"
+                                    alt="My Life, My Story"
+                                    width={50}
+                                    height={25}
+                                    style={{ objectFit: 'contain', margin: '0 auto' }}
+                                />
+                                <p style={{ fontSize: '6pt', color: '#999', marginTop: '2pt' }}>
+                                    Created with My Life, My Story
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Panel 2 - Center (Will be folded inside) */}
+                    <div 
+                        style={{
+                            padding: '0.75in 0.5in',
+                            backgroundColor: '#fafafa',
+                            borderRight: '1px dashed #ddd',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center'
+                        }}
+                    >
+                        <div style={{ textAlign: 'center', opacity: 0.3 }}>
+                            <p style={{ fontSize: '12pt', color: '#999' }}>
+                                This panel folds inside
+                            </p>
+                        </div>
+                    </div>
+
+                    {/* Panel 3 - Right (Front Cover) */}
+                    <div 
+                        style={{
+                            padding: '0.5in 0.4in',
+                            background: 'linear-gradient(180deg, #425586 0%, #2a3654 100%)',
+                            color: 'white',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            position: 'relative',
+                            overflow: 'hidden'
+                        }}
+                    >
+                        {/* Decorative Elements */}
+                        <div style={{
+                            position: 'absolute',
+                            top: '0',
+                            left: '0',
+                            width: '100%',
+                            height: '100%',
+                            opacity: 0.1,
+                            backgroundImage: 'url("/img/leaf.png")',
+                            backgroundSize: '50px',
+                            backgroundRepeat: 'no-repeat',
+                            backgroundPosition: 'top right'
+                        }} />
+
+                        {/* "In Loving Memory" text */}
+                        <p style={{
+                            fontSize: '10pt',
+                            letterSpacing: '2px',
+                            marginBottom: '0.15in',
+                            opacity: 0.9
+                        }}>
+                            IN LOVING MEMORY OF
+                        </p>
+
+                        {/* Main Photo */}
+                        <div style={{
+                            width: '2.5in',
+                            height: '2.5in',
+                            borderRadius: '8px',
+                            overflow: 'hidden',
+                            border: '3px solid rgba(255,255,255,0.3)',
+                            marginBottom: '0.15in',
+                            boxShadow: '0 10px 30px rgba(0,0,0,0.3)'
+                        }}>
+                            <Image
+                                src={content.page1.section3.bgImg}
+                                alt={content.page1.section3.name}
+                                width={250}
+                                height={250}
+                                style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                            />
+                        </div>
+
+                        {/* Name */}
+                        <h1 style={{
+                            fontFamily: "'Playfair Display', serif",
+                            fontSize: '22pt',
+                            marginBottom: '0.1in',
+                            textAlign: 'center',
+                            textShadow: '2px 2px 4px rgba(0,0,0,0.3)'
+                        }}>
+                            {content.page1.section3.name}
+                        </h1>
+
+                        {/* Dates */}
+                        <div style={{
+                            fontSize: '11pt',
+                            marginBottom: '0.15in',
+                            textAlign: 'center',
+                            letterSpacing: '1px'
+                        }}>
+                            <p style={{ margin: 0 }}>{content.page1.section3.DOB}</p>
+                            <p style={{ margin: '2pt 0', fontSize: '14pt' }}>✦</p>
+                            <p style={{ margin: 0 }}>{content.page1.section3.DOD}</p>
+                        </div>
+
+                        {/* Quote */}
+                        <div style={{
+                            marginTop: '0.1in',
+                            padding: '0.1in 0.2in',
+                            borderTop: '1px solid rgba(255,255,255,0.3)',
+                            maxWidth: '85%'
+                        }}>
+                            <p style={{
+                                fontSize: '9pt',
+                                fontStyle: 'italic',
+                                textAlign: 'center',
+                                opacity: 0.9,
+                                lineHeight: '1.3'
+                            }}>
+                                "{content.page1.section1.tagQuote}"
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {/* INSIDE PANELS (When Opened) */}
+            <div 
+                className="print-container trifold-inside-panel bg-white mx-auto shadow-xl"
+                style={{
+                    width: '11in',
+                    height: '8.5in',
+                    position: 'relative',
+                    overflow: 'visible',
+                    pageBreakBefore: 'always'
+                }}
+            >
+                <div className="absolute top-2 left-2 text-xs text-gray-400 no-print">INSIDE (when opened)</div>
+                
+                {/* Three Panels Layout - INSIDE */}
+                <div 
+                    style={{
+                        display: 'grid',
+                        gridTemplateColumns: '1fr 1fr 1fr',
+                        height: '100%',
+                        width: '100%'
+                    }}
+                >
+                    {/* Panel 1 - Left (Order of Service) */}
+                    <div 
+                        style={{
+                            padding: '0.5in',
+                            backgroundColor: 'white',
+                            borderRight: '1px dashed #ddd'
+                        }}
+                    >
+                        <h2 style={{
+                            fontFamily: "'Playfair Display', serif",
+                            fontSize: '22pt',
+                            color: '#425586',
+                            marginBottom: '0.25in',
+                            textAlign: 'center',
+                            borderBottom: '2px solid #425586',
+                            paddingBottom: '0.125in'
+                        }}>
+                            Order of Service
+                        </h2>
+                        
+                        <div style={{
+                            backgroundColor: '#f8f9fa',
+                            padding: '0.25in',
+                            borderRadius: '8px',
+                            marginBottom: '0.25in'
+                        }}>
+                            <p style={{ fontSize: '10pt', marginBottom: '6pt' }}>
+                                <strong style={{ color: '#425586' }}>Date:</strong> {content.page1.section2.date}
+                            </p>
+                            <p style={{ fontSize: '10pt', marginBottom: '6pt' }}>
+                                <strong style={{ color: '#425586' }}>Visitation:</strong> {content.page1.section2.visitation}
+                            </p>
+                            <p style={{ fontSize: '10pt', marginBottom: '6pt' }}>
+                                <strong style={{ color: '#425586' }}>Service:</strong> {content.page1.section2.service}
+                            </p>
+                            <p style={{ fontSize: '10pt' }}>
+                                <strong style={{ color: '#425586' }}>Location:</strong><br/>{content.page1.section2.location}
+                            </p>
+                        </div>
+
+                        <div style={{ marginTop: '0.25in' }}>
+                            <h3 style={{
+                                fontSize: '14pt',
+                                color: '#425586',
+                                marginBottom: '0.125in',
+                                borderBottom: '1px solid #ddd',
+                                paddingBottom: '4pt'
+                            }}>
+                                Program
+                            </h3>
+                            {content.page1.section2.eventList.map((item: any, index: number) => (
+                                <div key={index} style={{ 
+                                    marginBottom: '0.125in',
+                                    padding: '8pt',
+                                    backgroundColor: index % 2 === 0 ? '#f8f9fa' : 'white',
+                                    borderRadius: '4px'
+                                }}>
+                                    <p style={{ 
+                                        fontSize: '11pt', 
+                                        fontWeight: 'bold', 
+                                        color: '#425586',
+                                        marginBottom: '2pt'
+                                    }}>
+                                        {item.label}
+                                    </p>
+                                    <p style={{ 
+                                        fontSize: '9pt', 
+                                        color: '#666',
+                                        paddingLeft: '0.125in'
+                                    }}>
+                                        {item.description}
+                                    </p>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+
+                    {/* Panel 2 - Center (Life Story) */}
+                    <div 
+                        style={{
+                            padding: '0.5in',
+                            backgroundColor: '#fafafa',
+                            borderRight: '1px dashed #ddd'
+                        }}
+                    >
+                        <h2 style={{
+                            fontFamily: "'Playfair Display', serif",
+                            fontSize: '22pt',
+                            color: '#425586',
+                            marginBottom: '0.25in',
+                            textAlign: 'center'
+                        }}>
+                            {content.page2.section1.heading}
+                        </h2>
+
+                        {/* Photos */}
+                        <div style={{
+                            display: 'grid',
+                            gridTemplateColumns: '1fr 1fr',
+                            gap: '0.125in',
+                            marginBottom: '0.25in'
+                        }}>
+                            <div style={{
+                                border: '3px solid white',
+                                borderRadius: '4px',
+                                overflow: 'hidden',
+                                height: '1.25in',
+                                boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
+                            }}>
+                                <Image
+                                    src={content.page2.section1.bgImg1}
+                                    alt="Memory"
+                                    width={150}
+                                    height={150}
+                                    style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                                />
+                            </div>
+                            <div style={{
+                                border: '3px solid white',
+                                borderRadius: '4px',
+                                overflow: 'hidden',
+                                height: '1.25in',
+                                boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
+                            }}>
+                                <Image
+                                    src={content.page2.section1.bgImg2}
+                                    alt="Memory"
+                                    width={150}
+                                    height={150}
+                                    style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                                />
+                            </div>
+                        </div>
+
+                        <p style={{
+                            fontSize: '10pt',
+                            lineHeight: '1.5',
+                            textAlign: 'justify',
+                            color: '#333',
+                            marginBottom: '0.25in'
+                        }}>
+                            {content.page2.section1.description}
+                        </p>
+
+                        <div style={{
+                            borderTop: '1px solid #ddd',
+                            paddingTop: '0.125in'
+                        }}>
+                            <h3 style={{
+                                fontSize: '14pt',
+                                color: '#425586',
+                                marginBottom: '0.125in',
+                                textAlign: 'center'
+                            }}>
+                                {content.page2.section2.heading}
+                            </h3>
+                            <p style={{
+                                fontSize: '9pt',
+                                lineHeight: '1.4',
+                                color: '#333',
+                                textAlign: 'justify'
+                            }}>
+                                {content.page2.section2.description}
+                            </p>
+                        </div>
+                    </div>
+
+                    {/* Panel 3 - Right (Family & Photos) */}
+                    <div 
+                        style={{
+                            padding: '0.5in',
+                            backgroundColor: 'white'
+                        }}
+                    >
+                        <h2 style={{
+                            fontFamily: "'Playfair Display', serif",
+                            fontSize: '22pt',
+                            color: '#425586',
+                            marginBottom: '0.25in',
+                            textAlign: 'center'
+                        }}>
+                            Celebrating a Beautiful Life
+                        </h2>
+
+                        {/* Description */}
+                        <p style={{
+                            fontSize: '10pt',
+                            fontStyle: 'italic',
+                            textAlign: 'center',
+                            color: '#666',
+                            marginBottom: '0.25in',
+                            padding: '0 0.25in'
+                        }}>
+                            {content.page1.section3.description}
+                        </p>
+
+                        {/* Photo Gallery */}
+                        <div style={{
+                            display: 'grid',
+                            gridTemplateColumns: '1fr',
+                            gap: '0.125in',
+                            marginBottom: '0.25in'
+                        }}>
+                            <div style={{
+                                width: '2.5in',
+                                height: '2in',
+                                margin: '0 auto',
+                                borderRadius: '8px',
+                                overflow: 'hidden',
+                                boxShadow: '0 4px 6px rgba(0,0,0,0.1)'
+                            }}>
+                                <Image
+                                    src={content.page2.section2.bgImg}
+                                    alt="Family"
+                                    width={250}
+                                    height={200}
+                                    style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                                />
+                            </div>
+                        </div>
+
+                        {/* Family Section */}
+                        <div style={{
+                            backgroundColor: '#f8f9fa',
+                            padding: '0.25in',
+                            borderRadius: '8px',
+                            marginTop: '0.25in'
+                        }}>
+                            <h3 style={{
+                                fontSize: '14pt',
+                                color: '#425586',
+                                marginBottom: '0.125in',
+                                textAlign: 'center'
+                            }}>
+                                Survived By
+                            </h3>
+                            <p style={{
+                                fontSize: '9pt',
+                                lineHeight: '1.4',
+                                color: '#333',
+                                textAlign: 'center'
+                            }}>
+                                Her loving husband of 45 years, Robert Thompson<br/>
+                                Children: Michael (Lisa), Sarah (James), Emily (David)<br/>
+                                Five beloved grandchildren<br/>
+                                Sister: Margaret Anderson<br/>
+                                And many loving relatives and friends
+                            </p>
+                        </div>
+
+                        {/* Final Message */}
+                        <div style={{
+                            marginTop: '0.25in',
+                            padding: '0.125in',
+                            borderTop: '1px solid #ddd',
+                            textAlign: 'center'
+                        }}>
+                            <p style={{
+                                fontSize: '10pt',
+                                fontStyle: 'italic',
+                                color: '#425586'
+                            }}>
+                                "Her memory will forever be<br/>a blessing to all who knew her"
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {/* Instructions for Users */}
+            <div className="no-print max-w-7xl mx-auto mt-6 bg-blue-50 rounded-lg p-4 border border-blue-200">
+                <h3 className="font-semibold text-blue-900 mb-2">Printing Instructions:</h3>
+                <ul className="text-sm text-blue-800 space-y-1 list-disc list-inside">
+                    <li>Print both pages on 8.5" x 11" (US Letter) paper in landscape orientation</li>
+                    <li>For best results, print double-sided (flip on short edge)</li>
+                    <li>Select "Actual Size" or "100%" scale (do not fit to page)</li>
+                    <li>Use heavier paper stock (32 lb or 80 gsm) for a professional feel</li>
+                    <li>Fold into thirds along the panel divisions</li>
+                    <li>The front cover will be on the right panel when properly folded</li>
+                </ul>
+            </div>
+            </div>{/* End of contentRef wrapper */}
+        </>
+    );
+}

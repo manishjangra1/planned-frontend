@@ -1,0 +1,90 @@
+const apiURL = process.env.NEXT_PUBLIC_BASE_URL + "/api/v1";
+
+const ApiConfig = {
+  base: apiURL,  // Add base URL for services to use
+  // Auth
+  loginWithSocial: `${apiURL}/auth/social`,
+  signup: `${apiURL}/auth/register`,
+  signin: `${apiURL}/auth/login`,
+  signout: `${apiURL}/auth/logout`,
+  forgotPassword: `${apiURL}/auth/forgot-password`,
+  resetPassword: `${apiURL}/auth/reset-password`,
+  verifyEmail: `${apiURL}/auth/verify-email`,
+  resendVerificationEmail: `${apiURL}/auth/resend-verification`,
+  refreshToken: `${apiURL}/auth/refresh-token`,
+  verifyResPassToken: `${apiURL}/auth/verify-email`,
+  resetPasswordField: `${apiURL}/auth/reset-password`,
+  loginWithGoogle: `${apiURL}/auth/google`,
+  loginWithFacebook: `${apiURL}/auth/facebook`,
+  updatePersonalData: `${apiURL}/user/update-personal-data`,
+  updatePassword: `${apiURL}/profile`,
+
+  // get User profile
+  getUserInfo: `${apiURL}/profile`,
+
+  // Media
+  media: `${apiURL}/file-manager/media`,
+
+  // add trusted contacts
+  trustedContacts: `${apiURL}/trusted-contacts`,
+  getRelatedPersons: `${apiURL}/related-persons`,
+
+  // createSlideshow
+  createSlideshow: `${apiURL}/content`,
+
+  plans: `${apiURL}/plans`,
+  packages: `${apiURL}/packages`,
+
+  // content
+  content: `${apiURL}/content`,
+
+  // timeline
+  timeline: `${apiURL}/timeline`,
+
+  // <----Trusted Contacts----->
+  registerTrusted: `${apiURL}/trusted-contacts/register-and-accept`,
+  getAllLeagcyCreator: `${apiURL}/trusted-contacts/legacy-creators`,
+  getCreatorProfile: `${apiURL}/trusted-contacts/legacy-creators`,
+
+  // handlePublish
+  handlePublish: `${apiURL}/trusted-contacts/legacy-creators`,
+
+  // slugFethc
+  slugFetch: `${apiURL}/public/profiles`,
+
+  acceptRequest: `${apiURL}/trusted-contacts/invitations`,
+
+  // <---------------------Admin-------------------->
+  allusers: `${apiURL}/admin/users`,
+  publishContent: `${apiURL}/pages`,
+  callContactUs: `${apiURL}/reports/contact-us`,
+  getAllLeagcyCreatorAdmin: `${apiURL}/admin/legacy-creators`,
+  getLegacyProfileAdmin: `${apiURL}/admin/legacy-creators`,
+
+  // remove trustee
+  removeTrusteeAdmin: `${apiURL}/admin/legacy-creators`,
+
+  getAllTrusteeByAdmin: `${apiURL}/admin/trusted-contacts`,
+
+  // obituary
+  obituary: `${apiURL}/obituaries`,
+
+  supportTicket: `${apiURL}/reports/ticket`,
+
+  getSupportTickets: `${apiURL}/reports`,
+  getUserTickets: `${apiURL}/reports/my-tickets`,
+
+  // reports
+  reports: `${apiURL}/reports`,
+
+  //CRUD Plans
+  adminPlan: `${apiURL}/admin/plans`,
+
+
+  // transaction
+  adminTransaction: `${apiURL}/admin/transactions`,
+
+  usreTransaction:  `${apiURL}/transactions`
+};
+
+export default ApiConfig;

@@ -1,0 +1,11 @@
+import { NextResponse } from 'next/server';
+
+export async function GET() {
+  return NextResponse.json({ 
+    status: 'ok',
+    message: 'Website is running!',
+    timestamp: new Date().toISOString(),
+    frontend: 'Next.js server is working',
+    backend: 'Check http://localhost:8080/health'
+  });
+}

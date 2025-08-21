@@ -1,0 +1,68 @@
+'use client';
+import axios from "axios";
+import Cookies from "js-cookie";
+
+const baseURL = process.env.NEXT_PUBLIC_BASE_URL;
+
+const instance = axios.create({
+  baseURL,
+  headers: {
+    Accept: "*/*",
+  },
+});
+
+// Request interceptor to attach token
+instance.interceptors.request.use(
+  (config) => {
+    const token = Cookies.get("token");
+    if (token) {
+      config.headers["Authorization"] = `Bearer ${token}`;
+    }
+    return config;
+  },
+  (error) => {
+    return Promise.reject(error);
+  }
+);
+
+// Response interceptor to handle 401/403 errors
+instance.interceptors.response.use(
+  (response) => {
+    // Removed logging to avoid axios settle warnings
+    return response;
+  },
+  (error) => {
+    const status = error?.response?.status;
+    const url = error?.config?.url;
+    
+    // Remove console.log to avoid Next.js warnings
+    // if (status >= 400) {
+    //   console.log(`API Error: ${status} on ${url}`);
+    // }
+    
+    // Only logout for 401 errors that are NOT related to support tickets
+    // Support tickets might return 403 if the user doesn't have specific permissions
+    // but shouldn't log them out completely
+    if (status === 401) {
+      // Check if it's a real authentication error
+      const token = Cookies.get("token");
+      if (!token || url?.includes('/auth/')) {
+        try {
+          Cookies.remove("token");
+          Cookies.remove("role");
+          Cookies.remove("expiryTime");
+          localStorage.clear();
+          
+          // Use correct redirection
+          window.location.href = "/login";
+        } catch {
+          // Silent fail
+        }
+      }
+    }
+    
+    return Promise.reject(error);
+  }
+);
+
+export default instance;

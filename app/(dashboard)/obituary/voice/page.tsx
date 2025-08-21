@@ -1,0 +1,743 @@
+'use client';
+
+import { usePageAccess } from '@/app/hooks/usePageAccess';
+import AllMediaDialog from '@/app/components/obituary/AllMediaDialog';
+import appServiceInstance from '@/app/services/AppServices';
+import FeatureGate from '@/app/components/packages/FeatureGate';
+import { 
+  ExternalLink, 
+  Mic, 
+  MicOff, 
+  Play, 
+  Pause, 
+  Download, 
+  Upload,
+  Music,
+  User,
+  FileText,
+  Volume2,
+  Clock,
+  CheckCircle,
+  AlertCircle,
+  Trash2,
+  RefreshCw,
+  Share2
+} from 'lucide-react';
+import Image from 'next/image';
+import React, { useState, useEffect, useRef } from 'react';
+import { toast } from 'sonner';
+import QRCode from 'react-qr-code';
+
+const VoiceObituaryPage = () => {
+  usePageAccess(); // This will handle the access check and redirect
+
+  const [open, setOpen] = useState(false);
+  const [selectedMedia, setSelectedMedia] = useState<any>(null);
+  const [description, setDescription] = useState<string>('');
+  const [profileImage, setProfileImage] = useState<string | null>(null);
+  const [obituaryId, setObituaryId] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+
+  const [mediaType, setMediaType] = useState<'audio' | 'image'>('audio');
+  const [forProfile, setForProfile] = useState(false);
+
+  // Audio recording states
+  const [isRecording, setIsRecording] = useState(false);
+  const [recordedAudio, setRecordedAudio] = useState<Blob | null>(null);
+  const [recordedAudioUrl, setRecordedAudioUrl] = useState<string | null>(null);
+  const [recordingTime, setRecordingTime] = useState(0);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [showPreview, setShowPreview] = useState(false);
+
+  const mediaRecorder = useRef<MediaRecorder | null>(null);
+  const audioChunks = useRef<Blob[]>([]);
+  const timerInterval = useRef<NodeJS.Timeout | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  useEffect(() => {
+    fetchVoiceObituaryData();
+    return () => {
+      if (recordedAudioUrl) {
+        URL.revokeObjectURL(recordedAudioUrl);
+      }
+    };
+  }, []);
+
+  const fetchVoiceObituaryData = async () => {
+    try {
+      setIsLoading(true);
+      const response = await appServiceInstance.getObituaryContent('audio');
+      if (response?.status === 200) {
+        const voiceObituary = response?.data?.data?.obituaries;
+        if (voiceObituary && voiceObituary[0]?.content) {
+          const content = voiceObituary[0].content;
+          setSelectedMedia(content.selectedMedia || null);
+          setDescription(content.description || '');
+          setProfileImage(content.profileImage || null);
+          setObituaryId(voiceObituary[0]._id);
+        } 
+      }
+    } catch (err: any) {
+      console.error('Error fetching voice obituary data:', err);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const startRecording = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const recorder = new MediaRecorder(stream);
+      mediaRecorder.current = recorder;
+      audioChunks.current = [];
+
+      recorder.ondataavailable = (event) => {
+        if (event.data.size > 0) {
+          audioChunks.current.push(event.data);
+        }
+      };
+
+      recorder.onstop = () => {
+        const audioBlob = new Blob(audioChunks.current, { type: 'audio/webm' });
+        setRecordedAudio(audioBlob);
+        const audioUrl = URL.createObjectURL(audioBlob);
+        setRecordedAudioUrl(audioUrl);
+        stream.getTracks().forEach(track => track.stop());
+      };
+
+      recorder.start();
+      setIsRecording(true);
+      setRecordingTime(0);
+
+      // Start timer
+      timerInterval.current = setInterval(() => {
+        setRecordingTime(prev => prev + 1);
+      }, 1000);
+
+    } catch (err) {
+      console.error('Error accessing microphone:', err);
+      toast.error('Unable to access microphone. Please check permissions.');
+    }
+  };
+
+  const stopRecording = () => {
+    if (mediaRecorder.current && isRecording) {
+      mediaRecorder.current.stop();
+      setIsRecording(false);
+      if (timerInterval.current) {
+        clearInterval(timerInterval.current);
+      }
+    }
+  };
+
+  const formatTime = (seconds: number) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+  };
+
+  const deleteRecording = () => {
+    if (recordedAudioUrl) {
+      URL.revokeObjectURL(recordedAudioUrl);
+    }
+    setRecordedAudio(null);
+    setRecordedAudioUrl(null);
+    setRecordingTime(0);
+  };
+
+  const uploadRecording = async () => {
+    if (!recordedAudio) return;
+    
+    // Convert blob to file
+    const file = new File([recordedAudio], `voice-obituary-${Date.now()}.webm`, { type: 'audio/webm' });
+    
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('mediaType', 'audio');
+    
+    try {
+      setIsLoading(true);
+      const response = await appServiceInstance.addMedia(formData);
+      if (response?.status === 201 || response?.status === 200) {
+        const uploadedMedia = response.data.data;
+        setSelectedMedia(uploadedMedia);
+        deleteRecording();
+        toast.success('Audio recording uploaded successfully!');
+      }
+    } catch (err: any) {
+      console.error('Error uploading recording:', err);
+      toast.error('Failed to upload audio recording');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleOpenGallery = (type: 'profileImage' | 'audio') => {
+    if (type === 'profileImage') {
+      setMediaType('image');
+      setForProfile(true);
+    } else {
+      setMediaType('audio');
+      setForProfile(false);
+    }
+    setOpen(true);
+  };
+
+  const handleMediaSelect = (media: any) => {
+    if (forProfile) {
+      setProfileImage(media);
+    } else {
+      setSelectedMedia(media);
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!selectedMedia && !recordedAudio) {
+      toast.error('Please select or record an audio file.');
+      return;
+    }
+    if (!description.trim()) {
+      toast.error('Please provide a description.');
+      return;
+    }
+
+    // Upload recording first if it exists
+    if (recordedAudio && !selectedMedia) {
+      await uploadRecording();
+      return;
+    }
+
+    const payload = {
+      type: 'audio',
+      content: {
+        selectedMedia,
+        description,
+        profileImage
+      }
+    };
+
+    try {
+      setIsLoading(true);
+      let response;
+
+      if (obituaryId) {
+        response = await appServiceInstance.updateObituary(obituaryId, payload);
+      } else {
+        response = await appServiceInstance.createObituary(payload);
+      }
+
+      if (response?.status === 200 || response?.status === 201) {
+        console.log('Obituary response:', response?.data);
+        toast.success(obituaryId ? 'Voice obituary updated successfully!' : 'Voice obituary created successfully!');
+        // Check different possible response structures
+        if (!obituaryId) {
+          const newId = response?.data?.data?.obituary?._id || 
+                       response?.data?.data?.obituaries?.[0]?._id ||
+                       response?.data?.data?._id;
+          if (newId) {
+            setObituaryId(newId);
+          }
+        }
+        // Refresh the data after successful save
+        await fetchVoiceObituaryData();
+      }
+    } catch (err: any) {
+      console.error(`Error ${obituaryId ? 'updating' : 'creating'} voice obituary:`, err);
+      toast.error(`Failed to ${obituaryId ? 'update' : 'create'} voice obituary`);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const downloadAudioObituary = () => {
+    if (!selectedMedia?.downloadUrl && !recordedAudioUrl) {
+      toast.error('No audio available to download');
+      return;
+    }
+
+    const audioUrl = selectedMedia?.downloadUrl || recordedAudioUrl;
+    const link = document.createElement('a');
+    link.href = audioUrl;
+    link.download = `voice-obituary-${Date.now()}.mp3`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    toast.success('Audio obituary downloaded!');
+  };
+
+  const shareObituary = () => {
+    if (obituaryId) {
+      const shareUrl = `${window.location.origin}/memorial/${obituaryId}`;
+      navigator.clipboard.writeText(shareUrl);
+      toast.success('Memorial link copied to clipboard!');
+    }
+  };
+
+  return (
+    <FeatureGate feature="voiceRecording">
+      <>
+      <style jsx>{`
+        @keyframes fadeIn {
+          from { opacity: 0; }
+          to { opacity: 1; }
+        }
+        @keyframes slideUp {
+          from { 
+            opacity: 0;
+            transform: translateY(20px);
+          }
+          to { 
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+        .animate-fadeIn {
+          animation: fadeIn 0.3s ease-out;
+        }
+        .animate-slideUp {
+          animation: slideUp 0.3s ease-out;
+        }
+      `}</style>
+      <div className="w-full max-w-6xl py-5">
+      {/* Header */}
+      <div className='flex w-full justify-between flex-wrap gap-4 mb-6'>
+        <div>
+          <h1 className="text-3xl md:text-4xl font-bold bg-gradient-to-r from-[#425586] to-[#7B68EE] bg-clip-text text-transparent">
+            Voice Obituary
+          </h1>
+          <p className="text-gray-600 mt-2">Record or upload a heartfelt audio tribute</p>
+        </div>
+        <div className='flex gap-3'>
+          {/* Quick Preview Button */}
+          <button 
+            onClick={() => setShowPreview(true)}
+            className='group relative flex items-center gap-2 px-6 py-3 bg-white border-2 border-[#425586] text-[#425586] rounded-xl hover:bg-[#425586] hover:text-white transition-all duration-300 font-semibold shadow-sm hover:shadow-md overflow-hidden'
+          >
+            <div className="absolute inset-0 bg-gradient-to-r from-[#425586] to-[#7B68EE] opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+            <Play className="w-5 h-5 relative z-10 group-hover:scale-110 transition-transform duration-300" />
+            <span className="relative z-10">Quick Preview</span>
+            <div className="absolute inset-0 -z-10 bg-gradient-to-r from-transparent via-white/30 to-transparent opacity-0 group-hover:opacity-100 -skew-x-12 translate-x-[-200%] group-hover:translate-x-[200%] transition-transform duration-700"></div>
+          </button>
+          
+          {/* Full Preview Button */}
+          <button 
+            onClick={() => window.open(`/my-preview/obituary?type=audio`, '_blank')}
+            className='group relative flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-xl hover:from-[#7B68EE] hover:to-[#425586] transition-all duration-300 font-semibold shadow-lg hover:shadow-xl transform hover:scale-105 overflow-hidden'
+          >
+            <div className="absolute inset-0 bg-white opacity-0 group-hover:opacity-10 transition-opacity duration-300"></div>
+            <ExternalLink className="w-5 h-5 relative z-10 group-hover:rotate-12 transition-transform duration-300" />
+            <span className="relative z-10">Full Preview</span>
+            <span className="ml-1 text-xs bg-white/20 px-2 py-0.5 rounded-full relative z-10">New Tab</span>
+            <div className="absolute inset-0 -z-10 bg-gradient-to-r from-transparent via-white/20 to-transparent opacity-0 group-hover:opacity-100 -skew-x-12 translate-x-[-200%] group-hover:translate-x-[200%] transition-transform duration-700"></div>
+          </button>
+        </div>
+      </div>
+
+      {isLoading && (
+        <div className="flex justify-center items-center py-8">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#425586]"></div>
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Main Form - Left Side */}
+        <div className="lg:col-span-2">
+          <form onSubmit={handleSubmit} className="space-y-6 bg-white rounded-2xl shadow-xl p-6 md:p-8">
+            
+            {/* Audio Recording Section */}
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <h2 className="text-xl font-semibold text-gray-800 flex items-center gap-2">
+                  <Volume2 className="w-5 h-5 text-[#425586]" />
+                  Audio Recording
+                </h2>
+                {recordingTime > 0 && (
+                  <span className="text-sm text-gray-500 flex items-center gap-2">
+                    <Clock className="w-4 h-4" />
+                    {formatTime(recordingTime)}
+                  </span>
+                )}
+              </div>
+
+              {/* Recording Controls */}
+              <div className="bg-gradient-to-br from-gray-50 to-white rounded-xl border border-gray-200 p-6">
+                {!isRecording && !recordedAudioUrl ? (
+                  <div className="text-center">
+                    <div className="mb-4">
+                      <div className="w-20 h-20 mx-auto bg-gradient-to-r from-[#425586] to-[#7B68EE] rounded-full flex items-center justify-center shadow-lg">
+                        <Mic className="w-10 h-10 text-white" />
+                      </div>
+                    </div>
+                    <h3 className="text-lg font-semibold text-gray-800 mb-2">
+                      Ready to Record Your Voice
+                    </h3>
+                    <p className="text-sm text-gray-600 mb-4 max-w-md mx-auto">
+                      Click the button below to start recording your voice obituary. Speak clearly and from the heart.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={startRecording}
+                      className="px-6 py-3 bg-gradient-to-r from-red-500 to-red-600 text-white rounded-xl font-medium hover:shadow-lg transition-all duration-300 flex items-center gap-2 mx-auto"
+                    >
+                      <Mic className="w-5 h-5" />
+                      Start Recording
+                    </button>
+                  </div>
+                ) : isRecording ? (
+                  <div className="text-center">
+                    <div className="mb-4">
+                      <div className="w-20 h-20 mx-auto bg-red-500 rounded-full flex items-center justify-center animate-pulse shadow-lg">
+                        <Mic className="w-10 h-10 text-white animate-pulse" />
+                      </div>
+                    </div>
+                    <h3 className="text-lg font-semibold text-gray-800 mb-2">
+                      Recording in Progress...
+                    </h3>
+                    <p className="text-2xl font-mono text-red-600 mb-4">
+                      {formatTime(recordingTime)}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={stopRecording}
+                      className="px-6 py-3 bg-gradient-to-r from-gray-600 to-gray-700 text-white rounded-xl font-medium hover:shadow-lg transition-all duration-300 flex items-center gap-2 mx-auto"
+                    >
+                      <MicOff className="w-5 h-5" />
+                      Stop Recording
+                    </button>
+                  </div>
+                ) : recordedAudioUrl ? (
+                  <div>
+                    <h3 className="text-lg font-semibold text-gray-800 mb-4">Recording Complete</h3>
+                    <audio 
+                      ref={audioRef}
+                      controls 
+                      src={recordedAudioUrl} 
+                      className="w-full mb-4"
+                    />
+                    <div className="flex gap-3">
+                      <button
+                        type="button"
+                        onClick={deleteRecording}
+                        className="flex-1 px-4 py-2 bg-red-100 text-red-700 rounded-lg font-medium hover:bg-red-200 transition-colors flex items-center justify-center gap-2"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                        Delete
+                      </button>
+                      <button
+                        type="button"
+                        onClick={startRecording}
+                        className="flex-1 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg font-medium hover:bg-gray-200 transition-colors flex items-center justify-center gap-2"
+                      >
+                        <RefreshCw className="w-4 h-4" />
+                        Re-record
+                      </button>
+                      <button
+                        type="button"
+                        onClick={uploadRecording}
+                        className="flex-1 px-4 py-2 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-lg font-medium hover:shadow-lg transition-all flex items-center justify-center gap-2"
+                      >
+                        <Upload className="w-4 h-4" />
+                        Use This Audio
+                      </button>
+                    </div>
+                  </div>
+                ) : null}
+              </div>
+
+              {/* Or Upload Audio */}
+              <div className="relative">
+                <div className="absolute inset-0 flex items-center">
+                  <div className="w-full border-t border-gray-200"></div>
+                </div>
+                <div className="relative flex justify-center text-sm">
+                  <span className="px-4 bg-white text-gray-500">OR</span>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => handleOpenGallery('audio')}
+                className="w-full border-2 border-dashed border-gray-300 rounded-xl p-6 hover:border-[#425586] transition-colors group"
+              >
+                <Music className="w-10 h-10 text-gray-400 group-hover:text-[#425586] mx-auto mb-2" />
+                <p className="text-gray-600 group-hover:text-gray-800">
+                  Choose from Gallery
+                </p>
+              </button>
+
+              {selectedMedia && (
+                <div className="bg-blue-50 rounded-xl p-4">
+                  <h3 className="text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
+                    <CheckCircle className="w-4 h-4 text-green-600" />
+                    Selected Audio
+                  </h3>
+                  <audio controls src={selectedMedia.downloadUrl} className="w-full" />
+                </div>
+              )}
+            </div>
+
+            {/* Profile Image Section */}
+            <div className="space-y-4">
+              <h2 className="text-xl font-semibold text-gray-800 flex items-center gap-2">
+                <User className="w-5 h-5 text-[#425586]" />
+                Profile Image
+              </h2>
+              <div className="flex items-center gap-4">
+                {profileImage ? (
+                  <div className="relative group">
+                    <Image
+                      src={profileImage}
+                      alt="Profile"
+                      width={120}
+                      height={120}
+                      className="rounded-xl object-cover"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setProfileImage(null)}
+                      className="absolute -top-2 -right-2 w-8 h-8 bg-red-500 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                ) : (
+                  <div 
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleOpenGallery('profileImage');
+                    }}
+                    className="w-32 h-32 bg-gray-100 rounded-xl flex items-center justify-center cursor-pointer hover:bg-gray-200 transition-colors"
+                  >
+                    <User className="w-12 h-12 text-gray-400" />
+                  </div>
+                )}
+                <div className="flex-1">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleOpenGallery('profileImage');
+                    }}
+                    className="px-5 py-2.5 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-lg hover:shadow-lg transition-all duration-300"
+                  >
+                    {profileImage ? 'Change Image' : 'Select Image'}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Description */}
+            <div className="space-y-4">
+              <h2 className="text-xl font-semibold text-gray-800 flex items-center gap-2">
+                <FileText className="w-5 h-5 text-[#425586]" />
+                Description
+              </h2>
+              <textarea
+                rows={6}
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Share memories, stories, and heartfelt messages..."
+                className="w-full p-4 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#425586] focus:border-transparent resize-none"
+              />
+              <p className="text-sm text-gray-500">
+                {description.length}/1000 characters
+              </p>
+            </div>
+
+            {/* Submit Buttons */}
+            <div className="flex gap-4 pt-4">
+              <button
+                type="submit"
+                disabled={isLoading}
+                className="flex-1 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white px-6 py-3 rounded-xl font-semibold hover:shadow-lg transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {isLoading
+                  ? (obituaryId ? 'Updating...' : 'Creating...')
+                  : (obituaryId ? 'Update Voice Obituary' : 'Save Voice Obituary')}
+              </button>
+              {(selectedMedia || recordedAudioUrl) && (
+                <button
+                  type="button"
+                  onClick={downloadAudioObituary}
+                  className="px-6 py-3 bg-white border border-gray-300 text-gray-700 rounded-xl font-semibold hover:bg-gray-50 transition-colors flex items-center gap-2"
+                >
+                  <Download className="w-4 h-4" />
+                  Download
+                </button>
+              )}
+            </div>
+          </form>
+        </div>
+
+        {/* Preview Panel - Right Side */}
+        <div className="lg:col-span-1">
+          <div className="bg-white rounded-2xl shadow-xl p-6 sticky top-4">
+            <h2 className="text-xl font-semibold text-gray-800 mb-4">Preview</h2>
+            
+            {/* Mini Preview */}
+            <div className="bg-gradient-to-br from-gray-50 to-white rounded-xl p-4 mb-4">
+              <div className="text-center mb-4">
+                {profileImage ? (
+                  <Image
+                    src={profileImage}
+                    alt="Profile"
+                    width={100}
+                    height={100}
+                    className="rounded-full mx-auto mb-3"
+                  />
+                ) : (
+                  <div className="w-24 h-24 bg-gray-200 rounded-full mx-auto mb-3 flex items-center justify-center">
+                    <User className="w-12 h-12 text-gray-400" />
+                  </div>
+                )}
+              </div>
+              
+              {(selectedMedia || recordedAudioUrl) && (
+                <div className="mb-4">
+                  <audio 
+                    controls 
+                    src={selectedMedia?.downloadUrl || recordedAudioUrl} 
+                    className="w-full"
+                  />
+                </div>
+              )}
+              
+              {description && (
+                <div className="text-sm text-gray-600 line-clamp-3">
+                  {description}
+                </div>
+              )}
+              
+              {!selectedMedia && !recordedAudioUrl && !description && (
+                <p className="text-center text-gray-400 text-sm">
+                  Your voice obituary preview will appear here
+                </p>
+              )}
+            </div>
+
+            {/* QR Code */}
+            {obituaryId && (
+              <div className="text-center">
+                <p className="text-sm text-gray-600 mb-3">Share Memorial</p>
+                <div className="bg-white p-4 rounded-xl inline-block shadow-inner">
+                  <QRCode
+                    value={`${window.location.origin}/memorial/${obituaryId}`}
+                    size={120}
+                    level="H"
+                  />
+                </div>
+                <button
+                  onClick={shareObituary}
+                  className="mt-3 text-sm text-[#425586] hover:text-[#7B68EE] flex items-center gap-1 mx-auto"
+                >
+                  <Share2 className="w-4 h-4" />
+                  Copy Link
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Full Preview Modal */}
+      {showPreview && (
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fadeIn">
+          <div className="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-hidden shadow-2xl transform transition-all duration-300 scale-100 animate-slideUp">
+            {/* Modal Header */}
+            <div className="bg-gradient-to-r from-[#425586] to-[#7B68EE] p-6 text-white">
+              <div className="flex justify-between items-center">
+                <div>
+                  <h2 className="text-2xl font-bold flex items-center gap-2">
+                    <Volume2 className="w-6 h-6" />
+                    Voice Obituary Preview
+                  </h2>
+                  <p className="text-white/80 text-sm mt-1">Listen to how your memorial will appear</p>
+                </div>
+                <button
+                  onClick={() => setShowPreview(false)}
+                  className="w-10 h-10 bg-white/20 hover:bg-white/30 rounded-full flex items-center justify-center transition-colors group"
+                >
+                  <span className="text-2xl text-white group-hover:rotate-90 transition-transform duration-300">×</span>
+                </button>
+              </div>
+            </div>
+            
+            {/* Modal Body */}
+            <div className="p-8 overflow-y-auto max-h-[calc(90vh-120px)]">
+              <div className="text-center">
+                {/* Profile Image */}
+                {profileImage && (
+                  <div className="relative inline-block mb-6">
+                    <div className="absolute -inset-2 bg-gradient-to-r from-[#425586] to-[#7B68EE] rounded-full blur-lg opacity-30"></div>
+                    <Image
+                      src={profileImage}
+                      alt="Profile"
+                      width={150}
+                      height={150}
+                      className="rounded-full relative border-4 border-white shadow-xl"
+                    />
+                  </div>
+                )}
+                
+                {/* Audio Player */}
+                {(selectedMedia || recordedAudioUrl) && (
+                  <div className="mb-8">
+                    <div className="bg-gradient-to-r from-gray-50 to-blue-50/30 rounded-2xl p-6 inline-block">
+                      <div className="flex items-center gap-2 text-[#425586] mb-4">
+                        <Music className="w-5 h-5" />
+                        <span className="font-semibold">Audio Memorial</span>
+                      </div>
+                      <audio 
+                        controls 
+                        src={selectedMedia?.downloadUrl || recordedAudioUrl} 
+                        className="w-full min-w-[300px]"
+                      />
+                    </div>
+                  </div>
+                )}
+                
+                {/* Description */}
+                {description && (
+                  <div className="text-left bg-gray-50 rounded-2xl p-6">
+                    <h3 className="font-semibold text-gray-800 mb-3 flex items-center gap-2">
+                      <FileText className="w-5 h-5 text-[#425586]" />
+                      Memorial Message
+                    </h3>
+                    <div className="text-gray-700 whitespace-pre-wrap leading-relaxed">
+                      {description}
+                    </div>
+                  </div>
+                )}
+                
+                {/* No Content Message */}
+                {!profileImage && !selectedMedia && !recordedAudioUrl && !description && (
+                  <div className="py-12">
+                    <AlertCircle className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+                    <p className="text-gray-500">No content added yet. Add audio, image, and description to see preview.</p>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Media Dialog */}
+      {open && (
+        <AllMediaDialog
+          open={open}
+          setOpen={setOpen}
+          setSelectedMediaId={handleMediaSelect}
+          allowedTabs={[mediaType]}
+          forSlideshow={false}
+        />
+      )}
+    </div>
+    </>
+    </FeatureGate>
+  );
+};
+
+export default VoiceObituaryPage;

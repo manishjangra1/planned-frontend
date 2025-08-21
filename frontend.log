@@ -1,0 +1,306 @@
+
+> frontend@0.1.0 dev
+> next dev
+
+   ▲ Next.js 15.3.2
+   - Local:        http://localhost:3000
+   - Network:      http://192.168.1.4:3000
+   - Environments: .env.local
+
+ ✓ Starting...
+ ✓ Ready in 1396ms
+ ✓ Compiled /middleware in 70ms (108 modules)
+ ○ Compiling / ...
+ ✓ Compiled / in 1295ms (1715 modules)
+redux-persist failed to create sync storage. falling back to noop storage.
+ GET / 200 in 1716ms
+ GET / 200 in 150ms
+ ○ Compiling /profile-settings ...
+ ✓ Compiled /profile-settings in 1461ms (3020 modules)
+ GET /profile-settings 200 in 1564ms
+ GET /profile-settings 200 in 12ms
+ ○ Compiling /obituary/video ...
+ ✓ Compiled /obituary/video in 696ms (3039 modules)
+ GET /obituary/video 200 in 757ms
+ ○ Compiling /support-tickets ...
+ ✓ Compiled /support-tickets in 586ms (2985 modules)
+ GET /support-tickets 200 in 671ms
+ ✓ Compiled /timeline in 342ms (3033 modules)
+ GET /timeline 200 in 400ms
+ ○ Compiling /login ...
+ ✓ Compiled /login in 765ms (3071 modules)
+redux-persist failed to create sync storage. falling back to noop storage.
+ GET /login 200 in 721ms
+ ✓ Compiled /_not-found in 378ms (3075 modules)
+redux-persist failed to create sync storage. falling back to noop storage.
+ GET /img/steps-bg.png 404 in 464ms
+ ✓ Compiled / in 434ms (1687 modules)
+ GET / 200 in 529ms
+redux-persist failed to create sync storage. falling back to noop storage.
+ GET / 200 in 392ms
+ GET /login 200 in 31ms
+ GET /img/steps-bg.png 404 in 67ms
+ GET /profile-settings 200 in 33ms
+ ✓ Compiled in 653ms (3124 modules)
+ GET /profile-settings 200 in 62ms
+ ✓ Compiled in 518ms (3124 modules)
+ GET /profile-settings 200 in 43ms
+ ✓ Compiled in 376ms (3124 modules)
+ GET /profile-settings 200 in 30ms
+ ✓ Compiled in 477ms (3124 modules)
+ GET /profile-settings 200 in 30ms
+ ○ Compiling /gallery ...
+ ✓ Compiled /gallery in 1508ms (3280 modules)
+ GET /gallery 200 in 1587ms
+ ✓ Compiled /_not-found in 219ms (1746 modules)
+redux-persist failed to create sync storage. falling back to noop storage.
+ GET /_next/static/css/app/(dashboard)/loading.css?v=1755007858760 404 in 328ms
+ GET /gallery 200 in 12ms
+ GET /_next/static/css/app/layout.css?v=1755007936406 404 in 27ms
+ GET /_next/static/css/app/(dashboard)/layout.css?v=1755007936406 404 in 26ms
+ GET /_next/static/css/app/(dashboard)/loading.css?v=1755007936406 404 in 13ms
+ GET /_next/static/css/app/(dashboard)/loading.css?v=1755007936406 404 in 38ms
+ GET /_next/static/css/app/layout.css?v=1755007936406 404 in 38ms
+ GET /_next/static/css/app/(dashboard)/layout.css?v=1755007936406 404 in 38ms
+ GET /gallery 200 in 172ms
+ GET /_next/static/chunks/main-app.js?v=1755007938982 404 in 63ms
+ GET /_next/static/chunks/app/error.js 404 in 62ms
+ GET /_next/static/css/app/(dashboard)/layout.css?v=1755007938982 404 in 63ms
+ GET /_next/static/css/app/layout.css?v=1755007938982 404 in 63ms
+ GET /_next/static/chunks/app-pages-internals.js 404 in 62ms
+ GET /_next/static/chunks/app/layout.js 404 in 65ms
+ GET /_next/static/chunks/app/loading.js 404 in 41ms
+ GET /_next/static/chunks/app/(dashboard)/error.js 404 in 41ms
+ GET /_next/static/chunks/app/(dashboard)/layout.js 404 in 41ms
+ GET /_next/static/chunks/app/not-found.js 404 in 41ms
+ GET /_next/static/chunks/app/(dashboard)/loading.js 404 in 40ms
+ GET /_next/static/chunks/app/global-error.js 404 in 9ms
+ GET /gallery 200 in 38ms
+ GET /_next/static/css/app/layout.css?v=1755007940749 404 in 59ms
+ GET /_next/static/css/app/(dashboard)/layout.css?v=1755007940749 404 in 58ms
+ GET /_next/static/chunks/main-app.js?v=1755007940749 404 in 58ms
+ GET /_next/static/chunks/app/error.js 404 in 58ms
+ GET /_next/static/chunks/app-pages-internals.js 404 in 59ms
+ GET /_next/static/chunks/app/layout.js 404 in 59ms
+ GET /_next/static/chunks/app/loading.js 404 in 37ms
+ GET /_next/static/chunks/app/not-found.js 404 in 36ms
+ GET /_next/static/chunks/app/(dashboard)/error.js 404 in 36ms
+ GET /_next/static/chunks/app/(dashboard)/layout.js 404 in 37ms
+ GET /_next/static/chunks/app/(dashboard)/loading.js 404 in 36ms
+ GET /_next/static/chunks/app/global-error.js 404 in 9ms
+ GET / 200 in 255ms
+ GET /_next/static/css/app/layout.css?v=1755007947143 404 in 70ms
+ GET /_next/static/chunks/main-app.js?v=1755007947143 404 in 67ms
+ GET /_next/static/css/app/page.css?v=1755007947143 404 in 69ms
+ GET /_next/static/chunks/app/layout.js 404 in 69ms
+ GET /_next/static/chunks/app/error.js 404 in 69ms
+ GET /_next/static/chunks/app-pages-internals.js 404 in 69ms
+ GET /_next/static/chunks/app/loading.js 404 in 57ms
+ GET /_next/static/chunks/app/page.js 404 in 57ms
+ GET /_next/static/chunks/app/not-found.js 404 in 58ms
+ GET /_next/static/chunks/app/global-error.js 404 in 57ms
+ ✓ Compiled in 520ms (3297 modules)
+redux-persist failed to create sync storage. falling back to noop storage.
+ GET / 200 in 310ms
+ GET /_next/static/css/app/page.css?v=1755008008974 404 in 56ms
+ GET /_next/static/chunks/main-app.js?v=1755008008974 404 in 54ms
+ GET /_next/static/chunks/app/error.js 404 in 54ms
+ GET /_next/static/chunks/app-pages-internals.js 404 in 53ms
+ GET /_next/static/chunks/app/loading.js 404 in 55ms
+ GET /_next/static/chunks/app/global-error.js 404 in 42ms
+ GET /_next/static/chunks/app/not-found.js 404 in 43ms
+ GET /_next/static/chunks/app/page.js 404 in 43ms
+ GET / 200 in 155ms
+ GET /_next/static/chunks/main-app.js?v=1755008014096 404 in 54ms
+ GET /_next/static/css/app/page.css?v=1755008014096 404 in 56ms
+ GET /_next/static/chunks/app-pages-internals.js 404 in 55ms
+ GET /_next/static/chunks/app/error.js 404 in 55ms
+ GET /_next/static/chunks/app/loading.js 404 in 60ms
+ GET /_next/static/chunks/app/not-found.js 404 in 54ms
+ GET /_next/static/chunks/app/global-error.js 404 in 39ms
+ GET /_next/static/chunks/app/page.js 404 in 42ms
+ ✓ Compiled in 915ms (3204 modules)
+redux-persist failed to create sync storage. falling back to noop storage.
+ GET / 200 in 414ms
+ ✓ Compiled /_not-found in 235ms (1656 modules)
+redux-persist failed to create sync storage. falling back to noop storage.
+ GET /_next/static/css/app/page.css?v=1755008130054 404 in 358ms
+ GET /_next/static/chunks/app/page.js 404 in 347ms
+ ✓ Compiled in 1161ms (3204 modules)
+ GET / 200 in 52ms
+redux-persist failed to create sync storage. falling back to noop storage.
+ GET / 200 in 305ms
+ ✓ Compiled /_not-found in 156ms (1656 modules)
+redux-persist failed to create sync storage. falling back to noop storage.
+ GET /_next/static/css/app/page.css?v=1755008312301 404 in 260ms
+ GET /_next/static/chunks/app/page.js 404 in 252ms
+ ✓ Compiled in 1823ms (3207 modules)
+ GET / 200 in 219ms
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename '/Users/amitojsingh/reactjs/mylife_mystory/mylife-myhappiness-frontend/.next/cache/webpack/client-development/0.pack.gz_' -> '/Users/amitojsingh/reactjs/mylife_mystory/mylife-myhappiness-frontend/.next/cache/webpack/client-development/0.pack.gz'
+ ✓ Compiled / in 463ms (1654 modules)
+redux-persist failed to create sync storage. falling back to noop storage.
+ GET / 200 in 877ms
+ ✓ Compiled /_not-found in 134ms (1657 modules)
+redux-persist failed to create sync storage. falling back to noop storage.
+ GET /_next/static/chunks/app/page.js 404 in 207ms
+ GET /_next/static/css/app/page.css?v=1755008511143 404 in 215ms
+[Error: ENOENT: no such file or directory, stat '/Users/amitojsingh/reactjs/mylife_mystory/mylife-myhappiness-frontend/.next/cache/webpack/server-development/4.pack.gz'] {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'stat',
+  path: '/Users/amitojsingh/reactjs/mylife_mystory/mylife-myhappiness-frontend/.next/cache/webpack/server-development/4.pack.gz'
+}
+ ⨯ unhandledRejection: [Error: ENOENT: no such file or directory, stat '/Users/amitojsingh/reactjs/mylife_mystory/mylife-myhappiness-frontend/.next/cache/webpack/server-development/4.pack.gz'] {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'stat',
+  path: '/Users/amitojsingh/reactjs/mylife_mystory/mylife-myhappiness-frontend/.next/cache/webpack/server-development/4.pack.gz'
+}
+ ⨯ unhandledRejection:  [Error: ENOENT: no such file or directory, stat '/Users/amitojsingh/reactjs/mylife_mystory/mylife-myhappiness-frontend/.next/cache/webpack/server-development/4.pack.gz'] {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'stat',
+  path: '/Users/amitojsingh/reactjs/mylife_mystory/mylife-myhappiness-frontend/.next/cache/webpack/server-development/4.pack.gz'
+}
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, stat '/Users/amitojsingh/reactjs/mylife_mystory/mylife-myhappiness-frontend/.next/cache/webpack/server-development/4.pack.gz'
+ ○ Compiling /_error ...
+ ✓ Compiled /_error in 798ms (3528 modules)
+ GET / 404 in 1109ms
+ ✓ Compiled in 338ms (3542 modules)
+ ✓ Compiled in 392ms (3542 modules)
+redux-persist failed to create sync storage. falling back to noop storage.
+ GET / 200 in 273ms
+ GET /_next/static/chunks/app/error.js 404 in 39ms
+ GET /_next/static/chunks/app-pages-internals.js 404 in 42ms
+ GET /_next/static/chunks/main-app.js?v=1755008605841 404 in 40ms
+ GET /_next/static/css/app/layout.css?v=1755008605841 404 in 41ms
+ GET /_next/static/css/app/page.css?v=1755008605841 404 in 40ms
+ GET /_next/static/chunks/app/not-found.js 404 in 36ms
+ GET /_next/static/chunks/app/page.js 404 in 36ms
+ GET /_next/static/chunks/app/global-error.js 404 in 36ms
+ GET /_next/static/chunks/app/loading.js 404 in 37ms
+ GET / 200 in 84ms
+ GET /_next/static/css/app/page.css?v=1755008607695 404 in 38ms
+ GET /_next/static/chunks/main-app.js?v=1755008607695 404 in 39ms
+ GET /_next/static/css/app/layout.css?v=1755008607695 404 in 40ms
+ GET /_next/static/chunks/app/error.js 404 in 38ms
+ GET /_next/static/chunks/app-pages-internals.js 404 in 40ms
+ GET /_next/static/chunks/app/loading.js 404 in 32ms
+ GET /_next/static/chunks/app/page.js 404 in 31ms
+ GET /_next/static/chunks/app/not-found.js 404 in 32ms
+ GET /_next/static/chunks/app/global-error.js 404 in 32ms
+ GET / 200 in 146ms
+ GET /profile-settings 404 in 20ms
+ GET /profile-settings 404 in 5ms
+ GET /profile-settings 404 in 5ms
+ GET /profile-settings 404 in 21ms
+ GET /profile-settings 404 in 23ms
+ GET /profile-settings 404 in 17ms
+ GET /profile-settings 404 in 23ms
+ GET /profile-settings 404 in 14ms
+ GET /profile-settings 404 in 18ms
+ GET /profile-settings 404 in 20ms
+ GET /profile-settings 404 in 21ms
+ GET /profile-settings 404 in 18ms
+ GET /profile-settings 404 in 20ms
+ GET /profile-settings 404 in 17ms
+ GET /profile-settings 404 in 12ms
+ GET /profile-settings 404 in 14ms
+ GET /profile-settings 404 in 20ms
+ GET /profile-settings 404 in 12ms
+ GET /profile-settings 404 in 14ms
+ GET /profile-settings 404 in 17ms
+ GET /profile-settings 404 in 24ms
+ GET / 200 in 137ms
+ GET / 200 in 152ms
+ GET /profile-settings 404 in 16ms
+ GET /profile-settings 404 in 12ms
+ GET /profile-settings 404 in 5ms
+ GET /profile-settings 404 in 32ms
+ GET /profile-settings 404 in 25ms
+ GET /profile-settings 404 in 15ms
+ GET /profile-settings 404 in 20ms
+ GET /profile-settings 404 in 22ms
+ GET /profile-settings 404 in 13ms
+ GET /profile-settings 404 in 15ms
+ GET /profile-settings 404 in 17ms
+ GET /profile-settings 404 in 19ms
+ GET /profile-settings 404 in 28ms
+ GET /profile-settings 404 in 25ms
+ GET /profile-settings 404 in 21ms
+ GET /profile-settings 404 in 30ms
+ GET /profile-settings 404 in 18ms
+ GET /profile-settings 404 in 26ms
+ GET /profile-settings 404 in 21ms
+ GET /profile-settings 404 in 24ms
+ GET /profile-settings 404 in 17ms
+ GET /profile-settings 404 in 17ms
+ GET /profile-settings 404 in 23ms
+ GET /profile-settings 404 in 21ms
+ GET /profile-settings 404 in 14ms
+ GET /profile-settings 404 in 17ms
+ GET /profile-settings 404 in 21ms
+ GET /profile-settings 404 in 20ms
+ GET /profile-settings 404 in 21ms
+ GET /profile-settings 404 in 17ms
+ GET /profile-settings 404 in 16ms
+ GET /profile-settings 404 in 17ms
+ GET /profile-settings 404 in 12ms
+ GET /profile-settings 404 in 26ms
+ GET /profile-settings 404 in 18ms
+ GET /profile-settings 404 in 16ms
+ GET /profile-settings 404 in 26ms
+ GET /profile-settings 404 in 21ms
+ GET /profile-settings 404 in 25ms
+ GET /profile-settings 404 in 23ms
+ GET /profile-settings 404 in 12ms
+ GET /profile-settings 404 in 14ms
+ GET /profile-settings 404 in 27ms
+ GET /profile-settings 404 in 17ms
+ GET /profile-settings 404 in 25ms
+ GET /profile-settings 404 in 19ms
+ GET /profile-settings 404 in 19ms
+ GET /profile-settings 404 in 25ms
+ GET /profile-settings 404 in 16ms
+ GET /profile-settings 404 in 28ms
+ GET /profile-settings 404 in 21ms
+ GET /profile-settings 404 in 22ms
+ GET /profile-settings 404 in 23ms
+ GET /profile-settings 404 in 20ms
+ GET /profile-settings 404 in 18ms
+ GET /profile-settings 404 in 18ms
+ GET /profile-settings 404 in 17ms
+ GET /profile-settings 404 in 10ms
+ GET /profile-settings 404 in 27ms
+ GET /profile-settings 404 in 22ms
+ GET /profile-settings 404 in 17ms
+ GET /profile-settings 404 in 21ms
+ GET /profile-settings 404 in 14ms
+ GET /profile-settings 404 in 22ms
+ GET /profile-settings 404 in 19ms
+ GET /profile-settings 404 in 24ms
+ GET /profile-settings 404 in 27ms
+ GET /profile-settings 404 in 12ms
+ GET /profile-settings 404 in 18ms
+ GET /profile-settings 404 in 8ms
+ GET /profile-settings 404 in 24ms
+ GET /profile-settings 404 in 20ms
+ GET /profile-settings 404 in 10ms
+ GET /profile-settings 404 in 20ms
+ GET /profile-settings 404 in 16ms
+ GET /profile-settings 404 in 12ms
+ GET /profile-settings 404 in 11ms
+ GET /profile-settings 404 in 20ms
+ GET /profile-settings 404 in 13ms
+ GET /profile-settings 404 in 17ms
+ GET /profile-settings 404 in 17ms
+ GET /profile-settings 404 in 13ms
+ GET /profile-settings 404 in 25ms
+ GET /profile-settings 404 in 22ms
+ GET /profile-settings 404 in 19ms
+ GET /profile-settings 404 in 22ms
+ GET /profile-settings 404 in 19ms
+ GET /profile-settings 404 in 30ms
+ GET /profile-settings 404 in 13ms
+ GET /profile-settings 404 in 18ms
+ GET /profile-settings 404 in 15ms

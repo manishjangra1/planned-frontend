@@ -1,0 +1,267 @@
+import React, { useEffect, useState, useRef } from 'react';
+import { Swiper, SwiperSlide } from 'swiper/react';
+import { Autoplay } from 'swiper/modules';
+import 'swiper/css';
+import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
+import AudioPlayer from '@/app/components/slideshow/AudioPlayer';
+import PlatformBranding from '@/app/components/common/PlatformBranding';
+
+interface MediaItem {
+  _id: string;
+  downloadUrl: string;
+  title: string;
+  textContent?: string;
+  fileType: 'image' | 'audio' | 'video' | 'text';
+}
+
+interface SlideshowData {
+  title: string;
+  description: string;
+  mediaIds: MediaItem[];
+  slideshowMetaData: { duration: string; transition: string };
+}
+
+interface SimpleSlideshowProps {
+  slideshowData: SlideshowData;
+  currentSlides: MediaItem[];
+  backgroundMusic: MediaItem[];
+}
+
+const SlideShowPreview: React.FC<SimpleSlideshowProps> = ({
+  slideshowData,
+  currentSlides,
+  backgroundMusic,
+}) => {
+  const [currentSlide, setCurrentSlide] = useState(0);
+  const [isPlaying, setIsPlaying] = useState(true);
+  const swiperRef = useRef<any>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const isFirstSlide = currentSlide === 0;
+  const isLastSlide = currentSlide === currentSlides?.length - 1;
+
+  console.log("ads", slideshowData);
+  console.log("ads", currentSlides);
+  console.log("ads", backgroundMusic);
+
+
+  console.log(currentSlides)
+  const togglePlayPause = () => {
+    setIsPlaying((prev) => !prev);
+  };
+
+  useEffect(() => {
+    if (swiperRef.current) {
+      if (isPlaying) {
+        swiperRef.current.autoplay.start();
+      } else {
+        swiperRef.current.autoplay.stop();
+      }
+    }
+  }, [isPlaying]);
+
+  useEffect(() => {
+    if (videoRef.current) {
+      if (isPlaying) {
+        videoRef.current.play();
+      } else {
+        videoRef.current.pause();
+      }
+    }
+  }, [isPlaying, currentSlide]);
+
+  const renderMedia = (slide: MediaItem) => {
+    switch (slide.fileType) {
+      case 'image':
+        return (
+          <img
+            src={slide.downloadUrl}
+            alt={slide.title || 'Slide'}
+            className="w-full h-full object-contain"
+          />
+        );
+      case 'video':
+        return (
+          <video
+            ref={videoRef}
+            src={slide.downloadUrl}
+            controls
+            autoPlay={isPlaying}
+            onEnded={() => swiperRef.current?.slideNext()}
+            className="w-full h-full object-contain"
+          />
+        );
+      case 'text':
+        return (
+          <div className="w-full h-full flex items-center justify-center text-white p-4">
+            <div className="md:w-[80%] w-[90%]">
+              <h2 className="md:text-4xl text-2xl mb-5 font-bold line-clamp-2">
+                {slide.title ? slide.title : 'Title for this Text'}
+              </h2>
+              <p className="md:text-xl text-base line-clamp-6">{slide.textContent}</p>
+            </div>
+          </div>
+        );
+      case 'audio':
+        return (
+          <AudioPlayer
+            item={slide}
+            onEdit={() => { }}
+            onDelete={() => { }}
+            isPlaying={isPlaying}
+            onEnded={() => swiperRef.current?.slideNext()}
+          />
+        );
+      default:
+        return null;
+    }
+  };
+
+  return (
+    <div className="relative w-full bg-black flex flex-col md:rounded-2xl rounded-[12px] overflow-hidden">
+      {backgroundMusic && backgroundMusic.length > 0 && (
+        <audio
+          ref={audioRef}
+          src={backgroundMusic[0].downloadUrl}
+          autoPlay
+          loop
+          playsInline
+          muted={
+            currentSlides[currentSlide]?.fileType === 'audio' ||
+            currentSlides[currentSlide]?.fileType === 'video'
+          }
+        />
+      )}
+
+      {/* Title and Description */}
+      <div className="bg-gradient-to-b from-black/80 to-transparent md:p-6 p-4 absolute w-full top-0 z-20">
+        <div className="text-white [overflow-wrap:anywhere]">
+          <h3 className="text-2xl font-bold line-clamp-2">{slideshowData.title}</h3>
+          <p className="text-white/80 mt-1 line-clamp-3">{slideshowData.description}</p>
+        </div>
+      </div>
+
+      {/* Slideshow */}
+      <div className="flex-1 flex items-center justify-center">
+        <div className="relative w-full">
+          <div className="relative w-full h-[400px] md:h-[500px] xl:h-[80vh]">
+            <Swiper
+              slidesPerView={1}
+              onSlideChange={(swiper) => setCurrentSlide(swiper.realIndex)}
+              modules={[Autoplay]}
+              autoplay={{
+                delay: parseInt(slideshowData.slideshowMetaData.duration) * 1000,
+                disableOnInteraction: false,
+                pauseOnMouseEnter: true,
+              }}
+              className="h-full md:rounded-2xl rounded-[12px]"
+              onSwiper={(swiper) => (swiperRef.current = swiper)}
+            >
+              {currentSlides.map((slide) => (
+                <SwiperSlide key={slide._id}>
+                  <div className="w-full h-full bg-gradient-to-br from-blue-400 to-purple-600 md:rounded-2xl rounded-[12px] flex items-center justify-center">
+                    {renderMedia(slide)}
+                    {slide.fileType === 'image' && (
+                      <div className="">
+                        {slide.title && (
+                          <div className="absolute bottom-[100px] w-fit left-1/2  -translate-x-1/2 bg-[#000]/50 rounded-[5px] right-0 flex items-center px-4 py-2">
+                            <h3 className="text-white text-[17px] leading-[24px] font-bold line-clamp-2 lg:max-w-[600px] max-w-[300px]">
+                              {slide.title}
+                            </h3>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                </SwiperSlide>
+              ))}
+              {/* Add disclaimer slide at the end */}
+              <SwiperSlide>
+                <div className="w-full h-full md:rounded-2xl rounded-[12px] overflow-hidden">
+                  <PlatformBranding variant="page" showDisclaimer={true} />
+                </div>
+              </SwiperSlide>
+            </Swiper>
+
+            {/* Slide controls */}
+            {/* <button
+              onClick={() => swiperRef.current?.slidePrev()}
+              disabled={isFirstSlide && !isPlaying}
+              className={`
+                absolute md:left-8 left-4 top-1/2 -translate-y-1/2 md:w-16 md:h-16 h-10 w-10 z-10
+                ${isFirstSlide && !isPlaying ? 'opacity-30 cursor-not-allowed' : 'hover:bg-white/30'}
+                bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center text-white
+                transition-all active:scale-90 focus:outline-none
+              `}
+              aria-label="Previous slide"
+            >
+              <ChevronLeft className="w-8 h-8" />
+            </button> */}
+            {/* <button
+              onClick={() => swiperRef.current?.slideNext()}
+              disabled={isLastSlide && !isPlaying}
+              className={`
+                absolute md:right-8 right-4 top-1/2 -translate-y-1/2 md:w-16 md:h-16 h-10 w-10 z-10
+                ${isLastSlide && !isPlaying ? 'opacity-30 cursor-not-allowed' : 'hover:bg-white/30'}
+                bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center text-white
+                transition-all active:scale-90 focus:outline-none
+              `}
+              aria-label="Next slide"
+            >
+              <ChevronRight className="w-8 h-8" />
+            </button> */}
+          </div>
+        </div>
+      </div>
+
+      {/* Bottom controls */}
+      <div className="bg-gradient-to-t from-black/80 to-transparent p-6 absolute bottom-0 z-20 w-full">
+        <div className="max-w-7xl mx-auto">
+          {/* Play/Pause and navigation */}
+          <div className="flex items-center justify-center space-x-6">
+            <button
+              onClick={() => swiperRef.current?.slidePrev()}
+              disabled={isFirstSlide && !isPlaying}
+              className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center text-white hover:bg-white/30 transition-all"
+              aria-label="Skip to first slide"
+            >
+              <ChevronLeft className="w-6 h-6" />
+            </button>
+            <button
+              onClick={togglePlayPause}
+              className="w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center text-white hover:bg-blue-700 transition-all shadow-lg"
+              aria-label={isPlaying ? 'Pause slideshow' : 'Play slideshow'}
+            >
+              {isPlaying ? <Pause className="w-8 h-8" /> : <Play className="w-8 h-8 ml-0.5" />}
+            </button>
+            <button
+              onClick={() => swiperRef.current?.slideNext()}
+              disabled={isLastSlide && !isPlaying}
+              className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center text-white hover:bg-white/30 transition-all"
+              aria-label="Skip to last slide"
+            >
+              <ChevronRight className="w-6 h-6" />
+            </button>
+          </div>
+
+          {/* Dots */}
+          <div className="mt-6 flex items-center justify-center space-x-2">
+            {[...currentSlides, { _id: 'disclaimer' }].map((_, index) => (
+              <button
+                key={index}
+                onClick={() => swiperRef.current?.slideTo(index)}
+                className={`
+                  w-2 h-2 rounded-full transition-all 
+                  ${currentSlide === index ? 'w-8 bg-white' : 'bg-white/40 hover:bg-white/60'}
+                `}
+                aria-label={`Go to slide ${index + 1}`}
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default SlideShowPreview;

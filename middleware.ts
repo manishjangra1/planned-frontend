@@ -1,0 +1,185 @@
+import { NextRequest, NextResponse } from "next/server";
+
+const protectedPaths = [
+  "/dashboard",
+  "/profile-settings",
+  "/my-preview",
+  "/slideshow",
+  "/timeline",
+  "/plans",
+  "/trusted-contacts",
+  "/update-password",
+  "/payment-settings",
+  "/support-tickets",
+  "/gallery",
+  "/user-transactions",
+  "/obituary",
+];
+
+const adminPaths = [
+  "/admin",
+  "/content-manage",
+  "/users",
+  "/trustees",
+  "/manage-plan",
+  "/all-transactions",
+  "/reports",
+  "/feature-management"
+];
+const trustedContactsPath = [
+  "/trusted", 
+  "/legacy-creators", 
+  "/legacy-creator",
+  "/request"
+];
+
+const shouldRefreshToken = (expiryTime: string | undefined): boolean => {
+  if (!expiryTime) return true;
+  try {
+    let expiryDate: Date;
+
+    if (expiryTime.endsWith("d")) {
+      const days = parseInt(expiryTime.slice(0, -1));
+      expiryDate = new Date(Date.now() + days * 24 * 60 * 60 * 1000);
+    } else if (/^\d+$/.test(expiryTime)) {
+      expiryDate = new Date(parseInt(expiryTime) * 1000);
+    } else {
+      expiryDate = new Date(expiryTime);
+      if (isNaN(expiryDate.getTime())) throw new Error("Invalid expiry");
+    }
+
+    const buffer = new Date(Date.now() + 30 * 60 * 1000); // 30 min buffer
+    return expiryDate < buffer;
+  } catch {
+    return true;
+  }
+};
+
+const refreshToken = async (
+  token: string,
+  retries = 2
+): Promise<{ newToken: string; expiryTime: string } | null> => {
+  try {
+    const baseURL = process.env.NEXT_PUBLIC_BASE_URL;
+    if (!baseURL) throw new Error("Missing BASE_URL");
+
+    const response = await fetch(`${baseURL}/api/v1/auth/refresh-token`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    if (response.ok) {
+      const data = await response.json();
+      return {
+        newToken: data.data.accessToken,
+        expiryTime: data.data.expiresIn,
+      };
+    }
+
+    if (response.status === 429 && retries > 0) {
+      await new Promise(res => setTimeout(res, 1000 * (3 - retries)));
+      return refreshToken(token, retries - 1);
+    }
+
+    return null;
+  } catch {
+    return null;
+  }
+};
+
+export async function middleware(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+
+  const token = request.cookies.get("token")?.value;
+  const expiryTime = request.cookies.get("expiryTime")?.value;
+  const role = request.cookies.get("role")?.value;
+
+  const isProtected = protectedPaths.some(path => pathname === path || pathname.startsWith(`${path}/`));
+  const isAdminPath = adminPaths.some(path => pathname === path || pathname.startsWith(`${path}/`));
+  const isTrustedPath = trustedContactsPath.some(path => pathname === path || pathname.startsWith(`${path}/`));
+
+  // Check if any protected path needs authentication
+  if ((isProtected || isAdminPath || isTrustedPath) && !token) {
+    const res = NextResponse.redirect(new URL("/login", request.url));
+    res.cookies.delete("token");
+    res.cookies.delete("expiryTime");
+    res.cookies.delete("role");
+    return res;
+  }
+
+  if (token && shouldRefreshToken(expiryTime)) {
+    const refreshResult = await refreshToken(token);
+
+    if (refreshResult) {
+      const response = NextResponse.next();
+
+      let maxAge = 7 * 24 * 60 * 60;
+      if (/^\d+$/.test(refreshResult.expiryTime)) {
+        maxAge = parseInt(refreshResult.expiryTime);
+      }
+
+      response.cookies.set("token", refreshResult.newToken, {
+        path: "/",
+        httpOnly: true,
+        sameSite: "strict",
+        secure: process.env.NODE_ENV === "production",
+        maxAge,
+      });
+
+      response.cookies.set("expiryTime", refreshResult.expiryTime, {
+        path: "/",
+        httpOnly: true,
+        sameSite: "strict",
+        secure: process.env.NODE_ENV === "production",
+        maxAge,
+      });
+
+      return response;
+    } else if (isProtected) {
+      const res = NextResponse.redirect(new URL("/login", request.url));
+      res.cookies.delete("token");
+      res.cookies.delete("expiryTime");
+      res.cookies.delete("role");
+      return res;
+    }
+  }
+
+  // Role-based access control
+  if (isAdminPath && role !== "admin") {
+    return NextResponse.redirect(new URL("/", request.url));
+  }
+
+  if (isTrustedPath && role !== "trusted_contact") {
+    // Allow admin to access trusted contact paths
+    if (role !== "admin") {
+      return NextResponse.redirect(new URL("/", request.url));
+    }
+  }
+
+  // Only redirect away from login/signup if token is valid and not expired
+  if ((pathname === "/login" || pathname === "/signup") && token) {
+    // Check if token needs refresh or is expired
+    if (shouldRefreshToken(expiryTime)) {
+      const refreshResult = await refreshToken(token);
+      if (!refreshResult) {
+        // Token is expired/invalid, allow access to login/signup
+        const res = NextResponse.next();
+        res.cookies.delete("token");
+        res.cookies.delete("expiryTime");
+        res.cookies.delete("role");
+        return res;
+      }
+    }
+    // Token is valid, redirect to home
+    return NextResponse.redirect(new URL("/", request.url));
+  }
+
+  return NextResponse.next();
+}
+
+export const config = {
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|img/|api/|_next/data).*)"],
+};

@@ -1,0 +1,166 @@
+import { useState, useEffect, useCallback, useMemo } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useAppDispatch, useAppSelector } from "@/app/store/hooks";
+import { getUserInfoData, getUserPlan } from "@/app/store/reducers/life.selector";
+import { setRole, setUserInfo } from "@/app/store/reducers/life.reducer";
+import { toast } from "sonner";
+import Cookies from "js-cookie";
+import appServiceInstance from "@/app/services/AppServices";
+import { clearAuthData, getSidebarItemsByRole, handleRouteRedirection } from "../helper/sidebar.helper";
+
+
+export const useSidebar = (setShowLogoutDialog: (show: boolean) => void) => {
+  const dispatch = useAppDispatch();
+  const router = useRouter();
+  const pathname = usePathname();
+  const userInfo = useAppSelector(getUserInfoData);
+  const userPlan = useAppSelector(getUserPlan);
+
+  // Check if user has an active plan
+  const hasActivePlan = userPlan ? true : false;
+
+  const [state, setState] = useState<SidebarState>({
+    isLoggingOut: false,
+    sidebarCollapsed: false,
+    activeSection: "profile",
+    activeSubSection: "contacts",
+    isHydrated: false,
+  });
+
+  // Hydration effect
+  useEffect(() => {
+    setState(prev => ({ ...prev, isHydrated: true }));
+  }, []);
+
+  // Update active section based on current pathname
+  useEffect(() => {
+    if (!state.isHydrated) return;
+    
+    // Map pathnames to sidebar sections
+    const pathToSection: Record<string, { section: string; subSection?: string }> = {
+      '/dashboard': { section: 'dashboard' },
+      '/profile-settings': { section: 'profile' },
+      '/gallery': { section: 'gallery' },
+      '/slideshow': { section: 'slideshow' },
+      '/timeline': { section: 'timeline' },
+      '/plans': { section: 'plans' },
+      '/user-transactions': { section: 'trancations' },
+      '/support-tickets': { section: 'support-tickets' },
+      '/obituary/trifold': { section: 'obituary', subSection: 'trifold-obituary' },
+      '/obituary/booklet': { section: 'obituary', subSection: 'booklet' },
+      '/obituary/voice': { section: 'obituary', subSection: 'voice-obituary' },
+      '/obituary/video': { section: 'obituary', subSection: 'video-obituary' },
+      '/trusted-contacts': { section: 'settings', subSection: 'contacts' },
+      '/update-password': { section: 'settings', subSection: 'password' },
+      // Admin routes
+      '/content-manage': { section: 'content' },
+      '/users': { section: 'Legacy Creators' },
+      '/trustees': { section: 'trustees' },
+      '/manage-plan': { section: 'mangae-plan' },
+      '/all-transactions': { section: 'allTransaction' },
+      '/reports': { section: 'reports' },
+      // Trusted contact routes
+      '/legacy-creators': { section: 'legacy_creator' },
+      '/request': { section: 'request' },
+    };
+    
+    const mapping = pathToSection[pathname];
+    if (mapping) {
+      setState(prev => ({
+        ...prev,
+        activeSection: mapping.section,
+        activeSubSection: mapping.subSection || '',
+      }));
+    }
+  }, [pathname, state.isHydrated]);
+
+  // Get display items based on role and plan
+  const displayItems = useMemo(() => {
+    console.log("User plan:", userPlan);
+    console.log("Has active plan:", hasActivePlan);
+    console.log("User role:", userInfo?.role);
+    return getSidebarItemsByRole(userInfo?.role, userPlan?.name, hasActivePlan);
+  }, [userInfo?.role, userPlan, hasActivePlan]);
+
+  // Update state helper
+  const updateState = useCallback((updates: Partial<SidebarState>) => {
+    setState(prev => ({ ...prev, ...updates }));
+  }, []);
+
+  // Handle logout confirmation
+  const handleLogoutConfirm = useCallback(async () => {
+    try {
+      updateState({ isLoggingOut: true });
+
+      // 1. Call API to invalidate session on server
+      await appServiceInstance.signOut();
+
+      // 2. Wait for local cleanup: cookies + Redux state
+      await clearAuthData(Cookies, dispatch, setUserInfo, setRole);
+
+      // 3. Show success toast
+      toast.success("Logged out successfully");
+
+      // 4. Navigate to login after cleanup
+      router.replace("/login");
+    } catch (error) {
+      console.error("Logout error:", error);
+      toast.error("An error occurred during logout");
+    } finally {
+      updateState({ isLoggingOut: false });
+      setShowLogoutDialog(false); // Show dialog only when done
+    }
+  }, [dispatch, router, setShowLogoutDialog, updateState]);
+
+  // Handle sidebar toggle
+  const toggleSidebar = useCallback(() => {
+    updateState({ sidebarCollapsed: !state.sidebarCollapsed });
+  }, [state.sidebarCollapsed, updateState]);
+
+  // Handle section click
+  const handleSectionClick = useCallback((item: any) => {
+    updateState({ activeSection: item.id });
+    if (item.id === "settings") {
+      updateState({ activeSubSection: "" });
+    } else if (item.url) {
+      router.push(item.url);
+    }
+  }, [router, updateState]);
+
+  // Handle subsection click
+  const handleSubSectionClick = useCallback((subItem: any) => {
+    updateState({ activeSubSection: subItem.id });
+    if (subItem.url) {
+      router.push(subItem.url);
+    }
+  }, [router, updateState]);
+
+  // Redirect to plans if no active plan
+  useEffect(() => {
+    if (!state.isHydrated) return;
+
+    if (userInfo?.role === "legacy_creator" && !hasActivePlan && pathname !== '/plans') {
+      console.log("Redirecting to plans - no active plan");
+      // Disable plans redirection for local development
+      if (process.env.NODE_ENV === 'development') {
+        console.log("Plans redirection disabled for local development");
+        return;
+      }
+      router.push('/plans');
+      toast.info('Please upgrade your plan to access this feature.');
+    }
+
+    handleRouteRedirection(pathname, userInfo?.role, router);
+  }, [pathname, userInfo?.role, router, state.isHydrated, hasActivePlan]);
+
+  return {
+    state,
+    userInfo,
+    displayItems,
+    handleLogoutConfirm,
+    toggleSidebar,
+    handleSectionClick,
+    handleSubSectionClick,
+    updateState,
+  };
+};

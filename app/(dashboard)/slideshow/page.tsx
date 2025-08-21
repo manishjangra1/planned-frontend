@@ -1,0 +1,757 @@
+'use client';
+
+import React, { useEffect, useState } from 'react';
+import { 
+  Plus, 
+  Edit2, 
+  Eye, 
+  Trash2, 
+  Play, 
+  Pause, 
+  SkipForward, 
+  SkipBack,
+  Settings,
+  Music,
+  Image,
+  Grid,
+  Maximize2,
+  Download,
+  Share2,
+  Sparkles,
+  Clock,
+  Camera,
+  Film,
+  Volume2,
+  VolumeX
+} from 'lucide-react';
+import appServiceInstance from '@/app/services/AppServices';
+import { toast } from 'sonner';
+import SlideViewer from '@/app/components/slideshow/SlideViewer';
+import { Skeleton, Chip, LinearProgress, Tooltip } from '@mui/material';
+import CreateSlideshowModal from '@/app/components/slideshow/CreateSlideshowModal';
+import EditSlideshowModal from '@/app/components/slideshow/EditSlideShowModal';
+import PreviewSlideshowModal from '@/app/components/slideshow/PreviewSlideshowModal';
+import GalleryDialog from '@/app/components/slideshow/GalleryDialog';
+import DeleteConfirmationDialog from '@/app/components/slideshow/DeleteConfirmationDialog';
+import { usePageAccess } from '@/app/hooks/usePageAccess';
+
+interface MediaItem {
+  _id: string;
+  downloadUrl: string;
+  title: string;
+  fileType: 'image' | 'audio' | 'video' | 'text';
+  fileSize?: number;
+  fileName?: string;
+  textContent?: string;
+}
+
+interface SlideshowMetaData {
+  duration: string;
+  transition: string;
+  backgroundMusic: MediaItem[];
+}
+
+interface SlideshowData {
+  title: string;
+  description: string;
+  mediaIds: MediaItem[];
+  slideShowMetaData: SlideshowMetaData;
+}
+
+const SlideshowPage: React.FC = () => {
+  usePageAccess(); // This will handle the access check and redirect
+
+  // State declarations
+  const [isMounted, setIsMounted] = useState(false);
+  const [currentSlide, setCurrentSlide] = useState(0);
+  const [currentSlides, setCurrentSlides] = useState<MediaItem[]>([]);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [showCreateModal, setShowCreateModal] = useState(false);
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [showPreviewModal, setShowPreviewModal] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const [slideshowData, setSlideshowData] = useState<SlideshowData>({
+    title: '',
+    description: '',
+    mediaIds: [],
+    slideShowMetaData: {
+      duration: '3',
+      transition: 'fade',
+      backgroundMusic: [],
+    },
+  });
+  const [slideshowId, setSlideshowId] = useState('');
+  const [editSlides, setEditSlides] = useState<MediaItem[]>([]);
+  const [selectMedia, setSelectMedia] = useState('image');
+  const [audioStates, setAudioStates] = useState<Record<string, {
+    isPlaying: boolean;
+    isMuted: boolean;
+    currentTime: number;
+    duration: number;
+  }>>({});
+  const [allMedia, setAllMedia] = useState<MediaItem[]>([]);
+  const [openGalleryDialog, setOpenGalleryDialog] = useState(false);
+  const [viewMode, setViewMode] = useState<'grid' | 'list' | 'filmstrip'>('filmstrip');
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [slideProgress, setSlideProgress] = useState(0);
+  const [isMuted, setIsMuted] = useState(false);
+
+  // Transition options
+  const transitions = [
+    { value: 'fade', label: 'Fade', icon: Sparkles },
+    { value: 'slide', label: 'Slide', icon: SkipForward },
+    { value: 'zoom', label: 'Zoom', icon: Maximize2 },
+    { value: 'flip', label: 'Flip', icon: Film },
+  ];
+
+  // Navigation handlers
+  const handlePrevSlide = () => {
+    setCurrentSlide((prev) => {
+      const imageSlides = currentSlides;
+      return prev === 0 ? imageSlides.length - 1 : prev - 1;
+    });
+    setSlideProgress(0);
+  };
+
+  const handleNextSlide = () => {
+    setCurrentSlide((prev) => {
+      const imageSlides = currentSlides;
+      return prev === imageSlides.length - 1 ? 0 : prev + 1;
+    });
+    setSlideProgress(0);
+  };
+
+  const togglePlayPause = () => {
+    setIsPlaying(!isPlaying);
+    if (!isPlaying) {
+      toast.success('Slideshow started');
+    } else {
+      toast.info('Slideshow paused');
+    }
+  };
+
+  const toggleFullscreen = () => {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen();
+      setIsFullscreen(true);
+    } else {
+      document.exitFullscreen();
+      setIsFullscreen(false);
+    }
+  };
+
+  const handleKeyPress = (e: KeyboardEvent) => {
+    switch(e.key) {
+      case 'ArrowLeft':
+        handlePrevSlide();
+        break;
+      case 'ArrowRight':
+        handleNextSlide();
+        break;
+      case ' ':
+        e.preventDefault();
+        togglePlayPause();
+        break;
+      case 'f':
+        toggleFullscreen();
+        break;
+      case 'm':
+        setIsMuted(!isMuted);
+        break;
+    }
+  };
+
+  // Modal handlers
+  const handleCreateSlideshow = () => {
+    setShowCreateModal(true);
+  };
+
+  const handleEditSlideshow = () => {
+    setEditSlides([...currentSlides]);
+    setShowEditModal(true);
+  };
+
+  const handleViewSlideshow = () => {
+    setShowPreviewModal(true);
+    setIsPlaying(true);
+  };
+
+  const deleteSlide = (index: number) => {
+    const newSlides = [...editSlides];
+    newSlides.splice(index, 1);
+    setEditSlides(newSlides);
+  };
+
+  // Media handlers - only allow image and text for slides
+  const handleAddSlide = (item: MediaItem) => {
+    // Only allow image and text types for slides
+    if (item.fileType !== 'image' && item.fileType !== 'text') {
+      toast.error('Only images and text can be added as slides');
+      return;
+    }
+
+    setSlideshowData((prev) => ({
+      ...prev,
+      mediaIds: prev.mediaIds.some((e) => e._id === item._id)
+        ? prev.mediaIds.filter((e) => e._id !== item._id)
+        : [...prev.mediaIds, item],
+    }));
+  };
+
+  const handleAddMusic = (item: MediaItem) => {
+    setSlideshowData((prev) => ({
+      ...prev,
+      slideShowMetaData: {
+        ...prev.slideShowMetaData,
+        backgroundMusic: prev.slideShowMetaData.backgroundMusic.some((e) => e._id === item._id)
+          ? [] // deselect if it's already selected
+          : [item], // replace with the new one
+      },
+    }));
+  };
+
+  // API calls
+  const getAllMedia = async () => {
+    setLoading(true);
+    try {
+      const response = await appServiceInstance.getAllMedia();
+      if (response?.status === 200) {
+        setAllMedia(response?.data?.data?.files || []);
+      }
+    } catch (err: any) {
+      // Don't show error for authentication issues (handled by interceptor)
+      if (err?.response?.status !== 401 && err?.response?.status !== 403) {
+        toast.error(err.message || 'Failed to fetch media');
+      }
+      console.error(err.message || 'Something went wrong');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSubmitSlideshow = async () => {
+    setLoading(true);
+    const payload = {
+      title: slideshowData.title,
+      description: slideshowData.description,
+      mediaIds: slideshowData.mediaIds.map((e) => e._id),
+      type: 'slideshow',
+      slideshowMetaData: slideshowData.slideShowMetaData,
+    };
+    try {
+      const response = await appServiceInstance.createSlideshow(payload);
+      if (response?.status === 200) {
+        toast.success('Slideshow created successfully!');
+        await handleGetSlideShow();
+        setShowCreateModal(false);
+      }
+    } catch (err: any) {
+      toast.error(err.message || 'Failed to create slideshow');
+      console.error(err.message || 'Something went wrong');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleGetSlideShow = async () => {
+    setLoading(true);
+    try {
+      const response = await appServiceInstance.getContent();
+      if (response?.status === 200) {
+        const slideshow = response?.data?.data?.content?.find((e: any) => e.type === 'slideshow');
+        if (slideshow) {
+          setCurrentSlides(slideshow.mediaIds || []);
+          setSlideshowId(slideshow._id || '');
+          setSlideshowData((prev) => ({
+            ...prev,
+            title: slideshow.title || '',
+            description: slideshow.description || '',
+            mediaIds: slideshow.mediaIds || [],
+            slideShowMetaData: slideshow.slideshowMetaData || prev.slideShowMetaData,
+          }));
+        }
+      }
+    } catch (err: any) {
+      toast.error(err.message || 'Failed to fetch slideshow');
+      console.error(err.message || 'Something went wrong');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleUpdateSlideShow = async () => {
+    if (!slideshowId) return;
+    setLoading(true);
+    const payload = {
+      mediaIds: editSlides.map((e) => e._id),
+      type: 'slideshow',
+      slideshowMetaData: slideshowData.slideShowMetaData,
+
+    };
+    try {
+      const response = await appServiceInstance.updateContent(slideshowId, payload);
+      if (response?.status === 200) {
+        toast.success('Slideshow updated successfully!');
+        await handleGetSlideShow();
+        setShowEditModal(false);
+      }
+    } catch (err: any) {
+      toast.error(err.message || 'Failed to update slideshow');
+      console.error(err.message || 'Something went wrong');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleDeleteSlideshow = async () => {
+    if (!slideshowId) return;
+    setLoading(true);
+    try {
+      const response = await appServiceInstance.deleteContent(slideshowId);
+      if (response?.status === 200) {
+        toast.success('Slideshow deleted successfully!');
+        setShowDeleteDialog(false);
+        window.location.reload();
+      }
+    } catch (err: any) {
+      toast.error(err.message || 'Failed to delete slideshow');
+      console.error(err.message || 'Something went wrong');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleShareSlideshow = () => {
+    // Implement share functionality
+    toast.info('Share functionality coming soon!');
+  };
+
+  const handleDownloadSlideshow = () => {
+    // Implement download functionality
+    toast.info('Download functionality coming soon!');
+  };
+
+  // Calculate statistics
+  const getStatistics = () => {
+    const imageCount = currentSlides.filter(s => s.fileType === 'image').length;
+    const textCount = currentSlides.filter(s => s.fileType === 'text').length;
+    const videoCount = currentSlides.filter(s => s.fileType === 'video').length;
+    const audioCount = currentSlides.filter(s => s.fileType === 'audio').length;
+    const totalDuration = currentSlides.length * parseInt(slideshowData.slideShowMetaData.duration);
+    
+    return { imageCount, textCount, videoCount, audioCount, totalDuration };
+  };
+
+  const stats = getStatistics();
+
+  // Effects
+  useEffect(() => {
+    getAllMedia();
+    handleGetSlideShow();
+    setIsMounted(true);
+  }, []);
+
+  useEffect(() => {
+    window.addEventListener('keydown', handleKeyPress);
+    return () => window.removeEventListener('keydown', handleKeyPress);
+  }, [currentSlide, isPlaying, isMuted]);
+
+  // Auto-play functionality with progress
+  useEffect(() => {
+    if (isPlaying && currentSlides.length > 0) {
+      const duration = parseInt(slideshowData.slideShowMetaData.duration) * 1000;
+      const progressInterval = setInterval(() => {
+        setSlideProgress((prev) => {
+          if (prev >= 100) {
+            handleNextSlide();
+            return 0;
+          }
+          return prev + (100 / (duration / 100));
+        });
+      }, 100);
+
+      return () => clearInterval(progressInterval);
+    } else {
+      setSlideProgress(0);
+    }
+  }, [isPlaying, currentSlide, slideshowData.slideShowMetaData.duration]);
+
+  // Initialize audio states
+  useEffect(() => {
+    const initialAudioStates = allMedia
+      .reduce((acc, item) => ({
+        ...acc,
+        [item._id]: { isPlaying: false, isMuted: false, currentTime: 0, duration: 0 },
+      }), {});
+    setAudioStates(initialAudioStates);
+  }, [allMedia]);
+
+  return (
+    <div className="min-h-screen bg-gray-50 p-4 md:p-6">
+      {/* Clean Professional Header */}
+      <div className="bg-white rounded-xl p-6 mb-6 shadow-sm border border-gray-200 max-w-7xl mx-auto">
+        <div className="flex flex-wrap gap-4 justify-between items-center">
+          <div>
+            <h1 className="text-2xl font-bold text-gray-800 mb-1">
+              Slideshow Studio
+            </h1>
+            <p className="text-sm text-gray-600">
+              Create beautiful slideshows with your photos and memories
+            </p>
+            {slideshowData.title && (
+              <div className="mt-3">
+                <p className="text-lg font-semibold text-[#425586]">{slideshowData.title}</p>
+                {slideshowData.description && (
+                  <p className="text-sm text-gray-600 mt-1">{slideshowData.description}</p>
+                )}
+              </div>
+            )}
+          </div>
+          
+          {!slideshowId ? (
+            <button
+              onClick={handleCreateSlideshow}
+              className="px-4 py-2 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-lg font-medium flex items-center gap-2 hover:shadow-lg transition-all duration-300"
+              aria-label="Create new slideshow"
+            >
+              <Plus className="w-4 h-4" />
+              Create Slideshow
+            </button>
+          ) : (
+            <div className="flex gap-2">
+              <button
+                onClick={handleEditSlideshow}
+                className="p-2 bg-white border border-gray-200 rounded-lg hover:shadow-md transition-all duration-200"
+                aria-label="Edit slideshow"
+              >
+                <Edit2 className="w-4 h-4 text-[#425586]" />
+              </button>
+              <button
+                onClick={handleViewSlideshow}
+                className="p-2 bg-white border border-gray-200 rounded-lg hover:shadow-md transition-all duration-200"
+                aria-label="View slideshow"
+              >
+                <Eye className="w-4 h-4 text-[#425586]" />
+              </button>
+              <button
+                onClick={() => setShowDeleteDialog(true)}
+                className="p-2 bg-white border border-red-200 rounded-lg hover:bg-red-50 hover:shadow-md transition-all duration-200"
+                aria-label="Delete slideshow"
+              >
+                <Trash2 className="w-4 h-4 text-red-500" />
+              </button>
+            </div>
+          )}
+        </div>
+
+        {/* Stats Cards */}
+        {slideshowId && (
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mt-6">
+            <div className="bg-white rounded-xl border border-gray-200 p-4 hover:shadow-md transition-all">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-xs text-gray-500 uppercase tracking-wider font-medium">Photos</p>
+                  <p className="text-2xl font-bold text-gray-900 mt-1">{stats.imageCount}</p>
+                </div>
+                <div className="p-2 rounded-lg bg-blue-50">
+                  <Image className="w-5 h-5 text-[#4A90E2]" />
+                </div>
+              </div>
+            </div>
+            
+            <div className="bg-white rounded-xl border border-gray-200 p-4 hover:shadow-md transition-all">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-xs text-gray-500 uppercase tracking-wider font-medium">Videos</p>
+                  <p className="text-2xl font-bold text-gray-900 mt-1">{stats.videoCount}</p>
+                </div>
+                <div className="p-2 rounded-lg bg-green-50">
+                  <Film className="w-5 h-5 text-green-500" />
+                </div>
+              </div>
+            </div>
+            
+            <div className="bg-white rounded-xl border border-gray-200 p-4 hover:shadow-md transition-all">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-xs text-gray-500 uppercase tracking-wider font-medium">Duration</p>
+                  <p className="text-2xl font-bold text-gray-900 mt-1">{stats.totalDuration}s</p>
+                </div>
+                <div className="p-2 rounded-lg bg-purple-50">
+                  <Clock className="w-5 h-5 text-purple-500" />
+                </div>
+              </div>
+            </div>
+            
+            <div className="bg-white rounded-xl border border-gray-200 p-4 hover:shadow-md transition-all">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-xs text-gray-500 uppercase tracking-wider font-medium">Music</p>
+                  <p className="text-2xl font-bold text-gray-900 mt-1">
+                    {slideshowData.slideShowMetaData.backgroundMusic.length}
+                  </p>
+                </div>
+                <div className="p-2 rounded-lg bg-amber-50">
+                  <Music className="w-5 h-5 text-amber-500" />
+                </div>
+              </div>
+            </div>
+            
+            <div className="bg-white rounded-xl border border-gray-200 p-4 hover:shadow-md transition-all">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-xs text-gray-500 uppercase tracking-wider font-medium">Transition</p>
+                  <p className="text-lg font-bold text-gray-900 mt-1 capitalize">
+                    {slideshowData.slideShowMetaData.transition}
+                  </p>
+                </div>
+                <div className="p-2 rounded-lg bg-indigo-50">
+                  <Sparkles className="w-5 h-5 text-indigo-500" />
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Main Content Area */}
+      {!slideshowId ? (
+        <div className="bg-white rounded-xl p-16 shadow-sm border border-gray-200 max-w-7xl mx-auto">
+          <div className="text-center max-w-lg mx-auto">
+            <div className="mb-6">
+              <div className="w-24 h-24 bg-gradient-to-r from-[#425586] to-[#4A90E2] rounded-full flex items-center justify-center mx-auto shadow-lg">
+                <Camera className="w-12 h-12 text-white" />
+              </div>
+            </div>
+            <h3 className="text-2xl font-bold text-gray-800 mb-2">No Slideshow Yet</h3>
+            <p className="text-gray-600 mb-8">Create your first slideshow to showcase your memories with beautiful transitions and music</p>
+            <button
+              onClick={handleCreateSlideshow}
+              className="px-6 py-3 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-lg font-medium hover:shadow-lg transition-all duration-300"
+              aria-label="Create new slideshow"
+            >
+              Create Your First Slideshow
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className="flex-1 w-full">
+          {/* Slideshow Container */}
+          <div className="bg-white rounded-xl shadow-sm overflow-hidden border border-gray-200 max-w-7xl mx-auto">
+            {/* Playback Controls Bar */}
+            {currentSlides.length > 0 && (
+              <div className="bg-gray-50 p-4 border-b border-gray-200">
+                <div className="flex items-center justify-between mb-3">
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={handlePrevSlide}
+                      className="p-2 bg-white border border-gray-200 rounded-lg hover:shadow-md transition-all duration-200"
+                      aria-label="Previous slide"
+                    >
+                      <SkipBack className="w-4 h-4 text-[#425586]" />
+                    </button>
+                    <button
+                      onClick={togglePlayPause}
+                      className="p-2.5 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-lg hover:shadow-lg transition-all duration-200"
+                      aria-label={isPlaying ? "Pause" : "Play"}
+                    >
+                      {isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5" />}
+                    </button>
+                    <button
+                      onClick={handleNextSlide}
+                      className="p-2 bg-white border border-gray-200 rounded-lg hover:shadow-md transition-all duration-200"
+                      aria-label="Next slide"
+                    >
+                      <SkipForward className="w-4 h-4 text-[#425586]" />
+                    </button>
+                    
+                    <div className="h-6 w-px bg-gray-300 mx-2"></div>
+                    
+                    <button
+                      onClick={() => setIsMuted(!isMuted)}
+                      className="p-2 bg-white border border-gray-200 rounded-lg hover:shadow-md transition-all duration-200"
+                      aria-label={isMuted ? "Unmute" : "Mute"}
+                    >
+                      {isMuted ? <VolumeX className="w-4 h-4 text-gray-400" /> : <Volume2 className="w-4 h-4 text-[#425586]" />}
+                    </button>
+                    
+                    <span className="text-sm text-gray-600 ml-2">
+                      Slide {currentSlide + 1} / {currentSlides.length}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-1 bg-white border border-gray-200 rounded-lg p-1">
+                      <Tooltip title="Filmstrip view">
+                        <button
+                          onClick={() => setViewMode('filmstrip')}
+                          className={`p-1.5 rounded ${viewMode === 'filmstrip' ? 'bg-[#425586] text-white' : 'text-gray-600 hover:bg-gray-100'}`}
+                        >
+                          <Film className="w-4 h-4" />
+                        </button>
+                      </Tooltip>
+                      <Tooltip title="Grid view">
+                        <button
+                          onClick={() => setViewMode('grid')}
+                          className={`p-1.5 rounded ${viewMode === 'grid' ? 'bg-[#425586] text-white' : 'text-gray-600 hover:bg-gray-100'}`}
+                        >
+                          <Grid className="w-4 h-4" />
+                        </button>
+                      </Tooltip>
+                    </div>
+                    
+                    <button
+                      onClick={handleShareSlideshow}
+                      className="p-2 bg-white border border-gray-200 rounded-lg hover:shadow-md transition-all duration-200"
+                      aria-label="Share"
+                    >
+                      <Share2 className="w-4 h-4 text-[#425586]" />
+                    </button>
+                    
+                    <button
+                      onClick={handleDownloadSlideshow}
+                      className="p-2 bg-white border border-gray-200 rounded-lg hover:shadow-md transition-all duration-200"
+                      aria-label="Download"
+                    >
+                      <Download className="w-4 h-4 text-[#425586]" />
+                    </button>
+
+                    <button
+                      onClick={toggleFullscreen}
+                      className="p-2 bg-white border border-gray-200 rounded-lg hover:shadow-md transition-all duration-200"
+                      aria-label="Toggle fullscreen"
+                    >
+                      <Maximize2 className="w-4 h-4 text-[#425586]" />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Progress Bar */}
+                {isPlaying && (
+                  <LinearProgress 
+                    variant="determinate" 
+                    value={slideProgress} 
+                    className="rounded-full"
+                    sx={{
+                      height: 4,
+                      backgroundColor: 'rgba(66, 85, 134, 0.1)',
+                      '& .MuiLinearProgress-bar': {
+                        background: 'linear-gradient(90deg, #425586 0%, #4A90E2 100%)',
+                        borderRadius: 2,
+                      }
+                    }}
+                  />
+                )}
+              </div>
+            )}
+
+            <SlideViewer
+              slides={currentSlides}
+              currentSlide={currentSlide}
+              onPrevSlide={handlePrevSlide}
+              onNextSlide={handleNextSlide}
+              onSelectSlide={setCurrentSlide}
+              viewMode={viewMode}
+              isPlaying={isPlaying}
+              transition={slideshowData.slideShowMetaData.transition}
+            />
+          </div>
+
+          {/* Keyboard Shortcuts Info */}
+          {currentSlides.length > 0 && (
+            <div className="mt-4 max-w-7xl mx-auto">
+              <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-200">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <Settings className="w-4 h-4 text-gray-500" />
+                    <span className="text-sm font-medium text-gray-700">Keyboard Shortcuts</span>
+                  </div>
+                  <div className="flex gap-4 text-xs text-gray-600">
+                    <span className="flex items-center gap-1">
+                      <kbd className="px-1.5 py-0.5 bg-gray-100 rounded border border-gray-300">←</kbd> Previous
+                    </span>
+                    <span className="flex items-center gap-1">
+                      <kbd className="px-1.5 py-0.5 bg-gray-100 rounded border border-gray-300">→</kbd> Next
+                    </span>
+                    <span className="flex items-center gap-1">
+                      <kbd className="px-1.5 py-0.5 bg-gray-100 rounded border border-gray-300">Space</kbd> Play/Pause
+                    </span>
+                    <span className="flex items-center gap-1">
+                      <kbd className="px-1.5 py-0.5 bg-gray-100 rounded border border-gray-300">F</kbd> Fullscreen
+                    </span>
+                    <span className="flex items-center gap-1">
+                      <kbd className="px-1.5 py-0.5 bg-gray-100 rounded border border-gray-300">M</kbd> Mute
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Modals and Dialogs */}
+      <CreateSlideshowModal
+        isOpen={showCreateModal}
+        onClose={() => setShowCreateModal(false)}
+        slideshowData={slideshowData}
+        setSlideshowData={setSlideshowData}
+        transitions={transitions}
+        selectMedia={selectMedia}
+        setSelectMedia={setSelectMedia}
+        allMedia={allMedia}
+        audioStates={audioStates}
+        setAudioStates={setAudioStates}
+        handleAddSlide={handleAddSlide}
+        handleAddMusic={handleAddMusic}
+        handleSubmit={handleSubmitSlideshow}
+        loading={loading}
+      />
+
+      <EditSlideshowModal
+        isOpen={showEditModal}
+        onClose={() => setShowEditModal(false)}
+        editSlides={editSlides}
+        setEditSlides={setEditSlides}
+        deleteSlide={deleteSlide}
+        setOpenGalleryDialog={setOpenGalleryDialog}
+        setShowDeleteDialog={setShowDeleteDialog}
+        handleUpdate={handleUpdateSlideShow}
+        loading={loading}
+        allData={slideshowData}
+        setAllData={setSlideshowData}
+      />
+
+      <PreviewSlideshowModal
+        isOpen={showPreviewModal}
+        onClose={() => {
+          setShowPreviewModal(false);
+          setIsPlaying(false);
+        }}
+        slideshowData={slideshowData}
+        currentSlides={currentSlides}
+        backgroundMusic={slideshowData.slideShowMetaData.backgroundMusic}
+      />
+
+      <DeleteConfirmationDialog
+        isOpen={showDeleteDialog}
+        onClose={() => setShowDeleteDialog(false)}
+        handleDelete={handleDeleteSlideshow}
+        loading={loading}
+      />
+
+      <GalleryDialog
+        isOpen={openGalleryDialog}
+        onClose={() => setOpenGalleryDialog(false)}
+        selectMedia={selectMedia}
+        setSelectMedia={setSelectMedia}
+        allMedia={allMedia}
+        editSlides={editSlides}
+        setEditSlides={setEditSlides}
+      />
+    </div>
+  );
+};
+
+export default SlideshowPage;

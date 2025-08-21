@@ -1,0 +1,525 @@
+'use client';
+
+import React, { useEffect, useState } from 'react';
+import Datetime from 'react-datetime';
+import 'react-datetime/css/react-datetime.css';
+import { z } from 'zod';
+import Button from '@/app/components/ui/Button';
+import InputWithLabel from '@/app/components/ui/InputWithLabel';
+import { toast } from 'sonner';
+import appServiceInstance from '@/app/services/AppServices';
+import { Dialog } from '@mui/material';
+import { AlertCircle, Check, CheckCircle, Mail, MoreVertical, Plus, Search, Send, Shield, Trash2, User, Users, X } from 'lucide-react';
+import AlertDialog from '@/app/components/popups/AlertDialog';
+
+// Schema with datetime as string
+const contactsSchema = z.object({
+  name: z.string().min(1, 'Name is required'),
+  email: z.string().min(1, 'Email is required').email('Invalid email'),
+  datetime: z.string().min(1, 'Date and Time is required'),
+});
+
+type ContactsType = z.infer<typeof contactsSchema>;
+
+const Page = () => {
+  const [open, setOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [contacts, setContacts] = useState<ContactsType>({
+    name: '',
+    email: '',
+    datetime: '',
+  });
+  const [errors, setErrors] = useState({
+    name: '',
+    email: '',
+    datetime: '',
+    api: '',
+  });
+  const [loading, setLoading] = useState(true);
+  const [isMounted, setIsMounted] = useState(false);
+  const [trustedContacts, setTrustedContacts] = useState([]);
+  const [resentLoading, setResentLoading] = useState(false);
+  const [selectedContactId, setSelectedContactId] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedFilter, setSelectedFilter] = useState('all');
+  const [selectedContactName, setSelectedContactName] = useState('');
+
+  const handleBlur = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { id, value } = e.target;
+    try {
+      (contactsSchema.shape as any)[id as keyof ContactsType].parse(value);
+      setErrors((prev) => ({
+        ...prev,
+        [id]: '',
+      }));
+    } catch (error: any) {
+      if (error instanceof z.ZodError) {
+        setErrors((prev) => ({
+          ...prev,
+          [id]: error.errors[0].message,
+        }));
+      }
+    }
+  };
+
+  const handleClose = () => {
+    setOpen(false);
+  }
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { id, value } = e.target;
+    setContacts((prev) => ({
+      ...prev,
+      [id]: value,
+    }));
+    // Clear error when user types
+    if (errors[id as keyof typeof errors]) {
+      setErrors((prev) => ({
+        ...prev,
+        [id]: '',
+      }));
+    }
+  };
+
+  const handleDateChange = (val: moment.Moment | string) => {
+    if (typeof val !== 'string' && val.toISOString) {
+      setContacts((prev) => ({
+        ...prev,
+        datetime: val.toISOString(),
+      }));
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    const result = contactsSchema.safeParse(contacts);
+    if (!result.success) {
+      console.log('Validation errors:', result.error.format());
+      setErrors((prev: any) => ({
+        ...prev,
+        datetime: result?.error?.format()?.datetime?._errors?.[0] || 'Invalid datetime',
+      }));
+    } else {
+      setLoading(true);
+      const payload = {
+        name: contacts.name,
+        email: contacts.email,
+      };
+
+      try {
+        const response = await appServiceInstance.addTrustedContacts(payload);
+        if (response?.status === 201) {
+          toast.success("Person added successfully!");
+          handleClose();
+
+          getTrustedContacts(); // Refresh the list
+        } else {
+          toast.error(response?.data?.message || "Failed to add person");
+        }
+      } catch (error: any) {
+        toast.error(error?.message || "Failed to add person");
+      } finally {
+        setLoading(false);
+        handleClose();
+        setContacts({
+          name: '',
+          email: '',
+          datetime: '',
+        });
+      }
+    }
+  };
+
+  const getTrustedContacts = async () => {
+    try {
+      const response = await appServiceInstance.getTrustedContacts();
+
+      if (response?.status === 200) {
+        console.log("Trusted contacts response:", response.data.data);
+        const contacts = response?.data?.data?.trustedContacts || [];
+
+        // Validate each contact has an ID before setting state
+        const validContacts = contacts.filter((contact: any) => contact && (contact._id || contact.id));
+        if (validContacts.length !== contacts.length) {
+          console.warn("Some contacts are missing IDs:", contacts);
+        }
+
+        // Add status and other UI properties if they don't exist
+        const enhancedContacts = validContacts.map((contact: any) => ({
+          ...contact,
+          id: contact._id || contact.id,
+          status: contact.status || 'pending',
+          addedDate: contact.createdAt || new Date().toISOString(),
+          role: contact.role || 'Trusted Contact'
+        }));
+
+        setTrustedContacts(enhancedContacts);
+      } else {
+        toast.error(response?.data?.message || "Failed to fetch trusted contacts");
+      }
+    } catch (error: any) {
+      console.error("Error fetching trusted contacts:", error);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  const handleDeleteClose = () => {
+    setDeleteOpen(false);
+  }
+
+  const hanldeDeleteConfirm = async () => {
+    setLoading(true);
+    console.log("Attempting to delete contact with ID:", selectedContactId);
+
+    if (!selectedContactId) {
+      console.error("No contact ID selected for deletion");
+      setLoading(false);
+      return;
+    }
+
+    try {
+      const response = await appServiceInstance.deleteTrustedContact(selectedContactId);
+      if (response?.status === 200) {
+        toast.success("Trusted Contact deleted successfully!");
+        setDeleteOpen(false);
+        // Reset the selected ID after successful deletion
+        setSelectedContactId('');
+        // Refresh the contacts list
+        getTrustedContacts();
+      } else {
+        toast.error(response?.data?.message || "Failed to delete trusted contact");
+      }
+    } catch (error: any) {
+      console.error("Error deleting contact:", error);
+      toast.error("An error occurred while deleting the contact");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  const handleDeleteContact = (id: string, name: string) => {
+    setSelectedContactId(id);
+    setSelectedContactName(name);
+    setDeleteOpen(true);
+  }
+
+  const getStatusStyle = (status: string) => {
+    switch (status) {
+      case 'active':
+        return 'bg-green-100 text-green-700';
+      case 'pending':
+        return 'bg-yellow-100 text-yellow-700';
+      case 'inactive':
+        return 'bg-gray-100 text-gray-700';
+      case 'rejected':
+        return 'bg-red-100 text-red-700';
+      default:
+        return 'bg-gray-100 text-gray-700';
+    }
+  };
+
+  const handleResendInvite = async (contact: any) => {
+    if (resentLoading) return; // Prevent multiple clicks while loading
+
+    setResentLoading(true);
+    // const contactId = contact.id || contact._id;
+
+    try {
+      // Create payload for resending invitation
+      const payload = {
+        name: contact.name,
+        email: contact.email,
+      };
+
+      const response = await appServiceInstance.addTrustedContacts(payload);
+
+      if (response?.status === 201) {
+        toast.success("Invitation resent successfully!");
+        setResentLoading(false);
+
+        getTrustedContacts(); // Refresh the list to update status if needed
+      } else {
+        toast.error(response?.data?.message || "Failed to resend invitation");
+      }
+    } catch (error: any) {
+      toast.error(error?.message || "Failed to resend invitation");
+      setResentLoading(false);
+
+    }
+  };
+
+  useEffect(() => {
+    setIsMounted(true);
+
+  }, []);
+  useEffect(() => {
+    if (isMounted) {
+      getTrustedContacts();
+    }
+  }, [isMounted]);
+
+  const filteredContacts = trustedContacts.filter((contact: any) => {
+    const matchesSearch = contact.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      contact.email?.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesFilter = selectedFilter === 'all' || contact.status === selectedFilter;
+    return matchesSearch && matchesFilter;
+  });
+
+
+
+  return (
+
+    <div className="flex flex-col justify-center w-full mt-10 min-h-screen bg-gradient-to-br from-[#F9FAFB] via-[#F8FAFC] to-[#F1F5F9] p-6">
+
+      <div className="bg-white/80 backdrop-blur-xl md:rounded-3xl rounded-[12px] mb-10 shadow-2xl border border-white/20 p-8 max-w-7xl mx-auto">
+        {/* Content Header */}
+        <div className="flex justify-between items-center mb-8">
+          <h2 className="text-[24px] md:text-[30px] font-semibold text-gray-800">Add Trusted Contacts</h2>
+          <button
+            onClick={() => setOpen(true)}
+            className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-xl font-medium hover:scale-105 hover:[box-shadow:-1px_-1px_0_#000,0px_1px_0_#000,1px_0px_0_#000,-1px_3px_0_#000,0px_5px_0_#000] transition-all duration-300 shadow-lg cursor-pointer"
+          >
+            Add
+            <Plus className="w-5 h-5" />
+          </button>
+        </div>
+
+        {/* Search and Filter */}
+        <div className="flex flex-col sm:flex-row gap-4 mb-8 z-20">
+          <div className="flex-1 relative z-3">
+            <Search className="w-5 h-5 text-gray-400 absolute z-20 left-3 top-1/2 transform -translate-y-1/2" />
+            <input
+              type="text"
+              placeholder="Search contacts..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-10 pr-4 py-3 bg-[#F8FAFC]/50 border border-gray-200 rounded-xl focus:outline-none  transition-all"
+            />
+          </div>
+          <div className="flex gap-2">
+            <select
+              value={selectedFilter}
+              onChange={(e) => setSelectedFilter(e.target.value)}
+              className="px-4 py-3 bg-[#F8FAFC]/50 border border-gray-200 rounded-xl focus:outline-none "
+            >
+              <option value="all">All Status</option>
+              <option value="active">Active</option>
+              <option value="pending">Pending</option>
+              <option value="inactive">Inactive</option>
+            </select>
+          </div>
+        </div>
+
+        {/* Contacts Grid */}
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {filteredContacts.map((contact: any) => (
+            <div key={contact.id} className="bg-gradient-to-br from-white to-gray-50 border border-[#425586]/10 rounded-2xl p-6 hover:shadow-xl hover:scale-105 transition-all duration-300 group hover:border-[#4A90E2]/30">
+              <div className="flex items-start justify-between mb-4">
+                <div className="flex items-center gap-4">
+                  <div className="w-16 h-16 bg-[#F8FAFC] rounded-full flex items-center justify-center">
+                    {contact.avatar ? (
+                      <img src={contact.avatar} alt={contact.name} className="w-full h-full rounded-full object-cover" />
+                    ) : (
+                      <User className="w-8 h-8 text-[#425586]" />
+                    )}
+                  </div>
+                  <div>
+                    <h3 className="font-semibold text-gray-800 text-lg">{contact.name}</h3>
+                    <p className="text-sm text-gray-500">{contact.role}</p>
+                  </div>
+                </div>
+                <button className="opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer">
+                  <MoreVertical className="w-5 h-5 text-gray-400 hover:text-gray-600" />
+                </button>
+              </div>
+
+              <div className="space-y-3">
+                <div className="flex items-center gap-2 text-sm">
+                  <Mail className="w-4 h-4 text-gray-400" />
+                  <span className="text-gray-600">{contact.email}</span>
+                </div>
+
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-medium text-gray-700">Status:</span>
+                    <span className={`flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium ${getStatusStyle(contact.status)}`}>
+                      {contact.status === 'active' && <CheckCircle className="w-4 h-4" />}
+                      {contact.status === 'pending' && <AlertCircle className="w-4 h-4" />}
+                      {contact.status === 'inactive' && <X className="w-4 h-4" />}
+                      {contact.status.toUpperCase()}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="text-xs text-gray-400">
+                  Added on {new Date(contact.addedDate).toLocaleDateString()}
+                </div>
+              </div>
+
+              <div className="flex gap-2 mt-6">
+                {(contact.status === 'pending' || contact.status === 'rejected') && (
+                  <button
+                    className={`flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-[#F8FAFC]/50 ${resentLoading ? 'opacity-50 cursor-not-allowed' : ''} text-[#425586] rounded-lg font-medium hover:bg-[#F1F5F9] transition-colors text-sm cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed`}
+                    onClick={() => handleResendInvite(contact)}
+                    disabled={loading}
+                  >
+                    <Send className="w-4 h-4" />
+                    {resentLoading ? 'Resend Invite...' : 'Resend Invite'}
+                  </button>
+                )}
+                <button
+                  onClick={() => handleDeleteContact(contact.id, contact.name)}
+                  className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-red-50 text-red-600 rounded-lg font-medium hover:bg-red-100 hover:scale-105 hover:shadow-md transition-all duration-300 text-sm cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                  disabled={loading}
+                >
+                  <Trash2 className="w-4 h-4" />
+                  Delete
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Empty State */}
+        {filteredContacts.length === 0 && (
+          <div className="text-center py-12">
+            <Users className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+            <h3 className="text-lg font-medium text-gray-600 mb-2">No contacts found</h3>
+            <p className="text-gray-400">Try adjusting your search or filter criteria</p>
+          </div>
+        )}
+
+        {/* Info Section */}
+        <div className="mt-12 bg-[#F8FAFC]/50 rounded-xl p-6">
+          <div className="flex items-start gap-4">
+            <Shield className="w-6 h-6 text-[#425586] flex-shrink-0 mt-1" />
+            <div>
+              <h4 className="font-semibold text-gray-800 mb-2">About Trusted Contacts</h4>
+              <p className="text-sm text-gray-600 mb-3">
+                Trusted contacts are individuals you authorize to access your important documents and information when needed.
+                They will receive an invitation email and must accept it to become active.
+              </p>
+              <ul className="text-sm text-gray-600 space-y-1">
+                <li className="flex items-start gap-2">
+                  <Check className="w-4 h-4 text-green-500 flex-shrink-0 mt-0.5" />
+                  <span>Contacts can only access information you specifically share with them</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <Check className="w-4 h-4 text-green-500 flex-shrink-0 mt-0.5" />
+                  <span>You can revoke access at any time</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <Check className="w-4 h-4 text-green-500 flex-shrink-0 mt-0.5" />
+                  <span>All activities are logged for your security</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <Dialog
+        open={open}
+        onClose={() => { handleClose() }}
+        aria-labelledby="alert-dialog-title"
+        aria-describedby="alert-dialog-description"
+        maxWidth="sm"
+        fullWidth
+        // 1: Let the Paper overflow
+        PaperProps={{
+          sx: {
+            overflow: 'visible',
+            p: 0,
+            m: 0,
+            borderRadius: '20px',
+          }
+        }}
+
+        // 2: Let the Dialog container overflow
+        sx={{
+          '& .MuiDialog-container': {
+            overflow: 'visible',
+          }
+        }}
+      >
+        <div className="p-6 border-b border-gray-200">
+          <div className="flex items-center justify-between">
+            <h3 className="text-xl font-bold text-gray-800">Add New Contact</h3>
+            <button
+              onClick={() => handleClose()}
+              className="w-8 h-8 bg-gray-100 rounded-full flex items-center justify-center hover:bg-gray-200 transition-colors"
+            >
+              <X className="w-4 h-4 text-gray-600" />
+            </button>
+          </div>
+        </div>
+        <form
+          onSubmit={handleSubmit}
+          className="flex flex-col gap-3 md:rounded-3xl rounded-[15px] p-6"
+        >
+
+          <InputWithLabel
+            id="name"
+            label="Name"
+            placeholder="John Doe"
+            type="text"
+            onChange={handleInputChange}
+            onBlur={handleBlur}
+            value={contacts.name}
+            error={errors?.name}
+          />
+
+          <InputWithLabel
+            id="email"
+            label="Email"
+            placeholder="example@gmail.com"
+            type="email"
+            onChange={handleInputChange}
+            onBlur={handleBlur}
+            value={contacts.email}
+            error={errors?.email}
+          />
+
+          <label className="text-sm font-medium text-gray-700 mb-2">Select Date & Time</label>
+          <div className='relative'>
+            <Datetime
+              value={contacts.datetime ? new Date(contacts.datetime) : undefined}
+              onChange={handleDateChange}
+              className="custom-datetime-input"
+              inputProps={{
+                placeholder: "--Select a date and time.--",
+                className: "w-full border border-gray-300 rounded-xl py-3 px-4"
+              }}
+            />
+            {errors?.datetime && <p className="text-red-500 mt-1">{errors?.datetime}</p>}
+          </div>
+
+          <div className='flex justify-end gap-4 mt-3'>
+            <Button variant='secondary' className='w-full' onClick={handleClose} >Cancel</Button>
+            <Button type="submit" isLoading={loading} className='w-full' >Send Invitation</Button>
+          </div>
+
+          {/* <Button type="submit" isLoading={loading} >Add Person</Button> */}
+        </form>
+      </Dialog>
+
+      {/* delete Dialog */}
+      <AlertDialog
+        open={deleteOpen}
+        handleClose={handleDeleteClose}
+        handleConfirm={hanldeDeleteConfirm}
+        confirmText="Delete Contact"
+        cancelText="Cancel"
+        title="Delete Trusted Contact"
+        description={`Are you sure you want to delete ${selectedContactName || 'this trusted contact'}?`}
+        isLoading={loading}
+        icon={<Trash2 className="w-8 h-8 text-red-600" />}
+      />
+
+    </div>
+  );
+};
+
+export default Page;

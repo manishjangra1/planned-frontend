@@ -1,0 +1,486 @@
+"use client";
+
+import React, { useRef, useState, useEffect } from "react";
+import { 
+  Play, 
+  Pause, 
+  Volume2, 
+  Download, 
+  Share2, 
+  Heart,
+  Music,
+  Mic,
+  Calendar,
+  MapPin,
+  Users,
+  Clock
+} from "lucide-react";
+import { MdForward10, MdReplay10 } from "react-icons/md";
+import QRCode from "react-qr-code";
+import { toast } from "sonner";
+import FeatureGate from "../packages/FeatureGate";
+import packageServiceInstance from "@/app/services/packageService";
+
+const VoiceObituary = ({ data, loading }: any) => {
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const [volume, setVolume] = useState(1);
+  const [showVolumeSlider, setShowVolumeSlider] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [showShareModal, setShowShareModal] = useState(false);
+
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    const updateTime = () => setCurrentTime(audio.currentTime);
+    const updateDuration = () => {
+      setDuration(audio.duration);
+      setIsLoading(false);
+    };
+    const handleEnded = () => setIsPlaying(false);
+    const handleCanPlay = () => setIsLoading(false);
+
+    audio.addEventListener('timeupdate', updateTime);
+    audio.addEventListener('loadedmetadata', updateDuration);
+    audio.addEventListener('ended', handleEnded);
+    audio.addEventListener('canplay', handleCanPlay);
+
+    return () => {
+      audio.removeEventListener('timeupdate', updateTime);
+      audio.removeEventListener('loadedmetadata', updateDuration);
+      audio.removeEventListener('ended', handleEnded);
+      audio.removeEventListener('canplay', handleCanPlay);
+    };
+  }, []);
+
+  const handlePlayPause = () => {
+    if (!audioRef.current) return;
+
+    if (isPlaying) {
+      audioRef.current.pause();
+    } else {
+      audioRef.current.play();
+    }
+    setIsPlaying(!isPlaying);
+  };
+
+  const handleSeek = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const newTime = parseFloat(e.target.value);
+    if (audioRef.current) {
+      audioRef.current.currentTime = newTime;
+      setCurrentTime(newTime);
+    }
+  };
+
+  const handleVolumeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const newVolume = parseFloat(e.target.value);
+    if (audioRef.current) {
+      audioRef.current.volume = newVolume;
+      setVolume(newVolume);
+    }
+  };
+
+  const formatTime = (time: number) => {
+    if (isNaN(time)) return "0:00";
+    const minutes = Math.floor(time / 60);
+    const seconds = Math.floor(time % 60);
+    return `${minutes}:${seconds.toString().padStart(2, '0')}`;
+  };
+
+  const handleDownload = async () => {
+    try {
+      // Check if user can download
+      const canDownload = await packageServiceInstance.canDownload();
+      if (!canDownload) {
+        toast.error('Download limit reached or subscription expired');
+        return;
+      }
+
+      if (data?.content?.selectedMedia?.downloadUrl) {
+        // Track the download
+        await packageServiceInstance.trackDownload('voice_obituary', data._id || 'unknown');
+        
+        const link = document.createElement('a');
+        link.href = data.content.selectedMedia.downloadUrl;
+        link.download = `memorial-${data?.user?.name || 'audio'}.mp3`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        
+        // Get remaining downloads
+        const remaining = await packageServiceInstance.getDownloadsRemaining();
+        toast.success(`Audio memorial downloaded! ${remaining} downloads remaining`);
+      }
+    } catch (error) {
+      console.error('Download error:', error);
+      toast.error('Failed to download audio memorial');
+    }
+  };
+
+  const handleShare = () => {
+    const shareUrl = window.location.href;
+    navigator.clipboard.writeText(shareUrl);
+    toast.success('Memorial link copied to clipboard!');
+  };
+
+  if (loading) {
+    return (
+      <div className="flex justify-center items-center min-h-[600px]">
+        <div className="text-center">
+          <div className="relative w-20 h-20 mx-auto mb-4">
+            <div className="absolute inset-0 rounded-full border-4 border-gray-200"></div>
+            <div className="absolute inset-0 rounded-full border-4 border-[#425586] border-t-transparent animate-spin"></div>
+          </div>
+          <p className="text-gray-600 font-medium">Loading voice memorial...</p>
+        </div>
+      </div>
+    );
+  }
+  
+  // Check if data exists
+  if (!data) {
+    return (
+      <div className="flex justify-center items-center min-h-[600px]">
+        <div className="text-center">
+          <div className="w-20 h-20 mx-auto mb-4 text-gray-400">
+            <Music className="w-full h-full" />
+          </div>
+          <h2 className="text-2xl font-bold text-gray-700 mb-2">No Voice Memorial Found</h2>
+          <p className="text-gray-600">Please create a voice obituary first.</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Extract user info
+  const userName = data?.user?.name || "A Beloved Soul";
+  // Handle both direct URL and media object formats
+  const profileImage = data?.content?.profileImage?.downloadUrl || data?.content?.profileImage || "";
+  const description = data?.content?.description || "";
+  const audioUrl = data?.content?.selectedMedia?.downloadUrl;
+  const birthDate = data?.user?.birthDate;
+  const deathDate = data?.user?.deathDate;
+  const location = data?.user?.location;
+
+  return (
+    <div className="w-full">
+      {/* Hero Section with Image */}
+      <div className="relative">
+        {/* Background Pattern */}
+        <div className="absolute inset-0 opacity-5">
+          <div className="absolute inset-0" style={{
+            backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23425586' fill-opacity='0.4'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
+          }}></div>
+        </div>
+
+        <div className="max-w-6xl mx-auto px-4 py-12 relative">
+          <div className="text-center mb-8">
+            <div className="inline-block px-4 py-2 bg-white/80 backdrop-blur-sm rounded-full shadow-sm mb-4">
+              <span className="text-sm font-medium text-gray-600 flex items-center gap-2">
+                <Music className="w-4 h-4" />
+                Voice Memorial
+              </span>
+            </div>
+            <h1 className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-[#425586] to-[#7B68EE] bg-clip-text text-transparent mb-3">
+              In Loving Memory
+            </h1>
+            <p className="text-xl text-gray-700 font-medium">{userName}</p>
+            {birthDate && deathDate && (
+              <p className="text-gray-600 mt-2 flex items-center justify-center gap-2">
+                <Calendar className="w-4 h-4" />
+                {new Date(birthDate).toLocaleDateString()} - {new Date(deathDate).toLocaleDateString()}
+              </p>
+            )}
+          </div>
+
+          {/* Main Content Card */}
+          <div className="bg-white rounded-3xl shadow-2xl overflow-hidden">
+            {/* Profile Section */}
+            <div className="bg-gradient-to-br from-[#425586] to-[#7B68EE] p-8 md:p-12">
+              <div className="max-w-4xl mx-auto">
+                <div className="grid md:grid-cols-2 gap-8 items-center">
+                  {/* Profile Image */}
+                  <div className="flex justify-center">
+                    <div className="relative">
+                      <div className="absolute -inset-4 bg-white/20 rounded-full blur-xl"></div>
+                      <div className="relative w-64 h-64 md:w-80 md:h-80 rounded-full overflow-hidden border-4 border-white/30 shadow-2xl">
+                        <img
+                          src={profileImage || "/img/default-avatar.jpg"}
+                          alt={userName}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                      {/* Decorative elements */}
+                      <div className="absolute -top-4 -right-4 w-12 h-12 bg-white/30 rounded-full blur-lg animate-pulse"></div>
+                      <div className="absolute -bottom-4 -left-4 w-16 h-16 bg-white/20 rounded-full blur-xl animate-pulse" style={{ animationDelay: '1s' }}></div>
+                    </div>
+                  </div>
+
+                  {/* Info Section */}
+                  <div className="text-white text-center md:text-left">
+                    <h2 className="text-3xl md:text-4xl font-bold mb-4">{userName}</h2>
+                    {location && (
+                      <p className="flex items-center gap-2 text-white/90 mb-3 justify-center md:justify-start">
+                        <MapPin className="w-4 h-4" />
+                        {location}
+                      </p>
+                    )}
+                    <p className="text-white/80 text-lg leading-relaxed mb-6">
+                      A cherished soul whose voice and memories continue to inspire and comfort us.
+                    </p>
+                    <div className="flex gap-3 justify-center md:justify-start">
+                      <button
+                        onClick={handleShare}
+                        className="px-4 py-2 bg-white/20 backdrop-blur-sm rounded-lg hover:bg-white/30 transition-all flex items-center gap-2"
+                      >
+                        <Share2 className="w-4 h-4" />
+                        Share
+                      </button>
+                      {audioUrl && (
+                        <FeatureGate feature="download" showUpgradePrompt={false}>
+                          <button
+                            onClick={handleDownload}
+                            className="px-4 py-2 bg-white/20 backdrop-blur-sm rounded-lg hover:bg-white/30 transition-all flex items-center gap-2"
+                          >
+                            <Download className="w-4 h-4" />
+                            Download
+                          </button>
+                        </FeatureGate>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Audio Player Section */}
+            {audioUrl && (
+              <div className="p-8 md:p-12 bg-gradient-to-b from-gray-50 to-white">
+                <div className="max-w-3xl mx-auto">
+                  {/* Player Title */}
+                  <div className="text-center mb-8">
+                    <div className="inline-flex items-center gap-3 px-4 py-2 bg-gradient-to-r from-[#425586]/10 to-[#7B68EE]/10 rounded-full mb-3">
+                      <Mic className="w-5 h-5 text-[#425586]" />
+                      <span className="font-semibold text-gray-800">Listen to {userName}'s Story</span>
+                    </div>
+                  </div>
+
+                  {/* Waveform Visualization (Decorative) */}
+                  <div className="flex items-center justify-center gap-1 mb-8 h-20">
+                    {[...Array(30)].map((_, i) => (
+                      <div
+                        key={i}
+                        className={`w-1 bg-gradient-to-t from-[#425586] to-[#7B68EE] rounded-full transition-all duration-300 ${
+                          isPlaying ? 'animate-pulse' : ''
+                        }`}
+                        style={{
+                          height: `${Math.random() * 60 + 20}px`,
+                          animationDelay: `${i * 0.05}s`,
+                          opacity: isPlaying ? 0.8 : 0.4
+                        }}
+                      />
+                    ))}
+                  </div>
+
+                  {/* Main Controls */}
+                  <div className="bg-white rounded-2xl shadow-lg p-6">
+                    {/* Play Controls */}
+                    <div className="flex items-center justify-center gap-4 mb-6">
+                      <button
+                        onClick={() => audioRef.current && (audioRef.current.currentTime -= 10)}
+                        className="w-12 h-12 rounded-full bg-gray-100 hover:bg-gray-200 transition-colors flex items-center justify-center group"
+                        aria-label="Rewind 10 seconds"
+                      >
+                        <MdReplay10 className="w-6 h-6 text-gray-700 group-hover:scale-110 transition-transform" />
+                      </button>
+
+                      <button
+                        onClick={handlePlayPause}
+                        disabled={!audioUrl || isLoading}
+                        className="w-20 h-20 rounded-full bg-gradient-to-r from-[#425586] to-[#7B68EE] hover:from-[#7B68EE] hover:to-[#425586] transition-all shadow-lg hover:shadow-xl transform hover:scale-105 flex items-center justify-center group disabled:opacity-50 disabled:cursor-not-allowed"
+                        aria-label={isPlaying ? "Pause" : "Play"}
+                      >
+                        {isLoading ? (
+                          <div className="w-8 h-8 border-3 border-white border-t-transparent rounded-full animate-spin" />
+                        ) : isPlaying ? (
+                          <Pause className="w-8 h-8 text-white group-hover:scale-110 transition-transform" />
+                        ) : (
+                          <Play className="w-8 h-8 text-white group-hover:scale-110 transition-transform ml-1" />
+                        )}
+                      </button>
+
+                      <button
+                        onClick={() => audioRef.current && (audioRef.current.currentTime += 10)}
+                        className="w-12 h-12 rounded-full bg-gray-100 hover:bg-gray-200 transition-colors flex items-center justify-center group"
+                        aria-label="Forward 10 seconds"
+                      >
+                        <MdForward10 className="w-6 h-6 text-gray-700 group-hover:scale-110 transition-transform" />
+                      </button>
+                    </div>
+
+                    {/* Progress Bar */}
+                    <div className="space-y-2">
+                      <div className="relative">
+                        <input
+                          type="range"
+                          min="0"
+                          max={duration || 0}
+                          value={currentTime}
+                          onChange={handleSeek}
+                          className="w-full h-2 bg-gray-200 rounded-full appearance-none cursor-pointer slider"
+                          style={{
+                            background: `linear-gradient(to right, #425586 0%, #7B68EE ${(currentTime / duration) * 100}%, #e5e7eb ${(currentTime / duration) * 100}%, #e5e7eb 100%)`
+                          }}
+                        />
+                      </div>
+                      <div className="flex justify-between text-sm text-gray-600">
+                        <span>{formatTime(currentTime)}</span>
+                        <span>{formatTime(duration)}</span>
+                      </div>
+                    </div>
+
+                    {/* Volume Control */}
+                    <div className="flex items-center justify-center gap-4 mt-6">
+                      <div className="relative">
+                        <button
+                          onClick={() => setShowVolumeSlider(!showVolumeSlider)}
+                          className="p-2 rounded-lg hover:bg-gray-100 transition-colors"
+                        >
+                          <Volume2 className="w-5 h-5 text-gray-700" />
+                        </button>
+                        {showVolumeSlider && (
+                          <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 bg-white rounded-lg shadow-lg p-3">
+                            <input
+                              type="range"
+                              min="0"
+                              max="1"
+                              step="0.1"
+                              value={volume}
+                              onChange={handleVolumeChange}
+                              className="h-24 appearance-none bg-gray-200 rounded-full cursor-pointer"
+                              style={{ writingMode: 'vertical-lr' as any, WebkitAppearance: 'slider-vertical' }}
+                            />
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Hidden Audio Element */}
+                  <audio
+                    ref={audioRef}
+                    src={audioUrl}
+                    preload="auto"
+                  />
+                </div>
+              </div>
+            )}
+
+            {/* Description Section */}
+            {description && (
+              <div className="p-8 md:p-12 border-t border-gray-100">
+                <div className="max-w-3xl mx-auto">
+                  <h3 className="text-2xl font-bold text-gray-800 mb-4 text-center">Life Story</h3>
+                  <div className="prose prose-lg max-w-none text-gray-700 leading-relaxed">
+                    <p className="whitespace-pre-wrap">{description}</p>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Memorial Actions */}
+            <div className="p-8 bg-gradient-to-b from-white to-gray-50 border-t border-gray-100">
+              <div className="max-w-3xl mx-auto">
+                <div className="grid md:grid-cols-3 gap-4">
+                  <button className="p-4 bg-white rounded-xl shadow-sm hover:shadow-md transition-all border border-gray-100 group">
+                    <Heart className="w-6 h-6 text-red-500 mx-auto mb-2 group-hover:scale-110 transition-transform" />
+                    <p className="text-sm font-medium text-gray-700">Send Condolences</p>
+                  </button>
+                  <button 
+                    onClick={handleShare}
+                    className="p-4 bg-white rounded-xl shadow-sm hover:shadow-md transition-all border border-gray-100 group"
+                  >
+                    <Share2 className="w-6 h-6 text-blue-500 mx-auto mb-2 group-hover:scale-110 transition-transform" />
+                    <p className="text-sm font-medium text-gray-700">Share Memorial</p>
+                  </button>
+                  <button className="p-4 bg-white rounded-xl shadow-sm hover:shadow-md transition-all border border-gray-100 group">
+                    <Users className="w-6 h-6 text-green-500 mx-auto mb-2 group-hover:scale-110 transition-transform" />
+                    <p className="text-sm font-medium text-gray-700">View Tributes</p>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* QR Code Section */}
+            <div className="p-8 bg-gray-50 border-t border-gray-200">
+              <div className="text-center">
+                <h3 className="text-lg font-semibold text-gray-800 mb-4">Share This Memorial</h3>
+                <div className="inline-block p-4 bg-white rounded-xl shadow-lg">
+                  <QRCode
+                    value={window.location.href}
+                    size={150}
+                    level="H"
+                  />
+                </div>
+                <p className="text-sm text-gray-600 mt-4">Scan to visit this memorial page</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Share Modal */}
+      {showShareModal && (
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-md w-full p-6">
+            <h3 className="text-xl font-bold text-gray-800 mb-4">Share Memorial</h3>
+            <div className="space-y-3">
+              <button 
+                onClick={() => {
+                  handleShare();
+                  setShowShareModal(false);
+                }}
+                className="w-full p-3 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors text-left flex items-center gap-3"
+              >
+                <Share2 className="w-5 h-5 text-gray-600" />
+                <span>Copy Link</span>
+              </button>
+            </div>
+            <button
+              onClick={() => setShowShareModal(false)}
+              className="w-full mt-4 p-3 bg-[#425586] text-white rounded-lg hover:bg-[#425586]/90 transition-colors"
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      )}
+
+      <style jsx>{`
+        .slider::-webkit-slider-thumb {
+          appearance: none;
+          width: 16px;
+          height: 16px;
+          background: linear-gradient(135deg, #425586, #7B68EE);
+          border-radius: 50%;
+          cursor: pointer;
+          box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        .slider::-moz-range-thumb {
+          width: 16px;
+          height: 16px;
+          background: linear-gradient(135deg, #425586, #7B68EE);
+          border-radius: 50%;
+          cursor: pointer;
+          border: none;
+          box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+      `}</style>
+    </div>
+  );
+};
+
+export default VoiceObituary;

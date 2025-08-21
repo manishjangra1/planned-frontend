@@ -1,0 +1,1682 @@
+'use client';
+
+import React, { useState, useEffect, useRef } from 'react';
+import { useRouter } from 'next/navigation';
+import appServiceInstance from '@/app/services/AppServices';
+import AllMediaDialog from '@/app/components/obituary/AllMediaDialog';
+import QRCode from 'react-qr-code';
+import FeatureGate from '@/app/components/packages/FeatureGate';
+import { 
+    Video, Upload, Mic, MicOff, Camera, CameraOff, Square, Circle,
+    Play, Pause, RotateCcw, Download, Music, Image as ImageIcon,
+    Plus, Trash2, Edit3, Save, X, ChevronUp, ChevronDown,
+    Clock, Calendar, Heart, Star, Film, Volume2, Eye, Sparkles,
+    FileText, Share2, QrCode, Link
+} from 'lucide-react';
+import { toast } from 'sonner';
+import { motion, AnimatePresence } from 'framer-motion';
+
+interface VideoSegment {
+    id: string;
+    type: 'intro' | 'photo' | 'video' | 'message' | 'outro';
+    title: string;
+    content: string;
+    duration?: number;
+    mediaUrl?: string;
+    text?: string;
+    transition?: 'fade' | 'slide' | 'zoom';
+}
+
+interface VideoObituary {
+    title: string;
+    subtitle: string;
+    segments: VideoSegment[];
+    backgroundMusic?: string;
+    totalDuration?: number;
+    createdBy: string;
+    theme: 'classic' | 'modern' | 'warm' | 'celebration';
+}
+
+// Video Preview Component
+const VideoPreview = ({ videoObituary, getThemeColors, getSegmentIcon, showLogo }: any) => {
+    const [isPlaying, setIsPlaying] = useState(false);
+    const [currentSegmentIndex, setCurrentSegmentIndex] = useState(0);
+    const [timeLeft, setTimeLeft] = useState(0);
+    const audioRef = useRef<HTMLAudioElement | null>(null);
+    const intervalRef = useRef<NodeJS.Timeout | null>(null);
+
+    useEffect(() => {
+        if (videoObituary.segments && videoObituary.segments.length > 0) {
+            setTimeLeft(videoObituary.segments[0]?.duration || 5);
+        }
+    }, [videoObituary.segments]);
+
+    const startPreview = () => {
+        setIsPlaying(true);
+        setCurrentSegmentIndex(0);
+        
+        // Play background music if selected
+        if (videoObituary.backgroundMusic && audioRef.current) {
+            // Check if it's a valid URL or path
+            const isValidUrl = videoObituary.backgroundMusic.startsWith('http') || 
+                              videoObituary.backgroundMusic.startsWith('/') ||
+                              videoObituary.backgroundMusic.startsWith('data:');
+            
+            if (isValidUrl) {
+                audioRef.current.volume = 0.5; // Set volume to 50%
+                audioRef.current.play().catch(error => {
+                    console.error('Error playing audio:', error);
+                    // Don't show error toast for audio issues, just log them
+                });
+            }
+        }
+
+        // Start segment timer
+        playSegment(0);
+    };
+
+    const playSegment = (index: number) => {
+        if (index >= videoObituary.segments.length) {
+            stopPreview();
+            return;
+        }
+
+        const segment = videoObituary.segments[index];
+        setCurrentSegmentIndex(index);
+        setTimeLeft(segment.duration || 5);
+
+        // Clear existing interval
+        if (intervalRef.current) {
+            clearInterval(intervalRef.current);
+        }
+
+        // Start countdown
+        let timeRemaining = segment.duration || 5;
+        intervalRef.current = setInterval(() => {
+            timeRemaining -= 1;
+            setTimeLeft(timeRemaining);
+            
+            if (timeRemaining <= 0) {
+                if (intervalRef.current) clearInterval(intervalRef.current);
+                // Play next segment
+                playSegment(index + 1);
+            }
+        }, 1000);
+    };
+
+    const stopPreview = () => {
+        setIsPlaying(false);
+        setCurrentSegmentIndex(0);
+        
+        // Stop background music
+        if (audioRef.current) {
+            audioRef.current.pause();
+            audioRef.current.currentTime = 0;
+        }
+
+        // Clear interval
+        if (intervalRef.current) {
+            clearInterval(intervalRef.current);
+        }
+    };
+
+    const currentSegment = videoObituary.segments?.[currentSegmentIndex];
+
+    const isValidAudioUrl = videoObituary.backgroundMusic && (
+        videoObituary.backgroundMusic.startsWith('http') || 
+        videoObituary.backgroundMusic.startsWith('/') ||
+        videoObituary.backgroundMusic.startsWith('data:')
+    );
+
+    return (
+        <>
+            {isValidAudioUrl && (
+                <audio 
+                    ref={audioRef} 
+                    src={videoObituary.backgroundMusic} 
+                    loop 
+                    preload="none"
+                    onError={(e) => {
+                        console.warn('Audio loading error:', e);
+                        // Don't show error toast, just log it
+                    }}
+                    onLoadedData={() => {
+                        console.log('Audio loaded successfully');
+                    }}
+                />
+            )}
+            
+            <div className={`aspect-video bg-gradient-to-r ${getThemeColors()} rounded-lg overflow-hidden relative`}>
+                {/* Logo Overlay */}
+                {showLogo && (
+                    <div className="absolute top-4 right-4 z-10 opacity-80">
+                        <img 
+                            src="/img/logo.png" 
+                            alt="My Life My Story" 
+                            className="h-12 w-auto drop-shadow-lg"
+                        />
+                    </div>
+                )}
+                
+                {isPlaying && currentSegment ? (
+                    <div className="w-full h-full flex flex-col">
+                        {/* Segment Content */}
+                        <div className="flex-1 flex items-center justify-center p-8">
+                            {currentSegment.type === 'photo' && currentSegment.mediaUrl ? (
+                                <img 
+                                    src={currentSegment.mediaUrl} 
+                                    alt={currentSegment.title}
+                                    className="max-w-full max-h-full object-contain rounded-lg shadow-2xl"
+                                />
+                            ) : currentSegment.type === 'video' && currentSegment.mediaUrl ? (
+                                <video 
+                                    src={currentSegment.mediaUrl}
+                                    autoPlay
+                                    className="max-w-full max-h-full rounded-lg shadow-2xl"
+                                />
+                            ) : (
+                                <div className="text-center text-white max-w-3xl">
+                                    <div className="mb-4">{getSegmentIcon(currentSegment.type)}</div>
+                                    <h3 className="text-3xl font-bold mb-4">{currentSegment.title}</h3>
+                                    <p className="text-xl opacity-90">{currentSegment.content}</p>
+                                </div>
+                            )}
+                        </div>
+                        
+                        {/* Progress Bar and Controls */}
+                        <div className="bg-black/30 backdrop-blur p-4">
+                            <div className="flex items-center justify-between text-white mb-2">
+                                <span className="text-sm font-medium">
+                                    {currentSegment.title} • Segment {currentSegmentIndex + 1} of {videoObituary.segments.length}
+                                </span>
+                                <span className="text-sm">{timeLeft}s remaining</span>
+                            </div>
+                            <div className="w-full bg-white/20 rounded-full h-2 mb-3">
+                                <div 
+                                    className="bg-gradient-to-r from-[#425586] to-[#4A90E2] h-2 rounded-full transition-all duration-1000"
+                                    style={{ 
+                                        width: `${((currentSegment.duration - timeLeft) / currentSegment.duration) * 100}%` 
+                                    }}
+                                />
+                            </div>
+                            <div className="flex items-center justify-center gap-3">
+                                <button
+                                    onClick={() => {
+                                        if (currentSegmentIndex > 0) {
+                                            playSegment(currentSegmentIndex - 1);
+                                        }
+                                    }}
+                                    disabled={currentSegmentIndex === 0}
+                                    className="px-3 py-2 bg-white/20 text-white rounded-lg hover:bg-white/30 disabled:opacity-50 disabled:cursor-not-allowed"
+                                >
+                                    <ChevronUp className="w-4 h-4 inline mr-1 rotate-[-90deg]" />
+                                    Previous
+                                </button>
+                                <button
+                                    onClick={stopPreview}
+                                    className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700"
+                                >
+                                    <Square className="w-4 h-4 inline mr-2" />
+                                    Stop
+                                </button>
+                                <button
+                                    onClick={() => {
+                                        if (currentSegmentIndex < videoObituary.segments.length - 1) {
+                                            playSegment(currentSegmentIndex + 1);
+                                        }
+                                    }}
+                                    disabled={currentSegmentIndex >= videoObituary.segments.length - 1}
+                                    className="px-3 py-2 bg-white/20 text-white rounded-lg hover:bg-white/30 disabled:opacity-50 disabled:cursor-not-allowed"
+                                >
+                                    Next
+                                    <ChevronDown className="w-4 h-4 inline ml-1 rotate-[-90deg]" />
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                ) : (
+                    <div className="w-full h-full flex items-center justify-center">
+                        <div className="text-center text-white max-w-2xl px-6">
+                            <div className="mb-6">
+                                <div className="w-24 h-24 mx-auto bg-white/10 backdrop-blur rounded-full flex items-center justify-center mb-4">
+                                    <Film className="w-12 h-12" />
+                                </div>
+                                <h2 className="text-4xl font-bold mb-3">{videoObituary.title}</h2>
+                                <p className="text-xl opacity-90 mb-4">{videoObituary.subtitle}</p>
+                            </div>
+                            
+                            <div className="bg-white/10 backdrop-blur rounded-lg p-4 mb-6">
+                                <div className="grid grid-cols-3 gap-4 text-sm">
+                                    <div>
+                                        <div className="font-semibold mb-1">Segments</div>
+                                        <div className="opacity-80">{videoObituary.segments?.length || 0}</div>
+                                    </div>
+                                    <div>
+                                        <div className="font-semibold mb-1">Duration</div>
+                                        <div className="opacity-80">
+                                            {Math.floor((videoObituary.segments?.reduce((acc, seg) => acc + (seg.duration || 5), 0) || 0) / 60)}:
+                                            {((videoObituary.segments?.reduce((acc, seg) => acc + (seg.duration || 5), 0) || 0) % 60).toString().padStart(2, '0')}
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <div className="font-semibold mb-1">Music</div>
+                                        <div className="opacity-80">{videoObituary.backgroundMusic ? '✓' : '✗'}</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <button 
+                                onClick={startPreview}
+                                className="px-8 py-4 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-lg hover:from-[#3a4a76] hover:to-[#3d7dc9] transition-all duration-300 shadow-lg transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
+                                disabled={!videoObituary.segments || videoObituary.segments.length === 0}
+                            >
+                                <Play className="w-6 h-6 inline mr-3" />
+                                Play Full Memorial Video
+                            </button>
+                            
+                            {(!videoObituary.segments || videoObituary.segments.length === 0) && (
+                                <p className="text-sm opacity-75 mt-4">
+                                    Add segments in the Create tab to preview the memorial video
+                                </p>
+                            )}
+                        </div>
+                    </div>
+                )}
+            </div>
+        </>
+    );
+};
+
+const VideoObituaryPage = () => {
+    const router = useRouter();
+    const videoRef = useRef<HTMLVideoElement>(null);
+    const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+    const streamRef = useRef<MediaStream | null>(null);
+    const chunksRef = useRef<Blob[]>([]);
+
+    const [obituaryId, setObituaryId] = useState<string | null>(null);
+    const [isLoading, setIsLoading] = useState(false);
+    const [isSaving, setIsSaving] = useState(false);
+    const [activeTab, setActiveTab] = useState<'create' | 'preview'>('create');
+    const [isRecording, setIsRecording] = useState(false);
+    const [recordedVideoUrl, setRecordedVideoUrl] = useState<string | null>(null);
+    const [showMediaDialog, setShowMediaDialog] = useState(false);
+    const [currentSegmentIndex, setCurrentSegmentIndex] = useState<number | null>(null);
+    
+    // Video obituary data
+    const [showLogo, setShowLogo] = useState(true);
+    const [videoObituary, setVideoObituary] = useState<VideoObituary>({
+        title: 'In Loving Memory',
+        subtitle: 'A Life Well Lived',
+        segments: [
+            {
+                id: '1',
+                type: 'intro',
+                title: 'Opening',
+                content: 'A beautiful life remembered',
+                duration: 5,
+                transition: 'fade'
+            }
+        ],
+        backgroundMusic: '',
+        createdBy: '',
+        theme: 'classic'
+    });
+
+    // Predefined templates
+    const templates = [
+        {
+            name: 'Classic Memorial',
+            theme: 'classic',
+            segments: [
+                { type: 'intro', title: 'In Loving Memory', content: 'Celebrating a life well lived' },
+                { type: 'photo', title: 'Early Years', content: 'Childhood memories' },
+                { type: 'photo', title: 'Family Life', content: 'Cherished moments together' },
+                { type: 'video', title: 'Messages', content: 'Words from loved ones' },
+                { type: 'outro', title: 'Forever in Our Hearts', content: 'Rest in peace' }
+            ]
+        },
+        {
+            name: 'Celebration of Life',
+            theme: 'celebration',
+            segments: [
+                { type: 'intro', title: 'Celebrating Life', content: 'Joy and memories' },
+                { type: 'photo', title: 'Adventures', content: 'Life\'s journey' },
+                { type: 'video', title: 'Happy Moments', content: 'Laughter and love' },
+                { type: 'message', title: 'Legacy', content: 'Impact and inspiration' },
+                { type: 'outro', title: 'Live On', content: 'In our hearts forever' }
+            ]
+        }
+    ];
+
+    // Background music options
+    const musicOptions = [
+        { id: 'peaceful', name: 'Peaceful Journey', url: '/music/peaceful.mp3' },
+        { id: 'classical', name: 'Classical Tribute', url: '/music/classical.mp3' },
+        { id: 'spiritual', name: 'Amazing Grace', url: '/music/amazing-grace.mp3' },
+        { id: 'uplifting', name: 'Celebration', url: '/music/celebration.mp3' },
+        { id: 'sample', name: 'Sample Music (Test)', url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3' },
+        { id: 'custom', name: 'Upload Custom', url: '' }
+    ];
+
+    useEffect(() => {
+        fetchVideoObituaryData();
+    }, []);
+
+    const fetchVideoObituaryData = async () => {
+        try {
+            setIsLoading(true);
+            const response = await appServiceInstance.getObituaryContent('video');
+            if (response?.status === 200) {
+                const data = response?.data?.data?.obituaries;
+                if (data && data[0]?.content) {
+                    // Ensure the content has the correct structure
+                    const content = data[0].content;
+                    
+                    // Handle old format (simple video/description) vs new format (segments)
+                    if (content.segments && Array.isArray(content.segments)) {
+                        setVideoObituary({
+                            title: content.title || 'In Loving Memory',
+                            subtitle: content.subtitle || 'A Life Well Lived',
+                            segments: content.segments,
+                            backgroundMusic: content.backgroundMusic || '',
+                            createdBy: content.createdBy || '',
+                            theme: content.theme || 'classic'
+                        });
+                    } else {
+                        // Convert old format to new format
+                        const defaultSegment: VideoSegment = {
+                            id: '1',
+                            type: 'video',
+                            title: 'Memorial Video',
+                            content: content.description || '',
+                            duration: 30,
+                            mediaUrl: content.selectedMedia?.downloadUrl || '',
+                            transition: 'fade'
+                        };
+                        
+                        setVideoObituary({
+                            title: 'In Loving Memory',
+                            subtitle: 'A Life Well Lived',
+                            segments: [defaultSegment],
+                            backgroundMusic: '',
+                            createdBy: '',
+                            theme: 'classic'
+                        });
+                    }
+                    setObituaryId(data[0]._id);
+                }
+            }
+        } catch (err) {
+            console.error('Error fetching video obituary:', err);
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    // Start video recording
+    const startRecording = async () => {
+        try {
+            // Check if MediaRecorder is supported
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                throw new Error('Camera access is not supported in this browser');
+            }
+            
+            if (typeof MediaRecorder === 'undefined') {
+                throw new Error('Video recording is not supported in this browser');
+            }
+
+            const stream = await navigator.mediaDevices.getUserMedia({ 
+                video: true, 
+                audio: true 
+            });
+            
+            streamRef.current = stream;
+            if (videoRef.current) {
+                videoRef.current.srcObject = stream;
+            }
+
+            // Determine the best supported MIME type
+            let mimeType = 'video/webm';
+            const possibleTypes = [
+                'video/webm;codecs=vp9,opus',
+                'video/webm;codecs=vp8,opus',
+                'video/webm;codecs=h264,opus',
+                'video/webm',
+                'video/mp4'
+            ];
+            
+            let supportedType = false;
+            for (const type of possibleTypes) {
+                if (MediaRecorder.isTypeSupported(type)) {
+                    mimeType = type;
+                    supportedType = true;
+                    console.log('Using MIME type:', mimeType);
+                    break;
+                }
+            }
+            
+            if (!supportedType) {
+                console.warn('No specific codec support detected, using default');
+            }
+
+            const mediaRecorder = new MediaRecorder(stream, { mimeType });
+            mediaRecorderRef.current = mediaRecorder;
+            chunksRef.current = [];
+
+            mediaRecorder.ondataavailable = (event) => {
+                if (event.data.size > 0) {
+                    chunksRef.current.push(event.data);
+                }
+            };
+
+            mediaRecorder.onstop = () => {
+                const blob = new Blob(chunksRef.current, { type: mimeType });
+                const url = URL.createObjectURL(blob);
+                setRecordedVideoUrl(url);
+                
+                // Stop all tracks
+                stream.getTracks().forEach(track => track.stop());
+                if (videoRef.current) {
+                    videoRef.current.srcObject = null;
+                }
+            };
+
+            mediaRecorder.start();
+            setIsRecording(true);
+            toast.success('Recording started');
+        } catch (err) {
+            console.error('Error starting recording:', err);
+            toast.error('Failed to start recording. Please check camera permissions.');
+        }
+    };
+
+    // Stop recording
+    const stopRecording = () => {
+        if (mediaRecorderRef.current && isRecording) {
+            mediaRecorderRef.current.stop();
+            setIsRecording(false);
+            toast.success('Recording stopped');
+        }
+    };
+
+    // Add segment
+    const addSegment = (type: VideoSegment['type']) => {
+        const newSegment: VideoSegment = {
+            id: Date.now().toString(),
+            type,
+            title: `New ${type} segment`,
+            content: '',
+            duration: 5,
+            transition: 'fade'
+        };
+        
+        setVideoObituary(prev => ({
+            ...prev,
+            segments: [...prev.segments, newSegment]
+        }));
+    };
+
+    // Remove segment
+    const removeSegment = (id: string) => {
+        setVideoObituary(prev => ({
+            ...prev,
+            segments: prev.segments.filter(seg => seg.id !== id)
+        }));
+    };
+
+    // Update segment
+    const updateSegment = (id: string, updates: Partial<VideoSegment>) => {
+        setVideoObituary(prev => ({
+            ...prev,
+            segments: prev.segments.map(seg => 
+                seg.id === id ? { ...seg, ...updates } : seg
+            )
+        }));
+    };
+
+    // Move segment
+    const moveSegment = (index: number, direction: 'up' | 'down') => {
+        const newSegments = [...videoObituary.segments];
+        const newIndex = direction === 'up' ? index - 1 : index + 1;
+        
+        if (newIndex >= 0 && newIndex < newSegments.length) {
+            [newSegments[index], newSegments[newIndex]] = 
+            [newSegments[newIndex], newSegments[index]];
+            
+            setVideoObituary(prev => ({ ...prev, segments: newSegments }));
+        }
+    };
+
+    // Apply template
+    const applyTemplate = (template: typeof templates[0]) => {
+        const newSegments = template.segments.map((seg, index) => ({
+            id: Date.now().toString() + index,
+            type: seg.type as VideoSegment['type'],
+            title: seg.title,
+            content: seg.content,
+            duration: 5,
+            transition: 'fade' as const
+        }));
+        
+        setVideoObituary(prev => ({
+            ...prev,
+            theme: template.theme as VideoObituary['theme'],
+            segments: newSegments
+        }));
+        
+        toast.success(`Applied "${template.name}" template`);
+    };
+
+    // Export video obituary data as JSON
+    const exportVideoObituary = (format: 'json' | 'text') => {
+        try {
+            if (format === 'json') {
+                const dataStr = JSON.stringify(videoObituary, null, 2);
+                const dataBlob = new Blob([dataStr], { type: 'application/json' });
+                const url = URL.createObjectURL(dataBlob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `video-obituary-${obituaryId || 'draft'}.json`;
+                link.click();
+                URL.revokeObjectURL(url);
+                toast.success('Video obituary data exported successfully!');
+            }
+        } catch (error) {
+            console.error('Export error:', error);
+            toast.error('Failed to export video obituary');
+        }
+    };
+
+    // Generate video summary/script
+    const generateVideoSummary = () => {
+        try {
+            let script = `VIDEO OBITUARY SCRIPT\n`;
+            script += `========================\n\n`;
+            script += `Title: ${videoObituary.title}\n`;
+            script += `Subtitle: ${videoObituary.subtitle}\n`;
+            script += `Theme: ${videoObituary.theme}\n`;
+            script += `Background Music: ${videoObituary.backgroundMusic ? 'Yes' : 'No'}\n\n`;
+            script += `SEGMENTS:\n`;
+            script += `---------\n\n`;
+            
+            videoObituary.segments.forEach((segment, index) => {
+                script += `Segment ${index + 1}: ${segment.title}\n`;
+                script += `Type: ${segment.type}\n`;
+                script += `Duration: ${segment.duration} seconds\n`;
+                script += `Content: ${segment.content}\n`;
+                if (segment.mediaUrl) {
+                    script += `Media: ${segment.mediaUrl}\n`;
+                }
+                script += `\n---\n\n`;
+            });
+            
+            const totalDuration = videoObituary.segments.reduce((acc, seg) => acc + (seg.duration || 5), 0);
+            script += `\nTOTAL DURATION: ${Math.floor(totalDuration / 60)}:${(totalDuration % 60).toString().padStart(2, '0')}\n`;
+            
+            const blob = new Blob([script], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `video-obituary-script-${obituaryId || 'draft'}.txt`;
+            link.click();
+            URL.revokeObjectURL(url);
+            toast.success('Video script generated successfully!');
+        } catch (error) {
+            console.error('Generate script error:', error);
+            toast.error('Failed to generate video script');
+        }
+    };
+
+    // Convert blob URL to base64 data URL
+    const blobUrlToBase64 = async (blobUrl: string): Promise<string> => {
+        try {
+            const response = await fetch(blobUrl);
+            const blob = await response.blob();
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onloadend = () => resolve(reader.result as string);
+                reader.onerror = reject;
+                reader.readAsDataURL(blob);
+            });
+        } catch (error) {
+            console.error('Error converting blob to base64:', error);
+            return blobUrl; // Return original URL as fallback
+        }
+    };
+
+    // Generate downloadable video presentation
+    const generateDownloadableVideo = async () => {
+        try {
+            toast.loading('Generating video presentation...');
+            
+            // Convert blob URLs to base64 for videos
+            const processedSegments = await Promise.all(
+                videoObituary.segments.map(async (segment) => {
+                    if (segment.type === 'video' && segment.mediaUrl?.startsWith('blob:')) {
+                        const base64Url = await blobUrlToBase64(segment.mediaUrl);
+                        return { ...segment, mediaUrl: base64Url };
+                    }
+                    return segment;
+                })
+            );
+            
+            // Create an HTML5 presentation that plays like a video
+            const htmlContent = `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>${videoObituary.title} - ${videoObituary.subtitle}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #000;
+            color: white;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .video-container {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            background: linear-gradient(135deg, ${
+                videoObituary.theme === 'classic' ? '#1e3c72, #2a5298' :
+                videoObituary.theme === 'modern' ? '#667eea, #764ba2' :
+                videoObituary.theme === 'warm' ? '#f093fb, #f5576c' :
+                '#fa709a, #fee140'
+            });
+        }
+        
+        .segment {
+            display: none;
+            animation: fadeIn 0.5s ease-in;
+            text-align: center;
+            padding: 2rem;
+            max-width: 90%;
+        }
+        
+        .segment.active {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+        
+        .segment h2 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+        
+        .segment p {
+            font-size: 1.5rem;
+            max-width: 800px;
+            line-height: 1.6;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+        
+        .segment img, .segment video {
+            max-width: 80%;
+            max-height: 70vh;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            margin-bottom: 20px;
+        }
+        
+        .logo {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            height: 60px;
+            opacity: 0.8;
+            z-index: 10;
+        }
+        
+        .controls {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+            z-index: 10;
+        }
+        
+        .controls button {
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+        
+        .controls button:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .progress-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: white;
+            transition: width 1s linear;
+            width: 0;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .title-screen {
+            text-align: center;
+        }
+        
+        .title-screen h1 {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+        
+        .title-screen h2 {
+            font-size: 2rem;
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+    <div class="video-container">
+        ${showLogo ? '<img src="/img/logo.png" alt="Logo" class="logo">' : ''}
+        
+        <!-- Title Screen -->
+        <div class="segment active title-screen" data-duration="5">
+            <h1>${videoObituary.title}</h1>
+            <h2>${videoObituary.subtitle}</h2>
+        </div>
+        
+        <!-- Segments -->
+        ${processedSegments.map((segment) => `
+        <div class="segment" data-duration="${segment.duration || 5}">
+            ${segment.type === 'photo' && segment.mediaUrl ? 
+                `<img src="${segment.mediaUrl}" alt="${segment.title}">` :
+              segment.type === 'video' && segment.mediaUrl ?
+                `<video controls autoplay playsinline muted>
+                    <source src="${segment.mediaUrl}" type="${segment.mediaUrl.startsWith('data:video/webm') ? 'video/webm' : 'video/mp4'}">
+                    Your browser does not support the video tag.
+                </video>` :
+                ''
+            }
+            <h2>${segment.title}</h2>
+            <p>${segment.content}</p>
+        </div>
+        `).join('')}
+        
+        <!-- End Screen -->
+        <div class="segment" data-duration="5">
+            <h2>In Loving Memory</h2>
+            <p>Forever in our hearts</p>
+        </div>
+        
+        <div class="progress-bar">
+            <div class="progress-fill"></div>
+        </div>
+        
+        <div class="controls">
+            <button onclick="previousSegment()">← Previous</button>
+            <button onclick="togglePlay()" id="playBtn">▶ Play</button>
+            <button onclick="nextSegment()">Next →</button>
+            <button onclick="restart()">↺ Restart</button>
+            <button onclick="toggleFullscreen()">⛶ Fullscreen</button>
+        </div>
+    </div>
+    
+    ${videoObituary.backgroundMusic ? `
+    <audio id="bgMusic" loop>
+        <source src="${videoObituary.backgroundMusic}" type="audio/mpeg">
+    </audio>
+    ` : ''}
+    
+    <script>
+        let currentSegment = 0;
+        let isPlaying = false;
+        let timer = null;
+        const segments = document.querySelectorAll('.segment');
+        const progressFill = document.querySelector('.progress-fill');
+        const playBtn = document.getElementById('playBtn');
+        const bgMusic = document.getElementById('bgMusic');
+        
+        function showSegment(index) {
+            segments.forEach(s => s.classList.remove('active'));
+            if (segments[index]) {
+                segments[index].classList.add('active');
+                currentSegment = index;
+                
+                // Update progress
+                const progress = ((index + 1) / segments.length) * 100;
+                progressFill.style.width = progress + '%';
+            }
+        }
+        
+        function nextSegment() {
+            if (currentSegment < segments.length - 1) {
+                showSegment(currentSegment + 1);
+            } else {
+                stopPlay();
+            }
+        }
+        
+        function previousSegment() {
+            if (currentSegment > 0) {
+                showSegment(currentSegment - 1);
+            }
+        }
+        
+        function play() {
+            isPlaying = true;
+            playBtn.textContent = '⏸ Pause';
+            if (bgMusic) bgMusic.play().catch(e => console.log('Audio play failed:', e));
+            
+            const duration = segments[currentSegment].dataset.duration * 1000;
+            timer = setTimeout(() => {
+                if (isPlaying) {
+                    nextSegment();
+                    if (currentSegment < segments.length - 1 && isPlaying) {
+                        play();
+                    }
+                }
+            }, duration);
+        }
+        
+        function pause() {
+            isPlaying = false;
+            playBtn.textContent = '▶ Play';
+            if (bgMusic) bgMusic.pause();
+            if (timer) clearTimeout(timer);
+        }
+        
+        function togglePlay() {
+            if (isPlaying) {
+                pause();
+            } else {
+                play();
+            }
+        }
+        
+        function stopPlay() {
+            pause();
+            showSegment(segments.length - 1);
+        }
+        
+        function restart() {
+            pause();
+            showSegment(0);
+        }
+        
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen();
+            } else {
+                document.exitFullscreen();
+            }
+        }
+        
+        // Keyboard controls
+        document.addEventListener('keydown', (e) => {
+            switch(e.key) {
+                case ' ':
+                    e.preventDefault();
+                    togglePlay();
+                    break;
+                case 'ArrowLeft':
+                    previousSegment();
+                    break;
+                case 'ArrowRight':
+                    nextSegment();
+                    break;
+                case 'f':
+                    toggleFullscreen();
+                    break;
+                case 'Escape':
+                    if (document.fullscreenElement) {
+                        document.exitFullscreen();
+                    }
+                    break;
+            }
+        });
+        
+        // Show instructions on load
+        console.log('Video Controls: Space=Play/Pause, Arrows=Navigate, F=Fullscreen');
+    </script>
+</body>
+</html>`;
+
+            // Create and download the HTML file
+            const blob = new Blob([htmlContent], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `${videoObituary.title.replace(/\s+/g, '-').toLowerCase()}-memorial.html`;
+            link.click();
+            URL.revokeObjectURL(url);
+            
+            toast.dismiss();
+            toast.success('Video presentation downloaded! Open the HTML file in any browser to view.');
+            
+        } catch (error) {
+            console.error('Video generation error:', error);
+            toast.dismiss();
+            toast.error('Failed to generate video presentation');
+        }
+    };
+
+    // Save video obituary
+    const saveVideoObituary = async () => {
+        if (videoObituary.segments.length === 0) {
+            toast.error('Please add at least one segment');
+            return;
+        }
+
+        const payload = {
+            type: 'video',
+            content: videoObituary
+        };
+
+        try {
+            setIsSaving(true);
+            let response;
+
+            if (obituaryId) {
+                response = await appServiceInstance.updateObituary(obituaryId, payload);
+            } else {
+                response = await appServiceInstance.createObituary(payload);
+            }
+
+            if (response?.status === 200 || response?.status === 201) {
+                toast.success(obituaryId ? 'Video obituary updated!' : 'Video obituary created!');
+                if (!obituaryId && response?.data?.data?.obituary?._id) {
+                    setObituaryId(response.data.data.obituary._id);
+                }
+            } else {
+                toast.error('Failed to save video obituary');
+            }
+        } catch (err) {
+            console.error('Error saving video obituary:', err);
+            toast.error('Failed to save video obituary');
+        } finally {
+            setIsSaving(false);
+        }
+    };
+
+    // Get segment icon
+    const getSegmentIcon = (type: VideoSegment['type']) => {
+        switch (type) {
+            case 'intro': return <Sparkles className="w-4 h-4" />;
+            case 'photo': return <ImageIcon className="w-4 h-4" />;
+            case 'video': return <Video className="w-4 h-4" />;
+            case 'message': return <Heart className="w-4 h-4" />;
+            case 'outro': return <Star className="w-4 h-4" />;
+            default: return <Film className="w-4 h-4" />;
+        }
+    };
+
+    // Get theme colors
+    const getThemeColors = () => {
+        switch (videoObituary.theme) {
+            case 'classic': return 'from-gray-700 to-gray-900';
+            case 'modern': return 'from-blue-600 to-purple-700';
+            case 'warm': return 'from-orange-500 to-red-600';
+            case 'celebration': return 'from-green-500 to-teal-600';
+            default: return 'from-gray-700 to-gray-900';
+        }
+    };
+
+    if (isLoading) {
+        return (
+            <div className="flex justify-center items-center min-h-screen">
+                <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-600"></div>
+            </div>
+        );
+    }
+
+    return (
+        <FeatureGate feature="videoRecording">
+        <div className="max-w-7xl mx-auto p-4 md:p-6">
+            {/* Header */}
+            <motion.div 
+                initial={{ opacity: 0, y: -20 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="bg-gradient-to-r from-white via-blue-50/50 to-purple-50/50 rounded-xl shadow-xl border border-blue-100 p-6 mb-6"
+            >
+                <div className="flex justify-between items-center flex-wrap gap-4">
+                    <div className="flex items-center gap-4">
+                        <img src="/img/logo.png" alt="My Life My Story" className="h-14 w-auto drop-shadow-md" />
+                        <div>
+                            <h1 className="text-2xl font-bold bg-gradient-to-r from-[#425586] to-[#4A90E2] bg-clip-text text-transparent flex items-center gap-2">
+                                <Video className="w-6 h-6 text-[#425586]" />
+                                Video Memorial Creator
+                            </h1>
+                            <p className="text-sm text-gray-600 mt-1">
+                                Create an inspiring video tribute to celebrate a beautiful life
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div className="flex gap-2">
+                        <button
+                            onClick={() => setActiveTab('create')}
+                            className={`px-5 py-2.5 rounded-lg font-medium transition-all duration-200 shadow-sm ${
+                                activeTab === 'create' 
+                                    ? 'bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white shadow-lg transform scale-105' 
+                                    : 'bg-white text-gray-700 hover:bg-gray-50 border border-gray-200'
+                            }`}
+                        >
+                            <Edit3 className="w-4 h-4 inline mr-2" />
+                            Create
+                        </button>
+                        <button
+                            onClick={() => setActiveTab('preview')}
+                            className={`px-5 py-2.5 rounded-lg font-medium transition-all duration-200 shadow-sm ${
+                                activeTab === 'preview' 
+                                    ? 'bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white shadow-lg transform scale-105' 
+                                    : 'bg-white text-gray-700 hover:bg-gray-50 border border-gray-200'
+                            }`}
+                        >
+                            <Eye className="w-4 h-4 inline mr-2" />
+                            Preview
+                        </button>
+                    </div>
+                </div>
+            </motion.div>
+
+            {activeTab === 'create' ? (
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    {/* Left Column - Templates & Settings */}
+                    <div className="space-y-6">
+                        {/* Templates */}
+                        <motion.div 
+                            initial={{ opacity: 0, x: -20 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            className="bg-white rounded-xl shadow-sm border border-gray-200 p-6"
+                        >
+                            <h2 className="text-lg font-semibold text-gray-800 mb-4">
+                                Quick Templates
+                            </h2>
+                            <div className="space-y-2">
+                                {templates.map((template, index) => (
+                                    <button
+                                        key={index}
+                                        onClick={() => applyTemplate(template)}
+                                        className="w-full text-left p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
+                                    >
+                                        <div className="font-medium text-gray-800">
+                                            {template.name}
+                                        </div>
+                                        <div className="text-xs text-gray-600 mt-1">
+                                            {template.segments.length} segments
+                                        </div>
+                                    </button>
+                                ))}
+                            </div>
+                        </motion.div>
+
+                        {/* Theme Selection */}
+                        <motion.div 
+                            initial={{ opacity: 0, x: -20 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            transition={{ delay: 0.1 }}
+                            className="bg-white rounded-xl shadow-sm border border-gray-200 p-6"
+                        >
+                            <h2 className="text-lg font-semibold text-gray-800 mb-4">
+                                Visual Theme
+                            </h2>
+                            <div className="grid grid-cols-2 gap-2">
+                                {['classic', 'modern', 'warm', 'celebration'].map((theme) => (
+                                    <button
+                                        key={theme}
+                                        onClick={() => setVideoObituary(prev => ({ ...prev, theme: theme as any }))}
+                                        className={`p-3 rounded-lg capitalize transition-all duration-200 ${
+                                            videoObituary.theme === theme
+                                                ? 'bg-gradient-to-r from-[#425586]/10 to-[#4A90E2]/10 text-[#425586] border-2 border-[#425586] shadow-md'
+                                                : 'bg-gray-50 text-gray-700 border-2 border-transparent hover:bg-gray-100'
+                                        }`}
+                                    >
+                                        {theme}
+                                    </button>
+                                ))}
+                            </div>
+                        </motion.div>
+
+                        {/* Logo Settings */}
+                        <motion.div 
+                            initial={{ opacity: 0, x: -20 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            transition={{ delay: 0.15 }}
+                            className="bg-white rounded-xl shadow-sm border border-gray-200 p-6"
+                        >
+                            <h2 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+                                <ImageIcon className="w-5 h-5 text-indigo-600" />
+                                Logo Settings
+                            </h2>
+                            <label className="flex items-center gap-2 cursor-pointer">
+                                <input
+                                    type="checkbox"
+                                    checked={showLogo}
+                                    onChange={(e) => setShowLogo(e.target.checked)}
+                                    className="w-4 h-4 text-indigo-600 rounded"
+                                />
+                                <span className="text-sm text-gray-700">Show logo in video</span>
+                            </label>
+                        </motion.div>
+
+                        {/* Background Music */}
+                        <motion.div 
+                            initial={{ opacity: 0, x: -20 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            transition={{ delay: 0.2 }}
+                            className="bg-white rounded-xl shadow-sm border border-gray-200 p-6"
+                        >
+                            <h2 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+                                <Music className="w-5 h-5 text-purple-600" />
+                                Background Music
+                            </h2>
+                            <select 
+                                className="w-full p-2 border border-gray-300 rounded-lg"
+                                value={videoObituary.backgroundMusic || ''}
+                                onChange={(e) => {
+                                    setVideoObituary(prev => ({ 
+                                        ...prev, 
+                                        backgroundMusic: e.target.value 
+                                    }));
+                                    if (e.target.value) {
+                                        toast.success('Background music selected!');
+                                    }
+                                }}
+                            >
+                                <option value="">No music</option>
+                                {musicOptions.map(music => (
+                                    <option key={music.id} value={music.url}>
+                                        {music.name}
+                                    </option>
+                                ))}
+                            </select>
+                            {videoObituary.backgroundMusic && (
+                                <p className="text-xs text-green-600 mt-2 flex items-center gap-1">
+                                    <Volume2 className="w-3 h-3" />
+                                    Music selected
+                                </p>
+                            )}
+                        </motion.div>
+                    </div>
+
+                    {/* Middle Column - Timeline Editor */}
+                    <motion.div 
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className="lg:col-span-2 space-y-6"
+                    >
+                        {/* Video Info */}
+                        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label className="text-sm font-semibold text-gray-700">Title</label>
+                                    <input
+                                        type="text"
+                                        value={videoObituary.title}
+                                        onChange={(e) => setVideoObituary(prev => ({ 
+                                            ...prev, 
+                                            title: e.target.value 
+                                        }))}
+                                        className="w-full mt-1 p-2 border border-gray-300 rounded-lg"
+                                        placeholder="Enter memorial title"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="text-sm font-semibold text-gray-700">Subtitle</label>
+                                    <input
+                                        type="text"
+                                        value={videoObituary.subtitle}
+                                        onChange={(e) => setVideoObituary(prev => ({ 
+                                            ...prev, 
+                                            subtitle: e.target.value 
+                                        }))}
+                                        className="w-full mt-1 p-2 border border-gray-300 rounded-lg"
+                                        placeholder="Enter subtitle"
+                                    />
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Timeline Segments */}
+                        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                            <div className="flex justify-between items-center mb-4">
+                                <h2 className="text-lg font-semibold text-gray-800">
+                                    Video Timeline
+                                </h2>
+                                <div className="flex gap-2">
+                                    <button
+                                        onClick={() => addSegment('photo')}
+                                        className="p-2 bg-gradient-to-r from-[#425586]/10 to-[#4A90E2]/10 text-[#425586] rounded-lg hover:from-[#425586]/20 hover:to-[#4A90E2]/20 transition-all duration-200"
+                                        title="Add Photo Segment"
+                                    >
+                                        <ImageIcon className="w-4 h-4" />
+                                    </button>
+                                    <button
+                                        onClick={() => addSegment('video')}
+                                        className="p-2 bg-gradient-to-r from-emerald-500/10 to-teal-500/10 text-emerald-600 rounded-lg hover:from-emerald-500/20 hover:to-teal-500/20 transition-all duration-200"
+                                        title="Add Video Segment"
+                                    >
+                                        <Video className="w-4 h-4" />
+                                    </button>
+                                    <button
+                                        onClick={() => addSegment('message')}
+                                        className="p-2 bg-gradient-to-r from-purple-500/10 to-pink-500/10 text-purple-600 rounded-lg hover:from-purple-500/20 hover:to-pink-500/20 transition-all duration-200"
+                                        title="Add Message Segment"
+                                    >
+                                        <Heart className="w-4 h-4" />
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div className="space-y-3">
+                                <AnimatePresence>
+                                    {videoObituary.segments && videoObituary.segments.length > 0 ? (
+                                        videoObituary.segments.map((segment, index) => (
+                                        <motion.div
+                                            key={segment.id}
+                                            initial={{ opacity: 0, x: -20 }}
+                                            animate={{ opacity: 1, x: 0 }}
+                                            exit={{ opacity: 0, x: 20 }}
+                                            className="p-4 bg-gray-50 rounded-lg"
+                                        >
+                                            <div className="flex items-start gap-3">
+                                                <div className={`p-2 rounded-lg bg-gradient-to-r ${getThemeColors()} text-white`}>
+                                                    {getSegmentIcon(segment.type)}
+                                                </div>
+                                                
+                                                <div className="flex-1">
+                                                    <input
+                                                        type="text"
+                                                        value={segment.title}
+                                                        onChange={(e) => updateSegment(segment.id, { 
+                                                            title: e.target.value 
+                                                        })}
+                                                        className="w-full font-medium text-gray-800 bg-transparent border-b border-gray-300 focus:border-blue-500 outline-none"
+                                                        placeholder="Segment title"
+                                                    />
+                                                    
+                                                    <textarea
+                                                        value={segment.content}
+                                                        onChange={(e) => updateSegment(segment.id, { 
+                                                            content: e.target.value 
+                                                        })}
+                                                        className="w-full mt-2 p-2 text-sm text-gray-600 bg-white border border-gray-200 rounded"
+                                                        placeholder="Description or text content"
+                                                        rows={2}
+                                                    />
+                                                    
+                                                    <div className="flex items-center gap-2 mt-2">
+                                                        <Clock className="w-3 h-3 text-gray-500" />
+                                                        <input
+                                                            type="number"
+                                                            value={segment.duration || 5}
+                                                            onChange={(e) => updateSegment(segment.id, { 
+                                                                duration: parseInt(e.target.value) 
+                                                            })}
+                                                            className="w-16 text-xs p-1 border border-gray-200 rounded"
+                                                            min="1"
+                                                            max="60"
+                                                        />
+                                                        <span className="text-xs text-gray-500">seconds</span>
+                                                        
+                                                        {(segment.type === 'photo' || segment.type === 'video') && (
+                                                            <button
+                                                                onClick={() => {
+                                                                    setCurrentSegmentIndex(index);
+                                                                    setShowMediaDialog(true);
+                                                                }}
+                                                                className="ml-auto text-xs px-2 py-1 bg-blue-100 text-blue-700 rounded hover:bg-blue-200"
+                                                            >
+                                                                {segment.mediaUrl ? 'Change Media' : 'Add Media'}
+                                                            </button>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                                
+                                                <div className="flex flex-col gap-1">
+                                                    <button
+                                                        onClick={() => moveSegment(index, 'up')}
+                                                        disabled={index === 0}
+                                                        className="p-1 text-gray-500 hover:text-gray-700 disabled:opacity-30"
+                                                    >
+                                                        <ChevronUp className="w-4 h-4" />
+                                                    </button>
+                                                    <button
+                                                        onClick={() => moveSegment(index, 'down')}
+                                                        disabled={index === videoObituary.segments.length - 1}
+                                                        className="p-1 text-gray-500 hover:text-gray-700 disabled:opacity-30"
+                                                    >
+                                                        <ChevronDown className="w-4 h-4" />
+                                                    </button>
+                                                    <button
+                                                        onClick={() => removeSegment(segment.id)}
+                                                        className="p-1 text-red-500 hover:text-red-700"
+                                                    >
+                                                        <X className="w-4 h-4" />
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </motion.div>
+                                    ))
+                                    ) : (
+                                        <div className="text-center py-8 text-gray-500">
+                                            <Film className="w-12 h-12 mx-auto mb-2 text-gray-400" />
+                                            <p>No segments added yet</p>
+                                            <p className="text-sm mt-1">Click the buttons above to add segments</p>
+                                        </div>
+                                    )}
+                                </AnimatePresence>
+                            </div>
+                        </div>
+
+                        {/* Video Recording Section */}
+                        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                            <h2 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+                                <Camera className="w-5 h-5 text-red-600" />
+                                Record Personal Message
+                            </h2>
+                            
+                            <div className="space-y-4">
+                                <div className="aspect-video bg-black rounded-lg overflow-hidden">
+                                    {recordedVideoUrl ? (
+                                        <video 
+                                            src={recordedVideoUrl} 
+                                            controls 
+                                            playsInline
+                                            className="w-full h-full"
+                                            onError={(e) => {
+                                                console.error('Video playback error:', e);
+                                                toast.error('Video format not supported. Try recording again.');
+                                            }}
+                                        />
+                                    ) : (
+                                        <video 
+                                            ref={videoRef}
+                                            autoPlay 
+                                            muted 
+                                            playsInline
+                                            className="w-full h-full"
+                                        />
+                                    )}
+                                </div>
+                                
+                                <div className="flex justify-center gap-3">
+                                    {!isRecording ? (
+                                        <button
+                                            onClick={startRecording}
+                                            className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-red-500 to-pink-500 text-white rounded-lg hover:from-red-600 hover:to-pink-600 shadow-md hover:shadow-lg transition-all duration-200"
+                                        >
+                                            <Circle className="w-4 h-4" />
+                                            Start Recording
+                                        </button>
+                                    ) : (
+                                        <button
+                                            onClick={stopRecording}
+                                            className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-gray-600 to-gray-700 text-white rounded-lg hover:from-gray-700 hover:to-gray-800 shadow-md hover:shadow-lg transition-all duration-200"
+                                        >
+                                            <Square className="w-4 h-4" />
+                                            Stop Recording
+                                        </button>
+                                    )}
+                                    
+                                    {recordedVideoUrl && (
+                                        <>
+                                            <button
+                                                onClick={() => {
+                                                    setRecordedVideoUrl(null);
+                                                    chunksRef.current = [];
+                                                }}
+                                                className="flex items-center gap-2 px-4 py-2 bg-white text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 transition-all duration-200"
+                                            >
+                                                <RotateCcw className="w-4 h-4" />
+                                                Re-record
+                                            </button>
+                                            <button
+                                                onClick={() => {
+                                                    // Add recorded video as a new segment
+                                                    const newSegment: VideoSegment = {
+                                                        id: Date.now().toString(),
+                                                        type: 'video',
+                                                        title: 'Personal Message',
+                                                        content: 'Recorded personal message',
+                                                        duration: 30,
+                                                        mediaUrl: recordedVideoUrl,
+                                                        transition: 'fade'
+                                                    };
+                                                    setVideoObituary(prev => ({
+                                                        ...prev,
+                                                        segments: [...prev.segments, newSegment]
+                                                    }));
+                                                    toast.success('Personal message added to timeline!');
+                                                    setRecordedVideoUrl(null);
+                                                }}
+                                                className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-lg hover:from-[#425586]/90 hover:to-[#4A90E2]/90 shadow-md hover:shadow-lg transition-all duration-200"
+                                            >
+                                                <Save className="w-4 h-4" />
+                                                Use This Video
+                                            </button>
+                                        </>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+                    </motion.div>
+                </div>
+            ) : (
+                // Preview Tab
+                <motion.div 
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    className="bg-white rounded-xl shadow-sm border border-gray-200 p-6"
+                >
+                    <VideoPreview 
+                        videoObituary={videoObituary}
+                        getThemeColors={getThemeColors}
+                        getSegmentIcon={getSegmentIcon}
+                        showLogo={showLogo}
+                    />
+
+                    {/* Share and QR Code Section */}
+                    <div className="mt-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        {/* QR Code for Sharing */}
+                        <div className="bg-gradient-to-br from-white to-blue-50 p-6 rounded-xl shadow-sm border border-gray-200">
+                            <div className="flex items-center gap-2 mb-4">
+                                <QrCode className="w-5 h-5 text-[#425586]" />
+                                <h3 className="text-lg font-semibold text-gray-800">Share Memorial</h3>
+                            </div>
+                            <div className="bg-white p-4 rounded-lg text-center">
+                                <QRCode 
+                                    value={`${typeof window !== 'undefined' ? window.location.origin : ''}/memorial/${obituaryId || 'preview'}`}
+                                    size={180}
+                                    style={{ height: "auto", maxWidth: "100%", width: "100%" }}
+                                    viewBox={`0 0 256 256`}
+                                    fgColor="#425586"
+                                    bgColor="#ffffff"
+                                />
+                                <p className="text-xs text-gray-600 mt-3">
+                                    Scan to view memorial video
+                                </p>
+                            </div>
+                            <div className="mt-4 space-y-2">
+                                <button
+                                    onClick={() => {
+                                        const url = `${window.location.origin}/memorial/${obituaryId || 'preview'}`;
+                                        navigator.clipboard.writeText(url);
+                                        toast.success('Memorial link copied to clipboard!');
+                                    }}
+                                    className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-lg hover:from-[#3a4a76] hover:to-[#3d7dc9] transition-all duration-200"
+                                >
+                                    <Link className="w-4 h-4" />
+                                    Copy Link
+                                </button>
+                                <button
+                                    onClick={() => {
+                                        const url = `${window.location.origin}/memorial/${obituaryId || 'preview'}`;
+                                        if (navigator.share) {
+                                            navigator.share({
+                                                title: videoObituary.title,
+                                                text: videoObituary.subtitle,
+                                                url: url
+                                            }).catch(err => console.log('Error sharing:', err));
+                                        } else {
+                                            navigator.clipboard.writeText(url);
+                                            toast.success('Link copied - share it with others!');
+                                        }
+                                    }}
+                                    className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-white text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 transition-all duration-200"
+                                >
+                                    <Share2 className="w-4 h-4" />
+                                    Share
+                                </button>
+                            </div>
+                        </div>
+
+                        {/* Memorial Info */}
+                        <div className="lg:col-span-2 bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                            <div className="flex items-center justify-between mb-4">
+                                <div>
+                                    <h3 className="text-xl font-bold text-gray-800">{videoObituary.title}</h3>
+                                    <p className="text-sm text-gray-600 mt-1">{videoObituary.subtitle}</p>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                    <img src="/img/logo.png" alt="My Life My Story" className="h-10 w-auto" />
+                                </div>
+                            </div>
+                            <div className="grid grid-cols-2 gap-4 text-sm">
+                                <div>
+                                    <span className="text-gray-500">Theme:</span>
+                                    <span className="ml-2 font-medium text-gray-800 capitalize">{videoObituary.theme}</span>
+                                </div>
+                                <div>
+                                    <span className="text-gray-500">Segments:</span>
+                                    <span className="ml-2 font-medium text-gray-800">{videoObituary.segments?.length || 0}</span>
+                                </div>
+                                <div>
+                                    <span className="text-gray-500">Duration:</span>
+                                    <span className="ml-2 font-medium text-gray-800">
+                                        {videoObituary.segments?.reduce((acc, seg) => acc + (seg.duration || 5), 0) || 0}s
+                                    </span>
+                                </div>
+                                <div>
+                                    <span className="text-gray-500">Music:</span>
+                                    <span className="ml-2 font-medium text-gray-800">
+                                        {videoObituary.backgroundMusic ? 'Yes' : 'No'}
+                                    </span>
+                                </div>
+                            </div>
+                            <div className="mt-4 p-3 bg-blue-50 rounded-lg">
+                                <p className="text-xs text-blue-700">
+                                    <strong>Note:</strong> This memorial video will be viewable at the link above once saved. 
+                                    Share the QR code or link with family and friends to let them view the memorial.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Timeline Preview */}
+                    <div className="mt-6">
+                        <h3 className="text-lg font-semibold text-gray-800 mb-3">Video Timeline</h3>
+                        <div className="flex gap-2 overflow-x-auto pb-2">
+                            {videoObituary.segments && videoObituary.segments.length > 0 ? (
+                                videoObituary.segments.map((segment, index) => (
+                                <div 
+                                    key={segment.id}
+                                    className="flex-shrink-0 w-32 p-3 bg-gray-50 rounded-lg text-center"
+                                >
+                                    <div className="mb-2">{getSegmentIcon(segment.type)}</div>
+                                    <div className="text-xs font-medium text-gray-800 truncate">
+                                        {segment.title}
+                                    </div>
+                                    <div className="text-xs text-gray-500 mt-1">
+                                        {segment.duration}s
+                                    </div>
+                                </div>
+                            ))
+                            ) : (
+                                <div className="text-center py-4 text-gray-500">
+                                    <p className="text-sm">No segments in timeline</p>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </motion.div>
+            )}
+
+            {/* Save Button and Publishing Note */}
+            <div className="mt-6">
+                {obituaryId && (
+                    <div className="mb-4 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                        <p className="text-sm text-blue-700">
+                            <strong>Note:</strong> After saving, your memorial will be accessible via the shared link. 
+                            Make sure to save your changes to enable sharing via QR code or link.
+                        </p>
+                    </div>
+                )}
+                <div className="flex justify-end items-center">
+                    <button
+                        onClick={saveVideoObituary}
+                        disabled={isSaving}
+                        className="px-6 py-3 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white font-semibold rounded-lg hover:from-[#3a4a76] hover:to-[#3d7dc9] transition-all duration-300 shadow-lg disabled:opacity-50"
+                    >
+                        {isSaving ? 'Saving...' : (obituaryId ? 'Update Video' : 'Save Video')}
+                    </button>
+                </div>
+            </div>
+
+            {/* Media Dialog */}
+            {showMediaDialog && (
+                <AllMediaDialog
+                    open={showMediaDialog}
+                    setOpen={setShowMediaDialog}
+                    setSelectedMediaId={(media: any) => {
+                        if (currentSegmentIndex !== null) {
+                            updateSegment(
+                                videoObituary.segments[currentSegmentIndex].id,
+                                { mediaUrl: media?.downloadUrl || '' }
+                            );
+                        }
+                        setShowMediaDialog(false);
+                        setCurrentSegmentIndex(null);
+                    }}
+                    allowedTabs={['video', 'image']}
+                    forSlideshow={true}
+                />
+            )}
+        </div>
+        </FeatureGate>
+    );
+};
+
+export default VideoObituaryPage;

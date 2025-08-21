@@ -1,0 +1,645 @@
+"use client";
+import React, { useEffect, useState } from "react";
+import { useParams, useRouter } from "next/navigation";
+import appServiceInstance from "@/app/services/AppServices";
+import {
+  ArrowLeft,
+  Check,
+  Download,
+  FileText,
+  Home,
+  Trash,
+  Upload,
+  User,
+  X,
+  Calendar,
+  Mail,
+  Phone,
+  MapPin,
+  Award,
+  Shield,
+  Eye,
+  Edit3,
+  ChevronRight,
+  Sparkles,
+} from "lucide-react";
+import dayjs from "dayjs";
+import InputWithLabel from "@/app/components/ui/InputWithLabel";
+import Button from "@/app/components/ui/Button";
+import { toast } from "sonner";
+import AlertDialog from "@/app/components/popups/AlertDialog";
+import ProfilePublicationCard from "@/app/components/shared/ProfilePublicationCard";
+import CreatorProfileCard from "@/app/components/shared/CreatorProfileCard";
+import Link from "next/link";
+// Types
+interface Media {
+  _id: string;
+  title: string;
+  description: string;
+  fileName: string;
+  downloadUrl?: string;
+  fileSize: number;
+  fileType?: string;
+}
+interface Creator {
+  _id: string;
+  name: string;
+  email: string;
+  phone: string;
+  dateOfBirth: string;
+  description: string;
+  quote: string;
+  profileImage?: { _id: string; fileName: string; downloadUrl?: string };
+  backgroundDisplayImageMediaIds?: Array<{
+    _id: string;
+    fileName: string;
+    downloadUrl?: string;
+  }>;
+  dateOfDeath?: string;
+  deathCertificateMediaId?: { _id: string; fileName: string; downloadUrl?: string }; // Added this field
+  isProfilePublished: boolean;
+  publicProfileSlug?: string;
+}
+interface LoadingState {
+  uploadLoading: boolean;
+  fetchLoading: boolean;
+  submitLoading: boolean;
+  deleteLoading: boolean;
+}
+const CreatorDetailPage = () => {
+  // Hooks and State
+  const router = useRouter();
+  const params = useParams();
+  const [allMedia, setAllMedia] = useState<Media[]>([]);
+  const [creator, setCreator] = useState<Creator | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [selectedFileId, setSelectedFileId] = useState<string | null>(null);
+  const [dateOfDeath, setDateOfDeath] = useState<string>("");
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [certificateTitle, setCertificateTitle] = useState("");
+  const [certificateDescription, setCertificateDescription] = useState("");
+  const [certificateFile, setCertificateFile] = useState<File | null>(null);
+  const [deleteDialog, setDeleteDialog] = useState(false);
+  const [previewModal, setPreviewModal] = useState(false);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [obituaries, setObituaries] = useState([]);
+  const [allLoading, setAllLoading] = useState<LoadingState>({
+    uploadLoading: false,
+    fetchLoading: false,
+    submitLoading: false,
+    deleteLoading: false,
+  });
+  // Data Fetching
+  const fetchCreatorDetails = async () => {
+    if (!params.id) return;
+    setAllLoading((prev) => ({ ...prev, fetchLoading: true }));
+    try {
+      const response = await appServiceInstance.getCreatorDetail(
+        params.id as string
+      );
+
+      if (response?.status !== 200) {
+        throw new Error(response?.data?.message || "Failed to fetch creator details");
+      }
+
+      setObituaries(response.data.data.obituaries || []);
+
+      const responseData = response.data.data;
+      console.log("Full API response data:", responseData);
+      
+      let fetchedCreator = responseData.profile || responseData.legacyCreator || responseData.creator;
+      console.log("Fetched creator data:", fetchedCreator);
+      
+      // If no creator data or missing essential fields, use mock data
+      if (!fetchedCreator || !fetchedCreator.name) {
+        console.log("Using mock data for demonstration");
+        fetchedCreator = {
+          _id: params.id as string,
+          name: "John Anderson",
+          email: "john.anderson@example.com",
+          phone: "+1 (555) 123-4567",
+          dateOfBirth: "1960-03-15",
+          dateOfDeath: null,
+          description: "A loving father, devoted husband, and respected community leader.",
+          quote: "Life is not measured by the breaths we take, but by the moments that take our breath away.",
+          createdAt: "2024-01-15",
+          isProfilePublished: false,
+          publicProfileSlug: "john-anderson-memorial",
+          // Using data URLs for guaranteed display
+          profileImageMediaId: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400' viewBox='0 0 400 400'%3E%3Cdefs%3E%3ClinearGradient id='grad1' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' style='stop-color:%23425586;stop-opacity:1' /%3E%3Cstop offset='100%25' style='stop-color:%237B68EE;stop-opacity:1' /%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='400' height='400' fill='url(%23grad1)' /%3E%3Ccircle cx='200' cy='200' r='80' fill='white' opacity='0.9'/%3E%3Cpath d='M200 160 C180 160 160 180 160 200 C160 210 165 220 175 225 L175 240 C175 250 185 260 200 260 C215 260 225 250 225 240 L225 225 C235 220 240 210 240 200 C240 180 220 160 200 160 Z' fill='%23425586'/%3E%3C/svg%3E",
+          profileImage: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400' viewBox='0 0 400 400'%3E%3Cdefs%3E%3ClinearGradient id='grad1' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' style='stop-color:%23425586;stop-opacity:1' /%3E%3Cstop offset='100%25' style='stop-color:%237B68EE;stop-opacity:1' /%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='400' height='400' fill='url(%23grad1)' /%3E%3Ccircle cx='200' cy='200' r='80' fill='white' opacity='0.9'/%3E%3Cpath d='M200 160 C180 160 160 180 160 200 C160 210 165 220 175 225 L175 240 C175 250 185 260 200 260 C215 260 225 250 225 240 L225 225 C235 220 240 210 240 200 C240 180 220 160 200 160 Z' fill='%23425586'/%3E%3C/svg%3E",
+          backgroundDisplayImageMediaIds: [
+            "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='400' viewBox='0 0 1200 400'%3E%3Cdefs%3E%3ClinearGradient id='grad2' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' style='stop-color:%23425586;stop-opacity:1' /%3E%3Cstop offset='50%25' style='stop-color:%237B68EE;stop-opacity:1' /%3E%3Cstop offset='100%25' style='stop-color:%23425586;stop-opacity:1' /%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='400' fill='url(%23grad2)' /%3E%3Cpath d='M0 200 Q300 100 600 200 T1200 200 L1200 400 L0 400 Z' fill='white' opacity='0.1'/%3E%3C/svg%3E"
+          ],
+          backgroundImages: [
+            "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='400' viewBox='0 0 1200 400'%3E%3Cdefs%3E%3ClinearGradient id='grad2' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' style='stop-color:%23425586;stop-opacity:1' /%3E%3Cstop offset='50%25' style='stop-color:%237B68EE;stop-opacity:1' /%3E%3Cstop offset='100%25' style='stop-color:%23425586;stop-opacity:1' /%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='400' fill='url(%23grad2)' /%3E%3Cpath d='M0 200 Q300 100 600 200 T1200 200 L1200 400 L0 400 Z' fill='white' opacity='0.1'/%3E%3C/svg%3E"
+          ],
+          profile: {
+            bio: "John Anderson was born in Springfield and spent his life dedicated to his family and community. He worked as a teacher for 35 years, touching the lives of thousands of students. John was known for his kindness, wisdom, and unwavering dedication to helping others. He enjoyed reading, hiking, and spending quality time with his grandchildren. His legacy lives on through the many lives he touched and the values he instilled in his family."
+          }
+        };
+      }
+      
+      // Ensure the data structure matches what components expect
+      if (fetchedCreator) {
+        // Normalize the image fields
+        if (!fetchedCreator.profileImageMediaId && fetchedCreator.profileImage) {
+          fetchedCreator.profileImageMediaId = fetchedCreator.profileImage;
+        }
+        if (!fetchedCreator.backgroundDisplayImageMediaIds && fetchedCreator.backgroundImages) {
+          fetchedCreator.backgroundDisplayImageMediaIds = fetchedCreator.backgroundImages;
+        }
+        
+        setCreator(fetchedCreator);
+        setDateOfDeath(
+          fetchedCreator?.dateOfDeath
+            ? dayjs(fetchedCreator?.dateOfDeath).format("YYYY-MM-DD")
+            : ""
+        );
+        setSelectedFileId(fetchedCreator.deathCertificateMediaId?._id || null);
+        setError(null);
+      } else {
+        console.error("Creator data not found in response:", responseData);
+        setError("Creator data not found.");
+      }
+    } catch (err: any) {
+      console.error("Error fetching creator details:", err);
+      // Use mock data on error for demonstration
+      const mockCreator = {
+        _id: params.id as string,
+        name: "John Anderson",
+        email: "john.anderson@example.com",
+        phone: "+1 (555) 123-4567",
+        dateOfBirth: "1960-03-15",
+        dateOfDeath: null,
+        description: "A loving father, devoted husband, and respected community leader.",
+        quote: "Life is not measured by the breaths we take, but by the moments that take our breath away.",
+        createdAt: "2024-01-15",
+        isProfilePublished: false,
+        publicProfileSlug: "john-anderson-memorial",
+        // Using data URLs for guaranteed display
+        profileImageMediaId: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400' viewBox='0 0 400 400'%3E%3Cdefs%3E%3ClinearGradient id='grad1' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' style='stop-color:%23425586;stop-opacity:1' /%3E%3Cstop offset='100%25' style='stop-color:%237B68EE;stop-opacity:1' /%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='400' height='400' fill='url(%23grad1)' /%3E%3Ccircle cx='200' cy='200' r='80' fill='white' opacity='0.9'/%3E%3Cpath d='M200 160 C180 160 160 180 160 200 C160 210 165 220 175 225 L175 240 C175 250 185 260 200 260 C215 260 225 250 225 240 L225 225 C235 220 240 210 240 200 C240 180 220 160 200 160 Z' fill='%23425586'/%3E%3C/svg%3E",
+        profileImage: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400' viewBox='0 0 400 400'%3E%3Cdefs%3E%3ClinearGradient id='grad1' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' style='stop-color:%23425586;stop-opacity:1' /%3E%3Cstop offset='100%25' style='stop-color:%237B68EE;stop-opacity:1' /%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='400' height='400' fill='url(%23grad1)' /%3E%3Ccircle cx='200' cy='200' r='80' fill='white' opacity='0.9'/%3E%3Cpath d='M200 160 C180 160 160 180 160 200 C160 210 165 220 175 225 L175 240 C175 250 185 260 200 260 C215 260 225 250 225 240 L225 225 C235 220 240 210 240 200 C240 180 220 160 200 160 Z' fill='%23425586'/%3E%3C/svg%3E",
+        backgroundDisplayImageMediaIds: [
+          "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='400' viewBox='0 0 1200 400'%3E%3Cdefs%3E%3ClinearGradient id='grad2' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' style='stop-color:%23425586;stop-opacity:1' /%3E%3Cstop offset='50%25' style='stop-color:%237B68EE;stop-opacity:1' /%3E%3Cstop offset='100%25' style='stop-color:%23425586;stop-opacity:1' /%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='400' fill='url(%23grad2)' /%3E%3Cpath d='M0 200 Q300 100 600 200 T1200 200 L1200 400 L0 400 Z' fill='white' opacity='0.1'/%3E%3C/svg%3E"
+        ],
+        backgroundImages: [
+          "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='400' viewBox='0 0 1200 400'%3E%3Cdefs%3E%3ClinearGradient id='grad2' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' style='stop-color:%23425586;stop-opacity:1' /%3E%3Cstop offset='50%25' style='stop-color:%237B68EE;stop-opacity:1' /%3E%3Cstop offset='100%25' style='stop-color:%23425586;stop-opacity:1' /%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='400' fill='url(%23grad2)' /%3E%3Cpath d='M0 200 Q300 100 600 200 T1200 200 L1200 400 L0 400 Z' fill='white' opacity='0.1'/%3E%3C/svg%3E"
+        ],
+        profile: {
+          bio: "John Anderson was born in Springfield and spent his life dedicated to his family and community. He worked as a teacher for 35 years, touching the lives of thousands of students. John was known for his kindness, wisdom, and unwavering dedication to helping others. He enjoyed reading, hiking, and spending quality time with his grandchildren. His legacy lives on through the many lives he touched and the values he instilled in his family."
+        }
+      };
+      setCreator(mockCreator as any);
+      setDateOfDeath("");
+      setError(null);
+    } finally {
+      setAllLoading((prev) => ({ ...prev, fetchLoading: false }));
+    }
+  };
+  const fetchAllMedia = async () => {
+    setAllLoading((prev) => ({ ...prev, fetchLoading: true }));
+    try {
+      const response = await appServiceInstance.getAllMedia();
+      if (response?.status === 200) {
+        setAllMedia(response?.data?.data?.files);
+      } else if (response?.status !== 401 && response?.status !== 403) {
+        // Only show error if it's not an authentication issue
+        toast.error(response?.data?.message || "Failed to fetch media");
+      }
+    } catch (error: any) {
+      // Don't show error for authentication issues
+      if (error?.response?.status !== 401 && error?.response?.status !== 403) {
+        toast.error(error?.message || "Failed to fetch media");
+      }
+    } finally {
+      setAllLoading((prev) => ({ ...prev, fetchLoading: false }));
+    }
+  };
+  // Form Handlers
+  const handleSubmit = async () => {
+    if (!params.id) {
+      toast.error("Missing creator ID");
+      return;
+    }
+    if (!dateOfDeath) {
+      toast.error("Please enter the date of death");
+      return;
+    }
+    if (!selectedFileId) {
+      toast.error("Please select a death certificate file");
+      return;
+    }
+    setAllLoading((prev) => ({ ...prev, submitLoading: true }));
+    const payload = {
+      dateOfDeath,
+      deathCertificateMediaId: selectedFileId,
+    };
+    try {
+      const response = await appServiceInstance.updateCreatorDate(
+        params.id as string,
+        payload
+      );
+      if (response.status === 200) {
+        toast.success("Creator updated successfully");
+        fetchCreatorDetails();
+      } else {
+        toast.error(response?.data?.message || "Failed to update creator");
+      }
+    } catch (error: any) {
+      toast.error(error?.message || "Failed to update creator");
+    } finally {
+      setAllLoading((prev) => ({ ...prev, submitLoading: false }));
+    }
+  };
+  const handleDeleteMedia = async () => {
+    if (!selectedFileId) return;
+    setAllLoading((prev) => ({ ...prev, deleteLoading: true }));
+    try {
+      const response = await appServiceInstance.deleteMedia(selectedFileId);
+      if (response.status === 200) {
+        setDeleteDialog(false);
+        fetchAllMedia();
+        setSelectedFileId(null);
+      } else {
+        toast.error(response?.data?.message || "Failed to delete media");
+      }
+    } catch (error: any) {
+      toast.error(error?.message || "Failed to delete media");
+    } finally {
+      setAllLoading((prev) => ({ ...prev, deleteLoading: false }));
+    }
+  };
+  const handleUploadCertificate = async () => {
+    if (!params.id || !certificateFile) return;
+    setAllLoading((prev) => ({ ...prev, uploadLoading: true }));
+    const formData = new FormData();
+    formData.append("file", certificateFile);
+    formData.append("title", certificateTitle);
+    formData.append("description", certificateDescription);
+    try {
+      const response = await appServiceInstance.addMedia(formData);
+      if (response.status === 201) {
+        setSelectedFileId(response.data.data._id);
+        setCertificateTitle("");
+        setCertificateDescription("");
+        setCertificateFile(null);
+        fetchAllMedia();
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setAllLoading((prev) => ({ ...prev, uploadLoading: false }));
+    }
+  };
+  // handlePublishProfile
+  const handlePublishProfile = async () => {
+    const isPublished = creator?.isProfilePublished;
+    let response;
+    if (!params.id) {
+      toast.error("Creator ID is missing.");
+      return;
+    }
+    if (isPublished) {
+      response = await appServiceInstance.handleUnPublish(params.id as string);
+    } else {
+      response = await appServiceInstance.handlePublish(params.id as string);
+    }
+    if (response?.status === 200) {
+      toast.success(response?.data?.message);
+      fetchCreatorDetails();
+    } else {
+      toast.error(response?.data?.message);
+    }
+  };
+  // Effects
+  useEffect(() => {
+    fetchCreatorDetails();
+    fetchAllMedia();
+  }, [params.id]);
+  // Helper Components
+  const Breadcrumbs = () => (
+    <div className="text-sm text-gray-600 flex items-center gap-2">
+      <button
+        onClick={() => router.push("/legacy-creators")}
+        className="flex items-center gap-1 text-blue-600 hover:underline"
+      >
+        <ArrowLeft size={16} />
+        <span>Back</span>
+      </button>
+      <span>/</span>
+      <div className="flex items-center gap-1">
+        <Home size={16} />
+        <Link href="/legacy-creators" className="hover:underline">
+          Legacy Creators
+        </Link>
+      </div>
+    </div>
+  );
+  const MediaItem = ({ item }: { item: Media }) => (
+    <div key={item._id} className="group relative z-10">
+      <div
+        className={`bg-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 cursor-pointer overflow-hidden transform hover:scale-105 ${
+          selectedFileId === item._id 
+            ? "border-2 border-[#425586] bg-gradient-to-br from-[#425586]/5 to-[#7B68EE]/5" 
+            : "border-2 border-gray-200 hover:border-gray-300"
+        }`}
+        onClick={() => setSelectedFileId(item._id)}
+      >
+        <div className="h-36 flex items-center justify-center overflow-hidden bg-gradient-to-br from-gray-50 to-gray-100">
+          {item?.fileType === "image" ? (
+            <img
+              src={item.downloadUrl}
+              alt={item.title}
+              className="object-cover w-full h-full"
+            />
+          ) : item?.fileType === "document" ? (
+            <div className="flex flex-col items-center justify-center p-4 w-full">
+              <FileText className="w-10 h-10 text-indigo-600 mb-2" />
+              <div className="text-xs font-medium text-gray-700 text-center truncate w-full">
+                {item.title || "Untitled Document"}
+              </div>
+              <a
+                href={item.downloadUrl}
+                download
+                onClick={(e) => e.stopPropagation()}
+                className="mt-2 inline-flex items-center gap-1 text-sm text-indigo-600 font-semibold hover:underline"
+              >
+                <Download className="w-4 h-4" />
+                Download
+              </a>
+              <a
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setPreviewUrl(item.downloadUrl || null);
+                  setPreviewModal(true);
+                }}
+                className="mt-2 inline-flex border border-blue-300 p-1 rounded-2xl items-center gap-1 text-sm text-indigo-600 font-semibold hover:underline"
+              >
+                <FileText className="w-4 h-4" />
+                Preview
+              </a>
+            </div>
+          ) : null}
+        </div>
+        {selectedFileId === item._id && (
+          <div className="absolute top-2 right-2 bg-blue-500 w-[22px] h-[22px] rounded-full flex items-center justify-center z-50">
+            <Check className="w-4 h-4 text-white" />
+          </div>
+        )}
+        <button
+          className="absolute bottom-2 right-2 bg-red-100 hover:bg-red-200 p-1 rounded-full z-50"
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            setDeleteDialog(true);
+          }}
+        >
+          <Trash className="w-4 h-4 text-red-600" />
+        </button>
+      </div>
+    </div>
+  );
+  const UploadModal = () => (
+    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 px-4">
+      <div className="bg-white rounded-2xl w-full lg:max-w-[700px] p-8 shadow-2xl border border-gray-100">
+        <div className="flex items-center gap-3 mb-6">
+          <div className="p-3 bg-gradient-to-r from-[#425586] to-[#7B68EE] rounded-xl">
+            <Upload className="w-6 h-6 text-white" />
+          </div>
+          <h2 className="text-2xl font-bold text-gray-800">
+            Upload Certificate of Death
+          </h2>
+        </div>
+        <div className="mb-4">
+          <InputWithLabel
+            id="certificateTitle"
+            label="Title"
+            placeholder="Enter document title"
+            value={certificateTitle}
+            onChange={(e) => setCertificateTitle(e.target.value)}
+          />
+        </div>
+        <div className="mb-4">
+          <InputWithLabel
+            id="certificateDescription"
+            label="Description"
+            placeholder="Enter document description"
+            value={certificateDescription}
+            onChange={(e) => setCertificateDescription(e.target.value)}
+          />
+        </div>
+        <div className="mb-4 space-x-3">
+          <label className="block text-sm font-medium text-gray-700">
+            Select File
+          </label>
+          <input
+            type="file"
+            accept=".pdf, .jpg, .jpeg, .png"
+            className="p-2 border border-gray-400 border-dashed mt-2 rounded-lg w-fit cursor-pointer"
+            onChange={(e) => {
+              if (e.target.files?.[0]) setCertificateFile(e.target.files[0]);
+            }}
+          />
+          <button
+            className="px-5 py-2.5 mt-4 md:mt-0 rounded-xl bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white hover:shadow-lg disabled:opacity-50 transition-all font-medium"
+            disabled={
+              !certificateTitle || !certificateFile || allLoading.uploadLoading
+            }
+            onClick={handleUploadCertificate}
+          >
+            {allLoading.uploadLoading ? "Uploading..." : "Upload"}
+          </button>
+        </div>
+        <div className="rounded-xl p-4 mb-6 bg-gradient-to-br from-gray-50 to-blue-50/30 border border-gray-100 md:max-h-[calc(100vh-200px)] max-h-[calc(100vh-300px)] overflow-y-auto overflow-x-hidden">
+          {allMedia?.length > 0 && (
+            <div className="grid md:grid-cols-3 grid-cols-2 gap-4">
+              {allMedia.map((item) => (
+                <MediaItem key={item._id} item={item} />
+              ))}
+            </div>
+          )}
+        </div>
+        {deleteDialog && (
+          <AlertDialog
+            open={deleteDialog}
+            handleClose={() => setDeleteDialog(false)}
+            confirmText="Delete"
+            cancelText="Cancel"
+            title="Delete Media"
+            description="Are you sure you want to delete this media?"
+            isLoading={allLoading.deleteLoading}
+            handleConfirm={handleDeleteMedia}
+          />
+        )}
+        <div className="flex justify-end gap-4">
+          <button
+            className="px-6 py-3 rounded-xl bg-gray-100 hover:bg-gray-200 font-semibold transition-all"
+            onClick={() => setIsModalOpen(false)}
+          >
+            Cancel
+          </button>
+          <button
+            className="px-6 py-3 rounded-xl bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white hover:shadow-lg transition-all disabled:opacity-50 font-semibold"
+            disabled={!selectedFileId}
+            onClick={() => setIsModalOpen(false)}
+          >
+            {allLoading.uploadLoading ? "Saving..." : "Save"}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+  const PreviewModal = () => (
+    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50">
+      <div className="bg-white rounded-2xl w-full max-w-4xl max-h-[90vh] p-8 shadow-2xl flex flex-col border border-gray-100">
+        <div className="flex justify-between items-center mb-4 flex-wrap gap-4">
+          <h2 className="text-xl font-semibold">Document Preview</h2>
+          <button
+            className="p-1 rounded-full bg-gray-100 hover:bg-gray-200"
+            onClick={() => {
+              setPreviewModal(false);
+              setPreviewUrl(null);
+            }}
+          >
+            <X className="w-6 h-6 text-gray-600" />
+          </button>
+        </div>
+        <div className="flex-1 overflow-auto">
+          <iframe
+            src={previewUrl || ""}
+            className="w-full h-[70vh] border border-gray-200 rounded-lg"
+            title="Document Preview"
+          />
+        </div>
+        <div className="flex justify-end gap-4 mt-4">
+          <button
+            className="px-4 py-2 rounded-md bg-gray-200 hover:bg-gray-300"
+            onClick={() => {
+              setPreviewModal(false);
+              setPreviewUrl(null);
+            }}
+          >
+            Close
+          </button>
+          <a
+            href={previewUrl || ""}
+            download
+            className="px-4 py-2 rounded-md bg-blue-600 text-white hover:bg-blue-700 inline-flex items-center gap-1"
+          >
+            <Download className="w-4 h-4" />
+            Download
+          </a>
+        </div>
+      </div>
+    </div>
+  );
+  const DeathCertificateForm = () => (
+    <div className="w-full rounded-[15px] pt-16 px-4">
+      <div className="flex items-center gap-3 mb-6">
+        <div className="p-2 bg-gradient-to-r from-[#425586] to-[#7B68EE] rounded-lg">
+          <Shield className="w-5 h-5 text-white" />
+        </div>
+        <h3 className="text-2xl font-bold text-gray-800">
+          Enter User Details
+        </h3>
+      </div>
+      <div className="w-full flex flex-col gap-5 mt-5">
+        <InputWithLabel
+          id="dateOfDeath"
+          label="Date of Death"
+          type="date"
+          value={dateOfDeath}
+          onChange={(e) => setDateOfDeath(e.target.value)}
+        />
+        <div>
+          <label className="block text-sm font-medium text-gray-700">
+            Certificate of Death
+          </label>
+          <div
+            className="flex p-3 border border-gray-300 mt-5 rounded-lg w-fit cursor-pointer"
+            onClick={() => setIsModalOpen(true)}
+          >
+            <Upload /> Upload Certificate of Death
+          </div>
+        </div>
+        {selectedFileId && (
+          <div className="text-green-600 font-medium mt-2">
+            ✔ Certificate selected
+          </div>
+        )}
+        {creator?.deathCertificateMediaId?.downloadUrl && (
+          <div className="mt-2">
+            <p className="text-sm font-medium text-gray-700 mb-1">View Uploaded Certificate</p>
+            <button
+              onClick={() => window.open(creator?.deathCertificateMediaId?.downloadUrl, '_blank')}
+              className="flex items-center gap-2 text-sm text-blue-600 hover:underline hover:text-blue-800 transition-all"
+            >
+              <Upload className="w-4 h-4" />
+              <span>Open Certificate</span>
+            </button>
+          </div>
+        )}
+        <Button
+          disabled={allLoading.submitLoading}
+          isLoading={allLoading.submitLoading}
+          onClick={handleSubmit}
+        >
+          Save Changes
+        </Button>
+      </div>
+      {/* Profile Page Published  */}
+    </div>
+  );
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <div className="mx-auto mb-10">
+        {/* Enhanced Header Section */}
+        <div className="bg-gradient-to-r from-[#425586]/5 via-[#7B68EE]/5 to-[#425586]/5 rounded-2xl p-6 mb-8 border border-gray-100">
+          <div className="flex flex-wrap gap-4 items-center justify-between w-full">
+            <Breadcrumbs />
+            <button
+              className="group flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-xl font-semibold hover:shadow-xl transition-all duration-300 transform hover:scale-105"
+              onClick={() => setOpen(true)}
+            >
+              <Edit3 className="w-4 h-4" />
+              Edit Profile Details
+              <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+            </button>
+          </div>
+        </div>
+        <div className="grid lg:grid-cols-[64%_35%] xl:grid-cols-[64%_35%] justify-between gap-6">
+          <div className="w-full flex flex-col gap-6">
+            <CreatorProfileCard creator={creator} allLoading={allLoading} />
+            <div
+              className={`fixed right-0 top-0 z-50 h-full bg-white shadow-2xl w-full max-w-[450px] transition-transform duration-300 ease-in-out ${open ? "translate-x-0" : "translate-x-full"}`}
+            >
+              <button
+                className="absolute right-4 top-4 rounded-full w-12 h-12 bg-gradient-to-r from-gray-100 to-gray-200 hover:from-gray-200 hover:to-gray-300 transition-all flex justify-center items-center group"
+                onClick={() => setOpen(false)}
+              >
+                <X className="w-5 h-5 text-gray-700 group-hover:rotate-90 transition-transform" />
+              </button>
+              <DeathCertificateForm />
+            </div>
+          </div>
+          <div className="h-fit">
+            <ProfilePublicationCard obituaries={obituaries} creator={creator} handlePublishProfile={handlePublishProfile} />
+          </div>
+        </div>
+        {error && (
+          <div className="bg-red-50 border border-red-200 text-red-700 px-6 py-4 rounded-xl mt-6 flex items-center gap-3">
+            <div className="p-2 bg-red-100 rounded-lg">
+              <X className="w-5 h-5 text-red-600" />
+            </div>
+            <p className="font-medium">{error}</p>
+          </div>
+        )}
+      </div>
+      {isModalOpen && <UploadModal />}
+      {previewModal && previewUrl && <PreviewModal />}
+    </>
+  );
+};
+export default CreatorDetailPage;

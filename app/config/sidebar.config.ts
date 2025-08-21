@@ -1,0 +1,269 @@
+import {
+  User,
+  Images,
+  Play,
+  Clock,
+  CreditCard,
+  Settings,
+  Users,
+  Lock,
+  UserRoundSearch,
+  Timer,
+  BookText,
+  Mic,
+  VideoIcon,
+  Map,
+  MessageSquareWarning,
+  BadgeDollarSign,
+  HandCoins,
+  Landmark,
+  HelpCircle,
+  ToggleLeft,
+  LayoutDashboard,
+} from "lucide-react";
+
+// Route roles configuration
+export const clientRouteRoles: Record<string, string[]> = {
+  "/admin": ["admin"],
+  "/trusted-contacts": ["trusted_contact", "legacy_creator"],
+  "/update-password": ["admin", "trusted_contact", "legacy_creator"],
+  "/payment-settings": ["admin", "trusted_contact", "legacy_creator"],
+  "/plans": ["admin", "trusted_contact", "legacy_creator"],
+  "/profile-settings": ["legacy_creator"],
+  "/my-preview": ["admin", "trusted_contact", "legacy_creator"],
+  "/slideshow": ["legacy_creator"],
+  "/timeline": ["legacy_creator"],
+  "/gallery": ["legacy_creator", "admin"],
+  "/dashboard": ["admin", "trusted_contact", "legacy_creator"],
+  "/legacy-creators": ["trusted_contact"],
+  "/request": ["trusted_contact"],
+  "/content-manage": ["admin"],
+  "/support-tickets": ["admin", "trusted_contact", "legacy_creator"],
+};
+
+// Legacy Creator sidebar items
+export const legacyCreatorItems: SidebarItem[] = [
+  {
+    id: "dashboard",
+    label: "Dashboard",
+    icon: LayoutDashboard,
+    url: "/dashboard",
+  },
+  {
+    id: "profile",
+    label: "Profile Settings",
+    icon: User,
+    url: "/profile-settings",
+    // requiredFeature: "memorial_page",
+  },
+  {
+    id: "gallery",
+    label: "Gallery",
+    icon: Images,
+    url: "/gallery",
+  },
+  {
+    id: "slideshow",
+    label: "SlideShow",
+    icon: Play,
+    url: "/slideshow",
+    requiredFeature: "photo_slideshow",
+  },
+  {
+    id: "timeline",
+    label: "Timeline",
+    icon: Clock,
+    url: "/timeline",
+  },
+  {
+    id: "plans",
+    label: "Plans & Subscriptions",
+    icon: CreditCard,
+    url: "/plans",
+  },
+  {
+    id: "trancations",
+    label: "Transactions",
+    icon: Landmark,
+    url: "/user-transactions",
+  },
+  {
+    id: "support-tickets",
+    label: "Support Tickets",
+    icon: HelpCircle,
+    url: "/support-tickets",
+  },
+  {
+    id: "obituary",
+    label: "Obituary",
+    icon: BookText,
+    subItems: [
+      {
+        id: "trifold-obituary",
+        label: "Trifold Obituary",
+        icon: Map,
+        url: "/obituary/trifold",
+        requiredFeature: "trifold_obituary",
+      },
+      {
+        id: "booklet",
+        label: "Booklet",
+        icon: BookText,
+        url: "/obituary/booklet",
+      },
+      {
+        id: "voice-obituary",
+        label: "Voice Obituary",
+        icon: Mic,
+        url: "/obituary/voice",
+        requiredFeature: "voice_obituary",
+      },
+      {
+        id: "video-obituary",
+        label: "Video Obituary",
+        icon: VideoIcon,
+        url: "/obituary/video",
+        requiredFeature: "video_obituary",
+      },
+    ],
+  },
+  {
+    id: "settings",
+    label: "Settings",
+    icon: Settings,
+    subItems: [
+      {
+        id: "contacts",
+        label: "Invite Trusted Contacts",
+        icon: Users,
+        url: "/trusted-contacts",
+      },
+      {
+        id: "password",
+        label: "Update Password",
+        icon: Lock,
+        url: "/update-password",
+      },
+    ],
+  },
+];
+
+// Admin sidebar items
+export const adminItems: SidebarItem[] = [
+  {
+    id: "dashboard",
+    label: "Dashboard",
+    icon: LayoutDashboard,
+    url: "/dashboard",
+  },
+  {
+    id: "content",
+    label: "Content Management",
+    icon: Users,
+    url: "/content-manage",
+  },
+  { id: "gallery", label: "Gallery", icon: Images, url: "/gallery" },
+  {
+    id: "Legacy Creators",
+    label: "All Legacy Creators",
+    icon: Users,
+    url: "/users",
+  },
+  {
+    id: "trustees",
+    label: "All Trustees",
+    icon: UserRoundSearch,
+    url: "/trustees",
+  },
+  {
+    id: "mangae-plan",
+    label: "Manage Plans",
+    icon: BadgeDollarSign,
+    url: "/manage-plan",
+  },
+  {
+    id: "feature-management",
+    label: "Feature Management",
+    icon: ToggleLeft,
+    url: "/feature-management",
+  },
+  {
+    id: "allTransaction",
+    label: "All Transaction",
+    icon: HandCoins,
+    url: "/all-transactions",
+  },
+  {
+    id: "reports",
+    label: "All Reports",
+    icon: MessageSquareWarning,
+    url: "/reports",
+  },
+  {
+    id: "support-tickets",
+    label: "Support Tickets",
+    icon: HelpCircle,
+    url: "/support-tickets",
+  },
+  {
+    id: "settings",
+    label: "Settings",
+    icon: Settings,
+    subItems: [
+      {
+        id: "password",
+        label: "Update Password",
+        icon: Lock,
+        url: "/update-password",
+      },
+    ],
+  },
+];
+
+// Trusted Contact sidebar items
+export const trustedContactItems: SidebarItem[] = [
+  {
+    id: "dashboard",
+    label: "Dashboard",
+    icon: LayoutDashboard,
+    url: "/dashboard",
+  },
+  {
+    id: "legacy_creator",
+    label: "Legacy Creators",
+    icon: Users,
+    url: "/legacy-creators",
+  },
+  {
+    id: "request",
+    label: "Requests",
+    icon: Timer,
+    url: "/request",
+  },
+  {
+    id: "support-tickets",
+    label: "Support Tickets",
+    icon: HelpCircle,
+    url: "/support-tickets",
+  },
+  {
+    id: "settings",
+    label: "Settings",
+    icon: Settings,
+    subItems: [
+      {
+        id: "password",
+        label: "Update Password",
+        icon: Lock,
+        url: "/update-password",
+      },
+    ],
+  },
+];
+
+// Default routes for different roles
+export const defaultRoutes = {
+  admin: "/dashboard",
+  trusted_contact: "/dashboard",
+  legacy_creator: "/dashboard",
+};

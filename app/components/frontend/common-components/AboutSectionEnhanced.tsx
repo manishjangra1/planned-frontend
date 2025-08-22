@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import Image from 'next/image';
 import PrimaryButton from '../ButtonHoverEffect';
+import Link from 'next/link';
 
 // Static data for better performance
 const defaultFeatures = {
@@ -404,12 +405,14 @@ const AboutSectionEnhanced = ({ data, section4 }: any) => {
             <h2 className="font-bold text-3xl md:text-4xl mb-4">Join Our Mission</h2>
             <p className="text-xl mb-8 text-white/90">Help us preserve millions of stories for future generations</p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <Link href="/signup">
               <button className="px-8 py-4 bg-white text-[#425586] rounded-full font-bold hover:scale-105 transition-transform duration-300 shadow-lg flex items-center justify-center gap-2">
                 Start Your Story <ChevronRight className="w-5 h-5" />
               </button>
-              <button className="px-8 py-4 bg-white/20 backdrop-blur text-white rounded-full font-bold border-2 border-white/50 hover:bg-white/30 transition-all duration-300">
+              </Link>
+              {/* <button className="px-8 py-4 bg-white/20 backdrop-blur text-white rounded-full font-bold border-2 border-white/50 hover:bg-white/30 transition-all duration-300">
                 Learn More
-              </button>
+              </button> */}
             </div>
           </div>
         </div>

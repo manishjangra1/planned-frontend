@@ -53,9 +53,9 @@ const Page = () => {
     <div className="min-h-screen bg-gradient-to-b from-white to-gray-50/30">
       <Nav />
       <HeroBanner
-        headline={pageData?.section1?.heading}
+        headline={pageData?.heading}
         subheadline={pageData?.section1?.subHeading}
-        buttonText={pageData?.section1?.btnText}
+        buttonText={pageData?.btnText || "Get Started"}
         backgroundSrc={pageData?.section1?.bgImg}
       />
       <AboutSectionEnhanced data={pageData?.section2} section4={pageData?.section4} />

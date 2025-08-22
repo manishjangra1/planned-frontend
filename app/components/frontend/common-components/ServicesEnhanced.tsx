@@ -148,9 +148,9 @@ export default function ServicesEnhanced({ data, useEnhancedDesign = true }: any
                   <p className="text-[#0F1419] text-[15px] md:text-[16px] font-custom-sans mb-5">
                     {service.description}
                   </p>
-                  <a href="/signup" className="inline-block px-6 py-2 bg-[#425586] text-white rounded-full hover:bg-[#334466] transition">
+                  {/* <a href="/signup" className="inline-block px-6 py-2 bg-[#425586] text-white rounded-full hover:bg-[#334466] transition">
                     Learn More
-                  </a>
+                  </a> */}
                 </div>
               </div>
             );
@@ -163,6 +163,7 @@ export default function ServicesEnhanced({ data, useEnhancedDesign = true }: any
   // Enhanced modern design
   return (
     <section 
+      id='services'
       ref={sectionRef}
       className="relative py-4 md:py-6 overflow-hidden bg-gradient-to-br from-slate-50 via-white to-blue-50/30"
     >
@@ -281,9 +282,9 @@ export default function ServicesEnhanced({ data, useEnhancedDesign = true }: any
                     
                     
                     {/* CTA Button - Enhanced for full width */}
-                    <a href="/signup" className="text-sm font-medium text-blue-600 hover:text-blue-800 underline transition-colors duration-300">
+                    {/* <a href="/signup" className="text-sm font-medium text-blue-600 hover:text-blue-800 underline transition-colors duration-300">
                       Learn More →
-                    </a>
+                    </a> */}
                   </div>
                 </div>
 

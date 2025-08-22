@@ -925,7 +925,7 @@ const ContactUsEnhanced: React.FC<ContactUsEnhancedProps> = ({ useEnhancedDesign
               </div>
 
               {/* Office Hours */}
-              <div className="glass-morphism rounded-3xl p-8 shadow-2xl">
+              {/* <div className="glass-morphism rounded-3xl p-8 shadow-2xl">
                 <h3 className="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-3">
                   <Clock className="w-6 h-6 text-[#FF9B85]" />
                   Office Hours
@@ -968,10 +968,10 @@ const ContactUsEnhanced: React.FC<ContactUsEnhancedProps> = ({ useEnhancedDesign
                     </span>
                   </div>
                 </div>
-              </div>
+              </div> */}
 
               {/* Interactive Map Placeholder */}
-              <div className="glass-morphism rounded-3xl p-8 shadow-2xl">
+              {/* <div className="glass-morphism rounded-3xl p-8 shadow-2xl">
                 <h3 className="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-3">
                   <MapPin className="w-6 h-6 text-[#FF9B85]" />
                   Our Location
@@ -993,10 +993,10 @@ const ContactUsEnhanced: React.FC<ContactUsEnhancedProps> = ({ useEnhancedDesign
                   </div>
                   <div className="absolute inset-0 bg-gradient-to-t from-white/30 to-transparent" />
                 </div>
-              </div>
+              </div> */}
 
               {/* Social Media Links */}
-              <div className="glass-morphism rounded-3xl p-8 shadow-2xl">
+              {/* <div className="glass-morphism rounded-3xl p-8 shadow-2xl">
                 <h3 className="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-3">
                   <Users className="w-6 h-6 text-[#FF9B85]" />
                   Connect With Us
@@ -1023,10 +1023,10 @@ const ContactUsEnhanced: React.FC<ContactUsEnhancedProps> = ({ useEnhancedDesign
                     <span>Join our community of 10,000+ families</span>
                   </div>
                 </div>
-              </div>
+              </div> */}
 
               {/* Support Ticket System UI */}
-              <div className="glass-morphism rounded-3xl p-8 shadow-2xl">
+              {/* <div className="glass-morphism rounded-3xl p-8 shadow-2xl">
                 <h3 className="text-2xl font-bold text-gray-900 mb-6 flex items-center gap-3">
                   <FileText className="w-6 h-6 text-[#FF9B85]" />
                   Support Center
@@ -1055,7 +1055,7 @@ const ContactUsEnhanced: React.FC<ContactUsEnhancedProps> = ({ useEnhancedDesign
                     </div>
                   </div>
                 </div>
-              </div>
+              </div> */}
 
               {/* Trust Indicators */}
               <div className="glass-morphism rounded-3xl p-8 shadow-2xl">

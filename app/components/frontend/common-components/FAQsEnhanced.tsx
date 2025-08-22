@@ -431,10 +431,10 @@ const FAQsEnhanced = ({ data }: any) => {
                 <Mail className="w-5 h-5" />
                 Email Support
               </button>
-              <button className="flex items-center justify-center gap-2 px-8 py-4 bg-white/20 backdrop-blur text-white rounded-full font-bold border-2 border-white/50 hover:bg-white/30 transition-all duration-300">
+              {/* <button className="flex items-center justify-center gap-2 px-8 py-4 bg-white/20 backdrop-blur text-white rounded-full font-bold border-2 border-white/50 hover:bg-white/30 transition-all duration-300">
                 <MessageCircle className="w-5 h-5" />
                 Live Chat
-              </button>
+              </button> */}
             </div>
             <div className="flex items-center justify-center gap-8 mt-8 text-white/80">
               <div className="flex items-center gap-2">

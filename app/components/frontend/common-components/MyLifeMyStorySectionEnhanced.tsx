@@ -70,10 +70,10 @@ export default function MyLifeMyStorySectionEnhanced({ data, useEnhancedDesign =
     {
       title: data?.label3 || "Written Obituary",
       icon: "/img/card-icon.gif",
-      color: "#425586",
-      gradient: "from-[#425586] via-[#526596] to-[#6275A6]",
+      color: "#2563EB", // deep blue
+      gradient: "from-[#DBEAFE] via-[#BFDBFE] to-[#93C5FD]", // soft blue gradient
       description: "Express yourself through written words",
-      bgPattern: "radial-gradient(circle at 50% 20%, rgba(66, 85, 134, 0.1) 0%, transparent 50%)",
+      bgPattern: "radial-gradient(circle at 50% 20%, rgba(37, 99, 235, 0.08) 0%, transparent 50%)",
       iconComponent: FileText
     },
     {
@@ -126,7 +126,7 @@ export default function MyLifeMyStorySectionEnhanced({ data, useEnhancedDesign =
 
   // Enhanced modern design with cleaner approach
   return (
-    <section 
+    <section
       ref={sectionRef}
       className="md:py-6 py-4 relative overflow-hidden bg-gradient-to-b from-gray-50 to-white"
     >
@@ -135,9 +135,9 @@ export default function MyLifeMyStorySectionEnhanced({ data, useEnhancedDesign =
         {/* Soft gradient orbs */}
         <div className="absolute top-0 left-0 w-[500px] h-[500px] bg-gradient-to-br from-blue-100/30 to-transparent rounded-full blur-3xl" />
         <div className="absolute bottom-0 right-0 w-[500px] h-[500px] bg-gradient-to-tl from-purple-100/30 to-transparent rounded-full blur-3xl" />
-        
+
         {/* Subtle grid pattern */}
-        <div 
+        <div
           className="absolute inset-0 opacity-[0.015]"
           style={{
             backgroundImage: `linear-gradient(#425586 1px, transparent 1px), linear-gradient(90deg, #425586 1px, transparent 1px)`,
@@ -156,12 +156,12 @@ export default function MyLifeMyStorySectionEnhanced({ data, useEnhancedDesign =
               <Sparkles className="w-4 h-4 text-blue-600" />
               <span className="text-sm font-medium text-blue-700">Your Story, Your Legacy</span>
             </div>
-            
+
             {/* Main heading - NO GRADIENT */}
             <h1 className="font-[800] font-custom-playfair text-[24px] md:text-[30px] lg:text-[34px] leading-tight mb-3 text-[#1a1a1a]">
               {data?.Heading || 'What is "My Life, My Story"?'}
             </h1>
-            
+
             {/* Description */}
             <p className="text-gray-600 text-xs md:text-sm leading-relaxed mb-4 max-w-[600px]">
               {data?.description}
@@ -184,7 +184,7 @@ export default function MyLifeMyStorySectionEnhanced({ data, useEnhancedDesign =
             </div>
 
             {/* CTA Button */}
-            <a 
+            <a
               href="/signup"
               className="group inline-flex items-center gap-2 px-5 py-2 bg-[#425586] text-white font-semibold text-sm rounded-full shadow-lg hover:shadow-xl hover:bg-[#334466] transform hover:-translate-y-0.5 transition-all duration-300"
             >
@@ -221,9 +221,8 @@ export default function MyLifeMyStorySectionEnhanced({ data, useEnhancedDesign =
                   return (
                     <div
                       key={index}
-                      className={`group relative transition-all duration-500 ${
-                        isActive ? 'scale-105 z-10' : 'scale-100'
-                      }`}
+                      className={`group relative transition-all duration-500 ${isActive ? 'scale-105 z-10' : 'scale-100'
+                        }`}
                       onMouseEnter={() => setHoveredCard(index)}
                       onMouseLeave={() => setHoveredCard(null)}
                       onClick={() => setActiveCard(index)}
@@ -231,8 +230,8 @@ export default function MyLifeMyStorySectionEnhanced({ data, useEnhancedDesign =
                       <div className={`
                         relative h-full p-4 bg-white rounded-2xl cursor-pointer
                         transition-all duration-300 border-2
-                        ${isActive 
-                          ? 'shadow-2xl border-blue-200' 
+                        ${isActive
+                          ? 'shadow-2xl border-blue-200'
                           : 'shadow-lg border-transparent hover:shadow-xl hover:border-gray-100'
                         }
                       `}>
@@ -240,23 +239,22 @@ export default function MyLifeMyStorySectionEnhanced({ data, useEnhancedDesign =
                         {isActive && (
                           <div className="absolute -top-1 -right-1 w-3 h-3 bg-blue-500 rounded-full animate-pulse" />
                         )}
-                        
+
                         {/* Background gradient on hover/active */}
-                        <div 
+                        <div
                           className={`absolute inset-0 rounded-2xl bg-gradient-to-br ${service.gradient} transition-opacity duration-300`}
                           style={{ opacity: isActive ? 0.03 : hoveredCard === index ? 0.02 : 0 }}
                         />
-                        
+
                         {/* Content */}
                         <div className="relative">
                           {/* Icon */}
-                          <div className={`mb-4 inline-block p-3 rounded-xl transition-all duration-300 ${
-                            isActive || hoveredCard === index 
-                              ? `bg-gradient-to-br ${service.gradient} bg-opacity-10` 
+                          <div className={`mb-4 inline-block p-3 rounded-xl transition-all duration-300 ${isActive || hoveredCard === index
+                              ? `bg-gradient-to-br ${service.gradient} bg-opacity-10`
                               : 'bg-gray-50'
-                          }`}>
-                            <Image 
-                              src={service.icon} 
+                            }`}>
+                            <Image
+                              src={service.icon}
                               alt={service.title}
                               width={isActive ? 45 : 40}
                               height={isActive ? 45 : 40}
@@ -264,18 +262,16 @@ export default function MyLifeMyStorySectionEnhanced({ data, useEnhancedDesign =
                               unoptimized
                             />
                           </div>
-                          
+
                           {/* Title */}
-                          <h4 className={`font-bold text-lg mb-2 transition-colors duration-300 ${
-                            isActive ? 'text-[#425586]' : 'text-gray-800'
-                          }`}>
+                          <h4 className={`font-bold text-lg mb-2 transition-colors duration-300 ${isActive ? 'text-[#425586]' : 'text-gray-800'
+                            }`}>
                             {service.title}
                           </h4>
-                          
+
                           {/* Description */}
-                          <p className={`text-sm text-gray-600 transition-all duration-300 ${
-                            isActive ? 'opacity-100' : 'opacity-80'
-                          }`}>
+                          <p className={`text-sm text-gray-600 transition-all duration-300 ${isActive ? 'opacity-100' : 'opacity-80'
+                            }`}>
                             {service.description}
                           </p>
                         </div>
@@ -291,11 +287,10 @@ export default function MyLifeMyStorySectionEnhanced({ data, useEnhancedDesign =
                   <button
                     key={index}
                     onClick={() => setActiveCard(index)}
-                    className={`h-2 rounded-full transition-all duration-300 ${
-                      index === activeCard 
-                        ? 'w-8 bg-[#425586]' 
+                    className={`h-2 rounded-full transition-all duration-300 ${index === activeCard
+                        ? 'w-8 bg-[#425586]'
                         : 'w-2 bg-gray-300 hover:bg-gray-400'
-                    }`}
+                      }`}
                   />
                 ))}
               </div>

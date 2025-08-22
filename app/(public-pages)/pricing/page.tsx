@@ -328,12 +328,12 @@ const PricingPage = () => {
               >
                 Get Started Free
               </button>
-              <button
+              {/* <button
                 onClick={() => router.push('/login')}
                 className="px-8 py-3 bg-transparent text-white font-bold rounded-full hover:bg-white/10 transition-all duration-300 border-2 border-white"
               >
                 Watch Video Tour
-              </button>
+              </button> */}
             </div>
           </div>
         </div>

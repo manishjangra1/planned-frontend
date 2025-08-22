@@ -20,20 +20,22 @@ const socialIcons = {
 };
 
 const quickLinks = [
-  { name: 'How It Works', href: '#how-it-works' },
+  { name: 'How It Works', href: '/how-it-works' },
   { name: 'Our Services', href: '#services' },
-  { name: 'Pricing', href: '#pricing' },
-  { name: 'About Us', href: '/about' },
-  { name: 'Contact', href: '/contact' },
-  { name: 'Blog', href: '/blog' }
+  { name: 'Pricing', href: '/pricing' },
+  { name: 'About Us', href: '/about-us' },
+  { name: 'Contact', href: '/contact-us' },
+  // { name: 'Blog', href: '/blog' }
 ];
 
 const supportLinks = [
-  { name: 'Help Center', href: '/help' },
-  { name: 'Getting Started', href: '/getting-started' },
-  { name: 'Video Tutorials', href: '/tutorials' },
-  { name: 'Community Forum', href: '/community' },
-  { name: 'Contact Support', href: '/support' }
+  // { name: 'Help Center', href: '/help' },
+  // { name: 'Getting Started', href: '/getting-started' },
+  // { name: 'Video Tutorials', href: '/tutorials' },
+  // { name: 'Community Forum', href: '/community' },
+  // { name: 'Contact Support', href: '/support' },
+  { name: 'FAQs', href: '/faqs' }
+
 ];
 
 const trustIndicators = [

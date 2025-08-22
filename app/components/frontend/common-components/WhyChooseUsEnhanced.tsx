@@ -204,16 +204,16 @@ export default function WhyChooseUsEnhanced({ data, useEnhancedDesign = true }: 
                 href="/signup"
                 className="group inline-flex items-center gap-2 px-8 py-4 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white font-bold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 hover:from-[#4A90E2] hover:to-[#425586]"
               >
-                <span>{data?.btn || 'Start Preserving Your Story'}</span>
+                <span>{data?.btnText || 'Start Preserving Your Story'}</span>
                 <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
               </a>
-              <a 
+              {/* <a 
                 href="#how-it-works"
                 className="inline-flex items-center gap-2 px-8 py-4 border border-gray-300 text-gray-700 font-semibold rounded-full hover:border-[#425586] hover:bg-gray-50 transition-all duration-300"
               >
                 <span>See How It Works</span>
                 <CheckCircle className="w-5 h-5" />
-              </a>
+              </a> */}
             </div>
           </div>
         </div>

@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Accordian from "./HowItsWorkAccordian";
 import { CheckCircle, ArrowRight, PlayCircle, Shield, Users, Clock, Heart, Star, Zap } from 'lucide-react';
+import Link from "next/link";
 
 // Static data for better performance
 const defaultSteps = [
@@ -280,12 +281,14 @@ const HowItsWorkEnhanced = ({ data }: any) => {
               <h2 className="font-bold text-3xl md:text-4xl mb-4">Ready to Start Your Legacy?</h2>
               <p className="text-xl mb-8 text-white/90">Join thousands preserving their stories for future generations</p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                <Link href="/signup">
                 <button className="px-8 py-4 bg-white text-[#425586] rounded-full font-bold hover:scale-105 transition-transform duration-300 shadow-lg">
                   Get Started Free
                 </button>
-                <button className="px-8 py-4 bg-white/20 backdrop-blur text-white rounded-full font-bold border-2 border-white/50 hover:bg-white/30 transition-all duration-300">
+                </Link>
+                {/* <button className="px-8 py-4 bg-white/20 backdrop-blur text-white rounded-full font-bold border-2 border-white/50 hover:bg-white/30 transition-all duration-300">
                   Watch Video Tour
-                </button>
+                </button> */}
               </div>
               <div className="flex items-center justify-center gap-8 mt-12">
                 <div className="flex items-center gap-2">

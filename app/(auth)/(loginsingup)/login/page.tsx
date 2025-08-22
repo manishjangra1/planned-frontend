@@ -20,6 +20,7 @@ import { useAppDispatch } from '@/app/store/hooks';
 import { setRole, setUserInfo, setUserPlan } from '@/app/store/reducers/life.reducer';
 import { setToken } from '@/app/utils/helpers';
 import appServiceInstance from '@/app/services/AppServices';
+import { cookies } from 'next/headers';
 
 // Type for error state
 type LoginErrors = {
@@ -144,6 +145,9 @@ const Login = () => {
             })
             .then(() => {
               // All users go to dashboard after login
+              if(userData.user?.role === 'admin' || userData.user?.role === 'super-admin') {
+                return router.push('/content-manage');
+              }
               return router.push('/dashboard');
             })
             .catch((err) => {

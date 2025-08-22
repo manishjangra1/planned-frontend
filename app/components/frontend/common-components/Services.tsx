@@ -9,7 +9,7 @@ const Services = ({ data }: any) => {
 
    return (
       <>
-         <div className="w-full max-w-[1200px] mx-auto px-[20px] md:px-[30px] pb-16 md:pb-20">
+         <div id='services' className="w-full max-w-[1200px] mx-auto px-[20px] md:px-[30px] pb-16 md:pb-20">
             <h2 className="text-center text-[#425586] font-[700] font-custom-playfair text-[33px] md:text-[47px] mb-6">
                {heading}
             </h2>

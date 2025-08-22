@@ -60,7 +60,7 @@ const refreshToken = async (
   retries = 2
 ): Promise<{ newToken: string; expiryTime: string } | null> => {
   try {
-    const baseURL = process.env.NEXT_PUBLIC_BASE_URL;
+    const baseURL = process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_BASE_URL;
     if (!baseURL) throw new Error("Missing BASE_URL");
 
     const response = await fetch(`${baseURL}/api/v1/auth/refresh-token`, {
@@ -124,16 +124,18 @@ export async function middleware(request: NextRequest) {
       response.cookies.set("token", refreshResult.newToken, {
         path: "/",
         httpOnly: true,
-        sameSite: "strict",
+        sameSite: process.env.NODE_ENV === "production" ? "lax" : "strict",
         secure: process.env.NODE_ENV === "production",
+        domain: process.env.NODE_ENV === "production" ? ".mlmh.dupleit.com" : undefined,
         maxAge,
       });
 
       response.cookies.set("expiryTime", refreshResult.expiryTime, {
         path: "/",
         httpOnly: true,
-        sameSite: "strict",
+        sameSite: process.env.NODE_ENV === "production" ? "lax" : "strict",
         secure: process.env.NODE_ENV === "production",
+        domain: process.env.NODE_ENV === "production" ? ".mlmh.dupleit.com" : undefined,
         maxAge,
       });
 

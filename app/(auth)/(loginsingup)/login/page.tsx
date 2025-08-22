@@ -136,23 +136,35 @@ const Login = () => {
         
         // Add a small delay for the success message to be visible
         setTimeout(() => {
-          Promise.resolve()
-            .then(() => setToken(userData))
-            .then(() => {
-              dispatch(setUserInfo(userData.user));
-              dispatch(setRole(userData.user?.role));
-              dispatch(setUserPlan(userData.user?.activePlan));
-            })
-            .then(() => {
-              // All users go to dashboard after login
-              if(userData.user?.role === 'admin' || userData.user?.role === 'super-admin') {
-                return router.push('/content-manage');
+          try {
+            // Set token and cookies first
+            setToken(userData);
+            
+            // Update Redux state
+            dispatch(setUserInfo(userData.user));
+            dispatch(setRole(userData.user?.role));
+            dispatch(setUserPlan(userData.user?.activePlan));
+            
+            // Force a small delay to ensure cookies are set
+            setTimeout(() => {
+              // Determine redirect path
+              const redirectPath = (userData.user?.role === 'admin' || userData.user?.role === 'super-admin') 
+                ? '/content-manage' 
+                : '/dashboard';
+              
+              // Use window.location for more reliable redirect in production
+              if (process.env.NODE_ENV === 'production') {
+                window.location.href = redirectPath;
+              } else {
+                router.push(redirectPath);
               }
-              return router.push('/dashboard');
-            })
-            .catch((err) => {
-              console.error("Post-login redirect error:", err);
+            }, 500);
+          } catch (err) {
+            console.error("Post-login setup error:", err);
+            setLoginError({
+              api: "Login successful but redirect failed. Please refresh the page.",
             });
+          }
         }, 1000);
       }
       else if (response?.status === 401) {

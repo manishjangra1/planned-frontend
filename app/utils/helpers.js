@@ -51,8 +51,9 @@ export const setToken = (data) => {
   // Set cookies with proper options that match what middleware expects
   const cookieOptions = {
     path: "/",
-    sameSite: "strict",
-    secure: process.env.NODE_ENV === "production"
+    sameSite: process.env.NODE_ENV === "production" ? "lax" : "strict",
+    secure: process.env.NODE_ENV === "production",
+    domain: process.env.NODE_ENV === "production" ? ".mlmh.dupleit.com" : undefined
   };
   
   Cookies.set("token", data?.accessToken || "", cookieOptions);

@@ -3,6 +3,7 @@ import React, { useRef } from 'react';
 import { Image, Camera, Check, } from 'lucide-react';
 import { formatFileSize } from '@/app/utils/helpers';
 import { ALLOWED_FILE_TYPES } from '@/app/services/constant';
+import { toast } from 'sonner';
 interface MediaItem {
   _id: string;
   title: string;
@@ -33,6 +34,40 @@ const GalleryDialog: React.FC<GalleryDialogProps> = ({
   onUploadNewImage,
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    // Validate file size (10MB limit)
+    const MAX_FILE_SIZE_MB = 10;
+    const fileSizeMB = file.size / (1024 * 1024);
+    
+    if (fileSizeMB > MAX_FILE_SIZE_MB) {
+      toast.error(
+        `File size (${fileSizeMB.toFixed(1)}MB) exceeds the ${MAX_FILE_SIZE_MB}MB limit. Please choose a smaller image.`
+      );
+      // Reset the file input
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
+      return;
+    }
+
+    // Validate file type
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+    if (!allowedTypes.includes(file.type)) {
+      toast.error('Please upload a valid image file (JPEG, PNG, GIF, or WebP).');
+      // Reset the file input
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
+      return;
+    }
+
+    // Call the original handler if validation passes
+    onUploadNewImage(e, isBannerSelection);
+  };
   if (!isOpen) return null;
   return (
     <div className="fixed inset-0 flex items-center justify-center bg-black/60 z-50">
@@ -43,7 +78,7 @@ const GalleryDialog: React.FC<GalleryDialogProps> = ({
             {isBannerSelection ? 'Select Banner Images' : 'Select Profile Image'}
           </h4>
           {isBannerSelection && (
-            <p className="text-sm text-gray-500 mb-2">Please select wide horizontal banners (e.g. 1280×720 px or 1920×1080 px, max 5 images) for the best.</p>
+            <p className="text-sm text-gray-500 mb-2">Please select wide horizontal banners (e.g. 1280×720 px or 1920×1080 px, max 5 images, up to 10MB each) for the best display.</p>
           )}
           <div className="rounded-xl p-3 mb-4 text-center transition-colors bg-blue-50/30  md:max-h-[calc(100vh-200px)] max-h-[calc(100vh-300px)] overflow-y-auto overflow-x-hidden">
             {allImages?.length > 0 && (
@@ -96,7 +131,7 @@ const GalleryDialog: React.FC<GalleryDialogProps> = ({
               </div>
             </div>
           </div>
-          <input ref={fileInputRef} type="file" className="hidden" accept={ALLOWED_FILE_TYPES.image.join(',')} onChange={(e) => onUploadNewImage(e, isBannerSelection)} />
+          <input ref={fileInputRef} type="file" className="hidden" accept={ALLOWED_FILE_TYPES.image.join(',')} onChange={handleFileSelect} />
         </div>
         <div className="flex justify-end w-full space-x-4">
           <button className="px-6 py-2.5 text-gray-600 bg-white border border-gray-300 rounded-xl font-medium hover:bg-blue-50/40 transition-all duration-200" onClick={onClose}>

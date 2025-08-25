@@ -26,6 +26,8 @@ const UserGetUserInfo = () => {
                     Cookies.remove(cookieName);
                 });
                 localStorage.clear();
+                // Also clear Redux Persist storage
+                localStorage.removeItem('persist:root');
                 console.log("Unauthorized, cleared cookies and localStorage");
             } else {
                 console.log("Unexpected response status:", response?.status);

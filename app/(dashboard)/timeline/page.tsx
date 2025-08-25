@@ -66,8 +66,16 @@ const Page = () => {
 
   const handleDateChange = (value: moment.Moment | string) => {
     if (moment.isMoment(value)) {
-      const yearOnly = moment().year(value.year()).startOf('year');
-      setSelectedDate(yearOnly);
+      const year = value.year();
+      const month = value.format("MMMM"); // e.g., "August"
+
+      setFormData(prev => ({
+        ...prev,
+        year,
+        time: month, // store month in schema
+      }));
+
+      setSelectedDate(value); // keep actual selected month+year
     } else {
       setSelectedDate(null);
     }
@@ -436,29 +444,29 @@ const Page = () => {
                       placeholder="e.g., Graduated from University"
                       value={formData.heading}
                       onChange={(e) => {
-                        if (e.target.value.length <= 50) {
+                        if (e.target.value.length <= 80) {
                           setFormData(prev => ({ ...prev, heading: e.target.value }));
                         }
                       }}
                       className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 transition-all duration-300"
                     />
                     <p className="text-xs text-gray-400 mt-1 text-right">
-                      {50 - formData.heading.length} characters left
+                      {80 - formData.heading.length} characters left
                     </p>
                   </div>
                   
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-2">
-                      Year *
+                      Month & Year *
                     </label>
                     <Datetime
                       value={selectedDate || undefined}
                       onChange={handleDateChange}
                       timeFormat={false}
-                      dateFormat="YYYY"
+                      dateFormat="MMMM YYYY"
                       closeOnSelect={true}
                       inputProps={{
-                        placeholder: 'Select year',
+                        placeholder: 'Select month &  year',
                         className: 'w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 transition-all duration-300'
                       }}
                     />
@@ -474,14 +482,14 @@ const Page = () => {
                     placeholder="e.g., Bachelor's Degree in Computer Science"
                     value={formData.title}
                     onChange={(e) => {
-                      if (e.target.value.length <= 60) {
+                      if (e.target.value.length <= 80) {
                         setFormData(prev => ({ ...prev, title: e.target.value }));
                       }
                     }}
                     className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 transition-all duration-300"
                   />
                   <p className="text-xs text-gray-400 mt-1 text-right">
-                    {60 - formData.title.length} characters left
+                    {80 - formData.title.length} characters left
                   </p>
                 </div>
                 

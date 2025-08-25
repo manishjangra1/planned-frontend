@@ -278,7 +278,10 @@ const PricingPlans: React.FC = () => {
                           <span>${pkg.price - (userPlan?.activePlan?.price || 0)}</span>
                         </span>
                       ) : (
+                      <>
                         <span className="text-white">${pkg.price}</span>
+                        <span className="text-white/70 text-sm">one-time</span>
+                      </>
                       )}
                     </div>
                   </div>

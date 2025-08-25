@@ -470,7 +470,8 @@ const ContactUsEnhanced: React.FC<ContactUsEnhancedProps> = ({ useEnhancedDesign
         }
       `}</style>
 
-      <div className="relative min-h-screen bg-gradient-to-br from-[#FFF8F3] via-[#FFF5F0] to-[#FFFEFB] overflow-hidden">
+      {/* <div className="relative min-h-screen bg-gradient-to-br from-[#FFF8F3] via-[#FFF5F0] to-[#FFFEFB] overflow-hidden"> */}
+      <div className="relative min-h-screen bg-gradient-to-br from-[#FFFFFF] via-[#F9FAFB] to-[#FFFFFF] overflow-hidden">
         {/* Floating Background Elements */}
         <div className="floating-elements" />
         <FloatingParticles />

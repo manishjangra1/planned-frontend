@@ -16,8 +16,9 @@ export const useSidebar = (setShowLogoutDialog: (show: boolean) => void) => {
   const userInfo = useAppSelector(getUserInfoData);
   const userPlan = useAppSelector(getUserPlan);
 
-  // Check if user has an active plan
-  const hasActivePlan = userPlan ? true : false;
+  // Check if user has an active subscription or plan (consistent with plans page)
+  // This should match the logic in plans/page.tsx
+  const hasActivePlan = Boolean(userPlan?._id || userPlan?.activePlan?._id);
 
   const [state, setState] = useState<SidebarState>({
     isLoggingOut: false,

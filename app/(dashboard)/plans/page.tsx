@@ -8,6 +8,8 @@ import appServiceInstance from '@/app/services/AppServices';
 import packageServiceInstance from '@/app/services/packageService';
 import { useAppDispatch } from '@/app/store/hooks';
 import { setUserPlan } from '@/app/store/reducers/life.reducer';
+import { useSubscriptionStatus } from '@/app/hooks/useSubscriptionStatus';
+// import SubscriptionDebug from '@/app/components/debug/SubscriptionDebug';
 
 const PricingPlans: React.FC = () => {
   const [selectedPriceRange, setSelectedPriceRange] = useState<'0-400' | '400-800' | 'all'>('all');
@@ -17,6 +19,7 @@ const PricingPlans: React.FC = () => {
   const [userPlan, setUserPlans] = useState<any>(null);
   const [userPlanDetails, setUserPlanDetails] = useState<any>(null);
   const [loading, setLoading] = useState(false);
+  const subscriptionStatus = useSubscriptionStatus();
 
   const fetchPackages = async () => {
     try {
@@ -37,6 +40,23 @@ const PricingPlans: React.FC = () => {
   const fetchUserPlanDetails = async () => {
     setLoading(true);
     try {
+      // First try to get current subscription (new system)
+      const subscriptionResponse = await packageServiceInstance.getCurrentSubscription();
+      if (subscriptionResponse) {
+        setUserPlanDetails({
+          isSubscribed: true,
+          subscription: subscriptionResponse.subscription,
+          canEdit: subscriptionResponse.canEdit,
+          canDownload: subscriptionResponse.canDownload
+        });
+        setUserPlans({
+          activePlan: subscriptionResponse.subscription.package
+        });
+        dispatch(setUserPlan(subscriptionResponse.subscription.package));
+        return;
+      }
+      
+      // Fallback to legacy plan system if no subscription found
       const response = await appServiceInstance.getUserPlanDetails();
       if (response?.status === 200) {
         const planData = response.data.data;
@@ -45,7 +65,7 @@ const PricingPlans: React.FC = () => {
         dispatch(setUserPlan(planData?.activePlan));
       }
     } catch (err) {
-      // Error handled silently
+      console.log('Error fetching user plan details:', err);
     } finally {
       setLoading(false);
     }
@@ -56,22 +76,30 @@ const PricingPlans: React.FC = () => {
       // No package ID provided
       return;
     }
-    
-    // Check if user has any active plan (including Basic Package)
-    // If they have ANY active plan, it should be treated as an upgrade
-    const hasActivePlan = userPlan?.activePlan?._id || userPlanDetails?.isSubscribed;
     const isUpgrade = hasActivePlan;
+    
+    // Debug logging for troubleshooting
+    console.log('Plan detection:', {
+      hasActiveSubscription,
+      hasLegacyPlan,
+      hasActivePlan,
+      isUpgrade,
+      userPlanDetails,
+      userPlan
+    });
     
     // Debug log can be enabled if needed
     // console.log('Upgrade check:', { hasActivePlan, isUpgrade });
     setLoading(true);
     
     try {
-      let response;
+      let response: any;
       if (isUpgrade) {
+        console.log('Using changePackage endpoint for upgrade');
         // Use the change package endpoint for upgrades
         response = await packageServiceInstance.changePackage(packageId);
       } else {
+        console.log('Using purchasePackage endpoint for new purchase');
         // Use the purchase endpoint for initial purchase
         response = await packageServiceInstance.purchasePackage(packageId);
       }
@@ -144,6 +172,30 @@ const PricingPlans: React.FC = () => {
     fetchUserPlanDetails();
   }, []);
 
+  // Use centralized subscription status detection
+  const { 
+    hasActivePlan, 
+    hasActiveSubscription, 
+    hasLegacyPlan
+  } = subscriptionStatus;
+
+  // Debug logging for troubleshooting
+  console.log('🔍 Subscription Status Debug:', {
+    hasActivePlan,
+    hasActiveSubscription,
+    hasLegacyPlan,
+    userPlanDetails: userPlanDetails ? {
+      isSubscribed: userPlanDetails.isSubscribed,
+      hasSubscription: Boolean(userPlanDetails.subscription),
+      subscriptionId: userPlanDetails.subscription?._id
+    } : null,
+    userPlan: userPlan ? {
+      hasId: Boolean(userPlan._id),
+      hasActivePlan: Boolean(userPlan.activePlan),
+      activePlanId: userPlan.activePlan?._id
+    } : null
+  });
+
   const filteredPackages = packagesData.filter((pkg) => {
     const price = pkg.price;
     if (selectedPriceRange === '0-400') return price >= 0 && price <= 400;
@@ -183,15 +235,22 @@ const PricingPlans: React.FC = () => {
     <div className="flex-1 py-6 xl:py-8 mb-5 min-h-screen bg-gray-50">
       <div className="max-w-7xl mx-auto px-4">
         {/* Current Subscription Banner */}
-        {userPlanDetails?.isSubscribed && userPlan?.activePlan && (
+        {hasActivePlan && (
           <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-6">
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-lg font-semibold text-blue-900">
-                  Current Subscription: {userPlan?.activePlan?.name || 'Active'}
+                  Current Subscription: {
+                    userPlanDetails?.subscription?.packageName || 
+                    userPlan?.activePlan?.name || 
+                    'Active'
+                  }
                 </h3>
                 <p className="text-sm text-blue-700 mt-1">
-                  You can manage your subscription from the dashboard
+                  {userPlanDetails?.subscription ? 
+                    `Status: ${userPlanDetails.subscription.status}` : 
+                    'You can manage your subscription from the dashboard'
+                  }
                 </p>
               </div>
               <button
@@ -210,7 +269,7 @@ const PricingPlans: React.FC = () => {
               Subscription Plans
             </h2>
             <p className="text-sm text-gray-600 max-w-2xl mx-auto">
-              {userPlanDetails?.isSubscribed 
+              {hasActivePlan 
                 ? "View available plans or upgrade your current subscription"
                 : "Choose the perfect plan to preserve and share your life story"}
             </p>
@@ -238,8 +297,13 @@ const PricingPlans: React.FC = () => {
         <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-6 pb-8">
           {filteredPackages.map((pkg) => {
             const features = getFeaturesList(pkg);
-            const isCurrentPlan = pkg._id === userPlan?.activePlan?._id;
-            const isUpgrade = userPlan?.activePlan?.price < pkg?.price;
+            // Check if this package is currently active
+            const currentPackageId = userPlanDetails?.subscription?.package?._id || userPlan?.activePlan?._id;
+            const isCurrentPlan = pkg._id === currentPackageId;
+            
+            // Determine if this would be an upgrade
+            const currentPrice = userPlanDetails?.subscription?.package?.price || userPlan?.activePlan?.price || 0;
+            const isUpgrade = currentPrice < pkg?.price;
             
             return (
               <div
@@ -388,6 +452,9 @@ const PricingPlans: React.FC = () => {
           </div>
         </div>
       </div>
+      
+      {/* Debug component temporarily disabled */}
+      {/* <SubscriptionDebug /> */}
     </div>
   );
 };

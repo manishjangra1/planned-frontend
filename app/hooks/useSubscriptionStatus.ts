@@ -1,0 +1,66 @@
+import { useMemo } from 'react';
+import { useAppSelector } from '../store/hooks';
+import { getUserInfoData, getUserPlan } from '../store/reducers/life.selector';
+import { usePackageFeatures } from './usePackageFeatures';
+
+interface SubscriptionStatus {
+  hasActivePlan: boolean;
+  hasActiveSubscription: boolean;
+  hasLegacyPlan: boolean;
+  isSubscribed: boolean;
+  currentPlan: any;
+  canUpgrade: boolean;
+  subscriptionStatus: string | null;
+  loading: boolean;
+}
+
+/**
+ * Centralized hook for subscription status detection
+ * This ensures consistent subscription detection across all components
+ */
+export function useSubscriptionStatus(): SubscriptionStatus {
+  const userInfo = useAppSelector(getUserInfoData);
+  const userPlan = useAppSelector(getUserPlan);
+  const { features, loading } = usePackageFeatures();
+
+  const status = useMemo(() => {
+    // Safe check for active subscription (new system)
+    const hasActiveSubscription = Boolean(
+      features && 
+      typeof features === 'object' && 
+      Object.keys(features).length > 0
+    );
+    
+    // Safe check for legacy plan (old system)  
+    const hasLegacyPlan = Boolean(
+      userPlan && 
+      (userPlan._id || userPlan.activePlan?._id)
+    );
+    
+    // Combined check for any active plan/subscription
+    const hasActivePlan = hasActiveSubscription || hasLegacyPlan;
+    
+    // Determine current plan details
+    const currentPlan = hasActiveSubscription ? 
+      { type: 'subscription', data: features } : 
+      hasLegacyPlan ? 
+      { type: 'legacy', data: userPlan } : 
+      null;
+    
+    // Subscription status from features if available
+    const subscriptionStatus = hasActiveSubscription ? 'active' : hasLegacyPlan ? 'legacy' : null;
+    
+    return {
+      hasActivePlan,
+      hasActiveSubscription,
+      hasLegacyPlan,
+      isSubscribed: hasActivePlan,
+      currentPlan,
+      canUpgrade: hasActivePlan, // If they have any plan, they can potentially upgrade
+      subscriptionStatus,
+      loading
+    };
+  }, [features, userPlan, loading]);
+
+  return status;
+}

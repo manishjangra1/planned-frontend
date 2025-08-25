@@ -4,14 +4,16 @@ import { cookies } from 'next/headers';
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { path: string[] } }
+  { params }: { params: Promise<{ path: string[] }> }
 ) {
+  // Await the params in Next.js 15
+  const resolvedParams = await params;
   try {
     // Get the backend API URL
     const backendUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080/api/v1';
     
     // Reconstruct the media path
-    const mediaPath = params.path.join('/');
+    const mediaPath = resolvedParams.path.join('/');
     const fullUrl = `${backendUrl}/media/${mediaPath}`;
     
     console.log('Proxying media request to:', fullUrl);

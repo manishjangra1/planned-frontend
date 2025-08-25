@@ -19,7 +19,7 @@ export async function GET(
     console.log('Proxying media request to:', fullUrl);
 
     // Get the auth token from cookies
-    const cookieStore = cookies();
+    const cookieStore = await cookies();
     const token = cookieStore.get('token')?.value;
 
     // Make request to backend with auth

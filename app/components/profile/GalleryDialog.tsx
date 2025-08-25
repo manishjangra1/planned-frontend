@@ -4,6 +4,7 @@ import { Image, Camera, Check, RefreshCw } from 'lucide-react';
 import { formatFileSize } from '@/app/utils/helpers';
 import { ALLOWED_FILE_TYPES } from '@/app/services/constant';
 import { toast } from 'sonner';
+import SafeImage from '@/app/components/ui/SafeImage';
 interface MediaItem {
   _id: string;
   title: string;
@@ -126,19 +127,23 @@ const GalleryDialog: React.FC<GalleryDialogProps> = ({
                       }}
                     >
                       <div className="h-26 bg-gradient-to-br from-blue-200 to-indigo-200 flex items-center justify-center overflow-hidden">
-                        <img 
-                          src={item.downloadUrl} 
-                          alt={item.title} 
-                          className="w-full z-20 h-full object-cover" 
-                          onError={(e) => {
-                            console.error('Failed to load image:', item.downloadUrl);
-                            e.currentTarget.style.display = 'none';
-                          }}
+                        <SafeImage
+                          src={item.downloadUrl}
+                          alt={item.title}
+                          className="w-full z-20 h-full object-cover"
+                          fallbackType="generic"
+                          onError={() => console.error('Failed to load image:', item.downloadUrl)}
                         />
                       </div>
-                      <div className="text-center p-2 flex justify-between">
-                        {item?.title?.length > 10 ? item?.title?.slice(0, 10) + '...' : item?.title}
-                        <span className="pl-2 text-sm text-amber-600">{formatFileSize(item?.fileSize)}</span>
+                      <div className="text-center p-2">
+                        <div className="flex justify-between">
+                          <span>{item?.title?.length > 10 ? item?.title?.slice(0, 10) + '...' : item?.title}</span>
+                          <span className="pl-2 text-sm text-amber-600">{formatFileSize(item?.fileSize)}</span>
+                        </div>
+                        {/* Debug info - show the actual URL */}
+                        <div className="text-xs text-gray-400 mt-1 truncate" title={item.downloadUrl}>
+                          URL: {item.downloadUrl}
+                        </div>
                       </div>
                       {((isBannerSelection && selectedBannerImages.includes(item._id)) || (!isBannerSelection && selectedProfileImage === item.downloadUrl)) && (
                         <div className="bg-blue-400 w-[22px] h-[22px] flex justify-center items-center absolute top-2 z-50 right-2 group-hover:opacity-100 transition-opacity rounded-4xl">

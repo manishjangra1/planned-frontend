@@ -192,33 +192,19 @@ const ProfileSettings: React.FC = () => {
   };
   const getAllImages = async () => {
     try {
-      console.log('Fetching all images...');
       const response = await appServiceInstance.getAllMedia({
         fileType: 'image',
         page: 1,
         limit: 100 // Get more images for gallery
       });
       
-      console.log('getAllImages response:', response);
-      console.log('Response status:', response?.status);
-      console.log('Response data:', response?.data);
-      
       if (response?.status === 200) {
         const allFiles = response?.data?.data?.files || [];
-        console.log('All files from API:', allFiles);
-        console.log('Sample file object:', allFiles[0]);
-        
-        const images = allFiles.filter((e: any) => {
-          console.log('File:', e.title, 'Type:', e.fileType, 'URL:', e.downloadUrl);
-          return e.fileType === 'image';
-        });
-        
-        console.log('Filtered images:', images);
-        console.log('Total files:', allFiles.length, 'Images:', images.length);
+        const images = allFiles.filter((e: any) => e.fileType === 'image');
+        console.log('Gallery loaded:', images.length, 'images');
         setAllImages(images);
       } else {
         console.error('Failed to fetch images. Status:', response?.status);
-        console.error('Response data:', response?.data);
         setAllImages([]);
       }
     } catch (err: any) {

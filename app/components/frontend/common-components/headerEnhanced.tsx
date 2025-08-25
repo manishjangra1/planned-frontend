@@ -104,17 +104,20 @@ const NavEnhanced = ({ className = '', menuColorClass = '' }: NavProps) => {
                 <div className="relative">
                   <Image
                     src="/img/logo.png"
-                    width={100}
-                    height={100}
+                    width={isScrolled ? 50 : 70}
+                    height={isScrolled ? 50 : 70}
                     alt="My Life My Story Logo"
-                    className={`transition-all duration-700 ease-out filter drop-shadow-sm group-hover:drop-shadow-md group-hover:scale-110 ${
+                    priority
+                    placeholder="blur"
+                    blurDataURL="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCdABmX/9k="
+                    className={`transition-all duration-300 ease-out filter drop-shadow-sm group-hover:drop-shadow-md group-hover:scale-110 ${
                       isScrolled ? 'md:w-[50px] md:h-[50px] w-[40px] h-[40px]' : 'md:w-[70px] md:h-[70px] w-[55px] h-[55px]'
                     }`}
                   />
-                  <div className={`absolute inset-0 bg-gradient-to-r from-[#4A90E2]/30 to-[#7B68EE]/30 rounded-full blur-2xl transition-all duration-500 ${
+                  <div className={`absolute inset-0 bg-gradient-to-r from-[#4A90E2]/30 to-[#7B68EE]/30 rounded-full blur-2xl transition-all duration-300 ${
                     isScrolled ? 'opacity-0 scale-0' : 'opacity-0 group-hover:opacity-100 scale-100'
                   }`} />
-                  <div className="absolute -inset-1 bg-gradient-to-r from-pink-500/20 to-blue-500/20 rounded-full blur-lg opacity-0 group-hover:opacity-60 transition-opacity duration-500" />
+                  <div className="absolute -inset-1 bg-gradient-to-r from-pink-500/20 to-blue-500/20 rounded-full blur-lg opacity-0 group-hover:opacity-60 transition-opacity duration-300" />
                 </div>
               </Link>
             </div>
@@ -291,6 +294,9 @@ const NavEnhanced = ({ className = '', menuColorClass = '' }: NavProps) => {
                 width={80}
                 height={80}
                 alt="Logo"
+                priority
+                placeholder="blur"
+                blurDataURL="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCdABmX/9k="
                 className="rounded-full"
               />
               <button 

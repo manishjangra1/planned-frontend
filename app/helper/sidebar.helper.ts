@@ -81,9 +81,13 @@ export const handleRouteRedirection = (
  */
 export const clearAuthData = async (Cookies: any, dispatch: any, setUserInfo: any, setRole: any): Promise<void> => {
   // Clear cookies
-  Cookies.remove("token");
-  Cookies.remove("expiryTime");  
-  Cookies.remove("role");
+  // Cookies.remove("token");
+  // Cookies.remove("expiryTime");  
+  // Cookies.remove("role");
+
+  Cookies.remove("token", { path: "/", domain: process.env.NEXT_PUBLIC_DOMAIN });
+  Cookies.remove("expiryTime", { path: "/", domain: process.env.NEXT_PUBLIC_DOMAIN });
+  Cookies.remove("role", { path: "/", domain: process.env.NEXT_PUBLIC_DOMAIN });
   
   // Clear Redux state
   dispatch(setUserInfo(null));

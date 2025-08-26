@@ -225,7 +225,11 @@ const AllMediaDialog = ({
                     )}
 
                     {/* Footer Buttons */}
-                    <div className="flex w-full gap-3 justify-end mt-6">
+                    <div className="flex w-full gap-3 justify-between items-center mt-6">
+                        <p className="col-span-full text-center text-gray-500">
+                            Add more media in the gallery to show here
+                        </p>
+                        <div className='flex gap-3'>
                         <Button variant="outline" onClick={() => setOpen(false)}>
                             Cancel
                         </Button>
@@ -236,6 +240,7 @@ const AllMediaDialog = ({
                         >
                             Add Selected Image
                         </Button>
+                        </div>
                     </div>
                 </div>
             </DialogContent>

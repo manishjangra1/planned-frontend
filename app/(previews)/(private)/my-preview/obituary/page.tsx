@@ -315,7 +315,7 @@ const Page = () => {
                 className="flex flex-wrap items-center gap-3"
               >
                 {/* Stats */}
-                <div className="flex items-center gap-4 bg-white/20 backdrop-blur-sm px-5 py-3 rounded-full">
+                {/* <div className="flex items-center gap-4 bg-white/20 backdrop-blur-sm px-5 py-3 rounded-full">
                   <div className="flex items-center gap-2">
                     <Eye className="w-5 h-5 text-white" />
                     <span className="text-white font-semibold">{viewCount}</span>
@@ -328,10 +328,10 @@ const Page = () => {
                     <Heart className={`w-5 h-5 ${isLiked ? 'fill-current' : ''}`} />
                     <span className="font-semibold">{likeCount}</span>
                   </button>
-                </div>
+                </div> */}
 
                 {/* Share Button */}
-                <div className="relative">
+                {/* <div className="relative">
                   <button
                     onClick={() => setShowShareMenu(!showShareMenu)}
                     className="px-5 py-3 bg-white/20 backdrop-blur-sm text-white rounded-full hover:bg-white/30 transition-all flex items-center gap-2"
@@ -357,7 +357,7 @@ const Page = () => {
                       ))}
                     </motion.div>
                   )}
-                </div>
+                </div> */}
               </motion.div>
             </div>
           </div>
@@ -377,7 +377,7 @@ const Page = () => {
                 </button>
                 
                 {/* Format Switcher */}
-                <div className="flex items-center gap-2">
+                {/* <div className="flex items-center gap-2">
                   {Object.entries(formatConfig).map(([key, config]) => {
                     const FormatIcon = config.icon;
                     return (
@@ -395,15 +395,15 @@ const Page = () => {
                       </button>
                     );
                   })}
-                </div>
+                </div> */}
               </div>
 
-              <div className="flex items-center gap-3">
+              {/* <div className="flex items-center gap-3">
                 <button className="px-4 py-2 bg-white rounded-lg shadow-sm hover:shadow-md transition-all flex items-center gap-2">
                   <Settings className="w-4 h-4 text-gray-600" />
                   <span className="text-sm font-medium">Customize</span>
                 </button>
-              </div>
+              </div> */}
             </div>
           </div>
         </div>

@@ -232,13 +232,13 @@ const VoiceObituary = ({ data, loading }: any) => {
                       A cherished soul whose voice and memories continue to inspire and comfort us.
                     </p>
                     <div className="flex gap-3 justify-center md:justify-start">
-                      <button
+                      {/* <button
                         onClick={handleShare}
                         className="px-4 py-2 bg-white/20 backdrop-blur-sm rounded-lg hover:bg-white/30 transition-all flex items-center gap-2"
                       >
                         <Share2 className="w-4 h-4" />
                         Share
-                      </button>
+                      </button> */}
                       {audioUrl && (
                         <FeatureGate feature="download" showUpgradePrompt={false}>
                           <button
@@ -395,21 +395,21 @@ const VoiceObituary = ({ data, loading }: any) => {
             <div className="p-8 bg-gradient-to-b from-white to-gray-50 border-t border-gray-100">
               <div className="max-w-3xl mx-auto">
                 <div className="grid md:grid-cols-3 gap-4">
-                  <button className="p-4 bg-white rounded-xl shadow-sm hover:shadow-md transition-all border border-gray-100 group">
+                  {/* <button className="p-4 bg-white rounded-xl shadow-sm hover:shadow-md transition-all border border-gray-100 group">
                     <Heart className="w-6 h-6 text-red-500 mx-auto mb-2 group-hover:scale-110 transition-transform" />
                     <p className="text-sm font-medium text-gray-700">Send Condolences</p>
-                  </button>
+                  </button> */}
                   <button 
                     onClick={handleShare}
-                    className="p-4 bg-white rounded-xl shadow-sm hover:shadow-md transition-all border border-gray-100 group"
+                    className="p-4 bg-white rounded-xl shadow-sm hover:shadow-md transition-all border border-gray-100 group justify-self-center col-span-3"
                   >
                     <Share2 className="w-6 h-6 text-blue-500 mx-auto mb-2 group-hover:scale-110 transition-transform" />
                     <p className="text-sm font-medium text-gray-700">Share Memorial</p>
                   </button>
-                  <button className="p-4 bg-white rounded-xl shadow-sm hover:shadow-md transition-all border border-gray-100 group">
+                  {/* <button className="p-4 bg-white rounded-xl shadow-sm hover:shadow-md transition-all border border-gray-100 group">
                     <Users className="w-6 h-6 text-green-500 mx-auto mb-2 group-hover:scale-110 transition-transform" />
                     <p className="text-sm font-medium text-gray-700">View Tributes</p>
-                  </button>
+                  </button> */}
                 </div>
               </div>
             </div>

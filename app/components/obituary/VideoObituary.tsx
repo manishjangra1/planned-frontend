@@ -425,7 +425,7 @@ export default function VideoObituary({ data, loading }: any) {
           </motion.div>
 
           {/* Video Stats */}
-          <motion.div
+          {/* <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3 }}
@@ -451,7 +451,7 @@ export default function VideoObituary({ data, loading }: any) {
               <Share2 className="w-5 h-5" />
               <span className="font-semibold">Share</span>
             </button>
-          </motion.div>
+          </motion.div> */}
         </div>
       </div>
 
@@ -482,7 +482,7 @@ export default function VideoObituary({ data, loading }: any) {
             transition={{ delay: 0.5 }}
             className="grid md:grid-cols-4 gap-4 mb-12"
           >
-            <button
+            {/* <button
               onClick={handleLike}
               className="p-6 bg-gradient-to-br from-red-50 to-pink-50 rounded-xl hover:shadow-lg transition-all group"
             >
@@ -491,7 +491,7 @@ export default function VideoObituary({ data, loading }: any) {
               }`} />
               <p className="font-semibold text-gray-800">Send Love</p>
               <p className="text-sm text-gray-600 mt-1">{likeCount} people</p>
-            </button>
+            </button> */}
 
             <button
               onClick={() => setShowShareModal(true)}
@@ -508,11 +508,11 @@ export default function VideoObituary({ data, loading }: any) {
               <p className="text-sm text-gray-600 mt-1">Share thoughts</p>
             </button>
 
-            <button className="p-6 bg-gradient-to-br from-purple-50 to-violet-50 rounded-xl hover:shadow-lg transition-all group">
+            {/* <button className="p-6 bg-gradient-to-br from-purple-50 to-violet-50 rounded-xl hover:shadow-lg transition-all group">
               <Star className="w-8 h-8 mx-auto mb-3 text-purple-500 group-hover:scale-110 transition-transform" />
               <p className="font-semibold text-gray-800">Memories</p>
               <p className="text-sm text-gray-600 mt-1">View gallery</p>
-            </button>
+            </button> */}
           </motion.div>
 
           {/* QR Code Section */}

@@ -597,21 +597,21 @@ const TrifoldObituaryPage = () => {
                     </div>
                     <InputWithLabel
                         label="Date"
-                        type="text"
+                        type="date"
                         value={trifoldData.page1?.section2?.date || ''}
                         onChange={(e) => handleInputChange(e, 'page1.section2.date')}
                         placeholder="Date of Service"
                     />
                     <InputWithLabel
                         label="Visitation Time"
-                        type="text"
+                        type="time"
                         value={trifoldData.page1?.section2?.visitation || ''}
                         onChange={(e) => handleInputChange(e, 'page1.section2.visitation')}
                         placeholder="Visitation Time"
                     />
                     <InputWithLabel
                         label="Service Time"
-                        type="text"
+                        type="time"
                         value={trifoldData.page1?.section2?.service || ''}
                         onChange={(e) => handleInputChange(e, 'page1.section2.service')}
                         placeholder="Service Time"

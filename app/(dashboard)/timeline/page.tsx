@@ -52,6 +52,8 @@ const Page = () => {
     heading: '',
     title: '',
     description: '',
+    year : null as number | null,
+    month: '' as string,  
     category: 'personal',
     isHighlight: false
   });
@@ -72,7 +74,7 @@ const Page = () => {
       setFormData(prev => ({
         ...prev,
         year,
-        time: month, // store month in schema
+        month, // store month in schema
       }));
 
       setSelectedDate(value); // keep actual selected month+year
@@ -118,6 +120,7 @@ const Page = () => {
       title: formData.title,
       description: formData.description,
       year: selectedDate.year(),
+      month: formData.month,
       category: formData.category,
       isHighlight: formData.isHighlight
     };
@@ -127,7 +130,7 @@ const Page = () => {
       if (response?.status === 201) {
         toast.success('Timeline milestone added successfully! 🎉');
         await getTimeLine();
-        setFormData({ heading: '', title: '', description: '', category: 'personal', isHighlight: false });
+        setFormData({ heading: '', title: '', description: '', year: null, month: '', category: 'personal', isHighlight: false });
         setSelectedDate(null);
         setShowForm(false);
       } else {

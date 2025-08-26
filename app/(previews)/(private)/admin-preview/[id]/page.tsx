@@ -538,11 +538,11 @@ export default function MemorialPage() {
               <div className="hidden md:block absolute left-1/2 transform -translate-x-1/2 w-1 h-full bg-gradient-to-b from-[#425586] via-[#6B7AA1] to-[#8B95B1] rounded-full" />
               
               {/* Mobile Line */}
-              <div className="md:hidden absolute left-8 w-0.5 h-full bg-gradient-to-b from-[#425586] via-[#6B7AA1] to-[#8B95B1] rounded-full" />
-
+              <div className="md:hidden absolute left-8 w-0.5 h-full bg-gradient-to-b from-[#425586] via-[#6B7AA1] to-[#8B95B1] rounded-full" />              
               {timelineData.sort((a: any, b: any) => a.year - b.year).map((item: any, idx) => {
                 const isLeft = idx % 2 === 0;
                 const yearColor = idx % 3 === 0 ? '#425586' : idx % 3 === 1 ? '#6B7AA1' : '#8B95B1';
+                const monthLabel = item.month ? item.month : "";
                 
                 // Extract month and day if available from the description or title
                 const getTimeDetails = () => {
@@ -575,7 +575,8 @@ export default function MemorialPage() {
                             {/* Date Badge */}
                             <div className="flex justify-end items-center gap-3">
                               <span className="text-sm font-medium text-gray-500 uppercase tracking-wider">
-                                {getTimeDetails()}
+                                {/* {getTimeDetails()} */}
+                                {monthLabel}
                               </span>
                               <div 
                                 className="px-4 py-2 rounded-full text-white font-bold shadow-lg"
@@ -648,7 +649,8 @@ export default function MemorialPage() {
                                 {item.year}
                               </div>
                               <span className="text-sm font-medium text-gray-500 uppercase tracking-wider">
-                                {getTimeDetails()}
+                                {/* {getTimeDetails()} */}
+                                {monthLabel}
                               </span>
                             </div>
                             
@@ -709,7 +711,8 @@ export default function MemorialPage() {
                               {item.year}
                             </div>
                             <span className="text-xs font-medium text-gray-500 uppercase tracking-wider">
-                              {getTimeDetails()}
+                              {/* {getTimeDetails()} */}
+                              {monthLabel}
                             </span>
                           </div>
                           

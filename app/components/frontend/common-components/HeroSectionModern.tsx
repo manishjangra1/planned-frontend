@@ -10,15 +10,68 @@ interface HeroSectionProps {
 
 const HeroSectionModern: React.FC<HeroSectionProps> = ({ data, useModernDesign = true }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const processedDataRef = useRef<string>('');
   const [isPlaying, setIsPlaying] = useState(false);
   const [textVisible, setTextVisible] = useState(false);
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
+  const [videoSrc, setVideoSrc] = useState('/img/banner-vid.mp4');
+  const [videoError, setVideoError] = useState(false);
+  const [videoReady, setVideoReady] = useState(false);
 
   useEffect(() => {
     // Trigger text animation after component mounts
     const timer = setTimeout(() => setTextVisible(true), 100);
     return () => clearTimeout(timer);
   }, []);
+
+  // Handle API data loading - only run once when data changes
+  useEffect(() => {
+    const currentDataKey = JSON.stringify(data?.bgImg || '');
+    
+    if (data && Object.keys(data).length > 0 && currentDataKey !== processedDataRef.current) {
+      processedDataRef.current = currentDataKey;
+      
+      const newVideoSrc = data?.bgImg && data.bgImg.trim() !== '' ? data.bgImg : '/img/banner-vid.mp4';
+      
+      if (newVideoSrc !== videoSrc) {
+        setVideoSrc(newVideoSrc);
+        setVideoError(false);
+        setVideoReady(false);
+      }
+    }
+  }, [data, videoSrc]);
+
+  const handleVideoError = () => {
+    console.warn('Video failed to load:', videoSrc, 'falling back to default video');
+    setVideoError(true);
+    setVideoSrc('/img/banner-vid.mp4');
+  };
+
+  // Handle video loading and autoplay
+  useEffect(() => {
+    const video = videoRef.current;
+    if (video) {
+      const handleCanPlay = () => {
+        setVideoReady(true);
+        // Start playing after data is loaded
+        if (data && Object.keys(data).length > 0 && !isPlaying) {
+          setTimeout(() => {
+            video.play().then(() => {
+              setIsPlaying(true);
+            }).catch((error) => {
+              console.warn('Autoplay failed:', error);
+            });
+          }, 200);
+        }
+      };
+
+      video.addEventListener('canplaythrough', handleCanPlay);
+      
+      return () => {
+        video.removeEventListener('canplaythrough', handleCanPlay);
+      };
+    }
+  }, [videoSrc, data]); // Only re-run when video source or data changes
 
   useEffect(() => {
     if (!useModernDesign) return;
@@ -39,8 +92,11 @@ const HeroSectionModern: React.FC<HeroSectionProps> = ({ data, useModernDesign =
     if (!video) return;
 
     if (video.paused) {
-      video.play();
-      setIsPlaying(true);
+      video.play().then(() => {
+        setIsPlaying(true);
+      }).catch((error) => {
+        console.warn('Video play failed:', error);
+      });
     } else {
       video.pause();
       setIsPlaying(false);
@@ -578,11 +634,15 @@ const HeroSectionModern: React.FC<HeroSectionProps> = ({ data, useModernDesign =
         
         <video
           ref={videoRef}
-          src={data?.bgImg ? data?.bgImg : '/img/banner-vid.mp4'}
+          src={videoSrc}
           muted
           loop
           playsInline
-          className="w-full h-full object-cover"
+          preload="metadata"
+          onError={handleVideoError}
+          className={`w-full h-full object-cover transition-opacity duration-300 ease-out ${
+            videoReady ? 'opacity-100' : 'opacity-70'
+          }`}
         />
 
         {/* Multi-layer gradient overlays */}

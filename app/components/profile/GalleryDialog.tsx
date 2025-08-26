@@ -1,8 +1,10 @@
 // app/components/profile/GalleryDialog.tsx
 import React, { useRef } from 'react';
-import { Image, Camera, Check, } from 'lucide-react';
+import { Image, Camera, Check, RefreshCw } from 'lucide-react';
 import { formatFileSize } from '@/app/utils/helpers';
 import { ALLOWED_FILE_TYPES } from '@/app/services/constant';
+import { toast } from 'sonner';
+import SafeImage from '@/app/components/ui/SafeImage';
 interface MediaItem {
   _id: string;
   title: string;
@@ -20,6 +22,7 @@ interface GalleryDialogProps {
   onSelectProfileImage: (imageId: string, imageUrl: string) => void;
   onSelectBannerImage: (imageId: string) => void;
   onUploadNewImage: (e: React.ChangeEvent<HTMLInputElement>, isBannerUpload?: boolean) => void;
+  onRefreshImages?: () => void;
 }
 const GalleryDialog: React.FC<GalleryDialogProps> = ({
   isOpen,
@@ -31,22 +34,82 @@ const GalleryDialog: React.FC<GalleryDialogProps> = ({
   onSelectProfileImage,
   onSelectBannerImage,
   onUploadNewImage,
+  onRefreshImages,
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Debug logging
+  React.useEffect(() => {
+    if (isOpen) {
+      console.log('GalleryDialog - allImages:', allImages);
+      console.log('GalleryDialog - allImages length:', allImages?.length);
+      console.log('GalleryDialog - isBannerSelection:', isBannerSelection);
+    }
+  }, [isOpen, allImages, isBannerSelection]);
+
+  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    // Validate file size (10MB limit)
+    const MAX_FILE_SIZE_MB = 10;
+    const fileSizeMB = file.size / (1024 * 1024);
+    
+    if (fileSizeMB > MAX_FILE_SIZE_MB) {
+      toast.error(
+        `File size (${fileSizeMB.toFixed(1)}MB) exceeds the ${MAX_FILE_SIZE_MB}MB limit. Please choose a smaller image.`
+      );
+      // Reset the file input
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
+      return;
+    }
+
+    // Validate file type
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+    if (!allowedTypes.includes(file.type)) {
+      toast.error('Please upload a valid image file (JPEG, PNG, GIF, or WebP).');
+      // Reset the file input
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
+      return;
+    }
+
+    // Call the original handler if validation passes
+    onUploadNewImage(e, isBannerSelection);
+    
+    // Reset file input after upload
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+  };
   if (!isOpen) return null;
   return (
     <div className="fixed inset-0 flex items-center justify-center bg-black/60 z-50">
       <div className="bg-white px-4 py-6 rounded-lg shadow-lg xl:max-w-[820px] max-w-[90%]">
         <div>
-          <h4 className="text-lg font-semibold text-gray-700 mb-4 flex items-center">
-            <Image className="w-5 h-5 mr-2 text-blue-600" />
-            {isBannerSelection ? 'Select Banner Images' : 'Select Profile Image'}
-          </h4>
+          <div className="flex items-center justify-between mb-4">
+            <h4 className="text-lg font-semibold text-gray-700 flex items-center">
+              <Image className="w-5 h-5 mr-2 text-blue-600" />
+              {isBannerSelection ? 'Select Banner Images' : 'Select Profile Image'}
+            </h4>
+            {onRefreshImages && (
+              <button
+                onClick={onRefreshImages}
+                className="flex items-center gap-2 px-3 py-1.5 bg-blue-50 text-blue-600 rounded-lg hover:bg-blue-100 transition-colors text-sm font-medium"
+              >
+                <RefreshCw className="w-4 h-4" />
+                Refresh
+              </button>
+            )}
+          </div>
           {isBannerSelection && (
-            <p className="text-sm text-gray-500 mb-2">Please select wide horizontal banners (e.g. 1280×720 px or 1920×1080 px, max 5 images) for the best.</p>
+            <p className="text-sm text-gray-500 mb-2">Please select wide horizontal banners (e.g. 1280×720 px or 1920×1080 px, max 5 images, up to 10MB each) for the best display.</p>
           )}
           <div className="rounded-xl p-3 mb-4 text-center transition-colors bg-blue-50/30  md:max-h-[calc(100vh-200px)] max-h-[calc(100vh-300px)] overflow-y-auto overflow-x-hidden">
-            {allImages?.length > 0 && (
+            {allImages?.length > 0 ? (
               <div className="grid md:grid-cols-3 grid-cols-2 gap-4">
                 {allImages.map((item) => (
                   <div key={item._id} className="group relative z-10">
@@ -64,11 +127,23 @@ const GalleryDialog: React.FC<GalleryDialogProps> = ({
                       }}
                     >
                       <div className="h-26 bg-gradient-to-br from-blue-200 to-indigo-200 flex items-center justify-center overflow-hidden">
-                        <img src={item.downloadUrl} alt={item.title} className="w-full z-20 h-full object-cover" />
+                        <SafeImage
+                          src={item.downloadUrl}
+                          alt={item.title}
+                          className="w-full z-20 h-full object-cover"
+                          fallbackType="generic"
+                          onError={() => console.error('Failed to load image:', item.downloadUrl)}
+                        />
                       </div>
-                      <div className="text-center p-2 flex justify-between">
-                        {item?.title?.length > 10 ? item?.title?.slice(0, 10) + '...' : item?.title}
-                        <span className="pl-2 text-sm text-amber-600">{formatFileSize(item?.fileSize)}</span>
+                      <div className="text-center p-2">
+                        <div className="flex justify-between">
+                          <span>{item?.title?.length > 10 ? item?.title?.slice(0, 10) + '...' : item?.title}</span>
+                          <span className="pl-2 text-sm text-amber-600">{formatFileSize(item?.fileSize)}</span>
+                        </div>
+                        {/* Debug info - show the actual URL */}
+                        <div className="text-xs text-gray-400 mt-1 truncate" title={item.downloadUrl}>
+                          URL: {item.downloadUrl}
+                        </div>
                       </div>
                       {((isBannerSelection && selectedBannerImages.includes(item._id)) || (!isBannerSelection && selectedProfileImage === item.downloadUrl)) && (
                         <div className="bg-blue-400 w-[22px] h-[22px] flex justify-center items-center absolute top-2 z-50 right-2 group-hover:opacity-100 transition-opacity rounded-4xl">
@@ -78,6 +153,12 @@ const GalleryDialog: React.FC<GalleryDialogProps> = ({
                     </div>
                   </div>
                 ))}
+              </div>
+            ) : (
+              <div className="text-center py-8 text-gray-500">
+                <Image className="w-16 h-16 mx-auto mb-4 text-gray-300" />
+                <p className="text-lg font-medium mb-2">No images found</p>
+                <p className="text-sm">Upload your first image using the "Add New" button below</p>
               </div>
             )}
             <div className='grid md:grid-cols-3 grid-cols-2 pt-2'>
@@ -96,7 +177,7 @@ const GalleryDialog: React.FC<GalleryDialogProps> = ({
               </div>
             </div>
           </div>
-          <input ref={fileInputRef} type="file" className="hidden" accept={ALLOWED_FILE_TYPES.image.join(',')} onChange={(e) => onUploadNewImage(e, isBannerSelection)} />
+          <input ref={fileInputRef} type="file" className="hidden" accept={ALLOWED_FILE_TYPES.image.join(',')} onChange={handleFileSelect} />
         </div>
         <div className="flex justify-end w-full space-x-4">
           <button className="px-6 py-2.5 text-gray-600 bg-white border border-gray-300 rounded-xl font-medium hover:bg-blue-50/40 transition-all duration-200" onClick={onClose}>

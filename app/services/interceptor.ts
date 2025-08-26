@@ -2,7 +2,7 @@
 import axios from "axios";
 import Cookies from "js-cookie";
 
-const baseURL = process.env.NEXT_PUBLIC_BASE_URL;
+const baseURL = process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_BASE_URL;
 
 const instance = axios.create({
   baseURL,
@@ -52,8 +52,10 @@ instance.interceptors.response.use(
           Cookies.remove("role");
           Cookies.remove("expiryTime");
           localStorage.clear();
+          // Also clear Redux Persist storage
+          localStorage.removeItem('persist:root');
           
-          // Use correct redirection
+          // Use correct redirection with reload to clear all state
           window.location.href = "/login";
         } catch {
           // Silent fail

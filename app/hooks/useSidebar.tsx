@@ -16,8 +16,9 @@ export const useSidebar = (setShowLogoutDialog: (show: boolean) => void) => {
   const userInfo = useAppSelector(getUserInfoData);
   const userPlan = useAppSelector(getUserPlan);
 
-  // Check if user has an active plan
-  const hasActivePlan = userPlan ? true : false;
+  // Check if user has an active subscription or plan (consistent with plans page)
+  // This should match the logic in plans/page.tsx
+  const hasActivePlan = Boolean(userPlan?._id || userPlan?.activePlan?._id);
 
   const [state, setState] = useState<SidebarState>({
     isLoggingOut: false,
@@ -95,20 +96,30 @@ export const useSidebar = (setShowLogoutDialog: (show: boolean) => void) => {
       // 1. Call API to invalidate session on server
       await appServiceInstance.signOut();
 
-      // 2. Wait for local cleanup: cookies + Redux state
+      // 2. Wait for local cleanup: cookies + Redux state + Redux Persist
       await clearAuthData(Cookies, dispatch, setUserInfo, setRole);
 
-      // 3. Show success toast
+      // 3. Small delay to ensure cleanup is complete
+      await new Promise(resolve => setTimeout(resolve, 100));
+
+      // 4. Show success toast
       toast.success("Logged out successfully");
 
-      // 4. Navigate to login after cleanup
-      router.replace("/login");
+      // 5. Force page reload to reset all state and navigate to login
+      window.location.href = "/login";
     } catch (error) {
       console.error("Logout error:", error);
       toast.error("An error occurred during logout");
+      // Even if logout API fails, clear local state
+      try {
+        await clearAuthData(Cookies, dispatch, setUserInfo, setRole);
+        window.location.href = "/login";
+      } catch (clearError) {
+        console.error("Failed to clear local data:", clearError);
+      }
     } finally {
       updateState({ isLoggingOut: false });
-      setShowLogoutDialog(false); // Show dialog only when done
+      setShowLogoutDialog(false);
     }
   }, [dispatch, router, setShowLogoutDialog, updateState]);
 

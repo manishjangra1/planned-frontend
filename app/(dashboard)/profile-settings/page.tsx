@@ -101,13 +101,44 @@ const ProfileSettings: React.FC = () => {
   };
 
   const handleUploadImage = async (image: File, isBannerUpload: boolean = false) => {
+    // Validate file size (10MB limit as requested by user)
+    const MAX_FILE_SIZE_MB = 10;
+    const fileSizeMB = image.size / (1024 * 1024);
+    
+    if (fileSizeMB > MAX_FILE_SIZE_MB) {
+      toast.error(
+        `File size (${fileSizeMB.toFixed(1)}MB) exceeds the ${MAX_FILE_SIZE_MB}MB limit. Please choose a smaller image.`
+      );
+      return;
+    }
+
+    // Validate file type
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+    if (!allowedTypes.includes(image.type)) {
+      toast.error('Please upload a valid image file (JPEG, PNG, GIF, or WebP).');
+      return;
+    }
+
     const formData = new FormData();
-    formData.append('title', `PFP${Math.floor(Math.random() * 1000)}`);
+    formData.append('title', `${isBannerUpload ? 'Banner' : 'PFP'}${Math.floor(Math.random() * 1000)}`);
     formData.append('file', image);
+    
+    // Show loading toast for large files
+    let loadingToast: string | number | undefined;
+    if (fileSizeMB > 2) {
+      loadingToast = toast.loading(`Uploading ${isBannerUpload ? 'banner image' : 'profile image'}... (${fileSizeMB.toFixed(1)}MB)`);
+    }
+
     try {
       const response = await appServiceInstance.addMedia(formData);
+      
+      // Dismiss loading toast
+      if (loadingToast) {
+        toast.dismiss(loadingToast);
+      }
+
       if (response?.status === 201) {
-        toast.success('Content added successfully!');
+        toast.success(`${isBannerUpload ? 'Banner image' : 'Profile image'} uploaded successfully!`);
         await getAllImages();
         if (isBannerUpload && response?.data?.data?._id) {
           setBannerImages((prev) => {
@@ -119,10 +150,31 @@ const ProfileSettings: React.FC = () => {
           });
         }
       } else {
-        toast.error(response?.data?.message || 'Failed to add content');
+        const errorMessage = response?.data?.message || `Failed to upload ${isBannerUpload ? 'banner image' : 'profile image'}`;
+        
+        // Check for specific file size errors from backend
+        if (errorMessage.toLowerCase().includes('file size') || errorMessage.toLowerCase().includes('too large')) {
+          toast.error(`File is too large. Maximum size allowed is ${MAX_FILE_SIZE_MB}MB.`);
+        } else {
+          toast.error(errorMessage);
+        }
       }
     } catch (err: any) {
-      toast.error(err?.message || 'Failed to add content');
+      // Dismiss loading toast on error
+      if (loadingToast) {
+        toast.dismiss(loadingToast);
+      }
+
+      const errorMessage = err?.message || `Failed to upload ${isBannerUpload ? 'banner image' : 'profile image'}`;
+      
+      // Handle network/timeout errors for large files
+      if (err?.code === 'NETWORK_ERROR' || err?.name === 'TimeoutError') {
+        toast.error('Upload failed due to network issue. Please check your connection and try a smaller image.');
+      } else if (errorMessage.toLowerCase().includes('payload') || errorMessage.toLowerCase().includes('entity too large')) {
+        toast.error(`Image is too large. Maximum size allowed is ${MAX_FILE_SIZE_MB}MB.`);
+      } else {
+        toast.error(errorMessage);
+      }
     }
   };
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>, isBannerUpload: boolean = false) => {
@@ -140,12 +192,24 @@ const ProfileSettings: React.FC = () => {
   };
   const getAllImages = async () => {
     try {
-      const response = await appServiceInstance.getAllMedia();
+      const response = await appServiceInstance.getAllMedia({
+        fileType: 'image',
+        page: 1,
+        limit: 100 // Get more images for gallery
+      });
+      
       if (response?.status === 200) {
-        setAllImages(response?.data?.data?.files?.filter((e: any) => e.fileType === 'image') || []);
+        const allFiles = response?.data?.data?.files || [];
+        const images = allFiles.filter((e: any) => e.fileType === 'image');
+        console.log('Gallery loaded:', images.length, 'images');
+        setAllImages(images);
+      } else {
+        console.error('Failed to fetch images. Status:', response?.status);
+        setAllImages([]);
       }
     } catch (err: any) {
-      console.error(err.message || 'Something went wrong!!');
+      console.error('Error fetching images:', err.message || 'Something went wrong!!');
+      setAllImages([]);
     }
   };
   const getUserDetails = async () => {
@@ -419,6 +483,7 @@ const ProfileSettings: React.FC = () => {
         onSelectProfileImage={handleSelectProfileImageFromGallery}
         onSelectBannerImage={handleBannerSelection}
         onUploadNewImage={handleImageUpload}
+        onRefreshImages={getAllImages}
       />
     </div>
   );

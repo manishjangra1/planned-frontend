@@ -16,7 +16,7 @@ interface LoadingState {
 // Plan-based file size limits (in MB)
 const PLAN_LIMITS = {
   Free: {
-    maxFileSize: 5, // 5MB
+    maxFileSize: 10, // Updated to 10MB as per user request
     maxTotalStorage: 25, // 50MB
   },
   Basic: {

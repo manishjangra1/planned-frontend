@@ -33,7 +33,7 @@ const BannerImageSection: React.FC<BannerImageSectionProps> = ({
             <p className="text-sm text-gray-500">
               {bannerImages.length > 0 
                 ? `${bannerImages.length} banner image${bannerImages.length > 1 ? 's' : ''} selected`
-                : 'Add a wide horizontal banner (e.g. 1920×1080 px) for the best display'}
+                : 'Add wide horizontal banners (e.g. 1920×1080 px, up to 10MB each) for the best display'}
             </p>
           </div>
           {bannerImages.length === 0 && (

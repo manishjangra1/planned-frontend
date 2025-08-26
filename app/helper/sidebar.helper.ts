@@ -79,14 +79,26 @@ export const handleRouteRedirection = (
 /**
  * Clear authentication data
  */
-export const clearAuthData = (Cookies: any, dispatch: any, setUserInfo: any, setRole: any): void => {
+export const clearAuthData = async (Cookies: any, dispatch: any, setUserInfo: any, setRole: any): Promise<void> => {
+  // Clear cookies
   Cookies.remove("token");
-  Cookies.remove("expiryTime");
+  Cookies.remove("expiryTime");  
   Cookies.remove("role");
+  
+  // Clear Redux state
   dispatch(setUserInfo(null));
   dispatch(setRole(""));
   dispatch(setUserPlan(null));
+  
+  // Clear localStorage and Redux Persist storage
   localStorage.clear();
+  
+  // Clear Redux Persist specifically
+  try {
+    localStorage.removeItem('persist:root');
+  } catch (error) {
+    console.warn('Failed to clear persist storage:', error);
+  }
 };
 
 /**
@@ -102,7 +114,7 @@ export const getSidebarItemClasses = (
     isCollapsed ? "justify-center" : "justify-start gap-3"
   }`;
   
-  let activeClasses;
+  let activeClasses: string;
   if (isLocked) {
     // Locked item styles
     activeClasses = isActive

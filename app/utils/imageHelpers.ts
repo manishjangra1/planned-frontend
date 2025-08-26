@@ -34,6 +34,23 @@ export const getImageSrc = (src: string | null | undefined, fallback: string = '
 };
 
 /**
+ * Get base URL for API requests
+ * @returns Base URL for the application
+ */
+export const getBaseUrl = (): string => {
+  if (typeof window !== 'undefined') {
+    // Client-side: use NEXT_PUBLIC env vars or current location
+    return process.env.NEXT_PUBLIC_API_URL || 
+           process.env.NEXT_PUBLIC_BASE_URL || 
+           `${window.location.protocol}//${window.location.hostname}:8080`;
+  }
+  // Server-side: use env vars or default
+  return process.env.NEXT_PUBLIC_API_URL || 
+         process.env.NEXT_PUBLIC_BASE_URL || 
+         'http://localhost:8080';
+};
+
+/**
  * Get media source with appropriate fallback based on type
  * @param src - The media source URL
  * @param type - Type of media (image, video, audio)
@@ -45,6 +62,20 @@ export const getMediaSrc = (src: string | null | undefined, type: 'image' | 'vid
     video: '/img/banner-vid.mp4',
     audio: '/img/audio.svg'
   };
+  
+  // If src is provided and it's from API, construct full URL
+  if (src) {
+    // If it's already a full URL, return as is
+    if (src.startsWith('http://') || src.startsWith('https://')) {
+      return src;
+    }
+    
+    // If it starts with /api/, construct full URL using base URL
+    if (src.startsWith('/api/') || src.startsWith('api/')) {
+      const baseUrl = getBaseUrl();
+      return `${baseUrl}${src.startsWith('/') ? src : '/' + src}`;
+    }
+  }
   
   return getImageSrc(src, fallbacks[type]);
 };

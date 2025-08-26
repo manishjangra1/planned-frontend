@@ -2,6 +2,7 @@
 
 import React, { useRef, useState, useEffect } from 'react';
 import PrimaryButton from '../ButtonHoverEffect';
+import { getMediaSrc } from '@/app/utils/imageHelpers';
 
 interface HeroSectionProps {
   data?: any;
@@ -14,8 +15,7 @@ const HeroSectionModern: React.FC<HeroSectionProps> = ({ data, useModernDesign =
   const [isPlaying, setIsPlaying] = useState(false);
   const [textVisible, setTextVisible] = useState(false);
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
-  const [videoSrc, setVideoSrc] = useState('/img/banner-vid.mp4');
-  const [videoError, setVideoError] = useState(false);
+  const [videoSrc, setVideoSrc] = useState(getMediaSrc(null, 'video'));
   const [videoReady, setVideoReady] = useState(false);
 
   useEffect(() => {
@@ -31,11 +31,10 @@ const HeroSectionModern: React.FC<HeroSectionProps> = ({ data, useModernDesign =
     if (data && Object.keys(data).length > 0 && currentDataKey !== processedDataRef.current) {
       processedDataRef.current = currentDataKey;
       
-      const newVideoSrc = data?.bgImg && data.bgImg.trim() !== '' ? data.bgImg : '/img/banner-vid.mp4';
+      const newVideoSrc = getMediaSrc(data?.bgImg, 'video');
       
       if (newVideoSrc !== videoSrc) {
         setVideoSrc(newVideoSrc);
-        setVideoError(false);
         setVideoReady(false);
       }
     }
@@ -43,8 +42,7 @@ const HeroSectionModern: React.FC<HeroSectionProps> = ({ data, useModernDesign =
 
   const handleVideoError = () => {
     console.warn('Video failed to load:', videoSrc, 'falling back to default video');
-    setVideoError(true);
-    setVideoSrc('/img/banner-vid.mp4');
+    setVideoSrc(getMediaSrc(null, 'video'));
   };
 
   // Handle video loading and autoplay

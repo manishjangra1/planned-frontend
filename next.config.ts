@@ -52,6 +52,11 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "amitoj-my-life-my-story.s3.us-east-1.amazonaws.com",
       },
+      {
+        protocol: "https",
+        hostname: "mlmh.dupleit.com",
+        pathname: "/**",
+      },
     ],
   },
 };

@@ -69,6 +69,9 @@ const ApiConfig = {
   // obituary
   obituary: `${apiURL}/obituaries`,
 
+  // tribute
+  tribute: `${apiURL}/tributes`,
+
   supportTicket: `${apiURL}/reports/ticket`,
 
   getSupportTickets: `${apiURL}/reports`,

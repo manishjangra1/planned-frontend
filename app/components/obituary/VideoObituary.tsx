@@ -26,6 +26,9 @@ import QRCode from "react-qr-code";
 import { toast } from "sonner";
 import FeatureGate from "../packages/FeatureGate";
 import packageServiceInstance from "@/app/services/packageService";
+import TributeSection from "./TributeSection";
+import { getUserInfoData } from "@/app/store/reducers/life.selector";
+import { useSelector } from "react-redux";
 
 export default function VideoObituary({ data, loading }: any) {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -42,7 +45,9 @@ export default function VideoObituary({ data, loading }: any) {
   const [likeCount, setLikeCount] = useState(0);
   const [viewCount, setViewCount] = useState(0);
   const [showControls, setShowControls] = useState(true);
+  const [showTributeModal, setShowTributeModal] = useState(false);
   const controlsTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const currentUser = useSelector(getUserInfoData);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -502,7 +507,9 @@ export default function VideoObituary({ data, loading }: any) {
               <p className="text-sm text-gray-600 mt-1">Spread memories</p>
             </button>
 
-            <button className="p-6 bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl hover:shadow-lg transition-all group">
+            <button
+              onClick={() => setShowTributeModal(true)}
+              className="p-6 bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl hover:shadow-lg transition-all group">
               <MessageCircle className="w-8 h-8 mx-auto mb-3 text-green-500 group-hover:scale-110 transition-transform" />
               <p className="font-semibold text-gray-800">Leave Tribute</p>
               <p className="text-sm text-gray-600 mt-1">Share thoughts</p>
@@ -515,12 +522,15 @@ export default function VideoObituary({ data, loading }: any) {
             </button> */}
           </motion.div>
 
+          <TributeSection obituaryId={data._id} currentUser={currentUser} showModal={showTributeModal}
+            setShowModal={setShowTributeModal} />
+
           {/* QR Code Section */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.6 }}
-            className="text-center py-8 border-t border-gray-200"
+            className="text-center py-8 border-t border-gray-200 mt-2"
           >
             <h3 className="text-xl font-semibold text-gray-800 mb-4">Share This Memorial</h3>
             <div className="inline-block p-4 bg-white rounded-xl shadow-lg">

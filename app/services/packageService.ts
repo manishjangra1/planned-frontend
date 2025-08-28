@@ -117,10 +117,12 @@ class PackageService {
   // Purchase a package
   async purchasePackage(packageId: string, paymentMethodId?: string) {
     try {
-      const response = await instance.post(`${ApiConfig.base}/subscription/purchase`, {
+      const response = await instance.post(`${ApiConfig.plans}/purchase`, {
         packageId,
         paymentMethodId
       });
+      console.log(`Response is:`, response);
+      
       return response.data;
     } catch (error: any) {
       // Re-throw with more context - no console.error to avoid Next.js warnings
@@ -133,22 +135,27 @@ class PackageService {
 
   // Change package (upgrade/downgrade)
   async changePackage(newPackageId: string) {
+    console.log(`New package id:`, newPackageId);
+    
     try {
-      const response = await instance.post(`${ApiConfig.base}/subscription/change-package`, {
+      const response = await instance.post(`${ApiConfig.plans}/upgrade`, {
         newPackageId
       });
+
+      console.log(`Response when upgrading:`, response);
+      
       
       // Check if the response contains a checkout URL (for upgrades requiring payment)
-      if (response.data?.data?.checkoutUrl) {
-        // Return the checkout URL for Stripe payment
-        return {
-          success: true,
-          requiresPayment: true,
-          checkoutUrl: response.data.data.checkoutUrl,
-          sessionId: response.data.data.sessionId,
-          priceDifference: response.data.data.priceDifference
-        };
-      }
+      // if (response.data?.data?.checkoutUrl) {
+      //   // Return the checkout URL for Stripe payment
+      //   return {
+      //     success: true,
+      //     requiresPayment: true,
+      //     checkoutUrl: response.data.data.checkoutUrl,
+      //     sessionId: response.data.data.sessionId,
+      //     priceDifference: response.data.data.priceDifference
+      //   };
+      // }
       
       return response.data; // Return the full response for direct upgrades
     } catch (error: any) {

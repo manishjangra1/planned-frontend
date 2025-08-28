@@ -1098,7 +1098,7 @@ const VideoObituaryPage = () => {
                         </button>
                         <button
                             onClick={() => setActiveTab('preview')}
-                            className={`px-5 py-2.5 rounded-lg font-medium transition-all duration-200 shadow-sm ${
+                            className={`${videoObituary.segments && videoObituary.segments.length > 0 && videoObituary.segments[0].mediaUrl ? 'block' : 'hidden'} px-5 py-2.5 rounded-lg font-medium transition-all duration-200 shadow-sm ${
                                 activeTab === 'preview' 
                                     ? 'bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white shadow-lg transform scale-105' 
                                     : 'bg-white text-gray-700 hover:bg-gray-50 border border-gray-200'

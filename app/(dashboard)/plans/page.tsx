@@ -9,6 +9,7 @@ import packageServiceInstance from '@/app/services/packageService';
 import { useAppDispatch } from '@/app/store/hooks';
 import { setUserPlan } from '@/app/store/reducers/life.reducer';
 import { useSubscriptionStatus } from '@/app/hooks/useSubscriptionStatus';
+import { loadStripe } from "@stripe/stripe-js"
 // import SubscriptionDebug from '@/app/components/debug/SubscriptionDebug';
 
 const PricingPlans: React.FC = () => {
@@ -20,6 +21,7 @@ const PricingPlans: React.FC = () => {
   const [userPlanDetails, setUserPlanDetails] = useState<any>(null);
   const [loading, setLoading] = useState(false);
   const subscriptionStatus = useSubscriptionStatus();
+  const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY);
 
   const fetchPackages = async () => {
     try {
@@ -71,97 +73,70 @@ const PricingPlans: React.FC = () => {
     }
   };
 
+
   const handlePurchasePlan = async (packageId: string) => {
-    if (!packageId) {
-      // No package ID provided
-      return;
-    }
+    if (!packageId) return;
     const isUpgrade = hasActivePlan;
-    
-    // Debug logging for troubleshooting
-    console.log('Plan detection:', {
-      hasActiveSubscription,
-      hasLegacyPlan,
-      hasActivePlan,
-      isUpgrade,
-      userPlanDetails,
-      userPlan
-    });
-    
-    // Debug log can be enabled if needed
-    // console.log('Upgrade check:', { hasActivePlan, isUpgrade });
     setLoading(true);
-    
+
     try {
       let response: any;
       if (isUpgrade) {
-        console.log('Using changePackage endpoint for upgrade');
-        // Use the change package endpoint for upgrades
+        console.log(`Changing package`, packageId);
+
         response = await packageServiceInstance.changePackage(packageId);
+        console.log(`upgrade response is :`, response);
+
       } else {
-        console.log('Using purchasePackage endpoint for new purchase');
-        // Use the purchase endpoint for initial purchase
         response = await packageServiceInstance.purchasePackage(packageId);
+        console.log(`Response:`, response);
+
       }
-      // Response logging removed to avoid axios settle warnings
-      
-      // Check if response requires payment (Stripe checkout)
-      if (response?.requiresPayment && response?.checkoutUrl) {
-        // Redirect to Stripe checkout for payment
-        toast.info(`Redirecting to payment for upgrade (${response.priceDifference ? `$${response.priceDifference} difference` : 'balance payment'})...`);
-        window.location.href = response.checkoutUrl;
+
+      // ✅ Stripe checkout redirection
+      if (response?.data?.checkoutUrl || response?.data?.sessionId) {
+        const stripe = await stripePromise;
+        if (!stripe) {
+          toast.error("Stripe failed to load");
+          return;
+        }
+
+        // Prefer sessionId if available
+        if (response.data?.sessionId) {
+          const stripe = await stripePromise;
+          if (!stripe) {
+            toast.error("Stripe failed to load");
+            return;
+          }
+
+          const { error } = await stripe.redirectToCheckout({
+            sessionId: response.data.sessionId, // ✅ correct property
+          });
+
+          if (error) {
+            toast.error(error.message);
+          }
+        } else if (response.data?.checkoutUrl) {
+          // fallback if only checkoutUrl is returned
+          window.location.href = response.data.checkoutUrl;
+        }
         return;
       }
-      
-      // Check if the response indicates success
+
+      // ✅ Success without Stripe (e.g., free plan, backend upgrade handled)
       if (response && (response.success === true || response.data)) {
-        // Purchase/Upgrade was successful
-        const successMessage = isUpgrade 
-          ? 'Package upgraded successfully!' 
-          : 'Package purchased successfully!';
+        const successMessage = isUpgrade
+          ? "Package upgraded successfully!"
+          : "Package purchased successfully!";
         toast.success(response.message || successMessage);
-        // Refresh the page to show updated subscription status
         await fetchUserPlanDetails();
-        router.push('/dashboard');
-      } else if (response?.checkoutUrl) {
-        // Fallback for any other checkout URL response
-        window.location.href = response.checkoutUrl;
+        router.push("/dashboard");
       } else {
-        // console.error('Unexpected response format - check network tab');
-        toast.error('Unable to process request. Please try again.');
+        toast.error("Unable to process request. Please try again.");
       }
     } catch (err: any) {
-      // Enhanced error handling for local development
-      console.log('Plan purchase/upgrade error:', {
-        status: err.response?.status,
-        message: err.response?.data?.message || err.message,
-        packageId,
-        isUpgrade
-      });
-      
-      // Handle different error types
-      if (err.response?.status === 400) {
-        const errorMessage = err.response?.data?.message || err.message;
-        if (errorMessage?.includes('already have an active subscription')) {
-          toast.error('You already have an active subscription. Please go to your dashboard to manage it.');
-          router.push('/dashboard');
-        } else {
-          toast.error(errorMessage);
-        }
-      } else if (err.response?.status === 401) {
-        toast.error('Please log in to purchase a package.');
-        router.push('/login');
-      } else if (err.response?.status === 404) {
-        toast.error('Package not found. Please refresh and try again.');
-      } else if (err.response?.status === 500) {
-        toast.error('Server error. Please try again later.');
-      } else if (err.code === 'ECONNREFUSED' || err.message?.includes('Network Error')) {
-        toast.error('Cannot connect to server. Make sure your backend is running on localhost:8080');
-      } else if (err.message) {
-        toast.error(err.message);
-      } else {
-        toast.error('Failed to purchase package. Please try again.');
-      }
+      console.log("Plan purchase error:", err);
+      toast.error(err.message || "Failed to purchase package.");
     } finally {
       setLoading(false);
     }

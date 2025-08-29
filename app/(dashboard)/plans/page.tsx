@@ -95,11 +95,11 @@ const PricingPlans: React.FC = () => {
 
       // ✅ Stripe checkout redirection
       if (response?.data?.checkoutUrl || response?.data?.sessionId) {
-        const stripe = await stripePromise;
-        if (!stripe) {
-          toast.error("Stripe failed to load");
-          return;
-        }
+        // const stripe = await stripePromise;
+        // if (!stripe) {
+        //   toast.error("Stripe failed to load");
+        //   return;
+        // }
 
         // Prefer sessionId if available
         if (response.data?.sessionId) {

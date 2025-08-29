@@ -13,6 +13,12 @@ interface LoadingState {
   deleteLoading: boolean;
 }
 
+interface MediaStats {
+  totalFiles: number;
+  totalSize: number;
+  byFileType: { _id: string; count: number; totalSize: number }[];
+}
+
 // Plan-based file size limits (in MB)
 const PLAN_LIMITS = {
   Free: {
@@ -66,6 +72,7 @@ export const useMediaManagement = () => {
   >("image");
 
   const [allMedia, setAllMedia] = useState<MediaItem[]>([]);
+  const [filteredMedia, setFilteredMedia] = useState<MediaItem[]>([]); // only what’s shown
 
   const [contentData, setContentData] = useState<ContentDataType>({
     title: "",
@@ -73,6 +80,12 @@ export const useMediaManagement = () => {
     file: null,
     contentType: "image",
     textContent: "",
+  });
+
+  const [mediaStats, setMediaStats] = useState<MediaStats>({
+    totalFiles: 0,
+    totalSize: 0,
+    byFileType: [],
   });
 
   // Helper function to convert bytes to MB
@@ -145,14 +158,33 @@ export const useMediaManagement = () => {
       };
       
       // Only add fileType if activeTab is not empty
-      if (activeTab) {
-        params.fileType = activeTab;
-      }
+      // if (activeTab) {
+      //   params.fileType = activeTab;
+      // }
       
       const response = await appServiceInstance.getAllMedia(params);
       if (response?.status === 200) {
-        setAllMedia(response?.data?.data?.files);
-        console.log(response?.data?.data.files);
+        const files = response?.data?.data?.files || []
+        setAllMedia(files);
+        console.log(`Media is:`, files);
+
+        // apply tab + filters client-side
+        let data = [...files];
+        if (activeTab) {
+          data = data.filter(m => m.fileType === activeTab);
+        }
+        if (dates?.searchTerm) {
+          data = data.filter(m => m.title?.toLowerCase().includes(dates.searchTerm.toLowerCase()));
+        }
+        if (dates?.startDate) {
+          data = data.filter(m => new Date(m.createdAt) >= new Date(dates.startDate!));
+        }
+        if (dates?.endDate) {
+          data = data.filter(m => new Date(m.createdAt) <= new Date(dates.endDate!));
+        }
+
+        setFilteredMedia(data);
+        getMediaStats();
       } else if (response?.status !== 401 && response?.status !== 403) {
         // Only show error if it's not an authentication issue
         // (401/403 are handled by the interceptor which redirects to login)
@@ -165,6 +197,23 @@ export const useMediaManagement = () => {
       }
     } finally {
       setAllLoading((prev) => ({ ...prev, fetchLoading: false }));
+    }
+  };
+
+  const getMediaStats = async () => {
+    try {
+      const response = await appServiceInstance.getMediaStats();
+      if (response?.status === 200) {
+        console.log(`Response stats:`, response);
+        
+        setMediaStats(response?.data?.data || { totalFiles: 0, totalSize: 0, byFileType: [] });
+      } else if (response?.status !== 401 && response?.status !== 403) {
+        toast.error(response?.data?.message || "Failed to fetch media stats");
+      }
+    } catch (error: any) {
+      if (error?.response?.status !== 401 && error?.response?.status !== 403) {
+        toast.error(error?.message || "Failed to fetch media stats");
+      }
     }
   };
 
@@ -263,7 +312,8 @@ export const useMediaManagement = () => {
         });
         setSelectedFile(null);
         setCapturedFile(null);
-        getAllMedia(); // Refresh the media list
+        await getAllMedia(); // Refresh the media list
+        await getMediaStats(); // refresh stats
         return true; // Return success
       } else {
         console.error("Upload failed:", response);
@@ -290,7 +340,8 @@ export const useMediaManagement = () => {
       const response = await appServiceInstance.deleteMedia(id);
       if (response?.status === 200) {
         toast.success("Media deleted successfully!");
-        getAllMedia(); // Refresh the media list
+        await getAllMedia(); // Refresh the media list
+        await getMediaStats(); // ✅ refresh stats
       } else {
         toast.error(response?.data?.message || "Failed to delete media");
       }
@@ -304,6 +355,8 @@ export const useMediaManagement = () => {
 
   return {
     allMedia,
+    filteredMedia,
+    mediaStats,
     allLoading,
     page,
     setPage,
@@ -318,6 +371,7 @@ export const useMediaManagement = () => {
     selectedContentType,
     setSelectedContentType,
     getAllMedia,
+    getMediaStats,
     handleAddMedia,
     handleDeleteMedia,
     planLimits,

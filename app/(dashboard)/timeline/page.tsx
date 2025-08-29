@@ -592,10 +592,7 @@ const Page = () => {
           {viewMode === 'timeline' && (
             <div className="mx-auto w-full">
               {/* Timeline Header with Stats */}
-              <motion.div
-                initial={{ opacity: 0, y: -20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, type: "spring" }}
+              <div
                 className="mb-12 text-center"
               >
                 <div className="inline-block">
@@ -634,7 +631,7 @@ const Page = () => {
                     })()}
                   </p>
                 </div>
-              </motion.div>
+              </div>
 
               {/* Clean Infographic Timeline */}
               <div className="relative max-w-5xl mx-auto px-8">

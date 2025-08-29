@@ -101,10 +101,9 @@ const ProfileSettings: React.FC = () => {
   };
 
   const handleUploadImage = async (image: File, isBannerUpload: boolean = false) => {
-    // Validate file size (10MB limit as requested by user)
     const MAX_FILE_SIZE_MB = 10;
     const fileSizeMB = image.size / (1024 * 1024);
-    
+
     if (fileSizeMB > MAX_FILE_SIZE_MB) {
       toast.error(
         `File size (${fileSizeMB.toFixed(1)}MB) exceeds the ${MAX_FILE_SIZE_MB}MB limit. Please choose a smaller image.`
@@ -112,7 +111,6 @@ const ProfileSettings: React.FC = () => {
       return;
     }
 
-    // Validate file type
     const allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
     if (!allowedTypes.includes(image.type)) {
       toast.error('Please upload a valid image file (JPEG, PNG, GIF, or WebP).');
@@ -122,8 +120,7 @@ const ProfileSettings: React.FC = () => {
     const formData = new FormData();
     formData.append('title', `${isBannerUpload ? 'Banner' : 'PFP'}${Math.floor(Math.random() * 1000)}`);
     formData.append('file', image);
-    
-    // Show loading toast for large files
+
     let loadingToast: string | number | undefined;
     if (fileSizeMB > 2) {
       loadingToast = toast.loading(`Uploading ${isBannerUpload ? 'banner image' : 'profile image'}... (${fileSizeMB.toFixed(1)}MB)`);
@@ -131,52 +128,37 @@ const ProfileSettings: React.FC = () => {
 
     try {
       const response = await appServiceInstance.addMedia(formData);
-      
-      // Dismiss loading toast
-      if (loadingToast) {
-        toast.dismiss(loadingToast);
-      }
 
-      if (response?.status === 201) {
+      if (loadingToast) toast.dismiss(loadingToast);
+
+      if (response?.status === 201 && response?.data?.data) {
+        const uploaded = response.data.data;
+
         toast.success(`${isBannerUpload ? 'Banner image' : 'Profile image'} uploaded successfully!`);
         await getAllImages();
-        if (isBannerUpload && response?.data?.data?._id) {
+
+        if (isBannerUpload) {
           setBannerImages((prev) => {
             if (prev.length >= 5) {
               toast.error('Maximum 5 banner images allowed');
               return prev;
             }
-            return [...prev, response.data.data._id];
+            return [...prev, uploaded._id];
           });
+        } else {
+          // 👇 Update profile image ID + URL directly after upload
+          setProfileData((prev) => ({ ...prev, profileImageId: uploaded._id }));
+          setProfileImage(uploaded.downloadUrl);
         }
       } else {
-        const errorMessage = response?.data?.message || `Failed to upload ${isBannerUpload ? 'banner image' : 'profile image'}`;
-        
-        // Check for specific file size errors from backend
-        if (errorMessage.toLowerCase().includes('file size') || errorMessage.toLowerCase().includes('too large')) {
-          toast.error(`File is too large. Maximum size allowed is ${MAX_FILE_SIZE_MB}MB.`);
-        } else {
-          toast.error(errorMessage);
-        }
+        toast.error(response?.data?.message || `Failed to upload ${isBannerUpload ? 'banner image' : 'profile image'}`);
       }
     } catch (err: any) {
-      // Dismiss loading toast on error
-      if (loadingToast) {
-        toast.dismiss(loadingToast);
-      }
-
-      const errorMessage = err?.message || `Failed to upload ${isBannerUpload ? 'banner image' : 'profile image'}`;
-      
-      // Handle network/timeout errors for large files
-      if (err?.code === 'NETWORK_ERROR' || err?.name === 'TimeoutError') {
-        toast.error('Upload failed due to network issue. Please check your connection and try a smaller image.');
-      } else if (errorMessage.toLowerCase().includes('payload') || errorMessage.toLowerCase().includes('entity too large')) {
-        toast.error(`Image is too large. Maximum size allowed is ${MAX_FILE_SIZE_MB}MB.`);
-      } else {
-        toast.error(errorMessage);
-      }
+      if (loadingToast) toast.dismiss(loadingToast);
+      toast.error(err?.message || 'Failed to upload image');
     }
   };
+
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>, isBannerUpload: boolean = false) => {
     const file = e.target.files?.[0];
     if (file) {
@@ -280,6 +262,10 @@ const ProfileSettings: React.FC = () => {
   const handleRemoveProfilePicture = () => {
     setProfileImage(null);
     setProfileData((prev) => ({ ...prev, profileImageId: '' }));
+
+    // Reset file input after removing image
+    const input = document.querySelector<HTMLInputElement>('input[type="file"]');
+    if (input) input.value = "";
   };
   const handleOpenGalleryDialog = (isBannerSelection: boolean) => {
     setIsBanner(isBannerSelection);

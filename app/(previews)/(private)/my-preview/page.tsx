@@ -180,7 +180,7 @@ export default function EnhancedMemorialPage() {
     mediaItems: [],
     initialIndex: 0,
   });
-  
+
   // Enhanced states
   const [showMobileMenu, setShowMobileMenu] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -391,9 +391,10 @@ export default function EnhancedMemorialPage() {
           }
           
           // Fetch memorial messages for this profile
-          const messages = await memorialMessageService.getMessages(profileId);
+          const messagesRes = await memorialMessageService.getMessages(profileId);
+          
           // Ensure each message has the correct structure
-          const validMessages = Array.isArray(messages) ? messages.map(msg => ({
+          const validMessages = Array.isArray(messagesRes) ? messagesRes.map(msg => ({
             _id: msg._id || Math.random().toString(),
             profileId: msg.profileId || profileId,
             name: msg.name || 'Anonymous',
@@ -1485,7 +1486,7 @@ export default function EnhancedMemorialPage() {
                   About
                 </h3>
                 <p className="text-gray-600 leading-relaxed">
-                  {profileData?.description || 'No description available'}
+                  {profileData?.description || profileData?.profile?.bio || 'No description available'}
                 </p>
                 
                 {profileData?.dateOfBirth && (

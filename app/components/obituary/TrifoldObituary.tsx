@@ -265,22 +265,23 @@ export default function TriFoldObituary({ data, loading }: any) {
                 <div>
                   <h3 className="font-semibold text-[#425586] mb-3">Survived By</h3>
                   <div className="text-sm text-gray-600 space-y-1">
-                    <p>Her loving husband of 45 years,</p>
+                    {/* <p>Her loving husband of 45 years,</p>
                     <p className="ml-4">Robert Thompson</p>
                     <p>Children: Michael (Lisa), Sarah</p>
                     <p className="ml-4">(James), Emily (David)</p>
                     <p>Five beloved grandchildren</p>
                     <p>Sister: Margaret Anderson</p>
-                    <p>And many loving relatives and friends</p>
+                    <p>And many loving relatives and friends</p> */}
+                    {data?.content.page1.section2.survivedBy || "Details of surviving family will appear here."}
                   </div>
                 </div>
                 
-                <div className="mt-8 pt-6 border-t text-center">
+                {/* <div className="mt-8 pt-6 border-t text-center">
                   <p className="text-[#7B68EE] italic text-sm">
                     "Her memory will forever be<br />
                     a blessing to all who knew her"
                   </p>
-                </div>
+                </div> */}
               </div>
             </div>
           </div>

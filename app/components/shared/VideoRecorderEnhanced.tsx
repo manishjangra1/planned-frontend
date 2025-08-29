@@ -22,6 +22,7 @@ const VideoCaptureEnhanced: React.FC<VideoCaptureProps> = ({ setOpenCaptureType,
     const chunksRef = useRef<Blob[]>([]);
     const timerRef = useRef<NodeJS.Timeout | null>(null);
     const countdownRef = useRef<NodeJS.Timeout | null>(null);
+    const streamRef = useRef<MediaStream | null>(null);
 
     // Timer for recording duration
     useEffect(() => {
@@ -60,6 +61,7 @@ const VideoCaptureEnhanced: React.FC<VideoCaptureProps> = ({ setOpenCaptureType,
                 audio: true,
             });
 
+            streamRef.current = mediaStream; // keep in ref
             setStream(mediaStream);
             if (videoRef.current) {
                 videoRef.current.srcObject = mediaStream;
@@ -86,6 +88,7 @@ const VideoCaptureEnhanced: React.FC<VideoCaptureProps> = ({ setOpenCaptureType,
             }
             setError(errorMessage);
             setStream(null);
+            streamRef.current = null;
         }
     }, []);
 
@@ -105,33 +108,6 @@ const VideoCaptureEnhanced: React.FC<VideoCaptureProps> = ({ setOpenCaptureType,
         }, 1000);
     }, []);
 
-    const startActualRecording = useCallback(() => {
-        if (!stream) return;
-
-        const mediaRecorder = new MediaRecorder(stream);
-        mediaRecorderRef.current = mediaRecorder;
-        chunksRef.current = [];
-        setDuration(0);
-
-        mediaRecorder.ondataavailable = (event) => {
-            if (event.data.size > 0) {
-                chunksRef.current.push(event.data);
-            }
-        };
-
-        mediaRecorder.onstop = () => {
-            const blob = new Blob(chunksRef.current, { type: 'video/webm' });
-            if (recordedVideo) {
-                URL.revokeObjectURL(recordedVideo);
-            }
-            const url = URL.createObjectURL(blob);
-            setRecordedVideo(url);
-            setRecordedBlob(blob);
-        };
-
-        mediaRecorder.start();
-        setIsRecording(true);
-    }, [stream, recordedVideo]);
 
     const stopRecording = useCallback(() => {
         if (mediaRecorderRef.current && isRecording) {
@@ -144,6 +120,66 @@ const VideoCaptureEnhanced: React.FC<VideoCaptureProps> = ({ setOpenCaptureType,
             }
         }
     }, [isRecording, stream]);
+
+    const startActualRecording = useCallback(() => {
+        const activeStream = streamRef.current; // 🔑 always latest
+        if (!activeStream) return;
+
+        // Safari detection
+        const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
+
+        if (isSafari) {
+            setError("Safari does not support in-browser video recording. Please use Chrome or Firefox.");
+            return;
+        }
+
+        let options: MediaRecorderOptions = {};
+        if (MediaRecorder.isTypeSupported("video/webm;codecs=vp9")) {
+            options = { mimeType: "video/webm;codecs=vp9" };
+        } else if (MediaRecorder.isTypeSupported("video/webm;codecs=vp8")) {
+            options = { mimeType: "video/webm;codecs=vp8" };
+        } else if (MediaRecorder.isTypeSupported("video/webm")) {
+            options = { mimeType: "video/webm" };
+        } else {
+            setError("This browser does not support WebM recording.");
+            return;
+        }
+
+        try {
+            const mediaRecorder = new MediaRecorder(activeStream, options);
+            mediaRecorderRef.current = mediaRecorder;
+            chunksRef.current = [];
+            setDuration(0);
+
+            mediaRecorder.ondataavailable = (event) => {
+                if (event.data && event.data.size > 0) {
+                    chunksRef.current.push(event.data);
+                }
+            };
+
+            mediaRecorder.onstop = () => {
+                const blob = new Blob(chunksRef.current, { type: options.mimeType });
+                if (recordedVideo) {
+                    URL.revokeObjectURL(recordedVideo);
+                }
+                const url = URL.createObjectURL(blob);
+                setRecordedVideo(url);
+                setRecordedBlob(blob);
+            };
+
+            mediaRecorder.onerror = (event) => {
+                console.error("MediaRecorder error:", event.error);
+                setError(`Recording error: ${event.error.name}`);
+            };
+
+            mediaRecorder.start(100); // capture chunks every 100ms
+            console.log("Recording started");
+            setIsRecording(true);
+        } catch (err) {
+            console.error("Failed to start MediaRecorder:", err);
+            setError("Recording could not start.");
+        }
+    }, [recordedVideo]);
 
     const resetRecording = useCallback(() => {
         if (recordedVideo) {

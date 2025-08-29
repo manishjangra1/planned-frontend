@@ -25,6 +25,7 @@ interface TrifoldData {
             location: string;
             eventList: { label: string; description: string }[];
             pallbearers: string[];  // Added pallbearers
+            survivedBy?: string;
         };
         section3: {
             name: string;
@@ -91,7 +92,8 @@ const TrifoldObituaryPage = () => {
                 eventList: [
                     { label: '', description: '' }
                 ], 
-                pallbearers: [] 
+                pallbearers: [] ,
+                survivedBy: ''
             },
             section3: { 
                 name: '', 
@@ -506,7 +508,7 @@ const TrifoldObituaryPage = () => {
 
     return (
         <div className="bg-white/90 backdrop-blur-sm md:rounded-3xl rounded-[15px] md:p-6 p-4 border border-blue-100">
-            <DebugHelper />
+            {/* <DebugHelper /> */}
             <div className='flex w-full justify-between flex-wrap gap-4 mb-6'>
                 <h1 className="text-[24px] md:text-[28px] font-semibold text-gray-800">TriFold Obituary Editor</h1>
                 <div className='flex sticky items-center  gap-2 cursor-pointer bg-blue-200 rounded-2xl text-blue-900 h-10 px-4' onClick={() => window.open(`/my-preview/obituary?type=trifold`, '_blank')} >Preview This Page <ExternalLink /> </div>
@@ -687,6 +689,17 @@ const TrifoldObituaryPage = () => {
                 >
                     Add Pallbearer
                 </button>
+
+                <div>
+                    <h2 className="text-lg font-semibold text-gray-700 mt-6 mb-2">Survived By</h2>
+                    <textarea
+                        value={trifoldData.page1.section2.survivedBy || ''}
+                        onChange={(e) => handleInputChange(e, 'page1.section2.survivedBy')}
+                        placeholder="Enter surviving family details"
+                        className="w-full px-4 py-3 bg-blue-50/40 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        rows={4}
+                    />
+                </div>
             </div>
 
             <div className="bg-blue-50/40 p-4 rounded-lg shadow-md mb-4 border border-blue-100 md:mb-6">

@@ -709,11 +709,12 @@ export default function EnhancedTrifold({ data, loading }: any) {
                                 color: '#333',
                                 textAlign: 'center'
                             }}>
-                                Her loving husband of 45 years, Robert Thompson<br/>
+                                {/* Her loving husband of 45 years, Robert Thompson<br/>
                                 Children: Michael (Lisa), Sarah (James), Emily (David)<br/>
                                 Five beloved grandchildren<br/>
                                 Sister: Margaret Anderson<br/>
-                                And many loving relatives and friends
+                                And many loving relatives and friends */}
+                                {content.page1.section2.survivedBy || "Details of surviving family will appear here."}
                             </p>
                         </div>
 

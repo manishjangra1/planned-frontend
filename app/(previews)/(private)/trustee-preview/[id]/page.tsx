@@ -295,7 +295,7 @@ export default function MemorialPage() {
       // Load memorial messages
       const loadMessages = async () => {
         const messages = await memorialMessageService.getMessages(profileId)
-        setMemorialMessages(messages)
+        setMemorialMessages(messages?.messages)
       }
       loadMessages()
     }
@@ -1195,7 +1195,7 @@ export default function MemorialPage() {
                   About
                 </h3>
                 <p className="text-gray-600 leading-relaxed">
-                  {profileData?.bio || profileData?.description || 'No description available'}
+                  {profileData?.bio || profileData?.description || profileData?.profile?.bio || 'No description available'}
                 </p>
                 
                 {profileData?.dateOfBirth && (

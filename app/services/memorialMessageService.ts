@@ -14,15 +14,28 @@ export interface MemorialMessage {
   formattedDate?: string;
 }
 
+// shape of the API response
+export interface MemorialMessageResponse {
+  messages: MemorialMessage[];
+  totalCount: number;
+  currentPage: number;
+  totalPages: number;
+}
+
 export const memorialMessageService = {
   // Get all memorial messages for a profile
-  async getMessages(profileId: string): Promise<MemorialMessage[]> {
+  async getMessages(profileId: string): Promise<MemorialMessageResponse> {
     try {
       const response = await axios.get(`${API_URL}/${profileId}`);
-      return response.data.data || [];
+      return response.data.data?.messages ?? [] ;
     } catch (error) {
       console.error('Error fetching memorial messages:', error);
-      return [];
+      return {
+        messages: [],
+        totalCount: 0,
+        currentPage: 1,
+        totalPages: 1,
+      };
     }
   },
 
@@ -30,7 +43,7 @@ export const memorialMessageService = {
   async createMessage(message: Omit<MemorialMessage, '_id'>): Promise<MemorialMessage | null> {
     try {
       const response = await axios.post(API_URL, message);
-      return response.data.data;
+      return response.data.data?.message ?? null;
     } catch (error) {
       console.error('Error creating memorial message:', error);
       return null;
@@ -44,7 +57,7 @@ export const memorialMessageService = {
         headers: { Authorization: `Bearer ${token}` }
       } : {};
       const response = await axios.patch(`${API_URL}/${id}`, updates, config);
-      return response.data.data;
+      return response.data.data?.message ?? null;
     } catch (error) {
       console.error('Error updating memorial message:', error);
       return null;

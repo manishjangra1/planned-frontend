@@ -45,7 +45,7 @@ const ProfilePictureSection: React.FC<ProfilePictureSectionProps> = ({
           <h3 className="text-lg font-semibold text-gray-800 mb-1">Profile Picture</h3>
           <p className="text-sm text-gray-600 mb-3">Upload a photo that represents you</p>
           <div className="flex flex-wrap gap-3">
-            <input ref={fileInputRef} type='file' accept={ALLOWED_FILE_TYPES.image.join(',')} className="hidden" onChange={(e) => onImageUpload(e, false)} />
+            <input ref={fileInputRef} type='file' accept={ALLOWED_FILE_TYPES.image.join(',')} className="hidden" onChange={(e) => {onImageUpload(e, false); e.target.value = "";}} />
             <a 
               onClick={() => onOpenGallery(false)}
               className="text-blue-600 font-medium cursor-pointer hover:text-blue-700 hover:underline transition-all duration-200 flex items-center gap-1"

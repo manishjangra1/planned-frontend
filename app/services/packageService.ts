@@ -140,23 +140,7 @@ class PackageService {
     try {
       const response = await instance.post(`${ApiConfig.plans}/upgrade`, {
         newPackageId
-      });
-
-      console.log(`Response when upgrading:`, response);
-      
-      
-      // Check if the response contains a checkout URL (for upgrades requiring payment)
-      // if (response.data?.data?.checkoutUrl) {
-      //   // Return the checkout URL for Stripe payment
-      //   return {
-      //     success: true,
-      //     requiresPayment: true,
-      //     checkoutUrl: response.data.data.checkoutUrl,
-      //     sessionId: response.data.data.sessionId,
-      //     priceDifference: response.data.data.priceDifference
-      //   };
-      // }
-      
+      });      
       return response.data; // Return the full response for direct upgrades
     } catch (error: any) {
       // Removed console.error to avoid Next.js warnings

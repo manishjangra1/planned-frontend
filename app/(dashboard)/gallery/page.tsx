@@ -20,6 +20,8 @@ const Page = () => {
 
   const {
     allMedia,
+    filteredMedia,
+    mediaStats,
     allLoading,
     page,
     setPage,
@@ -53,6 +55,10 @@ const Page = () => {
   //   alternativeText: "",
   //   textContent: "",
   // });
+
+  const getCountByType = (type: string) => {
+    return mediaStats?.byFileType?.[type]?.count || 0;
+  };
 
   // console.log(updateData)
   const handleAddNew = () => {
@@ -244,7 +250,8 @@ const Page = () => {
           >
             <span className="flex items-center gap-2">
               <Image className="w-4 h-4" />
-              Images ({allMedia.filter((m: any) => m.fileType === 'image').length})
+              {/* Images ({allMedia.filter((m: any) => m.fileType === 'image').length}) */}
+              Images ({getCountByType("image")})
             </span>
           </button>
           <button
@@ -257,7 +264,8 @@ const Page = () => {
           >
             <span className="flex items-center gap-2">
               <Video className="w-4 h-4" />
-              Videos ({allMedia.filter((m: any) => m.fileType === 'video').length})
+              {/* Videos ({allMedia.filter((m: any) => m.fileType === 'video').length}) */}
+              Videos ({getCountByType("video")})
             </span>
           </button>
           <button
@@ -270,7 +278,8 @@ const Page = () => {
           >
             <span className="flex items-center gap-2">
               <Mic className="w-4 h-4" />
-              Audio ({allMedia.filter((m: any) => m.fileType === 'audio').length})
+              {/* Audio ({allMedia.filter((m: any) => m.fileType === 'audio').length}) */}
+              Audio ({getCountByType("audio")})
             </span>
           </button>
           <button
@@ -283,7 +292,8 @@ const Page = () => {
           >
             <span className="flex items-center gap-2">
               <FileText className="w-4 h-4" />
-              Text ({allMedia.filter((m: any) => m.fileType === 'text').length})
+              {/* Text ({allMedia.filter((m: any) => m.fileType === 'text').length}) */}
+              Text ({getCountByType("text")})
             </span>
           </button>
         </div>
@@ -414,7 +424,7 @@ const Page = () => {
           ) : (
             <>
               <MediaGallery
-                allMedia={allMedia}
+                allMedia={filteredMedia}
                 activeTab={activeTab}
                 // setOpenSelectedMedia={setOpenSelectedMedia}
                 // setUpdateData={setUpdateData}
@@ -425,7 +435,7 @@ const Page = () => {
               <Pagination
                 page={page}
                 setPage={setPage}
-                hasMore={allMedia.length >= 6}
+                hasMore={filteredMedia.length >= 6}
               />
             </>
           )}

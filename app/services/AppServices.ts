@@ -230,6 +230,16 @@ class AppService {
     }
   }
 
+  async getMediaStats() {
+    try {
+      const response = await instance.get(`${ApiConfig.media}/stats`);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+
   async updateMedia(id: string, payload: any) {
     try {
       const response = await instance.patch(

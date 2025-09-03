@@ -1120,7 +1120,7 @@ const VideoObituaryPage = () => {
                             )}
 
                             {activeTab === 'create' && (
-                                (videoObituary?.segments?.[0]?.mediaUrl || recordedVideoUrl) && (
+                                (videoObituary?.segments?.some(seg => seg.mediaUrl) || recordedVideoUrl) && (
                                     <button
                                         onClick={() => setActiveTab('preview')}
                                         className="px-5 py-2.5 rounded-lg font-medium transition-all duration-200 shadow-sm bg-white text-gray-700 hover:bg-gray-50 border border-gray-200"

@@ -7,7 +7,7 @@ import InputWithLabel from '@/app/components/ui/InputWithLabel';
 import appServiceInstance from '@/app/services/AppServices';
 import { 
     ExternalLink, User, Plus, Trash2, QrCode, FileText, 
-    Upload, Image as ImageIcon, X, BookOpen, Eye, Calendar
+    Upload, Image as ImageIcon, X, BookOpen, Eye, Calendar,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import QRCode from 'react-qr-code';
@@ -43,6 +43,11 @@ interface BookletData {
         image: string;
         label: string;
         description: string;
+        service?: {
+            churchName: string;
+            serviceDate: string; 
+            serviceTime: string; 
+        };
     };
     qrCodeUrl?: string;
     showPageNumbers?: boolean;
@@ -119,7 +124,12 @@ const BookletObituaryPage = () => {
         section3: {
             image: '',
             label: '',
-            description: ''
+            description: '',
+            service:{
+                churchName: '',
+                serviceDate: '',
+            serviceTime: '',
+            },
         },
         showPageNumbers: true
     });
@@ -224,12 +234,25 @@ const BookletObituaryPage = () => {
                     if (!loadedData.section3 || typeof loadedData.section3 !== 'object') {
                         loadedData.section3 = {
                             label: '',
-                            description: ''
+                            description: '',
+                            service: {
+                                churchName: '',
+                                serviceDate: '',
+                                serviceTime: '',
+                            },
                         };
                     } else {
                         loadedData.section3 = {
                             label: loadedData.section3.label || '',
-                            description: loadedData.section3.description || ''
+                            description: loadedData.section3.description || '',
+                            service: {
+                                churchName:
+                                    loadedData.section3.service?.churchName || '',
+                                serviceDate:
+                                    loadedData.section3.service?.serviceDate || '',
+                                serviceTime:
+                                    loadedData.section3.service?.serviceTime || '',
+                            },
                         };
                     }
                     
@@ -254,14 +277,23 @@ const BookletObituaryPage = () => {
         fetchData();
     }, []);
 
-    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>, path: string) => {
+    const handleInputChange = (
+        e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+        path: string
+    ) => {
         const { value } = e.target;
         setBookletData((prevData) => {
-            const newData = { ...prevData };
+            const newData: any = { ...prevData };
             const pathParts = path.split('.');
-            let currentLevel: any = newData;
+            let currentLevel = newData;
+
             for (let i = 0; i < pathParts.length - 1; i++) {
-                currentLevel = currentLevel[pathParts[i]];
+                const key = pathParts[i];
+                // ensure nested object exists
+                if (currentLevel[key] === undefined) {
+                    currentLevel[key] = {};
+                }
+                currentLevel = currentLevel[key];
             }
             currentLevel[pathParts[pathParts.length - 1]] = value;
             return newData;
@@ -726,6 +758,47 @@ const BookletObituaryPage = () => {
                         onChange={(e) => handleInputChange(e, 'section3.description')}
                         placeholder="Enter final message"
                     />
+
+                    {/* Church Name */}
+                    <InputWithLabel
+                        label="Church / Venue Name"
+                        type="text"
+                        value={bookletData?.section3?.service?.churchName || ''}
+                        onChange={(e) => handleInputChange(e, 'section3.service.churchName')}
+                        placeholder="Enter church or venue name"
+                    />
+
+                    {/* Service Date */}
+                    <div>
+                        <label className="text-sm font-semibold text-gray-700 flex items-center gap-2">
+                            {/* <Calendar className="w-4 h-4 text-blue-500" /> */}
+                            Service Date
+                        </label>
+                        <input
+                            type="date"
+                            value={bookletData?.section3?.service?.serviceDate || ''}
+                            onChange={(e) =>
+                                handleInputChange(e, 'section3.service.serviceDate')
+                            }
+                            className="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                        />
+                    </div>
+
+                    {/* Service Time */}
+                    <div>
+                        <label className="text-sm font-semibold text-gray-700 flex items-center gap-2">
+                            {/* <Clock className="w-4 h-4 text-blue-500" /> */}
+                            Service Time
+                        </label>
+                        <input
+                            type="time"
+                            value={bookletData?.section3?.service?.serviceTime || ''}
+                            onChange={(e) =>
+                                handleInputChange(e, 'section3.service.serviceTime')
+                            }
+                            className="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                        />
+                    </div>
                 </div>
             </div>
 

@@ -284,7 +284,7 @@ const Page = () => {
           }}></div>
         </div>
         
-        <div className="relative z-10">
+        <div className="relative z-0">
           <div className="flex flex-wrap gap-4 justify-between items-center mb-8">
             <div>
               <h1 className="text-4xl font-bold bg-gradient-to-r from-[#425586] to-[#7B68EE] bg-clip-text text-transparent mb-2">

@@ -145,7 +145,7 @@ const BookletView: React.FC<BookletProps> = ({ bookletData, obituaryId }) => {
                         </div>
                         
                         {/* Service Info */}
-                        <div className="mt-4">
+                        {/* <div className="mt-4">
                             <h4 className="text-xs font-semibold text-gray-800 mb-2">Memorial Service</h4>
                             <div className="space-y-1 text-[10px] text-gray-600">
                                 <div className="flex items-center gap-1">
@@ -156,6 +156,25 @@ const BookletView: React.FC<BookletProps> = ({ bookletData, obituaryId }) => {
                                     <Calendar className="w-3 h-3" />
                                     <span>December 15, 2024, 2:00 PM</span>
                                 </div>
+                            </div>
+                        </div> */}
+
+                        {/* Service Info */}
+                        <div className="mt-4">
+                            <h4 className="text-xs font-semibold text-gray-800 mb-2">Memorial Service</h4>
+                            <div className="space-y-1 text-[10px] text-gray-600">
+                                {bookletData?.section3?.service?.churchName && (
+                                    <div className="flex items-center gap-1">
+                                        <MapPin className="w-3 h-3" />
+                                        <span>{bookletData.section3.service.churchName}</span>
+                                    </div>
+                                )}
+                                {bookletData?.section3?.service?.serviceDate && bookletData?.section3?.service?.serviceTime && (
+                                    <div className="flex items-center gap-1">
+                                        <Calendar className="w-3 h-3" />
+                                        <span>{`${bookletData.section3.service.serviceDate}, ${bookletData.section3.service.serviceTime}`}</span>
+                                    </div>
+                                )}
                             </div>
                         </div>
                     </div>

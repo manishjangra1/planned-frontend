@@ -23,7 +23,7 @@ const SupportTicketDialog: React.FC<SupportTicketDialogProps> = ({
   const [hasMounted, setHasMounted] = useState(false);
 
   const [formData, setFormData] = useState({
-    relationship: 'User',
+    relationship: '',
     description: '',
   });
 
@@ -34,7 +34,7 @@ const SupportTicketDialog: React.FC<SupportTicketDialogProps> = ({
   const handleClose = () => {
     setOpen(false);
     setFormData({
-      relationship: 'User',
+      relationship: '',
       description: '',
     });
   };

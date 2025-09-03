@@ -159,13 +159,13 @@ export default function EnhancedBooklet({ data, loading }: any) {
                         <Download className="w-5 h-5" />
                         Download PDF
                     </button>
-                    <button
+                    {/* <button
                         onClick={handlePrint}
                         className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
                     >
                         <Printer className="w-5 h-5" />
                         Print
-                    </button>
+                    </button> */}
                 </div>
             </div>
 

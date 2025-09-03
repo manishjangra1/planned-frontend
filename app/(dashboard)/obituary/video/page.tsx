@@ -1084,7 +1084,7 @@ const VideoObituaryPage = () => {
                         </div>
                     </div>
                     
-                    <div className="flex gap-2">
+                    {/* <div className="flex gap-2">
                         <button
                             onClick={() => setActiveTab('create')}
                             className={`px-5 py-2.5 rounded-lg font-medium transition-all duration-200 shadow-sm ${
@@ -1095,7 +1095,7 @@ const VideoObituaryPage = () => {
                         >
                             <Edit3 className="w-4 h-4 inline mr-2" />
                             Create
-                        </button>
+                        </button> 
                         <button
                             onClick={() => setActiveTab('preview')}
                             className={`${videoObituary.segments && videoObituary.segments.length > 0 && videoObituary.segments[0].mediaUrl ? 'block' : 'hidden'} px-5 py-2.5 rounded-lg font-medium transition-all duration-200 shadow-sm ${
@@ -1107,7 +1107,30 @@ const VideoObituaryPage = () => {
                             <Eye className="w-4 h-4 inline mr-2" />
                             Preview
                         </button>
-                    </div>
+                    </div> */}
+                        <div className="flex gap-2">
+                            {activeTab === 'preview' && (
+                                <button
+                                    onClick={() => setActiveTab('create')}
+                                    className="px-5 py-2.5 rounded-lg font-medium transition-all duration-200 shadow-sm bg-white text-gray-700 hover:bg-gray-50 border border-gray-200"
+                                >
+                                    <Edit3 className="w-4 h-4 inline mr-2" />
+                                    Create
+                                </button>
+                            )}
+
+                            {activeTab === 'create' && (
+                                (videoObituary?.segments?.[0]?.mediaUrl || recordedVideoUrl) && (
+                                    <button
+                                        onClick={() => setActiveTab('preview')}
+                                        className="px-5 py-2.5 rounded-lg font-medium transition-all duration-200 shadow-sm bg-white text-gray-700 hover:bg-gray-50 border border-gray-200"
+                                    >
+                                        <Eye className="w-4 h-4 inline mr-2" />
+                                        Preview
+                                    </button>
+                                )
+                            )}
+                        </div>
                 </div>
             </motion.div>
 

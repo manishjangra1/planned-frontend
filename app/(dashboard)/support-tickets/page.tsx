@@ -592,7 +592,7 @@ const SupportTicketsPage: React.FC = () => {
         }}
         onSuccess={(newTicket) => {
           // Add the new ticket to the local state
-          setLocalTickets(prev => [newTicket, ...prev]);
+          // setLocalTickets(prev => [newTicket, ...prev]);
           // Also add to main tickets array for immediate display
           setTickets(prev => [newTicket, ...prev]);
           toast.success('Your ticket has been created successfully!');

@@ -150,11 +150,48 @@ const ContactUsEnhanced: React.FC<ContactUsEnhancedProps> = ({ useEnhancedDesign
   ];
 
   // Form validation
+  // const validateForm = (): boolean => {
+  //   const newErrors: Record<string, string> = {};
+
+  //   if (!formData.name.trim()) {
+  //     newErrors.name = 'Name is required';
+  //   }
+
+  //   if (!formData.email.trim()) {
+  //     newErrors.email = 'Email is required';
+  //   } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+  //     newErrors.email = 'Please enter a valid email address';
+  //   }
+
+  //   if (!formData.subject.trim()) {
+  //     newErrors.subject = 'Subject is required';
+  //   }
+
+  //   if (!formData.message.trim()) {
+  //     newErrors.message = 'Message is required';
+  //   } else if (formData.message.trim().length < 10) {
+  //     newErrors.message = 'Message must be at least 10 characters long';
+  //   }
+
+  //   if (formData.contactMethod === 'phone' || formData.contactMethod === 'both') {
+  //     if (!formData.phone.trim()) {
+  //       newErrors.phone = 'Phone number is required for phone contact';
+  //     } else if (!/^[\+]?[1-9][\d]{0,15}$/.test(formData.phone.replace(/\s/g, ''))) {
+  //       newErrors.phone = 'Please enter a valid phone number';
+  //     }
+  //   }
+
+  //   setErrors(newErrors);
+  //   return Object.keys(newErrors).length === 0;
+  // };
+
   const validateForm = (): boolean => {
     const newErrors: Record<string, string> = {};
 
     if (!formData.name.trim()) {
       newErrors.name = 'Name is required';
+    } else if (!/^[a-zA-Z\s]+$/.test(formData.name)) {
+      newErrors.name = 'Name should only contain letters';
     }
 
     if (!formData.email.trim()) {
@@ -165,6 +202,8 @@ const ContactUsEnhanced: React.FC<ContactUsEnhancedProps> = ({ useEnhancedDesign
 
     if (!formData.subject.trim()) {
       newErrors.subject = 'Subject is required';
+    } else if (formData.subject.length < 3) {
+      newErrors.subject = 'Subject must be at least 3 characters';
     }
 
     if (!formData.message.trim()) {
@@ -176,7 +215,7 @@ const ContactUsEnhanced: React.FC<ContactUsEnhancedProps> = ({ useEnhancedDesign
     if (formData.contactMethod === 'phone' || formData.contactMethod === 'both') {
       if (!formData.phone.trim()) {
         newErrors.phone = 'Phone number is required for phone contact';
-      } else if (!/^[\+]?[1-9][\d]{0,15}$/.test(formData.phone.replace(/\s/g, ''))) {
+      } else if (!/^\+?[0-9]{7,15}$/.test(formData.phone)) {
         newErrors.phone = 'Please enter a valid phone number';
       }
     }
@@ -184,6 +223,7 @@ const ContactUsEnhanced: React.FC<ContactUsEnhancedProps> = ({ useEnhancedDesign
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
+
 
   // Handle form submission
   const handleSubmit = async (e: React.FormEvent) => {

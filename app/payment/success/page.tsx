@@ -95,7 +95,7 @@ const PaymentSuccessPage: React.FC = () => {
         <div className="mt-6 text-center">
           <p className="text-sm text-gray-500">
             Need help?{' '}
-            <a href="#" className="font-medium text-indigo-600 hover:text-indigo-500">
+            <a href="/contact-us" className="font-medium text-indigo-600 hover:text-indigo-500">
               Contact Support
             </a>
           </p>

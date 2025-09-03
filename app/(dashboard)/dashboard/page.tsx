@@ -395,20 +395,20 @@ const DashboardPage = () => {
         </motion.div>
 
         {/* Enhanced Account Completion */}
-        <motion.div
+        {/* <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
           className="mb-8"
-        >
-          <div className="bg-gradient-to-br from-white/90 to-[#F8FAFC]/90 backdrop-blur-xl rounded-3xl p-8 shadow-2xl border border-white/20 relative overflow-hidden">
+        > */}
+          {/* <div className="bg-gradient-to-br from-white/90 to-[#F8FAFC]/90 backdrop-blur-xl rounded-3xl p-8 shadow-2xl border border-white/20 relative overflow-hidden">
             {/* Background Pattern */}
-            <div className="absolute inset-0 opacity-5">
+            {/* <div className="absolute inset-0 opacity-5">
               <div className="absolute inset-0 bg-gradient-to-br from-[#425586] to-[#4A90E2]" />
-            </div>
+            </div> */}
             
-            <div className="relative z-10">
-              <div className="flex items-center gap-4 mb-6">
+            {/* <div className="relative z-10"> */}
+              {/* <div className="flex items-center gap-4 mb-6">
                 <div className="p-3 bg-gradient-to-br from-[#425586] to-[#4A90E2] rounded-xl">
                   <Target className="w-6 h-6 text-white" />
                 </div>
@@ -416,9 +416,9 @@ const DashboardPage = () => {
                   <h3 className="text-2xl font-bold text-gray-800">Profile Completion</h3>
                   <p className="text-[#425586]">Complete your profile to unlock all features</p>
                 </div>
-              </div>
+              </div> */}
               
-              <div className="mb-6">
+              {/* <div className="mb-6">
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-sm font-medium text-[#425586]">Progress</span>
                   <span className="text-sm font-bold text-[#FF9B85]">{stats.accountCompletion}%</span>
@@ -433,9 +433,9 @@ const DashboardPage = () => {
                     <div className="absolute inset-0 bg-white/20 animate-pulse" />
                   </motion.div>
                 </div>
-              </div>
+              </div> */}
 
-              <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
+              {/* <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
                 <p className="text-[#425586] flex-1">
                   Complete your profile to unlock all features and ensure your legacy is preserved properly.
                 </p>
@@ -449,10 +449,10 @@ const DashboardPage = () => {
                   Complete Profile
                   <ArrowRight size={16} />
                 </motion.button>
-              </div>
-            </div>
-          </div>
-        </motion.div>
+              </div> */}
+            {/* </div> */}
+          {/* </div> */}
+        {/* </motion.div> */}
 
         {/* Enhanced Stats Grid */}
         <motion.div 

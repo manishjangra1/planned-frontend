@@ -391,7 +391,8 @@ const Page = () => {
               </motion.button>
               
               <div className="flex gap-1 bg-gray-100 rounded-xl p-1">
-                {['timeline', 'grid', 'list'].map((mode) => (
+                {/* {['timeline', 'grid', 'list'].map((mode) => ( */}
+                {['timeline'].map((mode) => (
                   <motion.button
                     key={mode}
                     whileHover={{ scale: 1.05 }}

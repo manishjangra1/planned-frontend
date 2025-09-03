@@ -18,6 +18,8 @@ import {
   MoveRight, CheckCircle, Info, Settings, QrCode
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useAppSelector } from '@/app/store/hooks';
+import { getUserPlan } from '@/app/store/reducers/life.selector';
 
 const Page = () => {
   const [loading, setLoading] = useState(true);
@@ -27,8 +29,12 @@ const Page = () => {
   const [viewCount, setViewCount] = useState(0);
   const [showShareMenu, setShowShareMenu] = useState(false);
   const params = useSearchParams();
+  const userPlan = useAppSelector(getUserPlan);
   const router = useRouter();
   const type = params.get('type');
+
+  console.log(`User plan:`, userPlan);
+  
 
   // Format configurations for each type
   const formatConfig = {
@@ -459,7 +465,7 @@ const Page = () => {
               )}
               {type === 'video' && (
                 <div className="p-8">
-                  <VideoObituary data={data} loading={loading} />
+                  <VideoObituary data={data} loading={loading} userPlan={userPlan}/>
                 </div>
               )}
               {type === 'audio' && (
@@ -475,7 +481,21 @@ const Page = () => {
             <h3 className="text-2xl font-bold text-gray-800 mb-6">Explore Other Formats</h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {Object.entries(formatConfig)
-                .filter(([key]) => key !== type)
+                // ✅ Filter by user plan feature
+                .filter(([key]) => {
+                  if (key === type) return false; // exclude current type
+                  if (!userPlan?.features) return false;
+
+                  const featureMap: Record<string, keyof typeof userPlan.features> = {
+                    trifold: 'trifoldObituary',
+                    booklet: 'bookletObituary',
+                    video: 'videoRecording',
+                    audio: 'voiceRecording',
+                  };
+
+                  const featureKey = featureMap[key];
+                  return featureKey && userPlan.features[featureKey];
+                })
                 .map(([key, config]) => {
                   const FormatIcon = config.icon;
                   return (
@@ -485,7 +505,9 @@ const Page = () => {
                       whileHover={{ scale: 1.02, y: -5 }}
                       className="bg-white rounded-xl shadow-lg hover:shadow-xl transition-all p-6"
                     >
-                      <div className={`w-14 h-14 bg-gradient-to-br ${config.color} rounded-xl flex items-center justify-center mb-4`}>
+                      <div
+                        className={`w-14 h-14 bg-gradient-to-br ${config.color} rounded-xl flex items-center justify-center mb-4`}
+                      >
                         <FormatIcon className="w-7 h-7 text-white" />
                       </div>
                       <h4 className="text-lg font-semibold text-gray-800 mb-2">{config.title}</h4>

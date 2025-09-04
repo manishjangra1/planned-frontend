@@ -124,19 +124,33 @@ export const useSidebar = (setShowLogoutDialog: (show: boolean) => void) => {
   }, [dispatch, router, setShowLogoutDialog, updateState]);
 
   // Handle sidebar toggle
+  // const toggleSidebar = useCallback(() => {
+  //   updateState({ sidebarCollapsed: !state.sidebarCollapsed });
+  // }, [state.sidebarCollapsed, updateState]);
+
+  // Handle sidebar toggle
   const toggleSidebar = useCallback(() => {
+    if (window.innerWidth < 768) return; // Prevent collapse on small screens
     updateState({ sidebarCollapsed: !state.sidebarCollapsed });
   }, [state.sidebarCollapsed, updateState]);
 
   // Handle section click
-  const handleSectionClick = useCallback((item: any) => {
-    updateState({ activeSection: item.id });
-    if (item.id === "settings") {
-      updateState({ activeSubSection: "" });
-    } else if (item.url) {
-      router.push(item.url);
+  // const handleSectionClick = useCallback((item: any) => {
+  //   updateState({ activeSection: item.id });
+  //   if (item.id === "settings") {
+  //     updateState({ activeSubSection: "" });
+  //   } else if (item.url) {
+  //     router.push(item.url);
+  //   }
+  // }, [router, updateState]);
+
+  // Close sidebar (force expanded state offscreen only for < md)
+  const closeSidebar = useCallback(() => {
+    if (window.innerWidth < 768) {
+      updateState({ sidebarCollapsed: false }); // or track "sidebarOpen" separately if using overlay
     }
-  }, [router, updateState]);
+  }, [updateState]);
+
 
   // Handle subsection click
   const handleSubSectionClick = useCallback((subItem: any) => {
@@ -164,12 +178,36 @@ export const useSidebar = (setShowLogoutDialog: (show: boolean) => void) => {
     handleRouteRedirection(pathname, userInfo?.role, router);
   }, [pathname, userInfo?.role, router, state.isHydrated, hasActivePlan]);
 
+  // Ensure expanded on small screens
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth < 768 && state.sidebarCollapsed) {
+        updateState({ sidebarCollapsed: false });
+      }
+    };
+
+    handleResize(); // Run once on mount
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, [state.sidebarCollapsed, updateState]);
+
+  // Handle section click
+  const handleSectionClick = useCallback((item: any) => {
+    updateState({ activeSection: item.id });
+    if (item.id === "settings") {
+      updateState({ activeSubSection: "" });
+    } else if (item.url) {
+      router.push(item.url);
+    }
+  }, [router, updateState]);
+
   return {
     state,
     userInfo,
     displayItems,
     handleLogoutConfirm,
     toggleSidebar,
+    closeSidebar,
     handleSectionClick,
     handleSubSectionClick,
     updateState,

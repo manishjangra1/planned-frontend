@@ -509,9 +509,27 @@ const TrifoldObituaryPage = () => {
     return (
         <div className="bg-white/90 backdrop-blur-sm md:rounded-3xl rounded-[15px] md:p-6 p-4 border border-blue-100">
             {/* <DebugHelper /> */}
-            <div className='flex w-full justify-between flex-wrap gap-4 mb-6'>
+            {/* <div className='flex w-full justify-between flex-wrap gap-4 mb-6'>
                 <h1 className="text-[24px] md:text-[28px] font-semibold text-gray-800">TriFold Obituary Editor</h1>
                 <div className='flex sticky items-center  gap-2 cursor-pointer bg-blue-200 rounded-2xl text-blue-900 h-10 px-4' onClick={() => window.open(`/my-preview/obituary?type=trifold`, '_blank')} >Preview This Page <ExternalLink /> </div>
+            </div> */}
+
+            <div className='flex w-full justify-between flex-wrap gap-4 mb-6'>
+                <h1 className="text-[24px] md:text-[28px] font-semibold text-gray-800">
+                    TriFold Obituary Editor
+                </h1>
+
+                {/* Only show preview if obituaryId exists AND details are filled */}
+                {obituaryId && trifoldData.page1.section3.name.trim() && (
+                    <div
+                        className='flex sticky items-center gap-2 cursor-pointer bg-blue-200 rounded-2xl text-blue-900 h-10 px-4'
+                        onClick={() =>
+                            window.open(`/my-preview/obituary?type=trifold`, '_blank')
+                        }
+                    >
+                        Preview This Page <ExternalLink />
+                    </div>
+                )}
             </div>
 
 

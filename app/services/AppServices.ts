@@ -305,6 +305,17 @@ class AppService {
     }
   }
 
+  // obituaries
+  async getUserAllObituaries() {
+    try {
+      const response = await instance.get(`${ApiConfig.obituary}/my/with-types`);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+
   // timeline
   async createTimeline(payload: any) {
     try {

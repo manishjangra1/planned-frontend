@@ -18,6 +18,7 @@ interface SidebarNavigationProps {
   onItemClick: (item: SidebarItem) => void;
   onSubItemClick: (subItem: SidebarItem) => void;
   onLogoutClick: () => void;
+  closeSidebar: any,
 }
 
 const SidebarNavigation: React.FC<SidebarNavigationProps> = ({
@@ -28,6 +29,7 @@ const SidebarNavigation: React.FC<SidebarNavigationProps> = ({
   onItemClick,
   onSubItemClick,
   onLogoutClick,
+  closeSidebar,
 }) => {
   const router = useRouter();
   const userPlan = useAppSelector(getUserPlan);
@@ -90,6 +92,7 @@ const SidebarNavigation: React.FC<SidebarNavigationProps> = ({
                   activeSubSection={activeSubSection}
                   onItemClick={onItemClick}
                   onSubItemClick={onSubItemClick}
+                  onCloseSidebar={closeSidebar}
                 />
               ))
             ) : (
@@ -106,6 +109,7 @@ const SidebarNavigation: React.FC<SidebarNavigationProps> = ({
                 activeSubSection={activeSubSection}
                 onItemClick={onItemClick}
                 onSubItemClick={onSubItemClick}
+                onCloseSidebar={closeSidebar}
               />
             )}
           </div>

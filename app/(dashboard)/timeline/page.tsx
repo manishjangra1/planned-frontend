@@ -349,60 +349,69 @@ const Page = () => {
       </motion.div>
 
       {/* Enhanced Search and Filter Bar */}
-      <motion.div 
+      <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.2 }}
         className="max-w-7xl mx-auto mb-8"
       >
         <div className="bg-white rounded-2xl shadow-lg border border-gray-100 p-6">
-          <div className="flex flex-wrap gap-4 items-center justify-between">
-            <div className="flex-1 min-w-[280px] relative">
+          <div className="flex flex-col md:flex-row gap-4 items-stretch md:items-center">
+
+            {/* Search */}
+            <div className="flex-1 min-w-0 relative">
               <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
               <input
                 type="text"
                 placeholder="Search your milestones..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-12 pr-4 py-3 rounded-xl border border-gray-200 focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 focus:outline-none transition-all duration-300"
+                className="w-full pl-12 pr-4 py-3 rounded-xl border border-gray-200 
+                     focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 
+                     focus:outline-none transition-all duration-300"
               />
             </div>
-            
-            <div className="flex gap-3 items-center">
+
+            {/* Filters */}
+            <div className="flex flex-1 min-w-0 flex-wrap md:flex-nowrap gap-3">
+
               <select
                 value={filterCategory}
                 onChange={(e) => setFilterCategory(e.target.value)}
-                className="px-4 py-3 rounded-xl border border-gray-200 focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 focus:outline-none transition-all duration-300"
+                className="flex-1 min-w-0 px-4 py-3 rounded-xl border border-gray-200 
+                     focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 
+                     focus:outline-none transition-all duration-300"
               >
                 <option value="all">All Categories</option>
                 {categories.map(cat => (
                   <option key={cat.value} value={cat.value}>{cat.label}</option>
                 ))}
               </select>
-              
+
               <motion.button
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
                 onClick={() => setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')}
-                className="px-4 py-3 rounded-xl border border-gray-200 hover:shadow-md transition-all duration-300 flex items-center gap-2 bg-white"
+                className="flex-1 min-w-0 px-4 py-3 rounded-xl border border-gray-200 
+                     hover:shadow-md transition-all duration-300 flex items-center 
+                     justify-center gap-2 bg-white"
               >
                 {sortOrder === 'asc' ? <ChevronUp className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}
                 Year
               </motion.button>
-              
-              <div className="flex gap-1 bg-gray-100 rounded-xl p-1">
-                {/* {['timeline', 'grid', 'list'].map((mode) => ( */}
+
+              <div className="flex-1 min-w-0 hidden sm:flex gap-1 bg-gray-100 rounded-xl p-1">
                 {['timeline'].map((mode) => (
                   <motion.button
                     key={mode}
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
                     onClick={() => setViewMode(mode as any)}
-                    className={`px-4 py-2 rounded-lg text-sm font-medium capitalize transition-all duration-300 ${
-                      viewMode === mode 
-                        ? 'bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white shadow-md' 
+                    className={`flex-1 min-w-0 px-4 py-2 rounded-lg text-sm font-medium 
+                          capitalize transition-all duration-300 text-center ${viewMode === mode
+                        ? 'bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white shadow-md'
                         : 'text-gray-600 hover:bg-white'
-                    }`}
+                      }`}
                   >
                     {mode}
                   </motion.button>
@@ -744,7 +753,7 @@ const Page = () => {
                             {/* Circle Node */}
                             <motion.div
                               whileHover={{ scale: 1.2 }}
-                              className="relative z-10"
+                              className="relative z-0"
                             >
                               {/* Outer dashed circle */}
                               <div 
@@ -1109,21 +1118,22 @@ const Page = () => {
       {/* Enhanced Update Modal */}
       <AnimatePresence>
         {updateOpen && (
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+            className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-2 sm:p-4"
           >
-            <motion.div 
+            <motion.div
               initial={{ scale: 0.9, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.9, opacity: 0 }}
-              className="bg-white rounded-2xl shadow-2xl max-w-3xl w-full"
+              className="bg-white rounded-2xl shadow-2xl w-full max-w-[95vw] sm:max-w-2xl md:max-w-3xl max-h-[90vh] flex flex-col"
             >
-              <div className="p-6 border-b border-gray-200 bg-gradient-to-r from-gray-50 to-gray-100">
+              {/* Header (fixed at top of modal) */}
+              <div className="p-4 sm:p-6 border-b border-gray-200 bg-gradient-to-r from-gray-50 to-gray-100 flex-shrink-0">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-2xl font-bold bg-gradient-to-r from-[#425586] to-[#7B68EE] bg-clip-text text-transparent">
+                  <h3 className="text-lg sm:text-xl md:text-2xl font-bold bg-gradient-to-r from-[#425586] to-[#7B68EE] bg-clip-text text-transparent">
                     Update Milestone
                   </h3>
                   <motion.button
@@ -1135,16 +1145,19 @@ const Page = () => {
                     }}
                     className="p-2 hover:bg-white rounded-xl transition-all duration-200"
                   >
-                    <X className="w-5 h-5 text-gray-500" />
+                    <X className="w-4 h-4 sm:w-5 sm:h-5 text-gray-500" />
                   </motion.button>
                 </div>
               </div>
-              
-              <div className="p-8">
-                <form className="space-y-6" onSubmit={handleUpdateTimeline}>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+              {/* Scrollable Content */}
+              <div className="p-4 sm:p-6 md:p-8 overflow-y-auto flex-1 no-scrollbar">
+                <form className="space-y-4 sm:space-y-6" onSubmit={handleUpdateTimeline}>
+
+                  {/* Title + Year */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
                     <div>
-                      <label className="block text-sm font-semibold text-gray-700 mb-2">
+                      <label className="block text-xs sm:text-sm font-semibold text-gray-700 mb-1 sm:mb-2">
                         Milestone Title
                       </label>
                       <input
@@ -1155,28 +1168,33 @@ const Page = () => {
                             setEditData({ ...editData, heading: e.target.value });
                           }
                         }}
-                        className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 transition-all duration-300"
+                        className="w-full px-3 sm:px-4 py-2 sm:py-3 rounded-xl border border-gray-200 
+                             focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 
+                             transition-all duration-300 text-sm sm:text-base"
                       />
                       <p className="text-xs text-gray-400 mt-1 text-right">
                         {50 - (editData.heading?.length || 0)} characters left
                       </p>
                     </div>
-                    
+
                     <div>
-                      <label className="block text-sm font-semibold text-gray-700 mb-2">
+                      <label className="block text-xs sm:text-sm font-semibold text-gray-700 mb-1 sm:mb-2">
                         Year
                       </label>
                       <input
                         type="number"
                         value={editData.year || ''}
                         onChange={(e) => setEditData({ ...editData, year: parseInt(e.target.value) })}
-                        className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 transition-all duration-300"
+                        className="w-full px-3 sm:px-4 py-2 sm:py-3 rounded-xl border border-gray-200 
+                             focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 
+                             transition-all duration-300 text-sm sm:text-base"
                       />
                     </div>
                   </div>
-                  
+
+                  {/* Short Title */}
                   <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-2">
+                    <label className="block text-xs sm:text-sm font-semibold text-gray-700 mb-1 sm:mb-2">
                       Short Title
                     </label>
                     <input
@@ -1187,15 +1205,18 @@ const Page = () => {
                           setEditData({ ...editData, title: e.target.value });
                         }
                       }}
-                      className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 transition-all duration-300"
+                      className="w-full px-3 sm:px-4 py-2 sm:py-3 rounded-xl border border-gray-200 
+                           focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 
+                           transition-all duration-300 text-sm sm:text-base"
                     />
                     <p className="text-xs text-gray-400 mt-1 text-right">
                       {60 - (editData.title?.length || 0)} characters left
                     </p>
                   </div>
-                  
+
+                  {/* Description */}
                   <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-2">
+                    <label className="block text-xs sm:text-sm font-semibold text-gray-700 mb-1 sm:mb-2">
                       Description
                     </label>
                     <textarea
@@ -1206,60 +1227,68 @@ const Page = () => {
                         }
                       }}
                       rows={4}
-                      className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 transition-all duration-300 resize-none"
+                      className="w-full px-3 sm:px-4 py-2 sm:py-3 rounded-xl border border-gray-200 
+                           focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 
+                           transition-all duration-300 resize-none text-sm sm:text-base"
                     />
                     <p className="text-xs text-gray-400 mt-1 text-right">
                       {200 - (editData.description?.length || 0)} characters left
                     </p>
                   </div>
-                  
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+                  {/* Category + Highlight */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
                     <div>
-                      <label className="block text-sm font-semibold text-gray-700 mb-2">
+                      <label className="block text-xs sm:text-sm font-semibold text-gray-700 mb-1 sm:mb-2">
                         Category
                       </label>
                       <select
                         value={editData.category || 'other'}
                         onChange={(e) => setEditData({ ...editData, category: e.target.value })}
-                        className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 transition-all duration-300"
+                        className="w-full px-3 sm:px-4 py-2 sm:py-3 rounded-xl border border-gray-200 
+                             focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 
+                             transition-all duration-300 text-sm sm:text-base"
                       >
                         {categories.map(cat => (
                           <option key={cat.value} value={cat.value}>{cat.label}</option>
                         ))}
                       </select>
                     </div>
-                    
+
                     <div className="flex items-center">
-                      <label className="flex items-center gap-3 cursor-pointer group">
+                      <label className="flex items-center gap-2 sm:gap-3 cursor-pointer group">
                         <input
                           type="checkbox"
                           checked={editData.isHighlight || false}
                           onChange={(e) => setEditData({ ...editData, isHighlight: e.target.checked })}
-                          className="w-5 h-5 rounded border-gray-300 text-[#425586] focus:ring-[#425586]"
+                          className="w-4 h-4 sm:w-5 sm:h-5 rounded border-gray-300 text-[#425586] focus:ring-[#425586]"
                         />
-                        <span className="text-sm font-semibold text-gray-700 group-hover:text-[#425586] transition-colors">
+                        <span className="text-xs sm:text-sm font-semibold text-gray-700 group-hover:text-[#425586] transition-colors">
                           Mark as highlight ⭐
                         </span>
                       </label>
                     </div>
                   </div>
-                  
-                  <div className="flex gap-3 pt-4">
+
+                  {/* Actions */}
+                  <div className="flex flex-col sm:flex-row gap-3 pt-2 sm:pt-4">
                     <motion.button
                       whileHover={{ scale: 1.02 }}
                       whileTap={{ scale: 0.98 }}
                       type="submit"
                       disabled={loading}
-                      className="flex-1 py-3 px-6 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all duration-300 flex items-center justify-center gap-2 disabled:opacity-50"
+                      className="flex-1 py-2 sm:py-3 px-4 sm:px-6 bg-gradient-to-r from-[#425586] to-[#7B68EE] 
+                           text-white rounded-xl font-semibold shadow-lg hover:shadow-xl 
+                           transition-all duration-300 flex items-center justify-center gap-2 disabled:opacity-50 text-sm sm:text-base"
                     >
                       {loading ? (
                         <>
-                          <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                          <div className="w-4 h-4 sm:w-5 sm:h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
                           Updating...
                         </>
                       ) : (
                         <>
-                          <Save className="w-5 h-5" />
+                          <Save className="w-4 h-4 sm:w-5 sm:h-5" />
                           Update Milestone
                         </>
                       )}
@@ -1270,7 +1299,8 @@ const Page = () => {
                         setUpdateOpen(false);
                         setEditData({});
                       }}
-                      className="px-6 py-3 border border-gray-300 rounded-xl font-semibold hover:bg-gray-50 transition-all duration-300"
+                      className="py-2 sm:py-3 px-4 sm:px-6 border border-gray-300 rounded-xl font-semibold 
+                           hover:bg-gray-50 transition-all duration-300 text-sm sm:text-base"
                     >
                       Cancel
                     </button>

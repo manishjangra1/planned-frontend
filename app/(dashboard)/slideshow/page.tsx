@@ -141,22 +141,54 @@ const SlideshowPage: React.FC = () => {
     }
   };
 
+  // const handleKeyPress = (e: KeyboardEvent) => {
+  //   switch(e.key) {
+  //     case 'ArrowLeft':
+  //       handlePrevSlide();
+  //       break;
+  //     case 'ArrowRight':
+  //       handleNextSlide();
+  //       break;
+  //     case ' ':
+  //       e.preventDefault();
+  //       togglePlayPause();
+  //       break;
+  //     case 'f':
+  //       toggleFullscreen();
+  //       break;
+  //     case 'm':
+  //       setIsMuted(!isMuted);
+  //       break;
+  //   }
+  // };
+
   const handleKeyPress = (e: KeyboardEvent) => {
-    switch(e.key) {
-      case 'ArrowLeft':
+    const target = e.target as HTMLElement;
+
+    // Ignore if typing inside input, textarea, or contenteditable
+    if (
+      target.tagName === "INPUT" ||
+      target.tagName === "TEXTAREA" ||
+      target.isContentEditable
+    ) {
+      return;
+    }
+
+    switch (e.key) {
+      case "ArrowLeft":
         handlePrevSlide();
         break;
-      case 'ArrowRight':
+      case "ArrowRight":
         handleNextSlide();
         break;
-      case ' ':
+      case " ":
         e.preventDefault();
         togglePlayPause();
         break;
-      case 'f':
+      case "f":
         toggleFullscreen();
         break;
-      case 'm':
+      case "m":
         setIsMuted(!isMuted);
         break;
     }

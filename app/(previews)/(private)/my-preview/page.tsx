@@ -27,6 +27,43 @@ const ALL_TABS = [
   { id: "tab5", label: "SlideShow", icon: <Presentation className="w-4 h-4" />, color: "from-pink-500 to-pink-600", requiresFeature: 'photoSlideshow' },
 ]
 
+const FORMAT_CONFIG: Record<string, any> = {
+  trifold: {
+    label: "Trifold",
+    description: "Classic tri-fold design",
+    icon: FileText,
+    href: "/my-preview/obituary?type=trifold",
+    color: "from-blue-500 to-indigo-600",
+    hover: "hover:from-blue-50 hover:to-indigo-50",
+  },
+  booklet: {
+    label: "Booklet",
+    description: "Multi-page format",
+    icon: Book,
+    href: "/my-preview/obituary?type=booklet",
+    color: "from-green-500 to-teal-600",
+    hover: "hover:from-green-50 hover:to-teal-50",
+  },
+  video: {
+    label: "Video",
+    description: "Video tribute",
+    icon: Video,
+    href: "/my-preview/obituary?type=video",
+    color: "from-red-500 to-pink-600",
+    hover: "hover:from-red-50 hover:to-pink-50",
+    requiresFeature: "videoRecording",
+  },
+  audio: {
+    label: "Audio",
+    description: "Voice memorial",
+    icon: AudioLines,
+    href: "/my-preview/obituary?type=audio",
+    color: "from-purple-500 to-violet-600",
+    hover: "hover:from-purple-50 hover:to-violet-50",
+    requiresFeature: "voiceRecording",
+  },
+};
+
 // Audio Card Component (separate to avoid hooks issue)
 const AudioCard: React.FC<{ audio: any; index: number }> = ({ audio, index }) => {
   const [isPlaying, setIsPlaying] = React.useState(false);
@@ -172,6 +209,9 @@ export default function EnhancedMemorialPage() {
   const [galleryData, setGalleryData] = useState<any>([]);
   const [timelineData, setTimelineData] = useState<any>([]);
   const [slideshowData, setSlideshowData] = useState<any>([]);
+  const [obituaries, setObituaries] = useState<any[]>([]);
+  const [obituaryTypes, setObituaryTypes] = useState<string[]>([]);
+  const [obituaryTypeCounts, setObituaryTypeCounts] = useState<Record<string, number>>({});
   const [activeTab, setActiveTab] = useState("tab1");
   const [loading, setLoading] = useState(true);
   const [popupState, setPopupState] = useState({
@@ -293,11 +333,12 @@ export default function EnhancedMemorialPage() {
       
       const timestamp = new Date().getTime();
       
-      const [profileRes, mediaRes, timelineRes, contentRes] = await Promise.allSettled([
+      const [profileRes, mediaRes, timelineRes, contentRes, obetuaryRes] = await Promise.allSettled([
         appServiceInstance.getUserInfo(),
         appServiceInstance.getAllMedia({}),
         appServiceInstance.getTimeline(),
         appServiceInstance.getContent(),
+        appServiceInstance.getUserAllObituaries(),
       ]);
 
       // Extract results from Promise.allSettled
@@ -305,11 +346,14 @@ export default function EnhancedMemorialPage() {
       const mediaResult = mediaRes.status === 'fulfilled' ? mediaRes.value : null;
       const timelineResult = timelineRes.status === 'fulfilled' ? timelineRes.value : null;
       const contentResult = contentRes.status === 'fulfilled' ? contentRes.value : null;
+      const obetuaryResult = obetuaryRes.status === 'fulfilled' ? obetuaryRes.value : null;
 
-      console.log('Profile Response:', profileResult);
-      console.log('Media Response:', mediaResult);
-      console.log('Timeline Response:', timelineResult);
-      console.log('Content Response:', contentResult);
+
+      // console.log('Profile Response:', profileResult);
+      // console.log('Media Response:', mediaResult);
+      // console.log('Timeline Response:', timelineResult);
+      // console.log('Content Response:', contentResult);
+
 
       // Handle profile data
       let hasValidUserData = false;
@@ -469,6 +513,38 @@ export default function EnhancedMemorialPage() {
         const processedContent = Array.isArray(content) ? content : [content].filter(Boolean);
         setSlideshowData(processedContent);
       }
+
+      // Handle obituary data
+      if (obetuaryResult && obetuaryResult.data) {
+        let obituaryList: any[] = [];
+        let uniqueTypes: string[] = [];
+        let typeCounts: Record<string, number> = {};
+
+        if (obetuaryResult.data.success && obetuaryResult.data.data) {
+          // If your backend follows { success, data: { obituaries, uniqueTypes, typeCounts } }
+          obituaryList = obetuaryResult.data.data.obituaries || [];
+          uniqueTypes = obetuaryResult.data.data.uniqueTypes || [];
+          typeCounts = obetuaryResult.data.data.typeCounts || {};
+        } else if (obetuaryResult.data.obituaries) {
+          // Alternate structure
+          obituaryList = obetuaryResult.data.obituaries;
+          uniqueTypes = obetuaryResult.data.uniqueTypes || [];
+          typeCounts = obetuaryResult.data.typeCounts || {};
+        } else if (Array.isArray(obetuaryResult.data)) {
+          // In case API just returns an array
+          obituaryList = obetuaryResult.data;
+          uniqueTypes = [...new Set((obetuaryResult.data as any[]).map((o: any) => o.type))];
+          typeCounts = obituaryList.reduce((acc: Record<string, number>, o: any) => {
+            acc[o.type] = (acc[o.type] || 0) + 1;
+            return acc;
+          }, {});
+        }
+
+        setObituaries(obituaryList);
+        setObituaryTypes(uniqueTypes);
+        setObituaryTypeCounts(typeCounts);
+      }
+
       // Load mock data if no valid user data was found
       if (!hasValidUserData) {
         console.log("No valid profile data found, loading mock data");
@@ -1506,15 +1582,15 @@ export default function EnhancedMemorialPage() {
               </div>
               
               {/* Memorial & Obituary Formats Card */}
-              <div className="bg-white rounded-2xl shadow-xl p-6">
-                <h3 className="text-xl font-bold mb-4 text-[#425586] flex items-center gap-2">
+              {/* <div className="bg-white rounded-2xl shadow-xl p-6"> */}
+                {/* <h3 className="text-xl font-bold mb-4 text-[#425586] flex items-center gap-2">
                   <FileText className="w-5 h-5" />
                   Memorial Formats
-                </h3>
-                <p className="text-gray-600 text-sm mb-4">Choose a format to view your memorial</p>
-                <div className="space-y-3">
+                </h3> */}
+                {/* <p className="text-gray-600 text-sm mb-4">Choose a format to view your memorial</p> */}
+                {/* <div className="space-y-3"> */}
                   {/* Trifold */}
-                  <a
+                  {/* <a
                     href="/my-preview/obituary?type=trifold"
                     className="group flex items-center gap-3 p-3 rounded-lg bg-gray-50 hover:bg-gradient-to-r hover:from-blue-50 hover:to-indigo-50 transition-all duration-300 hover:shadow-md"
                   >
@@ -1526,10 +1602,10 @@ export default function EnhancedMemorialPage() {
                       <p className="text-xs text-gray-500">Classic tri-fold design</p>
                     </div>
                     <MoveRight className="w-4 h-4 text-gray-400 group-hover:text-blue-600 group-hover:translate-x-1 transition-all" />
-                  </a>
+                  </a> */}
                   
                   {/* Booklet */}
-                  <a
+                  {/* <a
                     href="/my-preview/obituary?type=booklet"
                     className="group flex items-center gap-3 p-3 rounded-lg bg-gray-50 hover:bg-gradient-to-r hover:from-green-50 hover:to-teal-50 transition-all duration-300 hover:shadow-md"
                   >
@@ -1541,10 +1617,10 @@ export default function EnhancedMemorialPage() {
                       <p className="text-xs text-gray-500">Multi-page format</p>
                     </div>
                     <MoveRight className="w-4 h-4 text-gray-400 group-hover:text-green-600 group-hover:translate-x-1 transition-all" />
-                  </a>
+                  </a> */}
                   
                   {/* Video - Show only if user has video recording feature */}
-                  {userPlan?.features?.videoRecording && (
+                  {/* {userPlan?.features?.videoRecording && (
                     <a
                       href="/my-preview/obituary?type=video"
                       className="group flex items-center gap-3 p-3 rounded-lg bg-gray-50 hover:bg-gradient-to-r hover:from-red-50 hover:to-pink-50 transition-all duration-300 hover:shadow-md"
@@ -1558,10 +1634,10 @@ export default function EnhancedMemorialPage() {
                       </div>
                       <MoveRight className="w-4 h-4 text-gray-400 group-hover:text-red-600 group-hover:translate-x-1 transition-all" />
                     </a>
-                  )}
+                  )} */}
                   
                   {/* Audio - Show only if user has voice recording feature */}
-                  {userPlan?.features?.voiceRecording && (
+                  {/* {userPlan?.features?.voiceRecording && (
                     <a
                       href="/my-preview/obituary?type=audio"
                       className="group flex items-center gap-3 p-3 rounded-lg bg-gray-50 hover:bg-gradient-to-r hover:from-purple-50 hover:to-violet-50 transition-all duration-300 hover:shadow-md"
@@ -1575,7 +1651,56 @@ export default function EnhancedMemorialPage() {
                     </div>
                     <MoveRight className="w-4 h-4 text-gray-400 group-hover:text-purple-600 group-hover:translate-x-1 transition-all" />
                   </a>
+                  )} */}
+                {/* </div> */}
+              {/* </div> */}
+
+              <div className="bg-white rounded-2xl shadow-xl p-6">
+                <h3 className="text-xl font-bold mb-4 text-[#425586] flex items-center gap-2">
+                  <FileText className="w-5 h-5" />
+                  Memorial Formats
+                </h3>
+                <p className="text-gray-600 text-sm mb-4">
+                  Choose a format to view your memorial
+                </p>
+
+                <div className="space-y-3">
+                  {obituaryTypes.length === 0 && (
+                    <p className="text-sm text-gray-500">No obituaries created yet.</p>
                   )}
+
+                  {obituaryTypes.map((type) => {
+                    const format = FORMAT_CONFIG[type];
+                    if (!format) return null;
+
+                    // Skip locked features
+                    if (format.requiresFeature && !userPlan?.features?.[format.requiresFeature]) {
+                      return null;
+                    }
+
+                    const Icon = format.icon;
+
+                    return (
+                      <a
+                        key={type}
+                        href={format.href}
+                        className={`group flex items-center gap-3 p-3 rounded-lg bg-gray-50 transition-all duration-300 hover:shadow-md hover:bg-gradient-to-r ${format.hover}`}
+                      >
+                        <div
+                          className={`w-10 h-10 bg-gradient-to-br ${format.color} rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform`}
+                        >
+                          <Icon className="w-5 h-5 text-white" />
+                        </div>
+                        <div className="flex-1">
+                          <p className="font-semibold text-gray-800">{format.label}</p>
+                          <p className="text-xs text-gray-500">{format.description}</p>
+                        </div>
+                        <span className="text-sm font-medium text-gray-600">
+                          {obituaryTypeCounts[type] || 0}
+                        </span>
+                      </a>
+                    );
+                  })}
                 </div>
               </div>
             </div>

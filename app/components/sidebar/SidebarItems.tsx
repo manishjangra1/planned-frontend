@@ -15,6 +15,7 @@ interface SidebarItemProps {
   activeSubSection: string;
   onItemClick: (item: SidebarItem) => void;
   onSubItemClick: (subItem: SidebarItem) => void;
+  onCloseSidebar?: () => void;
 }
 
 const SidebarItem: React.FC<SidebarItemProps> = ({
@@ -24,6 +25,7 @@ const SidebarItem: React.FC<SidebarItemProps> = ({
   activeSubSection,
   onItemClick,
   onSubItemClick,
+  onCloseSidebar,
 }) => {
   const { canUse } = usePackageFeatures();
   const router = useRouter();
@@ -52,7 +54,17 @@ const SidebarItem: React.FC<SidebarItemProps> = ({
         arrow
       >
         <button
-          onClick={isItemLocked ? handleLockedClick : () => onItemClick(item)}
+          // onClick={isItemLocked ? handleLockedClick : () => onItemClick(item)}
+          onClick={(e) => {
+            if (isItemLocked) {
+              handleLockedClick(e);
+            } else {
+              onItemClick(item);
+              if (window.innerWidth < 1280 && onCloseSidebar) {
+                onCloseSidebar(); // ✅ close sidebar on mobile
+              }
+            }
+          }}
           className={getSidebarItemClasses(isActive, isCollapsed)}
           aria-label={item.label}
         >
@@ -82,11 +94,16 @@ const SidebarItem: React.FC<SidebarItemProps> = ({
                 arrow
               >
                 <button
-                  onClick={
-                    isSubItemLocked
-                      ? handleLockedClick
-                      : () => onSubItemClick(subItem)
-                  }
+                  onClick={(e) => {
+                    if (isSubItemLocked) {
+                      handleLockedClick(e);
+                    } else {
+                      onSubItemClick(subItem);
+                      if (window.innerWidth < 1280 && onCloseSidebar) {
+                        onCloseSidebar(); // ✅ close sidebar on mobile
+                      }
+                    }
+                  }}
                   className={getSidebarItemClasses(
                     activeSubSection === subItem.id,
                     false,

@@ -20,6 +20,7 @@ import {
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAppSelector } from '@/app/store/hooks';
 import { getUserPlan } from '@/app/store/reducers/life.selector';
+import packageServiceInstance from '@/app/services/packageService';
 
 const Page = () => {
   const [loading, setLoading] = useState(true);
@@ -28,6 +29,7 @@ const Page = () => {
   const [likeCount, setLikeCount] = useState(0);
   const [viewCount, setViewCount] = useState(0);
   const [showShareMenu, setShowShareMenu] = useState(false);
+  const [subscriptionFeatures, setSubscriptionFeatures] = useState<any>(null);
   const params = useSearchParams();
   const userPlan = useAppSelector(getUserPlan);
   const router = useRouter();
@@ -74,6 +76,28 @@ const Page = () => {
 
   const currentFormat = formatConfig[type as keyof typeof formatConfig] || formatConfig.trifold;
   const Icon = currentFormat.icon;
+
+  const fetchSubscription = async () => {
+    try {
+      const res = await packageServiceInstance.getCurrentSubscription();
+      console.log("Subscription response:", res);
+
+      if (res.subscription && res.subscription?.package?.features) {
+        // Normalize structure
+        const features =
+          res.subscription?.package?.features ||
+          null;
+
+        setSubscriptionFeatures(features);
+      }
+    } catch (err) {
+      console.error("Error fetching subscription:", err);
+    }
+  };
+
+  useEffect(() => {
+    fetchSubscription();
+  }, []);
 
   const fetchData = async () => {
     if (!type) return;
@@ -481,12 +505,11 @@ const Page = () => {
             <h3 className="text-2xl font-bold text-gray-800 mb-6">Explore Other Formats</h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {Object.entries(formatConfig)
-                // ✅ Filter by user plan feature
                 .filter(([key]) => {
                   if (key === type) return false; // exclude current type
-                  if (!userPlan?.features) return false;
+                  if (!subscriptionFeatures) return false; // wait for subscription fetch
 
-                  const featureMap: Record<string, keyof typeof userPlan.features> = {
+                  const featureMap: Record<string, keyof typeof subscriptionFeatures> = {
                     trifold: 'trifoldObituary',
                     booklet: 'bookletObituary',
                     video: 'videoRecording',
@@ -494,7 +517,7 @@ const Page = () => {
                   };
 
                   const featureKey = featureMap[key];
-                  return featureKey && userPlan.features[featureKey];
+                  return featureKey && subscriptionFeatures[featureKey];
                 })
                 .map(([key, config]) => {
                   const FormatIcon = config.icon;

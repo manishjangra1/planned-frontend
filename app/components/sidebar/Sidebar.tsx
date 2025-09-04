@@ -19,6 +19,7 @@ const Sidebar: React.FC<SidebarProps> = ({
     toggleSidebar,
     handleSectionClick,
     handleSubSectionClick,
+    closeSidebar,
   } = useSidebar(setShowLogoutDialog);
 
 
@@ -41,6 +42,7 @@ const Sidebar: React.FC<SidebarProps> = ({
           onItemClick={handleSectionClick}
           onSubItemClick={handleSubSectionClick}
           onLogoutClick={() => setShowLogoutDialog(true)}
+          closeSidebar={closeSidebar}
         />
 
         <LogoutDialog

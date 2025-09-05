@@ -22,6 +22,10 @@ const nextConfig: NextConfig = {
         hostname: "picsum.photos",
       },
       {
+        protocol: "https",
+        hostname: "placehold.co",
+      },
+      {
         protocol: "http",
         hostname: "localhost",
         port: "3000",

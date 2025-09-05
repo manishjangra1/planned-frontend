@@ -74,6 +74,7 @@ export const legacyCreatorItems: SidebarItem[] = [
     label: "Timeline",
     icon: Clock,
     url: "/timeline",
+    requiredFeature: "timeline",
   },
   {
     id: "plans",
@@ -110,6 +111,7 @@ export const legacyCreatorItems: SidebarItem[] = [
         label: "Booklet",
         icon: BookText,
         url: "/obituary/booklet",
+        requiredFeature: "booklet_obituary"
       },
       {
         id: "voice-obituary",

@@ -393,7 +393,7 @@ export default function EnhancedTrifold({ data, loading }: any) {
                             boxShadow: '0 10px 30px rgba(0,0,0,0.3)'
                         }}>
                             <Image
-                                src={content.page1.section3.bgImg}
+                                src={content.page1.section3.bgImg || "https://placehold.co/250x250/png"}
                                 alt={content.page1.section3.name}
                                 width={250}
                                 height={250}
@@ -577,7 +577,7 @@ export default function EnhancedTrifold({ data, loading }: any) {
                                 boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
                             }}>
                                 <Image
-                                    src={content.page2.section1.bgImg1}
+                                    src={content.page2.section1.bgImg1 || "https://placehold.co/150x150/png"}
                                     alt="Memory"
                                     width={150}
                                     height={150}
@@ -592,7 +592,7 @@ export default function EnhancedTrifold({ data, loading }: any) {
                                 boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
                             }}>
                                 <Image
-                                    src={content.page2.section1.bgImg2}
+                                    src={content.page2.section1.bgImg2 || "https://placehold.co/150x150/png"}
                                     alt="Memory"
                                     width={150}
                                     height={150}
@@ -679,7 +679,7 @@ export default function EnhancedTrifold({ data, loading }: any) {
                                 boxShadow: '0 4px 6px rgba(0,0,0,0.1)'
                             }}>
                                 <Image
-                                    src={content.page2.section2.bgImg}
+                                    src={content.page2.section2.bgImg || "https://placehold.co/250x250/png"}
                                     alt="Family"
                                     width={250}
                                     height={200}

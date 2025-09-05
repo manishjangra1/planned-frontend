@@ -11,13 +11,25 @@ interface TrackedPDFDownloadProps {
     type: 'trifold' | 'booklet';
 }
 
+// Helper to read a cookie
+function getCookie(name: string) {
+  const value = `; ${document.cookie}`;
+  const parts = value.split(`; ${name}=`);
+  if (parts.length === 2) return parts.pop()?.split(";").shift();
+}
+
+
 export default function TrackedPDFDownload({ data, type }: TrackedPDFDownloadProps) {
     const [loading, setLoading] = useState(false);
     const [downloadCount, setDownloadCount] = useState(0);
     const [downloadLimit, setDownloadLimit] = useState(0);
     const [canDownload, setCanDownload] = useState(true);
+    const [remainingDownloads, setRemainingDownloads] = useState<number | null>(null);
+    const [token, setToken] = useState<string | null>(null);
+
 
     useEffect(() => {
+        setToken(getCookie("token"));
         checkDownloadStatus();
     }, []);
 
@@ -27,58 +39,126 @@ export default function TrackedPDFDownload({ data, type }: TrackedPDFDownloadPro
             if (subscriptionAccess && subscriptionAccess.subscription) {
                 const { subscription, downloadsRemaining } = subscriptionAccess;
                 const packageData = subscription.package;
-                
-                // Get download limit from package features
+
                 const limit = packageData?.features?.downloadLimit || 0;
                 const currentCount = subscription.downloadCount || 0;
-                
+
                 setDownloadCount(currentCount);
                 setDownloadLimit(limit);
+                setRemainingDownloads(downloadsRemaining);
                 setCanDownload(downloadsRemaining > 0 && subscriptionAccess.canDownload);
             }
         } catch (error) {
-            console.error('Error checking download status:', error);
-            // Default to allowing download if we can't check
+            console.error("Error checking download status:", error);
             setCanDownload(true);
         }
     };
 
     const trackDownload = async () => {
+        if (!token) return false; // no token yet
         try {
-            const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:8080';
+            const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:8080";
             const response = await fetch(`${baseUrl}/api/v1/subscription/track-download`, {
-                method: 'POST',
+                method: "POST",
                 headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${localStorage.getItem('token')}`
+                    "Content-Type": "application/json",
+                    // Authorization: `Bearer ${localStorage.getItem("token")}`,
+                    Authorization: `Bearer ${token}`,
+
                 },
                 body: JSON.stringify({
-                    contentType: type === 'trifold' ? 'trifold_pdf' : 'booklet_pdf',
-                    contentId: data?._id || 'preview'
-                })
+                    contentType: type === "trifold" ? "trifold_pdf" : "booklet_pdf",
+                    contentId: data?._id || "preview",
+                }),
             });
 
             if (!response.ok) {
                 const error = await response.json();
-                throw new Error(error.message || 'Failed to track download');
+                throw new Error(error.message || "Failed to track download");
             }
 
             const result = await response.json();
+
             setDownloadCount(result.data.downloadCount);
+            setRemainingDownloads(result.data.remainingDownloads); // 👈 update here
             setCanDownload(result.data.remainingDownloads > 0);
-            
+
             return true;
         } catch (error: any) {
-            console.error('Error tracking download:', error);
-            if (error.message.includes('limit reached')) {
+            console.error("Error tracking download:", error);
+            if (error.message.includes("limit reached")) {
                 setCanDownload(false);
-                toast.error(`Download limit reached. You have used ${downloadLimit} of ${downloadLimit} downloads.`);
+                toast.error(
+                    `Download limit reached. You have used ${downloadLimit} of ${downloadLimit} downloads.`
+                );
                 return false;
             }
-            // Continue with download even if tracking fails
             return true;
         }
     };
+
+
+    // const checkDownloadStatus = async () => {
+    //     try {
+    //         const subscriptionAccess = await packageServiceInstance.getCurrentSubscription();
+    //         if (subscriptionAccess && subscriptionAccess.subscription) {
+
+    //             console.log(`Subscription access:`, subscriptionAccess);
+                
+    //             const { subscription, downloadsRemaining } = subscriptionAccess;
+    //             const packageData = subscription.package;
+                
+    //             // Get download limit from package features
+    //             const limit = packageData?.features?.downloadLimit || 0;
+    //             const currentCount = subscription.downloadCount || 0;
+                
+    //             setDownloadCount(currentCount);
+    //             setDownloadLimit(limit);
+    //             setCanDownload(downloadsRemaining > 0 && subscriptionAccess.canDownload);
+    //         }
+    //     } catch (error) {
+    //         console.error('Error checking download status:', error);
+    //         // Default to allowing download if we can't check
+    //         setCanDownload(true);
+    //     }
+    // };
+
+    // const trackDownload = async () => {
+    //     try {
+    //         const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:8080';
+    //         const response = await fetch(`${baseUrl}/api/v1/subscription/track-download`, {
+    //             method: 'POST',
+    //             headers: {
+    //                 'Content-Type': 'application/json',
+    //                 'Authorization': `Bearer ${localStorage.getItem('token')}`
+    //             },
+    //             body: JSON.stringify({
+    //                 contentType: type === 'trifold' ? 'trifold_pdf' : 'booklet_pdf',
+    //                 contentId: data?._id || 'preview'
+    //             })
+    //         });
+
+    //         if (!response.ok) {
+    //             const error = await response.json();
+    //             throw new Error(error.message || 'Failed to track download');
+    //         }
+
+    //         const result = await response.json();
+    //         setDownloadCount(result.data.downloadCount);
+    //         setCanDownload(result.data.remainingDownloads > 0);
+            
+    //         return true;
+    //     } catch (error: any) {
+    //         console.error('Error tracking download:', error);
+    //         if (error.message.includes('limit reached')) {
+    //             setCanDownload(false);
+    //             toast.error(`Download limit reached. You have used ${downloadLimit} of ${downloadLimit} downloads.`);
+    //             return false;
+    //         }
+    //         // Continue with download even if tracking fails
+    //         return true;
+    //     }
+    // };
 
     const handleDownload = async () => {
         if (!canDownload) {
@@ -268,7 +348,7 @@ export default function TrackedPDFDownload({ data, type }: TrackedPDFDownloadPro
         }
     };
 
-    const remainingDownloads = downloadLimit - downloadCount;
+    // const remainingDownloads = downloadLimit - downloadCount;
 
     return (
         <div className="flex items-center gap-3">
@@ -295,12 +375,30 @@ export default function TrackedPDFDownload({ data, type }: TrackedPDFDownloadPro
             </button>
             
             {/* Download counter badge */}
-            <div className={`px-3 py-1 rounded-full text-sm font-medium ${
+            {/* <div className={`px-3 py-1 rounded-full text-sm font-medium ${
                 remainingDownloads > 0 
                     ? 'bg-green-100 text-green-700' 
                     : 'bg-red-100 text-red-700'
             }`}>
                 {remainingDownloads > 0 ? (
+                    <span className="flex items-center gap-1">
+                        <Check className="w-4 h-4" />
+                        {remainingDownloads} downloads left
+                    </span>
+                ) : (
+                    <span className="flex items-center gap-1">
+                        <AlertCircle className="w-4 h-4" />
+                        No downloads left
+                    </span>
+                )}
+            </div> */}
+            <div
+                className={`px-3 py-1 rounded-full text-sm font-medium ${remainingDownloads && remainingDownloads > 0
+                        ? "bg-green-100 text-green-700"
+                        : "bg-red-100 text-red-700"
+                    }`}
+            >
+                {remainingDownloads && remainingDownloads > 0 ? (
                     <span className="flex items-center gap-1">
                         <Check className="w-4 h-4" />
                         {remainingDownloads} downloads left

@@ -12,6 +12,9 @@ const PricingPage = () => {
   const [packagesData, setPackagesData] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const router = useRouter();
+
+  console.log(`Packages data in public page:`, packagesData);
+  
   
   const fetchPackages = async () => {
     try {
@@ -39,54 +42,130 @@ const PricingPage = () => {
     return true;
   });
 
+  // const getFeaturesList = (pkg: any) => {
+  //   const features = [];
+    
+  //   // Core features first - always included
+  //   if (pkg.features.trifoldObituary) features.push('Trifold Obituary');
+  //   if (pkg.features.bookletObituary) features.push('Booklet Obituary');
+    
+  //   // Voice and Video features - package specific
+  //   if (pkg.features.voiceRecording) features.push('Voice Recording Obituary');
+  //   if (pkg.features.videoRecording) features.push('Video Recording Obituary');
+    
+  //   // Photo slideshow - shows dynamic photo count
+  //   if (pkg.features.photoSlideshow) {
+  //     const photoCount = pkg.features.slideshowPhotos || 20;
+  //     features.push(`Photo Slideshow (${photoCount} photos)`);
+  //   }
+    
+  //   // QR Code - always included
+  //   if (pkg.features.qrCode) features.push('QR Code for Easy Sharing');
+    
+  //   // Memorial page - tier specific
+  //   if (pkg.features.memorialPageYears > 0) {
+  //     features.push(`${pkg.features.memorialPageYears}-Year Extended Memorial Page`);
+  //   }
+    
+  //   // Download limit
+  //   if (pkg.features.downloadLimit > 0) {
+  //     features.push(`${pkg.features.downloadLimit} PDF Downloads per Month`);
+  //   } else if (pkg.features.downloadLimit === -1) {
+  //     features.push('Unlimited PDF Downloads');
+  //   }
+    
+  //   // Grace period before monthly fee
+  //   if (pkg.features.gracePeriodDays) {
+  //     features.push(`${pkg.features.gracePeriodDays}-Day Grace Period`);
+  //   }
+    
+  //   return features;
+  // };
+
+  // Get features that are NOT included
+  // const getMissingFeatures = (pkg: any) => {
+  //   const missing = [];
+  //   if (!pkg.features.voiceRecording) missing.push('Voice Recording Obituary');
+  //   if (!pkg.features.videoRecording) missing.push('Video Recording Obituary');
+  //   if (pkg.features.memorialPageYears === 0) missing.push('Extended Memorial Page');
+  //   return missing;
+  // };
+
   const getFeaturesList = (pkg: any) => {
-    const features = [];
-    
-    // Core features first - always included
-    if (pkg.features.trifoldObituary) features.push('Trifold Obituary');
-    if (pkg.features.bookletObituary) features.push('Booklet Obituary');
-    
-    // Voice and Video features - package specific
-    if (pkg.features.voiceRecording) features.push('Voice Recording Obituary');
-    if (pkg.features.videoRecording) features.push('Video Recording Obituary');
-    
-    // Photo slideshow - shows dynamic photo count
+    const features: string[] = [];
+
+    // Trifold & Booklet
+    if (pkg.features.trifoldObituary) features.push("Trifold Obituary");
+    if (pkg.features.bookletObituary) features.push("Booklet Obituary");
+
+    // Voice & Video
+    if (pkg.features.voiceRecording) features.push("Voice Recording Obituary");
+    if (pkg.features.videoRecording) features.push("Video Recording Obituary");
+
+    // Photo slideshow
     if (pkg.features.photoSlideshow) {
       const photoCount = pkg.features.slideshowPhotos || 20;
       features.push(`Photo Slideshow (${photoCount} photos)`);
     }
-    
-    // QR Code - always included
-    if (pkg.features.qrCode) features.push('QR Code for Easy Sharing');
-    
-    // Memorial page - tier specific
+
+    // QR Code
+    if (pkg.features.qrCode) features.push("QR Code for Easy Sharing");
+
+    // Memorial page
     if (pkg.features.memorialPageYears > 0) {
       features.push(`${pkg.features.memorialPageYears}-Year Extended Memorial Page`);
     }
-    
+
     // Download limit
     if (pkg.features.downloadLimit > 0) {
       features.push(`${pkg.features.downloadLimit} PDF Downloads per Month`);
     } else if (pkg.features.downloadLimit === -1) {
-      features.push('Unlimited PDF Downloads');
+      features.push("Unlimited PDF Downloads");
     }
-    
-    // Grace period before monthly fee
+
+    // Grace period
     if (pkg.features.gracePeriodDays) {
       features.push(`${pkg.features.gracePeriodDays}-Day Grace Period`);
     }
-    
+
     return features;
   };
 
-  // Get features that are NOT included
   const getMissingFeatures = (pkg: any) => {
-    const missing = [];
-    if (!pkg.features.voiceRecording) missing.push('Voice Recording Obituary');
-    if (!pkg.features.videoRecording) missing.push('Video Recording Obituary');
-    if (pkg.features.memorialPageYears === 0) missing.push('Extended Memorial Page');
+    const missing: string[] = [];
+
+    // Trifold & Booklet
+    if (!pkg.features.trifoldObituary) missing.push("Trifold Obituary");
+    if (!pkg.features.bookletObituary) missing.push("Booklet Obituary");
+
+    // Voice & Video
+    if (!pkg.features.voiceRecording) missing.push("Voice Recording Obituary");
+    if (!pkg.features.videoRecording) missing.push("Video Recording Obituary");
+
+    // Photo slideshow
+    if (!pkg.features.photoSlideshow) missing.push("Photo Slideshow");
+
+    // QR Code
+    if (!pkg.features.qrCode) missing.push("QR Code for Easy Sharing");
+
+    // Memorial page
+    if (!pkg.features.memorialPageYears || pkg.features.memorialPageYears === 0) {
+      missing.push("Extended Memorial Page");
+    }
+
+    // Download limit
+    if (!pkg.features.downloadLimit || pkg.features.downloadLimit === 0) {
+      missing.push("PDF Downloads");
+    }
+
+    // Grace period
+    if (!pkg.features.gracePeriodDays || pkg.features.gracePeriodDays === 0) {
+      missing.push("Grace Period");
+    }
+
     return missing;
   };
+
 
   if (loading) {
     return (

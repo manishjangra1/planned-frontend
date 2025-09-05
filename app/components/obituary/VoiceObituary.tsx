@@ -121,7 +121,8 @@ const VoiceObituary = ({ data, loading }: any) => {
   };
 
   const handleShare = () => {
-    const shareUrl = window.location.href;
+    // const shareUrl = window.location.href;
+    const shareUrl = `${typeof window !== 'undefined' ? window.location.origin : ''}/memorial/${data._id || 'preview'}`
     navigator.clipboard.writeText(shareUrl);
     toast.success('Memorial link copied to clipboard!');
   };
@@ -420,7 +421,8 @@ const VoiceObituary = ({ data, loading }: any) => {
                 <h3 className="text-lg font-semibold text-gray-800 mb-4">Share This Memorial</h3>
                 <div className="inline-block p-4 bg-white rounded-xl shadow-lg">
                   <QRCode
-                    value={window.location.href}
+                    // value={window.location.href}
+                    value={`${typeof window !== 'undefined' ? window.location.origin : ''}/memorial/${data._id || 'preview'}`}
                     size={150}
                     level="H"
                   />

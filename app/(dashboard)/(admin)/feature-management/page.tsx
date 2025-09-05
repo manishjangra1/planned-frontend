@@ -133,7 +133,6 @@ const FeatureManagementPage = () => {
   // Initialize feature states from NEW package system
   const initializePackageFeatureStates = (pkg: any) => {
     const states: Record<string, boolean> = {};
-    
     // Initialize all features as disabled first
     ALL_SYSTEM_FEATURES.forEach(feature => {
       states[feature.id] = false;
@@ -149,10 +148,11 @@ const FeatureManagementPage = () => {
       states['photo_slideshow'] = pkg.features.photoSlideshow === true;
       states['qr_code'] = pkg.features.qrCode === true;
       states['memorial_page'] = pkg.features.memorialPageYears > 0;
+      states['timeline'] = pkg.features.timeline === true;
       
       // Additional features that might be enabled by default
       states['gallery'] = true; // Media gallery is available to all
-      states['timeline'] = true; // Timeline is available to all
+      // states['timeline'] = true; // Timeline is available to all
       
       // Set storage based on package tier
       if (pkg.name === 'Tier Four') {
@@ -236,7 +236,8 @@ const FeatureManagementPage = () => {
         videoRecording: featureStates['video_obituary'] || false,
         photoSlideshow: featureStates['photo_slideshow'] || false,
         qrCode: featureStates['qr_code'] || false,
-        memorialPageYears: featureStates['memorial_page'] ? 5 : 0, // 5 years if enabled
+        memorialPageYears: featureStates['memorial_page'] ? 2 : 0, // 5 years if enabled
+        timeline: featureStates['timeline'] || false,
       };
       
       // Update package with new features

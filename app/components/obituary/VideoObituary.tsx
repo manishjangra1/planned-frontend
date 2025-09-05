@@ -498,16 +498,16 @@ export default function VideoObituary({ data, loading, userPlan }: any) {
               <p className="text-sm text-gray-600 mt-1">{likeCount} people</p>
             </button> */}
 
-            {/* <button
+            <button
               onClick={() => setShowShareModal(true)}
               className="p-6 bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl hover:shadow-lg transition-all group"
             >
               <Share2 className="w-8 h-8 mx-auto mb-3 text-blue-500 group-hover:scale-110 transition-transform" />
               <p className="font-semibold text-gray-800">Share Memorial</p>
               <p className="text-sm text-gray-600 mt-1">Spread memories</p>
-            </button> */}
+            </button>
 
-            {userPlan?.features?.qrCode && (
+            {/* {userPlan?.features?.qrCode && (
               <button
                 onClick={() => setShowShareModal(true)}
                 className="p-6 bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl hover:shadow-lg transition-all group"
@@ -516,7 +516,7 @@ export default function VideoObituary({ data, loading, userPlan }: any) {
                 <p className="font-semibold text-gray-800">Share Memorial</p>
                 <p className="text-sm text-gray-600 mt-1">Spread memories</p>
               </button>
-            )}
+            )} */}
 
             <button
               onClick={() => setShowTributeModal(true)}
@@ -537,7 +537,7 @@ export default function VideoObituary({ data, loading, userPlan }: any) {
             setShowModal={setShowTributeModal} />
 
           {/* QR Code Section */}
-          {userPlan?.features?.qrCode && (
+          {/* {userPlan?.features?.qrCode && ( */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -547,14 +547,14 @@ export default function VideoObituary({ data, loading, userPlan }: any) {
               <h3 className="text-xl font-semibold text-gray-800 mb-4">Share This Memorial</h3>
               <div className="inline-block p-4 bg-white rounded-xl shadow-lg">
                 <QRCode
-                  value={window.location.href}
+                  value={`${typeof window !== 'undefined' ? window.location.origin : ''}/memorial/${data._id || 'preview'}`}
                   size={150}
                   level="H"
                 />
               </div>
               <p className="text-sm text-gray-600 mt-4">Scan to visit this memorial page</p>
             </motion.div>
-          )}
+          {/* )} */}
         </div>
       </div>
 

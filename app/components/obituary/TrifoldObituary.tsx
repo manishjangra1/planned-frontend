@@ -35,20 +35,6 @@ export default function TriFoldObituary({ data, loading }: any) {
   return (
     <>
       <div className="bg-white relative z-1 min-h-[calc(100vh-444px)] py-8">
-        {/* Printing Instructions */}
-        <div className="max-w-[1100px] mx-auto mb-8 px-4">
-          <div className="bg-blue-50 rounded-lg p-6 border border-blue-200">
-            <h3 className="text-[#425586] font-bold text-lg mb-3">Printing Instructions:</h3>
-            <ul className="space-y-2 text-sm text-gray-700">
-              <li>• Print both pages on 8.5" × 11" (US Letter) paper in landscape orientation</li>
-              <li>• For best results, print double-sided (flip on short edge)</li>
-              <li>• Select "Actual Size" or "100%" scale (do not fit to page)</li>
-              <li>• Use heavier paper stock (32 lb or 80 gsm) for a professional feel</li>
-              <li>• Fold into thirds along the panel divisions</li>
-              <li>• The front cover will be on the right panel when properly folded</li>
-            </ul>
-          </div>
-        </div>
 
         {/* Page 1 - Outside (when folded) */}
         <div className="max-w-[1100px] mx-auto mb-12 px-4">
@@ -284,6 +270,21 @@ export default function TriFoldObituary({ data, loading }: any) {
                 </div> */}
               </div>
             </div>
+          </div>
+        </div>
+
+        {/* Printing Instructions */}
+        <div className="max-w-[1100px] mx-auto mb-8 px-4">
+          <div className="bg-blue-50 rounded-lg p-6 border border-blue-200">
+            <h3 className="text-[#425586] font-bold text-lg mb-3">Printing Instructions:</h3>
+            <ul className="space-y-2 text-sm text-gray-700">
+              <li>• Print both pages on 8.5" × 11" (US Letter) paper in landscape orientation</li>
+              <li>• For best results, print double-sided (flip on short edge)</li>
+              <li>• Select "Actual Size" or "100%" scale (do not fit to page)</li>
+              <li>• Use heavier paper stock (32 lb or 80 gsm) for a professional feel</li>
+              <li>• Fold into thirds along the panel divisions</li>
+              <li>• The front cover will be on the right panel when properly folded</li>
+            </ul>
           </div>
         </div>
 

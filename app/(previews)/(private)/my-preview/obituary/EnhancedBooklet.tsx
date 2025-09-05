@@ -4,10 +4,15 @@ import React, { useRef } from 'react';
 import Image from "next/image";
 import { Printer, Download } from 'lucide-react';
 import { toast } from 'sonner';
+import QRCode from 'react-qr-code';
+import { motion, AnimatePresence } from "framer-motion";
 
 export default function EnhancedBooklet({ data, loading }: any) {
     const printRef = useRef<HTMLDivElement>(null);
     const contentRef = useRef<HTMLDivElement>(null);
+
+    console.log(`Data:`, data);
+    
 
     const handlePrint = () => {
         window.print();
@@ -441,6 +446,23 @@ export default function EnhancedBooklet({ data, loading }: any) {
                                 </p>
                             </div>
                         </div>
+
+                        <motion.div
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ delay: 0.6 }}
+                            className="text-center py-8 border-t border-gray-200 mt-2"
+                        >
+                            <h3 className="text-xl font-semibold text-gray-800 mb-4">Share This Memorial</h3>
+                            <div className="inline-block p-4 bg-white rounded-xl shadow-lg">
+                                <QRCode
+                                    value={data.content?.qrCodeUrl}
+                                    size={150}
+                                    level="H"
+                                />
+                            </div>
+                            <p className="text-sm text-gray-600 mt-4">Scan to visit this memorial page</p>
+                        </motion.div>
                     </div>
                 </div>
             </div>

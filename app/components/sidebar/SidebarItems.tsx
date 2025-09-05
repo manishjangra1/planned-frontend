@@ -42,6 +42,9 @@ const SidebarItem: React.FC<SidebarItemProps> = ({
     setShowUpgradeDialog(false);
   };
 
+  console.log(`Item:::`, item);
+  
+
   const isItemLocked = item?.requiredFeature && !canUse(item?.requiredFeature as any);
   console.log("isItemLocked:", item.label, isItemLocked);
   // console.log("canUse:", canUse(item?.requiredFeature));

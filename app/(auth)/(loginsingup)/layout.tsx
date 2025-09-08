@@ -12,30 +12,32 @@ import { FcGoogle } from "react-icons/fc";
 import { FaFacebookSquare } from "react-icons/fa";
 import Footer from "@/app/components/frontend/common-components/FooterEnhanced";
 import Nav from "@/app/components/frontend/common-components/headerEnhanced";
+import { useAppDispatch } from "@/app/store/hooks";
+import { setRole, setUserInfo, setUserPlan } from "@/app/store/reducers/life.reducer";
+import { setToken } from "@/app/utils/helpers";
 
 
 export default function LoginSignupLayout({ children }: { children: React.ReactNode }) {
     const pathname = usePathname();
     const router = useRouter();
+    const dispatch = useAppDispatch();
     const searchParams = useSearchParams();
     const isRegistered = searchParams.get("isRegistered");
     const invitationToken = searchParams.get('invitationToken');
 
     const page = pathname.split("/")[1];
     const [socialLoading, setSocialLoading] = useState(false);
+    const [loginError, setLoginError] = useState<LoginErrors>({});
 
-    const setToken = (token: string, expiryToken: any) => {
-        Cookies.set("token", token);
-        Cookies.set("expiryToken", expiryToken);
-    };
 
-    const handleSocialLogin = async (provider: string, data: any) => {
+    const handleSocialLogin = async (provider: "google" | "facebook", data: any) => {
+        setSocialLoading(true);
+        setLoginError({}); // Reset errors
+
         try {
-            setSocialLoading(true);
-
-            let response;
-            if (provider === "google") {
-                const payload = {
+            // Prepare payload for API call
+            const payload = provider === "google"
+                ? {
                     access_token: data?.access_token,
                     sub: data?.sub,
                     name: data?.name,
@@ -43,23 +45,45 @@ export default function LoginSignupLayout({ children }: { children: React.ReactN
                     picture: data?.picture,
                     email: data?.email,
                     email_verified: true
-                };
-                response = await appServiceInstance.loginWithGoogle(payload);
+                }
+                : data; // Facebook payload assumed pre-formatted
+
+            // Call login API
+            const response = provider === "google"
+                ? await appServiceInstance.loginWithGoogle(payload)
+                : await appServiceInstance.loginWithFacebook(payload);
+
+            if (response?.status === 200) {
+                const userData = response.data.data;
+
+                // Set token + expiry
+                setToken(userData);
+
+                // Update Redux state
+                dispatch(setUserInfo(userData.user));
+                dispatch(setRole(userData.user.role));
+                dispatch(setUserPlan(userData.user.activePlan));
+
+                toast.success(`Successfully logged in with ${provider}`);
+
+                // Redirect based on role
+                const redirectPath = ["admin", "super-admin"].includes(userData.user?.role)
+                    ? "/content-manage"
+                    : "/dashboard";
+
+                process.env.NODE_ENV === "production"
+                    ? (window.location.href = redirectPath)
+                    : router.push(redirectPath);
+
+            } else if (response?.status === 401) {
+                setLoginError({ api: "Unauthorized login attempt." });
             } else {
-                response = await appServiceInstance.loginWithFacebook(data);
+                setLoginError({ api: response?.data?.message || "Something went wrong. Please try again." });
             }
 
-            if (response.status === 200) {
-                setToken(response.data.data.accessToken, response.data.data.expiresIn);
-                console.log(response.data)
-                toast.success(`Successfully logged in with ${provider}`);
-                router.push("/profile-settings");
-            } else {
-                toast.error(response.data?.message || `Failed to login with ${provider}`);
-            }
-        } catch (error: any) {
-            console.error(`${provider} login error:`, error);
-            toast.error(`Failed to login with ${provider}`);
+        } catch (err: any) {
+            console.error(`${provider} login error:`, err);
+            setLoginError({ api: `Failed to login with ${provider}.` });
         } finally {
             setSocialLoading(false);
         }

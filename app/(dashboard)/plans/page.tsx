@@ -576,6 +576,9 @@ const PricingPlans: React.FC = () => {
   const subscriptionStatus = useSubscriptionStatus();
   const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY);
 
+  console.log(`Packages data:`, packagesData);
+  
+
   const fetchPackages = async () => {
     try {
       const packages = await packageServiceInstance.getPackages();
@@ -784,7 +787,7 @@ const PricingPlans: React.FC = () => {
                   <h3 className="text-xl font-bold mb-2">{pkg.displayName || pkg.name}</h3>
                   <div className="flex items-baseline justify-center gap-2">
                     <div className="text-4xl md:text-5xl font-bold">
-                      {isUpgrade && userPlan?.activePlan?.price ? (
+                      {/* {isUpgrade && userPlan?.activePlan?.price ? (
                         <span className="flex items-center gap-2">
                           <span className="text-white/70 text-lg line-through">
                             ${pkg.price}
@@ -796,7 +799,11 @@ const PricingPlans: React.FC = () => {
                           <span className="text-white">${pkg.price}</span>
                           <span className="text-white/70 text-sm">one-time</span>
                         </>
-                      )}
+                      )} */}
+                      <>
+                        <span className="text-white">${pkg.price}</span>
+                        <span className="text-white/70 text-sm">one-time</span>
+                      </>
                     </div>
                   </div>
                   {pkg.monthlyFee > 0 && (

@@ -286,38 +286,64 @@ const legacyCreatorOnlyPaths = [
   "/trusted-contacts"
 ];
 
-// Function to check if user has active plan via API
+// Cache for user plan status to avoid repeated API calls
+const userPlanCache = new Map<string, { hasActivePlan: boolean; userRole: string; timestamp: number }>();
+const CACHE_DURATION = 5 * 60 * 1000; // 5 minutes
+
+// Function to check if user has active plan via API (with caching)
 const checkUserPlanStatus = async (token: string): Promise<{ hasActivePlan: boolean; userRole: string }> => {
   try {
+    // Check cache first
+    const cached = userPlanCache.get(token);
+    if (cached && Date.now() - cached.timestamp < CACHE_DURATION) {
+      return { hasActivePlan: cached.hasActivePlan, userRole: cached.userRole };
+    }
+
     const baseURL = process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_BASE_URL;
     if (!baseURL) return { hasActivePlan: false, userRole: '' };
 
-    // Check user info and plan status
-    const [userResponse, planResponse] = await Promise.allSettled([
-      fetch(`${baseURL}/api/v1/auth/me`, {
-        headers: { Authorization: `Bearer ${token}` }
-      }),
-      fetch(`${baseURL}/api/v1/subscription`, {
-        headers: { Authorization: `Bearer ${token}` }
-      })
-    ]);
+    // Use a timeout to prevent hanging requests
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 3000); // 3 second timeout
 
-    let userRole = '';
-    let hasActivePlan = false;
+    try {
+      // Check user info and plan status with timeout
+      const [userResponse, planResponse] = await Promise.allSettled([
+        fetch(`${baseURL}/api/v1/auth/me`, {
+          headers: { Authorization: `Bearer ${token}` },
+          signal: controller.signal
+        }),
+        fetch(`${baseURL}/api/v1/subscription`, {
+          headers: { Authorization: `Bearer ${token}` },
+          signal: controller.signal
+        })
+      ]);
 
-    // Get user role
-    if (userResponse.status === 'fulfilled' && userResponse.value.ok) {
-      const userData = await userResponse.value.json();
-      userRole = userData.data?.role?.name || userData.data?.role || '';
+      clearTimeout(timeoutId);
+
+      let userRole = '';
+      let hasActivePlan = false;
+
+      // Get user role
+      if (userResponse.status === 'fulfilled' && userResponse.value.ok) {
+        const userData = await userResponse.value.json();
+        userRole = userData.data?.role?.name || userData.data?.role || '';
+      }
+
+      // Check plan status
+      if (planResponse.status === 'fulfilled' && planResponse.value.ok) {
+        const planData = await planResponse.value.json();
+        hasActivePlan = Boolean(planData.data?.subscription?._id);
+      }
+
+      // Cache the result
+      userPlanCache.set(token, { hasActivePlan, userRole, timestamp: Date.now() });
+
+      return { hasActivePlan, userRole };
+    } catch (error) {
+      clearTimeout(timeoutId);
+      throw error;
     }
-
-    // Check plan status
-    if (planResponse.status === 'fulfilled' && planResponse.value.ok) {
-      const planData = await planResponse.value.json();
-      hasActivePlan = Boolean(planData.data?.subscription?._id);
-    }
-
-    return { hasActivePlan, userRole };
   } catch (error) {
     console.error('Error checking user plan status:', error);
     return { hasActivePlan: false, userRole: '' };
@@ -346,60 +372,141 @@ const shouldRefreshToken = (expiryTime: string | undefined): boolean => {
   }
 };
 
+// Cache for token refresh to avoid repeated calls
+const tokenRefreshCache = new Map<string, { newToken: string; expiryTime: string; timestamp: number }>();
+const TOKEN_REFRESH_CACHE_DURATION = 2 * 60 * 1000; // 2 minutes
+
 const refreshToken = async (
   token: string,
-  retries = 2
+  retries = 1 // Reduced retries
 ): Promise<{ newToken: string; expiryTime: string } | null> => {
   try {
+    // Check cache first
+    const cached = tokenRefreshCache.get(token);
+    if (cached && Date.now() - cached.timestamp < TOKEN_REFRESH_CACHE_DURATION) {
+      return { newToken: cached.newToken, expiryTime: cached.expiryTime };
+    }
+
     const baseURL = process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_BASE_URL;
     if (!baseURL) throw new Error("Missing BASE_URL");
 
-    const response = await fetch(`${baseURL}/api/v1/auth/refresh-token`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-    });
+    // Use timeout to prevent hanging requests
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 5000); // 5 second timeout
 
-    if (response.ok) {
-      const data = await response.json();
-      return {
-        newToken: data.data.accessToken,
-        expiryTime: data.data.expiresIn,
-      };
+    try {
+      const response = await fetch(`${baseURL}/api/v1/auth/refresh-token`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        signal: controller.signal,
+      });
+
+      clearTimeout(timeoutId);
+
+      if (response.ok) {
+        const data = await response.json();
+        const result = {
+          newToken: data.data.accessToken,
+          expiryTime: data.data.expiresIn,
+        };
+        
+        // Cache the result
+        tokenRefreshCache.set(token, { ...result, timestamp: Date.now() });
+        
+        return result;
+      }
+
+      if (response.status === 429 && retries > 0) {
+        await new Promise(res => setTimeout(res, 1000)); // Reduced delay
+        return refreshToken(token, retries - 1);
+      }
+
+      return null;
+    } catch (error) {
+      clearTimeout(timeoutId);
+      throw error;
     }
-
-    if (response.status === 429 && retries > 0) {
-      await new Promise(res => setTimeout(res, 1000 * (3 - retries)));
-      return refreshToken(token, retries - 1);
-    }
-
-    return null;
   } catch {
     return null;
   }
 };
 
-// Function to validate if trusted contact has access to a specific legacy creator
+// Cache for trusted contact access validation
+const trustedContactAccessCache = new Map<string, { hasAccess: boolean; timestamp: number }>();
+const TRUSTED_ACCESS_CACHE_DURATION = 10 * 60 * 1000; // 10 minutes
+
+// Cache cleanup function to prevent memory leaks
+const cleanupCache = () => {
+  const now = Date.now();
+  
+  // Cleanup user plan cache
+  for (const [key, value] of userPlanCache.entries()) {
+    if (now - value.timestamp > CACHE_DURATION) {
+      userPlanCache.delete(key);
+    }
+  }
+  
+  // Cleanup token refresh cache
+  for (const [key, value] of tokenRefreshCache.entries()) {
+    if (now - value.timestamp > TOKEN_REFRESH_CACHE_DURATION) {
+      tokenRefreshCache.delete(key);
+    }
+  }
+  
+  // Cleanup trusted contact access cache
+  for (const [key, value] of trustedContactAccessCache.entries()) {
+    if (now - value.timestamp > TRUSTED_ACCESS_CACHE_DURATION) {
+      trustedContactAccessCache.delete(key);
+    }
+  }
+};
+
+// Run cleanup every 5 minutes
+setInterval(cleanupCache, 5 * 60 * 1000);
+
+// Function to validate if trusted contact has access to a specific legacy creator (with caching)
 const validateTrustedContactAccess = async (token: string, creatorId: string): Promise<boolean> => {
   try {
+    const cacheKey = `${token}:${creatorId}`;
+    
+    // Check cache first
+    const cached = trustedContactAccessCache.get(cacheKey);
+    if (cached && Date.now() - cached.timestamp < TRUSTED_ACCESS_CACHE_DURATION) {
+      return cached.hasAccess;
+    }
+
     const baseURL = process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_BASE_URL;
     if (!baseURL) return false;
 
-    const response = await fetch(`${baseURL}/api/v1/trusted-contacts/legacy-creators/${creatorId}/profile`, {
-      method: 'GET',
-      headers: {
-        'Authorization': `Bearer ${token}`,
-        'Content-Type': 'application/json',
-      },
-    });
+    // Use timeout to prevent hanging requests
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 3000); // 3 second timeout
 
-    console.log('Trusted contact access response:', response);
+    try {
+      const response = await fetch(`${baseURL}/api/v1/trusted-contacts/legacy-creators/${creatorId}/profile`, {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        signal: controller.signal,
+      });
 
-    // If the API returns 200, the trusted contact has access
-    // If it returns 403/401, they don't have access
-    return response.ok;
+      clearTimeout(timeoutId);
+
+      const hasAccess = response.ok;
+      
+      // Cache the result
+      trustedContactAccessCache.set(cacheKey, { hasAccess, timestamp: Date.now() });
+
+      return hasAccess;
+    } catch (error) {
+      clearTimeout(timeoutId);
+      throw error;
+    }
   } catch (error) {
     console.error('Error validating trusted contact access:', error);
     return false;
@@ -413,10 +520,9 @@ export async function middleware(request: NextRequest) {
   const expiryTime = request.cookies.get("expiryTime")?.value;
   const role = request.cookies.get("role")?.value;
 
-  // Check if this is a public path that should not require authentication
-  const isPublicObituary = pathname.startsWith('/public/obituary/');
-  const isPublicProfile = pathname.startsWith('/public/profiles/');
-  const isPublicPage = pathname.startsWith('/about-us') || 
+  // Early return for public paths - no authentication needed
+  const isPublicPath = pathname.startsWith('/public/') || 
+                      pathname.startsWith('/about-us') || 
                       pathname.startsWith('/contact-us') || 
                       pathname.startsWith('/faqs') || 
                       pathname.startsWith('/how-it-works') || 
@@ -425,30 +531,18 @@ export async function middleware(request: NextRequest) {
                       pathname.startsWith('/terms-and-conditions') ||
                       pathname === '/';
   
-  const isPublicPath = isPublicObituary || isPublicProfile || isPublicPage;
-  
+  if (isPublicPath) {
+    return NextResponse.next();
+  }
+
+  // Quick path classification
   const isProtected = protectedPaths.some(path => pathname === path || pathname.startsWith(`${path}/`));
   const isAdminPath = adminPaths.some(path => pathname === path || pathname.startsWith(`${path}/`));
   const isTrustedPath = trustedContactsPath.some(path => pathname === path || pathname.startsWith(`${path}/`));
-  
-  // Check for private obituary paths that should require authentication
   const isPrivateObituary = pathname === '/obituary' || pathname.startsWith('/obituary/');
 
-  // Debug logging for public obituary paths
-  if (pathname.includes('/public/obituary/')) {
-    console.log('🔍 Middleware Debug for public obituary:', {
-      pathname,
-      isPublicObituary,
-      isPublicPath,
-      isProtected,
-      isPrivateObituary,
-      hasToken: !!token,
-      shouldRedirect: (isProtected || isAdminPath || isTrustedPath || isPrivateObituary) && !isPublicPath && !token
-    });
-  }
-
-  // Check if any protected path needs authentication (excluding public paths)
-  if ((isProtected || isAdminPath || isTrustedPath || isPrivateObituary) && !isPublicPath && !token) {
+  // Check if any protected path needs authentication
+  if ((isProtected || isAdminPath || isTrustedPath || isPrivateObituary) && !token) {
     const res = NextResponse.redirect(new URL("/login", request.url));
     res.cookies.delete("token");
     res.cookies.delete("expiryTime");
@@ -588,9 +682,8 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(new URL("/content-manage", request.url));
   }
 
-  // NEW: Plan-based access control for legacy_creator role
+  // Plan-based access control for legacy_creator role (only when necessary)
   if (token && role === "legacy_creator") {
-    // Check if this is a plan-required route
     const isPlanRequiredRoute = planRequiredRoutes.some(route => 
       pathname === route || pathname.startsWith(`${route}/`)
     );
@@ -599,13 +692,18 @@ export async function middleware(request: NextRequest) {
       pathname === route || pathname.startsWith(`${route}/`)
     );
 
-    // Only check plan status for plan-required routes
+    // Only check plan status for plan-required routes that are not always accessible
     if (isPlanRequiredRoute && !isAlwaysAccessibleRoute) {
       try {
-        const { hasActivePlan } = await checkUserPlanStatus(token);
+        // Use a shorter timeout for plan checks
+        const planCheckPromise = checkUserPlanStatus(token);
+        const timeoutPromise = new Promise<{ hasActivePlan: boolean }>((_, reject) => 
+          setTimeout(() => reject(new Error('Plan check timeout')), 2000)
+        );
+        
+        const { hasActivePlan } = await Promise.race([planCheckPromise, timeoutPromise]);
         
         if (!hasActivePlan) {
-          // Redirect to plans page if no active plan
           return NextResponse.redirect(new URL("/plans", request.url));
         }
       } catch (error) {

@@ -66,6 +66,7 @@
     "swiper": "^11.2.8",
     "tailwind-scrollbar": "^4.0.2",
     "wavesurfer.js": "^7.9.5",
+    "web-vitals": "^5.1.0",
     "zod": "^3.25.7"
   },
   "devDependencies": {

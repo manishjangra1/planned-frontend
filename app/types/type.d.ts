@@ -119,6 +119,8 @@ declare global {
     url?: string;
     subItems?: SidebarItem[];
     requiredFeature?: string;
+    isLocked?: boolean;
+    lockReason?: string;
   }
 
   interface SidebarProps {

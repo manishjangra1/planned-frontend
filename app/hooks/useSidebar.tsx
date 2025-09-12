@@ -160,11 +160,14 @@ export const useSidebar = (setShowLogoutDialog: (show: boolean) => void) => {
     }
   }, [router, updateState]);
 
-  // Redirect to plans if no active plan
+  // Redirect to plans if no active plan (but allow access to certain pages)
   useEffect(() => {
     if (!state.isHydrated) return;
 
-    if (userInfo?.role === "legacy_creator" && !hasActivePlan && pathname !== '/plans') {
+    // Pages that are always accessible even without a plan
+    const alwaysAccessiblePages = ['/dashboard', '/profile-settings', '/plans', '/trusted-contacts', '/update-password', '/user-transactions', '/support-tickets'];
+    
+    if (userInfo?.role === "legacy_creator" && !hasActivePlan && !alwaysAccessiblePages.includes(pathname)) {
       console.log("Redirecting to plans - no active plan");
       // Disable plans redirection for local development
       if (process.env.NODE_ENV === 'development') {

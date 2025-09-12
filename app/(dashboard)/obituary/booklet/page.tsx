@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import InputWithLabel from '@/app/components/ui/InputWithLabel';
 import appServiceInstance from '@/app/services/AppServices';
+import { usePageAccess } from '@/app/hooks/usePageAccess';
 import { 
     ExternalLink, User, Plus, Trash2, QrCode, FileText, 
     Upload, Image as ImageIcon, X, BookOpen, Eye, Calendar,
@@ -54,6 +55,8 @@ interface BookletData {
 }
 
 const BookletObituaryPage = () => {
+    usePageAccess(); // This will handle the access check and redirect
+
     const router = useRouter();
     const [obituaryId, setObituaryId] = useState<string | null>(null);
     const [showPreview, setShowPreview] = useState(false);

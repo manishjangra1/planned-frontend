@@ -5,6 +5,7 @@ import AlertDialog from "@/app/components/popups/AlertDialog";
 import SelectContentDialogEnhanced from "@/app/components/popups/SelectContentDialogEnhanced";
 import SpinnerCustom from "@/app/components/shared/SpinnerCustom";
 import { useMediaManagement } from "@/app/hooks/useMediaManagement";
+import { usePageAccess } from "@/app/hooks/usePageAccess";
 import { tabsValue } from "@/app/services/constant";
 import SearchAndFilter from "@/app/components/gallery/SearchAndFilter";
 import MediaGallery from "@/app/components/gallery/MediaGallery";
@@ -12,6 +13,8 @@ import Pagination from "@/app/components/gallery/Pagination";
 import { Plus, Image, Video, Mic, FileText, Upload, Camera, Folder, Grid3x3, Filter } from "lucide-react";
 
 const Page = () => {
+  usePageAccess(); // This will handle the access check and redirect
+
   const [filters, setFilters] = useState({
     searchTerm: "",
     startDate: "",

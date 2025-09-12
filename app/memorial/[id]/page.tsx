@@ -262,10 +262,11 @@ export default function MemorialPage() {
             try {
                 // First try to get it as a public obituary
                 const response = await appServiceInstance.getObituaryContentPublic(id as string);
-                
+
                 if (response?.status === 200) {
                     const obituaryData = response.data?.data?.obituary;
-                    if (obituaryData) {
+                    
+                    if (obituaryData) {                        
                         setObituary(obituaryData);
                         setLoading(false);
                         return;

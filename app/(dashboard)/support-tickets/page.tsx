@@ -21,7 +21,7 @@ import {
 import { toast } from 'sonner';
 import appServiceInstance from '@/app/services/AppServices';
 import SupportTicketDialog from '@/app/components/popups/SupportTicketDialog';
-import { usePageAccess } from '@/app/hooks/usePageAccess';
+// import { usePageAccess } from '@/app/hooks/usePageAccess'; // Removed - no longer needed
 import { useAppSelector } from '@/app/store/hooks';
 import { getUserInfoData } from '@/app/store/reducers/life.selector';
 

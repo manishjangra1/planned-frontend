@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAppSelector } from '@/app/store/hooks';
 import appServiceInstance from '@/app/services/AppServices';
-import { Card, Grid, Typography, Button, LinearProgress, Chip } from '@mui/material';
+import { Card, Grid, Typography, LinearProgress, Chip, Dialog, DialogContent, DialogTitle, DialogActions } from '@mui/material';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   TrendingUp,
@@ -26,10 +26,12 @@ import {
   Clock,
   Sparkles,
   Zap,
-  Images
+  Images,
+  Lock
 } from 'lucide-react';
 import Link from 'next/link';
 import { toast } from 'sonner';
+import Button from '@/app/components/ui/Button';
 
 interface DashboardStats {
   totalMedia: number;
@@ -46,6 +48,7 @@ const DashboardPage = () => {
   const userPlan = useAppSelector((state) => state.lifeReducer.userPlan);
   const [loading, setLoading] = useState(true);
   const [currentPlan, setCurrentPlan] = useState<any>(null);
+  const [showUpgradeDialog, setShowUpgradeDialog] = useState(false);
   const [stats, setStats] = useState<DashboardStats>({
     totalMedia: 0,
     totalObituaries: 0,
@@ -54,6 +57,23 @@ const DashboardPage = () => {
     accountCompletion: 60,
     recentActivity: []
   });
+
+  // Check if user has an active subscription or plan
+  const hasActivePlan = Boolean(userPlan?._id || userPlan?.activePlan?._id);
+
+  // Handle upgrade dialog
+  const handleUpgradeClick = () => {
+    setShowUpgradeDialog(true);
+  };
+
+  const handleUpgradeConfirm = () => {
+    router.push('/plans');
+    setShowUpgradeDialog(false);
+  };
+
+  const handleUpgradeCancel = () => {
+    setShowUpgradeDialog(false);
+  };
 
   useEffect(() => {
     if (!user) {
@@ -245,7 +265,8 @@ const DashboardPage = () => {
       link: '/obituary/booklet',
       gradient: 'from-[#425586] to-[#4A90E2]',
       hoverGradient: 'from-[#425586] to-[#7B68EE]',
-      bgGradient: 'from-[#F9FAFB] to-[#F8FAFC]'
+      bgGradient: 'from-[#F9FAFB] to-[#F8FAFC]',
+      requiresPlan: true
     },
     {
       title: 'Upload Media',
@@ -254,7 +275,8 @@ const DashboardPage = () => {
       link: '/gallery',
       gradient: 'from-[#7B68EE] to-[#4A90E2]',
       hoverGradient: 'from-[#7B68EE] to-[#425586]',
-      bgGradient: 'from-[#F9FAFB] to-[#F1F5F9]'
+      bgGradient: 'from-[#F9FAFB] to-[#F1F5F9]',
+      requiresPlan: true
     },
     {
       title: 'Timeline',
@@ -263,7 +285,8 @@ const DashboardPage = () => {
       link: '/timeline',
       gradient: 'from-[#4A90E2] to-[#425586]',
       hoverGradient: 'from-[#4A90E2] to-[#7B68EE]',
-      bgGradient: 'from-[#F8FAFC] to-[#F1F5F9]'
+      bgGradient: 'from-[#F8FAFC] to-[#F1F5F9]',
+      requiresPlan: true
     },
     {
       title: 'Trusted Contacts',
@@ -272,7 +295,8 @@ const DashboardPage = () => {
       link: '/trusted-contacts',
       gradient: 'from-[#425586] to-[#7B68EE]',
       hoverGradient: 'from-[#425586] to-[#4A90E2]',
-      bgGradient: 'from-[#F1F5F9] to-[#F9FAFB]'
+      bgGradient: 'from-[#F1F5F9] to-[#F9FAFB]',
+      requiresPlan: false
     }
   ];
 
@@ -521,40 +545,74 @@ const DashboardPage = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
               {quickActions.map((action, index) => {
                 const IconComponent = action.icon as any
+                const isLocked = action.requiresPlan && !hasActivePlan
+                
                 return (
                   <motion.div
                     key={index}
                     initial={{ opacity: 0, scale: 0.9 }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ delay: 0.4 + index * 0.1 }}
-                    whileHover={{ scale: 1.05, y: -5 }}
-                    className="group cursor-pointer"
+                    whileHover={{ scale: isLocked ? 1.02 : 1.05, y: isLocked ? -2 : -5 }}
+                    className={`group ${isLocked ? 'cursor-not-allowed' : 'cursor-pointer'}`}
+                    onClick={isLocked ? handleUpgradeClick : undefined}
                   >
-                    <Link href={action.link}>
-                      <div className={`bg-gradient-to-br ${action.bgGradient} backdrop-blur-xl rounded-2xl p-6 shadow-lg hover:shadow-xl hover:scale-105 hover:[box-shadow:-1px_-1px_0_#000,0px_1px_0_#000,1px_0px_0_#000,-1px_3px_0_#000,0px_5px_0_#000] transition-all duration-300 border border-white/50 relative overflow-hidden h-full`}>
-                        {/* Hover Background Effect */}
-                        <div className={`absolute inset-0 bg-gradient-to-br ${action.gradient} opacity-0 group-hover:opacity-5 transition-opacity duration-300`} />
+                    {!isLocked ? (
+                      <Link href={action.link}>
+                        <div className={`bg-gradient-to-br ${action.bgGradient} backdrop-blur-xl rounded-2xl p-6 shadow-lg hover:shadow-xl hover:scale-105 hover:[box-shadow:-1px_-1px_0_#000,0px_1px_0_#000,1px_0px_0_#000,-1px_3px_0_#000,0px_5px_0_#000] transition-all duration-300 border border-white/50 relative overflow-hidden h-full`}>
+                          {/* Hover Background Effect */}
+                          <div className={`absolute inset-0 bg-gradient-to-br ${action.gradient} opacity-0 group-hover:opacity-5 transition-opacity duration-300`} />
+                          
+                          <div className="relative z-10">
+                            <div className={`p-4 rounded-2xl bg-gradient-to-br ${action.gradient} inline-block mb-4 shadow-lg group-hover:scale-110 transition-transform duration-300`}>
+                              <IconComponent className="w-6 h-6 text-white" />
+                            </div>
+                            
+                            <h3 className="font-bold text-xl text-gray-800 mb-2 group-hover:text-gray-900 transition-colors">
+                              {action.title}
+                            </h3>
+                            
+                            <p className="text-[#425586] text-sm leading-relaxed mb-4">
+                              {action.description}
+                            </p>
+                            
+                            <div className="flex items-center text-sm font-medium text-gray-500 group-hover:text-gray-700 transition-colors">
+                              <span>Get started</span>
+                              <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
+                            </div>
+                          </div>
+                        </div>
+                      </Link>
+                    ) : (
+                      <div className={`bg-gradient-to-br from-gray-100 to-gray-200 backdrop-blur-xl rounded-2xl p-6 shadow-lg border border-gray-300 relative overflow-hidden h-full opacity-70`}>
+                        {/* Locked Background Effect */}
+                        <div className="absolute inset-0 bg-gradient-to-br from-red-500 to-red-600 opacity-5" />
                         
                         <div className="relative z-10">
-                          <div className={`p-4 rounded-2xl bg-gradient-to-br ${action.gradient} inline-block mb-4 shadow-lg group-hover:scale-110 transition-transform duration-300`}>
+                          <div className="p-4 rounded-2xl bg-gradient-to-br from-gray-400 to-gray-500 inline-block mb-4 shadow-lg">
                             <IconComponent className="w-6 h-6 text-white" />
                           </div>
                           
-                          <h3 className="font-bold text-xl text-gray-800 mb-2 group-hover:text-gray-900 transition-colors">
+                          <h3 className="font-bold text-xl text-gray-600 mb-2">
                             {action.title}
                           </h3>
                           
-                          <p className="text-[#425586] text-sm leading-relaxed mb-4">
+                          <p className="text-gray-500 text-sm leading-relaxed mb-4">
                             {action.description}
                           </p>
                           
-                          <div className="flex items-center text-sm font-medium text-gray-500 group-hover:text-gray-700 transition-colors">
-                            <span>Get started</span>
-                            <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center text-sm font-medium text-gray-500">
+                              <Lock className="w-4 h-4 mr-2" />
+                              <span>Upgrade required</span>
+                            </div>
+                            <div className="p-1 bg-red-100 rounded-full">
+                              <Lock className="w-3 h-3 text-red-600" />
+                            </div>
                           </div>
                         </div>
                       </div>
-                    </Link>
+                    )}
                   </motion.div>
                 )
               })}
@@ -719,6 +777,59 @@ const DashboardPage = () => {
           </div>
         </motion.div>
       </div>
+
+      {/* Upgrade Required Modal */}
+      {/* <Dialog open={showUpgradeDialog} onClose={handleUpgradeCancel} maxWidth="sm" fullWidth>
+        <DialogContent className="!px-8 !py-6">
+          <DialogTitle className="!px-0 !text-2xl !font-bold !text-gray-800 !mb-4">
+            Upgrade Required
+          </DialogTitle>
+          <div className="mb-6">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="p-3 bg-gradient-to-br from-red-500 to-red-600 rounded-xl">
+                <Lock className="w-6 h-6 text-white" />
+              </div>
+              <div>
+                <h3 className="text-lg font-semibold text-gray-800">Feature Locked</h3>
+                <p className="text-sm text-gray-600">This feature requires a plan upgrade</p>
+              </div>
+            </div>
+            <p className="text-gray-600 leading-relaxed">
+              To access this feature, you'll need to upgrade your plan. Choose from our available plans to unlock all the tools you need to preserve your digital legacy.
+            </p>
+          </div>
+          <DialogActions className="!px-0 !gap-3">
+            <Button
+              onClick={handleUpgradeCancel}
+              variant="outlined"
+              className="!px-6 !py-2 !border-gray-300 !text-gray-700 hover:!bg-gray-50"
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={handleUpgradeConfirm}
+              className="!px-6 !py-2 !bg-gradient-to-r !from-[#425586] !to-[#4A90E2] !text-white hover:!shadow-lg"
+            >
+              View Plans
+            </Button>
+          </DialogActions>
+        </DialogContent>
+      </Dialog> */}
+
+      <Dialog open={showUpgradeDialog} onClose={handleUpgradeCancel}>
+        <DialogContent>
+          <DialogTitle className="!px-0 !text-[24px] md:!text-[28px] !font-semibold ">Upgrade Required</DialogTitle>
+          <p className="text-sm text-gray-600">
+            This feature is not available in your current plan. Please upgrade your plan to access it.
+          </p>
+          <DialogActions className="mt-4">
+            <Button variant="outline" onClick={handleUpgradeCancel}>
+              Cancel
+            </Button>
+            <Button onClick={handleUpgradeConfirm}>Go to Plans</Button>
+          </DialogActions>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

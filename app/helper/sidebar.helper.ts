@@ -33,14 +33,37 @@ export const getSidebarItemsByRole = (
       return adminItems;
 
     case "legacy_creator":
-      // If no active plan, show Plans, Profile Settings, and Settings
+      // Always show all items, but mark them as locked if no active plan
       if (!hasActivePlan) {
-        return legacyCreatorItems.filter(item => 
-          item.id === "plans" || item.id === "profile" || item.id === "settings"
-        );
+        return legacyCreatorItems.map(item => {
+          // Items that should always be accessible (not locked)
+          const alwaysAccessible = ["dashboard", "plans", "profile", "settings", "support-tickets", "trancations"];
+          
+          if (alwaysAccessible.includes(item.id)) {
+            return item;
+          }
+          
+          // Lock all other items when no active plan
+          const lockedItem = {
+            ...item,
+            isLocked: true,
+            lockReason: "plan_required"
+          };
+          
+          // Also lock sub-items if they exist
+          if (item.subItems) {
+            lockedItem.subItems = item.subItems.map(subItem => ({
+              ...subItem,
+              isLocked: true,
+              lockReason: "plan_required"
+            }));
+          }
+          
+          return lockedItem;
+        });
       }
       
-      // If has active plan, show all items (we'll add plan filtering later)
+      // If has active plan, show all items normally
       return legacyCreatorItems;
 
     case "trusted_contact":
@@ -114,7 +137,7 @@ export const getSidebarItemClasses = (
   isSubItem: boolean = false,
   isLocked: boolean = false
 ): string => {
-  const baseClasses = `w-full flex items-center cursor-pointer transition-all duration-300 group ${
+  const baseClasses = `w-full flex items-center transition-all duration-300 group ${
     isCollapsed ? "justify-center" : "justify-start gap-3"
   }`;
   
@@ -122,13 +145,13 @@ export const getSidebarItemClasses = (
   if (isLocked) {
     // Locked item styles
     activeClasses = isActive
-      ? "bg-red-500/20 text-red-200 shadow-md border-l-4 border-red-400"
+      ? "bg-red-500/20 text-red-200 shadow-md border-l-4 border-red-400 cursor-not-allowed opacity-70"
       : "text-red-200/60 hover:bg-red-500/10 hover:text-red-200 cursor-not-allowed opacity-70";
   } else {
     // Normal item styles with modern gradient effect
     activeClasses = isActive
-      ? "bg-gradient-to-r from-white/25 to-white/15 text-white shadow-md backdrop-blur-sm border-l-4 border-white"
-      : "text-white/90 hover:bg-white/10 hover:text-white hover:pl-5";
+      ? "bg-gradient-to-r from-white/25 to-white/15 text-white shadow-md backdrop-blur-sm border-l-4 border-white cursor-pointer"
+      : "text-white/90 hover:bg-white/10 hover:text-white hover:pl-5 cursor-pointer";
   }
   
   const sizeClasses = isSubItem

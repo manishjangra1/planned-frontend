@@ -45,8 +45,9 @@ const SidebarItem: React.FC<SidebarItemProps> = ({
   console.log(`Item:::`, item);
   
 
-  const isItemLocked = item?.requiredFeature && !canUse(item?.requiredFeature as any);
-  console.log("isItemLocked:", item.label, isItemLocked);
+  // Check if item is locked due to plan requirement or feature requirement
+  const isItemLocked = item?.isLocked || (item?.requiredFeature && !canUse(item?.requiredFeature as any));
+  console.log("isItemLocked:", item.label, isItemLocked, "isLocked:", item?.isLocked, "requiredFeature:", item?.requiredFeature);
   // console.log("canUse:", canUse(item?.requiredFeature));
 
   return (
@@ -68,7 +69,7 @@ const SidebarItem: React.FC<SidebarItemProps> = ({
               }
             }
           }}
-          className={getSidebarItemClasses(isActive, isCollapsed)}
+          className={getSidebarItemClasses(isActive, isCollapsed, false, isItemLocked)}
           aria-label={item.label}
         >
           <item.icon className={`${isCollapsed ? 'w-6 h-6' : 'w-5 h-5'} flex-shrink-0 transition-transform duration-300 group-hover:scale-110`} aria-hidden="true" />
@@ -88,7 +89,7 @@ const SidebarItem: React.FC<SidebarItemProps> = ({
         <div className="ml-4 mt-1 space-y-1">
           {item.subItems.map((subItem: any) => {
             const isSubItemLocked =
-              subItem?.requiredFeature && !canUse(subItem.requiredFeature);
+              subItem?.isLocked || (subItem?.requiredFeature && !canUse(subItem.requiredFeature));
             return (
               <Tooltip 
                 key={subItem.id}
@@ -110,7 +111,8 @@ const SidebarItem: React.FC<SidebarItemProps> = ({
                   className={getSidebarItemClasses(
                     activeSubSection === subItem.id,
                     false,
-                    true
+                    true,
+                    isSubItemLocked
                   )}
                   aria-label={subItem.label}
                 >

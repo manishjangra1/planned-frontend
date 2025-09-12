@@ -6,6 +6,7 @@ import appServiceInstance from '@/app/services/AppServices';
 import AllMediaDialog from '@/app/components/obituary/AllMediaDialog';
 import QRCode from 'react-qr-code';
 import FeatureGate from '@/app/components/packages/FeatureGate';
+import { usePageAccess } from '@/app/hooks/usePageAccess';
 import { 
     Video, Upload, Mic, MicOff, Camera, CameraOff, Square, Circle,
     Play, Pause, RotateCcw, Download, Music, Image as ImageIcon,
@@ -288,6 +289,8 @@ const VideoPreview = ({ videoObituary, getThemeColors, getSegmentIcon, showLogo 
 };
 
 const VideoObituaryPage = () => {
+    usePageAccess(); // This will handle the access check and redirect
+
     const router = useRouter();
     const videoRef = useRef<HTMLVideoElement>(null);
     const mediaRecorderRef = useRef<MediaRecorder | null>(null);

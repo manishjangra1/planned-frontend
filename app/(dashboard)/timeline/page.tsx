@@ -15,6 +15,7 @@ import { toast } from 'sonner';
 import appServiceInstance from '@/app/services/AppServices';
 import AlertDialog from '@/app/components/popups/AlertDialog';
 import { motion, AnimatePresence, useAnimation } from 'framer-motion';
+import { usePageAccess } from '@/app/hooks/usePageAccess';
 
 interface TimelineItem {
   _id: string;
@@ -41,6 +42,8 @@ const categories = [
 ];
 
 const Page = () => {
+  usePageAccess(); // This will handle the access check and redirect
+
   const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
   const [timelineData, setTimelineData] = useState<TimelineItem[]>([]);
   const [isEdit, setIsEdit] = useState<string | null>(null);

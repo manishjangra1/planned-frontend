@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState, useMemo } from 'react';
+// import { usePageAccess } from '@/app/hooks/usePageAccess'; // Removed - no longer needed
 import {
     Box,
     Typography,
@@ -113,6 +114,8 @@ interface Summary {
 }
 
 const Page = () => {
+    // usePageAccess(); // Removed - user-transactions is now accessible in all plans
+
     const [transactions, setTransactions] = useState<Transaction[]>([]);
     const [pagination, setPagination] = useState<Pagination | null>(null);
     const [summary, setSummary] = useState<Summary[]>([]);

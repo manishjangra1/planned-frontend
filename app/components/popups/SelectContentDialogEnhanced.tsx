@@ -32,6 +32,8 @@ interface SelectContentDialogProps {
     ) => void;
     selectedFile: File | null;
     setSelectedFile: (file: File | null) => void;
+    selectedFiles: File[];
+    setSelectedFiles: (files: File[]) => void;
     setContentData: (data: any) => void;
     handleAddMedia: () => void;
     isLoading?: boolean;
@@ -47,6 +49,8 @@ const SelectContentDialogEnhanced = ({
     setSelectedContentType,
     selectedFile,
     setSelectedFile,
+    selectedFiles,
+    setSelectedFiles,
     setContentData,
     handleAddMedia,
     fileInputRef,
@@ -80,36 +84,58 @@ const SelectContentDialogEnhanced = ({
 
     const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
         e.preventDefault();
-        const file = e.dataTransfer.files?.[0];
-        if (file) {
-            setSelectedFile(file);
-            setContentData((prev: any) => ({
-                ...prev,
-                file,
-            }));
+        const files = Array.from(e.dataTransfer.files || []);
+        if (files.length > 0) {
+            if (files.length === 1) {
+                // Single file - maintain backward compatibility
+                setSelectedFile(files[0]);
+                setContentData((prev: any) => ({
+                    ...prev,
+                    file: files[0],
+                }));
+            } else {
+                // Multiple files
+                setSelectedFiles(files);
+                setContentData((prev: any) => ({
+                    ...prev,
+                    files: files,
+                }));
+            }
         }
     };
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const file = e.target.files?.[0];
-        if (file) {
-            setSelectedFile(file);
+        const files = Array.from(e.target.files || []);
+        if (files.length > 0) {
             setCapturedFile(null);
-            setContentData((prev: any) => ({
-                ...prev,
-                file,
-            }));
+            if (files.length === 1) {
+                // Single file - maintain backward compatibility
+                setSelectedFile(files[0]);
+                setContentData((prev: any) => ({
+                    ...prev,
+                    file: files[0],
+                }));
+            } else {
+                // Multiple files
+                setSelectedFiles(files);
+                setContentData((prev: any) => ({
+                    ...prev,
+                    files: files,
+                }));
+            }
         }
     };
 
     const handleSelectContentType = (id: string) => {
         setSelectedContentType(id as any);
         setSelectedFile(null);
+        setSelectedFiles([]);
         setCapturedFile(null);
         setContentData((prev: any) => ({
             ...prev,
             contentType: id,
             file: null,
+            files: [],
         }));
     };
 
@@ -129,7 +155,7 @@ const SelectContentDialogEnhanced = ({
 
     const canProceedToStep2 = titleValue.trim().length > 0;
     const canProceedToStep3 = canProceedToStep2 && selectedContenetType;
-    const canUpload = canProceedToStep3 && (selectedFile || capturedFile || (selectedContenetType === 'text' && textContentValue));
+    const canUpload = canProceedToStep3 && (selectedFile || selectedFiles.length > 0 || capturedFile || (selectedContenetType === 'text' && textContentValue));
 
     // Define colors and features for each media type
     const mediaTypeConfig = {
@@ -138,7 +164,7 @@ const SelectContentDialogEnhanced = ({
             border: "border-blue-300", 
             icon: "bg-blue-500",
             hover: "hover:border-blue-400 hover:shadow-blue-200",
-            features: ["Upload photos", "Take pictures"],
+            features: ["Upload multiple photos", "Take pictures"],
             formats: "JPG, PNG, GIF",
             maxSize: "10MB"
         },
@@ -147,7 +173,7 @@ const SelectContentDialogEnhanced = ({
             border: "border-green-300", 
             icon: "bg-green-500",
             hover: "hover:border-green-400 hover:shadow-green-200",
-            features: ["Upload videos", "Record video"],
+            features: ["Upload multiple videos", "Record video"],
             formats: "MP4, MOV, AVI",
             maxSize: "100MB"
         },
@@ -156,7 +182,7 @@ const SelectContentDialogEnhanced = ({
             border: "border-purple-300", 
             icon: "bg-purple-500",
             hover: "hover:border-purple-400 hover:shadow-purple-200",
-            features: ["Upload audio", "Record voice"],
+            features: ["Upload multiple audio", "Record voice"],
             formats: "MP3, WAV, M4A",
             maxSize: "50MB"
         },
@@ -220,9 +246,9 @@ const SelectContentDialogEnhanced = ({
                         }`}></div>
                         <div className="flex items-center gap-2">
                             <div className={`w-8 h-8 rounded-full flex items-center justify-center font-semibold text-sm transition-all ${
-                                (selectedFile || capturedFile || (selectedContenetType === 'text' && textContentValue)) ? 'bg-white text-[#425586]' : 'bg-white/30 text-white'
+                                (selectedFile || selectedFiles.length > 0 || capturedFile || (selectedContenetType === 'text' && textContentValue)) ? 'bg-white text-[#425586]' : 'bg-white/30 text-white'
                             }`}>
-                                {(selectedFile || capturedFile || (selectedContenetType === 'text' && textContentValue)) ? <CheckCircle className="w-5 h-5" /> : '3'}
+                                {(selectedFile || selectedFiles.length > 0 || capturedFile || (selectedContenetType === 'text' && textContentValue)) ? <CheckCircle className="w-5 h-5" /> : '3'}
                             </div>
                             <span className="text-white font-medium text-sm hidden sm:inline">Upload</span>
                         </div>
@@ -383,9 +409,9 @@ const SelectContentDialogEnhanced = ({
                         <div className={`transition-all duration-300 ${!canProceedToStep3 ? 'opacity-50 pointer-events-none' : ''}`}>
                             <div className="bg-green-50 border border-green-200 rounded-lg p-4 mb-4">
                                 <div className="flex items-start gap-3">
-                                    <div className={`w-8 h-8 mt-0.5 ${(selectedFile || capturedFile || (selectedContenetType === 'text' && textContentValue)) ? 'bg-green-500' : 'bg-green-600'} text-white rounded-full flex items-center justify-center text-sm font-bold transition-all duration-300`}>
-                                        {(selectedFile || capturedFile || (selectedContenetType === 'text' && textContentValue)) ? <CheckCircle className="w-5 h-5" /> : '3'}
-                                    </div>
+                                <div className={`w-8 h-8 mt-0.5 ${(selectedFile || selectedFiles.length > 0 || capturedFile || (selectedContenetType === 'text' && textContentValue)) ? 'bg-green-500' : 'bg-green-600'} text-white rounded-full flex items-center justify-center text-sm font-bold transition-all duration-300`}>
+                                    {(selectedFile || selectedFiles.length > 0 || capturedFile || (selectedContenetType === 'text' && textContentValue)) ? <CheckCircle className="w-5 h-5" /> : '3'}
+                                </div>
                                     <div className="flex-1">
                                         <h4 className="text-lg font-semibold text-gray-800 mb-1">
                                             Step 3: Add Your {selectedContenetType.charAt(0).toUpperCase() + selectedContenetType.slice(1)}
@@ -396,7 +422,7 @@ const SelectContentDialogEnhanced = ({
                             </div>
 
                             {/* Upload Options */}
-                            {selectedContenetType !== "text" && !selectedFile && !capturedFile && (
+                            {selectedContenetType !== "text" && !selectedFile && selectedFiles.length === 0 && !capturedFile && (
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     {/* Upload from Device */}
                                     <div
@@ -411,7 +437,7 @@ const SelectContentDialogEnhanced = ({
                                                 <Upload className="w-8 h-8 text-[#425586]" />
                                             </div>
                                             <h5 className="font-semibold text-gray-800 mb-1">Upload from Device</h5>
-                                            <p className="text-xs text-gray-500">Drag & drop or click to browse</p>
+                                            <p className="text-xs text-gray-500">Drag & drop or click to browse (multiple files supported)</p>
                                             <p className="text-xs text-gray-400 mt-2">
                                                 Supported: {mediaTypeConfig[selectedContenetType as keyof typeof mediaTypeConfig].formats}
                                             </p>
@@ -467,23 +493,30 @@ const SelectContentDialogEnhanced = ({
                             )}
 
                             {/* File Preview */}
-                            {(selectedFile || capturedFile) && selectedContenetType !== "text" && (
+                            {(selectedFile || selectedFiles.length > 0 || capturedFile) && selectedContenetType !== "text" && (
                                 <div className="mt-4 relative">
                                     <div className="bg-gray-50 rounded-lg p-4 border border-gray-200">
                                         <div className="flex items-start justify-between mb-3">
                                             <div>
                                                 <h5 className="font-semibold text-gray-800">Preview</h5>
                                                 <p className="text-xs text-gray-500">
-                                                    {selectedFile ? selectedFile.name : 'Captured content'}
+                                                    {selectedFiles.length > 0 
+                                                        ? `${selectedFiles.length} file${selectedFiles.length > 1 ? 's' : ''} selected`
+                                                        : selectedFile 
+                                                            ? selectedFile.name 
+                                                            : 'Captured content'
+                                                    }
                                                 </p>
                                             </div>
                                             <button
                                                 onClick={() => {
                                                     setSelectedFile(null);
+                                                    setSelectedFiles([]);
                                                     setCapturedFile(null);
                                                     setContentData((prev: any) => ({
                                                         ...prev,
                                                         file: null,
+                                                        files: [],
                                                     }));
                                                 }}
                                                 className="p-2 bg-red-100 text-red-600 rounded-lg hover:bg-red-200 transition-all"
@@ -492,28 +525,96 @@ const SelectContentDialogEnhanced = ({
                                             </button>
                                         </div>
                                         
-                                        {selectedContenetType === "image" && getFileUrl() && (
-                                            <img
-                                                src={getFileUrl()!}
-                                                alt="Preview"
-                                                className="w-full max-h-64 object-contain rounded-lg"
-                                            />
+                                        {/* Show preview for single file or captured file */}
+                                        {selectedFile && !selectedFiles.length && (
+                                            <>
+                                                {selectedContenetType === "image" && getFileUrl() && (
+                                                    <img
+                                                        src={getFileUrl()!}
+                                                        alt="Preview"
+                                                        className="w-full max-h-64 object-contain rounded-lg"
+                                                    />
+                                                )}
+                                                
+                                                {selectedContenetType === "video" && getFileUrl() && (
+                                                    <video
+                                                        src={getFileUrl()!}
+                                                        controls
+                                                        className="w-full max-h-64 rounded-lg"
+                                                    />
+                                                )}
+                                                
+                                                {selectedContenetType === "audio" && getFileUrl() && (
+                                                    <audio
+                                                        src={getFileUrl()!}
+                                                        controls
+                                                        className="w-full"
+                                                    />
+                                                )}
+                                            </>
                                         )}
-                                        
-                                        {selectedContenetType === "video" && getFileUrl() && (
-                                            <video
-                                                src={getFileUrl()!}
-                                                controls
-                                                className="w-full max-h-64 rounded-lg"
-                                            />
+
+                                        {/* Show preview for captured file */}
+                                        {capturedFile && !selectedFile && selectedFiles.length === 0 && (
+                                            <>
+                                                {selectedContenetType === "image" && getFileUrl() && (
+                                                    <img
+                                                        src={getFileUrl()!}
+                                                        alt="Preview"
+                                                        className="w-full max-h-64 object-contain rounded-lg"
+                                                    />
+                                                )}
+                                                
+                                                {selectedContenetType === "video" && getFileUrl() && (
+                                                    <video
+                                                        src={getFileUrl()!}
+                                                        controls
+                                                        className="w-full max-h-64 rounded-lg"
+                                                    />
+                                                )}
+                                                
+                                                {selectedContenetType === "audio" && getFileUrl() && (
+                                                    <audio
+                                                        src={getFileUrl()!}
+                                                        controls
+                                                        className="w-full"
+                                                    />
+                                                )}
+                                            </>
                                         )}
-                                        
-                                        {selectedContenetType === "audio" && getFileUrl() && (
-                                            <audio
-                                                src={getFileUrl()!}
-                                                controls
-                                                className="w-full"
-                                            />
+
+                                        {/* Show file list for multiple files */}
+                                        {selectedFiles.length > 0 && (
+                                            <div className="space-y-2">
+                                                <div className="text-sm font-medium text-gray-700 mb-2">
+                                                    Selected Files:
+                                                </div>
+                                                <div className="max-h-48 overflow-y-auto space-y-2">
+                                                    {selectedFiles.map((file, index) => (
+                                                        <div key={index} className="flex items-center gap-3 p-2 bg-white rounded-lg border border-gray-200">
+                                                            <div className="flex-shrink-0">
+                                                                {selectedContenetType === "image" && (
+                                                                    <ImageIcon className="w-5 h-5 text-blue-500" />
+                                                                )}
+                                                                {selectedContenetType === "video" && (
+                                                                    <Video className="w-5 h-5 text-green-500" />
+                                                                )}
+                                                                {selectedContenetType === "audio" && (
+                                                                    <Mic className="w-5 h-5 text-purple-500" />
+                                                                )}
+                                                            </div>
+                                                            <div className="flex-1 min-w-0">
+                                                                <p className="text-sm font-medium text-gray-900 truncate">
+                                                                    {file.name}
+                                                                </p>
+                                                                <p className="text-xs text-gray-500">
+                                                                    {(file.size / 1024 / 1024).toFixed(2)} MB
+                                                                </p>
+                                                            </div>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            </div>
                                         )}
                                     </div>
                                 </div>
@@ -525,6 +626,7 @@ const SelectContentDialogEnhanced = ({
                     <input
                         ref={fileInputRef}
                         type="file"
+                        multiple
                         accept={selectedContenetType === 'image' ? 'image/*' : 
                                 selectedContenetType === 'video' ? 'video/*' : 
                                 selectedContenetType === 'audio' ? 'audio/*' : '*'}
@@ -562,7 +664,7 @@ const SelectContentDialogEnhanced = ({
                                         : 'bg-gray-200 text-gray-400 cursor-not-allowed'
                                 }`}
                             >
-                                {isLoading ? 'Uploading...' : 'Add to Gallery'}
+                                {isLoading ? 'Uploading...' : selectedFiles.length > 0 ? `Add ${selectedFiles.length} Files to Gallery` : 'Add to Gallery'}
                             </button>
                         </div>
                     </div>

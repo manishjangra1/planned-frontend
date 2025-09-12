@@ -33,10 +33,10 @@ export const getSidebarItemsByRole = (
       return adminItems;
 
     case "legacy_creator":
-      // If no active plan, only show Plans and Settings
+      // If no active plan, show Plans, Profile Settings, and Settings
       if (!hasActivePlan) {
         return legacyCreatorItems.filter(item => 
-          item.id === "plans" || item.id === "settings"
+          item.id === "plans" || item.id === "profile" || item.id === "settings"
         );
       }
       

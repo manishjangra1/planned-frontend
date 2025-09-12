@@ -456,7 +456,7 @@ export default function EnhancedBooklet({ data, loading }: any) {
                             <h3 className="text-xl font-semibold text-gray-800 mb-4">Share This Memorial</h3>
                             <div className="inline-block p-4 bg-white rounded-xl shadow-lg">
                                 <QRCode
-                                    value={data.content?.qrCodeUrl}
+                                    value={`${window.location.origin}/memorial/${data._id}`}
                                     size={150}
                                     level="H"
                                 />

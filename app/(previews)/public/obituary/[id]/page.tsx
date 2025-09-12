@@ -26,7 +26,7 @@ const Page = () => {
     try {
       const response = await appServiceInstance.getObituaryContentPublic(slug as string);
       if (response.status === 200) {
-        setObituary(response.data.data.obituary || null);
+        setObituary(response.data.data.obituary);
       }
       if (response.status === 403) {
         setObituary(null);

@@ -1,7 +1,7 @@
 'use client';
 import React, { useEffect } from "react";
 import SidebarItem from "./SidebarItems";
-import { CreditCard, LogOut } from "lucide-react";
+import { LogOut } from "lucide-react";
 import { getLogoutButtonClasses } from "@/app/helper/sidebar.helper";
 import { useAppSelector } from "@/app/store/hooks";
 import { getUserInfoData, getUserPlan } from "@/app/store/reducers/life.selector";
@@ -82,36 +82,18 @@ const SidebarNavigation: React.FC<SidebarNavigationProps> = ({
       <div className="flex justify-between  flex-col h-[calc(100vh-170px)]">
         <div className="flex flex-col h-[calc(100vh-265px)] overflow-x-hidden overflow-y-auto sidebar-scrollbar pr-2">
           <div className="space-y-2 mb-4 pr-1">
-            {userPlan || userRole !== 'legacy_creator' ? (
-              items.map((item) => (
-                <SidebarItem
-                  key={item.id}
-                  item={item}
-                  isCollapsed={isCollapsed}
-                  isActive={activeSection === item.id}
-                  activeSubSection={activeSubSection}
-                  onItemClick={onItemClick}
-                  onSubItemClick={onSubItemClick}
-                  onCloseSidebar={closeSidebar}
-                />
-              ))
-            ) : (
+            {items.map((item) => (
               <SidebarItem
-                key="plans"
-                item={{
-                  id: "plans",
-                  label: "Plans & Subscriptions",
-                  icon: CreditCard,
-                  url: "/plans",
-                }}
+                key={item.id}
+                item={item}
                 isCollapsed={isCollapsed}
-                isActive={activeSection === "plans"}
+                isActive={activeSection === item.id}
                 activeSubSection={activeSubSection}
                 onItemClick={onItemClick}
                 onSubItemClick={onSubItemClick}
                 onCloseSidebar={closeSidebar}
               />
-            )}
+            ))}
           </div>
 
         </div>

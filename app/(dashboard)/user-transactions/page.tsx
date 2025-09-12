@@ -441,7 +441,8 @@ const Page = () => {
                     <div className="bg-white rounded-xl border border-gray-200 p-4 hover:shadow-md transition-all">
                         <div className="flex items-center justify-between">
                             <div>
-                                <p className="text-xs text-gray-500 uppercase tracking-wider font-medium">Revenue</p>
+                                {/* <p className="text-xs text-gray-500 uppercase tracking-wider font-medium">Revenue</p> */}
+                                <p className="text-xs text-gray-500 uppercase tracking-wider font-medium">Billing</p>
                                 <p className="text-xl font-bold text-gray-900 mt-1">${analytics.totalRevenue.toFixed(0)}</p>
                             </div>
                             <div className="p-2 rounded-lg bg-green-50">
@@ -493,7 +494,8 @@ const Page = () => {
                 <div className="bg-white/90 backdrop-blur-xl rounded-2xl shadow-xl p-6 mb-6">
                     <h3 className="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
                         <BarChart3 className="w-6 h-6 text-[#425586]" />
-                        Revenue Trend (Last 6 Months)
+                        {/* Revenue Trend (Last 6 Months) */}
+                        Purchase History (Last 6 Months)
                     </h3>
                     <div className="h-64 relative">
                         {/* Y-axis labels */}
@@ -909,7 +911,8 @@ const Page = () => {
                             ${analytics.totalRevenue.toFixed(2)}
                         </Typography>
                         <Typography variant="body2" className="text-gray-500">
-                            Total Revenue
+                            {/* Total Revenue */}
+                            Total Purchases
                         </Typography>
                     </div>
                     <div className="text-center">

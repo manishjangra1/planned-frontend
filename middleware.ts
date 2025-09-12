@@ -13,7 +13,6 @@ const protectedPaths = [
   "/support-tickets",
   "/gallery",
   "/user-transactions",
-  "/obituary",
 ];
 
 const adminPaths = [
@@ -97,12 +96,42 @@ export async function middleware(request: NextRequest) {
   const expiryTime = request.cookies.get("expiryTime")?.value;
   const role = request.cookies.get("role")?.value;
 
+  // Check if this is a public path that should not require authentication
+  const isPublicObituary = pathname.startsWith('/public/obituary/');
+  const isPublicProfile = pathname.startsWith('/public/profiles/');
+  const isPublicPage = pathname.startsWith('/about-us') || 
+                      pathname.startsWith('/contact-us') || 
+                      pathname.startsWith('/faqs') || 
+                      pathname.startsWith('/how-it-works') || 
+                      pathname.startsWith('/pricing') || 
+                      pathname.startsWith('/privacy-policy') || 
+                      pathname.startsWith('/terms-and-conditions') ||
+                      pathname === '/';
+  
+  const isPublicPath = isPublicObituary || isPublicProfile || isPublicPage;
+  
   const isProtected = protectedPaths.some(path => pathname === path || pathname.startsWith(`${path}/`));
   const isAdminPath = adminPaths.some(path => pathname === path || pathname.startsWith(`${path}/`));
   const isTrustedPath = trustedContactsPath.some(path => pathname === path || pathname.startsWith(`${path}/`));
+  
+  // Check for private obituary paths that should require authentication
+  const isPrivateObituary = pathname === '/obituary' || pathname.startsWith('/obituary/');
 
-  // Check if any protected path needs authentication
-  if ((isProtected || isAdminPath || isTrustedPath) && !token) {
+  // Debug logging for public obituary paths
+  if (pathname.includes('/public/obituary/')) {
+    console.log('🔍 Middleware Debug for public obituary:', {
+      pathname,
+      isPublicObituary,
+      isPublicPath,
+      isProtected,
+      isPrivateObituary,
+      hasToken: !!token,
+      shouldRedirect: (isProtected || isAdminPath || isTrustedPath || isPrivateObituary) && !isPublicPath && !token
+    });
+  }
+
+  // Check if any protected path needs authentication (excluding public paths)
+  if ((isProtected || isAdminPath || isTrustedPath || isPrivateObituary) && !isPublicPath && !token) {
     const res = NextResponse.redirect(new URL("/login", request.url));
     res.cookies.delete("token");
     res.cookies.delete("expiryTime");
@@ -140,7 +169,7 @@ export async function middleware(request: NextRequest) {
       });
 
       return response;
-    } else if (isProtected) {
+    } else if ((isProtected || isPrivateObituary) && !isPublicPath) {
       const res = NextResponse.redirect(new URL("/login", request.url));
       res.cookies.delete("token");
       res.cookies.delete("expiryTime");

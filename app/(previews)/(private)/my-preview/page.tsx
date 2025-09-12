@@ -18,6 +18,7 @@ import { toast } from "sonner"
 import { memorialMessageService, type MemorialMessage } from "@/app/services/memorialMessageService"
 import NavEnhanced from '@/app/components/frontend/common-components/headerEnhanced';
 import FooterEnhanced from '@/app/components/frontend/common-components/FooterEnhanced';
+import QRCode from 'react-qr-code';
 
 const ALL_TABS = [
   { id: "tab1", label: "Timeline", icon: <Clock className="w-4 h-4" />, color: "from-blue-500 to-blue-600", requiresFeature: null },
@@ -1444,6 +1445,13 @@ export default function EnhancedMemorialPage() {
                 <Link2 className="w-5 h-5 text-gray-600" />
                 <span className="font-medium">Copy Link</span>
               </button>
+              <button
+                onClick={() => setShowQRCode(true)}
+                className="w-full px-4 py-3 flex items-center gap-3 hover:bg-gray-50 rounded-lg transition-colors"
+              >
+                <QrCode className="w-5 h-5 text-gray-600" />
+                <span className="font-medium">QR Code</span>
+              </button>
             </div>
           )}
         </div>
@@ -1701,6 +1709,74 @@ export default function EnhancedMemorialPage() {
                       </a>
                     );
                   })}
+                </div>
+              </div>
+
+              {/* QR Code Section */}
+              <div className="bg-white rounded-2xl shadow-xl p-6">
+                <h3 className="text-xl font-bold mb-4 text-[#425586] flex items-center gap-2">
+                  <QrCode className="w-5 h-5" />
+                  Share This Memorial
+                </h3>
+                <p className="text-gray-600 text-sm mb-4">
+                  Scan the QR code to view this memorial page
+                </p>
+                
+                <div className="flex flex-col items-center space-y-4">
+                  <div className="bg-gray-100 p-4 rounded-lg">
+                    <div className="qr-code">
+                      <QRCode 
+                        value={shareUrl}
+                        size={120}
+                        style={{ height: "auto", maxWidth: "100%", width: "100%" }}
+                        viewBox={`0 0 256 256`}
+                        fgColor="#425586"
+                        bgColor="#FFFFFF"
+                      />
+                    </div>
+                  </div>
+                  
+                  <div className="flex gap-2 w-full">
+                    <button 
+                      onClick={() => {
+                        // Create a temporary canvas to download the QR code
+                        const canvas = document.createElement('canvas');
+                        const ctx = canvas.getContext('2d');
+                        const qrElement = document.querySelector('.qr-code svg');
+                        if (qrElement && ctx) {
+                          const svgData = new XMLSerializer().serializeToString(qrElement);
+                          const canvasImg = new window.Image();
+                          canvasImg.onload = () => {
+                            canvas.width = canvasImg.width;
+                            canvas.height = canvasImg.height;
+                            ctx.drawImage(canvasImg, 0, 0);
+                            const link = document.createElement('a');
+                            link.download = 'memorial-qr-code.png';
+                            link.href = canvas.toDataURL();
+                            link.click();
+                          };
+                          canvasImg.src = 'data:image/svg+xml;base64,' + btoa(svgData);
+                        }
+                      }}
+                      className="flex-1 px-4 py-2 bg-[#425586] text-white rounded-lg hover:bg-[#354468] transition-colors flex items-center justify-center gap-2 text-sm"
+                    >
+                      <Download className="w-4 h-4" />
+                      Download
+                    </button>
+                    {/* <button 
+                      onClick={() => {
+                        window.print();
+                      }}
+                      className="flex-1 px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors flex items-center justify-center gap-2 text-sm"
+                    >
+                      <Printer className="w-4 h-4" />
+                      Print
+                    </button> */}
+                  </div>
+                  
+                  <p className="text-xs text-gray-500 text-center">
+                    Share this QR code to let others easily access this profile page
+                  </p>
                 </div>
               </div>
             </div>
@@ -2028,6 +2104,74 @@ export default function EnhancedMemorialPage() {
           animation: slideUp 0.3s ease-out;
         }
       `}</style>
+
+      {/* QR Code Modal */}
+      {showQRCode && (
+        <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4" onClick={() => setShowQRCode(false)}>
+          <div className="bg-white rounded-xl p-8 max-w-sm w-full" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-xl font-semibold">Share with QR Code</h3>
+              <button onClick={() => setShowQRCode(false)} className="text-gray-500 hover:text-gray-700">
+                <X className="w-6 h-6" />
+              </button>
+            </div>
+            
+            <div className="bg-gray-100 p-8 rounded-lg flex items-center justify-center mb-4">
+              <div className="qr-code">
+                <QRCode 
+                  value={shareUrl}
+                  size={128}
+                  style={{ height: "auto", maxWidth: "100%", width: "100%" }}
+                  viewBox={`0 0 256 256`}
+                  fgColor="#425586"
+                  bgColor="#FFFFFF"
+                />
+              </div>
+            </div>
+            
+            <p className="text-center text-gray-600 mb-4">Scan this QR code to view your profile</p>
+            
+            <div className="flex gap-2">
+              <button 
+                onClick={() => {
+                  // Create a temporary canvas to download the QR code
+                  const canvas = document.createElement('canvas');
+                  const ctx = canvas.getContext('2d');
+                  const qrElement = document.querySelector('.qr-code svg');
+                  if (qrElement && ctx) {
+                    const svgData = new XMLSerializer().serializeToString(qrElement);
+                    const canvasImg = new window.Image();
+                    canvasImg.onload = () => {
+                      canvas.width = canvasImg.width;
+                      canvas.height = canvasImg.height;
+                      ctx.drawImage(canvasImg, 0, 0);
+                      const link = document.createElement('a');
+                      link.download = 'memorial-qr-code.png';
+                      link.href = canvas.toDataURL();
+                      link.click();
+                    };
+                    canvasImg.src = 'data:image/svg+xml;base64,' + btoa(svgData);
+                  }
+                }}
+                className="flex-1 px-4 py-2 bg-[#425586] text-white rounded-lg hover:bg-[#354468] transition-colors flex items-center justify-center gap-2"
+              >
+                <Download className="w-5 h-5" />
+                Download
+              </button>
+              {/* <button 
+                onClick={() => {
+                  window.print();
+                  setShowQRCode(false);
+                }}
+                className="flex-1 px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors flex items-center justify-center gap-2"
+              >
+                <Printer className="w-5 h-5" />
+                Print
+              </button> */}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

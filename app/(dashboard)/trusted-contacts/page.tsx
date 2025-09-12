@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Datetime from 'react-datetime';
 import 'react-datetime/css/react-datetime.css';
+import moment from 'moment';
 import { z } from 'zod';
 import Button from '@/app/components/ui/Button';
 import InputWithLabel from '@/app/components/ui/InputWithLabel';
@@ -83,15 +84,49 @@ const Page = () => {
 
   const handleDateChange = (val: moment.Moment | string) => {
     if (typeof val !== 'string' && val.toISOString) {
+      const selectedDate = val;
+      const now = moment();
+      
+      // Check if selected date/time is in the past
+      if (selectedDate.isBefore(now)) {
+        setErrors((prev) => ({
+          ...prev,
+          datetime: 'Please select a future date and time',
+        }));
+        return;
+      }
+      
       setContacts((prev) => ({
         ...prev,
         datetime: val.toISOString(),
       }));
+      
+      // Clear datetime error if valid future date is selected
+      if (errors.datetime) {
+        setErrors((prev) => ({
+          ...prev,
+          datetime: '',
+        }));
+      }
     }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    // Check if datetime is in the past
+    if (contacts.datetime) {
+      const selectedDate = moment(contacts.datetime);
+      const now = moment();
+      
+      if (selectedDate.isBefore(now)) {
+        setErrors((prev) => ({
+          ...prev,
+          datetime: 'Please select a future date and time',
+        }));
+        return;
+      }
+    }
 
     const result = contactsSchema.safeParse(contacts);
     if (!result.success) {
@@ -110,9 +145,39 @@ const Page = () => {
       try {
         const response = await appServiceInstance.addTrustedContacts(payload);
         if (response?.status === 201) {
-          toast.success("Person added successfully!");
+          // Enhanced success message with contact details
+          toast.success(
+            `Invitation sent successfully to ${contacts.name} (${contacts.email})! They will receive an email invitation and must accept it to become an active trusted contact.`,
+            {
+              duration: 6000, // Show for 6 seconds to allow reading
+              style: {
+                background: '#10B981',
+                color: 'white',
+                fontSize: '14px',
+                padding: '16px',
+                borderRadius: '8px',
+              },
+            }
+          );
+          
+          // Show additional info toast
+          setTimeout(() => {
+            toast.info(
+              `You can track the status of ${contacts.name}'s invitation in the contacts list below.`,
+              {
+                duration: 4000,
+                style: {
+                  background: '#3B82F6',
+                  color: 'white',
+                  fontSize: '14px',
+                  padding: '16px',
+                  borderRadius: '8px',
+                },
+              }
+            );
+          }, 1000);
+          
           handleClose();
-
           getTrustedContacts(); // Refresh the list
         } else {
           toast.error(response?.data?.message || "Failed to add person");
@@ -236,7 +301,20 @@ const Page = () => {
       const response = await appServiceInstance.addTrustedContacts(payload);
 
       if (response?.status === 201) {
-        toast.success("Invitation resent successfully!");
+        // Enhanced resend confirmation message
+        toast.success(
+          `Invitation resent successfully to ${contact.name} (${contact.email})! They will receive a new email invitation.`,
+          {
+            duration: 5000,
+            style: {
+              background: '#10B981',
+              color: 'white',
+              fontSize: '14px',
+              padding: '16px',
+              borderRadius: '8px',
+            },
+          }
+        );
         setResentLoading(false);
 
         getTrustedContacts(); // Refresh the list to update status if needed
@@ -354,6 +432,8 @@ const Page = () => {
                 </div>
 
                 <div className="text-xs text-gray-400">
+                  {/* Added on {new Date(contact.addedDate).toLocaleDateString()}
+                   */}
                   Added on {new Date(contact.addedDate).toLocaleDateString()}
                 </div>
               </div>
@@ -488,6 +568,9 @@ const Page = () => {
               value={contacts.datetime ? new Date(contacts.datetime) : undefined}
               onChange={handleDateChange}
               className="custom-datetime-input"
+              isValidDate={(current) => {
+                return current.isAfter(moment(), 'day') || current.isSame(moment(), 'day');
+              }}
               inputProps={{
                 placeholder: "--Select a date and time.--",
                 className: "w-full border border-gray-300 rounded-xl py-3 px-4"

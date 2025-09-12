@@ -40,13 +40,16 @@ instance.interceptors.response.use(
     //   console.log(`API Error: ${status} on ${url}`);
     // }
     
-    // Only logout for 401 errors that are NOT related to support tickets
+    // Only logout for 401 errors that are NOT related to support tickets or public endpoints
     // Support tickets might return 403 if the user doesn't have specific permissions
     // but shouldn't log them out completely
+    // Public endpoints should not trigger login redirects
     if (status === 401) {
-      // Check if it's a real authentication error
+      // Check if it's a real authentication error and not a public endpoint
       const token = Cookies.get("token");
-      if (!token || url?.includes('/auth/')) {
+      const isPublicEndpoint = url?.includes('/public/') || url?.includes('/obituaries/public/');
+      
+      if (!token || (url?.includes('/auth/') && !isPublicEndpoint)) {
         try {
           Cookies.remove("token");
           Cookies.remove("role");

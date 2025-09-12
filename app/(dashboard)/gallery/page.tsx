@@ -29,6 +29,8 @@ const Page = () => {
     setActiveTab,
     selectedFile,
     setSelectedFile,
+    selectedFiles,
+    setSelectedFiles,
     capturedFile,
     setCapturedFile,
     // contentData,
@@ -78,10 +80,12 @@ const Page = () => {
       title: "",
       description: "",
       file: null,
+      files: [],
       contentType: "",
       textContent: "",
     });
     setSelectedFile(null);
+    setSelectedFiles([]);
   };
 
 
@@ -120,6 +124,7 @@ const Page = () => {
         title: "",
         description: "",
         file: null,
+        files: [],
         contentType: "",
         textContent: "",
       });
@@ -448,6 +453,8 @@ const Page = () => {
         setSelectedContentType={setSelectedContentType}
         selectedFile={selectedFile}
         setSelectedFile={setSelectedFile}
+        selectedFiles={selectedFiles}
+        setSelectedFiles={setSelectedFiles}
         setContentData={setContentData}
         handleAddMedia={handleAddMediaAndClose}
         isLoading={allLoading.uploadLoading}

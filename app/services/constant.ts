@@ -72,6 +72,7 @@ export const contentDataSchema = z.object({
   title: z.string().optional(),
   description: z.string().optional(),
   file: z.any().optional(),
+  files: z.array(z.any()).optional(),
   contentType: z.string().optional(),
   textContent: z.string().optional(),
 });

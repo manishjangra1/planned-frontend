@@ -12,12 +12,12 @@ export default function EnhancedTrifold({ data, loading }: any) {
     const printRef = useRef<HTMLDivElement>(null);
     const contentRef = useRef<HTMLDivElement>(null);
 
-    // Generate unique memorial URL based on user ID or profile ID
+    // Generate unique memorial URL based on public slug
     const generateMemorialUrl = () => {
-        // Use the user's ID or a unique identifier from the data
-        const userId = data?.user?._id || data?.userId || data?._id || 'sample-id';
+        // Use the memorial's public slug for the URL
+        const publicSlug = data?.publicSlug || 'sample-slug';
         const baseUrl = typeof window !== 'undefined' ? window.location.origin : 'https://mylifemystory.com';
-        return `${baseUrl}/public/obituary/${userId}`;
+        return `${baseUrl}/public/obituary/${publicSlug}`;
     };
 
     const handlePrint = () => {

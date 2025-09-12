@@ -22,7 +22,7 @@ import FeatureGate from "../packages/FeatureGate";
 import packageServiceInstance from "@/app/services/packageService";
 import { urlService } from "@/app/utils/urlService";
 
-const VoiceObituary = ({ data, loading }: any) => {
+const VoiceObituary = ({ data, loading, isPublic = false }: any) => {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
@@ -93,16 +93,21 @@ const VoiceObituary = ({ data, loading }: any) => {
 
   const handleDownload = async () => {
     try {
-      // Check if user can download
-      const canDownload = await packageServiceInstance.canDownload();
-      if (!canDownload) {
-        toast.error('Download limit reached or subscription expired');
-        return;
+      // For public pages, skip subscription checks
+      if (!isPublic) {
+        // Check if user can download
+        const canDownload = await packageServiceInstance.canDownload();
+        if (!canDownload) {
+          toast.error('Download limit reached or subscription expired');
+          return;
+        }
       }
 
       if (data?.content?.selectedMedia?.downloadUrl) {
-        // Track the download
-        await packageServiceInstance.trackDownload('voice_obituary', data._id || 'unknown');
+        // Track the download only for authenticated users
+        if (!isPublic) {
+          await packageServiceInstance.trackDownload('voice_obituary', data._id || 'unknown');
+        }
         
         const link = document.createElement('a');
         link.href = data.content.selectedMedia.downloadUrl;
@@ -111,9 +116,13 @@ const VoiceObituary = ({ data, loading }: any) => {
         link.click();
         document.body.removeChild(link);
         
-        // Get remaining downloads
-        const remaining = await packageServiceInstance.getDownloadsRemaining();
-        toast.success(`Audio memorial downloaded! ${remaining} downloads remaining`);
+        // Get remaining downloads only for authenticated users
+        if (!isPublic) {
+          const remaining = await packageServiceInstance.getDownloadsRemaining();
+          toast.success(`Audio memorial downloaded! ${remaining} downloads remaining`);
+        } else {
+          toast.success('Audio memorial downloaded!');
+        }
       }
     } catch (error) {
       console.error('Download error:', error);
@@ -253,7 +262,7 @@ const VoiceObituary = ({ data, loading }: any) => {
                         Share
                       </button> */}
                       {audioUrl && (
-                        <FeatureGate feature="download" showUpgradePrompt={false}>
+                        isPublic ? (
                           <button
                             onClick={handleDownload}
                             className="px-4 py-2 bg-white/20 backdrop-blur-sm rounded-lg hover:bg-white/30 transition-all flex items-center gap-2"
@@ -261,7 +270,17 @@ const VoiceObituary = ({ data, loading }: any) => {
                             <Download className="w-4 h-4" />
                             Download
                           </button>
-                        </FeatureGate>
+                        ) : (
+                          <FeatureGate feature="download" showUpgradePrompt={false}>
+                            <button
+                              onClick={handleDownload}
+                              className="px-4 py-2 bg-white/20 backdrop-blur-sm rounded-lg hover:bg-white/30 transition-all flex items-center gap-2"
+                            >
+                              <Download className="w-4 h-4" />
+                              Download
+                            </button>
+                          </FeatureGate>
+                        )
                       )}
                     </div>
                   </div>

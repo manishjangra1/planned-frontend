@@ -31,7 +31,7 @@ import TributeSection from "./TributeSection";
 import { getUserInfoData } from "@/app/store/reducers/life.selector";
 import { useSelector } from "react-redux";
 
-export default function VideoObituary({ data, loading, userPlan }: any) {
+export default function VideoObituary({ data, loading, userPlan, isPublic = false }: any) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);

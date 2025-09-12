@@ -16,9 +16,10 @@ import { urlService } from '@/app/utils/urlService';
 interface BookletProps {
     data: any;
     loading: boolean;
+    isPublic?: boolean;
 }
 
-const BookletObituary: React.FC<BookletProps> = ({ data, loading }) => {
+const BookletObituary: React.FC<BookletProps> = ({ data, loading, isPublic = false }) => {
     const bookRef = useRef<HTMLDivElement>(null);
     const [currentSpread, setCurrentSpread] = useState(0);
     const [viewMode, setViewMode] = useState<'spread' | 'single'>('spread');
@@ -486,7 +487,25 @@ const BookletObituary: React.FC<BookletProps> = ({ data, loading }) => {
                         </div>
                         
                         <div className="flex items-center gap-3">
-                            <TrackedPDFDownload data={data} type="booklet" />
+                            {isPublic ? (
+                                <button
+                                    onClick={() => {
+                                        // Simple download for public pages
+                                        const link = document.createElement('a');
+                                        link.href = data?.content?.downloadUrl || '#';
+                                        link.download = `${data?.user?.name || 'memorial'}_booklet.pdf`;
+                                        document.body.appendChild(link);
+                                        link.click();
+                                        document.body.removeChild(link);
+                                    }}
+                                    className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+                                >
+                                    <Download className="w-4 h-4" />
+                                    Download PDF
+                                </button>
+                            ) : (
+                                <TrackedPDFDownload data={data} type="booklet" />
+                            )}
                             <button
                                 onClick={() => window.print()}
                                 className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"

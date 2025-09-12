@@ -7,12 +7,15 @@ import { useEffect, useState } from 'react';
 import packageServiceInstance, { SubscriptionAccess } from '@/app/services/packageService';
 import { urlService } from '@/app/utils/urlService';
 
-export default function TriFoldObituary({ data, loading }: any) {
+export default function TriFoldObituary({ data, loading, isPublic = false }: any) {
   const [subscription, setSubscription] = useState<SubscriptionAccess | null>(null);
 
   useEffect(() => {
-    fetchSubscription();
-  }, []);
+    // Only fetch subscription for non-public pages
+    if (!isPublic) {
+      fetchSubscription();
+    }
+  }, [isPublic]);
 
   // Generate the proper URL for QR code
   console.log('TrifoldObituary data:', data);

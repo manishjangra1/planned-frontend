@@ -57,16 +57,16 @@ const Page = () => {
 
       <div className="relative">
         {obituary?.type === 'trifold' && (
-          <TriFoldObituary data={obituary} loading={loading} />
+          <TriFoldObituary data={obituary} loading={loading} isPublic={true} />
         )}
         {obituary?.type === 'video' && (
-          <VideoObituary data={obituary} loading={loading} />
+          <VideoObituary data={obituary} loading={loading} isPublic={true} />
         )}
         {obituary?.type === 'audio' && (
-          <VoiceObituary data={obituary} loading={loading} />
+          <VoiceObituary data={obituary} loading={loading} isPublic={true} />
         )}
         {obituary?.type === 'booklet' && (
-          <BookletObituary data={obituary} loading={loading} />
+          <BookletObituary data={obituary} loading={loading} isPublic={true} />
         )}
         {!obituary && !loading && (
           <div className="text-center text-gray-700 font-medium py-12 mb-10">

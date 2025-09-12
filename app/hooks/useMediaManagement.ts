@@ -292,56 +292,57 @@ export const useMediaManagement = () => {
       }
     }
 
-    // If multiple files, upload them one by one
+    // If multiple files, upload them using the multiple upload endpoint
     if (filesToUpload.length > 1) {
-      let successCount = 0;
-      let errorCount = 0;
-      
-      for (const file of filesToUpload) {
-        try {
-          const formData = new FormData();
-          formData.append("title", contentData?.title ?? "");
-          formData.append("description", contentData.description ?? "");
-          formData.append("contentType", selectedContentType);
-          formData.append("file", file);
-          
-          const response = await appServiceInstance.addMedia(formData);
-          
-          if (response?.status === 201 || response?.status === 200) {
-            successCount++;
-          } else {
-            errorCount++;
-            console.error("Upload failed for file:", file.name, response);
-          }
-        } catch (error: any) {
-          errorCount++;
-          console.error("Upload error for file:", file.name, error);
-        }
-      }
-      
-      if (successCount > 0) {
-        toast.success(`${successCount} file${successCount > 1 ? 's' : ''} uploaded successfully!`);
-        if (errorCount > 0) {
-          toast.error(`${errorCount} file${errorCount > 1 ? 's' : ''} failed to upload`);
-        }
+      try {
+        const formData = new FormData();
+        formData.append("title", contentData?.title ?? "");
+        formData.append("description", contentData.description ?? "");
+        formData.append("contentType", selectedContentType);
         
-        // Reset state
-        setContentData({
-          title: "",
-          description: "",
-          file: null,
-          files: [],
-          textContent: "",
-          contentType: "image",
+        // Append all files to the FormData
+        filesToUpload.forEach((file) => {
+          formData.append("files", file);
         });
-        setSelectedFile(null);
-        setSelectedFiles([]);
-        setCapturedFile(null);
-        await getAllMedia(); // Refresh the media list
-        await getMediaStats(); // refresh stats
-        return successCount === filesToUpload.length; // Return true only if all succeeded
-      } else {
-        toast.error("All files failed to upload");
+        
+        // Log FormData contents for debugging
+        console.log("Multiple files FormData being sent:");
+        for (const [key, value] of formData.entries()) {
+          console.log(`${key}:`, value instanceof File ? `File: ${value.name}` : value);
+        }
+
+        console.log("Sending multiple files to backend...");
+        const response = await appServiceInstance.addMultipleMedia(formData);
+        console.log("Multiple files upload response:", response);
+        console.log("Response status:", response?.status);
+        console.log("Response data:", response?.data);
+        
+        if (response?.status === 201 || response?.status === 200) {
+          toast.success(`${filesToUpload.length} file${filesToUpload.length > 1 ? 's' : ''} uploaded successfully!`);
+          
+          // Reset state
+          setContentData({
+            title: "",
+            description: "",
+            file: null,
+            files: [],
+            textContent: "",
+            contentType: "image",
+          });
+          setSelectedFile(null);
+          setSelectedFiles([]);
+          setCapturedFile(null);
+          await getAllMedia(); // Refresh the media list
+          await getMediaStats(); // refresh stats
+          return true;
+        } else {
+          console.error("Multiple files upload failed:", response);
+          toast.error(response?.data?.message || "Failed to upload multiple files");
+          return false;
+        }
+      } catch (error: any) {
+        console.error("Multiple files upload error:", error);
+        toast.error(error?.message || "Failed to upload multiple files");
         return false;
       }
     } else if (filesToUpload.length === 1) {

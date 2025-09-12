@@ -214,6 +214,16 @@ class AppService {
     }
   }
 
+  // multiple media upload
+  async addMultipleMedia(payload: any) {
+    try {
+      const response = await instance.post(`${ApiConfig.media}/multiple`, payload);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
   async getAllMedia(params?: {
     fileType?: string;
     page?: number;

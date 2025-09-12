@@ -119,6 +119,72 @@ export default function TestUploadPage() {
     }
   };
 
+  const testMultipleImageUpload = async () => {
+    try {
+      setLoading(true);
+      
+      // Create multiple test image files
+      const createTestImage = (text: string, color: string) => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 100;
+        canvas.height = 100;
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          ctx.fillStyle = color;
+          ctx.fillRect(0, 0, 100, 100);
+          ctx.fillStyle = 'white';
+          ctx.font = '16px Arial';
+          ctx.fillText(text, 10, 55);
+        }
+        
+        return new Promise<Blob>((resolve) => {
+          canvas.toBlob((blob) => resolve(blob!), 'image/png');
+        });
+      };
+      
+      const blob1 = await createTestImage('IMG1', '#425586');
+      const blob2 = await createTestImage('IMG2', '#4A90E2');
+      const blob3 = await createTestImage('IMG3', '#50C878');
+      
+      const file1 = new File([blob1], 'test-image-1.png', { type: 'image/png' });
+      const file2 = new File([blob2], 'test-image-2.png', { type: 'image/png' });
+      const file3 = new File([blob3], 'test-image-3.png', { type: 'image/png' });
+      
+      const formData = new FormData();
+      formData.append('title', 'Test Multiple Images Upload ' + Date.now());
+      formData.append('description', 'Test multiple images upload description');
+      formData.append('contentType', 'image');
+      formData.append('files', file1);
+      formData.append('files', file2);
+      formData.append('files', file3);
+
+      console.log('Sending multiple images FormData:');
+      for (const [key, value] of formData.entries()) {
+        console.log(`${key}:`, value instanceof File ? `File: ${value.name}` : value);
+      }
+
+      const response = await appServiceInstance.addMultipleMedia(formData);
+      console.log('Multiple Images Response:', response);
+
+      if (response?.status === 201 || response?.status === 200) {
+        addResult('Multiple Images Upload', true, 'Successfully uploaded 3 images', response.data);
+        toast.success('Multiple images uploaded successfully!');
+        return true;
+      } else {
+        addResult('Multiple Images Upload', false, `Failed with status ${response?.status}`, response?.data);
+        toast.error('Multiple images upload failed');
+        return false;
+      }
+    } catch (error: any) {
+      console.error('Multiple images upload error:', error);
+      addResult('Multiple Images Upload', false, error.message, error.response?.data);
+      toast.error('Multiple images upload error: ' + error.message);
+      return false;
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const runAllTests = async () => {
     setTestResults([]);
     
@@ -133,8 +199,11 @@ export default function TestUploadPage() {
     // Test 2: Upload text content
     await testTextUpload();
     
-    // Test 3: Upload image
+    // Test 3: Upload single image
     await testImageUpload();
+    
+    // Test 4: Upload multiple images
+    await testMultipleImageUpload();
   };
 
   return (
@@ -148,13 +217,21 @@ export default function TestUploadPage() {
           </p>
         </div>
 
-        <div className="flex gap-4 mb-6">
+        <div className="flex flex-wrap gap-4 mb-6">
           <button
             onClick={runAllTests}
             disabled={loading}
             className="px-6 py-3 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-lg font-semibold hover:shadow-lg transition-all disabled:opacity-50"
           >
             {loading ? 'Testing...' : 'Run All Tests'}
+          </button>
+          
+          <button
+            onClick={testMultipleImageUpload}
+            disabled={loading}
+            className="px-6 py-3 bg-purple-500 text-white rounded-lg font-semibold hover:bg-purple-600 transition-all disabled:opacity-50"
+          >
+            {loading ? 'Testing...' : 'Test Multiple Upload'}
           </button>
           
           <button

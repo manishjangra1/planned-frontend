@@ -242,7 +242,6 @@ const planRequiredRoutes = [
   "/obituary/booklet",
   "/obituary/voice",
   "/obituary/video",
-  "/my-preview"
 ];
 
 // Routes that are always accessible even without a plan
@@ -271,9 +270,20 @@ const trustedContactsPath = [
   "/trusted", 
   "/legacy-creators", 
   "/legacy-creator",
-  "/request",
-  "/support-tickets",
-  "/update-password"
+  "/request"
+];
+
+// Paths that should only be accessible to legacy creators
+const legacyCreatorOnlyPaths = [
+  "/dashboard",
+  "/profile-settings",
+  "/my-preview",
+  "/slideshow",
+  "/timeline",
+  // "/gallery",
+  "/user-transactions",
+  "/payment-settings",
+  "/trusted-contacts"
 ];
 
 // Function to check if user has active plan via API
@@ -487,27 +497,63 @@ export async function middleware(request: NextRequest) {
 
   // Role-based access control
   if (isAdminPath && role !== "admin") {
-    return NextResponse.redirect(new URL("/", request.url));
+    // Redirect to appropriate default page based on role
+    const redirectUrl = role === "trusted_contact" ? "/legacy-creators" : 
+                       role === "legacy_creator" ? "/dashboard" : "/";
+    console.log('🚫 Non-admin blocked from admin path, redirecting:', {
+      pathname,
+      role,
+      redirectUrl
+    });
+    return NextResponse.redirect(new URL(redirectUrl, request.url));
   }
 
   if (isTrustedPath && role !== "trusted_contact") {
-    // Allow admin to access trusted contact paths
-    if (role !== "admin") {
-      return NextResponse.redirect(new URL("/", request.url));
-    }
+    // Redirect to appropriate default page based on role
+    const redirectUrl = role === "admin" ? "/content-manage" : 
+                       role === "legacy_creator" ? "/dashboard" : "/";
+    console.log('🚫 Non-trusted contact blocked from trusted path, redirecting:', {
+      pathname,
+      role,
+      redirectUrl
+    });
+    return NextResponse.redirect(new URL(redirectUrl, request.url));
+  }
+
+  // Check if this is a legacy creator only path
+  const isLegacyCreatorOnlyPath = legacyCreatorOnlyPaths.some(path => 
+    pathname === path || pathname.startsWith(`${path}/`)
+  );
+
+  // Block non-legacy creators from accessing legacy creator only paths
+  if (isLegacyCreatorOnlyPath && role !== "legacy_creator") {
+    // Redirect to appropriate default page based on role
+    const redirectUrl = role === "admin" ? "/content-manage" : 
+                       role === "trusted_contact" ? "/legacy-creators" : "/";
+    console.log('🚫 Non-legacy creator blocked from legacy creator path, redirecting:', {
+      pathname,
+      role,
+      redirectUrl
+    });
+    return NextResponse.redirect(new URL(redirectUrl, request.url));
   }
 
   // Restrict trusted contacts from accessing paths outside their allowed scope
   if (role === "trusted_contact" && (isProtected || isPrivateObituary) && !isTrustedPath) {
-    console.log('🚫 Trusted contact blocked from accessing:', {
-      pathname,
-      isProtected,
-      isPrivateObituary,
-      isTrustedPath,
-      role
-    });
-    // Trusted contacts can only access trusted contact paths
-    return NextResponse.redirect(new URL("/legacy-creators", request.url));
+    // Allow trusted contacts to access support-tickets and update-password
+    if (pathname === "/support-tickets" || pathname === "/update-password") {
+      // Allow access to these specific paths
+    } else {
+      console.log('🚫 Trusted contact blocked from accessing:', {
+        pathname,
+        isProtected,
+        isPrivateObituary,
+        isTrustedPath,
+        role
+      });
+      // Trusted contacts can only access trusted contact paths
+      return NextResponse.redirect(new URL("/legacy-creators", request.url));
+    }
   }
 
   // Additional validation for trusted contacts accessing specific legacy creator profiles

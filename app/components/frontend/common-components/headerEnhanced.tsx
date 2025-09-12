@@ -64,7 +64,7 @@ const NavEnhanced = ({ className = '', menuColorClass = '' }: NavProps) => {
 
   const handleNavigateDashboard = () => {
     if (userInfo.role === 'legacy_creator') {
-      router.push('/profile-settings');
+      router.push('/dashboard');
     } else if (userInfo.role === 'admin') {
       router.push('/content-manage');
     } else {

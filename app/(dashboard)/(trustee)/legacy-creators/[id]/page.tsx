@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import appServiceInstance from "@/app/services/AppServices";
+import { useTrustedContactAccess } from "@/app/hooks/useTrustedContactAccess";
 import {
   ArrowLeft,
   Check,
@@ -70,6 +71,7 @@ const CreatorDetailPage = () => {
   // Hooks and State
   const router = useRouter();
   const params = useParams();
+  const { hasAccess, isValidating } = useTrustedContactAccess();
   const [allMedia, setAllMedia] = useState<Media[]>([]);
   const [creator, setCreator] = useState<Creator | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -592,6 +594,24 @@ const CreatorDetailPage = () => {
     </div>
   );
   const [open, setOpen] = useState(false);
+
+  // Show loading while validating access
+  if (isValidating) {
+    return (
+      <div className="flex items-center justify-center min-h-[400px]">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#425586] mx-auto mb-4"></div>
+          <p className="text-gray-600">Verifying access...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Don't render anything if access is denied (redirect will happen in hook)
+  if (hasAccess === false) {
+    return null;
+  }
+
   return (
     <>
       <div className="mx-auto mb-10">

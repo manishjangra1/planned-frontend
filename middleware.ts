@@ -271,7 +271,9 @@ const trustedContactsPath = [
   "/trusted", 
   "/legacy-creators", 
   "/legacy-creator",
-  "/request"
+  "/request",
+  "/support-tickets",
+  "/update-password"
 ];
 
 // Function to check if user has active plan via API
@@ -366,6 +368,31 @@ const refreshToken = async (
     return null;
   } catch {
     return null;
+  }
+};
+
+// Function to validate if trusted contact has access to a specific legacy creator
+const validateTrustedContactAccess = async (token: string, creatorId: string): Promise<boolean> => {
+  try {
+    const baseURL = process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_BASE_URL;
+    if (!baseURL) return false;
+
+    const response = await fetch(`${baseURL}/api/v1/trusted-contacts/legacy-creators/${creatorId}/profile`, {
+      method: 'GET',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+    });
+
+    console.log('Trusted contact access response:', response);
+
+    // If the API returns 200, the trusted contact has access
+    // If it returns 403/401, they don't have access
+    return response.ok;
+  } catch (error) {
+    console.error('Error validating trusted contact access:', error);
+    return false;
   }
 };
 
@@ -467,6 +494,41 @@ export async function middleware(request: NextRequest) {
     // Allow admin to access trusted contact paths
     if (role !== "admin") {
       return NextResponse.redirect(new URL("/", request.url));
+    }
+  }
+
+  // Restrict trusted contacts from accessing paths outside their allowed scope
+  if (role === "trusted_contact" && (isProtected || isPrivateObituary) && !isTrustedPath) {
+    console.log('🚫 Trusted contact blocked from accessing:', {
+      pathname,
+      isProtected,
+      isPrivateObituary,
+      isTrustedPath,
+      role
+    });
+    // Trusted contacts can only access trusted contact paths
+    return NextResponse.redirect(new URL("/legacy-creators", request.url));
+  }
+
+  // Additional validation for trusted contacts accessing specific legacy creator profiles
+  if (role === "trusted_contact" && pathname.startsWith("/legacy-creators/") && pathname !== "/legacy-creators") {
+    // Extract the creator ID from the path
+    const pathSegments = pathname.split('/');
+    const creatorId = pathSegments[2]; // /legacy-creators/[id] -> pathSegments[2] is the ID
+    
+    if (creatorId) {
+      try {
+        // Validate if the trusted contact has access to this specific creator
+        const hasAccess = await validateTrustedContactAccess(token, creatorId);
+        if (!hasAccess) {
+          // Redirect to legacy-creators list if no access
+          return NextResponse.redirect(new URL("/legacy-creators", request.url));
+        }
+      } catch (error) {
+        console.error('Error validating trusted contact access:', error);
+        // On error, redirect to legacy-creators list for security
+        return NextResponse.redirect(new URL("/legacy-creators", request.url));
+      }
     }
   }
 

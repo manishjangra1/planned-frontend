@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { motion, AnimatePresence } from 'framer-motion';
+import { urlService } from '@/app/utils/urlService';
 
 interface VideoSegment {
     id: string;
@@ -36,6 +37,8 @@ interface VideoObituary {
     totalDuration?: number;
     createdBy: string;
     theme: 'classic' | 'modern' | 'warm' | 'celebration';
+    publicSlug?: string;
+    type?: string;
 }
 
 // Video Preview Component
@@ -384,7 +387,9 @@ const VideoObituaryPage = () => {
                             segments: content.segments,
                             backgroundMusic: content.backgroundMusic || '',
                             createdBy: content.createdBy || '',
-                            theme: content.theme || 'classic'
+                            theme: content.theme || 'classic',
+                            publicSlug: data[0].publicSlug || '',
+                            type: data[0].type || 'video'
                         });
                     } else {
                         // Convert old format to new format
@@ -404,7 +409,9 @@ const VideoObituaryPage = () => {
                             segments: [defaultSegment],
                             backgroundMusic: '',
                             createdBy: '',
-                            theme: 'classic'
+                            theme: 'classic',
+                            publicSlug: data[0].publicSlug || '',
+                            type: data[0].type || 'video'
                         });
                     }
                     setObituaryId(data[0]._id);
@@ -1544,7 +1551,10 @@ const VideoObituaryPage = () => {
                             </div>
                             <div className="bg-white p-4 rounded-lg text-center">
                                 <QRCode 
-                                    value={`${typeof window !== 'undefined' ? window.location.origin : ''}/memorial/${obituaryId || 'preview'}`}
+                                    value={videoObituary?.publicSlug && videoObituary?.type 
+                                        ? urlService.getObituaryUrl(videoObituary.publicSlug, videoObituary.type)
+                                        : `${typeof window !== 'undefined' ? window.location.origin : ''}/memorial/${obituaryId || 'preview'}`
+                                    }
                                     size={180}
                                     style={{ height: "auto", maxWidth: "100%", width: "100%" }}
                                     viewBox={`0 0 256 256`}
@@ -1557,10 +1567,17 @@ const VideoObituaryPage = () => {
                             </div>
                             <div className="mt-4 space-y-2">
                                 <button
-                                    onClick={() => {
-                                        const url = `${window.location.origin}/memorial/${obituaryId || 'preview'}`;
-                                        navigator.clipboard.writeText(url);
-                                        toast.success('Memorial link copied to clipboard!');
+                                    onClick={async () => {
+                                        try {
+                                            const url = videoObituary?.publicSlug && videoObituary?.type 
+                                                ? urlService.getObituaryUrl(videoObituary.publicSlug, videoObituary.type)
+                                                : `${window.location.origin}/memorial/${obituaryId || 'preview'}`;
+                                            await urlService.copyToClipboard(url);
+                                            toast.success('Memorial link copied to clipboard!');
+                                        } catch (error) {
+                                            console.error('Copy failed:', error);
+                                            toast.error('Failed to copy link');
+                                        }
                                     }}
                                     className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-lg hover:from-[#3a4a76] hover:to-[#3d7dc9] transition-all duration-200"
                                 >
@@ -1568,17 +1585,16 @@ const VideoObituaryPage = () => {
                                     Copy Link
                                 </button>
                                 <button
-                                    onClick={() => {
-                                        const url = `${window.location.origin}/memorial/${obituaryId || 'preview'}`;
-                                        if (navigator.share) {
-                                            navigator.share({
-                                                title: videoObituary.title,
-                                                text: videoObituary.subtitle,
-                                                url: url
-                                            }).catch(err => console.log('Error sharing:', err));
-                                        } else {
-                                            navigator.clipboard.writeText(url);
-                                            toast.success('Link copied - share it with others!');
+                                    onClick={async () => {
+                                        try {
+                                            const url = videoObituary?.publicSlug && videoObituary?.type 
+                                                ? urlService.getObituaryUrl(videoObituary.publicSlug, videoObituary.type)
+                                                : `${window.location.origin}/memorial/${obituaryId || 'preview'}`;
+                                            await urlService.shareUrl(url, videoObituary.title, videoObituary.subtitle);
+                                            toast.success('Link shared successfully!');
+                                        } catch (error) {
+                                            console.error('Share failed:', error);
+                                            toast.error('Failed to share link');
                                         }
                                     }}
                                     className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-white text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 transition-all duration-200"

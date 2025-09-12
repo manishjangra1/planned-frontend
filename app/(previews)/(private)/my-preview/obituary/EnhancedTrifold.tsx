@@ -7,6 +7,7 @@ import { Printer } from 'lucide-react';
 import QRCode from 'react-qr-code';
 import TrifoldPDFGenerator from './TrifoldPDFGenerator';
 import TrackedPDFDownload from './TrackedPDFDownload';
+import { urlService } from '@/app/utils/urlService';
 
 export default function EnhancedTrifold({ data, loading }: any) {
     const printRef = useRef<HTMLDivElement>(null);
@@ -14,7 +15,11 @@ export default function EnhancedTrifold({ data, loading }: any) {
 
     // Generate unique memorial URL based on public slug
     const generateMemorialUrl = () => {
-        // Use the memorial's public slug for the URL
+        // Use the centralized URL service for consistent URL generation
+        if (data?.publicSlug && data?.type) {
+            return urlService.getObituaryUrl(data.publicSlug, data.type);
+        }
+        // Fallback for preview mode
         const publicSlug = data?.publicSlug || 'sample-slug';
         const baseUrl = typeof window !== 'undefined' ? window.location.origin : 'https://mylifemystory.com';
         return `${baseUrl}/public/obituary/${publicSlug}`;

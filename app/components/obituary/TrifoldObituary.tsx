@@ -5,6 +5,7 @@ import FeatureGate from '../packages/FeatureGate';
 import { PDFWatermark, ContentDisclaimer } from '../shared/Watermark';
 import { useEffect, useState } from 'react';
 import packageServiceInstance, { SubscriptionAccess } from '@/app/services/packageService';
+import { urlService } from '@/app/utils/urlService';
 
 export default function TriFoldObituary({ data, loading }: any) {
   const [subscription, setSubscription] = useState<SubscriptionAccess | null>(null);
@@ -12,6 +13,13 @@ export default function TriFoldObituary({ data, loading }: any) {
   useEffect(() => {
     fetchSubscription();
   }, []);
+
+  // Generate the proper URL for QR code
+  console.log('TrifoldObituary data:', data);
+  const qrCodeUrl = data?.publicSlug && data?.type 
+    ? urlService.getObituaryUrl(data.publicSlug, data.type)
+    : `${typeof window !== 'undefined' ? window.location.origin : ''}/memorial/${data?._id || 'preview'}`;
+  console.log('Generated QR URL:', qrCodeUrl);
 
   const fetchSubscription = async () => {
     try {
@@ -67,7 +75,7 @@ export default function TriFoldObituary({ data, loading }: any) {
                 <div className="bg-white rounded-lg p-4 border border-gray-200">
                   <p className="text-center text-sm font-semibold text-gray-700 mb-3">View Online Memorial</p>
                   <div className="w-32 h-32 mx-auto bg-gray-50 rounded flex items-center justify-center">
-                    <GenerateQr />
+                    <GenerateQr targetUrl={qrCodeUrl} size="128x128" />
                   </div>
                   <p className="text-center text-xs text-gray-500 mt-2">Scan to view online</p>
                 </div>

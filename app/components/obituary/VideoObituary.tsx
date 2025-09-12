@@ -26,6 +26,7 @@ import QRCode from "react-qr-code";
 import { toast } from "sonner";
 import FeatureGate from "../packages/FeatureGate";
 import packageServiceInstance from "@/app/services/packageService";
+import { urlService } from "@/app/utils/urlService";
 import TributeSection from "./TributeSection";
 import { getUserInfoData } from "@/app/store/reducers/life.selector";
 import { useSelector } from "react-redux";
@@ -547,7 +548,10 @@ export default function VideoObituary({ data, loading, userPlan }: any) {
               <h3 className="text-xl font-semibold text-gray-800 mb-4">Share This Memorial</h3>
               <div className="inline-block p-4 bg-white rounded-xl shadow-lg">
                 <QRCode
-                  value={`${typeof window !== 'undefined' ? window.location.origin : ''}/memorial/${data._id || 'preview'}`}
+                  value={data?.publicSlug && data?.type 
+                    ? urlService.getObituaryUrl(data.publicSlug, data.type)
+                    : `${typeof window !== 'undefined' ? window.location.origin : ''}/memorial/${data._id || 'preview'}`
+                  }
                   size={150}
                   level="H"
                 />

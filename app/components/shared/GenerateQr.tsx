@@ -1,13 +1,22 @@
 import React, { useState, useEffect } from 'react';
+import { urlService } from '@/app/utils/urlService';
 
-const GenerateQr = () => {
+interface GenerateQrProps {
+  targetUrl?: string;
+  size?: string;
+}
+
+const GenerateQr: React.FC<GenerateQrProps> = ({ 
+  targetUrl, 
+  size = '200x200' 
+}) => {
   const [qrCodeUrl, setQrCodeUrl] = useState('');
 
   useEffect(() => {
-    const currentUrl = window.location.href;
-    const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(currentUrl)}`;
+    const url = targetUrl || window.location.href;
+    const qrUrl = urlService.getQRCodeUrl(url, size);
     setQrCodeUrl(qrUrl);
-  }, []);
+  }, [targetUrl, size]);
 
   return (
     <div>

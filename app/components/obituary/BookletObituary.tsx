@@ -11,6 +11,7 @@ import QRCode from 'react-qr-code';
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
 import { toast } from 'sonner';
+import { urlService } from '@/app/utils/urlService';
 
 interface BookletProps {
     data: any;
@@ -77,7 +78,9 @@ const BookletObituary: React.FC<BookletProps> = ({ data, loading }) => {
         }
     };
     
-    const uniqueQrUrl = `${typeof window !== 'undefined' ? window.location.origin : ''}/memorial/${data?.publicSlug || 'memorial'}`;
+    const uniqueQrUrl = data?.publicSlug && data?.type 
+        ? urlService.getObituaryUrl(data.publicSlug, data.type)
+        : `${typeof window !== 'undefined' ? window.location.origin : ''}/memorial/${data?._id || 'memorial'}`;
     const totalPages = bookletData.section2.length + 2;
     const totalSpreads = Math.ceil(totalPages / 2);
 

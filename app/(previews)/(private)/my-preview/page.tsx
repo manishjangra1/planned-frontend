@@ -1,5 +1,5 @@
 "use client"
-import React, { useState, useRef, useEffect } from "react"
+import React, { useState, useRef, useEffect, useMemo } from "react"
 import Image from "next/image"
 import appServiceInstance from "@/app/services/AppServices"
 import { Skeleton } from "@mui/material"
@@ -19,6 +19,7 @@ import { memorialMessageService, type MemorialMessage } from "@/app/services/mem
 import NavEnhanced from '@/app/components/frontend/common-components/headerEnhanced';
 import FooterEnhanced from '@/app/components/frontend/common-components/FooterEnhanced';
 import QRCode from 'react-qr-code';
+import { urlService } from '@/app/utils/urlService';
 
 const ALL_TABS = [
   { id: "tab1", label: "Timeline", icon: <Clock className="w-4 h-4" />, color: "from-blue-500 to-blue-600", requiresFeature: null },
@@ -241,6 +242,20 @@ export default function EnhancedMemorialPage() {
   const [memorialMessages, setMemorialMessages] = useState<MemorialMessage[]>([]);
 
   const userPlan = useAppSelector(getUserPlan);
+  
+  // Generate share URL using centralized service
+  const shareUrl = useMemo(() => {
+    if (typeof window !== 'undefined') {
+      
+      // Try to use public profile URL if available
+      if (profileData?.publicProfileSlug) {
+        return urlService.getProfileUrl(profileData.publicProfileSlug);
+      }
+      // Fallback to current URL for preview mode
+      return window.location.href;
+    }
+    return '';
+  }, [profileData]);
   
   // Filter tabs based on user's plan features
   const TABS_CONFIG = React.useMemo(() => {
@@ -1278,7 +1293,6 @@ export default function EnhancedMemorialPage() {
   }
 
   const hasBackgroundImages = profileData?.backgroundImages?.length > 0;
-  const shareUrl = typeof window !== 'undefined' ? window.location.href : '';
   const shareTitle = `Remembering ${profileData?.name || 'Memorial'}`;
   const shareText = profileData?.description || 'View this beautiful memorial tribute';
 
@@ -1296,10 +1310,15 @@ export default function EnhancedMemorialPage() {
     setShowShareMenu(false);
   };
 
-  const handleCopyLink = () => {
-    navigator.clipboard.writeText(shareUrl);
-    toast.success('Link copied to clipboard!');
-    setShowShareMenu(false);
+  const handleCopyLink = async () => {
+    try {
+      await urlService.copyToClipboard(shareUrl);
+      toast.success('Link copied to clipboard!');
+      setShowShareMenu(false);
+    } catch (error) {
+      console.error('Copy failed:', error);
+      toast.error('Failed to copy link');
+    }
   };
 
   const handleLike = async () => {
@@ -1716,11 +1735,11 @@ export default function EnhancedMemorialPage() {
               <div className="bg-white rounded-2xl shadow-xl p-6">
                 <h3 className="text-xl font-bold mb-4 text-[#425586] flex items-center gap-2">
                   <QrCode className="w-5 h-5" />
-                  Share This Memorial
+                  Share This Profile
                 </h3>
-                <p className="text-gray-600 text-sm mb-4">
-                  Scan the QR code to view this memorial page
-                </p>
+                {/* <p className="text-gray-600 text-sm mb-4">
+                  Scan the QR code to view your profile page
+                </p> */}
                 
                 <div className="flex flex-col items-center space-y-4">
                   <div className="bg-gray-100 p-4 rounded-lg">

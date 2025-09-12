@@ -27,6 +27,7 @@ import Image from 'next/image';
 import React, { useState, useEffect, useRef } from 'react';
 import { toast } from 'sonner';
 import QRCode from 'react-qr-code';
+import { urlService } from '@/app/utils/urlService';
 
 const VoiceObituaryPage = () => {
   usePageAccess(); // This will handle the access check and redirect
@@ -36,6 +37,7 @@ const VoiceObituaryPage = () => {
   const [description, setDescription] = useState<string>('');
   const [profileImage, setProfileImage] = useState<string | null>(null);
   const [obituaryId, setObituaryId] = useState<string | null>(null);
+  const [voiceObituary, setVoiceObituary] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(false);
 
   const [mediaType, setMediaType] = useState<'audio' | 'image'>('audio');
@@ -68,13 +70,16 @@ const VoiceObituaryPage = () => {
       setIsLoading(true);
       const response = await appServiceInstance.getObituaryContent('audio');
       if (response?.status === 200) {
-        const voiceObituary = response?.data?.data?.obituaries;
-        if (voiceObituary && voiceObituary[0]?.content) {
-          const content = voiceObituary[0].content;
+        const voiceObituaryData = response?.data?.data?.obituaries;
+        if (voiceObituaryData && voiceObituaryData[0]?.content) {
+          const content = voiceObituaryData[0].content;
           setSelectedMedia(content.selectedMedia || null);
           setDescription(content.description || '');
           setProfileImage(content.profileImage || null);
-          setObituaryId(voiceObituary[0]._id);
+          setObituaryId(voiceObituaryData[0]._id);
+          
+          // Set the complete obituary data including publicSlug and type
+          setVoiceObituary(voiceObituaryData[0]);
         } 
       }
     } catch (err: any) {
@@ -267,11 +272,18 @@ const VoiceObituaryPage = () => {
     toast.success('Audio obituary downloaded!');
   };
 
-  const shareObituary = () => {
-    if (obituaryId) {
-      const shareUrl = `${window.location.origin}/memorial/${obituaryId}`;
-      navigator.clipboard.writeText(shareUrl);
-      toast.success('Memorial link copied to clipboard!');
+  const shareObituary = async () => {
+    try {
+      if (obituaryId) {
+        const shareUrl = voiceObituary?.publicSlug && voiceObituary?.type 
+          ? urlService.getObituaryUrl(voiceObituary.publicSlug, voiceObituary.type)
+          : `${window.location.origin}/memorial/${obituaryId}`;
+        await urlService.copyToClipboard(shareUrl);
+        toast.success('Memorial link copied to clipboard!');
+      }
+    } catch (error) {
+      console.error('Share failed:', error);
+      toast.error('Failed to copy link');
     }
   };
 
@@ -623,7 +635,10 @@ const VoiceObituaryPage = () => {
                 <p className="text-sm text-gray-600 mb-3">Share Memorial</p>
                 <div className="bg-white p-4 rounded-xl inline-block shadow-inner">
                   <QRCode
-                    value={`${window.location.origin}/memorial/${obituaryId}`}
+                    value={voiceObituary?.publicSlug && voiceObituary?.type 
+                      ? urlService.getObituaryUrl(voiceObituary.publicSlug, voiceObituary.type)
+                      : `${window.location.origin}/memorial/${obituaryId}`
+                    }
                     size={120}
                     level="H"
                   />

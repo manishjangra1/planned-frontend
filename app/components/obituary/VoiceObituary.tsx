@@ -20,6 +20,7 @@ import QRCode from "react-qr-code";
 import { toast } from "sonner";
 import FeatureGate from "../packages/FeatureGate";
 import packageServiceInstance from "@/app/services/packageService";
+import { urlService } from "@/app/utils/urlService";
 
 const VoiceObituary = ({ data, loading }: any) => {
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -120,11 +121,22 @@ const VoiceObituary = ({ data, loading }: any) => {
     }
   };
 
-  const handleShare = () => {
-    // const shareUrl = window.location.href;
-    const shareUrl = `${typeof window !== 'undefined' ? window.location.origin : ''}/memorial/${data._id || 'preview'}`
-    navigator.clipboard.writeText(shareUrl);
-    toast.success('Memorial link copied to clipboard!');
+  const handleShare = async () => {
+    try {
+      if (data?.publicSlug && data?.type) {
+        const shareUrl = urlService.getObituaryUrl(data.publicSlug, data.type);
+        await urlService.copyToClipboard(shareUrl);
+        toast.success('Memorial link copied to clipboard!');
+      } else {
+        // Fallback for preview mode
+        const shareUrl = `${typeof window !== 'undefined' ? window.location.origin : ''}/memorial/${data._id || 'preview'}`;
+        await urlService.copyToClipboard(shareUrl);
+        toast.success('Memorial link copied to clipboard!');
+      }
+    } catch (error) {
+      console.error('Share failed:', error);
+      toast.error('Failed to copy link');
+    }
   };
 
   if (loading) {
@@ -421,8 +433,10 @@ const VoiceObituary = ({ data, loading }: any) => {
                 <h3 className="text-lg font-semibold text-gray-800 mb-4">Share This Memorial</h3>
                 <div className="inline-block p-4 bg-white rounded-xl shadow-lg">
                   <QRCode
-                    // value={window.location.href}
-                    value={`${typeof window !== 'undefined' ? window.location.origin : ''}/memorial/${data._id || 'preview'}`}
+                    value={data?.publicSlug && data?.type 
+                      ? urlService.getObituaryUrl(data.publicSlug, data.type)
+                      : `${typeof window !== 'undefined' ? window.location.origin : ''}/memorial/${data._id || 'preview'}`
+                    }
                     size={150}
                     level="H"
                   />

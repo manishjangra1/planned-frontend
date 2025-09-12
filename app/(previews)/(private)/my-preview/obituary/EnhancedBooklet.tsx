@@ -6,6 +6,7 @@ import { Printer, Download } from 'lucide-react';
 import { toast } from 'sonner';
 import QRCode from 'react-qr-code';
 import { motion, AnimatePresence } from "framer-motion";
+import { urlService } from '@/app/utils/urlService';
 
 export default function EnhancedBooklet({ data, loading }: any) {
     const printRef = useRef<HTMLDivElement>(null);
@@ -456,7 +457,10 @@ export default function EnhancedBooklet({ data, loading }: any) {
                             <h3 className="text-xl font-semibold text-gray-800 mb-4">Share This Memorial</h3>
                             <div className="inline-block p-4 bg-white rounded-xl shadow-lg">
                                 <QRCode
-                                    value={`${window.location.origin}/memorial/${data._id}`}
+                                    value={data?.publicSlug && data?.type 
+                                        ? urlService.getObituaryUrl(data.publicSlug, data.type)
+                                        : `${window.location.origin}/memorial/${data._id}`
+                                    }
                                     size={150}
                                     level="H"
                                 />

@@ -16,6 +16,18 @@ import SlideShowPreview from "@/app/(previews)/(private)/my-preview/SlideShowPre
 import { useParams, useRouter } from "next/navigation"
 import { toast } from "sonner"
 import { memorialMessageService, type MemorialMessage } from "@/app/services/memorialMessageService"
+import dynamic from 'next/dynamic'
+import { urlService } from '@/app/utils/urlService'
+
+// Dynamically import QRCode to avoid SSR issues
+const QRCode = dynamic(() => import('react-qr-code'), { 
+  ssr: false,
+  loading: () => (
+    <div className="w-[150px] h-[150px] bg-gray-100 rounded flex items-center justify-center">
+      <div className="text-gray-400 text-sm">Loading QR...</div>
+    </div>
+  )
+})
 
 const TABS_CONFIG = [
   { id: "tab1", label: "Timeline", icon: <Clock className="w-4 h-4" />, color: "from-blue-500 to-blue-600" },
@@ -425,9 +437,19 @@ export default function MemorialPage() {
   const closePopup = () => {
     setPopupState({ isOpen: false, mediaType: null, mediaItems: [], initialIndex: 0 })
   }
+
+  // Generate consistent URL for sharing and QR code
+  const generateShareUrl = () => {
+    if (profileData?.publicProfileSlug) {
+      return urlService.getProfileUrl(profileData.publicProfileSlug)
+    }
+    // Fallback for preview mode
+    const baseUrl = typeof window !== 'undefined' ? window.location.origin : 'https://mylifemystory.com'
+    return `${baseUrl}/memorial/${profileData?._id || 'preview'}`
+  }
   
   const handleShare = (platform: string) => {
-    const shareUrl = typeof window !== 'undefined' ? window.location.href : ''
+    const shareUrl = generateShareUrl()
     const shareTitle = `Remembering ${profileData?.name || 'Memorial'}`
     const shareText = profileData?.bio || 'View this beautiful memorial tribute'
     
@@ -444,11 +466,16 @@ export default function MemorialPage() {
     setShowShareMenu(false)
   }
 
-  const handleCopyLink = () => {
-    const shareUrl = typeof window !== 'undefined' ? window.location.href : ''
-    navigator.clipboard.writeText(shareUrl)
-    toast.success('Link copied to clipboard!')
-    setShowShareMenu(false)
+  const handleCopyLink = async () => {
+    try {
+      const shareUrl = generateShareUrl()
+      await urlService.copyToClipboard(shareUrl)
+      toast.success('Link copied to clipboard!')
+      setShowShareMenu(false)
+    } catch (error) {
+      console.error('Copy failed:', error)
+      toast.error('Failed to copy link')
+    }
   }
 
   const handleLike = async () => {
@@ -1212,6 +1239,28 @@ export default function MemorialPage() {
                     )}
                   </div>
                 )}
+              </div>
+
+              {/* QR Code Section */}
+              <div className="bg-white rounded-2xl shadow-xl p-6">
+                <h3 className="text-xl font-bold mb-4 text-[#425586] flex items-center gap-2">
+                  <QrCode className="w-5 h-5" />
+                  Share This Profile
+                </h3>
+                <div className="text-center">
+                  <div className="inline-block p-4 bg-gray-50 rounded-xl">
+                    <QRCode 
+                      value={generateShareUrl()}
+                      size={150}
+                      level="H"
+                      fgColor="#425586"
+                      bgColor="#ffffff"
+                    />
+                  </div>
+                  <p className="text-sm text-gray-600 mt-3">
+                    Scan to view this memorial profile
+                  </p>
+                </div>
               </div>
             </div>
           </div>

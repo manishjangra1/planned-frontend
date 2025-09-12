@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import AlertDialog from "../popups/AlertDialog";
+import { urlService } from "@/app/utils/urlService";
 
 interface CreatorType {
   isProfilePublished: boolean;
@@ -33,7 +34,7 @@ const ProfilePublicationCard: React.FC<ProfilePublicationCardProps> = ({
 
   const publicUrl = useMemo(() => {
     if (typeof window !== "undefined" && creator?.publicProfileSlug) {
-      return `${window.location.origin}/public/profiles/${creator.publicProfileSlug}`;
+      return urlService.getProfileUrl(creator.publicProfileSlug);
     }
     return "";
   }, [creator]);
@@ -41,13 +42,13 @@ const ProfilePublicationCard: React.FC<ProfilePublicationCardProps> = ({
 
 const handleCopy = async (slug?: string, type?: string) => {
   try {
-    const url = slug
-      ? `${window.location.origin}/public/obituary/${slug}?type=${type}`
+    const url = slug && type
+      ? urlService.getObituaryUrl(slug, type)
       : publicUrl;
 
     if (!url) throw new Error("Invalid URL");
 
-    await navigator.clipboard.writeText(url);
+    await urlService.copyToClipboard(url);
     toast.success("Copied to clipboard!");
   } catch (error) {
     console.error("Clipboard copy failed", error);
@@ -174,10 +175,7 @@ const handleCopy = async (slug?: string, type?: string) => {
                 <div className="flex items-center gap-2">
                   <button
                     className="flex items-center justify-center w-[35px] h-[35px] text-xs bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-full transition-all duration-300 shadow-lg hover:-translate-y-0.5 focus:outline-none focus:ring-4 focus:ring-[#f5f5f5]"
-                    onClick={() => {
-                      navigator.clipboard.writeText(publicUrl);
-                      toast.success("Copied to clipboard!");
-                    }}
+                    onClick={() => handleCopy()}
                   >
                     <Copy className="w-4 h-4" />
                   </button>
@@ -245,7 +243,7 @@ const handleCopy = async (slug?: string, type?: string) => {
                         <Copy className="w-4 h-4" />
                       </button>
                       <a
-                        href={`${window.location.origin}/public/obituary/${obituary?.publicSlug}?type=${obituary?.type}`}
+                        href={urlService.getObituaryUrl(obituary?.publicSlug, obituary?.type)}
                         className="flex items-center justify-center w-[35px] h-[35px] bg-gradient-to-r from-emerald-600 to-emerald-700 text-white rounded-full hover:from-emerald-700 hover:to-emerald-800 transition-all duration-300 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 focus:outline-none focus:ring-4 focus:ring-emerald-300"
                         target="_blank"
                         rel="noopener noreferrer"

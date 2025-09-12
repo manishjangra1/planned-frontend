@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import QRCode from 'react-qr-code';
+import { urlService } from '@/app/utils/urlService';
 
 // Dynamically import BookletView to avoid SSR issues
 const BookletView = dynamic(() => import('./BookletView'), { 
@@ -52,6 +53,8 @@ interface BookletData {
     };
     qrCodeUrl?: string;
     showPageNumbers?: boolean;
+    publicSlug?: string;
+    type?: string;
 }
 
 const BookletObituaryPage = () => {
@@ -101,13 +104,6 @@ const BookletObituaryPage = () => {
         return '';
     };
     
-    // Generate unique QR code URL
-    const uniqueQrUrl = useMemo(() => {
-        const baseUrl = typeof window !== 'undefined' ? window.location.origin : '';
-        const uniqueId = obituaryId || `temp-${Date.now()}`;
-        return `${baseUrl}/memorial/${uniqueId}`;
-    }, [obituaryId]);
-
     // Initialize with empty data for new users instead of demo data
     const [bookletData, setBookletData] = useState<BookletData>({
         section1: {
@@ -134,8 +130,20 @@ const BookletObituaryPage = () => {
             serviceTime: '',
             },
         },
-        showPageNumbers: true
+        showPageNumbers: true,
+        publicSlug: '',
+        type: ''
     });
+
+    // Generate unique QR code URL
+    const uniqueQrUrl = useMemo(() => {
+        const baseUrl = typeof window !== 'undefined' ? window.location.origin : '';
+        const uniqueId = obituaryId || `temp-${Date.now()}`;
+        console.log(`bookletData`, bookletData);
+        return bookletData?.publicSlug && bookletData?.type 
+            ? urlService.getObituaryUrl(bookletData.publicSlug, bookletData.type)
+            : `${baseUrl}/memorial/${uniqueId}`;
+    }, [obituaryId, bookletData]);
 
     const createObituary = async () => {
         const token = document.cookie.split('; ').find(row => row.startsWith('token='));
@@ -259,7 +267,14 @@ const BookletObituaryPage = () => {
                         };
                     }
                     
-                    setBookletData(loadedData);
+                    // Include publicSlug and type from the API response
+                    const enhancedData = {
+                        ...loadedData,
+                        publicSlug: booklet[0].publicSlug || '',
+                        type: booklet[0].type || 'booklet'
+                    };
+                    
+                    setBookletData(enhancedData);
                     setObituaryId(booklet[0]._id);
                 }
             }

@@ -34,7 +34,7 @@ export const clientRouteRoles: Record<string, string[]> = {
   "/slideshow": ["legacy_creator"],
   "/timeline": ["legacy_creator"],
   "/gallery": ["legacy_creator", "admin"],
-  "/dashboard": ["admin", "trusted_contact", "legacy_creator"],
+  "/dashboard": ["legacy_creator"],
   "/legacy-creators": ["trusted_contact"],
   "/request": ["trusted_contact"],
   "/content-manage": ["admin"],
@@ -153,12 +153,6 @@ export const legacyCreatorItems: SidebarItem[] = [
 // Admin sidebar items
 export const adminItems: SidebarItem[] = [
   {
-    id: "dashboard",
-    label: "Dashboard",
-    icon: LayoutDashboard,
-    url: "/dashboard",
-  },
-  {
     id: "content",
     label: "Content Management",
     icon: Users,
@@ -225,12 +219,6 @@ export const adminItems: SidebarItem[] = [
 // Trusted Contact sidebar items
 export const trustedContactItems: SidebarItem[] = [
   {
-    id: "dashboard",
-    label: "Dashboard",
-    icon: LayoutDashboard,
-    url: "/dashboard",
-  },
-  {
     id: "legacy_creator",
     label: "Legacy Creators",
     icon: Users,
@@ -265,7 +253,7 @@ export const trustedContactItems: SidebarItem[] = [
 
 // Default routes for different roles
 export const defaultRoutes = {
-  admin: "/dashboard",
-  trusted_contact: "/dashboard",
+  admin: "/content-manage",
+  trusted_contact: "/legacy-creators",
   legacy_creator: "/dashboard",
 };

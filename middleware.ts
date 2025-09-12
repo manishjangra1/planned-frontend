@@ -470,6 +470,16 @@ export async function middleware(request: NextRequest) {
     }
   }
 
+  // Redirect trusted contacts away from dashboard to legacy-creators
+  if (pathname === "/dashboard" && role === "trusted_contact") {
+    return NextResponse.redirect(new URL("/legacy-creators", request.url));
+  }
+
+  // Redirect admin away from dashboard to content-manage
+  if (pathname === "/dashboard" && role === "admin") {
+    return NextResponse.redirect(new URL("/content-manage", request.url));
+  }
+
   // NEW: Plan-based access control for legacy_creator role
   if (token && role === "legacy_creator") {
     // Check if this is a plan-required route

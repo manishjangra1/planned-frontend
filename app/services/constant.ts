@@ -55,7 +55,7 @@ export const clientRouteRoles: { [path: string]: string[] } = {
   "/slideshow": ["Admin", "trusted_contact", "user"],
   "/timeline": ["Admin", "trusted_contact", "user"],
   "/gallery": ["Admin", "trusted_contact", "user"],
-  "/dashboard": ["Admin", "trusted_contact", "user"],
+  "/dashboard": ["user"],
   // Add more as needed
 };
 

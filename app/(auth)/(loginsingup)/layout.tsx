@@ -67,9 +67,12 @@ export default function LoginSignupLayout({ children }: { children: React.ReactN
                 toast.success(`Successfully logged in with ${provider}`);
 
                 // Redirect based on role
-                const redirectPath = ["admin", "super-admin"].includes(userData.user?.role)
-                    ? "/content-manage"
-                    : "/dashboard";
+                let redirectPath = "/dashboard";
+                if (["admin", "super-admin"].includes(userData.user?.role)) {
+                    redirectPath = "/content-manage";
+                } else if (userData.user?.role === "trusted_contact") {
+                    redirectPath = "/legacy-creators";
+                }
 
                 process.env.NODE_ENV === "production"
                     ? (window.location.href = redirectPath)

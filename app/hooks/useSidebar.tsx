@@ -179,6 +179,13 @@ export const useSidebar = (setShowLogoutDialog: (show: boolean) => void) => {
     }
 
     handleRouteRedirection(pathname, userInfo?.role, router);
+    
+    // Additional redirect logic for dashboard access
+    if (pathname === "/dashboard" && userInfo?.role === "trusted_contact") {
+      router.push("/legacy-creators");
+    } else if (pathname === "/dashboard" && userInfo?.role === "admin") {
+      router.push("/content-manage");
+    }
   }, [pathname, userInfo?.role, router, state.isHydrated, hasActivePlan]);
 
   // Ensure expanded on small screens

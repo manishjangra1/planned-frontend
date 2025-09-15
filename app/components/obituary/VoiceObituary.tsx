@@ -21,6 +21,7 @@ import { toast } from "sonner";
 import FeatureGate from "../packages/FeatureGate";
 import packageServiceInstance from "@/app/services/packageService";
 import { urlService } from "@/app/utils/urlService";
+import { triggerDownload } from "@/app/utils/domUtils";
 
 const VoiceObituary = ({ data, loading, isPublic = false }: any) => {
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -109,15 +110,7 @@ const VoiceObituary = ({ data, loading, isPublic = false }: any) => {
           await packageServiceInstance.trackDownload('voice_obituary', data._id || 'unknown');
         }
         
-        const link = document.createElement('a');
-        link.href = data.content.selectedMedia.downloadUrl;
-        link.download = `memorial-${data?.user?.name || 'audio'}.mp3`;
-        document.body.appendChild(link);
-        link.click();
-        // Safe removal - check if element is still a child before removing
-        if (document.body.contains(link)) {
-            document.body.removeChild(link);
-        }
+        triggerDownload(data.content.selectedMedia.downloadUrl, `memorial-${data?.user?.name || 'audio'}.mp3`);
         
         // Get remaining downloads only for authenticated users
         if (!isPublic) {

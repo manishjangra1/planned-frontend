@@ -1,6 +1,7 @@
 import React, { useState, useRef, useCallback, useEffect } from 'react';
 import { Play, Square, Download, Video, Check } from 'lucide-react';
 import Button from '../ui/Button';
+import { triggerDownload } from '../../utils/domUtils';
 
 
 const VideoCapture = ({ setOpenCaptureType, setCapturedFile }: CaptureMediaTypes) => {
@@ -108,15 +109,7 @@ const VideoCapture = ({ setOpenCaptureType, setCapturedFile }: CaptureMediaTypes
 
     const downloadVideo = useCallback(() => {
         if (recordedVideo) {
-            const a = document.createElement('a');
-            a.href = recordedVideo;
-            a.download = `recorded-video-${Date.now()}.webm`;
-            document.body.appendChild(a);
-            a.click();
-            // Safe removal - check if element is still a child before removing
-            if (document.body.contains(a)) {
-                document.body.removeChild(a);
-            }
+            triggerDownload(recordedVideo, `recorded-video-${Date.now()}.webm`);
         }
     }, [recordedVideo]);
 

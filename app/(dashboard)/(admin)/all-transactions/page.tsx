@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { triggerDownload } from '@/app/utils/domUtils';
 import {
     Box,
     Typography,
@@ -181,15 +182,7 @@ const AllTransactionsPage = () => {
 
         const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.setAttribute('download', `transactions-${new Date().toISOString().split('T')[0]}.csv`);
-        document.body.appendChild(link);
-        link.click();
-        // Safe removal - check if element is still a child before removing
-        if (document.body.contains(link)) {
-            document.body.removeChild(link);
-        }
+        triggerDownload(url, `transactions-${new Date().toISOString().split('T')[0]}.csv`);
         URL.revokeObjectURL(url);
 
         toast.success('Exported filtered transactions successfully');

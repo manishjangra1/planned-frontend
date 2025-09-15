@@ -4,6 +4,7 @@ import { usePageAccess } from '@/app/hooks/usePageAccess';
 import AllMediaDialog from '@/app/components/obituary/AllMediaDialog';
 import appServiceInstance from '@/app/services/AppServices';
 import FeatureGate from '@/app/components/packages/FeatureGate';
+import { triggerDownload } from '@/app/utils/domUtils';
 import { 
   ExternalLink, 
   Mic, 
@@ -263,15 +264,7 @@ const VoiceObituaryPage = () => {
     }
 
     const audioUrl = selectedMedia?.downloadUrl || recordedAudioUrl;
-    const link = document.createElement('a');
-    link.href = audioUrl;
-    link.download = `voice-obituary-${Date.now()}.mp3`;
-    document.body.appendChild(link);
-    link.click();
-    // Safe removal - check if element is still a child before removing
-    if (document.body.contains(link)) {
-        document.body.removeChild(link);
-    }
+    triggerDownload(audioUrl, `voice-obituary-${Date.now()}.mp3`);
     toast.success('Audio obituary downloaded!');
   };
 

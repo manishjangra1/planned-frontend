@@ -25,18 +25,36 @@ export const safeAppendChild = (element: Element, parent: Element = document.bod
 };
 
 /**
- * Creates a download link, triggers download, and safely cleans up
+ * Creates a download link and safely handles the download process
+ * @param url - The URL to download
+ * @param filename - The filename for the download
+ * @returns A cleanup function to remove the link
+ */
+export const createDownloadLink = (url: string, filename: string): (() => void) => {
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  link.style.display = 'none';
+  
+  return safeAppendChild(link, document.body);
+};
+
+/**
+ * Triggers a download and safely cleans up the link
  * @param url - The URL to download
  * @param filename - The filename for the download
  */
 export const triggerDownload = (url: string, filename: string): void => {
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = filename;
+  const cleanup = createDownloadLink(url, filename);
+  const link = document.querySelector(`a[href="${url}"]`) as HTMLAnchorElement;
   
-  const cleanup = safeAppendChild(link);
-  link.click();
-  cleanup();
+  if (link) {
+    link.click();
+    // Use setTimeout to ensure the click event is processed before cleanup
+    setTimeout(() => {
+      cleanup();
+    }, 100);
+  }
 };
 
 /**
@@ -49,4 +67,16 @@ export const safeRemoveElementById = (elementId: string, parent: Element = docum
   if (element) {
     safeRemoveChild(element, parent);
   }
+};
+
+/**
+ * Safely removes all elements matching a selector
+ * @param selector - CSS selector for elements to remove
+ * @param parent - The parent element (defaults to document.body)
+ */
+export const safeRemoveElementsBySelector = (selector: string, parent: Element = document.body): void => {
+  const elements = parent.querySelectorAll(selector);
+  elements.forEach(element => {
+    safeRemoveChild(element, parent);
+  });
 };

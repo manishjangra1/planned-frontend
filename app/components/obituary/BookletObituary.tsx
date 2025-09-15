@@ -12,6 +12,7 @@ import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
 import { toast } from 'sonner';
 import { urlService } from '@/app/utils/urlService';
+import { safeRemoveElementById, triggerDownload } from '@/app/utils/domUtils';
 
 interface BookletProps {
     data: any;
@@ -430,9 +431,7 @@ const BookletObituary: React.FC<BookletProps> = ({ data, loading, isPublic = fal
             }
 
             // Clean up - safe removal
-            if (document.body.contains(printContainer)) {
-                document.body.removeChild(printContainer);
-            }
+            safeRemoveElementById('print-booklet');
 
             // Save the PDF
             pdf.save(`memorial-booklet-${data?.publicSlug || 'memorial'}.pdf`);
@@ -442,10 +441,7 @@ const BookletObituary: React.FC<BookletProps> = ({ data, loading, isPublic = fal
             toast.error('Failed to export PDF. Please try again.');
             
             // Clean up on error - safe removal
-            const printContainer = document.getElementById('print-booklet');
-            if (printContainer && document.body.contains(printContainer)) {
-                document.body.removeChild(printContainer);
-            }
+            safeRemoveElementById('print-booklet');
         } finally {
             setIsExporting(false);
         }
@@ -497,11 +493,7 @@ const BookletObituary: React.FC<BookletProps> = ({ data, loading, isPublic = fal
                                         link.href = data?.content?.downloadUrl || '#';
                                         link.download = `${data?.user?.name || 'memorial'}_booklet.pdf`;
                                         document.body.appendChild(link);
-                                        link.click();
-                                        // Safe removal - check if element is still a child before removing
-                                        if (document.body.contains(link)) {
-                                            document.body.removeChild(link);
-                                        }
+                                        triggerDownload(link.href, link.download);
                                     }}
                                     className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
                                 >

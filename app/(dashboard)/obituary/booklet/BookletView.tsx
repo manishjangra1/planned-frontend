@@ -10,6 +10,7 @@ import QRCode from 'react-qr-code';
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
 import { toast } from 'sonner';
+import { safeRemoveElementById } from '@/app/utils/domUtils';
 
 interface BookletProps {
     bookletData: any;
@@ -396,9 +397,7 @@ const BookletView: React.FC<BookletProps> = ({ bookletData, obituaryId }) => {
             }
 
             // Clean up - safe removal
-            if (document.body.contains(printContainer)) {
-                document.body.removeChild(printContainer);
-            }
+            safeRemoveElementById('print-booklet');
 
             // Save the PDF
             pdf.save(`memorial-booklet-${obituaryId || 'draft'}.pdf`);
@@ -408,10 +407,7 @@ const BookletView: React.FC<BookletProps> = ({ bookletData, obituaryId }) => {
             toast.error('Failed to export PDF. Please try again.');
             
             // Clean up on error
-            const printContainer = document.getElementById('print-booklet');
-            if (printContainer && document.body.contains(printContainer)) {
-                document.body.removeChild(printContainer);
-            }
+            safeRemoveElementById('print-booklet');
         } finally {
             setIsExporting(false);
         }

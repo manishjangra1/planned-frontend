@@ -1,6 +1,7 @@
 import React, { useState, useRef, useCallback } from 'react';
 import { Mic, MicOff, Download } from 'lucide-react';
 import Button from '../ui/Button';
+import { triggerDownload } from '../../utils/domUtils';
 
 const AudioCapture = ({ setOpenCaptureType, setCapturedFile }: CaptureMediaTypes) => {
     const [isRecording, setIsRecording] = useState(false);
@@ -72,17 +73,7 @@ const AudioCapture = ({ setOpenCaptureType, setCapturedFile }: CaptureMediaTypes
 
     const downloadAudio = useCallback(() => {
         if (recordedAudio) {
-            const a = document.createElement('a');
-            a.href = recordedAudio;
-            a.download = `recorded-audio-${Date.now()}.webm`;
-            document.body.appendChild(a);
-            a.click();
-            // Safe removal - check if element is still a child before removing
-            if (document.body.contains(a)) {
-                document.body.removeChild(a);
-            }
-
-
+            triggerDownload(recordedAudio, `recorded-audio-${Date.now()}.webm`);
         }
     }, [recordedAudio]);
 

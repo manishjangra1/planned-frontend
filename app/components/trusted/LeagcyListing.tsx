@@ -11,12 +11,62 @@ import Skeleton from '@mui/material/Skeleton';
 import { Tooltip, Box, Typography, Avatar, Menu, MenuItem } from '@mui/material';
 import { ChevronDown, ExternalLink, Users } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 
 const LeagcyListing = ({ userData, loading }: any) => {
     const router = useRouter();
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
     const [selectedUser, setSelectedUser] = useState<string | null>(null);
     const open = Boolean(anchorEl);
+
+    // Debug logging
+    React.useEffect(() => {
+        console.log('LeagcyListing received userData:', userData);
+        if (userData && userData.length > 0) {
+            console.log('First user data structure:', userData[0]);
+            console.log('User ID fields:', {
+                _id: userData[0]._id,
+                id: userData[0].id,
+                hasId: !!(userData[0]._id || userData[0].id)
+            });
+        }
+    }, [userData]);
+
+    // Robust navigation function
+    const handleNavigateToDetails = (user: any) => {
+        console.log('handleNavigateToDetails called with user:', user);
+        const userId = user._id || user.id;
+        
+        if (!userId) {
+            console.error('No user ID found for user:', user);
+            alert('Error: User ID not found');
+            return;
+        }
+        
+        const targetPath = `/legacy-creators/${userId}`;
+        console.log('Attempting to navigate to:', targetPath);
+        
+        // Try multiple navigation methods
+        try {
+            // Method 1: Next.js router
+            router.push(targetPath);
+            console.log('Router.push called successfully');
+        } catch (error) {
+            console.error('Router.push failed:', error);
+            
+            try {
+                // Method 2: Window location
+                console.log('Trying window.location.href');
+                window.location.href = targetPath;
+            } catch (windowError) {
+                console.error('Window.location.href failed:', windowError);
+                
+                // Method 3: Window open
+                console.log('Trying window.open');
+                window.open(targetPath, '_self');
+            }
+        }
+    };
 
 
     // const handleClick = (event: React.MouseEvent<HTMLDivElement>) => {
@@ -243,36 +293,44 @@ const LeagcyListing = ({ userData, loading }: any) => {
 
                                                         {/* Detail Button */}
                                                         <Tooltip title="User Detail" placement="top">
-                                                            <Box
-                                                                sx={{
-                                                                    background: 'linear-gradient(135deg, #e8f5e8 0%, #c8e6c9 100%)',
-                                                                    cursor: 'pointer',
-                                                                    padding: '8px 16px',
-                                                                    borderRadius: 3,
-                                                                    border: '1px solid #66bb6a',
-                                                                    transition: 'all 0.3s ease-in-out',
-                                                                    '&:hover': {
-                                                                        transform: 'translateY(-3px)',
-                                                                        boxShadow: '0 8px 25px rgba(102, 187, 106, 0.4)',
-                                                                        background: 'linear-gradient(135deg, #c8e6c9 0%, #66bb6a 100%)'
-                                                                    },
-                                                                    display: {  md: 'block' }
-                                                                }}
-                                                                onClick={() => router.push(`/legacy-creators/${user._id || user.id}`)}
+                                                            <Link 
+                                                                href={`/legacy-creators/${user._id || user.id}`}
+                                                                style={{ textDecoration: 'none' }}
                                                             >
-                                                                <Typography
+                                                                <Box
                                                                     sx={{
-                                                                        fontSize: '0.75rem',
-                                                                        fontWeight: 600,
-                                                                        color: '#15803d',
-                                                                        display: 'flex',
-                                                                        alignItems: 'center',
-                                                                        gap: 0.5
+                                                                        background: 'linear-gradient(135deg, #e8f5e8 0%, #c8e6c9 100%)',
+                                                                        cursor: 'pointer',
+                                                                        padding: '8px 16px',
+                                                                        borderRadius: 3,
+                                                                        border: '1px solid #66bb6a',
+                                                                        transition: 'all 0.3s ease-in-out',
+                                                                        '&:hover': {
+                                                                            transform: 'translateY(-3px)',
+                                                                            boxShadow: '0 8px 25px rgba(102, 187, 106, 0.4)',
+                                                                            background: 'linear-gradient(135deg, #c8e6c9 0%, #66bb6a 100%)'
+                                                                        },
+                                                                        display: {  md: 'block' }
+                                                                    }}
+                                                                    onClick={(e) => {
+                                                                        e.preventDefault();
+                                                                        handleNavigateToDetails(user);
                                                                     }}
                                                                 >
-                                                                    Details <ExternalLink size={14} />
-                                                                </Typography>
-                                                            </Box>
+                                                                    <Typography
+                                                                        sx={{
+                                                                            fontSize: '0.75rem',
+                                                                            fontWeight: 600,
+                                                                            color: '#15803d',
+                                                                            display: 'flex',
+                                                                            alignItems: 'center',
+                                                                            gap: 0.5
+                                                                        }}
+                                                                    >
+                                                                        Details <ExternalLink size={14} />
+                                                                    </Typography>
+                                                                </Box>
+                                                            </Link>
                                                         </Tooltip>
                                                     </Box>
                                                 </TableCell>

@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
 import appServiceInstance from "@/app/services/AppServices";
 import { useTrustedContactAccess } from "@/app/hooks/useTrustedContactAccess";
@@ -93,6 +93,9 @@ const CreatorDetailPage = () => {
     deleteLoading: false,
     publishLoading: false,
   });
+  
+  // Add a ref to track if component is mounted to prevent state updates after unmount
+  const isMountedRef = useRef(true);
   // Data Fetching
   const fetchCreatorDetails = async () => {
     if (!params.id) return;
@@ -306,41 +309,63 @@ const CreatorDetailPage = () => {
       return;
     }
     
+    console.log('🔄 Starting publish/unpublish operation:', { isPublished, creatorId: params.id });
+    
     setAllLoading((prev) => ({ ...prev, publishLoading: true }));
     
     try {
       if (isPublished) {
+        console.log('📤 Unpublishing profile...');
         response = await appServiceInstance.handleUnPublish(params.id as string);
       } else {
+        console.log('📤 Publishing profile...');
         response = await appServiceInstance.handlePublish(params.id as string);
       }
       
+      console.log('📥 Publish/Unpublish response:', response);
+      
       // Check if response exists and has the expected structure
       if (response && response.status === 200) {
+        console.log('✅ Publish/Unpublish successful');
         toast.success(response?.data?.message || `Profile ${isPublished ? 'unpublished' : 'published'} successfully`);
-        // Safely refresh creator details
-        try {
-          await fetchCreatorDetails();
-        } catch (refreshError) {
-          console.error('Error refreshing creator details:', refreshError);
-          // Don't show error to user as the main operation was successful
-        }
+        
+        // Safely refresh creator details with a small delay to prevent race conditions
+        setTimeout(async () => {
+          // Only proceed if component is still mounted
+          if (!isMountedRef.current) {
+            console.log('🚫 Component unmounted, skipping refresh');
+            return;
+          }
+          
+          try {
+            console.log('🔄 Refreshing creator details...');
+            await fetchCreatorDetails();
+            console.log('✅ Creator details refreshed successfully');
+          } catch (refreshError) {
+            console.error('❌ Error refreshing creator details:', refreshError);
+            // Don't show error to user as the main operation was successful
+          }
+        }, 100);
       } else {
         // Handle different error scenarios
         const errorMessage = response?.data?.message || 
                            response?.message || 
                            `Failed to ${isPublished ? 'unpublish' : 'publish'} profile`;
+        console.error('❌ Publish/Unpublish error:', response);
         toast.error(errorMessage);
-        console.error('Publish/Unpublish error:', response);
       }
     } catch (error: any) {
-      console.error('Publish/Unpublish API error:', error);
+      console.error('❌ Publish/Unpublish API error:', error);
       const errorMessage = error?.response?.data?.message || 
                           error?.message || 
                           `Failed to ${isPublished ? 'unpublish' : 'publish'} profile`;
       toast.error(errorMessage);
     } finally {
-      setAllLoading((prev) => ({ ...prev, publishLoading: false }));
+      console.log('🏁 Publish/Unpublish operation completed');
+      // Only update state if component is still mounted
+      if (isMountedRef.current) {
+        setAllLoading((prev) => ({ ...prev, publishLoading: false }));
+      }
     }
   };
   // Effects
@@ -352,6 +377,8 @@ const CreatorDetailPage = () => {
   // Cleanup effect to prevent memory leaks
   useEffect(() => {
     return () => {
+      // Mark component as unmounted
+      isMountedRef.current = false;
       // Cleanup any pending operations when component unmounts
       setAllLoading({
         uploadLoading: false,
@@ -360,6 +387,36 @@ const CreatorDetailPage = () => {
         deleteLoading: false,
         publishLoading: false,
       });
+    };
+  }, []);
+
+  // Error boundary effect to catch any DOM-related errors
+  useEffect(() => {
+    const handleError = (event: ErrorEvent) => {
+      if (event.error?.message?.includes('removeChild') || 
+          event.error?.message?.includes('DOMException')) {
+        console.error('🚨 DOM Error caught:', event.error);
+        // Prevent the error from crashing the app
+        event.preventDefault();
+        return false;
+      }
+    };
+
+    const handleUnhandledRejection = (event: PromiseRejectionEvent) => {
+      if (event.reason?.message?.includes('removeChild') || 
+          event.reason?.message?.includes('DOMException')) {
+        console.error('🚨 DOM Promise Rejection caught:', event.reason);
+        // Prevent the error from crashing the app
+        event.preventDefault();
+      }
+    };
+
+    window.addEventListener('error', handleError);
+    window.addEventListener('unhandledrejection', handleUnhandledRejection);
+
+    return () => {
+      window.removeEventListener('error', handleError);
+      window.removeEventListener('unhandledrejection', handleUnhandledRejection);
     };
   }, []);
   // Helper Components

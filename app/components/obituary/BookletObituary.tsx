@@ -488,12 +488,17 @@ const BookletObituary: React.FC<BookletProps> = ({ data, loading, isPublic = fal
                             {isPublic ? (
                                 <button
                                     onClick={() => {
-                                        // Simple download for public pages
+                                        // Simple download for public pages - using safe DOM manipulation
                                         const link = document.createElement('a');
                                         link.href = data?.content?.downloadUrl || '#';
                                         link.download = `${data?.user?.name || 'memorial'}_booklet.pdf`;
+                                        link.style.display = 'none';
                                         document.body.appendChild(link);
-                                        triggerDownload(link.href, link.download);
+                                        link.click();
+                                        // Use safe removal
+                                        if (document.body.contains(link)) {
+                                            document.body.removeChild(link);
+                                        }
                                     }}
                                     className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
                                 >

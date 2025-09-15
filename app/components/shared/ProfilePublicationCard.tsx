@@ -50,18 +50,25 @@ const handleCopy = async (slug?: string, type?: string) => {
 
     if (!url) throw new Error("Invalid URL");
 
+    console.log('📋 Copying URL to clipboard:', url);
     await urlService.copyToClipboard(url);
     toast.success("Copied to clipboard!");
   } catch (error) {
-    console.error("Clipboard copy failed", error);
+    console.error("❌ Clipboard copy failed", error);
     toast.error("Copy failed. Please try manually.");
   }
 };
 
 
   const handleUnpublish = () => {
-    handlePublishProfile();
-    setOpen(false);
+    try {
+      console.log('🔄 ProfilePublicationCard: Starting publish/unpublish operation');
+      handlePublishProfile();
+      setOpen(false);
+    } catch (error) {
+      console.error('❌ ProfilePublicationCard: Error in handleUnpublish:', error);
+      toast.error('An error occurred. Please try again.');
+    }
   };
 
   console.log(creator);

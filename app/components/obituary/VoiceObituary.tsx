@@ -114,7 +114,10 @@ const VoiceObituary = ({ data, loading, isPublic = false }: any) => {
         link.download = `memorial-${data?.user?.name || 'audio'}.mp3`;
         document.body.appendChild(link);
         link.click();
-        document.body.removeChild(link);
+        // Safe removal - check if element is still a child before removing
+        if (document.body.contains(link)) {
+            document.body.removeChild(link);
+        }
         
         // Get remaining downloads only for authenticated users
         if (!isPublic) {

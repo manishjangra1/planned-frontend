@@ -18,7 +18,7 @@ const PricingPage = () => {
   
   const fetchPackages = async () => {
     try {
-      const response = await axios.get(`${process.env.NEXT_PUBLIC_BASE_URL}/api/v1/packages`);
+      const response = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/packages`);
       if (response.data?.data) {
         const sorted = response.data.data.sort((a: any, b: any) => a.sortOrder - b.sortOrder);
         setPackagesData(sorted);

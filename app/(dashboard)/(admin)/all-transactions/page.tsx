@@ -186,7 +186,10 @@ const AllTransactionsPage = () => {
         link.setAttribute('download', `transactions-${new Date().toISOString().split('T')[0]}.csv`);
         document.body.appendChild(link);
         link.click();
-        document.body.removeChild(link);
+        // Safe removal - check if element is still a child before removing
+        if (document.body.contains(link)) {
+            document.body.removeChild(link);
+        }
         URL.revokeObjectURL(url);
 
         toast.success('Exported filtered transactions successfully');

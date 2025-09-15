@@ -1,4 +1,5 @@
-const apiURL = process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_BASE_URL + "/api/v1";
+// const apiURL = process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_BASE_URL + "/api/v1";
+const apiURL = process.env.NEXT_PUBLIC_API_URL
 
 const ApiConfig = {
   base: apiURL,  // Add base URL for services to use

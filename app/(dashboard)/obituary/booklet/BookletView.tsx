@@ -395,8 +395,10 @@ const BookletView: React.FC<BookletProps> = ({ bookletData, obituaryId }) => {
                 }
             }
 
-            // Clean up
-            document.body.removeChild(printContainer);
+            // Clean up - safe removal
+            if (document.body.contains(printContainer)) {
+                document.body.removeChild(printContainer);
+            }
 
             // Save the PDF
             pdf.save(`memorial-booklet-${obituaryId || 'draft'}.pdf`);
@@ -407,7 +409,7 @@ const BookletView: React.FC<BookletProps> = ({ bookletData, obituaryId }) => {
             
             // Clean up on error
             const printContainer = document.getElementById('print-booklet');
-            if (printContainer) {
+            if (printContainer && document.body.contains(printContainer)) {
                 document.body.removeChild(printContainer);
             }
         } finally {

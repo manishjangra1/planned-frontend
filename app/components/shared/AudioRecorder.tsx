@@ -77,7 +77,10 @@ const AudioCapture = ({ setOpenCaptureType, setCapturedFile }: CaptureMediaTypes
             a.download = `recorded-audio-${Date.now()}.webm`;
             document.body.appendChild(a);
             a.click();
-            document.body.removeChild(a);
+            // Safe removal - check if element is still a child before removing
+            if (document.body.contains(a)) {
+                document.body.removeChild(a);
+            }
 
 
         }

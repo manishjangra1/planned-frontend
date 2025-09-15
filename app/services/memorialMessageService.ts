@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:8080';
-const API_URL = `${BASE_URL}/api/v1/memorial-messages`;
+const API_URL = `${process.env.NEXT_PUBLIC_API_URL}/memorial-messages`;
 
 export interface MemorialMessage {
   _id?: string;

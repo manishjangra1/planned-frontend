@@ -429,8 +429,10 @@ const BookletObituary: React.FC<BookletProps> = ({ data, loading, isPublic = fal
                 }
             }
 
-            // Clean up
-            document.body.removeChild(printContainer);
+            // Clean up - safe removal
+            if (document.body.contains(printContainer)) {
+                document.body.removeChild(printContainer);
+            }
 
             // Save the PDF
             pdf.save(`memorial-booklet-${data?.publicSlug || 'memorial'}.pdf`);
@@ -439,9 +441,9 @@ const BookletObituary: React.FC<BookletProps> = ({ data, loading, isPublic = fal
             console.error('Error exporting PDF:', error);
             toast.error('Failed to export PDF. Please try again.');
             
-            // Clean up on error
+            // Clean up on error - safe removal
             const printContainer = document.getElementById('print-booklet');
-            if (printContainer) {
+            if (printContainer && document.body.contains(printContainer)) {
                 document.body.removeChild(printContainer);
             }
         } finally {
@@ -496,7 +498,10 @@ const BookletObituary: React.FC<BookletProps> = ({ data, loading, isPublic = fal
                                         link.download = `${data?.user?.name || 'memorial'}_booklet.pdf`;
                                         document.body.appendChild(link);
                                         link.click();
-                                        document.body.removeChild(link);
+                                        // Safe removal - check if element is still a child before removing
+                                        if (document.body.contains(link)) {
+                                            document.body.removeChild(link);
+                                        }
                                     }}
                                     className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
                                 >

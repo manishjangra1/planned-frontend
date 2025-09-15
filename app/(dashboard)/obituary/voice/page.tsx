@@ -268,7 +268,10 @@ const VoiceObituaryPage = () => {
     link.download = `voice-obituary-${Date.now()}.mp3`;
     document.body.appendChild(link);
     link.click();
-    document.body.removeChild(link);
+    // Safe removal - check if element is still a child before removing
+    if (document.body.contains(link)) {
+        document.body.removeChild(link);
+    }
     toast.success('Audio obituary downloaded!');
   };
 

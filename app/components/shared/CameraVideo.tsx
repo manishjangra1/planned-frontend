@@ -113,7 +113,10 @@ const VideoCapture = ({ setOpenCaptureType, setCapturedFile }: CaptureMediaTypes
             a.download = `recorded-video-${Date.now()}.webm`;
             document.body.appendChild(a);
             a.click();
-            document.body.removeChild(a);
+            // Safe removal - check if element is still a child before removing
+            if (document.body.contains(a)) {
+                document.body.removeChild(a);
+            }
         }
     }, [recordedVideo]);
 

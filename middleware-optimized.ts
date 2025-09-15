@@ -85,7 +85,7 @@ async function hasActivePlan(token: string): Promise<boolean> {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 2000);
 
-    const response = await fetch(`${baseURL}/api/v1/subscription`, {
+    const response = await fetch(`${baseURL}/subscription`, {
       headers: { Authorization: `Bearer ${token}` },
       signal: controller.signal,
     });

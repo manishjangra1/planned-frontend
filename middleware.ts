@@ -308,11 +308,11 @@ const checkUserPlanStatus = async (token: string): Promise<{ hasActivePlan: bool
     try {
       // Check user info and plan status with timeout
       const [userResponse, planResponse] = await Promise.allSettled([
-        fetch(`${baseURL}/api/v1/auth/me`, {
+        fetch(`${baseURL}/auth/me`, {
           headers: { Authorization: `Bearer ${token}` },
           signal: controller.signal
         }),
-        fetch(`${baseURL}/api/v1/subscription`, {
+        fetch(`${baseURL}/subscription`, {
           headers: { Authorization: `Bearer ${token}` },
           signal: controller.signal
         })
@@ -394,7 +394,7 @@ const refreshToken = async (
     const timeoutId = setTimeout(() => controller.abort(), 5000); // 5 second timeout
 
     try {
-      const response = await fetch(`${baseURL}/api/v1/auth/refresh-token`, {
+      const response = await fetch(`${baseURL}/auth/refresh-token`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -490,7 +490,7 @@ const validateTrustedContactAccess = async (token: string, creatorId: string): P
       return false;
     }
 
-    const apiUrl = `${baseURL}/api/v1/trusted-contacts/legacy-creators/${creatorId}/profile`;
+    const apiUrl = `${baseURL}/trusted-contacts/legacy-creators/${creatorId}/profile`;
     console.log('🔍 validateTrustedContactAccess: API URL:', apiUrl);
 
     // Use timeout to prevent hanging requests

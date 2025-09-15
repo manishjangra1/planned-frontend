@@ -1,6 +1,7 @@
 // hooks/usePackageFeatures.ts
 // New hook to check features from actual package subscription instead of static config
 
+"use client";
 import { useEffect, useState } from 'react';
 import packageServiceInstance from '../services/packageService';
 

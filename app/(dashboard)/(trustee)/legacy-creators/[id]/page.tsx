@@ -595,8 +595,15 @@ const CreatorDetailPage = () => {
   );
   const [open, setOpen] = useState(false);
 
+  // Debug logging
+  console.log('🔍 CreatorDetailPage: Render state');
+  console.log('🔍 CreatorDetailPage: isValidating:', isValidating);
+  console.log('🔍 CreatorDetailPage: hasAccess:', hasAccess);
+  console.log('🔍 CreatorDetailPage: params.id:', params.id);
+
   // Show loading while validating access
   if (isValidating) {
+    console.log('🔍 CreatorDetailPage: Showing loading state');
     return (
       <div className="flex items-center justify-center min-h-[400px]">
         <div className="text-center">
@@ -609,8 +616,11 @@ const CreatorDetailPage = () => {
 
   // Don't render anything if access is denied (redirect will happen in hook)
   if (hasAccess === false) {
+    console.log('🔍 CreatorDetailPage: Access denied, not rendering');
     return null;
   }
+
+  console.log('🔍 CreatorDetailPage: Rendering main content');
 
   return (
     <>

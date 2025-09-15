@@ -1,4 +1,5 @@
 
+"use client";
 import { useEffect, useState, useCallback } from 'react'
 import appServiceInstance from '../services/AppServices';
 import { useAppDispatch } from '../store/hooks';

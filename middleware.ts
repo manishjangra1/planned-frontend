@@ -469,23 +469,37 @@ setInterval(cleanupCache, 5 * 60 * 1000);
 // Function to validate if trusted contact has access to a specific legacy creator (with caching)
 const validateTrustedContactAccess = async (token: string, creatorId: string): Promise<boolean> => {
   try {
+    console.log('🔍 validateTrustedContactAccess: Starting validation');
+    console.log('🔍 validateTrustedContactAccess: Creator ID:', creatorId);
+    console.log('🔍 validateTrustedContactAccess: Token length:', token?.length);
+    
     const cacheKey = `${token}:${creatorId}`;
     
     // Check cache first
     const cached = trustedContactAccessCache.get(cacheKey);
     if (cached && Date.now() - cached.timestamp < TRUSTED_ACCESS_CACHE_DURATION) {
+      console.log('🔍 validateTrustedContactAccess: Using cached result:', cached.hasAccess);
       return cached.hasAccess;
     }
 
     const baseURL = process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_BASE_URL;
-    if (!baseURL) return false;
+    console.log('🔍 validateTrustedContactAccess: Base URL:', baseURL);
+    
+    if (!baseURL) {
+      console.log('❌ validateTrustedContactAccess: No base URL found');
+      return false;
+    }
+
+    const apiUrl = `${baseURL}/api/v1/trusted-contacts/legacy-creators/${creatorId}/profile`;
+    console.log('🔍 validateTrustedContactAccess: API URL:', apiUrl);
 
     // Use timeout to prevent hanging requests
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 3000); // 3 second timeout
 
     try {
-      const response = await fetch(`${baseURL}/api/v1/trusted-contacts/legacy-creators/${creatorId}/profile`, {
+      console.log('📡 validateTrustedContactAccess: Making API request...');
+      const response = await fetch(apiUrl, {
         method: 'GET',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -496,18 +510,23 @@ const validateTrustedContactAccess = async (token: string, creatorId: string): P
 
       clearTimeout(timeoutId);
 
+      console.log('📡 validateTrustedContactAccess: Response status:', response.status);
+      console.log('📡 validateTrustedContactAccess: Response ok:', response.ok);
+      
       const hasAccess = response.ok;
       
       // Cache the result
       trustedContactAccessCache.set(cacheKey, { hasAccess, timestamp: Date.now() });
+      console.log('🔍 validateTrustedContactAccess: Cached result:', hasAccess);
 
       return hasAccess;
     } catch (error) {
       clearTimeout(timeoutId);
+      console.error('❌ validateTrustedContactAccess: API request error:', error);
       throw error;
     }
   } catch (error) {
-    console.error('Error validating trusted contact access:', error);
+    console.error('❌ validateTrustedContactAccess: General error:', error);
     return false;
   }
 };
@@ -655,16 +674,27 @@ export async function middleware(request: NextRequest) {
     const pathSegments = pathname.split('/');
     const creatorId = pathSegments[2]; // /legacy-creators/[id] -> pathSegments[2] is the ID
     
+    console.log('🔍 Middleware: Validating trusted contact access');
+    console.log('🔍 Middleware: Pathname:', pathname);
+    console.log('🔍 Middleware: Creator ID:', creatorId);
+    console.log('🔍 Middleware: Token exists:', !!token);
+    
     if (creatorId) {
       try {
         // Validate if the trusted contact has access to this specific creator
+        console.log('🔍 Middleware: Calling validateTrustedContactAccess...');
         const hasAccess = await validateTrustedContactAccess(token, creatorId);
+        console.log('🔍 Middleware: Access result:', hasAccess);
+        
         if (!hasAccess) {
+          console.log('❌ Middleware: Access denied, redirecting to legacy-creators');
           // Redirect to legacy-creators list if no access
           return NextResponse.redirect(new URL("/legacy-creators", request.url));
+        } else {
+          console.log('✅ Middleware: Access granted, allowing request');
         }
       } catch (error) {
-        console.error('Error validating trusted contact access:', error);
+        console.error('❌ Middleware: Error validating trusted contact access:', error);
         // On error, redirect to legacy-creators list for security
         return NextResponse.redirect(new URL("/legacy-creators", request.url));
       }

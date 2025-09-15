@@ -1,3 +1,4 @@
+"use client";
 import PdfTrifold from '@/app/(previews)/(private)/my-preview/obituary/PdfTrifold'
 import React from 'react'
 import { usePageAccess } from '@/app/hooks/usePageAccess'

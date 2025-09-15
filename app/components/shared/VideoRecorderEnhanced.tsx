@@ -24,6 +24,24 @@ const VideoCaptureEnhanced: React.FC<VideoCaptureProps> = ({ setOpenCaptureType,
     const countdownRef = useRef<NodeJS.Timeout | null>(null);
     const streamRef = useRef<MediaStream | null>(null);
 
+    // Function to detect browser codec support
+    const detectCodecSupport = useCallback(() => {
+        const codecs = [
+            "video/webm;codecs=vp9,opus",
+            "video/webm;codecs=vp8,opus", 
+            "video/webm;codecs=vp9",
+            "video/webm;codecs=vp8",
+            "video/webm",
+            "video/mp4;codecs=h264,aac",
+            "video/mp4;codecs=h264",
+            "video/mp4"
+        ];
+        
+        const supported = codecs.filter(codec => MediaRecorder.isTypeSupported(codec));
+        console.log("Supported codecs:", supported);
+        return supported;
+    }, []);
+
     // Timer for recording duration
     useEffect(() => {
         if (isRecording) {
@@ -52,14 +70,33 @@ const VideoCaptureEnhanced: React.FC<VideoCaptureProps> = ({ setOpenCaptureType,
                 videoRef.current.srcObject = null;
             }
 
-            const mediaStream = await navigator.mediaDevices.getUserMedia({
-                video: { 
-                    width: { ideal: 1280 },
-                    height: { ideal: 720 },
-                    facingMode: 'user'
-                },
-                audio: true,
-            });
+            let mediaStream: MediaStream;
+            
+            try {
+                // Try to get both video and audio first
+                mediaStream = await navigator.mediaDevices.getUserMedia({
+                    video: { 
+                        width: { ideal: 1280 },
+                        height: { ideal: 720 },
+                        facingMode: 'user'
+                    },
+                    audio: {
+                        echoCancellation: true,
+                        noiseSuppression: true,
+                        autoGainControl: true
+                    },
+                });
+            } catch (audioError) {
+                console.warn("Audio access failed, trying video only:", audioError);
+                // Fallback to video only if audio fails
+                mediaStream = await navigator.mediaDevices.getUserMedia({
+                    video: { 
+                        width: { ideal: 1280 },
+                        height: { ideal: 720 },
+                        facingMode: 'user'
+                    }
+                });
+            }
 
             streamRef.current = mediaStream; // keep in ref
             setStream(mediaStream);
@@ -133,19 +170,52 @@ const VideoCaptureEnhanced: React.FC<VideoCaptureProps> = ({ setOpenCaptureType,
             return;
         }
 
+        // Check if stream has audio tracks
+        const hasAudio = activeStream.getAudioTracks().length > 0;
+        const hasVideo = activeStream.getVideoTracks().length > 0;
+
         let options: MediaRecorderOptions = {};
-        if (MediaRecorder.isTypeSupported("video/webm;codecs=vp9")) {
-            options = { mimeType: "video/webm;codecs=vp9" };
-        } else if (MediaRecorder.isTypeSupported("video/webm;codecs=vp8")) {
-            options = { mimeType: "video/webm;codecs=vp8" };
-        } else if (MediaRecorder.isTypeSupported("video/webm")) {
-            options = { mimeType: "video/webm" };
-        } else {
-            setError("This browser does not support WebM recording.");
+        
+        // Get supported codecs
+        const supportedCodecs = detectCodecSupport();
+        
+        if (supportedCodecs.length === 0) {
+            setError("This browser does not support video recording. Please use a modern browser like Chrome or Firefox.");
             return;
         }
 
+        // Select appropriate codec based on stream content
+        let selectedCodec: string;
+        
+        if (hasAudio && hasVideo) {
+            // Prefer codecs that support both video and audio
+            selectedCodec = supportedCodecs.find(codec => 
+                codec.includes('opus') || codec.includes('aac')
+            ) || supportedCodecs[0];
+        } else if (hasVideo && !hasAudio) {
+            // Video only - prefer video codecs without audio
+            selectedCodec = supportedCodecs.find(codec => 
+                !codec.includes('opus') && !codec.includes('aac')
+            ) || supportedCodecs[0];
+        } else {
+            // Fallback to first supported codec
+            selectedCodec = supportedCodecs[0];
+        }
+
+        if (!selectedCodec) {
+            setError("This browser does not support video recording. Please use a modern browser like Chrome or Firefox.");
+            return;
+        }
+
+        options = { mimeType: selectedCodec };
+
         try {
+            console.log("Attempting to create MediaRecorder with:", selectedCodec);
+            console.log("Stream tracks:", {
+                video: activeStream.getVideoTracks().length,
+                audio: activeStream.getAudioTracks().length
+            });
+            
             const mediaRecorder = new MediaRecorder(activeStream, options);
             mediaRecorderRef.current = mediaRecorder;
             chunksRef.current = [];
@@ -165,19 +235,28 @@ const VideoCaptureEnhanced: React.FC<VideoCaptureProps> = ({ setOpenCaptureType,
                 const url = URL.createObjectURL(blob);
                 setRecordedVideo(url);
                 setRecordedBlob(blob);
+                console.log("Recording completed successfully");
             };
 
             mediaRecorder.onerror = (event) => {
                 console.error("MediaRecorder error:", event.error);
-                setError(`Recording error: ${event.error.name}`);
+                setError(`Recording error: ${event.error.name} - ${event.error.message}`);
             };
 
             mediaRecorder.start(100); // capture chunks every 100ms
-            console.log("Recording started");
+            console.log("Recording started successfully with codec:", selectedCodec);
             setIsRecording(true);
         } catch (err) {
             console.error("Failed to start MediaRecorder:", err);
-            setError("Recording could not start.");
+            let errorMessage = "Recording could not start.";
+            if (err instanceof Error) {
+                if (err.message.includes("codec")) {
+                    errorMessage = `Codec not supported: ${err.message}. Please try a different browser.`;
+                } else {
+                    errorMessage = `Recording error: ${err.message}`;
+                }
+            }
+            setError(errorMessage);
         }
     }, [recordedVideo]);
 

@@ -318,7 +318,13 @@ const CreatorDetailPage = () => {
       // Check if response exists and has the expected structure
       if (response && response.status === 200) {
         toast.success(response?.data?.message || `Profile ${isPublished ? 'unpublished' : 'published'} successfully`);
-        fetchCreatorDetails();
+        // Safely refresh creator details
+        try {
+          await fetchCreatorDetails();
+        } catch (refreshError) {
+          console.error('Error refreshing creator details:', refreshError);
+          // Don't show error to user as the main operation was successful
+        }
       } else {
         // Handle different error scenarios
         const errorMessage = response?.data?.message || 
@@ -342,6 +348,20 @@ const CreatorDetailPage = () => {
     fetchCreatorDetails();
     fetchAllMedia();
   }, [params.id]);
+
+  // Cleanup effect to prevent memory leaks
+  useEffect(() => {
+    return () => {
+      // Cleanup any pending operations when component unmounts
+      setAllLoading({
+        uploadLoading: false,
+        fetchLoading: false,
+        submitLoading: false,
+        deleteLoading: false,
+        publishLoading: false,
+      });
+    };
+  }, []);
   // Helper Components
   const Breadcrumbs = () => (
     <div className="text-sm text-gray-600 flex items-center gap-2">

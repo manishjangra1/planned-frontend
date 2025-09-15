@@ -3,6 +3,8 @@
  * This ensures all URLs follow the same pattern across the application
  */
 
+import { safeAppendChild } from './domUtils';
+
 export class URLService {
   private static instance: URLService;
   private baseUrl: string = '';
@@ -97,17 +99,24 @@ export class URLService {
     if (navigator.clipboard && window.isSecureContext) {
       await navigator.clipboard.writeText(url);
     } else {
-      // Fallback for older browsers
+      // Fallback for older browsers - using safe DOM manipulation
       const textArea = document.createElement('textarea');
       textArea.value = url;
       textArea.style.position = 'fixed';
       textArea.style.left = '-999999px';
       textArea.style.top = '-999999px';
-      document.body.appendChild(textArea);
-      textArea.focus();
-      textArea.select();
-      document.execCommand('copy');
-      textArea.remove();
+      
+      // Use safe DOM manipulation to prevent removeChild errors
+      const cleanup = safeAppendChild(textArea, document.body);
+      
+      try {
+        textArea.focus();
+        textArea.select();
+        document.execCommand('copy');
+      } finally {
+        // Always cleanup, even if copy fails
+        cleanup();
+      }
     }
   }
 

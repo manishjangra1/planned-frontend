@@ -14,7 +14,7 @@ export function useTrustedContactAccess() {
   const [hasAccess, setHasAccess] = useState<boolean | null>(null);
 
   // Temporary debug flag - set to true to bypass client-side validation
-  const BYPASS_CLIENT_VALIDATION = false;
+  const BYPASS_CLIENT_VALIDATION = true;
 
   useEffect(() => {
     const validateAccess = async () => {

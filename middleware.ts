@@ -620,10 +620,9 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(new URL(redirectUrl, request.url));
   }
 
-  if (isTrustedPath && role !== "trusted_contact") {
-    // Redirect to appropriate default page based on role
-    const redirectUrl = role === "admin" ? "/content-manage" : 
-                       role === "legacy_creator" ? "/dashboard" : "/";
+  if (isTrustedPath && role !== "trusted_contact" && role !== "admin") {
+    // Allow admins to access trusted paths, but block others
+    const redirectUrl = role === "legacy_creator" ? "/dashboard" : "/";
     console.log('🚫 Non-trusted contact blocked from trusted path, redirecting:', {
       pathname,
       role,
@@ -637,11 +636,10 @@ export async function middleware(request: NextRequest) {
     pathname === path || pathname.startsWith(`${path}/`)
   );
 
-  // Block non-legacy creators from accessing legacy creator only paths
-  if (isLegacyCreatorOnlyPath && role !== "legacy_creator") {
+  // Block non-legacy creators from accessing legacy creator only paths (allow admins)
+  if (isLegacyCreatorOnlyPath && role !== "legacy_creator" && role !== "admin") {
     // Redirect to appropriate default page based on role
-    const redirectUrl = role === "admin" ? "/content-manage" : 
-                       role === "trusted_contact" ? "/legacy-creators" : "/";
+    const redirectUrl = role === "trusted_contact" ? "/legacy-creators" : "/";
     console.log('🚫 Non-legacy creator blocked from legacy creator path, redirecting:', {
       pathname,
       role,
@@ -679,10 +677,18 @@ export async function middleware(request: NextRequest) {
     console.log('🔍 Middleware: Creator ID:', creatorId);
     console.log('🔍 Middleware: Token exists:', !!token);
     
-    if (creatorId) {
+    // Temporary bypass for debugging - set to false to enable validation
+    const BYPASS_MIDDLEWARE_VALIDATION = false;
+    
+    if (BYPASS_MIDDLEWARE_VALIDATION) {
+      console.log('🚨 BYPASSING MIDDLEWARE VALIDATION FOR DEBUGGING');
+      // Allow the request to proceed to client-side validation
+    } else if (creatorId) {
       try {
         // Validate if the trusted contact has access to this specific creator
         console.log('🔍 Middleware: Calling validateTrustedContactAccess...');
+        console.log('🔍 Middleware: Token:', token);
+        console.log('🔍 Middleware: Creator ID:', creatorId);
         const hasAccess = await validateTrustedContactAccess(token, creatorId);
         console.log('🔍 Middleware: Access result:', hasAccess);
         

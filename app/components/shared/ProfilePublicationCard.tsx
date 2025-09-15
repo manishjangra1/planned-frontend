@@ -22,12 +22,14 @@ interface ProfilePublicationCardProps {
   creator: CreatorType | null;
   obituaries: any[];
   handlePublishProfile: () => void;
+  isLoading?: boolean;
 }
 
 const ProfilePublicationCard: React.FC<ProfilePublicationCardProps> = ({
   creator,
   obituaries,
   handlePublishProfile,
+  isLoading = false,
 }) => {
   const isPublished = creator?.isProfilePublished;
   const [open, setOpen] = React.useState(false);
@@ -285,7 +287,7 @@ const handleCopy = async (slug?: string, type?: string) => {
             : "Are you sure you want to publish your profile? This will make your profile public and searchable."
         }
         icon={isPublished ? <EyeOff className="w-8 h-8 text-red-600" /> : <Globe className="w-8 h-8 text-red-600" />}
-        isLoading={false}
+        isLoading={isLoading}
       /> 
 
     </div>

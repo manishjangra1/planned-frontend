@@ -66,6 +66,7 @@ interface LoadingState {
   fetchLoading: boolean;
   submitLoading: boolean;
   deleteLoading: boolean;
+  publishLoading: boolean;
 }
 const CreatorDetailPage = () => {
   // Hooks and State
@@ -90,6 +91,7 @@ const CreatorDetailPage = () => {
     fetchLoading: false,
     submitLoading: false,
     deleteLoading: false,
+    publishLoading: false,
   });
   // Data Fetching
   const fetchCreatorDetails = async () => {
@@ -298,20 +300,41 @@ const CreatorDetailPage = () => {
   const handlePublishProfile = async () => {
     const isPublished = creator?.isProfilePublished;
     let response;
+    
     if (!params.id) {
       toast.error("Creator ID is missing.");
       return;
     }
-    if (isPublished) {
-      response = await appServiceInstance.handleUnPublish(params.id as string);
-    } else {
-      response = await appServiceInstance.handlePublish(params.id as string);
-    }
-    if (response?.status === 200) {
-      toast.success(response?.data?.message);
-      fetchCreatorDetails();
-    } else {
-      toast.error(response?.data?.message);
+    
+    setAllLoading((prev) => ({ ...prev, publishLoading: true }));
+    
+    try {
+      if (isPublished) {
+        response = await appServiceInstance.handleUnPublish(params.id as string);
+      } else {
+        response = await appServiceInstance.handlePublish(params.id as string);
+      }
+      
+      // Check if response exists and has the expected structure
+      if (response && response.status === 200) {
+        toast.success(response?.data?.message || `Profile ${isPublished ? 'unpublished' : 'published'} successfully`);
+        fetchCreatorDetails();
+      } else {
+        // Handle different error scenarios
+        const errorMessage = response?.data?.message || 
+                           response?.message || 
+                           `Failed to ${isPublished ? 'unpublish' : 'publish'} profile`;
+        toast.error(errorMessage);
+        console.error('Publish/Unpublish error:', response);
+      }
+    } catch (error: any) {
+      console.error('Publish/Unpublish API error:', error);
+      const errorMessage = error?.response?.data?.message || 
+                          error?.message || 
+                          `Failed to ${isPublished ? 'unpublish' : 'publish'} profile`;
+      toast.error(errorMessage);
+    } finally {
+      setAllLoading((prev) => ({ ...prev, publishLoading: false }));
     }
   };
   // Effects
@@ -655,7 +678,12 @@ const CreatorDetailPage = () => {
             </div>
           </div>
           <div className="h-fit">
-            <ProfilePublicationCard obituaries={obituaries} creator={creator} handlePublishProfile={handlePublishProfile} />
+            <ProfilePublicationCard 
+              obituaries={obituaries} 
+              creator={creator} 
+              handlePublishProfile={handlePublishProfile}
+              isLoading={allLoading.publishLoading}
+            />
           </div>
         </div>
         {error && (

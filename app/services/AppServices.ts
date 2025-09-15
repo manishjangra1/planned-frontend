@@ -428,7 +428,15 @@ class AppService {
       );
       return response;
     } catch (error: any) {
-      return error.response;
+      console.error('HandlePublish API error:', error);
+      // Return a structured error response
+      return {
+        status: error?.response?.status || 500,
+        data: {
+          message: error?.response?.data?.message || error?.message || 'Failed to publish profile',
+          success: false
+        }
+      };
     }
   }
 
@@ -440,7 +448,15 @@ class AppService {
       );
       return response;
     } catch (error: any) {
-      return error.response;
+      console.error('HandleUnPublish API error:', error);
+      // Return a structured error response
+      return {
+        status: error?.response?.status || 500,
+        data: {
+          message: error?.response?.data?.message || error?.message || 'Failed to unpublish profile',
+          success: false
+        }
+      };
     }
   }
 

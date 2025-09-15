@@ -269,7 +269,6 @@ const adminPaths = [
 const trustedContactsPath = [
   "/trusted", 
   "/legacy-creators", 
-  "/legacy-creator",
   "/request"
 ];
 

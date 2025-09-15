@@ -13,7 +13,7 @@ const adminPaths = new Set([
 ]);
 
 const trustedPaths = new Set([
-  "/trusted", "/legacy-creators", "/legacy-creator", "/request"
+  "/trusted", "/legacy-creators", "/request"
 ]);
 
 const planRequiredPaths = new Set([

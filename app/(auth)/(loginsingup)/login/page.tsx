@@ -147,10 +147,15 @@ const Login = () => {
             
             // Force a small delay to ensure cookies are set
             setTimeout(() => {
-              // Determine redirect path
-              const redirectPath = (userData.user?.role === 'admin' || userData.user?.role === 'super-admin') 
-                ? '/content-manage' 
-                : '/dashboard';
+              // Determine redirect path based on role
+              let redirectPath = '/dashboard';
+              if (userData.user?.role === 'admin' || userData.user?.role === 'super-admin') {
+                redirectPath = '/content-manage';
+              } else if (userData.user?.role === 'legacy_creator') {
+                redirectPath = '/dashboard';
+              } else if (userData.user?.role === 'trusted_contact') {
+                redirectPath = '/legacy-creators';
+              }
               
               // Use window.location for more reliable redirect in production
               if (process.env.NODE_ENV === 'production') {

@@ -139,6 +139,7 @@ export async function middleware(request: NextRequest) {
     if (role === "admin") {
       return NextResponse.redirect(new URL("/content-manage", request.url));
     }
+    // legacy_creator stays on /dashboard - no redirect needed
   }
 
   // Role-based access control

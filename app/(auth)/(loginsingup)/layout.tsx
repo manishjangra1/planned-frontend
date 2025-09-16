@@ -70,6 +70,8 @@ export default function LoginSignupLayout({ children }: { children: React.ReactN
                 let redirectPath = "/dashboard";
                 if (["admin", "super-admin"].includes(userData.user?.role)) {
                     redirectPath = "/content-manage";
+                } else if (userData.user?.role === "legacy_creator") {
+                    redirectPath = "/dashboard";
                 } else if (userData.user?.role === "trusted_contact") {
                     redirectPath = "/legacy-creators";
                 }

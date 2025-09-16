@@ -156,10 +156,12 @@ const LoginEnhanced = () => {
             .then(() => {
               const redirectPath =
                 userData.user?.role === 'legacy_creator'
-                  ? '/profile-settings'
+                  ? '/dashboard'
                   : userData.user?.role === 'admin'
                     ? '/content-manage'
-                    : '/legacy-creators';
+                    : userData.user?.role === 'trusted_contact'
+                      ? '/legacy-creators'
+                      : '/dashboard';
 
               return router.push(redirectPath);
             })

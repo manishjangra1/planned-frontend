@@ -48,6 +48,7 @@ const Signup: React.FC = () => {
   const invitationToken = searchParams.get('invitationToken');
   const isRegistered = searchParams.get('isRegistered');
   const emailValue = searchParams.get('email');
+  const role = searchParams.get('role') || 'legacy_creator'; // Default to legacy_creator as per backend changes
 
   const [signupData, setSignupData] = useState<SignupData>({
     fullName: '',
@@ -135,6 +136,7 @@ const Signup: React.FC = () => {
       password: signupData.password,
       invitationToken,
       isRegistered: isRegistered === 'false' ? false : true,
+      role: role, // Include role parameter as per backend changes
     };
 
     if (isRegistered === 'false') {
@@ -147,8 +149,14 @@ const Signup: React.FC = () => {
       if (response?.status === 201 || response?.status === 200) {
         setToken(response?.data?.data);
         dispatch(setUserInfo(response.data.data.user));
-        dispatch(setRole(response?.user?.role));
-        router.push('/request');
+        dispatch(setRole(response?.data?.data?.user?.role || role));
+        
+        // Route based on role after successful registration
+        if (role === 'legacy_creator') {
+          router.push('/dashboard');
+        } else {
+          router.push('/legacy-creators'); // Default for trusted_contact
+        }
       } else {
         setSignupError((prev) => ({
           ...prev,
@@ -179,6 +187,23 @@ const Signup: React.FC = () => {
 
   return (
     <div className="flex flex-col">
+      {/* Role indicator */}
+      <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+        <p className="text-sm text-blue-800">
+          <strong>Registering as:</strong> {role === 'legacy_creator' ? 'Legacy Creator' : 'Trusted Contact'}
+        </p>
+        {role === 'legacy_creator' && (
+          <p className="text-xs text-blue-600 mt-1">
+            You will be able to create and manage legacy profiles for your loved ones.
+          </p>
+        )}
+        {role === 'trusted_contact' && (
+          <p className="text-xs text-blue-600 mt-1">
+            You will be able to access and manage legacy profiles you've been invited to.
+          </p>
+        )}
+      </div>
+      
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <div className={isRegistered === 'false' ? 'flex gap-2' : 'block'}>
           {isRegistered === 'false' && (

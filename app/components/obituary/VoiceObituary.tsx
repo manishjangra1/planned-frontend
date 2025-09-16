@@ -146,13 +146,13 @@ const VoiceObituary = ({ data, loading, isPublic = false }: any) => {
 
   if (loading) {
     return (
-      <div className="flex justify-center items-center min-h-[600px]">
+      <div className="flex justify-center items-center min-h-[400px] sm:min-h-[600px]">
         <div className="text-center">
-          <div className="relative w-20 h-20 mx-auto mb-4">
-            <div className="absolute inset-0 rounded-full border-4 border-gray-200"></div>
-            <div className="absolute inset-0 rounded-full border-4 border-[#425586] border-t-transparent animate-spin"></div>
+          <div className="relative w-16 h-16 sm:w-20 sm:h-20 mx-auto mb-3 sm:mb-4">
+            <div className="absolute inset-0 rounded-full border-2 sm:border-4 border-gray-200"></div>
+            <div className="absolute inset-0 rounded-full border-2 sm:border-4 border-[#425586] border-t-transparent animate-spin"></div>
           </div>
-          <p className="text-gray-600 font-medium">Loading voice memorial...</p>
+          <p className="text-gray-600 font-medium text-sm sm:text-base">Loading voice memorial...</p>
         </div>
       </div>
     );
@@ -161,13 +161,13 @@ const VoiceObituary = ({ data, loading, isPublic = false }: any) => {
   // Check if data exists
   if (!data) {
     return (
-      <div className="flex justify-center items-center min-h-[600px]">
+      <div className="flex justify-center items-center min-h-[400px] sm:min-h-[600px]">
         <div className="text-center">
-          <div className="w-20 h-20 mx-auto mb-4 text-gray-400">
+          <div className="w-16 h-16 sm:w-20 sm:h-20 mx-auto mb-3 sm:mb-4 text-gray-400">
             <Music className="w-full h-full" />
           </div>
-          <h2 className="text-2xl font-bold text-gray-700 mb-2">No Voice Memorial Found</h2>
-          <p className="text-gray-600">Please create a voice obituary first.</p>
+          <h2 className="text-xl sm:text-2xl font-bold text-gray-700 mb-2">No Voice Memorial Found</h2>
+          <p className="text-gray-600 text-sm sm:text-base">Please create a voice obituary first.</p>
         </div>
       </div>
     );
@@ -194,37 +194,37 @@ const VoiceObituary = ({ data, loading, isPublic = false }: any) => {
           }}></div>
         </div>
 
-        <div className="max-w-6xl mx-auto px-4 py-12 relative">
-          <div className="text-center mb-8">
-            <div className="inline-block px-4 py-2 bg-white/80 backdrop-blur-sm rounded-full shadow-sm mb-4">
-              <span className="text-sm font-medium text-gray-600 flex items-center gap-2">
-                <Music className="w-4 h-4" />
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 relative">
+          <div className="text-center mb-6 sm:mb-8">
+            <div className="inline-block px-3 sm:px-4 py-2 bg-white/80 backdrop-blur-sm rounded-full shadow-sm mb-3 sm:mb-4">
+              <span className="text-xs sm:text-sm font-medium text-gray-600 flex items-center gap-2">
+                <Music className="w-3 h-3 sm:w-4 sm:h-4" />
                 Voice Memorial
               </span>
             </div>
-            <h1 className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-[#425586] to-[#7B68EE] bg-clip-text text-transparent mb-3">
+            <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold bg-gradient-to-r from-[#425586] to-[#7B68EE] bg-clip-text text-transparent mb-2 sm:mb-3 leading-tight">
               In Loving Memory
             </h1>
-            <p className="text-xl text-gray-700 font-medium">{userName}</p>
+            <p className="text-lg sm:text-xl text-gray-700 font-medium">{userName}</p>
             {birthDate && deathDate && (
-              <p className="text-gray-600 mt-2 flex items-center justify-center gap-2">
-                <Calendar className="w-4 h-4" />
+              <p className="text-sm sm:text-base text-gray-600 mt-1 sm:mt-2 flex items-center justify-center gap-2">
+                <Calendar className="w-3 h-3 sm:w-4 sm:h-4" />
                 {new Date(birthDate).toLocaleDateString()} - {new Date(deathDate).toLocaleDateString()}
               </p>
             )}
           </div>
 
           {/* Main Content Card */}
-          <div className="bg-white rounded-3xl shadow-2xl overflow-hidden">
+          <div className="bg-white rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden">
             {/* Profile Section */}
-            <div className="bg-gradient-to-br from-[#425586] to-[#7B68EE] p-8 md:p-12">
+            <div className="bg-gradient-to-br from-[#425586] to-[#7B68EE] p-4 sm:p-6 md:p-8 lg:p-12">
               <div className="max-w-4xl mx-auto">
-                <div className="grid md:grid-cols-2 gap-8 items-center">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 items-center">
                   {/* Profile Image */}
-                  <div className="flex justify-center">
+                  <div className="flex justify-center order-2 md:order-1">
                     <div className="relative">
-                      <div className="absolute -inset-4 bg-white/20 rounded-full blur-xl"></div>
-                      <div className="relative w-64 h-64 md:w-80 md:h-80 rounded-full overflow-hidden border-4 border-white/30 shadow-2xl">
+                      <div className="absolute -inset-2 sm:-inset-4 bg-white/20 rounded-full blur-xl"></div>
+                      <div className="relative w-48 h-48 sm:w-64 sm:h-64 md:w-80 md:h-80 rounded-full overflow-hidden border-2 sm:border-4 border-white/30 shadow-2xl">
                         <img
                           src={profileImage || "/img/default-avatar.jpg"}
                           alt={userName}
@@ -232,47 +232,47 @@ const VoiceObituary = ({ data, loading, isPublic = false }: any) => {
                         />
                       </div>
                       {/* Decorative elements */}
-                      <div className="absolute -top-4 -right-4 w-12 h-12 bg-white/30 rounded-full blur-lg animate-pulse"></div>
-                      <div className="absolute -bottom-4 -left-4 w-16 h-16 bg-white/20 rounded-full blur-xl animate-pulse" style={{ animationDelay: '1s' }}></div>
+                      <div className="absolute -top-2 -right-2 sm:-top-4 sm:-right-4 w-8 h-8 sm:w-12 sm:h-12 bg-white/30 rounded-full blur-lg animate-pulse"></div>
+                      <div className="absolute -bottom-2 -left-2 sm:-bottom-4 sm:-left-4 w-12 h-12 sm:w-16 sm:h-16 bg-white/20 rounded-full blur-xl animate-pulse" style={{ animationDelay: '1s' }}></div>
                     </div>
                   </div>
 
                   {/* Info Section */}
-                  <div className="text-white text-center md:text-left">
-                    <h2 className="text-3xl md:text-4xl font-bold mb-4">{userName}</h2>
+                  <div className="text-white text-center md:text-left order-1 md:order-2">
+                    <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-3 sm:mb-4">{userName}</h2>
                     {location && (
-                      <p className="flex items-center gap-2 text-white/90 mb-3 justify-center md:justify-start">
-                        <MapPin className="w-4 h-4" />
+                      <p className="flex items-center gap-2 text-white/90 mb-2 sm:mb-3 justify-center md:justify-start text-sm sm:text-base">
+                        <MapPin className="w-3 h-3 sm:w-4 sm:h-4" />
                         {location}
                       </p>
                     )}
-                    <p className="text-white/80 text-lg leading-relaxed mb-6">
+                    <p className="text-white/80 text-base sm:text-lg leading-relaxed mb-4 sm:mb-6">
                       A cherished soul whose voice and memories continue to inspire and comfort us.
                     </p>
-                    <div className="flex gap-3 justify-center md:justify-start">
+                    <div className="flex gap-2 sm:gap-3 justify-center md:justify-start">
                       {/* <button
                         onClick={handleShare}
-                        className="px-4 py-2 bg-white/20 backdrop-blur-sm rounded-lg hover:bg-white/30 transition-all flex items-center gap-2"
+                        className="px-3 sm:px-4 py-2 bg-white/20 backdrop-blur-sm rounded-lg hover:bg-white/30 transition-all flex items-center gap-2 text-sm sm:text-base min-h-[44px] touch-manipulation"
                       >
-                        <Share2 className="w-4 h-4" />
+                        <Share2 className="w-3 h-3 sm:w-4 sm:h-4" />
                         Share
                       </button> */}
                       {audioUrl && (
                         isPublic ? (
                           <button
                             onClick={handleDownload}
-                            className="px-4 py-2 bg-white/20 backdrop-blur-sm rounded-lg hover:bg-white/30 transition-all flex items-center gap-2"
+                            className="px-3 sm:px-4 py-2 bg-white/20 backdrop-blur-sm rounded-lg hover:bg-white/30 transition-all flex items-center gap-2 text-sm sm:text-base min-h-[44px] touch-manipulation"
                           >
-                            <Download className="w-4 h-4" />
+                            <Download className="w-3 h-3 sm:w-4 sm:h-4" />
                             Download
                           </button>
                         ) : (
                           <FeatureGate feature="download" showUpgradePrompt={false}>
                             <button
                               onClick={handleDownload}
-                              className="px-4 py-2 bg-white/20 backdrop-blur-sm rounded-lg hover:bg-white/30 transition-all flex items-center gap-2"
+                              className="px-3 sm:px-4 py-2 bg-white/20 backdrop-blur-sm rounded-lg hover:bg-white/30 transition-all flex items-center gap-2 text-sm sm:text-base min-h-[44px] touch-manipulation"
                             >
-                              <Download className="w-4 h-4" />
+                              <Download className="w-3 h-3 sm:w-4 sm:h-4" />
                               Download
                             </button>
                           </FeatureGate>
@@ -286,26 +286,26 @@ const VoiceObituary = ({ data, loading, isPublic = false }: any) => {
 
             {/* Audio Player Section */}
             {audioUrl && (
-              <div className="p-8 md:p-12 bg-gradient-to-b from-gray-50 to-white">
+              <div className="p-4 sm:p-6 md:p-8 lg:p-12 bg-gradient-to-b from-gray-50 to-white">
                 <div className="max-w-3xl mx-auto">
                   {/* Player Title */}
-                  <div className="text-center mb-8">
-                    <div className="inline-flex items-center gap-3 px-4 py-2 bg-gradient-to-r from-[#425586]/10 to-[#7B68EE]/10 rounded-full mb-3">
-                      <Mic className="w-5 h-5 text-[#425586]" />
-                      <span className="font-semibold text-gray-800">Listen to {userName}'s Story</span>
+                  <div className="text-center mb-6 sm:mb-8">
+                    <div className="inline-flex items-center gap-2 sm:gap-3 px-3 sm:px-4 py-2 bg-gradient-to-r from-[#425586]/10 to-[#7B68EE]/10 rounded-full mb-2 sm:mb-3">
+                      <Mic className="w-4 h-4 sm:w-5 sm:h-5 text-[#425586]" />
+                      <span className="font-semibold text-gray-800 text-sm sm:text-base">Listen to {userName}'s Story</span>
                     </div>
                   </div>
 
                   {/* Waveform Visualization (Decorative) */}
-                  <div className="flex items-center justify-center gap-1 mb-8 h-20">
+                  <div className="flex items-center justify-center gap-0.5 sm:gap-1 mb-6 sm:mb-8 h-16 sm:h-20">
                     {[...Array(30)].map((_, i) => (
                       <div
                         key={i}
-                        className={`w-1 bg-gradient-to-t from-[#425586] to-[#7B68EE] rounded-full transition-all duration-300 ${
+                        className={`w-0.5 sm:w-1 bg-gradient-to-t from-[#425586] to-[#7B68EE] rounded-full transition-all duration-300 ${
                           isPlaying ? 'animate-pulse' : ''
                         }`}
                         style={{
-                          height: `${Math.random() * 60 + 20}px`,
+                          height: `${Math.random() * 40 + 15}px`,
                           animationDelay: `${i * 0.05}s`,
                           opacity: isPlaying ? 0.8 : 0.4
                         }}
@@ -314,38 +314,38 @@ const VoiceObituary = ({ data, loading, isPublic = false }: any) => {
                   </div>
 
                   {/* Main Controls */}
-                  <div className="bg-white rounded-2xl shadow-lg p-6">
+                  <div className="bg-white rounded-xl sm:rounded-2xl shadow-lg p-4 sm:p-6">
                     {/* Play Controls */}
-                    <div className="flex items-center justify-center gap-4 mb-6">
+                    <div className="flex items-center justify-center gap-3 sm:gap-4 mb-4 sm:mb-6">
                       <button
                         onClick={() => audioRef.current && (audioRef.current.currentTime -= 10)}
-                        className="w-12 h-12 rounded-full bg-gray-100 hover:bg-gray-200 transition-colors flex items-center justify-center group"
+                        className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-gray-100 hover:bg-gray-200 transition-colors flex items-center justify-center group min-h-[44px] touch-manipulation"
                         aria-label="Rewind 10 seconds"
                       >
-                        <MdReplay10 className="w-6 h-6 text-gray-700 group-hover:scale-110 transition-transform" />
+                        <MdReplay10 className="w-5 h-5 sm:w-6 sm:h-6 text-gray-700 group-hover:scale-110 transition-transform" />
                       </button>
 
                       <button
                         onClick={handlePlayPause}
                         disabled={!audioUrl || isLoading}
-                        className="w-20 h-20 rounded-full bg-gradient-to-r from-[#425586] to-[#7B68EE] hover:from-[#7B68EE] hover:to-[#425586] transition-all shadow-lg hover:shadow-xl transform hover:scale-105 flex items-center justify-center group disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-r from-[#425586] to-[#7B68EE] hover:from-[#7B68EE] hover:to-[#425586] transition-all shadow-lg hover:shadow-xl transform hover:scale-105 flex items-center justify-center group disabled:opacity-50 disabled:cursor-not-allowed min-h-[44px] touch-manipulation"
                         aria-label={isPlaying ? "Pause" : "Play"}
                       >
                         {isLoading ? (
-                          <div className="w-8 h-8 border-3 border-white border-t-transparent rounded-full animate-spin" />
+                          <div className="w-6 h-6 sm:w-8 sm:h-8 border-2 sm:border-3 border-white border-t-transparent rounded-full animate-spin" />
                         ) : isPlaying ? (
-                          <Pause className="w-8 h-8 text-white group-hover:scale-110 transition-transform" />
+                          <Pause className="w-6 h-6 sm:w-8 sm:h-8 text-white group-hover:scale-110 transition-transform" />
                         ) : (
-                          <Play className="w-8 h-8 text-white group-hover:scale-110 transition-transform ml-1" />
+                          <Play className="w-6 h-6 sm:w-8 sm:h-8 text-white group-hover:scale-110 transition-transform ml-0.5 sm:ml-1" />
                         )}
                       </button>
 
                       <button
                         onClick={() => audioRef.current && (audioRef.current.currentTime += 10)}
-                        className="w-12 h-12 rounded-full bg-gray-100 hover:bg-gray-200 transition-colors flex items-center justify-center group"
+                        className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-gray-100 hover:bg-gray-200 transition-colors flex items-center justify-center group min-h-[44px] touch-manipulation"
                         aria-label="Forward 10 seconds"
                       >
-                        <MdForward10 className="w-6 h-6 text-gray-700 group-hover:scale-110 transition-transform" />
+                        <MdForward10 className="w-5 h-5 sm:w-6 sm:h-6 text-gray-700 group-hover:scale-110 transition-transform" />
                       </button>
                     </div>
 
@@ -358,29 +358,29 @@ const VoiceObituary = ({ data, loading, isPublic = false }: any) => {
                           max={duration || 0}
                           value={currentTime}
                           onChange={handleSeek}
-                          className="w-full h-2 bg-gray-200 rounded-full appearance-none cursor-pointer slider"
+                          className="w-full h-1.5 sm:h-2 bg-gray-200 rounded-full appearance-none cursor-pointer slider touch-manipulation"
                           style={{
                             background: `linear-gradient(to right, #425586 0%, #7B68EE ${(currentTime / duration) * 100}%, #e5e7eb ${(currentTime / duration) * 100}%, #e5e7eb 100%)`
                           }}
                         />
                       </div>
-                      <div className="flex justify-between text-sm text-gray-600">
+                      <div className="flex justify-between text-xs sm:text-sm text-gray-600">
                         <span>{formatTime(currentTime)}</span>
                         <span>{formatTime(duration)}</span>
                       </div>
                     </div>
 
                     {/* Volume Control */}
-                    <div className="flex items-center justify-center gap-4 mt-6">
+                    <div className="flex items-center justify-center gap-3 sm:gap-4 mt-4 sm:mt-6">
                       <div className="relative">
                         <button
                           onClick={() => setShowVolumeSlider(!showVolumeSlider)}
-                          className="p-2 rounded-lg hover:bg-gray-100 transition-colors"
+                          className="p-2 rounded-lg hover:bg-gray-100 transition-colors min-h-[44px] touch-manipulation"
                         >
-                          <Volume2 className="w-5 h-5 text-gray-700" />
+                          <Volume2 className="w-4 h-4 sm:w-5 sm:h-5 text-gray-700" />
                         </button>
                         {showVolumeSlider && (
-                          <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 bg-white rounded-lg shadow-lg p-3">
+                          <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 bg-white rounded-lg shadow-lg p-2 sm:p-3">
                             <input
                               type="range"
                               min="0"
@@ -388,7 +388,7 @@ const VoiceObituary = ({ data, loading, isPublic = false }: any) => {
                               step="0.1"
                               value={volume}
                               onChange={handleVolumeChange}
-                              className="h-24 appearance-none bg-gray-200 rounded-full cursor-pointer"
+                              className="h-16 sm:h-24 appearance-none bg-gray-200 rounded-full cursor-pointer touch-manipulation"
                               style={{ writingMode: 'vertical-lr' as any, WebkitAppearance: 'slider-vertical' }}
                             />
                           </div>
@@ -409,44 +409,53 @@ const VoiceObituary = ({ data, loading, isPublic = false }: any) => {
 
             {/* Description Section */}
             {description && (
-              <div className="p-8 md:p-12 border-t border-gray-100">
+              <div className="p-4 sm:p-6 md:p-8 lg:p-12 border-t border-gray-100">
                 <div className="max-w-3xl mx-auto">
-                  <h3 className="text-2xl font-bold text-gray-800 mb-4 text-center">Life Story</h3>
-                  <div className="prose prose-lg max-w-none text-gray-700 leading-relaxed">
-                    <p className="whitespace-pre-wrap">{description}</p>
+                  <h3 className="text-xl sm:text-2xl font-bold text-gray-800 mb-3 sm:mb-4 text-center">Life Story</h3>
+                  <div className="prose prose-sm sm:prose-lg max-w-none text-gray-700 leading-relaxed">
+                    <p className="whitespace-pre-wrap text-sm sm:text-base">{description}</p>
                   </div>
                 </div>
               </div>
             )}
 
             {/* Memorial Actions */}
-            <div className="p-8 bg-gradient-to-b from-white to-gray-50 border-t border-gray-100">
+            <div className="p-4 sm:p-6 md:p-8 bg-gradient-to-b from-white to-gray-50 border-t border-gray-100">
               <div className="max-w-3xl mx-auto">
-                <div className="grid md:grid-cols-3 gap-4">
-                  {/* <button className="p-4 bg-white rounded-xl shadow-sm hover:shadow-md transition-all border border-gray-100 group">
-                    <Heart className="w-6 h-6 text-red-500 mx-auto mb-2 group-hover:scale-110 transition-transform" />
-                    <p className="text-sm font-medium text-gray-700">Send Condolences</p>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
+                  {/* <button className="p-3 sm:p-4 bg-white rounded-xl shadow-sm hover:shadow-md transition-all border border-gray-100 group min-h-[44px] touch-manipulation">
+                    <Heart className="w-5 h-5 sm:w-6 sm:h-6 text-red-500 mx-auto mb-2 group-hover:scale-110 transition-transform" />
+                    <p className="text-xs sm:text-sm font-medium text-gray-700">Send Condolences</p>
                   </button> */}
                   <button 
                     onClick={handleShare}
-                    className="p-4 bg-white rounded-xl shadow-sm hover:shadow-md transition-all border border-gray-100 group justify-self-center col-span-3"
+                    className="p-3 sm:p-4 bg-white rounded-xl shadow-sm hover:shadow-md transition-all border border-gray-100 group justify-self-center col-span-1 md:col-span-3 min-h-[44px] touch-manipulation"
                   >
-                    <Share2 className="w-6 h-6 text-blue-500 mx-auto mb-2 group-hover:scale-110 transition-transform" />
-                    <p className="text-sm font-medium text-gray-700">Share Memorial</p>
+                    <Share2 className="w-5 h-5 sm:w-6 sm:h-6 text-blue-500 mx-auto mb-2 group-hover:scale-110 transition-transform" />
+                    <p className="text-xs sm:text-sm font-medium text-gray-700">Share Memorial</p>
                   </button>
-                  {/* <button className="p-4 bg-white rounded-xl shadow-sm hover:shadow-md transition-all border border-gray-100 group">
-                    <Users className="w-6 h-6 text-green-500 mx-auto mb-2 group-hover:scale-110 transition-transform" />
-                    <p className="text-sm font-medium text-gray-700">View Tributes</p>
+                  {/* <button className="p-3 sm:p-4 bg-white rounded-xl shadow-sm hover:shadow-md transition-all border border-gray-100 group min-h-[44px] touch-manipulation">
+                    <Users className="w-5 h-5 sm:w-6 sm:h-6 text-green-500 mx-auto mb-2 group-hover:scale-110 transition-transform" />
+                    <p className="text-xs sm:text-sm font-medium text-gray-700">View Tributes</p>
                   </button> */}
                 </div>
               </div>
             </div>
 
             {/* QR Code Section */}
-            <div className="p-8 bg-gray-50 border-t border-gray-200">
+            <div className="p-4 sm:p-6 md:p-8 bg-gray-50 border-t border-gray-200">
               <div className="text-center">
-                <h3 className="text-lg font-semibold text-gray-800 mb-4">Share This Memorial</h3>
-                <div className="inline-block p-4 bg-white rounded-xl shadow-lg">
+                <h3 className="text-base sm:text-lg font-semibold text-gray-800 mb-3 sm:mb-4">Share This Memorial</h3>
+                <div className="inline-block p-2 sm:p-4 bg-white rounded-xl shadow-lg">
+                  <QRCode
+                    value={data?.publicSlug && data?.type 
+                      ? urlService.getObituaryUrl(data.publicSlug, data.type)
+                      : `${typeof window !== 'undefined' ? window.location.origin : ''}/memorial/${data._id || 'preview'}`
+                    }
+                    size={100}
+                    level="H"
+                    className="sm:hidden"
+                  />
                   <QRCode
                     value={data?.publicSlug && data?.type 
                       ? urlService.getObituaryUrl(data.publicSlug, data.type)
@@ -454,9 +463,10 @@ const VoiceObituary = ({ data, loading, isPublic = false }: any) => {
                     }
                     size={150}
                     level="H"
+                    className="hidden sm:block"
                   />
                 </div>
-                <p className="text-sm text-gray-600 mt-4">Scan to visit this memorial page</p>
+                <p className="text-xs sm:text-sm text-gray-600 mt-3 sm:mt-4">Scan to visit this memorial page</p>
               </div>
             </div>
           </div>
@@ -465,24 +475,24 @@ const VoiceObituary = ({ data, loading, isPublic = false }: any) => {
 
       {/* Share Modal */}
       {showShareModal && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6">
-            <h3 className="text-xl font-bold text-gray-800 mb-4">Share Memorial</h3>
-            <div className="space-y-3">
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-2 sm:p-4">
+          <div className="bg-white rounded-xl sm:rounded-2xl max-w-md w-full p-4 sm:p-6">
+            <h3 className="text-lg sm:text-xl font-bold text-gray-800 mb-3 sm:mb-4">Share Memorial</h3>
+            <div className="space-y-2 sm:space-y-3">
               <button 
                 onClick={() => {
                   handleShare();
                   setShowShareModal(false);
                 }}
-                className="w-full p-3 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors text-left flex items-center gap-3"
+                className="w-full p-3 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors text-left flex items-center gap-3 min-h-[44px] touch-manipulation"
               >
-                <Share2 className="w-5 h-5 text-gray-600" />
-                <span>Copy Link</span>
+                <Share2 className="w-4 h-4 sm:w-5 sm:h-5 text-gray-600" />
+                <span className="text-sm sm:text-base">Copy Link</span>
               </button>
             </div>
             <button
               onClick={() => setShowShareModal(false)}
-              className="w-full mt-4 p-3 bg-[#425586] text-white rounded-lg hover:bg-[#425586]/90 transition-colors"
+              className="w-full mt-3 sm:mt-4 p-3 bg-[#425586] text-white rounded-lg hover:bg-[#425586]/90 transition-colors text-sm sm:text-base min-h-[44px] touch-manipulation"
             >
               Close
             </button>

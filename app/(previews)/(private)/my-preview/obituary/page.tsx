@@ -238,9 +238,9 @@ const Page = () => {
           <motion.div
             animate={{ rotate: 360 }}
             transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-            className="w-16 h-16 border-4 border-[#425586] border-t-transparent rounded-full mx-auto"
+            className="w-12 h-12 sm:w-16 sm:h-16 border-2 sm:border-4 border-[#425586] border-t-transparent rounded-full mx-auto"
           />
-          <p className="mt-4 text-gray-700 font-medium">Loading {currentFormat.title}...</p>
+          <p className="mt-3 sm:mt-4 text-gray-700 font-medium text-sm sm:text-base">Loading {currentFormat.title}...</p>
         </div>
       </div>
     );
@@ -251,8 +251,8 @@ const Page = () => {
       <NavEnhanced className="bg-white shadow-sm" menuColorClass="!text-[#0F1419]" />
       
       {/* Enhanced Hero Header */}
-      <div className="pt-20">
-        <div className={`relative bg-gradient-to-r ${currentFormat.color} py-12 overflow-hidden`}>
+      <div className="pt-16 sm:pt-20">
+        <div className={`relative bg-gradient-to-r ${currentFormat.color} py-8 sm:py-12 overflow-hidden`}>
           {/* Animated Background Elements */}
           <div className="absolute inset-0 pointer-events-none">
             <motion.div
@@ -261,7 +261,7 @@ const Page = () => {
                 opacity: [0.3, 0.5, 0.3]
               }}
               transition={{ duration: 4, repeat: Infinity }}
-              className="absolute -top-10 -left-10 w-40 h-40 bg-white/20 rounded-full blur-3xl"
+              className="absolute -top-5 -left-5 sm:-top-10 sm:-left-10 w-20 h-20 sm:w-40 sm:h-40 bg-white/20 rounded-full blur-3xl"
             />
             <motion.div
               animate={{ 
@@ -269,42 +269,43 @@ const Page = () => {
                 opacity: [0.3, 0.5, 0.3]
               }}
               transition={{ duration: 5, repeat: Infinity, delay: 1 }}
-              className="absolute -bottom-10 -right-10 w-48 h-48 bg-white/20 rounded-full blur-3xl"
+              className="absolute -bottom-5 -right-5 sm:-bottom-10 sm:-right-10 w-24 h-24 sm:w-48 sm:h-48 bg-white/20 rounded-full blur-3xl"
             />
           </div>
 
-          <div className="max-w-7xl mx-auto px-4 relative z-10">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
             {/* Breadcrumb */}
-            <div className="flex items-center gap-2 text-white/80 mb-6">
+            <div className="flex items-center gap-1 sm:gap-2 text-white/80 mb-4 sm:mb-6 text-sm sm:text-base">
               <button 
                 onClick={() => router.push('/my-preview')}
-                className="hover:text-white transition-colors"
+                className="hover:text-white transition-colors min-h-[44px] touch-manipulation p-1"
               >
-                <Home className="w-4 h-4" />
+                <Home className="w-3 h-3 sm:w-4 sm:h-4" />
               </button>
-              <ChevronRight className="w-4 h-4" />
-              <span>Memorial Formats</span>
-              <ChevronRight className="w-4 h-4" />
-              <span className="text-white font-semibold">{currentFormat.title}</span>
+              <ChevronRight className="w-3 h-3 sm:w-4 sm:h-4" />
+              <span className="hidden sm:inline">Memorial Formats</span>
+              <span className="sm:hidden">Formats</span>
+              <ChevronRight className="w-3 h-3 sm:w-4 sm:h-4" />
+              <span className="text-white font-semibold truncate">{currentFormat.title}</span>
             </div>
 
-            <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+            <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 sm:gap-6">
               {/* Left Content */}
-              <div className="flex items-start gap-6">
+              <div className="flex flex-col sm:flex-row items-start gap-4 sm:gap-6 w-full lg:w-auto">
                 <motion.div
                   initial={{ scale: 0, rotate: -180 }}
                   animate={{ scale: 1, rotate: 0 }}
                   transition={{ duration: 0.5, type: "spring" }}
-                  className="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center"
+                  className="w-16 h-16 sm:w-20 sm:h-20 bg-white/20 backdrop-blur-sm rounded-xl sm:rounded-2xl flex items-center justify-center flex-shrink-0"
                 >
-                  <Icon className="w-10 h-10 text-white" />
+                  <Icon className="w-8 h-8 sm:w-10 sm:h-10 text-white" />
                 </motion.div>
-                <div>
+                <div className="flex-1 min-w-0">
                   <motion.h1
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.1 }}
-                    className="text-4xl font-bold text-white mb-2"
+                    className="text-2xl sm:text-3xl lg:text-4xl font-bold text-white mb-2 leading-tight"
                   >
                     {currentFormat.title}
                   </motion.h1>
@@ -312,7 +313,7 @@ const Page = () => {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.2 }}
-                    className="text-white/90 text-lg"
+                    className="text-white/90 text-base sm:text-lg leading-relaxed"
                   >
                     {currentFormat.subtitle}
                   </motion.p>
@@ -322,15 +323,15 @@ const Page = () => {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.3 }}
-                    className="flex flex-wrap gap-2 mt-4"
+                    className="flex flex-wrap gap-1.5 sm:gap-2 mt-3 sm:mt-4"
                   >
                     {currentFormat.features.map((feature, index) => (
                       <span
                         key={index}
-                        className="px-3 py-1 bg-white/20 backdrop-blur-sm rounded-full text-white text-sm flex items-center gap-1"
+                        className="px-2 sm:px-3 py-1 bg-white/20 backdrop-blur-sm rounded-full text-white text-xs sm:text-sm flex items-center gap-1"
                       >
-                        <CheckCircle className="w-3 h-3" />
-                        {feature}
+                        <CheckCircle className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
+                        <span className="truncate">{feature}</span>
                       </span>
                     ))}
                   </motion.div>
@@ -395,15 +396,15 @@ const Page = () => {
 
         {/* Quick Actions Bar */}
         <div className={`bg-gradient-to-r ${currentFormat.bgColor} border-b`}>
-          <div className="max-w-7xl mx-auto px-4 py-4">
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <div className="flex items-center gap-6">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 sm:py-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
+              <div className="flex items-center gap-3 sm:gap-6">
                 <button
                   onClick={() => router.push('/my-preview')}
-                  className="flex items-center gap-2 text-gray-600 hover:text-gray-900 transition-colors"
+                  className="flex items-center gap-2 text-gray-600 hover:text-gray-900 transition-colors min-h-[44px] touch-manipulation"
                 >
-                  <ArrowLeft className="w-5 h-5" />
-                  <span className="font-medium">Back to Profile</span>
+                  <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5" />
+                  <span className="font-medium text-sm sm:text-base">Back to Profile</span>
                 </button>
                 
                 {/* Format Switcher */}
@@ -441,30 +442,30 @@ const Page = () => {
       
       {/* Main Content Area */}
       <div className="flex-1 relative">
-        <div className="max-w-7xl mx-auto px-4 py-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
           {/* Info Banner */}
           {!data && (
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="mb-8 bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-2xl p-6"
+              className="mb-6 sm:mb-8 bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-xl sm:rounded-2xl p-4 sm:p-6"
             >
-              <div className="flex items-start gap-4">
-                <div className="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center flex-shrink-0">
-                  <Info className="w-6 h-6 text-blue-600" />
+              <div className="flex flex-col sm:flex-row items-start gap-3 sm:gap-4">
+                <div className="w-10 h-10 sm:w-12 sm:h-12 bg-blue-100 rounded-xl flex items-center justify-center flex-shrink-0">
+                  <Info className="w-5 h-5 sm:w-6 sm:h-6 text-blue-600" />
                 </div>
-                <div>
-                  <h3 className="text-lg font-semibold text-gray-800 mb-2">No Content Available</h3>
-                  <p className="text-gray-600">
+                <div className="flex-1 min-w-0">
+                  <h3 className="text-base sm:text-lg font-semibold text-gray-800 mb-2">No Content Available</h3>
+                  <p className="text-gray-600 text-sm sm:text-base leading-relaxed">
                     You haven't created any {currentFormat.title.toLowerCase()} yet. 
                     Visit the dashboard to create your first memorial in this format.
                   </p>
                   <button
                     onClick={() => router.push('/dashboard')}
-                    className="mt-3 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors inline-flex items-center gap-2"
+                    className="mt-3 px-3 sm:px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors inline-flex items-center gap-2 text-sm sm:text-base min-h-[44px] touch-manipulation"
                   >
                     Go to Dashboard
-                    <MoveRight className="w-4 h-4" />
+                    <MoveRight className="w-3 h-3 sm:w-4 sm:h-4" />
                   </button>
                 </div>
               </div>
@@ -479,7 +480,7 @@ const Page = () => {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -20 }}
               transition={{ duration: 0.3 }}
-              className="bg-white rounded-2xl shadow-xl overflow-hidden"
+              className="bg-white rounded-xl sm:rounded-2xl shadow-xl overflow-hidden"
             >
               {type === 'trifold' && (
                 <EnhancedTrifold data={data} loading={loading} />
@@ -488,12 +489,12 @@ const Page = () => {
                 <EnhancedBooklet data={data} loading={loading} />
               )}
               {type === 'video' && (
-                <div className="p-8">
+                <div className="p-4 sm:p-6 lg:p-8">
                   <VideoObituary data={data} loading={loading} userPlan={userPlan}/>
                 </div>
               )}
               {type === 'audio' && (
-                <div className="p-8">
+                <div className="p-4 sm:p-6 lg:p-8">
                   <VoiceObituary data={data} loading={loading} />
                 </div>
               )}
@@ -501,9 +502,9 @@ const Page = () => {
           </AnimatePresence>
 
           {/* Related Formats Section */}
-          <div className="mt-12">
-            <h3 className="text-2xl font-bold text-gray-800 mb-6">Explore Other Formats</h3>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="mt-8 sm:mt-12">
+            <h3 className="text-xl sm:text-2xl font-bold text-gray-800 mb-4 sm:mb-6">Explore Other Formats</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
               {Object.entries(formatConfig)
                 .filter(([key]) => {
                   if (key === type) return false; // exclude current type
@@ -526,15 +527,15 @@ const Page = () => {
                       key={key}
                       href={`/my-preview/obituary?type=${key}`}
                       whileHover={{ scale: 1.02, y: -5 }}
-                      className="bg-white rounded-xl shadow-lg hover:shadow-xl transition-all p-6"
+                      className="bg-white rounded-xl shadow-lg hover:shadow-xl transition-all p-4 sm:p-6 min-h-[44px] touch-manipulation"
                     >
                       <div
-                        className={`w-14 h-14 bg-gradient-to-br ${config.color} rounded-xl flex items-center justify-center mb-4`}
+                        className={`w-12 h-12 sm:w-14 sm:h-14 bg-gradient-to-br ${config.color} rounded-xl flex items-center justify-center mb-3 sm:mb-4`}
                       >
-                        <FormatIcon className="w-7 h-7 text-white" />
+                        <FormatIcon className="w-6 h-6 sm:w-7 sm:h-7 text-white" />
                       </div>
-                      <h4 className="text-lg font-semibold text-gray-800 mb-2">{config.title}</h4>
-                      <p className="text-gray-600 text-sm">{config.subtitle}</p>
+                      <h4 className="text-base sm:text-lg font-semibold text-gray-800 mb-2">{config.title}</h4>
+                      <p className="text-gray-600 text-xs sm:text-sm leading-relaxed">{config.subtitle}</p>
                     </motion.a>
                   );
                 })}

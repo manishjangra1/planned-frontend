@@ -4,7 +4,8 @@ import { NextRequest, NextResponse } from "next/server";
 const protectedPaths = new Set([
   "/dashboard", "/profile-settings", "/my-preview", "/slideshow", 
   "/timeline", "/plans", "/trusted-contacts", "/update-password",
-  "/payment-settings", "/support-tickets", "/gallery", "/user-transactions"
+  "/payment-settings", "/support-tickets", "/gallery", "/user-transactions",
+  "/legacy-creators", "/request"
 ]);
 
 const adminPaths = new Set([
@@ -23,7 +24,8 @@ const planRequiredPaths = new Set([
 
 const alwaysAccessiblePaths = new Set([
   "/dashboard", "/profile-settings", "/plans", "/trusted-contacts",
-  "/update-password", "/user-transactions", "/support-tickets"
+  "/update-password", "/user-transactions", "/support-tickets",
+  "/legacy-creators", "/request"
 ]);
 
 // Simple cache for plan status
@@ -146,9 +148,8 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(new URL(redirectUrl, request.url));
   }
 
-  if (pathType === 'trusted' && role !== "trusted_contact") {
-    const redirectUrl = role === "admin" ? "/content-manage" : 
-                       role === "legacy_creator" ? "/dashboard" : "/";
+  if (pathType === 'trusted' && role !== "trusted_contact" && role !== "legacy_creator") {
+    const redirectUrl = role === "admin" ? "/content-manage" : "/";
     return NextResponse.redirect(new URL(redirectUrl, request.url));
   }
 

@@ -231,6 +231,8 @@ const protectedPaths = [
   "/support-tickets",
   "/gallery",
   "/user-transactions",
+  "/legacy-creators",
+  "/request",
 ];
 
 // Routes that require a plan to be purchased (locked when no active plan)
@@ -252,7 +254,9 @@ const alwaysAccessibleRoutes = [
   "/trusted-contacts",
   "/update-password",
   "/user-transactions",
-  "/support-tickets"
+  "/support-tickets",
+  "/legacy-creators",
+  "/request"
 ];
 
 const adminPaths = [
@@ -620,10 +624,10 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(new URL(redirectUrl, request.url));
   }
 
-  if (isTrustedPath && role !== "trusted_contact" && role !== "admin") {
-    // Allow admins to access trusted paths, but block others
-    const redirectUrl = role === "legacy_creator" ? "/dashboard" : "/";
-    console.log('🚫 Non-trusted contact blocked from trusted path, redirecting:', {
+  if (isTrustedPath && role !== "trusted_contact" && role !== "admin" && role !== "legacy_creator") {
+    // Allow admins and legacy creators to access trusted paths, but block others
+    const redirectUrl = "/";
+    console.log('🚫 Non-trusted contact/admin/legacy creator blocked from trusted path, redirecting:', {
       pathname,
       role,
       redirectUrl
@@ -667,7 +671,7 @@ export async function middleware(request: NextRequest) {
   }
 
   // Additional validation for trusted contacts accessing specific legacy creator profiles
-  if (role === "trusted_contact" && pathname.startsWith("/legacy-creators/") && pathname !== "/legacy-creators") {
+  if ((role === "trusted_contact" || role === "legacy_creator") && pathname.startsWith("/legacy-creators/") && pathname !== "/legacy-creators") {
     // Extract the creator ID from the path
     const pathSegments = pathname.split('/');
     const creatorId = pathSegments[2]; // /legacy-creators/[id] -> pathSegments[2] is the ID

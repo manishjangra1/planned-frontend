@@ -35,8 +35,8 @@ export const clientRouteRoles: Record<string, string[]> = {
   "/timeline": ["legacy_creator"],
   "/gallery": ["legacy_creator", "admin"],
   "/dashboard": ["legacy_creator"],
-  "/legacy-creators": ["trusted_contact"],
-  "/request": ["trusted_contact"],
+  "/legacy-creators": ["trusted_contact", "legacy_creator"],
+  "/request": ["trusted_contact", "legacy_creator"],
   "/content-manage": ["admin"],
   "/support-tickets": ["admin", "trusted_contact", "legacy_creator"],
 };
@@ -130,16 +130,35 @@ export const legacyCreatorItems: SidebarItem[] = [
     ],
   },
   {
-    id: "settings",
-    label: "Settings",
-    icon: Settings,
+    id: "trustee",
+    label: "Trusted Contacts",
+    icon: UserRoundSearch,
     subItems: [
       {
-        id: "contacts",
+        id: "legacy_creators",
+        label: "Legacy Creators",
+        icon: Users,
+        url: "/legacy-creators",
+      },
+      {
+        id: "requests",
+        label: "My Invitations",
+        icon: Timer,
+        url: "/request",
+      },
+      {
+        id: "trusted_contacts",
         label: "Invite Trusted Contacts",
         icon: Users,
         url: "/trusted-contacts",
       },
+    ],
+  },
+  {
+    id: "settings",
+    label: "Settings",
+    icon: Settings,
+    subItems: [
       {
         id: "password",
         label: "Update Password",

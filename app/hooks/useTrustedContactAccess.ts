@@ -22,9 +22,9 @@ export function useTrustedContactAccess() {
       console.log('User role:', userInfo?.role);
       console.log('Params ID:', params.id);
       
-      // Only run for trusted contacts accessing legacy creator profiles
-      if (userInfo?.role !== 'trusted_contact') {
-        console.log('✅ Not a trusted contact, allowing access');
+      // Only run for trusted contacts and legacy creators accessing legacy creator profiles
+      if (userInfo?.role !== 'trusted_contact' && userInfo?.role !== 'legacy_creator') {
+        console.log('✅ Not a trusted contact or legacy creator, allowing access');
         setHasAccess(true);
         return;
       }
@@ -101,6 +101,6 @@ export function useTrustedContactAccess() {
   return {
     hasAccess,
     isValidating,
-    isTrustedContact: userInfo?.role === 'trusted_contact'
+    isTrustedContact: userInfo?.role === 'trusted_contact' || userInfo?.role === 'legacy_creator'
   };
 }

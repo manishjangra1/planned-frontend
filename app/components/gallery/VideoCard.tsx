@@ -23,10 +23,10 @@ const VideoCard: React.FC<VideoCardProps> = ({ item, onClick, onDelete }) => {
 
   return (
     <div
-      className="md:rounded-2xl rounded-[12px] overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02] cursor-pointer h-full"
+      className="rounded-lg sm:rounded-xl lg:rounded-2xl overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02] cursor-pointer h-full"
       onClick={onClick}
     >
-      <div className="md:h-64 bg-gradient-to-br from-red-200 to-pink-200 flex items-center justify-center relative">
+      <div className="h-32 sm:h-40 lg:h-48 xl:h-64 bg-gradient-to-br from-red-200 to-pink-200 flex items-center justify-center relative">
         {item?.downloadUrl ? (
           <video 
             src={item.downloadUrl} 
@@ -36,28 +36,28 @@ const VideoCard: React.FC<VideoCardProps> = ({ item, onClick, onDelete }) => {
             className="w-full h-full object-cover" 
           />
         ) : (
-          <VideoIcon className="w-16 h-16 text-white/80" />
+          <VideoIcon className="w-12 h-12 sm:w-16 sm:h-16 text-white/80" />
         )}
 
         {item.metadata?.duration && (
-          <span className="absolute bottom-2 right-2 bg-black/60 text-white text-xs px-2 py-1 rounded">
+          <span className="absolute bottom-1 right-1 sm:bottom-2 sm:right-2 bg-black/60 text-white text-xs px-1.5 py-0.5 sm:px-2 sm:py-1 rounded">
             {formatDuration(item.metadata.duration)}
           </span>
         )}
       </div>
       
-      <div className="p-4 bg-white">
-        <h3 className="font-semibold text-gray-800 mb-2 line-clamp-1 [overflow-wrap:anywhere]">
+      <div className="p-3 sm:p-4 bg-white">
+        <h3 className="font-semibold text-sm sm:text-base text-gray-800 mb-2 line-clamp-1 [overflow-wrap:anywhere]">
           {item.title}
         </h3>
         
-        <div className="flex items-center justify-between text-sm text-gray-500">
-          <span>{formatFileSize(item.fileSize)}</span>
-          <div className="flex items-center space-x-3 bg-red-100 p-2 rounded-full">
+        <div className="flex items-center justify-between text-xs sm:text-sm text-gray-500">
+          <span className="truncate flex-1 mr-2">{formatFileSize(item.fileSize)}</span>
+          <div className="flex items-center bg-red-100 p-1.5 sm:p-2 rounded-full flex-shrink-0">
             <Trash2
               color="red"
               onClick={handleDeleteClick}
-              className="w-4 h-4 cursor-pointer"
+              className="w-3 h-3 sm:w-4 sm:h-4 cursor-pointer"
             />
           </div>
         </div>

@@ -17,23 +17,27 @@ const Pagination: React.FC<PaginationProps> = ({ page, setPage, hasMore }) => {
   };
 
   return (
-    <div className="flex justify-between items-center mt-6">
+    <div className="flex justify-between items-center mt-4 sm:mt-6 gap-4">
       <Button
         variant="outline"
         disabled={page === 1}
         onClick={handlePrevious}
+        className="flex-1 sm:flex-none text-sm sm:text-base px-3 sm:px-4 py-2"
       >
-        Previous
+        <span className="hidden sm:inline">Previous</span>
+        <span className="sm:hidden">Prev</span>
       </Button>
       
-      <p className="text-sm text-gray-500">Page {page}</p>
+      <p className="text-xs sm:text-sm text-gray-500 flex-shrink-0">Page {page}</p>
       
       <Button
         variant="outline"
         disabled={!hasMore}
         onClick={handleNext}
+        className="flex-1 sm:flex-none text-sm sm:text-base px-3 sm:px-4 py-2"
       >
-        Next
+        <span className="hidden sm:inline">Next</span>
+        <span className="sm:hidden">Next</span>
       </Button>
     </div>
   );

@@ -273,12 +273,12 @@ const Page = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50/30 to-purple-50/30 p-4 md:p-6">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50/30 to-purple-50/30 p-2 sm:p-4 md:p-6">
       {/* Enhanced Header with Gradient */}
       <motion.div 
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="relative bg-white rounded-2xl p-8 mb-8 shadow-xl border border-gray-100 max-w-7xl mx-auto overflow-hidden"
+        className="relative bg-white rounded-xl sm:rounded-2xl p-4 sm:p-6 md:p-8 mb-4 sm:mb-6 md:mb-8 shadow-xl border border-gray-100 max-w-7xl mx-auto overflow-hidden"
       >
         {/* Background Pattern */}
         <div className="absolute inset-0 opacity-5">
@@ -288,12 +288,12 @@ const Page = () => {
         </div>
         
         <div className="relative z-0">
-          <div className="flex flex-wrap gap-4 justify-between items-center mb-8">
-            <div>
-              <h1 className="text-4xl font-bold bg-gradient-to-r from-[#425586] to-[#7B68EE] bg-clip-text text-transparent mb-2">
+          <div className="flex flex-col sm:flex-row gap-4 sm:gap-6 justify-between items-start sm:items-center mb-6 sm:mb-8">
+            <div className="flex-1 min-w-0">
+              <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold bg-gradient-to-r from-[#425586] to-[#7B68EE] bg-clip-text text-transparent mb-2">
                 Life Timeline
               </h1>
-              <p className="text-gray-600">
+              <p className="text-sm sm:text-base text-gray-600">
                 Document and celebrate your life's most meaningful moments
               </p>
             </div>
@@ -301,15 +301,15 @@ const Page = () => {
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
               onClick={() => setShowForm(!showForm)}
-              className="px-6 py-3 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-xl font-semibold flex items-center gap-2 shadow-lg hover:shadow-xl transition-all duration-300"
+              className="w-full sm:w-auto px-4 sm:px-6 py-2.5 sm:py-3 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-lg sm:rounded-xl font-semibold flex items-center justify-center gap-2 shadow-lg hover:shadow-xl transition-all duration-300 text-sm sm:text-base"
             >
-              {showForm ? <X className="w-5 h-5" /> : <Plus className="w-5 h-5" />}
+              {showForm ? <X className="w-4 h-4 sm:w-5 sm:h-5" /> : <Plus className="w-4 h-4 sm:w-5 sm:h-5" />}
               {showForm ? 'Close' : 'Add Milestone'}
             </motion.button>
           </div>
           
           {/* Animated Statistics Cards */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             {[
               { label: 'Milestones', value: filteredAndSortedData.length, icon: Calendar, color: 'from-blue-400 to-blue-600', bgColor: 'bg-blue-50' },
               { label: 'Year Span', value: stats.yearSpan || 0, icon: TrendingUp, color: 'from-green-400 to-green-600', bgColor: 'bg-green-50' },
@@ -322,14 +322,14 @@ const Page = () => {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: index * 0.1 }}
                 whileHover={{ scale: 1.05, y: -5 }}
-                className="relative bg-white rounded-2xl border border-gray-100 p-6 hover:shadow-xl transition-all duration-300 overflow-hidden group"
+                className="relative bg-white rounded-xl sm:rounded-2xl border border-gray-100 p-3 sm:p-4 md:p-6 hover:shadow-xl transition-all duration-300 overflow-hidden group"
               >
                 <div className={`absolute inset-0 bg-gradient-to-br ${stat.color} opacity-0 group-hover:opacity-5 transition-opacity duration-300`}></div>
                 <div className="relative z-10 flex items-center justify-between">
-                  <div>
-                    <p className="text-xs text-gray-500 uppercase tracking-wider font-semibold">{stat.label}</p>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs sm:text-xs text-gray-500 uppercase tracking-wider font-semibold truncate">{stat.label}</p>
                     <motion.p 
-                      className="text-3xl font-bold text-gray-900 mt-2"
+                      className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-900 mt-1 sm:mt-2"
                       initial={{ scale: 0 }}
                       animate={{ scale: 1 }}
                       transition={{ type: "spring", stiffness: 200, delay: index * 0.1 + 0.2 }}
@@ -340,9 +340,9 @@ const Page = () => {
                   <motion.div 
                     whileHover={{ rotate: 360 }}
                     transition={{ duration: 0.6 }}
-                    className={`p-3 rounded-xl ${stat.bgColor}`}
+                    className={`p-2 sm:p-3 rounded-lg sm:rounded-xl ${stat.bgColor} flex-shrink-0`}
                   >
-                    <stat.icon className={`w-6 h-6 bg-gradient-to-r ${stat.color} bg-clip-text text-transparent`} />
+                    <stat.icon className={`w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6 bg-gradient-to-r ${stat.color} bg-clip-text text-transparent`} />
                   </motion.div>
                 </div>
               </motion.div>
@@ -356,34 +356,34 @@ const Page = () => {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.2 }}
-        className="max-w-7xl mx-auto mb-8"
+        className="max-w-7xl mx-auto mb-4 sm:mb-6 md:mb-8"
       >
-        <div className="bg-white rounded-2xl shadow-lg border border-gray-100 p-6">
-          <div className="flex flex-col md:flex-row gap-4 items-stretch md:items-center">
+        <div className="bg-white rounded-xl sm:rounded-2xl shadow-lg border border-gray-100 p-4 sm:p-6">
+          <div className="flex flex-col lg:flex-row gap-3 sm:gap-4 items-stretch lg:items-center">
 
             {/* Search */}
             <div className="flex-1 min-w-0 relative">
-              <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+              <Search className="absolute left-3 sm:left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4 sm:w-5 sm:h-5" />
               <input
                 type="text"
                 placeholder="Search your milestones..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-12 pr-4 py-3 rounded-xl border border-gray-200 
+                className="w-full pl-10 sm:pl-12 pr-3 sm:pr-4 py-2.5 sm:py-3 rounded-lg sm:rounded-xl border border-gray-200 
                      focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 
-                     focus:outline-none transition-all duration-300"
+                     focus:outline-none transition-all duration-300 text-sm sm:text-base"
               />
             </div>
 
             {/* Filters */}
-            <div className="flex flex-1 min-w-0 flex-wrap md:flex-nowrap gap-3">
+            <div className="flex flex-col sm:flex-row gap-3 sm:gap-3 lg:gap-3">
 
               <select
                 value={filterCategory}
                 onChange={(e) => setFilterCategory(e.target.value)}
-                className="flex-1 min-w-0 px-4 py-3 rounded-xl border border-gray-200 
+                className="flex-1 min-w-0 px-3 sm:px-4 py-2.5 sm:py-3 rounded-lg sm:rounded-xl border border-gray-200 
                      focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 
-                     focus:outline-none transition-all duration-300"
+                     focus:outline-none transition-all duration-300 text-sm sm:text-base"
               >
                 <option value="all">All Categories</option>
                 {categories.map(cat => (
@@ -395,22 +395,23 @@ const Page = () => {
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
                 onClick={() => setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')}
-                className="flex-1 min-w-0 px-4 py-3 rounded-xl border border-gray-200 
+                className="flex-1 min-w-0 px-3 sm:px-4 py-2.5 sm:py-3 rounded-lg sm:rounded-xl border border-gray-200 
                      hover:shadow-md transition-all duration-300 flex items-center 
-                     justify-center gap-2 bg-white"
+                     justify-center gap-2 bg-white text-sm sm:text-base"
               >
-                {sortOrder === 'asc' ? <ChevronUp className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}
-                Year
+                {sortOrder === 'asc' ? <ChevronUp className="w-4 h-4 sm:w-5 sm:h-5" /> : <ChevronDown className="w-4 h-4 sm:w-5 sm:h-5" />}
+                <span className="hidden sm:inline">Year</span>
+                <span className="sm:hidden">Sort</span>
               </motion.button>
 
-              <div className="flex-1 min-w-0 hidden sm:flex gap-1 bg-gray-100 rounded-xl p-1">
+              <div className="flex-1 min-w-0 hidden sm:flex gap-1 bg-gray-100 rounded-lg sm:rounded-xl p-1">
                 {['timeline'].map((mode) => (
                   <motion.button
                     key={mode}
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
                     onClick={() => setViewMode(mode as any)}
-                    className={`flex-1 min-w-0 px-4 py-2 rounded-lg text-sm font-medium 
+                    className={`flex-1 min-w-0 px-3 sm:px-4 py-2 rounded-md sm:rounded-lg text-xs sm:text-sm font-medium 
                           capitalize transition-all duration-300 text-center ${viewMode === mode
                         ? 'bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white shadow-md'
                         : 'text-gray-600 hover:bg-white'
@@ -432,27 +433,27 @@ const Page = () => {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            className="max-w-3xl mx-auto mb-8"
+            className="max-w-3xl mx-auto mb-4 sm:mb-6 md:mb-8"
           >
-            <div className="bg-white rounded-2xl shadow-xl border border-gray-100 p-8">
-              <div className="flex items-center justify-between mb-6">
-                <h2 className="text-2xl font-bold bg-gradient-to-r from-[#425586] to-[#7B68EE] bg-clip-text text-transparent">
+            <div className="bg-white rounded-xl sm:rounded-2xl shadow-xl border border-gray-100 p-4 sm:p-6 md:p-8">
+              <div className="flex items-center justify-between mb-4 sm:mb-6">
+                <h2 className="text-lg sm:text-xl md:text-2xl font-bold bg-gradient-to-r from-[#425586] to-[#7B68EE] bg-clip-text text-transparent">
                   Add New Milestone
                 </h2>
                 <motion.button
                   whileHover={{ scale: 1.1, rotate: 90 }}
                   whileTap={{ scale: 0.9 }}
                   onClick={() => setShowForm(false)}
-                  className="p-2 hover:bg-gray-100 rounded-xl transition-all duration-300"
+                  className="p-2 hover:bg-gray-100 rounded-lg sm:rounded-xl transition-all duration-300"
                 >
-                  <X className="w-5 h-5 text-gray-500" />
+                  <X className="w-4 h-4 sm:w-5 sm:h-5 text-gray-500" />
                 </motion.button>
               </div>
               
-              <form className="space-y-6" onSubmit={handleSubmit}>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <form className="space-y-4 sm:space-y-6" onSubmit={handleSubmit}>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
                   <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-2">
+                    <label className="block text-sm font-semibold text-gray-700 mb-1 sm:mb-2">
                       Milestone Title *
                     </label>
                     <input
@@ -464,7 +465,7 @@ const Page = () => {
                           setFormData(prev => ({ ...prev, heading: e.target.value }));
                         }
                       }}
-                      className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 transition-all duration-300"
+                      className="w-full px-3 sm:px-4 py-2.5 sm:py-3 rounded-lg sm:rounded-xl border border-gray-200 focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 transition-all duration-300 text-sm sm:text-base"
                     />
                     <p className="text-xs text-gray-400 mt-1 text-right">
                       {80 - formData.heading.length} characters left
@@ -472,7 +473,7 @@ const Page = () => {
                   </div>
                   
                   <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-2">
+                    <label className="block text-sm font-semibold text-gray-700 mb-1 sm:mb-2">
                       Month & Year *
                     </label>
                     <Datetime
@@ -483,14 +484,14 @@ const Page = () => {
                       closeOnSelect={true}
                       inputProps={{
                         placeholder: 'Select month &  year',
-                        className: 'w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 transition-all duration-300'
+                        className: 'w-full px-3 sm:px-4 py-2.5 sm:py-3 rounded-lg sm:rounded-xl border border-gray-200 focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 transition-all duration-300 text-sm sm:text-base'
                       }}
                     />
                   </div>
                 </div>
                 
                 <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-2">
+                  <label className="block text-sm font-semibold text-gray-700 mb-1 sm:mb-2">
                     Short Title *
                   </label>
                   <input
@@ -502,7 +503,7 @@ const Page = () => {
                         setFormData(prev => ({ ...prev, title: e.target.value }));
                       }
                     }}
-                    className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 transition-all duration-300"
+                    className="w-full px-3 sm:px-4 py-2.5 sm:py-3 rounded-lg sm:rounded-xl border border-gray-200 focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 transition-all duration-300 text-sm sm:text-base"
                   />
                   <p className="text-xs text-gray-400 mt-1 text-right">
                     {80 - formData.title.length} characters left
@@ -510,7 +511,7 @@ const Page = () => {
                 </div>
                 
                 <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-2">
+                  <label className="block text-sm font-semibold text-gray-700 mb-1 sm:mb-2">
                     Description
                   </label>
                   <textarea
@@ -521,23 +522,23 @@ const Page = () => {
                         setFormData(prev => ({ ...prev, description: e.target.value }));
                       }
                     }}
-                    rows={4}
-                    className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 transition-all duration-300 resize-none"
+                    rows={3}
+                    className="w-full px-3 sm:px-4 py-2.5 sm:py-3 rounded-lg sm:rounded-xl border border-gray-200 focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 transition-all duration-300 resize-none text-sm sm:text-base"
                   />
                   <p className="text-xs text-gray-400 mt-1 text-right">
                     {200 - formData.description.length} characters left
                   </p>
                 </div>
                 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
                   <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-2">
+                    <label className="block text-sm font-semibold text-gray-700 mb-1 sm:mb-2">
                       Category
                     </label>
                     <select
                       value={formData.category}
                       onChange={(e) => setFormData(prev => ({ ...prev, category: e.target.value }))}
-                      className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 transition-all duration-300"
+                      className="w-full px-3 sm:px-4 py-2.5 sm:py-3 rounded-lg sm:rounded-xl border border-gray-200 focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 transition-all duration-300 text-sm sm:text-base"
                     >
                       {categories.map(cat => (
                         <option key={cat.value} value={cat.value}>{cat.label}</option>
@@ -546,36 +547,36 @@ const Page = () => {
                   </div>
                   
                   <div className="flex items-center">
-                    <label className="flex items-center gap-3 cursor-pointer group">
+                    <label className="flex items-center gap-2 sm:gap-3 cursor-pointer group">
                       <input
                         type="checkbox"
                         checked={formData.isHighlight}
                         onChange={(e) => setFormData(prev => ({ ...prev, isHighlight: e.target.checked }))}
-                        className="w-5 h-5 rounded border-gray-300 text-[#425586] focus:ring-[#425586]"
+                        className="w-4 h-4 sm:w-5 sm:h-5 rounded border-gray-300 text-[#425586] focus:ring-[#425586]"
                       />
-                      <span className="text-sm font-semibold text-gray-700 group-hover:text-[#425586] transition-colors">
+                      <span className="text-xs sm:text-sm font-semibold text-gray-700 group-hover:text-[#425586] transition-colors">
                         Mark as highlight ⭐
                       </span>
                     </label>
                   </div>
                 </div>
                 
-                <div className="flex gap-3 pt-4">
+                <div className="flex flex-col sm:flex-row gap-3 pt-2 sm:pt-4">
                   <motion.button
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}
                     type="submit"
                     disabled={loading}
-                    className="flex-1 py-3 px-6 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all duration-300 flex items-center justify-center gap-2 disabled:opacity-50"
+                    className="flex-1 py-2.5 sm:py-3 px-4 sm:px-6 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-lg sm:rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all duration-300 flex items-center justify-center gap-2 disabled:opacity-50 text-sm sm:text-base"
                   >
                     {loading ? (
                       <>
-                        <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                        <div className="w-4 h-4 sm:w-5 sm:h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
                         Adding...
                       </>
                     ) : (
                       <>
-                        <Plus className="w-5 h-5" />
+                        <Plus className="w-4 h-4 sm:w-5 sm:h-5" />
                         Add Milestone
                       </>
                     )}
@@ -583,7 +584,7 @@ const Page = () => {
                   <button
                     type="button"
                     onClick={() => setShowForm(false)}
-                    className="px-6 py-3 border border-gray-300 rounded-xl font-semibold hover:bg-gray-50 transition-all duration-300"
+                    className="py-2.5 sm:py-3 px-4 sm:px-6 border border-gray-300 rounded-lg sm:rounded-xl font-semibold hover:bg-gray-50 transition-all duration-300 text-sm sm:text-base"
                   >
                     Cancel
                   </button>
@@ -606,34 +607,34 @@ const Page = () => {
             <div className="mx-auto w-full">
               {/* Timeline Header with Stats */}
               <div
-                className="mb-12 text-center"
+                className="mb-8 sm:mb-10 md:mb-12 text-center px-4"
               >
                 <div className="inline-block">
-                  <div className="flex items-center justify-center gap-4 mb-4">
+                  <div className="flex items-center justify-center gap-2 sm:gap-4 mb-3 sm:mb-4">
                     <motion.div 
                       initial={{ width: 0 }}
-                      animate={{ width: '80px' }}
+                      animate={{ width: '40px' }}
                       transition={{ duration: 0.8, delay: 0.2 }}
-                      className="h-px bg-gradient-to-r from-transparent to-[#425586]"
+                      className="h-px bg-gradient-to-r from-transparent to-[#425586] sm:w-20"
                     />
                     <motion.div
                       initial={{ scale: 0, rotate: -180 }}
                       animate={{ scale: 1, rotate: 0 }}
                       transition={{ duration: 0.6, type: "spring" }}
                     >
-                      <Clock className="w-10 h-10 text-[#425586]" />
+                      <Clock className="w-6 h-6 sm:w-8 sm:h-8 md:w-10 md:h-10 text-[#425586]" />
                     </motion.div>
                     <motion.div
                       initial={{ width: 0 }}
-                      animate={{ width: '80px' }}
+                      animate={{ width: '40px' }}
                       transition={{ duration: 0.8, delay: 0.2 }}
-                      className="h-px bg-gradient-to-l from-transparent to-[#425586]"
+                      className="h-px bg-gradient-to-l from-transparent to-[#425586] sm:w-20"
                     />
                   </div>
-                  <h2 className="text-4xl font-bold bg-gradient-to-r from-[#425586] to-[#7B68EE] bg-clip-text text-transparent mb-3">
+                  <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold bg-gradient-to-r from-[#425586] to-[#7B68EE] bg-clip-text text-transparent mb-2 sm:mb-3">
                     Life Journey
                   </h2>
-                  <p className="text-lg text-gray-600">
+                  <p className="text-sm sm:text-base md:text-lg text-gray-600">
                     {filteredAndSortedData.length} memorable moments
                     {filteredAndSortedData.length > 0 && (() => {
                       const years = filteredAndSortedData.map((t: any) => t.year || new Date().getFullYear());
@@ -647,7 +648,7 @@ const Page = () => {
               </div>
 
               {/* Clean Infographic Timeline */}
-              <div className="relative max-w-5xl mx-auto px-8">
+              <div className="relative max-w-5xl mx-auto px-2 sm:px-4 md:px-8">
                 {/* Timeline Events */}
                 <div className="relative">
                   {filteredAndSortedData
@@ -674,12 +675,12 @@ const Page = () => {
                           whileInView={{ opacity: 1, scale: 1 }}
                           viewport={{ once: true }}
                           transition={{ delay: idx * 0.15, type: "spring", stiffness: 100 }}
-                          className="flex items-center mb-16 relative"
+                          className="flex items-center mb-8 sm:mb-12 md:mb-16 relative"
                         >
                           {/* Left Content (Even indices) */}
                           {isEven ? (
                             <motion.div 
-                              className="w-5/12 text-right pr-8"
+                              className="w-5/12 text-center sm:text-right pr-2 sm:pr-8"
                               whileHover={{ x: -10 }}
                               transition={{ type: "spring", stiffness: 300 }}
                             >
@@ -689,22 +690,22 @@ const Page = () => {
                                 transition={{ delay: idx * 0.1 + 0.2 }}
                               >
                                 {/* Year */}
-                                <h4 className={`text-sm font-bold uppercase tracking-wider mb-2 ${eventColor.includes('pink') ? 'text-pink-500' : eventColor.includes('blue') ? 'text-blue-500' : eventColor.includes('green') ? 'text-green-500' : eventColor.includes('yellow') ? 'text-yellow-500' : eventColor.includes('purple') ? 'text-purple-500' : 'text-[#7B68EE]'}`}>
+                                <h4 className={`text-xs sm:text-sm font-bold uppercase tracking-wider mb-1 sm:mb-2 ${eventColor.includes('pink') ? 'text-pink-500' : eventColor.includes('blue') ? 'text-blue-500' : eventColor.includes('green') ? 'text-green-500' : eventColor.includes('yellow') ? 'text-yellow-500' : eventColor.includes('purple') ? 'text-purple-500' : 'text-[#7B68EE]'}`}>
                                   {item.year || 'YEAR'}
                                 </h4>
                                 
                                 {/* Title */}
-                                <h3 className="text-xl font-bold text-gray-800 mb-2">
+                                <h3 className="text-lg sm:text-xl font-bold text-gray-800 mb-1 sm:mb-2">
                                   {item.heading || 'Life Event'}
                                 </h3>
                                 
                                 {/* Description */}
-                                <p className="text-gray-600 text-sm leading-relaxed">
+                                <p className="text-gray-600 text-xs sm:text-sm leading-relaxed">
                                   {item.description || item.title || 'A memorable moment in life'}
                                 </p>
                                 
                                 {/* Edit Actions */}
-                                <div className="flex gap-2 mt-4 justify-end">
+                                <div className="flex gap-2 mt-3 sm:mt-4 justify-center sm:justify-end">
                                   <motion.button
                                     whileHover={{ scale: 1.1 }}
                                     whileTap={{ scale: 0.9 }}
@@ -713,9 +714,9 @@ const Page = () => {
                                       setEditData(item);
                                       setUpdateOpen(true);
                                     }}
-                                    className="p-2 hover:bg-orange-100 rounded-lg transition-all text-orange-600"
+                                    className="p-1.5 sm:p-2 hover:bg-orange-100 rounded-lg transition-all text-orange-600"
                                   >
-                                    <Edit className="w-4 h-4" />
+                                    <Edit className="w-3 h-3 sm:w-4 sm:h-4" />
                                   </motion.button>
                                   <motion.button
                                     whileHover={{ scale: 1.1 }}
@@ -724,9 +725,9 @@ const Page = () => {
                                       setSelectedId(item._id);
                                       setOpenDeleteDialog(true);
                                     }}
-                                    className="p-2 hover:bg-red-100 rounded-lg transition-all text-red-600"
+                                    className="p-1.5 sm:p-2 hover:bg-red-100 rounded-lg transition-all text-red-600"
                                   >
-                                    <Trash className="w-4 h-4" />
+                                    <Trash className="w-3 h-3 sm:w-4 sm:h-4" />
                                   </motion.button>
                                 </div>
                               </motion.div>
@@ -744,11 +745,11 @@ const Page = () => {
                                 whileInView={{ opacity: 1, scaleY: 1 }}
                                 viewport={{ once: true }}
                                 transition={{ delay: idx * 0.15 + 0.3, duration: 0.8, ease: "easeInOut" }}
-                                className="absolute top-full left-1/2 transform -translate-x-1/2 w-1 h-24"
+                                className="absolute top-full left-1/2 transform -translate-x-1/2 w-1 h-32 sm:h-48 md:h-56"
                                 style={{ 
                                   background: `linear-gradient(180deg, ${connectorGradient.from} 0%, ${connectorGradient.to} 100%)`,
-                                  zIndex: 0,
-                                  transformOrigin: 'top'
+                                  transformOrigin: 'top',
+                                  zIndex: 1
                                 }}
                               />
                             )}
@@ -756,11 +757,12 @@ const Page = () => {
                             {/* Circle Node */}
                             <motion.div
                               whileHover={{ scale: 1.2 }}
-                              className="relative z-0"
+                              className="relative"
+                              style={{ zIndex: 3 }}
                             >
                               {/* Outer dashed circle */}
                               <div 
-                                className={`absolute -inset-4 rounded-full border-2 border-dashed ${eventColor.includes('pink') ? 'border-pink-300' : eventColor.includes('blue') ? 'border-blue-300' : eventColor.includes('green') ? 'border-green-300' : eventColor.includes('yellow') ? 'border-yellow-300' : eventColor.includes('purple') ? 'border-purple-300' : 'border-[#7B68EE]/30'}`}
+                                className={`absolute -inset-2 sm:-inset-4 rounded-full border-2 border-dashed ${eventColor.includes('pink') ? 'border-pink-300' : eventColor.includes('blue') ? 'border-blue-300' : eventColor.includes('green') ? 'border-green-300' : eventColor.includes('yellow') ? 'border-yellow-300' : eventColor.includes('purple') ? 'border-purple-300' : 'border-[#7B68EE]/30'}`}
                                 style={{
                                   animation: 'rotate 20s linear infinite'
                                 }}
@@ -769,14 +771,14 @@ const Page = () => {
                               {/* Main circle */}
                               <motion.div
                                 initial={{ scale: 0 }}
-                                whileInView={{ scale: 1 }}
-                                viewport={{ once: true }}
+                                animate={{ scale: 1 }}
                                 transition={{ 
                                   delay: idx * 0.15 + 0.1,
                                   type: "spring",
                                   stiffness: 200
                                 }}
-                                className="w-24 h-24 bg-white rounded-full shadow-xl border-4 border-gray-100 flex items-center justify-center relative overflow-hidden group cursor-pointer"
+                                className="w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 bg-white rounded-full shadow-xl border-2 sm:border-4 border-gray-100 flex items-center justify-center relative overflow-hidden group cursor-pointer"
+                                style={{ zIndex: 2 }}
                               >
                                 {/* Background gradient on hover */}
                                 <div className={`absolute inset-0 bg-gradient-to-br ${eventColor} opacity-0 group-hover:opacity-10 transition-opacity duration-300`} />
@@ -788,7 +790,7 @@ const Page = () => {
                                   className="relative z-10"
                                 >
                                   <div className={`${eventColor.includes('pink') ? 'text-pink-500' : eventColor.includes('blue') ? 'text-blue-500' : eventColor.includes('green') ? 'text-green-500' : eventColor.includes('yellow') ? 'text-yellow-500' : eventColor.includes('purple') ? 'text-purple-500' : 'text-[#7B68EE]'}`}>
-                                    <Icon className="w-8 h-8" />
+                                    <Icon className="w-5 h-5 sm:w-6 sm:h-6 md:w-8 md:h-8" />
                                   </div>
                                 </motion.div>
                                 
@@ -797,9 +799,9 @@ const Page = () => {
                                   <motion.div
                                     animate={{ scale: [1, 1.2, 1] }}
                                     transition={{ duration: 2, repeat: Infinity }}
-                                    className="absolute -top-1 -right-1 bg-yellow-400 rounded-full p-1 shadow-lg"
+                                    className="absolute -top-0.5 -right-0.5 sm:-top-1 sm:-right-1 bg-yellow-400 rounded-full p-0.5 sm:p-1 shadow-lg"
                                   >
-                                    <Star className="w-4 h-4 text-white fill-white" />
+                                    <Star className="w-3 h-3 sm:w-4 sm:h-4 text-white fill-white" />
                                   </motion.div>
                                 )}
                               </motion.div>
@@ -809,7 +811,7 @@ const Page = () => {
                           {/* Right Content (Odd indices) */}
                           {!isEven ? (
                             <motion.div 
-                              className="w-5/12 text-left pl-8"
+                              className="w-5/12 text-center sm:text-left pl-2 sm:pl-8"
                               whileHover={{ x: 10 }}
                               transition={{ type: "spring", stiffness: 300 }}
                             >
@@ -819,22 +821,22 @@ const Page = () => {
                                 transition={{ delay: idx * 0.1 + 0.2 }}
                               >
                                 {/* Year */}
-                                <h4 className={`text-sm font-bold uppercase tracking-wider mb-2 ${eventColor.includes('pink') ? 'text-pink-500' : eventColor.includes('blue') ? 'text-blue-500' : eventColor.includes('green') ? 'text-green-500' : eventColor.includes('yellow') ? 'text-yellow-500' : eventColor.includes('purple') ? 'text-purple-500' : 'text-[#7B68EE]'}`}>
+                                <h4 className={`text-xs sm:text-sm font-bold uppercase tracking-wider mb-1 sm:mb-2 ${eventColor.includes('pink') ? 'text-pink-500' : eventColor.includes('blue') ? 'text-blue-500' : eventColor.includes('green') ? 'text-green-500' : eventColor.includes('yellow') ? 'text-yellow-500' : eventColor.includes('purple') ? 'text-purple-500' : 'text-[#7B68EE]'}`}>
                                   {item.year || 'YEAR'}
                                 </h4>
                                 
                                 {/* Title */}
-                                <h3 className="text-xl font-bold text-gray-800 mb-2">
+                                <h3 className="text-lg sm:text-xl font-bold text-gray-800 mb-1 sm:mb-2">
                                   {item.heading || 'Life Event'}
                                 </h3>
                                 
                                 {/* Description */}
-                                <p className="text-gray-600 text-sm leading-relaxed">
+                                <p className="text-gray-600 text-xs sm:text-sm leading-relaxed">
                                   {item.description || item.title || 'A memorable moment in life'}
                                 </p>
                                 
                                 {/* Edit Actions */}
-                                <div className="flex gap-2 mt-4 justify-start">
+                                <div className="flex gap-2 mt-3 sm:mt-4 justify-center sm:justify-start">
                                   <motion.button
                                     whileHover={{ scale: 1.1 }}
                                     whileTap={{ scale: 0.9 }}
@@ -843,9 +845,9 @@ const Page = () => {
                                       setEditData(item);
                                       setUpdateOpen(true);
                                     }}
-                                    className="p-2 hover:bg-orange-100 rounded-lg transition-all text-orange-600"
+                                    className="p-1.5 sm:p-2 hover:bg-orange-100 rounded-lg transition-all text-orange-600"
                                   >
-                                    <Edit className="w-4 h-4" />
+                                    <Edit className="w-3 h-3 sm:w-4 sm:h-4" />
                                   </motion.button>
                                   <motion.button
                                     whileHover={{ scale: 1.1 }}
@@ -854,9 +856,9 @@ const Page = () => {
                                       setSelectedId(item._id);
                                       setOpenDeleteDialog(true);
                                     }}
-                                    className="p-2 hover:bg-red-100 rounded-lg transition-all text-red-600"
+                                    className="p-1.5 sm:p-2 hover:bg-red-100 rounded-lg transition-all text-red-600"
                                   >
-                                    <Trash className="w-4 h-4" />
+                                    <Trash className="w-3 h-3 sm:w-4 sm:h-4" />
                                   </motion.button>
                                 </div>
                               </motion.div>
@@ -874,7 +876,7 @@ const Page = () => {
                     whileInView={{ opacity: 1, scale: 1 }}
                     viewport={{ once: true }}
                     transition={{ delay: filteredAndSortedData.length * 0.15 }}
-                    className="flex justify-center mt-8"
+                    className="flex justify-center mt-6 sm:mt-8"
                   >
                     <div className="relative">
                       <motion.div
@@ -886,9 +888,9 @@ const Page = () => {
                           repeat: Infinity,
                           repeatType: "reverse"
                         }}
-                        className="w-28 h-28 bg-gradient-to-br from-green-400 to-emerald-500 rounded-full shadow-2xl flex items-center justify-center"
+                        className="w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 bg-gradient-to-br from-green-400 to-emerald-500 rounded-full shadow-2xl flex items-center justify-center"
                       >
-                        <Trophy className="w-12 h-12 text-white" />
+                        <Trophy className="w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12 text-white" />
                       </motion.div>
                       <motion.div
                         animate={{ scale: [1, 1.3, 1], opacity: [0.3, 0.6, 0.3] }}
@@ -916,7 +918,7 @@ const Page = () => {
 
           {viewMode === 'grid' && (
             <motion.div 
-              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6"
               variants={containerVariants}
             >
               {filteredAndSortedData.map((item, index) => {
@@ -928,7 +930,7 @@ const Page = () => {
                     key={item._id}
                     variants={itemVariants}
                     whileHover={{ y: -8, scale: 1.02 }}
-                    className={`relative bg-white rounded-2xl shadow-lg border border-gray-100 p-6 hover:shadow-2xl transition-all duration-300 overflow-hidden ${
+                    className={`relative bg-white rounded-xl sm:rounded-2xl shadow-lg border border-gray-100 p-4 sm:p-6 hover:shadow-2xl transition-all duration-300 overflow-hidden ${
                       item.isHighlight ? 'ring-2 ring-yellow-400 ring-offset-2' : ''
                     }`}
                   >
@@ -937,19 +939,19 @@ const Page = () => {
                     />
                     
                     <div className="relative z-10">
-                      <div className="flex items-start justify-between mb-4">
-                        <div className="flex items-center gap-3">
+                      <div className="flex items-start justify-between mb-3 sm:mb-4">
+                        <div className="flex items-center gap-2 sm:gap-3">
                           <motion.div 
                             whileHover={{ rotate: 360 }}
                             transition={{ duration: 0.6 }}
-                            className={`p-2.5 rounded-xl bg-gradient-to-br ${category.color} shadow-lg`}
+                            className={`p-2 sm:p-2.5 rounded-lg sm:rounded-xl bg-gradient-to-br ${category.color} shadow-lg`}
                           >
-                            <Icon className="w-5 h-5 text-white" />
+                            <Icon className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
                           </motion.div>
-                          <span className="text-xl font-bold bg-gradient-to-r from-[#425586] to-[#7B68EE] bg-clip-text text-transparent">
+                          <span className="text-lg sm:text-xl font-bold bg-gradient-to-r from-[#425586] to-[#7B68EE] bg-clip-text text-transparent">
                             {item.year}
                           </span>
-                          {item.isHighlight && <Star className="w-5 h-5 text-yellow-500 fill-yellow-500" />}
+                          {item.isHighlight && <Star className="w-4 h-4 sm:w-5 sm:h-5 text-yellow-500 fill-yellow-500" />}
                         </div>
                         <div className="flex gap-1">
                           <motion.button
@@ -960,7 +962,7 @@ const Page = () => {
                               setEditData(item);
                               setUpdateOpen(true);
                             }}
-                            className="p-1.5 hover:bg-orange-100 rounded-lg transition-all duration-200 text-orange-600"
+                            className="p-1 sm:p-1.5 hover:bg-orange-100 rounded-lg transition-all duration-200 text-orange-600"
                           >
                             <Edit className="w-3 h-3" />
                           </motion.button>
@@ -971,16 +973,16 @@ const Page = () => {
                               setSelectedId(item._id);
                               setOpenDeleteDialog(true);
                             }}
-                            className="p-1.5 hover:bg-red-100 rounded-lg transition-all duration-200 text-red-600"
+                            className="p-1 sm:p-1.5 hover:bg-red-100 rounded-lg transition-all duration-200 text-red-600"
                           >
                             <Trash className="w-3 h-3" />
                           </motion.button>
                         </div>
                       </div>
                       
-                      <h3 className="text-lg font-bold text-gray-800 mb-2">{item.heading}</h3>
-                      <p className="text-gray-600 font-medium mb-2 text-sm">{item.title}</p>
-                      <p className="text-gray-500 text-sm line-clamp-3">{item.description}</p>
+                      <h3 className="text-base sm:text-lg font-bold text-gray-800 mb-1 sm:mb-2">{item.heading}</h3>
+                      <p className="text-gray-600 font-medium mb-1 sm:mb-2 text-xs sm:text-sm">{item.title}</p>
+                      <p className="text-gray-500 text-xs sm:text-sm line-clamp-3">{item.description}</p>
                     </div>
                   </motion.div>
                 );
@@ -992,17 +994,17 @@ const Page = () => {
             <motion.div 
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              className="bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden"
+              className="bg-white rounded-xl sm:rounded-2xl shadow-xl border border-gray-100 overflow-hidden"
             >
               <div className="overflow-x-auto">
                 <table className="w-full">
                   <thead className="bg-gradient-to-r from-gray-50 to-gray-100 border-b border-gray-200">
                     <tr>
-                      <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Year</th>
-                      <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Category</th>
-                      <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Milestone</th>
-                      <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Title</th>
-                      <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Actions</th>
+                      <th className="px-3 sm:px-6 py-3 sm:py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Year</th>
+                      <th className="px-3 sm:px-6 py-3 sm:py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider hidden sm:table-cell">Category</th>
+                      <th className="px-3 sm:px-6 py-3 sm:py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Milestone</th>
+                      <th className="px-3 sm:px-6 py-3 sm:py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider hidden md:table-cell">Title</th>
+                      <th className="px-3 sm:px-6 py-3 sm:py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Actions</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -1020,22 +1022,33 @@ const Page = () => {
                             index % 2 === 0 ? 'bg-white' : 'bg-gray-50/50'
                           }`}
                         >
-                          <td className="px-6 py-4 font-bold bg-gradient-to-r from-[#425586] to-[#7B68EE] bg-clip-text text-transparent">
+                          <td className="px-3 sm:px-6 py-3 sm:py-4 font-bold bg-gradient-to-r from-[#425586] to-[#7B68EE] bg-clip-text text-transparent text-sm sm:text-base">
                             {item.year}
-                            {item.isHighlight && <Star className="w-4 h-4 text-yellow-500 fill-yellow-500 inline ml-2" />}
+                            {item.isHighlight && <Star className="w-3 h-3 sm:w-4 sm:h-4 text-yellow-500 fill-yellow-500 inline ml-1 sm:ml-2" />}
                           </td>
-                          <td className="px-6 py-4">
+                          <td className="px-3 sm:px-6 py-3 sm:py-4 hidden sm:table-cell">
                             <div className="flex items-center gap-2">
-                              <div className={`p-1.5 rounded-lg bg-gradient-to-br ${category.color}`}>
-                                <Icon className="w-4 h-4 text-white" />
+                              <div className={`p-1 sm:p-1.5 rounded-lg bg-gradient-to-br ${category.color}`}>
+                                <Icon className="w-3 h-3 sm:w-4 sm:h-4 text-white" />
                               </div>
-                              <span className="text-sm font-medium">{category.label}</span>
+                              <span className="text-xs sm:text-sm font-medium">{category.label}</span>
                             </div>
                           </td>
-                          <td className="px-6 py-4 font-semibold">{item.heading}</td>
-                          <td className="px-6 py-4 text-gray-600">{item.title}</td>
-                          <td className="px-6 py-4">
-                            <div className="flex gap-2">
+                          <td className="px-3 sm:px-6 py-3 sm:py-4 font-semibold text-sm sm:text-base">
+                            <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
+                              <span>{item.heading}</span>
+                              <div className="flex items-center gap-1 sm:hidden">
+                                <div className={`p-1 rounded bg-gradient-to-br ${category.color}`}>
+                                  <Icon className="w-3 h-3 text-white" />
+                                </div>
+                                <span className="text-xs text-gray-500">{category.label}</span>
+                              </div>
+                            </div>
+                            <div className="text-xs sm:text-sm text-gray-600 mt-1 md:hidden">{item.title}</div>
+                          </td>
+                          <td className="px-3 sm:px-6 py-3 sm:py-4 text-gray-600 text-sm sm:text-base hidden md:table-cell">{item.title}</td>
+                          <td className="px-3 sm:px-6 py-3 sm:py-4">
+                            <div className="flex gap-1 sm:gap-2">
                               <motion.button
                                 whileHover={{ scale: 1.1 }}
                                 whileTap={{ scale: 0.9 }}
@@ -1044,9 +1057,9 @@ const Page = () => {
                                   setEditData(item);
                                   setUpdateOpen(true);
                                 }}
-                                className="p-2 hover:bg-orange-100 rounded-lg transition-all duration-200 text-orange-600"
+                                className="p-1.5 sm:p-2 hover:bg-orange-100 rounded-lg transition-all duration-200 text-orange-600"
                               >
-                                <Edit className="w-4 h-4" />
+                                <Edit className="w-3 h-3 sm:w-4 sm:h-4" />
                               </motion.button>
                               <motion.button
                                 whileHover={{ scale: 1.1 }}
@@ -1055,9 +1068,9 @@ const Page = () => {
                                   setSelectedId(item._id);
                                   setOpenDeleteDialog(true);
                                 }}
-                                className="p-2 hover:bg-red-100 rounded-lg transition-all duration-200 text-red-600"
+                                className="p-1.5 sm:p-2 hover:bg-red-100 rounded-lg transition-all duration-200 text-red-600"
                               >
-                                <Trash className="w-4 h-4" />
+                                <Trash className="w-3 h-3 sm:w-4 sm:h-4" />
                               </motion.button>
                             </div>
                           </td>
@@ -1074,18 +1087,18 @@ const Page = () => {
         <motion.div 
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
-          className="max-w-md mx-auto"
+          className="max-w-md mx-auto px-4"
         >
-          <div className="text-center p-12 bg-white rounded-2xl shadow-xl border border-gray-100">
+          <div className="text-center p-6 sm:p-8 md:p-12 bg-white rounded-xl sm:rounded-2xl shadow-xl border border-gray-100">
             <motion.div 
               animate={{ rotate: [0, 360] }}
               transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
-              className="w-24 h-24 bg-gradient-to-br from-[#425586] to-[#7B68EE] rounded-full flex items-center justify-center mx-auto mb-6 shadow-2xl"
+              className="w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 bg-gradient-to-br from-[#425586] to-[#7B68EE] rounded-full flex items-center justify-center mx-auto mb-4 sm:mb-6 shadow-2xl"
             >
-              <Plus className="w-12 h-12 text-white" />
+              <Plus className="w-8 h-8 sm:w-10 sm:h-10 md:w-12 md:h-12 text-white" />
             </motion.div>
-            <h3 className="text-2xl font-bold text-gray-800 mb-3">Start Your Timeline</h3>
-            <p className="text-gray-600 mb-6">
+            <h3 className="text-lg sm:text-xl md:text-2xl font-bold text-gray-800 mb-2 sm:mb-3">Start Your Timeline</h3>
+            <p className="text-sm sm:text-base text-gray-600 mb-4 sm:mb-6">
               {searchTerm || filterCategory !== 'all' 
                 ? 'No milestones found matching your criteria' 
                 : 'Add your first milestone to begin documenting your journey'}
@@ -1098,7 +1111,7 @@ const Page = () => {
                   setSearchTerm('');
                   setFilterCategory('all');
                 }}
-                className="px-6 py-3 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all duration-300"
+                className="px-4 sm:px-6 py-2.5 sm:py-3 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-lg sm:rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all duration-300 text-sm sm:text-base"
               >
                 Clear Filters
               </motion.button>

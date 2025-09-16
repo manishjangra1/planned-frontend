@@ -41,7 +41,7 @@ const MediaGallery: React.FC<MediaGalleryProps> = ({
 
   return (
     <>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
         {filteredMedia.map((item) => (
           <div key={item._id} className="group relative">
             {(activeTab === "image" || (activeTab === "" && item.fileType === "image")) && (
@@ -85,26 +85,30 @@ const MediaGallery: React.FC<MediaGalleryProps> = ({
         onClose={() => setOpenDialog(false)}
         maxWidth="lg"
         fullWidth
+        fullScreen={false}
         PaperProps={{
           style: {
             backgroundColor: "#111827",
             borderRadius: "1rem",
             overflow: "hidden",
             padding: 0,
+            margin: "1rem",
+            maxHeight: "calc(100vh - 2rem)",
           },
         }}
       >
-        <DialogContent className="relative !p-0 md:min-h-[60vh] md:h-[90vh] flex items-center justify-center">
+        <DialogContent className="relative !p-0 min-h-[50vh] sm:min-h-[60vh] h-[80vh] sm:h-[90vh] flex items-center justify-center">
           <IconButton
             aria-label="close"
             onClick={() => setOpenDialog(false)}
             sx={{
               position: "absolute",
-              right: 16,
-              top: 16,
+              right: 8,
+              top: 8,
               color: "white",
               backgroundColor: "rgba(255, 255, 255, 0.1)",
               backdropFilter: "blur(4px)",
+              zIndex: 1,
               '&:hover': {
                 backgroundColor: "rgba(255, 255, 255, 0.2)",
               },
@@ -114,12 +118,12 @@ const MediaGallery: React.FC<MediaGalleryProps> = ({
           </IconButton>
 
           {selectedItem && (
-            <div className="w-full h-full flex items-center justify-center p-4">
+            <div className="w-full h-full flex items-center justify-center p-2 sm:p-4">
               {selectedItem.fileType === "image" && (
                 <img
                   src={selectedItem.downloadUrl}
                   alt={selectedItem.title || "Selected Image"}
-                  className="max-w-full max-h-[85vh] object-contain rounded-xl shadow-2xl border border-white/10"
+                  className="max-w-full max-h-[75vh] sm:max-h-[85vh] object-contain rounded-lg sm:rounded-xl shadow-2xl border border-white/10"
                 />
               )}
 
@@ -128,15 +132,15 @@ const MediaGallery: React.FC<MediaGalleryProps> = ({
                   controls
                   autoPlay
                   src={selectedItem.downloadUrl}
-                  className="max-w-full max-h-[85vh] object-contain rounded-xl shadow-2xl border border-white/10"
+                  className="max-w-full max-h-[75vh] sm:max-h-[85vh] object-contain rounded-lg sm:rounded-xl shadow-2xl border border-white/10"
                 >
                   Your browser does not support the video tag.
                 </video>
               )}
 
               {selectedItem.fileType === "audio" && (
-                <div className="bg-gray-900 text-white p-6 rounded-xl shadow-xl w-full max-w-xl">
-                  <h2 className="text-xl font-semibold mb-3 text-center">{selectedItem.title || "Audio Playback"}</h2>
+                <div className="bg-gray-900 text-white p-4 sm:p-6 rounded-lg sm:rounded-xl shadow-xl w-full max-w-xl mx-4">
+                  <h2 className="text-lg sm:text-xl font-semibold mb-3 text-center">{selectedItem.title || "Audio Playback"}</h2>
                   <audio controls src={selectedItem.downloadUrl} className="w-full">
                     Your browser does not support the audio element.
                   </audio>
@@ -147,9 +151,9 @@ const MediaGallery: React.FC<MediaGalleryProps> = ({
               )}
 
               {selectedItem.fileType === "text" && (
-                <div className="bg-white p-6 rounded-xl shadow-xl max-w-3xl w-full max-h-[85vh] overflow-y-auto">
-                  <h3 className="text-2xl font-bold mb-4">{selectedItem.title || "Text Content"}</h3>
-                  <p className="text-gray-800 whitespace-pre-wrap leading-relaxed">
+                <div className="bg-white p-4 sm:p-6 rounded-lg sm:rounded-xl shadow-xl max-w-3xl w-full max-h-[75vh] sm:max-h-[85vh] overflow-y-auto mx-4">
+                  <h3 className="text-xl sm:text-2xl font-bold mb-4">{selectedItem.title || "Text Content"}</h3>
+                  <p className="text-gray-800 whitespace-pre-wrap leading-relaxed text-sm sm:text-base">
                     {selectedItem.textContent || "No content available."}
                   </p>
                   {selectedItem.description && (

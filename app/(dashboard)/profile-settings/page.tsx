@@ -280,7 +280,7 @@ const ProfileSettings: React.FC = () => {
     getAllImages();
   }, []);
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
+    <div className="min-h-screen bg-gray-50 p-4 sm:p-6">
       <AnimatePresence>
         {loading ? (
           <motion.div
@@ -293,13 +293,13 @@ const ProfileSettings: React.FC = () => {
               <motion.div
                 animate={{ rotate: 360 }}
                 transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-                className="w-16 h-16 border-4 border-[#425586] border-t-transparent rounded-full mx-auto mb-4"
+                className="w-12 h-12 sm:w-16 sm:h-16 border-2 sm:border-4 border-[#425586] border-t-transparent rounded-full mx-auto mb-3 sm:mb-4"
               />
               <motion.p 
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.2 }}
-                className="text-gray-600 font-medium"
+                className="text-gray-600 font-medium text-sm sm:text-base"
               >
                 Loading your profile settings...
               </motion.p>
@@ -309,31 +309,32 @@ const ProfileSettings: React.FC = () => {
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="max-w-5xl mx-auto"
+            className="max-w-7xl mx-auto"
           >
             {/* Clean Professional Header */}
             <motion.div
               initial={{ opacity: 0, y: -20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="mb-6"
+              className="mb-4 sm:mb-6"
             >
-              <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
-                <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between">
-                  <div>
-                    <h1 className="text-2xl font-bold text-gray-800 mb-1">
+              <div className="bg-white rounded-xl p-4 sm:p-6 shadow-sm border border-gray-200">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                  <div className="flex-1 min-w-0">
+                    <h1 className="text-xl sm:text-2xl font-bold text-gray-800 mb-1">
                       Profile Settings
                     </h1>
-                    <p className="text-sm text-gray-600">
+                    <p className="text-xs sm:text-sm text-gray-600">
                       Manage your personal information and profile appearance
                     </p>
                   </div>
                   
-                  <div className="flex items-center gap-4 mt-4 lg:mt-0">
+                  <div className="flex items-center gap-3 sm:gap-4">
                     <button 
                       onClick={() => window.open('/my-preview', '_blank')}
-                      className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-lg text-gray-700 font-medium hover:shadow-md transition-all duration-300">
-                      <Eye size={16} />
-                      Preview
+                      className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-white border border-gray-200 rounded-lg text-gray-700 font-medium hover:shadow-md transition-all duration-300 text-sm sm:text-base min-h-[44px] touch-manipulation">
+                      <Eye size={14} className="sm:w-4 sm:h-4" />
+                      <span className="hidden sm:inline">Preview</span>
+                      <span className="sm:hidden">View</span>
                     </button>
                   </div>
                 </div>
@@ -341,20 +342,20 @@ const ProfileSettings: React.FC = () => {
             </motion.div>
 
             {/* Main Content */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 sm:gap-6 lg:gap-8">
               {/* Profile Picture & Banner Section */}
               <motion.div
                 initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.1 }}
-                className="lg:col-span-1"
+                className="xl:col-span-1 order-1"
               >
-                <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-200 h-fit sticky top-6">
-                  <div className="flex items-center gap-3 mb-6">
-                    <div className="p-2 bg-blue-50 rounded-lg">
-                      <Camera className="w-5 h-5 text-[#425586]" />
+                <div className="bg-white rounded-xl p-4 sm:p-6 shadow-sm border border-gray-200 h-fit xl:sticky xl:top-6">
+                  <div className="flex items-center gap-2 sm:gap-3 mb-4 sm:mb-6">
+                    <div className="p-1.5 sm:p-2 bg-blue-50 rounded-lg">
+                      <Camera className="w-4 h-4 sm:w-5 sm:h-5 text-[#425586]" />
                     </div>
-                    <h3 className="text-lg font-semibold text-gray-800">Profile Media</h3>
+                    <h3 className="text-base sm:text-lg font-semibold text-gray-800">Profile Media</h3>
                   </div>
 
                   {/* Enhanced Profile Picture Section */}
@@ -393,14 +394,14 @@ const ProfileSettings: React.FC = () => {
                 initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.2 }}
-                className="lg:col-span-2"
+                className="xl:col-span-2 order-1 xl:order-2"
               >
-                <div className="bg-white rounded-xl p-8 shadow-sm border border-gray-200">
-                  <div className="flex items-center gap-3 mb-8">
-                    <div className="p-2 bg-green-50 rounded-lg">
-                      <Info className="w-5 h-5 text-white" />
+                <div className="bg-white rounded-xl p-4 sm:p-6 lg:p-8 shadow-sm border border-gray-200">
+                  <div className="flex items-center gap-2 sm:gap-3 mb-6 sm:mb-8">
+                    <div className="p-1.5 sm:p-2 bg-green-50 rounded-lg">
+                      <Info className="w-4 h-4 sm:w-5 sm:h-5 text-green-600" />
                     </div>
-                    <h3 className="text-2xl font-bold text-gray-800">Personal Information</h3>
+                    <h3 className="text-xl sm:text-2xl font-bold text-gray-800">Personal Information</h3>
                   </div>
 
                   {/* Enhanced Form Fields */}
@@ -425,14 +426,14 @@ const ProfileSettings: React.FC = () => {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.4 }}
-                    className="flex flex-col sm:flex-row justify-end gap-4 mt-10 pt-8 border-t border-gray-200"
+                    className="flex flex-col sm:flex-row justify-end gap-3 sm:gap-4 mt-8 sm:mt-10 pt-6 sm:pt-8 border-t border-gray-200"
                   >
                     <motion.button
                       whileHover={{ scale: 1.05 }}
                       whileTap={{ scale: 0.95 }}
-                      className="flex items-center justify-center gap-2 px-6 py-3 text-gray-600 bg-white/60 border border-white/30 rounded-xl font-medium hover:bg-white/80 transition-all duration-300"
+                      className="flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 text-gray-600 bg-white/60 border border-white/30 rounded-xl font-medium hover:bg-white/80 transition-all duration-300 text-sm sm:text-base min-h-[44px] touch-manipulation"
                     >
-                      <X size={18} />
+                      <X size={16} className="sm:w-[18px] sm:h-[18px]" />
                       Cancel
                     </motion.button>
                     <motion.button
@@ -445,9 +446,9 @@ const ProfileSettings: React.FC = () => {
                         if (!validatePhone()) return;
                         handleUpdateProfile();
                       }}
-                      className="flex items-center justify-center gap-2 px-8 py-3 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-xl font-bold shadow-lg hover:shadow-xl hover:scale-105 hover:[box-shadow:-1px_-1px_0_#000,0px_1px_0_#000,1px_0px_0_#000,-1px_3px_0_#000,0px_5px_0_#000] transition-all duration-300"
+                      className="flex items-center justify-center gap-2 px-6 sm:px-8 py-2.5 sm:py-3 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-xl font-bold shadow-lg hover:shadow-xl hover:scale-105 hover:[box-shadow:-1px_-1px_0_#000,0px_1px_0_#000,1px_0px_0_#000,-1px_3px_0_#000,0px_5px_0_#000] transition-all duration-300 text-sm sm:text-base min-h-[44px] touch-manipulation"
                     >
-                      <Save size={18} />
+                      <Save size={16} className="sm:w-[18px] sm:h-[18px]" />
                       Save Changes
                     </motion.button>
                   </motion.div>

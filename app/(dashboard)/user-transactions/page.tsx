@@ -409,84 +409,91 @@ const Page = () => {
     }, [page]);
 
     return (
-        <div className="min-h-screen bg-gray-50 p-4 md:p-6">
+        <div className="min-h-screen bg-gray-50 p-2 sm:p-4 md:p-6">
             {/* Clean Professional Header */}
-            <div className="bg-white rounded-xl p-6 mb-6 shadow-sm border border-gray-200">
-                <div className="flex flex-wrap gap-4 justify-between items-center mb-6">
-                    <div>
-                        <h1 className="text-2xl font-bold text-gray-800 mb-1">
+            <div className="bg-white rounded-xl p-4 sm:p-6 mb-4 sm:mb-6 shadow-sm border border-gray-200">
+                <div className="flex flex-col sm:flex-row sm:flex-wrap gap-4 justify-between items-start sm:items-center mb-4 sm:mb-6">
+                    <div className="w-full sm:w-auto">
+                        <h1 className="text-xl sm:text-2xl font-bold text-gray-800 mb-1">
                             Transaction History
                         </h1>
-                        <p className="text-sm text-gray-600">
+                        <p className="text-xs sm:text-sm text-gray-600">
                             View and manage your payment history and transactions
                         </p>
                     </div>
-                    <div className="flex gap-2">
+                    <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
                         <button
                             onClick={fetchAllTransactions}
-                            className="px-4 py-2 bg-white border border-gray-200 rounded-lg text-gray-700 font-medium hover:shadow-md transition-all duration-300 flex items-center gap-2"
+                            className="px-3 sm:px-4 py-2 bg-white border border-gray-200 rounded-lg text-gray-700 font-medium hover:shadow-md transition-all duration-300 flex items-center justify-center gap-2 text-sm sm:text-base"
                         >
                             <RefreshCw className="w-4 h-4" />
-                            Refresh
+                            <span className="hidden sm:inline">Refresh</span>
                         </button>
                         <button
                             onClick={exportToCSV}
-                            className="px-4 py-2 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-lg font-medium hover:shadow-lg transition-all duration-300 flex items-center gap-2"
+                            className="px-3 sm:px-4 py-2 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-lg font-medium hover:shadow-lg transition-all duration-300 flex items-center justify-center gap-2 text-sm sm:text-base"
                         >
                             <Download className="w-4 h-4" />
-                            Export
+                            <span className="hidden sm:inline">Export</span>
                         </button>
                     </div>
                 </div>
 
                 {/* Stats Cards */}
-                <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-                    <div className="bg-white rounded-xl border border-gray-200 p-4 hover:shadow-md transition-all">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3 sm:gap-4">
+                    <div className="bg-white rounded-xl border border-gray-200 p-3 sm:p-4 hover:shadow-md transition-all">
                         <div className="flex items-center justify-between">
                             <div>
-                                {/* <p className="text-xs text-gray-500 uppercase tracking-wider font-medium">Revenue</p> */}
                                 <p className="text-xs text-gray-500 uppercase tracking-wider font-medium">Billing</p>
-                                <p className="text-xl font-bold text-gray-900 mt-1">${analytics.totalRevenue.toFixed(0)}</p>
+                                <p className="text-lg sm:text-xl font-bold text-gray-900 mt-1">${analytics.totalRevenue.toFixed(0)}</p>
                             </div>
                             <div className="p-2 rounded-lg bg-green-50">
-                                <DollarSign className="w-5 h-5 text-green-500" />
+                                <DollarSign className="w-4 h-4 sm:w-5 sm:h-5 text-green-500" />
                             </div>
                         </div>
                     </div>
-                    <div className="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/20">
+                    <div className="bg-white rounded-xl border border-gray-200 p-3 sm:p-4 hover:shadow-md transition-all">
                         <div className="flex items-center justify-between">
                             <div>
-                                <p className="text-white/70 text-sm">Avg Transaction</p>
-                                <p className="text-2xl font-bold text-white">${analytics.avgTransaction.toFixed(2)}</p>
+                                <p className="text-xs text-gray-500 uppercase tracking-wider font-medium">Avg Transaction</p>
+                                <p className="text-lg sm:text-xl font-bold text-gray-900 mt-1">${analytics.avgTransaction.toFixed(2)}</p>
                             </div>
-                            <TrendingUp className="w-8 h-8 text-white/50" />
+                            <div className="p-2 rounded-lg bg-blue-50">
+                                <TrendingUp className="w-4 h-4 sm:w-5 sm:h-5 text-blue-500" />
+                            </div>
                         </div>
                     </div>
-                    <div className="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/20">
+                    <div className="bg-white rounded-xl border border-gray-200 p-3 sm:p-4 hover:shadow-md transition-all">
                         <div className="flex items-center justify-between">
                             <div>
-                                <p className="text-white/70 text-sm">Success Rate</p>
-                                <p className="text-2xl font-bold text-white">{analytics.successRate.toFixed(1)}%</p>
+                                <p className="text-xs text-gray-500 uppercase tracking-wider font-medium">Success Rate</p>
+                                <p className="text-lg sm:text-xl font-bold text-gray-900 mt-1">{analytics.successRate.toFixed(1)}%</p>
                             </div>
-                            <Activity className="w-8 h-8 text-white/50" />
+                            <div className="p-2 rounded-lg bg-purple-50">
+                                <Activity className="w-4 h-4 sm:w-5 sm:h-5 text-purple-500" />
+                            </div>
                         </div>
                     </div>
-                    <div className="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/20">
+                    <div className="bg-white rounded-xl border border-gray-200 p-3 sm:p-4 hover:shadow-md transition-all">
                         <div className="flex items-center justify-between">
                             <div>
-                                <p className="text-white/70 text-sm">Completed</p>
-                                <p className="text-2xl font-bold text-green-300">{analytics.completedCount}</p>
+                                <p className="text-xs text-gray-500 uppercase tracking-wider font-medium">Completed</p>
+                                <p className="text-lg sm:text-xl font-bold text-gray-900 mt-1">{analytics.completedCount}</p>
                             </div>
-                            <CheckCircle className="w-8 h-8 text-green-300/50" />
+                            <div className="p-2 rounded-lg bg-green-50">
+                                <CheckCircle className="w-4 h-4 sm:w-5 sm:h-5 text-green-500" />
+                            </div>
                         </div>
                     </div>
-                    <div className="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/20">
+                    <div className="bg-white rounded-xl border border-gray-200 p-3 sm:p-4 hover:shadow-md transition-all">
                         <div className="flex items-center justify-between">
                             <div>
-                                <p className="text-white/70 text-sm">Failed</p>
-                                <p className="text-2xl font-bold text-red-300">{analytics.failedCount}</p>
+                                <p className="text-xs text-gray-500 uppercase tracking-wider font-medium">Failed</p>
+                                <p className="text-lg sm:text-xl font-bold text-gray-900 mt-1">{analytics.failedCount}</p>
                             </div>
-                            <XCircle className="w-8 h-8 text-red-300/50" />
+                            <div className="p-2 rounded-lg bg-red-50">
+                                <XCircle className="w-4 h-4 sm:w-5 sm:h-5 text-red-500" />
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -494,39 +501,39 @@ const Page = () => {
 
             {/* Revenue Chart - Custom Simple Bar Chart */}
             {analytics.monthlyData.length > 0 && (
-                <div className="bg-white/90 backdrop-blur-xl rounded-2xl shadow-xl p-6 mb-6">
-                    <h3 className="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
-                        <BarChart3 className="w-6 h-6 text-[#425586]" />
-                        {/* Revenue Trend (Last 6 Months) */}
-                        Purchase History (Last 6 Months)
+                <div className="bg-white/90 backdrop-blur-xl rounded-2xl shadow-xl p-4 sm:p-6 mb-4 sm:mb-6">
+                    <h3 className="text-lg sm:text-xl font-bold text-gray-800 mb-3 sm:mb-4 flex items-center gap-2">
+                        <BarChart3 className="w-5 h-5 sm:w-6 sm:h-6 text-[#425586]" />
+                        <span className="hidden sm:inline">Purchase History (Last 6 Months)</span>
+                        <span className="sm:hidden">Purchase History</span>
                     </h3>
-                    <div className="h-64 relative">
+                    <div className="h-48 sm:h-64 relative overflow-x-auto">
                         {/* Y-axis labels */}
-                        <div className="absolute left-0 top-0 bottom-0 flex flex-col justify-between text-xs text-gray-500 pr-2">
-                            <span>${(maxRevenue).toFixed(0)}</span>
-                            <span>${(maxRevenue * 0.75).toFixed(0)}</span>
-                            <span>${(maxRevenue * 0.5).toFixed(0)}</span>
-                            <span>${(maxRevenue * 0.25).toFixed(0)}</span>
-                            <span>$0</span>
+                        <div className="absolute left-0 top-0 bottom-0 flex flex-col justify-between text-xs text-gray-500 pr-2 min-w-[50px]">
+                            <span className="text-xs">${(maxRevenue).toFixed(0)}</span>
+                            <span className="text-xs">${(maxRevenue * 0.75).toFixed(0)}</span>
+                            <span className="text-xs">${(maxRevenue * 0.5).toFixed(0)}</span>
+                            <span className="text-xs">${(maxRevenue * 0.25).toFixed(0)}</span>
+                            <span className="text-xs">$0</span>
                         </div>
                         
                         {/* Chart bars */}
-                        <div className="ml-12 h-full flex items-end justify-around gap-2">
+                        <div className="ml-12 sm:ml-14 h-full flex items-end justify-around gap-1 sm:gap-2 min-w-[400px]">
                             {analytics.monthlyData.map(([month, data], index) => {
                                 const height = (data.amount / maxRevenue) * 100;
                                 return (
-                                    <div key={index} className="flex-1 flex flex-col items-center justify-end h-full">
+                                    <div key={index} className="flex-1 flex flex-col items-center justify-end h-full min-w-[50px]">
                                         <Tooltip title={`${month}: $${data.amount.toFixed(2)}`}>
                                             <div className="w-full relative group">
                                                 <div 
                                                     className="bg-gradient-to-t from-[#425586] to-[#4A90E2] rounded-t-lg transition-all duration-300 hover:from-[#7B68EE] hover:to-[#4A90E2] cursor-pointer"
                                                     style={{ height: `${height}%`, minHeight: '4px' }}
                                                 >
-                                                    <div className="absolute -top-8 left-1/2 transform -translate-x-1/2 bg-gray-800 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
+                                                    <div className="absolute -top-6 sm:-top-8 left-1/2 transform -translate-x-1/2 bg-gray-800 text-white text-xs px-1 sm:px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-10">
                                                         ${data.amount.toFixed(0)}
                                                     </div>
                                                 </div>
-                                                <div className="text-xs text-gray-600 mt-2 text-center truncate">
+                                                <div className="text-xs text-gray-600 mt-1 sm:mt-2 text-center truncate">
                                                     {month.split(' ')[0]}
                                                 </div>
                                             </div>
@@ -538,7 +545,7 @@ const Page = () => {
                     </div>
                     
                     {/* Chart summary */}
-                    <div className="mt-4 pt-4 border-t border-gray-200 flex justify-between text-sm">
+                    <div className="mt-3 sm:mt-4 pt-3 sm:pt-4 border-t border-gray-200 flex flex-col sm:flex-row justify-between gap-2 text-xs sm:text-sm">
                         <span className="text-gray-600">
                             Total: <span className="font-bold text-green-600">
                                 ${analytics.monthlyData.reduce((sum, [, data]) => sum + data.amount, 0).toFixed(2)}
@@ -554,9 +561,10 @@ const Page = () => {
             )}
 
             {/* Filters and Search */}
-            <div className="bg-white/90 backdrop-blur-xl rounded-2xl shadow-xl p-6 mb-6">
-                <div className="flex flex-wrap gap-4 items-center">
-                    <div className="flex-1 min-w-[250px]">
+            <div className="bg-white/90 backdrop-blur-xl rounded-2xl shadow-xl p-4 sm:p-6 mb-4 sm:mb-6">
+                <div className="flex flex-col gap-4">
+                    {/* Search Bar */}
+                    <div className="w-full">
                         <TextField
                             fullWidth
                             variant="outlined"
@@ -566,7 +574,7 @@ const Page = () => {
                             InputProps={{
                                 startAdornment: (
                                     <InputAdornment position="start">
-                                        <Search className="w-5 h-5 text-gray-400" />
+                                        <Search className="w-4 h-4 sm:w-5 sm:h-5 text-gray-400" />
                                     </InputAdornment>
                                 ),
                             }}
@@ -574,81 +582,87 @@ const Page = () => {
                         />
                     </div>
 
-                    <FormControl size="small" sx={{ minWidth: 120 }}>
-                        <InputLabel>Status</InputLabel>
-                        <Select
-                            value={statusFilter}
-                            onChange={(e) => setStatusFilter(e.target.value)}
-                            label="Status"
-                        >
-                            <MenuItem value="all">All Status</MenuItem>
-                            <MenuItem value="completed">Completed</MenuItem>
-                            <MenuItem value="pending">Pending</MenuItem>
-                            <MenuItem value="failed">Failed</MenuItem>
-                            <MenuItem value="refunded">Refunded</MenuItem>
-                        </Select>
-                    </FormControl>
-
-                    <FormControl size="small" sx={{ minWidth: 120 }}>
-                        <InputLabel>Type</InputLabel>
-                        <Select
-                            value={typeFilter}
-                            onChange={(e) => setTypeFilter(e.target.value)}
-                            label="Type"
-                        >
-                            <MenuItem value="all">All Types</MenuItem>
-                            <MenuItem value="purchase">Purchase</MenuItem>
-                            <MenuItem value="upgrade">Upgrade</MenuItem>
-                            <MenuItem value="maintenance">Maintenance</MenuItem>
-                        </Select>
-                    </FormControl>
-
-                    <FormControl size="small" sx={{ minWidth: 120 }}>
-                        <InputLabel>Date Range</InputLabel>
-                        <Select
-                            value={dateRange}
-                            onChange={(e) => setDateRange(e.target.value)}
-                            label="Date Range"
-                        >
-                            <MenuItem value="all">All Time</MenuItem>
-                            <MenuItem value="today">Today</MenuItem>
-                            <MenuItem value="week">Last 7 Days</MenuItem>
-                            <MenuItem value="month">Last Month</MenuItem>
-                            <MenuItem value="year">Last Year</MenuItem>
-                        </Select>
-                    </FormControl>
-
-                    <FormControl size="small" sx={{ minWidth: 120 }}>
-                        <InputLabel>Sort By</InputLabel>
-                        <Select
-                            value={sortBy}
-                            onChange={(e) => setSortBy(e.target.value)}
-                            label="Sort By"
-                        >
-                            <MenuItem value="date-desc">Date (Newest)</MenuItem>
-                            <MenuItem value="date-asc">Date (Oldest)</MenuItem>
-                            <MenuItem value="amount-desc">Amount (High)</MenuItem>
-                            <MenuItem value="amount-asc">Amount (Low)</MenuItem>
-                        </Select>
-                    </FormControl>
-
-                    <div className="flex gap-2">
-                        <Tooltip title="Table View">
-                            <IconButton
-                                onClick={() => setViewMode('table')}
-                                color={viewMode === 'table' ? 'primary' : 'default'}
+                    {/* Filter Controls */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4">
+                        <FormControl size="small" fullWidth>
+                            <InputLabel>Status</InputLabel>
+                            <Select
+                                value={statusFilter}
+                                onChange={(e) => setStatusFilter(e.target.value)}
+                                label="Status"
                             >
-                                <FileText />
-                            </IconButton>
-                        </Tooltip>
-                        <Tooltip title="Card View">
-                            <IconButton
-                                onClick={() => setViewMode('cards')}
-                                color={viewMode === 'cards' ? 'primary' : 'default'}
+                                <MenuItem value="all">All Status</MenuItem>
+                                <MenuItem value="completed">Completed</MenuItem>
+                                <MenuItem value="pending">Pending</MenuItem>
+                                <MenuItem value="failed">Failed</MenuItem>
+                                <MenuItem value="refunded">Refunded</MenuItem>
+                            </Select>
+                        </FormControl>
+
+                        <FormControl size="small" fullWidth>
+                            <InputLabel>Type</InputLabel>
+                            <Select
+                                value={typeFilter}
+                                onChange={(e) => setTypeFilter(e.target.value)}
+                                label="Type"
                             >
-                                <PieChart />
-                            </IconButton>
-                        </Tooltip>
+                                <MenuItem value="all">All Types</MenuItem>
+                                <MenuItem value="purchase">Purchase</MenuItem>
+                                <MenuItem value="upgrade">Upgrade</MenuItem>
+                                <MenuItem value="maintenance">Maintenance</MenuItem>
+                            </Select>
+                        </FormControl>
+
+                        <FormControl size="small" fullWidth>
+                            <InputLabel>Date Range</InputLabel>
+                            <Select
+                                value={dateRange}
+                                onChange={(e) => setDateRange(e.target.value)}
+                                label="Date Range"
+                            >
+                                <MenuItem value="all">All Time</MenuItem>
+                                <MenuItem value="today">Today</MenuItem>
+                                <MenuItem value="week">Last 7 Days</MenuItem>
+                                <MenuItem value="month">Last Month</MenuItem>
+                                <MenuItem value="year">Last Year</MenuItem>
+                            </Select>
+                        </FormControl>
+
+                        <FormControl size="small" fullWidth>
+                            <InputLabel>Sort By</InputLabel>
+                            <Select
+                                value={sortBy}
+                                onChange={(e) => setSortBy(e.target.value)}
+                                label="Sort By"
+                            >
+                                <MenuItem value="date-desc">Date (Newest)</MenuItem>
+                                <MenuItem value="date-asc">Date (Oldest)</MenuItem>
+                                <MenuItem value="amount-desc">Amount (High)</MenuItem>
+                                <MenuItem value="amount-asc">Amount (Low)</MenuItem>
+                            </Select>
+                        </FormControl>
+
+                        {/* View Mode Toggle */}
+                        <div className="flex gap-2 justify-center sm:justify-start items-center">
+                            <Tooltip title="Table View">
+                                <IconButton
+                                    onClick={() => setViewMode('table')}
+                                    color={viewMode === 'table' ? 'primary' : 'default'}
+                                    size="small"
+                                >
+                                    <FileText className="w-4 h-4" />
+                                </IconButton>
+                            </Tooltip>
+                            <Tooltip title="Card View">
+                                <IconButton
+                                    onClick={() => setViewMode('cards')}
+                                    color={viewMode === 'cards' ? 'primary' : 'default'}
+                                    size="small"
+                                >
+                                    <PieChart className="w-4 h-4" />
+                                </IconButton>
+                            </Tooltip>
+                        </div>
                     </div>
                 </div>
 
@@ -710,110 +724,114 @@ const Page = () => {
 
             {/* Transactions Display */}
             {loading ? (
-                <div className="bg-white/90 backdrop-blur-xl rounded-2xl shadow-xl p-12 text-center">
+                <div className="bg-white/90 backdrop-blur-xl rounded-2xl shadow-xl p-8 sm:p-12 text-center">
                     <CircularProgress />
-                    <Typography className="mt-4">Loading transactions...</Typography>
+                    <Typography className="mt-4 text-sm sm:text-base">Loading transactions...</Typography>
                 </div>
             ) : viewMode === 'table' ? (
-                <TableContainer component={Paper} className="rounded-2xl shadow-xl bg-white/95 backdrop-blur-xl">
-                    <Table>
-                        <TableHead>
-                            <TableRow className="bg-gradient-to-r from-gray-50 to-gray-100">
-                                <TableCell className="font-bold">Transaction ID</TableCell>
-                                <TableCell className="font-bold">Date</TableCell>
-                                <TableCell className="font-bold">Plan</TableCell>
-                                <TableCell className="font-bold">Amount</TableCell>
-                                <TableCell className="font-bold">Type</TableCell>
-                                <TableCell className="font-bold">Status</TableCell>
-                                <TableCell className="font-bold">Actions</TableCell>
-                            </TableRow>
-                        </TableHead>
-                        <TableBody>
-                            {filteredAndSortedTransactions.length === 0 ? (
-                                <TableRow>
-                                    <TableCell colSpan={7} align="center" className="py-12">
-                                        <Receipt className="w-12 h-12 text-gray-300 mx-auto mb-4" />
-                                        <Typography variant="body2" color="textSecondary">
-                                            No transactions found
-                                        </Typography>
-                                    </TableCell>
-                                </TableRow>
-                            ) : (
-                                filteredAndSortedTransactions.map((transaction) => (
-                                    <TableRow key={transaction._id} hover className="transition-all duration-200">
-                                        <TableCell className="py-2">
-                                            <div className="font-mono text-xs text-gray-600">
-                                                ...{transaction._id?.slice(-8)}
-                                            </div>
-                                        </TableCell>
-                                        <TableCell className="py-2">
-                                            <div className="flex items-center gap-1">
-                                                <Calendar className="w-3 h-3 text-gray-400" />
-                                                <span className="text-xs">{formatDate(transaction.transactionDate)}</span>
-                                            </div>
-                                        </TableCell>
-                                        <TableCell className="py-2">
-                                            <div>
-                                                <div className="font-semibold text-sm">{transaction.plan?.name || 'N/A'}</div>
-                                                <div className="text-xs text-gray-500">
-                                                    ${transaction.plan?.price || 0} + ${transaction.plan?.maintenanceFee || 0} maint.
-                                                </div>
-                                            </div>
-                                        </TableCell>
-                                        <TableCell className="py-2">
-                                            <div className="font-bold text-base text-green-600">
-                                                ${transaction.amount || 0}
-                                            </div>
-                                            <div className="text-xs text-gray-500 uppercase">
-                                                {transaction.currency || 'USD'}
-                                            </div>
-                                        </TableCell>
-                                        <TableCell className="py-2">
-                                            <Chip
-                                                icon={getTypeIcon(transaction.type)}
-                                                label={transaction.type || 'unknown'}
-                                                color={getTypeColor(transaction.type) as any}
-                                                size="small"
-                                                className="capitalize"
-                                            />
-                                        </TableCell>
-                                        <TableCell className="py-2">
-                                            <Chip
-                                                icon={getStatusIcon(transaction.status)}
-                                                label={transaction.status || 'unknown'}
-                                                color={getStatusColor(transaction.status) as any}
-                                                size="small"
-                                                className="capitalize"
-                                            />
-                                        </TableCell>
-                                        <TableCell className="py-2">
-                                            <Tooltip title="View Details">
-                                                <IconButton
-                                                    size="small"
-                                                    onClick={() => getTransactionDetail(transaction._id)}
-                                                    className="hover:bg-blue-50 transition-all duration-200"
-                                                >
-                                                    <Eye className="w-4 h-4 text-blue-600" />
-                                                </IconButton>
-                                            </Tooltip>
-                                        </TableCell>
+                <div className="bg-white/95 backdrop-blur-xl rounded-2xl shadow-xl overflow-hidden">
+                    <div className="overflow-x-auto">
+                        <TableContainer component={Paper} className="rounded-2xl shadow-none bg-transparent">
+                            <Table>
+                                <TableHead>
+                                    <TableRow className="bg-gradient-to-r from-gray-50 to-gray-100">
+                                        <TableCell className="font-bold text-xs sm:text-sm">Transaction ID</TableCell>
+                                        <TableCell className="font-bold text-xs sm:text-sm">Date</TableCell>
+                                        <TableCell className="font-bold text-xs sm:text-sm">Plan</TableCell>
+                                        <TableCell className="font-bold text-xs sm:text-sm">Amount</TableCell>
+                                        <TableCell className="font-bold text-xs sm:text-sm">Type</TableCell>
+                                        <TableCell className="font-bold text-xs sm:text-sm">Status</TableCell>
+                                        <TableCell className="font-bold text-xs sm:text-sm">Actions</TableCell>
                                     </TableRow>
-                                ))
-                            )}
-                        </TableBody>
-                    </Table>
-                </TableContainer>
+                                </TableHead>
+                                <TableBody>
+                                    {filteredAndSortedTransactions.length === 0 ? (
+                                        <TableRow>
+                                            <TableCell colSpan={7} align="center" className="py-8 sm:py-12">
+                                                <Receipt className="w-8 h-8 sm:w-12 sm:h-12 text-gray-300 mx-auto mb-4" />
+                                                <Typography variant="body2" color="textSecondary" className="text-xs sm:text-sm">
+                                                    No transactions found
+                                                </Typography>
+                                            </TableCell>
+                                        </TableRow>
+                                    ) : (
+                                        filteredAndSortedTransactions.map((transaction) => (
+                                            <TableRow key={transaction._id} hover className="transition-all duration-200">
+                                                <TableCell className="py-2">
+                                                    <div className="font-mono text-xs text-gray-600">
+                                                        ...{transaction._id?.slice(-8)}
+                                                    </div>
+                                                </TableCell>
+                                                <TableCell className="py-2">
+                                                    <div className="flex items-center gap-1">
+                                                        <Calendar className="w-3 h-3 text-gray-400" />
+                                                        <span className="text-xs">{formatDate(transaction.transactionDate)}</span>
+                                                    </div>
+                                                </TableCell>
+                                                <TableCell className="py-2">
+                                                    <div>
+                                                        <div className="font-semibold text-xs sm:text-sm">{transaction.plan?.name || 'N/A'}</div>
+                                                        <div className="text-xs text-gray-500">
+                                                            ${transaction.plan?.price || 0} + ${transaction.plan?.maintenanceFee || 0} maint.
+                                                        </div>
+                                                    </div>
+                                                </TableCell>
+                                                <TableCell className="py-2">
+                                                    <div className="font-bold text-sm sm:text-base text-green-600">
+                                                        ${transaction.amount || 0}
+                                                    </div>
+                                                    <div className="text-xs text-gray-500 uppercase">
+                                                        {transaction.currency || 'USD'}
+                                                    </div>
+                                                </TableCell>
+                                                <TableCell className="py-2">
+                                                    <Chip
+                                                        icon={getTypeIcon(transaction.type)}
+                                                        label={transaction.type || 'unknown'}
+                                                        color={getTypeColor(transaction.type) as any}
+                                                        size="small"
+                                                        className="capitalize text-xs"
+                                                    />
+                                                </TableCell>
+                                                <TableCell className="py-2">
+                                                    <Chip
+                                                        icon={getStatusIcon(transaction.status)}
+                                                        label={transaction.status || 'unknown'}
+                                                        color={getStatusColor(transaction.status) as any}
+                                                        size="small"
+                                                        className="capitalize text-xs"
+                                                    />
+                                                </TableCell>
+                                                <TableCell className="py-2">
+                                                    <Tooltip title="View Details">
+                                                        <IconButton
+                                                            size="small"
+                                                            onClick={() => getTransactionDetail(transaction._id)}
+                                                            className="hover:bg-blue-50 transition-all duration-200"
+                                                        >
+                                                            <Eye className="w-3 h-3 sm:w-4 sm:h-4 text-blue-600" />
+                                                        </IconButton>
+                                                    </Tooltip>
+                                                </TableCell>
+                                            </TableRow>
+                                        ))
+                                    )}
+                                </TableBody>
+                            </Table>
+                        </TableContainer>
+                    </div>
+                </div>
             ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4">
                     {filteredAndSortedTransactions.map((transaction) => (
                         <Card 
                             key={transaction._id} 
                             className="hover:shadow-xl transition-all duration-200 bg-gradient-to-br from-white to-gray-50 border border-gray-100"
                         >
-                            <CardContent className="p-4">
+                            <CardContent className="p-3 sm:p-4">
                                 <div className="flex justify-between items-start mb-3">
                                     <div>
-                                        <Typography variant="h6" className="font-bold text-[#425586]">
+                                        <Typography variant="h6" className="font-bold text-[#425586] text-lg sm:text-xl">
                                             ${transaction.amount}
                                         </Typography>
                                         <Typography variant="caption" className="text-gray-500 uppercase text-xs">
@@ -825,7 +843,7 @@ const Page = () => {
                                         label={transaction.status}
                                         color={getStatusColor(transaction.status) as any}
                                         size="small"
-                                        className="scale-90"
+                                        className="scale-90 text-xs"
                                     />
                                 </div>
 
@@ -846,7 +864,7 @@ const Page = () => {
                                             label={transaction.type}
                                             color={getTypeColor(transaction.type) as any}
                                             size="small"
-                                            className="scale-90"
+                                            className="scale-90 text-xs"
                                         />
                                         <Tooltip title="View Details">
                                             <IconButton
@@ -854,7 +872,7 @@ const Page = () => {
                                                 onClick={() => getTransactionDetail(transaction._id)}
                                                 className="hover:bg-blue-50"
                                             >
-                                                <Eye className="w-4 h-4 text-blue-600" />
+                                                <Eye className="w-3 h-3 sm:w-4 sm:h-4 text-blue-600" />
                                             </IconButton>
                                         </Tooltip>
                                     </div>
@@ -884,45 +902,54 @@ const Page = () => {
 
             {/* Pagination */}
             {pagination && pagination.totalPages > 1 && (
-                <Box className="flex justify-center mt-6">
+                <Box className="flex justify-center mt-4 sm:mt-6">
                     <Pagination
                         count={pagination.totalPages}
                         page={pagination.currentPage}
                         onChange={(_, value) => setPage(value)}
                         color="primary"
-                        size="large"
+                        size="small"
                         showFirstButton
                         showLastButton
                         className="bg-white/90 backdrop-blur-xl rounded-xl p-2 shadow-lg"
+                        sx={{
+                            '& .MuiPaginationItem-root': {
+                                fontSize: { xs: '0.75rem', sm: '0.875rem' },
+                                minWidth: { xs: '32px', sm: '40px' },
+                                height: { xs: '32px', sm: '40px' },
+                            },
+                            '& .MuiPaginationItem-icon': {
+                                fontSize: { xs: '1rem', sm: '1.25rem' },
+                            }
+                        }}
                     />
                 </Box>
             )}
 
             {/* Summary Footer */}
-            <div className="mt-8 bg-white/90 backdrop-blur-xl rounded-2xl shadow-xl p-6">
-                <div className="flex flex-wrap gap-6 justify-center">
+            <div className="mt-6 sm:mt-8 bg-white/90 backdrop-blur-xl rounded-2xl shadow-xl p-4 sm:p-6">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
                     <div className="text-center">
-                        <Typography variant="h4" className="font-bold text-gray-800">
+                        <Typography variant="h4" className="font-bold text-gray-800 text-2xl sm:text-3xl">
                             {filteredAndSortedTransactions.length}
                         </Typography>
-                        <Typography variant="body2" className="text-gray-500">
+                        <Typography variant="body2" className="text-gray-500 text-sm sm:text-base">
                             Filtered Transactions
                         </Typography>
                     </div>
                     <div className="text-center">
-                        <Typography variant="h4" className="font-bold text-green-600">
+                        <Typography variant="h4" className="font-bold text-green-600 text-2xl sm:text-3xl">
                             ${analytics.totalRevenue.toFixed(2)}
                         </Typography>
-                        <Typography variant="body2" className="text-gray-500">
-                            {/* Total Revenue */}
+                        <Typography variant="body2" className="text-gray-500 text-sm sm:text-base">
                             Total Purchases
                         </Typography>
                     </div>
                     <div className="text-center">
-                        <Typography variant="h4" className="font-bold text-blue-600">
+                        <Typography variant="h4" className="font-bold text-blue-600 text-2xl sm:text-3xl">
                             ${analytics.avgTransaction.toFixed(2)}
                         </Typography>
-                        <Typography variant="body2" className="text-gray-500">
+                        <Typography variant="body2" className="text-gray-500 text-sm sm:text-base">
                             Average Transaction
                         </Typography>
                     </div>

@@ -420,22 +420,22 @@ const SlideshowPage: React.FC = () => {
   }, [allMedia]);
 
   return (
-    <div className="min-h-screen bg-gray-50 p-4 md:p-6">
+    <div className="min-h-screen bg-gray-50 p-3 sm:p-4 md:p-6">
       {/* Clean Professional Header */}
-      <div className="bg-white rounded-xl p-6 mb-6 shadow-sm border border-gray-200 max-w-7xl mx-auto">
-        <div className="flex flex-wrap gap-4 justify-between items-center">
-          <div>
-            <h1 className="text-2xl font-bold text-gray-800 mb-1">
+      <div className="bg-white rounded-lg sm:rounded-xl p-4 sm:p-6 mb-4 sm:mb-6 shadow-sm border border-gray-200 max-w-7xl mx-auto">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap gap-4 justify-between items-start sm:items-center">
+          <div className="flex-1 min-w-0">
+            <h1 className="text-xl sm:text-2xl font-bold text-gray-800 mb-1">
               Slideshow Studio
             </h1>
-            <p className="text-sm text-gray-600">
+            <p className="text-xs sm:text-sm text-gray-600">
               Create beautiful slideshows with your photos and memories
             </p>
             {slideshowData.title && (
               <div className="mt-3">
-                <p className="text-lg font-semibold text-[#425586]">{slideshowData.title}</p>
+                <p className="text-base sm:text-lg font-semibold text-[#425586]">{slideshowData.title}</p>
                 {slideshowData.description && (
-                  <p className="text-sm text-gray-600 mt-1">{slideshowData.description}</p>
+                  <p className="text-xs sm:text-sm text-gray-600 mt-1">{slideshowData.description}</p>
                 )}
               </div>
             )}
@@ -444,34 +444,35 @@ const SlideshowPage: React.FC = () => {
           {!slideshowId ? (
             <button
               onClick={handleCreateSlideshow}
-              className="px-4 py-2 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-lg font-medium flex items-center gap-2 hover:shadow-lg transition-all duration-300"
+              className="w-full sm:w-auto px-4 py-2 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-lg font-medium flex items-center justify-center gap-2 hover:shadow-lg transition-all duration-300"
               aria-label="Create new slideshow"
             >
               <Plus className="w-4 h-4" />
-              Create Slideshow
+              <span className="hidden xs:inline">Create Slideshow</span>
+              <span className="xs:hidden">Create</span>
             </button>
           ) : (
-            <div className="flex gap-2">
+            <div className="flex gap-2 w-full sm:w-auto">
               <button
                 onClick={handleEditSlideshow}
-                className="p-2 bg-white border border-gray-200 rounded-lg hover:shadow-md transition-all duration-200"
+                className="flex-1 sm:flex-none p-2 bg-white border border-gray-200 rounded-lg hover:shadow-md transition-all duration-200"
                 aria-label="Edit slideshow"
               >
-                <Edit2 className="w-4 h-4 text-[#425586]" />
+                <Edit2 className="w-4 h-4 text-[#425586] mx-auto" />
               </button>
               <button
                 onClick={handleViewSlideshow}
-                className="p-2 bg-white border border-gray-200 rounded-lg hover:shadow-md transition-all duration-200"
+                className="flex-1 sm:flex-none p-2 bg-white border border-gray-200 rounded-lg hover:shadow-md transition-all duration-200"
                 aria-label="View slideshow"
               >
-                <Eye className="w-4 h-4 text-[#425586]" />
+                <Eye className="w-4 h-4 text-[#425586] mx-auto" />
               </button>
               <button
                 onClick={() => setShowDeleteDialog(true)}
-                className="p-2 bg-white border border-red-200 rounded-lg hover:bg-red-50 hover:shadow-md transition-all duration-200"
+                className="flex-1 sm:flex-none p-2 bg-white border border-red-200 rounded-lg hover:bg-red-50 hover:shadow-md transition-all duration-200"
                 aria-label="Delete slideshow"
               >
-                <Trash2 className="w-4 h-4 text-red-500" />
+                <Trash2 className="w-4 h-4 text-red-500 mx-auto" />
               </button>
             </div>
           )}
@@ -479,67 +480,67 @@ const SlideshowPage: React.FC = () => {
 
         {/* Stats Cards */}
         {slideshowId && (
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mt-6">
-            <div className="bg-white rounded-xl border border-gray-200 p-4 hover:shadow-md transition-all">
+          <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4 mt-4 sm:mt-6">
+            <div className="bg-white rounded-lg sm:rounded-xl border border-gray-200 p-3 sm:p-4 hover:shadow-md transition-all">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-xs text-gray-500 uppercase tracking-wider font-medium">Photos</p>
-                  <p className="text-2xl font-bold text-gray-900 mt-1">{stats.imageCount}</p>
+                  <p className="text-lg sm:text-2xl font-bold text-gray-900 mt-1">{stats.imageCount}</p>
                 </div>
                 <div className="p-2 rounded-lg bg-blue-50">
-                  <Image className="w-5 h-5 text-[#4A90E2]" />
+                  <Image className="w-4 h-4 sm:w-5 sm:h-5 text-[#4A90E2]" />
                 </div>
               </div>
             </div>
             
-            <div className="bg-white rounded-xl border border-gray-200 p-4 hover:shadow-md transition-all">
+            <div className="bg-white rounded-lg sm:rounded-xl border border-gray-200 p-3 sm:p-4 hover:shadow-md transition-all">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-xs text-gray-500 uppercase tracking-wider font-medium">Videos</p>
-                  <p className="text-2xl font-bold text-gray-900 mt-1">{stats.videoCount}</p>
+                  <p className="text-lg sm:text-2xl font-bold text-gray-900 mt-1">{stats.videoCount}</p>
                 </div>
                 <div className="p-2 rounded-lg bg-green-50">
-                  <Film className="w-5 h-5 text-green-500" />
+                  <Film className="w-4 h-4 sm:w-5 sm:h-5 text-green-500" />
                 </div>
               </div>
             </div>
             
-            <div className="bg-white rounded-xl border border-gray-200 p-4 hover:shadow-md transition-all">
+            <div className="bg-white rounded-lg sm:rounded-xl border border-gray-200 p-3 sm:p-4 hover:shadow-md transition-all">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-xs text-gray-500 uppercase tracking-wider font-medium">Duration</p>
-                  <p className="text-2xl font-bold text-gray-900 mt-1">{stats.totalDuration}s</p>
+                  <p className="text-lg sm:text-2xl font-bold text-gray-900 mt-1">{stats.totalDuration}s</p>
                 </div>
                 <div className="p-2 rounded-lg bg-purple-50">
-                  <Clock className="w-5 h-5 text-purple-500" />
+                  <Clock className="w-4 h-4 sm:w-5 sm:h-5 text-purple-500" />
                 </div>
               </div>
             </div>
             
-            <div className="bg-white rounded-xl border border-gray-200 p-4 hover:shadow-md transition-all">
+            <div className="bg-white rounded-lg sm:rounded-xl border border-gray-200 p-3 sm:p-4 hover:shadow-md transition-all">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-xs text-gray-500 uppercase tracking-wider font-medium">Music</p>
-                  <p className="text-2xl font-bold text-gray-900 mt-1">
+                  <p className="text-lg sm:text-2xl font-bold text-gray-900 mt-1">
                     {slideshowData.slideShowMetaData.backgroundMusic.length}
                   </p>
                 </div>
                 <div className="p-2 rounded-lg bg-amber-50">
-                  <Music className="w-5 h-5 text-amber-500" />
+                  <Music className="w-4 h-4 sm:w-5 sm:h-5 text-amber-500" />
                 </div>
               </div>
             </div>
             
-            <div className="bg-white rounded-xl border border-gray-200 p-4 hover:shadow-md transition-all">
+            <div className="bg-white rounded-lg sm:rounded-xl border border-gray-200 p-3 sm:p-4 hover:shadow-md transition-all">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-xs text-gray-500 uppercase tracking-wider font-medium">Transition</p>
-                  <p className="text-lg font-bold text-gray-900 mt-1 capitalize">
+                  <p className="text-sm sm:text-lg font-bold text-gray-900 mt-1 capitalize">
                     {slideshowData.slideShowMetaData.transition}
                   </p>
                 </div>
                 <div className="p-2 rounded-lg bg-indigo-50">
-                  <Sparkles className="w-5 h-5 text-indigo-500" />
+                  <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 text-indigo-500" />
                 </div>
               </div>
             </div>
@@ -549,33 +550,34 @@ const SlideshowPage: React.FC = () => {
 
       {/* Main Content Area */}
       {!slideshowId ? (
-        <div className="bg-white rounded-xl p-16 shadow-sm border border-gray-200 max-w-7xl mx-auto">
+        <div className="bg-white rounded-lg sm:rounded-xl p-8 sm:p-16 shadow-sm border border-gray-200 max-w-7xl mx-auto">
           <div className="text-center max-w-lg mx-auto">
-            <div className="mb-6">
-              <div className="w-24 h-24 bg-gradient-to-r from-[#425586] to-[#4A90E2] rounded-full flex items-center justify-center mx-auto shadow-lg">
-                <Camera className="w-12 h-12 text-white" />
+            <div className="mb-4 sm:mb-6">
+              <div className="w-16 h-16 sm:w-24 sm:h-24 bg-gradient-to-r from-[#425586] to-[#4A90E2] rounded-full flex items-center justify-center mx-auto shadow-lg">
+                <Camera className="w-8 h-8 sm:w-12 sm:h-12 text-white" />
               </div>
             </div>
-            <h3 className="text-2xl font-bold text-gray-800 mb-2">No Slideshow Yet</h3>
-            <p className="text-gray-600 mb-8">Create your first slideshow to showcase your memories with beautiful transitions and music</p>
+            <h3 className="text-xl sm:text-2xl font-bold text-gray-800 mb-2">No Slideshow Yet</h3>
+            <p className="text-sm sm:text-base text-gray-600 mb-6 sm:mb-8">Create your first slideshow to showcase your memories with beautiful transitions and music</p>
             <button
               onClick={handleCreateSlideshow}
-              className="px-6 py-3 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-lg font-medium hover:shadow-lg transition-all duration-300"
+              className="w-full sm:w-auto px-6 py-3 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-lg font-medium hover:shadow-lg transition-all duration-300"
               aria-label="Create new slideshow"
             >
-              Create Your First Slideshow
+              <span className="hidden sm:inline">Create Your First Slideshow</span>
+              <span className="sm:hidden">Create Slideshow</span>
             </button>
           </div>
         </div>
       ) : (
         <div className="flex-1 w-full">
           {/* Slideshow Container */}
-          <div className="bg-white rounded-xl shadow-sm overflow-hidden border border-gray-200 max-w-7xl mx-auto">
+          <div className="bg-white rounded-lg sm:rounded-xl shadow-sm overflow-hidden border border-gray-200 max-w-7xl mx-auto">
             {/* Playback Controls Bar */}
             {currentSlides.length > 0 && (
-              <div className="bg-gray-50 p-4 border-b border-gray-200">
-                <div className="flex items-center justify-between mb-3">
-                  <div className="flex items-center gap-2">
+              <div className="bg-gray-50 p-3 sm:p-4 border-b border-gray-200">
+                <div className="flex flex-col sm:flex-row items-center justify-between gap-3 mb-3">
+                  <div className="flex items-center gap-2 w-full sm:w-auto">
                     <button
                       onClick={handlePrevSlide}
                       className="p-2 bg-white border border-gray-200 rounded-lg hover:shadow-md transition-all duration-200"
@@ -598,7 +600,7 @@ const SlideshowPage: React.FC = () => {
                       <SkipForward className="w-4 h-4 text-[#425586]" />
                     </button>
                     
-                    <div className="h-6 w-px bg-gray-300 mx-2"></div>
+                    <div className="h-6 w-px bg-gray-300 mx-2 hidden sm:block"></div>
                     
                     <button
                       onClick={() => setIsMuted(!isMuted)}
@@ -608,12 +610,12 @@ const SlideshowPage: React.FC = () => {
                       {isMuted ? <VolumeX className="w-4 h-4 text-gray-400" /> : <Volume2 className="w-4 h-4 text-[#425586]" />}
                     </button>
                     
-                    <span className="text-sm text-gray-600 ml-2">
+                    <span className="text-xs sm:text-sm text-gray-600 ml-2">
                       Slide {currentSlide + 1} / {currentSlides.length}
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 w-full sm:w-auto justify-center sm:justify-end">
                     <div className="flex items-center gap-1 bg-white border border-gray-200 rounded-lg p-1">
                       <Tooltip title="Filmstrip view">
                         <button
@@ -633,29 +635,31 @@ const SlideshowPage: React.FC = () => {
                       </Tooltip>
                     </div>
                     
-                    <button
-                      onClick={handleShareSlideshow}
-                      className="p-2 bg-white border border-gray-200 rounded-lg hover:shadow-md transition-all duration-200"
-                      aria-label="Share"
-                    >
-                      <Share2 className="w-4 h-4 text-[#425586]" />
-                    </button>
-                    
-                    <button
-                      onClick={handleDownloadSlideshow}
-                      className="p-2 bg-white border border-gray-200 rounded-lg hover:shadow-md transition-all duration-200"
-                      aria-label="Download"
-                    >
-                      <Download className="w-4 h-4 text-[#425586]" />
-                    </button>
+                    <div className="flex items-center gap-1">
+                      <button
+                        onClick={handleShareSlideshow}
+                        className="p-2 bg-white border border-gray-200 rounded-lg hover:shadow-md transition-all duration-200"
+                        aria-label="Share"
+                      >
+                        <Share2 className="w-4 h-4 text-[#425586]" />
+                      </button>
+                      
+                      <button
+                        onClick={handleDownloadSlideshow}
+                        className="p-2 bg-white border border-gray-200 rounded-lg hover:shadow-md transition-all duration-200"
+                        aria-label="Download"
+                      >
+                        <Download className="w-4 h-4 text-[#425586]" />
+                      </button>
 
-                    <button
-                      onClick={toggleFullscreen}
-                      className="p-2 bg-white border border-gray-200 rounded-lg hover:shadow-md transition-all duration-200"
-                      aria-label="Toggle fullscreen"
-                    >
-                      <Maximize2 className="w-4 h-4 text-[#425586]" />
-                    </button>
+                      <button
+                        onClick={toggleFullscreen}
+                        className="p-2 bg-white border border-gray-200 rounded-lg hover:shadow-md transition-all duration-200"
+                        aria-label="Toggle fullscreen"
+                      >
+                        <Maximize2 className="w-4 h-4 text-[#425586]" />
+                      </button>
+                    </div>
                   </div>
                 </div>
 
@@ -693,13 +697,13 @@ const SlideshowPage: React.FC = () => {
           {/* Keyboard Shortcuts Info */}
           {currentSlides.length > 0 && (
             <div className="mt-4 max-w-7xl mx-auto">
-              <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-200">
-                <div className="flex items-center justify-between">
+              <div className="bg-white rounded-lg sm:rounded-xl p-4 shadow-sm border border-gray-200">
+                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                   <div className="flex items-center gap-2">
                     <Settings className="w-4 h-4 text-gray-500" />
                     <span className="text-sm font-medium text-gray-700">Keyboard Shortcuts</span>
                   </div>
-                  <div className="flex gap-4 text-xs text-gray-600">
+                  <div className="grid grid-cols-2 sm:flex gap-2 sm:gap-4 text-xs text-gray-600 w-full sm:w-auto">
                     <span className="flex items-center gap-1">
                       <kbd className="px-1.5 py-0.5 bg-gray-100 rounded border border-gray-300">←</kbd> Previous
                     </span>

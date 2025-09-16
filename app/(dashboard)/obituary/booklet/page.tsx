@@ -444,30 +444,31 @@ const BookletObituaryPage = () => {
     }
 
     return (
-        <div className="max-w-7xl mx-auto p-4 md:p-6">
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6">
-                <div className='flex w-full justify-between flex-wrap gap-4 items-center'>
-                    <div>
-                        <h1 className="text-2xl font-bold text-gray-800">Booklet Obituary</h1>
-                        <p className="text-sm text-gray-600 mt-1">Create a beautiful booklet-style memorial</p>
+        <div className="max-w-7xl mx-auto p-3 sm:p-4 md:p-6">
+            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 sm:p-6 mb-4 sm:mb-6">
+                <div className='flex w-full justify-between flex-wrap gap-3 sm:gap-4 items-center'>
+                    <div className="text-start sm:text-left">
+                        <h1 className="text-xl sm:text-2xl font-bold text-gray-800">Booklet Obituary</h1>
+                        <p className="text-xs sm:text-sm text-gray-600 mt-1">Create a beautiful booklet-style memorial</p>
                     </div>
                     <button 
-                        className='flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-lg font-medium hover:shadow-lg transition-all duration-300' 
+                        className='flex items-center gap-2 px-3 sm:px-4 py-2 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-lg font-medium hover:shadow-lg transition-all duration-300 text-sm sm:text-base' 
                         onClick={() => setShowPreview(true)}
                     >
                         <BookOpen className="w-4 h-4" />
-                        Book Preview
+                        <span className="hidden sm:inline">Book Preview</span>
+                        <span className="sm:hidden">Preview</span>
                     </button>
                 </div>
             </div>
 
             {/* Section 1 - Cover Page */}
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6">
-                <h2 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-                    <span className="w-8 h-8 bg-[#425586] text-white rounded-lg flex items-center justify-center text-sm font-bold">1</span>
-                    Cover Page (Page 1)
+            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 sm:p-6 mb-4 sm:mb-6">
+                <h2 className="text-base sm:text-lg font-semibold text-gray-800 mb-3 sm:mb-4 flex items-center gap-2">
+                    <span className="w-6 h-6 sm:w-8 sm:h-8 bg-[#425586] text-white rounded-lg flex items-center justify-center text-xs sm:text-sm font-bold">1</span>
+                    <span className="text-sm sm:text-base">Cover Page (Page 1)</span>
                 </h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
                     <InputWithLabel
                         label="Heading"
                         type="text"
@@ -477,23 +478,23 @@ const BookletObituaryPage = () => {
                     />
 
                     <div className="space-y-2">
-                        <label className="text-sm font-semibold text-gray-700 flex items-center space-x-2">
-                            <User className="w-4 h-4 text-blue-500" />
-                            <span className='text-base'>Deceased's Name</span>
+                        <label className="text-xs sm:text-sm font-semibold text-gray-700 flex items-center space-x-2">
+                            <User className="w-3 h-3 sm:w-4 sm:h-4 text-blue-500" />
+                            <span className='text-sm sm:text-base'>Deceased's Name</span>
                         </label>
                         <InputWithLabel
                             type="text"
                             value={bookletData?.section1?.name || ''}
                             onChange={(e) => handleInputChange(e, 'section1.name')}
                             placeholder="Enter Deceased's Name"
-                            className="w-full px-4 py-3 bg-blue-50/40 border border-blue-200 rounded-xl focus:outline-none transition-all duration-200 placeholder-gray-400"
+                            className="w-full px-3 sm:px-4 py-2 sm:py-3 bg-blue-50/40 border border-blue-200 rounded-xl focus:outline-none transition-all duration-200 placeholder-gray-400 text-sm sm:text-base"
                         />
                     </div>
 
                     <div className="space-y-2">
-                        <label className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-                            <Calendar className="w-4 h-4 text-blue-500" />
-                            Date of Birth (DOB)
+                        <label className="text-xs sm:text-sm font-semibold text-gray-700 flex items-center gap-2">
+                            <Calendar className="w-3 h-3 sm:w-4 sm:h-4 text-blue-500" />
+                            <span className="text-sm sm:text-base">Date of Birth (DOB)</span>
                         </label>
                         <input
                             type="date"
@@ -512,7 +513,7 @@ const BookletObituaryPage = () => {
                                     toast.warning('Date of Death has been cleared as it cannot be before Date of Birth');
                                 }
                             }}
-                            className="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                            className="w-full px-3 sm:px-4 py-2 sm:py-3 bg-gray-50 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 text-sm sm:text-base"
                             max={new Date().toISOString().split('T')[0]}
                         />
                         {bookletData?.section1?.DOB && (
@@ -521,9 +522,9 @@ const BookletObituaryPage = () => {
                     </div>
 
                     <div className="space-y-2">
-                        <label className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-                            <Calendar className="w-4 h-4 text-blue-500" />
-                            Date of Death (DOD)
+                        <label className="text-xs sm:text-sm font-semibold text-gray-700 flex items-center gap-2">
+                            <Calendar className="w-3 h-3 sm:w-4 sm:h-4 text-blue-500" />
+                            <span className="text-sm sm:text-base">Date of Death (DOD)</span>
                         </label>
                         <input
                             type="date"
@@ -542,7 +543,7 @@ const BookletObituaryPage = () => {
                                 setDodDateValue(selectedDate);
                                 handleInputChange({ target: { value: formattedDate } } as any, 'section1.DOD');
                             }}
-                            className="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                            className="w-full px-3 sm:px-4 py-2 sm:py-3 bg-gray-50 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 text-sm sm:text-base"
                             min={parseDateForPicker(bookletData?.section1?.DOB || '') || undefined}
                             max={new Date().toISOString().split('T')[0]}
                         />
@@ -555,12 +556,12 @@ const BookletObituaryPage = () => {
                     </div>
 
                     <div className="space-y-2 col-span-full">
-                        <label className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-                            <ImageIcon className="w-4 h-4 text-blue-500" />
-                            Cover Image
+                        <label className="text-xs sm:text-sm font-semibold text-gray-700 flex items-center gap-2">
+                            <ImageIcon className="w-3 h-3 sm:w-4 sm:h-4 text-blue-500" />
+                            <span className="text-sm sm:text-base">Cover Image</span>
                         </label>
                         <div className="space-y-3">
-                            <div className="flex gap-2">
+                            <div className="flex flex-col sm:flex-row gap-2">
                                 <InputWithLabel
                                     type="text"
                                     value={bookletData?.section1?.image || ''}
@@ -571,18 +572,18 @@ const BookletObituaryPage = () => {
                                 {bookletData?.section1?.image && (
                                     <button
                                         onClick={() => clearImage('section1.image')}
-                                        className="p-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors"
+                                        className="p-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors self-start sm:self-auto"
                                     >
                                         <X className="w-4 h-4" />
                                     </button>
                                 )}
                             </div>
                             
-                            <div className="flex items-center gap-2">
-                                <span className="text-sm text-gray-500">OR</span>
-                                <label className="flex items-center gap-2 px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors cursor-pointer">
-                                    <Upload className="w-4 h-4" />
-                                    <span className="text-sm">Upload Image</span>
+                            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2">
+                                <span className="text-xs sm:text-sm text-gray-500">OR</span>
+                                <label className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors cursor-pointer text-sm">
+                                    <Upload className="w-3 h-3 sm:w-4 sm:h-4" />
+                                    <span className="text-xs sm:text-sm">Upload Image</span>
                                     <input
                                         type="file"
                                         accept="image/*"
@@ -591,15 +592,15 @@ const BookletObituaryPage = () => {
                                     />
                                 </label>
                                 {uploadingImages['section1.image'] && (
-                                    <span className="text-sm text-gray-500">Uploading...</span>
+                                    <span className="text-xs sm:text-sm text-gray-500">Uploading...</span>
                                 )}
                             </div>
                         </div>
                         
                         {bookletData?.section1?.image && (
                             <div className="mt-3">
-                                <p className="text-sm text-gray-600 mb-2">Preview:</p>
-                                <div className="w-full max-w-[350px] h-[200px] bg-gray-100 rounded-lg border border-gray-200 p-2 shadow-sm">
+                                <p className="text-xs sm:text-sm text-gray-600 mb-2">Preview:</p>
+                                <div className="w-full max-w-[250px] sm:max-w-[350px] h-[150px] sm:h-[200px] bg-gray-100 rounded-lg border border-gray-200 p-2 shadow-sm">
                                     <img
                                         src={bookletData?.section1?.image || ''}
                                         alt="Header"
@@ -616,18 +617,19 @@ const BookletObituaryPage = () => {
             </div>
 
             {/* Section 2 - Content Pages */}
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6">
-                <div className="flex justify-between items-center mb-4 flex-wrap gap-4">
-                    <h2 className="text-lg font-semibold text-gray-800 flex items-center gap-2">
-                        <span className="w-8 h-8 bg-[#425586] text-white rounded-lg flex items-center justify-center text-sm font-bold">2</span>
-                        Content Pages (Pages 2-{(bookletData.section2?.length || 0) + 1})
+            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 sm:p-6 mb-4 sm:mb-6">
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-3 sm:gap-4">
+                    <h2 className="text-base sm:text-lg font-semibold text-gray-800 flex items-center gap-2">
+                        <span className="w-6 h-6 sm:w-8 sm:h-8 bg-[#425586] text-white rounded-lg flex items-center justify-center text-xs sm:text-sm font-bold">2</span>
+                        <span className="text-sm sm:text-base">Content Pages (Pages 2-{(bookletData.section2?.length || 0) + 1})</span>
                     </h2>
                     <button
                         onClick={addSection2Item}
-                        className="flex items-center gap-2 px-4 py-2 bg-green-500 text-white rounded-lg font-medium hover:bg-green-600 transition-colors"
+                        className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-green-500 text-white rounded-lg font-medium hover:bg-green-600 transition-colors text-sm sm:text-base self-start sm:self-auto"
                     >
-                        <Plus className="w-4 h-4" />
-                        Add Page
+                        <Plus className="w-3 h-3 sm:w-4 sm:h-4" />
+                        <span className="hidden sm:inline">Add Page</span>
+                        <span className="sm:hidden">Add</span>
                     </button>
                 </div>
 
@@ -651,73 +653,73 @@ const BookletObituaryPage = () => {
                         };
                         
                         return (
-                    <div key={`section2-${index}`} className="mb-4 p-4 bg-gray-50 rounded-lg">
-                        <div className="flex justify-between items-center mb-3">
-                            <h3 className="text-lg font-medium text-gray-700">
+                    <div key={`section2-${index}`} className="mb-4 p-3 sm:p-4 bg-gray-50 rounded-lg">
+                        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-3 gap-2">
+                            <h3 className="text-base sm:text-lg font-medium text-gray-700">
                                 Page {index + 2}: {safeItem.label || 'Untitled'}
                             </h3>
                             {bookletData.section2 && bookletData.section2.length > 1 && (
                                 <button
                                     onClick={() => removeSection2Item(index)}
-                                    className="p-2 bg-red-500 text-white rounded-full hover:bg-red-600 transition-colors"
+                                    className="p-2 bg-red-500 text-white rounded-full hover:bg-red-600 transition-colors self-start sm:self-auto"
                                 >
-                                    <Trash2 className="w-4 h-4" />
+                                    <Trash2 className="w-3 h-3 sm:w-4 sm:h-4" />
                                 </button>
                             )}
                         </div>
 
                         <div className="space-y-4">
                             <div className="space-y-2">
-                                <label className="text-sm font-semibold text-gray-700">Page Title</label>
+                                <label className="text-xs sm:text-sm font-semibold text-gray-700">Page Title</label>
                                 <input
                                     type="text"
                                     value={safeItem.label}
                                     onChange={(e) => handleSection2Change(index, 'label', e.target.value)}
                                     placeholder="Enter page title"
-                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm sm:text-base"
                                 />
                             </div>
 
                             <div className="space-y-2">
-                                <label className="text-sm font-semibold text-gray-700">Content</label>
+                                <label className="text-xs sm:text-sm font-semibold text-gray-700">Content</label>
                                 <textarea
                                     value={safeItem.description}
                                     onChange={(e) => handleSection2Change(index, 'description', e.target.value)}
                                     placeholder="Enter page content"
-                                    rows={4}
-                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                    rows={3}
+                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm sm:text-base"
                                 />
                             </div>
 
                             <div className="space-y-2">
-                                <label className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-                                    <ImageIcon className="w-4 h-4 text-blue-500" />
-                                    Page Image
+                                <label className="text-xs sm:text-sm font-semibold text-gray-700 flex items-center gap-2">
+                                    <ImageIcon className="w-3 h-3 sm:w-4 sm:h-4 text-blue-500" />
+                                    <span className="text-sm sm:text-base">Page Image</span>
                                 </label>
                                 <div className="space-y-3">
-                                    <div className="flex gap-2">
+                                    <div className="flex flex-col sm:flex-row gap-2">
                                         <input
                                             type="text"
                                             value={safeItem.image}
                                             onChange={(e) => handleSection2ImageChange(index, e.target.value)}
                                             placeholder="Enter image URL"
-                                            className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                            className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm sm:text-base"
                                         />
                                         {safeItem.image && (
                                             <button
                                                 onClick={() => handleSection2ImageChange(index, '')}
-                                                className="p-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors"
+                                                className="p-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors self-start sm:self-auto"
                                             >
-                                                <X className="w-4 h-4" />
+                                                <X className="w-3 h-3 sm:w-4 sm:h-4" />
                                             </button>
                                         )}
                                     </div>
                                     
-                                    <div className="flex items-center gap-2">
-                                        <span className="text-sm text-gray-500">OR</span>
-                                        <label className="flex items-center gap-2 px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors cursor-pointer">
-                                            <Upload className="w-4 h-4" />
-                                            <span className="text-sm">Upload Image</span>
+                                    <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2">
+                                        <span className="text-xs sm:text-sm text-gray-500">OR</span>
+                                        <label className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors cursor-pointer text-sm">
+                                            <Upload className="w-3 h-3 sm:w-4 sm:h-4" />
+                                            <span className="text-xs sm:text-sm">Upload Image</span>
                                             <input
                                                 type="file"
                                                 accept="image/*"
@@ -726,15 +728,15 @@ const BookletObituaryPage = () => {
                                             />
                                         </label>
                                         {uploadingImages[`section2.${index}.image`] && (
-                                            <span className="text-sm text-gray-500">Uploading...</span>
+                                            <span className="text-xs sm:text-sm text-gray-500">Uploading...</span>
                                         )}
                                     </div>
                                 </div>
                                 
                                 {safeItem.image && (
                                     <div className="mt-3">
-                                        <p className="text-sm text-gray-600 mb-2">Preview:</p>
-                                        <div className="w-full max-w-[250px] h-[150px] bg-gray-100 rounded-lg border border-gray-200 p-2">
+                                        <p className="text-xs sm:text-sm text-gray-600 mb-2">Preview:</p>
+                                        <div className="w-full max-w-[200px] sm:max-w-[250px] h-[120px] sm:h-[150px] bg-gray-100 rounded-lg border border-gray-200 p-2">
                                             <img
                                                 src={safeItem.image}
                                                 alt={`Page ${index + 2}`}
@@ -755,12 +757,12 @@ const BookletObituaryPage = () => {
             </div>
 
             {/* Section 3 - Back Page */}
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6">
-                <h2 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-                    <span className="w-8 h-8 bg-[#425586] text-white rounded-lg flex items-center justify-center text-sm font-bold">3</span>
-                    Back Page (Page {bookletData.section2.length + 2})
+            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 sm:p-6 mb-4 sm:mb-6">
+                <h2 className="text-base sm:text-lg font-semibold text-gray-800 mb-3 sm:mb-4 flex items-center gap-2">
+                    <span className="w-6 h-6 sm:w-8 sm:h-8 bg-[#425586] text-white rounded-lg flex items-center justify-center text-xs sm:text-sm font-bold">3</span>
+                    <span className="text-sm sm:text-base">Back Page (Page {bookletData.section2.length + 2})</span>
                 </h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
                     <InputWithLabel
                         label="Final Message Title"
                         type="text"
@@ -788,9 +790,9 @@ const BookletObituaryPage = () => {
 
                     {/* Service Date */}
                     <div>
-                        <label className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-                            {/* <Calendar className="w-4 h-4 text-blue-500" /> */}
-                            Service Date
+                        <label className="text-xs sm:text-sm font-semibold text-gray-700 flex items-center gap-2">
+                            {/* <Calendar className="w-3 h-3 sm:w-4 sm:h-4 text-blue-500" /> */}
+                            <span className="text-sm sm:text-base">Service Date</span>
                         </label>
                         <input
                             type="date"
@@ -798,15 +800,15 @@ const BookletObituaryPage = () => {
                             onChange={(e) =>
                                 handleInputChange(e, 'section3.service.serviceDate')
                             }
-                            className="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                            className="w-full px-3 sm:px-4 py-2 sm:py-3 bg-gray-50 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 text-sm sm:text-base"
                         />
                     </div>
 
                     {/* Service Time */}
                     <div>
-                        <label className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-                            {/* <Clock className="w-4 h-4 text-blue-500" /> */}
-                            Service Time
+                        <label className="text-xs sm:text-sm font-semibold text-gray-700 flex items-center gap-2">
+                            {/* <Clock className="w-3 h-3 sm:w-4 sm:h-4 text-blue-500" /> */}
+                            <span className="text-sm sm:text-base">Service Time</span>
                         </label>
                         <input
                             type="time"
@@ -814,34 +816,34 @@ const BookletObituaryPage = () => {
                             onChange={(e) =>
                                 handleInputChange(e, 'section3.service.serviceTime')
                             }
-                            className="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                            className="w-full px-3 sm:px-4 py-2 sm:py-3 bg-gray-50 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 text-sm sm:text-base"
                         />
                     </div>
                 </div>
             </div>
 
             {/* QR Code Preview */}
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6">
-                <h2 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-                    <QrCode className="w-6 h-6 text-[#425586]" />
-                    <span>Memorial QR Code (Auto-generated)</span>
+            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 sm:p-6 mb-4 sm:mb-6">
+                <h2 className="text-base sm:text-lg font-semibold text-gray-800 mb-3 sm:mb-4 flex items-center gap-2">
+                    <QrCode className="w-5 h-5 sm:w-6 sm:h-6 text-[#425586]" />
+                    <span className="text-sm sm:text-base">Memorial QR Code (Auto-generated)</span>
                 </h2>
-                <div className="flex flex-col md:flex-row items-start gap-6">
-                    <div className="bg-gray-50 p-4 rounded-lg">
+                <div className="flex flex-col lg:flex-row items-start gap-4 sm:gap-6">
+                    <div className="bg-gray-50 p-3 sm:p-4 rounded-lg mx-auto lg:mx-0">
                         <QRCode 
                             value={uniqueQrUrl} 
-                            size={150}
+                            size={120}
                             style={{ height: "auto", maxWidth: "100%", width: "100%" }}
                             viewBox={`0 0 256 256`}
                             fgColor="#425586"
                             bgColor="#ffffff"
                         />
                     </div>
-                    <div className="flex-1">
-                        <p className="text-sm text-gray-600 mb-2">
+                    <div className="flex-1 w-full">
+                        <p className="text-xs sm:text-sm text-gray-600 mb-2">
                             This QR code will appear on the back page of your booklet.
                         </p>
-                        <div className="bg-gray-50 p-3 rounded-md">
+                        <div className="bg-gray-50 p-2 sm:p-3 rounded-md">
                             <p className="text-xs font-mono text-gray-700 break-all">{uniqueQrUrl}</p>
                         </div>
                     </div>
@@ -849,19 +851,20 @@ const BookletObituaryPage = () => {
             </div>
 
             {/* Save Button */}
-            <div className="flex justify-end gap-3 mb-4">
+            <div className="flex flex-col sm:flex-row justify-end gap-3 mb-4">
                 <button
                     onClick={createObituary}
                     disabled={isSaving}
-                    className="px-6 py-3 bg-indigo-600 text-white font-semibold rounded-md hover:bg-indigo-700 transition-colors disabled:opacity-50"
+                    className="px-4 sm:px-6 py-2 sm:py-3 bg-indigo-600 text-white font-semibold rounded-md hover:bg-indigo-700 transition-colors disabled:opacity-50 text-sm sm:text-base"
                 >
                     {isSaving ? 'Saving...' : (obituaryId ? 'Update Booklet' : 'Save Booklet')}
                 </button>
                 <button
                     onClick={() => setShowPreview(true)}
-                    className="px-6 py-3 bg-green-600 text-white font-semibold rounded-md hover:bg-green-700 transition-colors"
+                    className="px-4 sm:px-6 py-2 sm:py-3 bg-green-600 text-white font-semibold rounded-md hover:bg-green-700 transition-colors text-sm sm:text-base"
                 >
-                    Preview & Export PDF
+                    <span className="hidden sm:inline">Preview & Export PDF</span>
+                    <span className="sm:hidden">Preview & Export</span>
                 </button>
             </div>
         </div>

@@ -229,8 +229,11 @@ export default function TrackedPDFDownload({ data, type }: TrackedPDFDownloadPro
                     .page {
                         width: 11in;
                         height: 8.5in;
+                        max-height: 8.5in;
                         page-break-after: always;
+                        page-break-inside: avoid;
                         position: relative;
+                        overflow: hidden;
                     }
                     
                     .page:last-child {
@@ -244,6 +247,54 @@ export default function TrackedPDFDownload({ data, type }: TrackedPDFDownloadPro
                     img {
                         max-width: 100%;
                         height: auto;
+                        page-break-inside: avoid;
+                        break-inside: avoid;
+                    }
+                    
+                    /* Prevent content from breaking across pages */
+                    .print-container {
+                        page-break-inside: avoid !important;
+                        break-inside: avoid !important;
+                        width: 11in !important;
+                        height: 8.5in !important;
+                        margin: 0 !important;
+                        padding: 0 !important;
+                        overflow: hidden !important;
+                    }
+                    
+                    /* Ensure trifold panels stay together */
+                    .trifold-outside-panel,
+                    .trifold-inside-panel {
+                        page-break-inside: avoid !important;
+                        break-inside: avoid !important;
+                        width: 11in !important;
+                        height: 8.5in !important;
+                        overflow: hidden !important;
+                    }
+                    
+                    /* Prevent grid layouts from breaking */
+                    [style*="grid"] {
+                        page-break-inside: avoid !important;
+                        break-inside: avoid !important;
+                    }
+                    
+                    /* Ensure all content sections stay together */
+                    div[style*="padding"] {
+                        page-break-inside: avoid !important;
+                        break-inside: avoid !important;
+                    }
+                    
+                    /* Prevent text blocks from breaking */
+                    h1, h2, h3, h4, h5, h6, p {
+                        page-break-inside: avoid !important;
+                        break-inside: avoid !important;
+                    }
+                    
+                    /* Ensure QR codes and images stay together */
+                    .text-center,
+                    [class*="text-center"] {
+                        page-break-inside: avoid !important;
+                        break-inside: avoid !important;
                     }
 
                     /* Preserve all inline styles */
@@ -275,10 +326,12 @@ export default function TrackedPDFDownload({ data, type }: TrackedPDFDownloadPro
                 </div>
                 <script>
                     window.onload = function() {
-                        window.print();
                         setTimeout(function() {
-                            window.close();
-                        }, 100);
+                            window.print();
+                            setTimeout(function() {
+                                window.close();
+                            }, 100);
+                        }, 1000);
                     }
                 </script>
             </body>

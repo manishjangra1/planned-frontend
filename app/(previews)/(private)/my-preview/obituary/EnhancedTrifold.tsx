@@ -97,20 +97,22 @@ export default function EnhancedTrifold({ data, loading }: any) {
     return (
         <>
             {/* Print/Download Controls */}
-            <div className="no-print bg-white shadow-lg rounded-lg p-4 mb-6 flex justify-between items-center max-w-7xl mx-auto">
-                <div>
-                    <h2 className="text-xl font-semibold text-gray-800">Trifold Memorial Program</h2>
-                    <p className="text-sm text-gray-600 mt-1">Ready for printing on 8.5" x 11" paper (US Letter)</p>
-                </div>
-                <div className="flex items-center gap-3">
-                    <TrackedPDFDownload data={data} type="trifold" />
-                    {/* <button
-                        onClick={handlePrint}
-                        className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
-                    >
-                        <Printer className="w-5 h-5" />
-                        Print
-                    </button> */}
+            <div className="no-print bg-white shadow-lg rounded-lg p-3 sm:p-4 mb-4 sm:mb-6 max-w-7xl mx-auto">
+                <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 sm:gap-0">
+                    <div className="text-center sm:text-left">
+                        <h2 className="text-lg sm:text-xl font-semibold text-gray-800">Trifold Memorial Program</h2>
+                        <p className="text-xs sm:text-sm text-gray-600 mt-1">Ready for printing on 8.5" x 11" paper (US Letter)</p>
+                    </div>
+                    <div className="flex justify-center sm:justify-end items-center gap-3">
+                        <TrackedPDFDownload data={data} type="trifold" />
+                        {/* <button
+                            onClick={handlePrint}
+                            className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors text-sm sm:text-base"
+                        >
+                            <Printer className="w-4 h-4 sm:w-5 sm:h-5" />
+                            <span className="hidden sm:inline">Print</span>
+                        </button> */}
+                    </div>
                 </div>
             </div>
 
@@ -142,13 +144,14 @@ export default function EnhancedTrifold({ data, loading }: any) {
                         padding: 0 !important;
                         overflow: visible !important;
                         page-break-inside: avoid;
+                        transform: none !important;
                     }
                 }
             `}</style>
 
             {/* Trifold Container */}
             <div className="no-print text-center mb-4 text-gray-600">
-                <p className="text-sm">Scroll down to see both sides of the trifold</p>
+                <p className="text-xs sm:text-sm">Scroll down to see both sides of the trifold</p>
             </div>
 
             {/* Content wrapper for PDF generation */}
@@ -743,9 +746,9 @@ export default function EnhancedTrifold({ data, loading }: any) {
             </div>
 
             {/* Instructions for Users */}
-            <div className="no-print max-w-7xl mx-auto mt-6 bg-blue-50 rounded-lg p-4 border border-blue-200">
-                <h3 className="font-semibold text-blue-900 mb-2">Printing Instructions:</h3>
-                <ul className="text-sm text-blue-800 space-y-1 list-disc list-inside">
+            <div className="no-print max-w-7xl mx-auto mt-4 sm:mt-6 bg-blue-50 rounded-lg p-3 sm:p-4 border border-blue-200">
+                <h3 className="font-semibold text-blue-900 mb-2 text-sm sm:text-base">Printing Instructions:</h3>
+                <ul className="text-xs sm:text-sm text-blue-800 space-y-1 list-disc list-inside">
                     <li>Print both pages on 8.5" x 11" (US Letter) paper in landscape orientation</li>
                     <li>For best results, print double-sided (flip on short edge)</li>
                     <li>Select "Actual Size" or "100%" scale (do not fit to page)</li>

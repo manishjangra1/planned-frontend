@@ -507,39 +507,41 @@ const TrifoldObituaryPage = () => {
     }
 
     return (
-        <div className="bg-white/90 backdrop-blur-sm md:rounded-3xl rounded-[15px] md:p-6 p-4 border border-blue-100">
+        <div className="bg-white/90 backdrop-blur-sm rounded-lg sm:rounded-xl md:rounded-3xl p-3 sm:p-4 md:p-6 border border-blue-100">
             {/* <DebugHelper /> */}
             {/* <div className='flex w-full justify-between flex-wrap gap-4 mb-6'>
                 <h1 className="text-[24px] md:text-[28px] font-semibold text-gray-800">TriFold Obituary Editor</h1>
                 <div className='flex sticky items-center  gap-2 cursor-pointer bg-blue-200 rounded-2xl text-blue-900 h-10 px-4' onClick={() => window.open(`/my-preview/obituary?type=trifold`, '_blank')} >Preview This Page <ExternalLink /> </div>
             </div> */}
 
-            <div className='flex w-full justify-between flex-wrap gap-4 mb-6'>
-                <h1 className="text-[24px] md:text-[28px] font-semibold text-gray-800">
+            <div className='flex flex-col sm:flex-row w-full justify-between gap-3 sm:gap-4 mb-4 sm:mb-6'>
+                <h1 className="text-lg sm:text-xl md:text-[24px] lg:text-[28px] font-semibold text-gray-800">
                     TriFold Obituary Editor
                 </h1>
 
                 {/* Only show preview if obituaryId exists AND details are filled */}
                 {obituaryId && trifoldData.page1.section3.name.trim() && (
                     <div
-                        className='flex sticky items-center gap-2 cursor-pointer bg-blue-200 rounded-2xl text-blue-900 h-10 px-4'
+                        className='flex items-center gap-2 cursor-pointer bg-blue-200 rounded-lg sm:rounded-xl md:rounded-2xl text-blue-900 h-8 sm:h-10 px-3 sm:px-4 text-sm sm:text-base'
                         onClick={() =>
                             window.open(`/my-preview/obituary?type=trifold`, '_blank')
                         }
                     >
-                        Preview This Page <ExternalLink />
+                        <span className="hidden sm:inline">Preview This Page</span>
+                        <span className="sm:hidden">Preview</span>
+                        <ExternalLink className="w-3 h-3 sm:w-4 sm:h-4 flex-shrink-0" />
                     </div>
                 )}
             </div>
 
 
-            <div className="bg-blue-50/40 p-4 rounded-lg shadow-md mb-4 border border-blue-100 md:mb-6">
-                <h2 className="text-xl font-semibold text-gray-700 mb-4">Page 1 - Section 1</h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="bg-blue-50/40 p-3 sm:p-4 rounded-lg shadow-md mb-3 sm:mb-4 md:mb-6 border border-blue-100">
+                <h2 className="text-lg sm:text-xl font-semibold text-gray-700 mb-3 sm:mb-4">Page 1 - Section 1</h2>
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4">
                     <div className="space-y-2">
                         <label className="text-sm font-semibold text-gray-700 flex items-center space-x-2">
-                            <User className="w-4 h-4 text-blue-500" />
-                            <span className='text-base'>Deceased&apos;s Main Name</span>
+                            <User className="w-4 h-4 text-blue-500 flex-shrink-0" />
+                            <span className='text-sm sm:text-base'>Deceased&apos;s Main Name</span>
                         </label>
                         <div className='w-full'>
                             <InputWithLabel
@@ -547,7 +549,7 @@ const TrifoldObituaryPage = () => {
                                 value={trifoldData.page1?.section3?.name || ''} // Using section3.name for the main name
                                 onChange={(e) => handleInputChange(e, 'page1.section3.name')}
                                 placeholder="Enter Deceased's Name"
-                                className="w-full px-4 py-3 bg-blue-50/40 border border-blue-200 rounded-xl focus:outline-none transition-all duration-200 placeholder-gray-400"
+                                className="w-full px-3 sm:px-4 py-2 sm:py-3 bg-blue-50/40 border border-blue-200 rounded-lg sm:rounded-xl focus:outline-none transition-all duration-200 placeholder-gray-400 text-sm sm:text-base"
                             />
                             <p className={`text-right text-xs ${getCounterColor(trifoldData.page1.section3.name.length, MAX_NAME_LENGTH)}`}>
                                 {trifoldData.page1.section3.name.length}/{MAX_NAME_LENGTH} characters
@@ -556,8 +558,8 @@ const TrifoldObituaryPage = () => {
                     </div>
                     <div className="space-y-2">
                         <label className="text-sm font-semibold text-gray-700 flex items-center space-x-2">
-                            <Tag className="w-4 h-4 text-blue-500" />
-                            <span className='text-base'>Tag Quote</span>
+                            <Tag className="w-4 h-4 text-blue-500 flex-shrink-0" />
+                            <span className='text-sm sm:text-base'>Tag Quote</span>
                         </label>
                         <div className="relative w-full">
                             <InputWithLabel
@@ -565,7 +567,7 @@ const TrifoldObituaryPage = () => {
                                 value={trifoldData.page1?.section1?.tagQuote || ''}
                                 onChange={(e) => handleInputChange(e, 'page1.section1.tagQuote')}
                                 placeholder="Enter a Tag quote"
-                                className="w-full px-4 py-3 bg-blue-50/40 border border-blue-200 rounded-xl focus:outline-none transition-all duration-200 placeholder-gray-400"
+                                className="w-full px-3 sm:px-4 py-2 sm:py-3 bg-blue-50/40 border border-blue-200 rounded-lg sm:rounded-xl focus:outline-none transition-all duration-200 placeholder-gray-400 text-sm sm:text-base"
                             />
                             <p className={`text-right text-xs ${getCounterColor(trifoldData.page1.section1.tagQuote.length, MAX_TAG_QUOTE_LENGTH)}`}>
                                 {trifoldData.page1.section1.tagQuote.length}/{MAX_TAG_QUOTE_LENGTH} characters
@@ -574,17 +576,17 @@ const TrifoldObituaryPage = () => {
                     </div>
                     <div className="space-y-2 col-span-full">
                         <label className="text-sm font-semibold text-gray-700 flex items-center space-x-2">
-                            <span className='text-base'>Background Image (Page 1 - Section 1)</span>
+                            <span className='text-sm sm:text-base'>Background Image (Page 1 - Section 1)</span>
                         </label>
-                        <div className="flex flex-col items-start gap-4">
+                        <div className="flex flex-col items-start gap-3 sm:gap-4">
                             <button
                                 onClick={() => handleOpenGallery('page1.section1.bgImg')}
-                                className="px-4 py-2 bg-gradient-to-r from-blue-500 to-indigo-600 text-white rounded-md hover:bg-blue-600 transition-colors"
+                                className="px-3 sm:px-4 py-2 bg-gradient-to-r from-blue-500 to-indigo-600 text-white rounded-md hover:bg-blue-600 transition-colors text-sm sm:text-base"
                             >
                                 Select Image
                             </button>
                             {trifoldData.page1.section1.bgImg && (
-                                <div className="w-full max-w-[350px] h-[200px] bg-blue-50 rounded-md border border-blue-100">
+                                <div className="w-full max-w-[280px] sm:max-w-[350px] h-[150px] sm:h-[200px] bg-blue-50 rounded-md border border-blue-100">
                                     {/* Selected: {trifoldData.page1.section1.bgImg.substring(0, 30)}... */}
                                     <Image
                                         src={trifoldData.page1.section1.bgImg}
@@ -600,9 +602,9 @@ const TrifoldObituaryPage = () => {
                 </div>
             </div>
 
-            <div className="bg-blue-50/40 p-4 rounded-lg shadow-md mb-4 border border-blue-100 md:mb-6">
-                <h2 className="text-xl font-semibold text-gray-700 mb-4">Page 1 - Section 2 (Order of Service)</h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="bg-blue-50/40 p-3 sm:p-4 rounded-lg shadow-md mb-3 sm:mb-4 md:mb-6 border border-blue-100">
+                <h2 className="text-lg sm:text-xl font-semibold text-gray-700 mb-3 sm:mb-4">Page 1 - Section 2 (Order of Service)</h2>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                     <div>
                         <InputWithLabel
                             label="Heading"
@@ -645,44 +647,48 @@ const TrifoldObituaryPage = () => {
                         className="col-span-full"
                     />
                 </div>
-                <h3 className="text-lg font-semibold text-gray-700 mt-6 mb-3">Event List</h3>
+                <h3 className="text-base sm:text-lg font-semibold text-gray-700 mt-4 sm:mt-6 mb-3">Event List</h3>
                 {(trifoldData.page1?.section2?.eventList || []).map((event, index) => (
-                    <div key={index} className="grid md:grid-cols-[1fr_1fr_auto] relative group gap-4 mb-4">
-                        <InputWithLabel
-                            label={`Event ${index + 1} Label`}
-                            type="text"
-                            value={event.label}
-                            onChange={(e) => handleEventListItemChange(index, 'label', e.target.value)}
-                            placeholder="Event Label"
-                        />
-                        <div className='grid grid-cols-[auto_40px] gap-4'>
-                            <InputWithLabel
-                                label={`Event ${index + 1} Description`}
-                                type="text"
-                                value={event.description}
-                                onChange={(e) => handleEventListItemChange(index, 'description', e.target.value)}
-                                placeholder="Event Description"
-                            />
+                    <div key={index} className="space-y-3 sm:space-y-4 md:space-y-0 mb-3 sm:mb-4">
+                        <div className="grid grid-cols-1 md:grid-cols-[1fr_1fr_auto] gap-3 sm:gap-4 items-end">
+                            <div className="space-y-2">
+                                <InputWithLabel
+                                    label={`Event ${index + 1} Label`}
+                                    type="text"
+                                    value={event.label}
+                                    onChange={(e) => handleEventListItemChange(index, 'label', e.target.value)}
+                                    placeholder="Event Label"
+                                />
+                            </div>
+                            <div className="space-y-2">
+                                <InputWithLabel
+                                    label={`Event ${index + 1} Description`}
+                                    type="text"
+                                    value={event.description}
+                                    onChange={(e) => handleEventListItemChange(index, 'description', e.target.value)}
+                                    placeholder="Event Description"
+                                />
+                            </div>
                             <button
                                 onClick={() => removeEventListItem(index)}
-                                className="self-end w-[40px] h-[40px] rounded-full overflow-hidden flex justify-center items-center mb-1 bg-red-500 text-white hover:bg-red-600 transition-colors"
+                                className="w-[35px] h-[35px] sm:w-[40px] sm:h-[40px] rounded-full overflow-hidden flex justify-center items-center bg-red-500 text-white hover:bg-red-600 transition-colors flex-shrink-0"
                             >
-                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
                             </button>
                         </div>
                     </div>
                 ))}
                 <button
                     onClick={addEventListItem}
-                    className="px-4 py-2 bg-green-500 text-white rounded-md hover:bg-green-600 transition-colors mt-4"
+                    className="px-3 sm:px-4 py-2 bg-green-500 text-white rounded-md hover:bg-green-600 transition-colors mt-3 sm:mt-4 text-sm sm:text-base"
                 >
                     Add Event
                 </button>
 
                 {/* Pallbearers Section */}
-                <h3 className="text-lg font-semibold text-gray-700 mt-6 mb-3">Pallbearers</h3>
+                <h3 className="text-base sm:text-lg font-semibold text-gray-700 mt-4 sm:mt-6 mb-3">Pallbearers</h3>
                 {(trifoldData.page1?.section2?.pallbearers || ['']).map((pallbearer, index) => (
-                    <div key={index} className="flex gap-4 mb-3">
+                    <div key={index} className="flex gap-3 sm:gap-4 mb-3">
                         <InputWithLabel
                             label={`Pallbearer ${index + 1}`}
                             type="text"
@@ -694,51 +700,51 @@ const TrifoldObituaryPage = () => {
                         {(trifoldData.page1?.section2?.pallbearers?.length || 0) > 1 && (
                             <button
                                 onClick={() => removePallbearer(index)}
-                                className="self-end w-[40px] h-[40px] rounded-full overflow-hidden flex justify-center items-center mb-1 bg-red-500 text-white hover:bg-red-600 transition-colors"
+                                className="self-end w-[35px] h-[35px] sm:w-[40px] sm:h-[40px] rounded-full overflow-hidden flex justify-center items-center mb-1 bg-red-500 text-white hover:bg-red-600 transition-colors flex-shrink-0"
                             >
-                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
                             </button>
                         )}
                     </div>
                 ))}
                 <button
                     onClick={addPallbearer}
-                    className="px-4 py-2 bg-green-500 text-white rounded-md hover:bg-green-600 transition-colors mt-2"
+                    className="px-3 sm:px-4 py-2 bg-green-500 text-white rounded-md hover:bg-green-600 transition-colors mt-2 text-sm sm:text-base"
                 >
                     Add Pallbearer
                 </button>
 
                 <div>
-                    <h2 className="text-lg font-semibold text-gray-700 mt-6 mb-2">Survived By</h2>
+                    <h2 className="text-base sm:text-lg font-semibold text-gray-700 mt-4 sm:mt-6 mb-2">Survived By</h2>
                     <textarea
                         value={trifoldData.page1.section2.survivedBy || ''}
                         onChange={(e) => handleInputChange(e, 'page1.section2.survivedBy')}
                         placeholder="Enter surviving family details"
-                        className="w-full px-4 py-3 bg-blue-50/40 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        className="w-full px-3 sm:px-4 py-2 sm:py-3 bg-blue-50/40 border border-gray-300 rounded-lg sm:rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm sm:text-base"
                         rows={4}
                     />
                 </div>
             </div>
 
-            <div className="bg-blue-50/40 p-4 rounded-lg shadow-md mb-4 border border-blue-100 md:mb-6">
-                <h2 className="text-xl font-semibold text-gray-700 mb-4">Page 1 - Section 3 (Deceased&apos;s Profile)</h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className='w-full'>
+            <div className="bg-blue-50/40 p-3 sm:p-4 rounded-lg shadow-md mb-3 sm:mb-4 md:mb-6 border border-blue-100">
+                <h2 className="text-lg sm:text-xl font-semibold text-gray-700 mb-3 sm:mb-4">Page 1 - Section 3 (Deceased&apos;s Profile)</h2>
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4">
+                    <div className='w-full lg:col-span-2'>
                         <InputWithLabel
                             label="Deceased's Full Description"
                             type="textarea"
                             value={trifoldData.page1?.section3?.description || ''}
                             onChange={(e) => handleInputChange(e, 'page1.section3.description')}
                             placeholder="Description of Deceased"
-                            className="md:col-span-2"
+                            className="lg:col-span-2"
                         />
-                        <p className={`text-right text-xs md:col-span-2 ${getCounterColor(trifoldData.page1.section3.description.length, MAX_DESCRIPTION_LENGTH)}`}>
+                        <p className={`text-right text-xs lg:col-span-2 ${getCounterColor(trifoldData.page1.section3.description.length, MAX_DESCRIPTION_LENGTH)}`}>
                             {trifoldData.page1.section3.description.length}/{MAX_DESCRIPTION_LENGTH} characters
                         </p>
                     </div>
                     <div className="space-y-2">
                         <label className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-                            <Calendar className="w-4 h-4 text-blue-500" />
+                            <Calendar className="w-4 h-4 text-blue-500 flex-shrink-0" />
                             Date of Birth (DOB)
                         </label>
                         <input
@@ -756,7 +762,7 @@ const TrifoldObituaryPage = () => {
                                     toast.warning('Date of Death has been cleared as it cannot be before Date of Birth');
                                 }
                             }}
-                            className="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                            className="w-full px-3 sm:px-4 py-2 sm:py-3 bg-gray-50 border border-gray-300 rounded-lg sm:rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 text-sm sm:text-base"
                             max={new Date().toISOString().split('T')[0]}
                         />
                         {trifoldData.page1?.section3?.DOB && (
@@ -765,7 +771,7 @@ const TrifoldObituaryPage = () => {
                     </div>
                     <div className="space-y-2">
                         <label className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-                            <Calendar className="w-4 h-4 text-blue-500" />
+                            <Calendar className="w-4 h-4 text-blue-500 flex-shrink-0" />
                             Date of Death (DOD)
                         </label>
                         <input
@@ -784,7 +790,7 @@ const TrifoldObituaryPage = () => {
                                 const formattedDate = formatDateForDisplay(selectedDate);
                                 handleInputChange({ target: { value: formattedDate } } as any, 'page1.section3.DOD');
                             }}
-                            className="w-full px-4 py-3 bg-gray-50 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                            className="w-full px-3 sm:px-4 py-2 sm:py-3 bg-gray-50 border border-gray-300 rounded-lg sm:rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 text-sm sm:text-base"
                             min={parseDateForPicker(trifoldData.page1?.section3?.DOB || '') || undefined}
                             max={new Date().toISOString().split('T')[0]}
                         />
@@ -797,17 +803,17 @@ const TrifoldObituaryPage = () => {
                     </div>
                     <div className="space-y-2 col-span-full">
                         <label className="text-sm font-semibold text-gray-700 flex items-center space-x-2">
-                            <span className='text-base'>Deceased&apos;s Profile Image (Page 1 - Section 3)</span>
+                            <span className='text-sm sm:text-base'>Deceased&apos;s Profile Image (Page 1 - Section 3)</span>
                         </label>
-                        <div className="flex items-start gap-4 flex-col">
+                        <div className="flex items-start gap-3 sm:gap-4 flex-col">
                             <button
                                 onClick={() => handleOpenGallery('page1.section3.bgImg')}
-                                className="px-4 py-2 bg-gradient-to-r from-blue-500 to-indigo-600 text-white rounded-md hover:bg-blue-600 transition-colors"
+                                className="px-3 sm:px-4 py-2 bg-gradient-to-r from-blue-500 to-indigo-600 text-white rounded-md hover:bg-blue-600 transition-colors text-sm sm:text-base"
                             >
                                 Select Image
                             </button>
                             {trifoldData.page1.section3.bgImg && (
-                                <div className="w-full max-w-[350px] h-[200px] bg-blue-50 rounded-md border border-blue-100">
+                                <div className="w-full max-w-[280px] sm:max-w-[350px] h-[150px] sm:h-[200px] bg-blue-50 rounded-md border border-blue-100">
                                     {/* Selected: {trifoldData.page1.section3.bgImg.substring(0, 30)}... */}
                                     <Image
                                         src={trifoldData.page1.section3.bgImg}
@@ -824,8 +830,8 @@ const TrifoldObituaryPage = () => {
             </div>
 
             {/* Page 2 Sections - Follow the same pattern */}
-            <div className="bg-blue-50/40 p-4 rounded-lg shadow-md mb-4 border border-blue-100 md:mb-6">
-                <h2 className="text-xl font-semibold text-gray-700 mb-4">Page 2 - Section 1</h2>
+            <div className="bg-blue-50/40 p-3 sm:p-4 rounded-lg shadow-md mb-3 sm:mb-4 md:mb-6 border border-blue-100">
+                <h2 className="text-lg sm:text-xl font-semibold text-gray-700 mb-3 sm:mb-4">Page 2 - Section 1</h2>
                 <div className='!space-y-3'>
                     <div className='w-full'>
                         <InputWithLabel
@@ -854,20 +860,20 @@ const TrifoldObituaryPage = () => {
                         </p>
                     </div>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4 mt-3">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 mb-4 mt-3">
                     <div className="space-y-2">
                         <label className="text-sm font-semibold text-gray-700 flex items-center space-x-2">
-                            <span className='text-base'>Background Image 1 (Page 2 - Section 1)</span>
+                            <span className='text-sm sm:text-base'>Background Image 1 (Page 2 - Section 1)</span>
                         </label>
-                        <div className="flex flex-col items-start gap-4">
+                        <div className="flex flex-col items-start gap-3 sm:gap-4">
                             <button
                                 onClick={() => handleOpenGallery('page2.section1.bgImg1')}
-                                className="px-4 py-2 bg-gradient-to-r from-blue-500 to-indigo-600 text-white rounded-md hover:bg-blue-600 transition-colors"
+                                className="px-3 sm:px-4 py-2 bg-gradient-to-r from-blue-500 to-indigo-600 text-white rounded-md hover:bg-blue-600 transition-colors text-sm sm:text-base"
                             >
                                 Select Image 1
                             </button>
                             {trifoldData.page2.section1.bgImg1 && (
-                                <div className="w-full max-w-[350px] h-[200px] bg-blue-50 rounded-md border border-blue-100">
+                                <div className="w-full max-w-[280px] sm:max-w-[350px] h-[150px] sm:h-[200px] bg-blue-50 rounded-md border border-blue-100">
                                     {/* Selected: {trifoldData.page2.section1.bgImg1.substring(0, 30)}... */}
                                     <Image
                                         src={trifoldData.page2.section1.bgImg1}
@@ -882,17 +888,17 @@ const TrifoldObituaryPage = () => {
                     </div>
                     <div className="space-y-2">
                         <label className="text-sm font-semibold text-gray-700 flex items-center space-x-2">
-                            <span className='text-base'>Background Image 2 (Page 2 - Section 1)</span>
+                            <span className='text-sm sm:text-base'>Background Image 2 (Page 2 - Section 1)</span>
                         </label>
-                        <div className="flex flex-col items-start gap-4 mt-2">
+                        <div className="flex flex-col items-start gap-3 sm:gap-4 mt-2">
                             <button
                                 onClick={() => handleOpenGallery('page2.section1.bgImg2')}
-                                className="px-4 py-2 bg-gradient-to-r from-blue-500 to-indigo-600 text-white rounded-md hover:bg-blue-600 transition-colors"
+                                className="px-3 sm:px-4 py-2 bg-gradient-to-r from-blue-500 to-indigo-600 text-white rounded-md hover:bg-blue-600 transition-colors text-sm sm:text-base"
                             >
                                 Select Image 2
                             </button>
                             {trifoldData.page2.section1.bgImg2 && (
-                                <div className="w-full max-w-[350px] h-[200px] bg-blue-50 rounded-md border border-blue-100">
+                                <div className="w-full max-w-[280px] sm:max-w-[350px] h-[150px] sm:h-[200px] bg-blue-50 rounded-md border border-blue-100">
                                     {/* Selected: {trifoldData.page2.section1.bgImg2.substring(0, 30)}... */}
                                     <Image
                                         src={trifoldData.page2.section1.bgImg2}
@@ -908,8 +914,8 @@ const TrifoldObituaryPage = () => {
                 </div>
             </div>
 
-            <div className="bg-blue-50/40 p-4 rounded-lg shadow-md mb-4 border border-blue-100 md:mb-6">
-                <h2 className="text-xl font-semibold text-gray-700 mb-4">Page 2 - Section 2</h2>
+            <div className="bg-blue-50/40 p-3 sm:p-4 rounded-lg shadow-md mb-3 sm:mb-4 md:mb-6 border border-blue-100">
+                <h2 className="text-lg sm:text-xl font-semibold text-gray-700 mb-3 sm:mb-4">Page 2 - Section 2</h2>
                 <div className='!space-y-3'>
                     <div className='w-full'>
                         <InputWithLabel
@@ -940,17 +946,17 @@ const TrifoldObituaryPage = () => {
                 </div>
                 <div className="space-y-2 col-span-full mb-4 mt-3">
                     <label className="text-sm font-semibold text-gray-700 flex items-center space-x-2">
-                        <span className='text-base'>Background Image (Page 2 - Section 2)</span>
+                        <span className='text-sm sm:text-base'>Background Image (Page 2 - Section 2)</span>
                     </label>
-                    <div className="flex flex-col items-start gap-4">
+                    <div className="flex flex-col items-start gap-3 sm:gap-4">
                         <button
                             onClick={() => handleOpenGallery('page2.section2.bgImg')}
-                            className="px-4 py-2 bg-gradient-to-r from-blue-500 to-indigo-600 text-white rounded-md hover:bg-blue-600 transition-colors"
+                            className="px-3 sm:px-4 py-2 bg-gradient-to-r from-blue-500 to-indigo-600 text-white rounded-md hover:bg-blue-600 transition-colors text-sm sm:text-base"
                         >
                             Select Image
                         </button>
                         {trifoldData.page2.section2.bgImg && (
-                            <div className="w-full max-w-[350px] h-[200px] bg-blue-50 rounded-md border border-blue-100">
+                            <div className="w-full max-w-[280px] sm:max-w-[350px] h-[150px] sm:h-[200px] bg-blue-50 rounded-md border border-blue-100">
                                 {/* Selected: {trifoldData.page2.section2.bgImg.substring(0, 30)}... */}
                                 <Image
                                     src={trifoldData.page2.section2.bgImg}
@@ -965,8 +971,8 @@ const TrifoldObituaryPage = () => {
                 </div>
             </div>
 
-            <div className="bg-blue-50/40 p-4 rounded-lg shadow-md mb-4 border border-blue-100 md:mb-6">
-                <h2 className="text-xl font-semibold text-gray-700 mb-4">Page 2 - Section 3</h2>
+            <div className="bg-blue-50/40 p-3 sm:p-4 rounded-lg shadow-md mb-3 sm:mb-4 md:mb-6 border border-blue-100">
+                <h2 className="text-lg sm:text-xl font-semibold text-gray-700 mb-3 sm:mb-4">Page 2 - Section 3</h2>
                 <div className='!space-y-3'>
                     <div className='w-full'>
                         <InputWithLabel
@@ -994,20 +1000,20 @@ const TrifoldObituaryPage = () => {
                         </p>
                     </div>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3 mb-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 mt-3 mb-4">
                     <div className="space-y-2">
                         <label className="text-sm font-semibold text-gray-700 flex items-center space-x-2">
-                            <span className='text-base'>Background Image 1 (Page 2 - Section 3)</span>
+                            <span className='text-sm sm:text-base'>Background Image 1 (Page 2 - Section 3)</span>
                         </label>
-                        <div className="flex flex-col items-start gap-4">
+                        <div className="flex flex-col items-start gap-3 sm:gap-4">
                             <button
                                 onClick={() => handleOpenGallery('page2.section3.bgImg1')}
-                                className="px-4 py-2 bg-gradient-to-r from-blue-500 to-indigo-600 text-white rounded-md hover:bg-blue-600 transition-colors"
+                                className="px-3 sm:px-4 py-2 bg-gradient-to-r from-blue-500 to-indigo-600 text-white rounded-md hover:bg-blue-600 transition-colors text-sm sm:text-base"
                             >
                                 Select Image 1
                             </button>
                             {trifoldData.page2.section3.bgImg1 && (
-                                <div className="w-full max-w-[350px] h-[200px] bg-blue-50 rounded-md border border-blue-100">
+                                <div className="w-full max-w-[280px] sm:max-w-[350px] h-[150px] sm:h-[200px] bg-blue-50 rounded-md border border-blue-100">
                                     {/* Selected: {trifoldData.page2.section3.bgImg1.substring(0, 30)}... */}
                                     <Image
                                         src={trifoldData.page2.section3.bgImg1}
@@ -1022,17 +1028,17 @@ const TrifoldObituaryPage = () => {
                     </div>
                     <div className="space-y-2">
                         <label className="text-sm font-semibold text-gray-700 flex items-center space-x-2">
-                            <span className='text-base'>Background Image 2 (Page 2 - Section 3)</span>
+                            <span className='text-sm sm:text-base'>Background Image 2 (Page 2 - Section 3)</span>
                         </label>
-                        <div className="flex flex-col items-start gap-4">
+                        <div className="flex flex-col items-start gap-3 sm:gap-4">
                             <button
                                 onClick={() => handleOpenGallery('page2.section3.bgImg2')}
-                                className="px-4 py-2 bg-gradient-to-r from-blue-500 to-indigo-600 text-white rounded-md hover:bg-blue-600 transition-colors"
+                                className="px-3 sm:px-4 py-2 bg-gradient-to-r from-blue-500 to-indigo-600 text-white rounded-md hover:bg-blue-600 transition-colors text-sm sm:text-base"
                             >
                                 Select Image 2
                             </button>
                             {trifoldData.page2.section3.bgImg2 && (
-                                <div className="w-full max-w-[350px] h-[200px] bg-blue-50 rounded-md border border-blue-100">
+                                <div className="w-full max-w-[280px] sm:max-w-[350px] h-[150px] sm:h-[200px] bg-blue-50 rounded-md border border-blue-100">
                                     {/* Selected: {trifoldData.page2.section3.bgImg2.substring(0, 30)}... */}
                                     <Image
                                         src={trifoldData.page2.section3.bgImg2}
@@ -1050,9 +1056,9 @@ const TrifoldObituaryPage = () => {
 
 
             {/* Save Button */}
-            <div className="flex justify-end mb-4 gap-4">
+            <div className="flex flex-col sm:flex-row justify-end mb-4 gap-3 sm:gap-4">
                 {/* Test Button - Temporary for debugging */}
-                <button
+                {/* <button
                     onClick={async () => {
                         console.log('Testing API connection...');
                         try {
@@ -1064,14 +1070,14 @@ const TrifoldObituaryPage = () => {
                             toast.error('API connection failed!');
                         }
                     }}
-                    className="px-4 py-2 bg-gray-500 text-white rounded-md hover:bg-gray-600"
+                    className="px-3 sm:px-4 py-2 bg-gray-500 text-white rounded-md hover:bg-gray-600 text-sm sm:text-base order-2 sm:order-1"
                 >
                     Test API
-                </button>
+                </button> */}
                 
                 <button
                     onClick={createObituary}
-                    className="px-6 py-3 bg-indigo-600 text-white font-semibold rounded-md hover:bg-indigo-700 transition-colors"
+                    className="px-4 sm:px-6 py-2 sm:py-3 bg-indigo-600 text-white font-semibold rounded-md hover:bg-indigo-700 transition-colors text-sm sm:text-base order-1 sm:order-2"
                     disabled={isSaving}
                 >       {
                         isSaving ? (obituaryId ? 'Updating...' : 'Creating...') : (

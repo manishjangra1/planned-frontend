@@ -370,48 +370,48 @@ const DashboardPage = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#F9FAFB] via-[#F8FAFC] to-[#F1F5F9] p-6">
+    <div className="min-h-screen bg-gradient-to-br from-[#F9FAFB] via-[#F8FAFC] to-[#F1F5F9] p-3 sm:p-4 md:p-6">
       <div className="max-w-7xl mx-auto">
         {/* Enhanced Welcome Header */}
         <motion.div 
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="mb-8"
+          className="mb-6 sm:mb-8"
         >
-          <div className="bg-white/80 backdrop-blur-xl rounded-3xl p-8 shadow-2xl border border-white/20"
+          <div className="bg-white/80 backdrop-blur-xl rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-8 shadow-2xl border border-white/20"
                style={{
                  background: 'linear-gradient(135deg, rgba(255,255,255,0.9) 0%, rgba(248,250,252,0.9) 100%)',
                  boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.1)'
                }}>
             <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between">
-              <div className="mb-6 lg:mb-0">
+              <div className="mb-4 sm:mb-6 lg:mb-0">
                 <motion.h1 
                   initial={{ opacity: 0, x: -20 }}
                   animate={{ opacity: 1, x: 0 }}
-                  className="text-4xl lg:text-5xl font-bold bg-gradient-to-r from-[#425586] via-[#FFB5A0] to-[#FF9B85] bg-clip-text text-transparent mb-3 flex items-center gap-3"
+                  className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold bg-gradient-to-r from-[#425586] via-[#FFB5A0] to-[#FF9B85] bg-clip-text text-transparent mb-2 sm:mb-3 flex items-center gap-2 sm:gap-3"
                 >
-                  <Sparkles className="w-8 h-8 text-[#4A90E2]" />
-                  Welcome back, {user?.name || 'User'}!
+                  <Sparkles className="w-5 h-5 sm:w-6 sm:h-6 md:w-8 md:h-8 text-[#4A90E2] flex-shrink-0" />
+                  <span className="break-words">Welcome back, {user?.name || 'User'}!</span>
                 </motion.h1>
                 <motion.p 
                   initial={{ opacity: 0, x: -20 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: 0.1 }}
-                  className="text-[#425586] text-lg"
+                  className="text-[#425586] text-sm sm:text-base md:text-lg leading-relaxed"
                 >
                   Your digital legacy dashboard - preserving memories, connecting generations
                 </motion.p>
               </div>
               
-              <div className="flex items-center gap-4">
+              <div className="flex items-center gap-2 sm:gap-4">
                 <motion.button
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                   onClick={() => router.push('/profile-settings')}
-                  className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-xl font-medium shadow-lg hover:shadow-xl hover:scale-105 hover:[box-shadow:-1px_-1px_0_#000,0px_1px_0_#000,1px_0px_0_#000,-1px_3px_0_#000,0px_5px_0_#000] transition-all duration-300"
+                  className="flex items-center gap-1 sm:gap-2 px-3 sm:px-4 md:px-6 py-2 sm:py-3 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-lg sm:rounded-xl font-medium shadow-lg hover:shadow-xl hover:scale-105 hover:[box-shadow:-1px_-1px_0_#000,0px_1px_0_#000,1px_0px_0_#000,-1px_3px_0_#000,0px_5px_0_#000] transition-all duration-300 text-sm sm:text-base"
                 >
-                  <Settings size={18} />
-                  Settings
+                  <Settings size={16} className="sm:w-[18px] sm:h-[18px]" />
+                  <span className="inline-block">Settings</span>
                 </motion.button>
               </div>
             </div>
@@ -483,9 +483,9 @@ const DashboardPage = () => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
-          className="mb-8"
+          className="mb-6 sm:mb-8"
         >
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-6">
             {statsCards.map((stat, index) => {
               const IconComponent = stat.icon as any
               return (
@@ -498,26 +498,31 @@ const DashboardPage = () => {
                   className="group cursor-pointer"
                 >
                   <Link href={stat.link}>
-                    <div className={`bg-gradient-to-br ${stat.bgGradient} backdrop-blur-xl rounded-3xl p-6 shadow-xl hover:shadow-3xl transition-all duration-300 border border-white/50 relative overflow-hidden`}>
+                    <div className={`bg-gradient-to-br ${stat.bgGradient} backdrop-blur-xl rounded-2xl sm:rounded-3xl p-4 sm:p-5 md:p-6 shadow-xl hover:shadow-3xl transition-all duration-300 border border-white/50 relative overflow-hidden`}>
                       {/* Hover Glow Effect */}
                       <div className={`absolute inset-0 bg-gradient-to-br ${stat.gradient} opacity-0 group-hover:opacity-10 transition-opacity duration-300`} />
                       
                       <div className="relative z-10">
-                        <div className="flex items-center justify-between mb-4">
-                          <div className={`p-3 rounded-2xl bg-gradient-to-br ${stat.gradient} shadow-lg`}>
-                            <IconComponent className="w-6 h-6 text-white" />
+                        <div className="flex items-center justify-between mb-3 sm:mb-4">
+                          <div className={`p-2 sm:p-3 rounded-xl sm:rounded-2xl bg-gradient-to-br ${stat.gradient} shadow-lg`}>
+                            <IconComponent className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
                           </div>
                           <div className={`px-2 py-1 rounded-full text-xs font-medium ${
                             stat.changeType === 'positive' ? 'bg-green-100 text-green-600' :
                             stat.changeType === 'negative' ? 'bg-red-100 text-red-600' :
                             'bg-gray-100 text-[#425586]'
                           }`}>
-                            {stat.change}
+                            <span className="hidden sm:inline">{stat.change}</span>
+                            <span className="sm:hidden">
+                              {stat.title === 'Trusted Contacts' ? '✓' : 
+                               stat.changeType === 'positive' ? '+' : 
+                               stat.changeType === 'negative' ? '-' : '•'}
+                            </span>
                           </div>
                         </div>
                         
-                        <div className="text-3xl font-bold text-gray-800 mb-2">{stat.value}</div>
-                        <div className="text-[#425586] font-medium">{stat.title}</div>
+                        <div className="text-2xl sm:text-3xl font-bold text-gray-800 mb-1 sm:mb-2">{stat.value}</div>
+                        <div className="text-[#425586] font-medium text-sm sm:text-base">{stat.title}</div>
                       </div>
                     </div>
                   </Link>
@@ -532,17 +537,17 @@ const DashboardPage = () => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.3 }}
-          className="mb-8"
+          className="mb-6 sm:mb-8"
         >
-          <div className="bg-white/80 backdrop-blur-xl rounded-3xl p-8 shadow-2xl border border-white/20">
-            <div className="flex items-center gap-3 mb-6">
-              <div className="p-2 bg-gradient-to-br from-[#425586] to-[#4A90E2] rounded-xl">
-                <Zap className="w-5 h-5 text-white" />
+          <div className="bg-white/80 backdrop-blur-xl rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-8 shadow-2xl border border-white/20">
+            <div className="flex items-center gap-2 sm:gap-3 mb-4 sm:mb-6">
+              <div className="p-2 bg-gradient-to-br from-[#425586] to-[#4A90E2] rounded-lg sm:rounded-xl">
+                <Zap className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
               </div>
-              <h2 className="text-2xl font-bold text-gray-800">Quick Actions</h2>
+              <h2 className="text-xl sm:text-2xl font-bold text-gray-800">Quick Actions</h2>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-6">
               {quickActions.map((action, index) => {
                 const IconComponent = action.icon as any
                 const isLocked = action.requiresPlan && !hasActivePlan
@@ -559,55 +564,56 @@ const DashboardPage = () => {
                   >
                     {!isLocked ? (
                       <Link href={action.link}>
-                        <div className={`bg-gradient-to-br ${action.bgGradient} backdrop-blur-xl rounded-2xl p-6 shadow-lg hover:shadow-xl hover:scale-105 hover:[box-shadow:-1px_-1px_0_#000,0px_1px_0_#000,1px_0px_0_#000,-1px_3px_0_#000,0px_5px_0_#000] transition-all duration-300 border border-white/50 relative overflow-hidden h-full`}>
+                        <div className={`bg-gradient-to-br ${action.bgGradient} backdrop-blur-xl rounded-xl sm:rounded-2xl p-4 sm:p-5 md:p-6 shadow-lg hover:shadow-xl hover:scale-105 hover:[box-shadow:-1px_-1px_0_#000,0px_1px_0_#000,1px_0px_0_#000,-1px_3px_0_#000,0px_5px_0_#000] transition-all duration-300 border border-white/50 relative overflow-hidden h-full`}>
                           {/* Hover Background Effect */}
                           <div className={`absolute inset-0 bg-gradient-to-br ${action.gradient} opacity-0 group-hover:opacity-5 transition-opacity duration-300`} />
                           
                           <div className="relative z-10">
-                            <div className={`p-4 rounded-2xl bg-gradient-to-br ${action.gradient} inline-block mb-4 shadow-lg group-hover:scale-110 transition-transform duration-300`}>
-                              <IconComponent className="w-6 h-6 text-white" />
+                            <div className={`p-3 sm:p-4 rounded-xl sm:rounded-2xl bg-gradient-to-br ${action.gradient} inline-block mb-3 sm:mb-4 shadow-lg group-hover:scale-110 transition-transform duration-300`}>
+                              <IconComponent className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
                             </div>
                             
-                            <h3 className="font-bold text-xl text-gray-800 mb-2 group-hover:text-gray-900 transition-colors">
+                            <h3 className="font-bold text-lg sm:text-xl text-gray-800 mb-2 group-hover:text-gray-900 transition-colors">
                               {action.title}
                             </h3>
                             
-                            <p className="text-[#425586] text-sm leading-relaxed mb-4">
+                            <p className="text-[#425586] text-xs sm:text-sm leading-relaxed mb-3 sm:mb-4">
                               {action.description}
                             </p>
                             
-                            <div className="flex items-center text-sm font-medium text-gray-500 group-hover:text-gray-700 transition-colors">
+                            <div className="flex items-center text-xs sm:text-sm font-medium text-gray-500 group-hover:text-gray-700 transition-colors">
                               <span>Get started</span>
-                              <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
+                              <ArrowRight className="w-3 h-3 sm:w-4 sm:h-4 ml-1 sm:ml-2 group-hover:translate-x-1 transition-transform" />
                             </div>
                           </div>
                         </div>
                       </Link>
                     ) : (
-                      <div className={`bg-gradient-to-br from-gray-100 to-gray-200 backdrop-blur-xl rounded-2xl p-6 shadow-lg border border-gray-300 relative overflow-hidden h-full opacity-70`}>
+                      <div className={`bg-gradient-to-br from-gray-100 to-gray-200 backdrop-blur-xl rounded-xl sm:rounded-2xl p-4 sm:p-5 md:p-6 shadow-lg border border-gray-300 relative overflow-hidden h-full opacity-70`}>
                         {/* Locked Background Effect */}
                         <div className="absolute inset-0 bg-gradient-to-br from-red-500 to-red-600 opacity-5" />
                         
                         <div className="relative z-10">
-                          <div className="p-4 rounded-2xl bg-gradient-to-br from-gray-400 to-gray-500 inline-block mb-4 shadow-lg">
-                            <IconComponent className="w-6 h-6 text-white" />
+                          <div className="p-3 sm:p-4 rounded-xl sm:rounded-2xl bg-gradient-to-br from-gray-400 to-gray-500 inline-block mb-3 sm:mb-4 shadow-lg">
+                            <IconComponent className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
                           </div>
                           
-                          <h3 className="font-bold text-xl text-gray-600 mb-2">
+                          <h3 className="font-bold text-lg sm:text-xl text-gray-600 mb-2">
                             {action.title}
                           </h3>
                           
-                          <p className="text-gray-500 text-sm leading-relaxed mb-4">
+                          <p className="text-gray-500 text-xs sm:text-sm leading-relaxed mb-3 sm:mb-4">
                             {action.description}
                           </p>
                           
                           <div className="flex items-center justify-between">
-                            <div className="flex items-center text-sm font-medium text-gray-500">
-                              <Lock className="w-4 h-4 mr-2" />
-                              <span>Upgrade required</span>
+                            <div className="flex items-center text-xs sm:text-sm font-medium text-gray-500">
+                              <Lock className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
+                              <span className="hidden sm:inline">Upgrade required</span>
+                              <span className="sm:hidden">Upgrade</span>
                             </div>
                             <div className="p-1 bg-red-100 rounded-full">
-                              <Lock className="w-3 h-3 text-red-600" />
+                              <Lock className="w-2 h-2 sm:w-3 sm:h-3 text-red-600" />
                             </div>
                           </div>
                         </div>
@@ -621,7 +627,7 @@ const DashboardPage = () => {
         </motion.div>
 
         {/* Enhanced Activity and Tips Section */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6 md:gap-8">
           {/* Recent Activity */}
           <motion.div
             initial={{ opacity: 0, x: -20 }}
@@ -629,44 +635,44 @@ const DashboardPage = () => {
             transition={{ delay: 0.4 }}
             className="lg:col-span-2"
           >
-            <div className="bg-white/80 backdrop-blur-xl rounded-3xl p-8 shadow-2xl border border-white/20 h-full">
-              <div className="flex items-center gap-3 mb-6">
-                <div className="p-2 bg-gradient-to-br from-green-500 to-green-600 rounded-xl">
-                  <Activity className="w-5 h-5 text-white" />
+            <div className="bg-white/80 backdrop-blur-xl rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-8 shadow-2xl border border-white/20 h-full">
+              <div className="flex items-center gap-2 sm:gap-3 mb-4 sm:mb-6">
+                <div className="p-2 bg-gradient-to-br from-green-500 to-green-600 rounded-lg sm:rounded-xl">
+                  <Activity className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
                 </div>
-                <h3 className="text-2xl font-bold text-gray-800">Recent Activity</h3>
+                <h3 className="text-lg sm:text-xl md:text-2xl font-bold text-gray-800">Recent Activity</h3>
               </div>
 
               {stats.recentActivity.length > 0 ? (
-                <div className="space-y-4">
+                <div className="space-y-3 sm:space-y-4">
                   {stats.recentActivity.map((activity, index) => (
                     <motion.div 
                       key={index}
                       initial={{ opacity: 0, x: -20 }}
                       animate={{ opacity: 1, x: 0 }}
                       transition={{ delay: 0.5 + index * 0.1 }}
-                      className="flex items-center gap-4 p-4 bg-gradient-to-r from-green-50 to-emerald-50 rounded-2xl border border-green-100 hover:from-green-100 hover:to-emerald-100 transition-all duration-300"
+                      className="flex items-center gap-3 sm:gap-4 p-3 sm:p-4 bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl sm:rounded-2xl border border-green-100 hover:from-green-100 hover:to-emerald-100 transition-all duration-300"
                     >
-                      <div className="p-2 bg-gradient-to-br from-green-500 to-green-600 rounded-full">
-                        <CheckCircle className="w-4 h-4 text-white" />
+                      <div className="p-2 bg-gradient-to-br from-green-500 to-green-600 rounded-full flex-shrink-0">
+                        <CheckCircle className="w-3 h-3 sm:w-4 sm:h-4 text-white" />
                       </div>
-                      <div className="flex-1">
-                        <p className="font-medium text-gray-800">{activity.message}</p>
-                        <p className="text-sm text-gray-500 flex items-center gap-1">
-                          <Clock className="w-3 h-3" />
-                          {activity.date}
+                      <div className="flex-1 min-w-0">
+                        <p className="font-medium text-gray-800 text-sm sm:text-base break-words">{activity.message}</p>
+                        <p className="text-xs sm:text-sm text-gray-500 flex items-center gap-1 mt-1">
+                          <Clock className="w-3 h-3 flex-shrink-0" />
+                          <span className="truncate">{activity.date}</span>
                         </p>
                       </div>
                     </motion.div>
                   ))}
                 </div>
               ) : (
-                <div className="text-center py-12">
-                  <div className="p-4 bg-gray-100 rounded-2xl inline-block mb-4">
-                    <Activity className="w-8 h-8 text-gray-400" />
+                <div className="text-center py-8 sm:py-12">
+                  <div className="p-3 sm:p-4 bg-gray-100 rounded-xl sm:rounded-2xl inline-block mb-3 sm:mb-4">
+                    <Activity className="w-6 h-6 sm:w-8 sm:h-8 text-gray-400" />
                   </div>
-                  <p className="text-gray-500 mb-4">No recent activity yet</p>
-                  <p className="text-sm text-gray-400">Start by creating your first obituary or uploading media</p>
+                  <p className="text-gray-500 mb-3 sm:mb-4 text-sm sm:text-base">No recent activity yet</p>
+                  <p className="text-xs sm:text-sm text-gray-400 px-4">Start by creating your first obituary or uploading media</p>
                 </div>
               )}
             </div>
@@ -678,15 +684,15 @@ const DashboardPage = () => {
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: 0.5 }}
           >
-            <div className="bg-gradient-to-br from-[#F9FAFB] to-[#F8FAFC] backdrop-blur-xl rounded-3xl p-8 shadow-2xl border border-white/20 h-full">
-              <div className="flex items-center gap-3 mb-6">
-                <div className="p-2 bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl">
-                  <Star className="w-5 h-5 text-white" />
+            <div className="bg-gradient-to-br from-[#F9FAFB] to-[#F8FAFC] backdrop-blur-xl rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-8 shadow-2xl border border-white/20 h-full">
+              <div className="flex items-center gap-2 sm:gap-3 mb-4 sm:mb-6">
+                <div className="p-2 bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg sm:rounded-xl">
+                  <Star className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
                 </div>
-                <h3 className="text-xl font-bold text-gray-800">Getting Started</h3>
+                <h3 className="text-lg sm:text-xl font-bold text-gray-800">Getting Started</h3>
               </div>
 
-              <div className="space-y-4">
+              <div className="space-y-3 sm:space-y-4">
                 {[
                   { step: '1', text: 'Upload your favorite photos and videos to the gallery', icon: Upload },
                   { step: '2', text: 'Create your first obituary draft', icon: FileText },
@@ -700,16 +706,16 @@ const DashboardPage = () => {
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: 0.6 + index * 0.1 }}
-                      className="flex items-start gap-3 p-3 bg-white/50 rounded-xl hover:bg-white/70 transition-all duration-300 border border-white/30"
+                      className="flex items-start gap-2 sm:gap-3 p-2 sm:p-3 bg-white/50 rounded-lg sm:rounded-xl hover:bg-white/70 transition-all duration-300 border border-white/30"
                     >
-                      <div className="flex-shrink-0 w-8 h-8 bg-gradient-to-br from-purple-500 to-purple-600 rounded-full flex items-center justify-center text-white font-bold text-sm">
+                      <div className="flex-shrink-0 w-6 h-6 sm:w-8 sm:h-8 bg-gradient-to-br from-purple-500 to-purple-600 rounded-full flex items-center justify-center text-white font-bold text-xs sm:text-sm">
                         {tip.step}
                       </div>
-                      <div className="flex-1">
-                        <div className="flex items-center gap-2 mb-1">
-                          <IconComponent className="w-4 h-4 text-purple-600" />
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-1 sm:gap-2 mb-1">
+                          <IconComponent className="w-3 h-3 sm:w-4 sm:h-4 text-purple-600 flex-shrink-0" />
                         </div>
-                        <p className="text-sm text-gray-700 leading-relaxed">{tip.text}</p>
+                        <p className="text-xs sm:text-sm text-gray-700 leading-relaxed break-words">{tip.text}</p>
                       </div>
                     </motion.div>
                   )
@@ -724,35 +730,35 @@ const DashboardPage = () => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.6 }}
-          className="mt-8"
+          className="mt-6 sm:mt-8"
         >
-          <div className="bg-gradient-to-br from-[#F9FAFB] to-[#F8FAFC] backdrop-blur-xl rounded-3xl p-8 shadow-2xl border border-white/20 relative overflow-hidden">
+          <div className="bg-gradient-to-br from-[#F9FAFB] to-[#F8FAFC] backdrop-blur-xl rounded-2xl sm:rounded-3xl p-4 sm:p-6 md:p-8 shadow-2xl border border-white/20 relative overflow-hidden">
             {/* Background Pattern */}
             <div className="absolute inset-0 opacity-5">
               <div className="absolute inset-0 bg-gradient-to-br from-[#FFB5A0] to-[#FF9B85]" />
             </div>
             
-            <div className="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
-              <div className="flex items-center gap-4">
-                <div className={`p-3 bg-gradient-to-br ${getPlanBadgeColor(currentPlan?.name || userPlan?.name || 'Basic')} rounded-xl`}>
-                  <Award className="w-6 h-6 text-white" />
+            <div className="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 sm:gap-6">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 w-full lg:w-auto">
+                <div className={`p-2 sm:p-3 bg-gradient-to-br ${getPlanBadgeColor(currentPlan?.name || userPlan?.name || 'Basic')} rounded-lg sm:rounded-xl flex-shrink-0`}>
+                  <Award className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
                 </div>
-                <div className="flex-1">
-                  <div className="flex items-center gap-3 mb-1">
-                    <h3 className="text-2xl font-bold text-gray-800">
+                <div className="flex-1 min-w-0">
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 mb-1">
+                    <h3 className="text-lg sm:text-xl md:text-2xl font-bold text-gray-800">
                       Current Plan:
                     </h3>
-                    <span className={`px-4 py-1 bg-gradient-to-r ${getPlanBadgeColor(currentPlan?.name || userPlan?.name || 'Basic')} text-white font-bold rounded-full text-sm shadow-lg`}>
+                    <span className={`px-3 sm:px-4 py-1 bg-gradient-to-r ${getPlanBadgeColor(currentPlan?.name || userPlan?.name || 'Basic')} text-white font-bold rounded-full text-xs sm:text-sm shadow-lg inline-block w-fit`}>
                       {currentPlan?.displayName || currentPlan?.name || userPlan?.displayName || userPlan?.name || 'Basic Package'}
                     </span>
                   </div>
-                  <div className="flex items-center gap-3 text-sm">
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3 text-xs sm:text-sm">
                     {currentPlan?.price !== undefined && (
                       <span className="text-[#425586] font-semibold">
                         One-time: ${currentPlan.price} {currentPlan.monthlyFee > 0 && `• Monthly: $${currentPlan.monthlyFee}`}
                       </span>
                     )}
-                    <p className="text-[#425586]">
+                    <p className="text-[#425586] break-words">
                       {currentPlan?.name === 'Basic' || currentPlan?.name === 'Basic Package' 
                         ? '• Essential features for getting started' 
                         : currentPlan?.name === 'Tier Four'
@@ -767,11 +773,16 @@ const DashboardPage = () => {
                 whileHover={{ scale: 1.05, boxShadow: "0 10px 25px rgba(0,0,0,0.1)" }}
                 whileTap={{ scale: 0.95 }}
                 onClick={() => router.push('/plans')}
-                className="flex items-center gap-2 px-8 py-4 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-xl font-bold shadow-lg hover:shadow-xl hover:scale-105 hover:[box-shadow:-1px_-1px_0_#000,0px_1px_0_#000,1px_0px_0_#000,-1px_3px_0_#000,0px_5px_0_#000] transition-all duration-300"
+                className="flex items-center justify-center gap-2 px-4 sm:px-6 md:px-8 py-3 sm:py-4 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-lg sm:rounded-xl font-bold shadow-lg hover:shadow-xl hover:scale-105 hover:[box-shadow:-1px_-1px_0_#000,0px_1px_0_#000,1px_0px_0_#000,-1px_3px_0_#000,0px_5px_0_#000] transition-all duration-300 text-sm sm:text-base w-full sm:w-auto"
               >
-                <Sparkles size={20} />
-                {currentPlan?.name === 'Tier Four' ? 'View Plans' : 'Upgrade Plan'}
-                <ArrowRight size={18} />
+                <Sparkles size={16} className="sm:w-5 sm:h-5" />
+                <span className="hidden sm:inline">
+                  {currentPlan?.name === 'Tier Four' ? 'View Plans' : 'Upgrade Plan'}
+                </span>
+                <span className="sm:hidden">
+                  {currentPlan?.name === 'Tier Four' ? 'View Plans' : 'Upgrade'}
+                </span>
+                <ArrowRight size={14} className="sm:w-[18px] sm:h-[18px]" />
               </motion.button>
             </div>
           </div>
@@ -816,17 +827,39 @@ const DashboardPage = () => {
         </DialogContent>
       </Dialog> */}
 
-      <Dialog open={showUpgradeDialog} onClose={handleUpgradeCancel}>
-        <DialogContent>
-          <DialogTitle className="!px-0 !text-[24px] md:!text-[28px] !font-semibold ">Upgrade Required</DialogTitle>
-          <p className="text-sm text-gray-600">
-            This feature is not available in your current plan. Please upgrade your plan to access it.
-          </p>
-          <DialogActions className="mt-4">
-            <Button variant="outline" onClick={handleUpgradeCancel}>
+      <Dialog open={showUpgradeDialog} onClose={handleUpgradeCancel} maxWidth="sm" fullWidth>
+        <DialogContent className="!px-4 sm:!px-6 !py-4 sm:!py-6">
+          <DialogTitle className="!px-0 !text-lg sm:!text-xl md:!text-2xl !font-semibold !mb-3 sm:!mb-4">
+            Upgrade Required
+          </DialogTitle>
+          <div className="mb-4 sm:mb-6">
+            <div className="flex items-center gap-3 mb-3 sm:mb-4">
+              <div className="p-2 sm:p-3 bg-gradient-to-br from-red-500 to-red-600 rounded-lg sm:rounded-xl flex-shrink-0">
+                <Lock className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
+              </div>
+              <div>
+                <h3 className="text-base sm:text-lg font-semibold text-gray-800">Feature Locked</h3>
+                <p className="text-xs sm:text-sm text-gray-600">This feature requires a plan upgrade</p>
+              </div>
+            </div>
+            <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
+              This feature is not available in your current plan. Please upgrade your plan to access it and unlock all the tools you need to preserve your digital legacy.
+            </p>
+          </div>
+          <DialogActions className="!px-0 !gap-2 sm:!gap-3 !flex-col sm:!flex-row">
+            <Button
+              variant="outline"
+              onClick={handleUpgradeCancel}
+              className="!px-4 sm:!px-6 !py-2 sm:!py-3 !border-gray-300 !text-gray-700 hover:!bg-gray-50 !text-sm sm:!text-base !w-full sm:!w-auto"
+            >
               Cancel
             </Button>
-            <Button onClick={handleUpgradeConfirm}>Go to Plans</Button>
+            <Button
+              onClick={handleUpgradeConfirm}
+              className="!px-4 sm:!px-6 !py-2 sm:!py-3 !bg-gradient-to-r !from-[#425586] !to-[#4A90E2] !text-white hover:!shadow-lg !text-sm sm:!text-base !w-full sm:!w-auto"
+            >
+              Go to Plans
+            </Button>
           </DialogActions>
         </DialogContent>
       </Dialog>

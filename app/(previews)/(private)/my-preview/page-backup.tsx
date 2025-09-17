@@ -361,7 +361,6 @@ export default function MemorialPage() {
     setPopupState({ isOpen: false, mediaType: null, mediaItems: [], initialIndex: 0 })
   }
 
-  console.log(slideshowData, "slidesDasdf")
 
   const renderTabContent = () => {
     switch (activeTab) {

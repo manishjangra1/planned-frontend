@@ -64,7 +64,6 @@ const EditSlideshowModal: React.FC<EditSlideshowModalProps> = ({
     // Now it's safe to return early
     if (!isOpen) return null;
 
-    console.log(allData, "asdf");
 
     const handleDragEnd = (result: DragEndResult) => {
         if (!result.destination) return;
@@ -113,7 +112,7 @@ const EditSlideshowModal: React.FC<EditSlideshowModalProps> = ({
                             <div className='grid md:grid-cols-2 gap-4'>
                                 <div className="space-y-4">
                                     <div>
-                                        <label className="block text-sm font-medium text-gray-700 mb-2 flex items-center">
+                                        <label className="flex text-sm font-medium text-gray-700 mb-2 items-center">
                                             <Timer className="w-4 h-4 mr-1 text-gray-500" />
                                             Slide Duration (seconds)
                                         </label>
@@ -138,7 +137,7 @@ const EditSlideshowModal: React.FC<EditSlideshowModalProps> = ({
 
                                 {/* Transition Effect */}
                                 <div className="space-y-4">
-                                    <label className="block text-sm font-medium text-gray-700 mb-2 flex items-center">
+                                    <label className="flex text-sm font-medium text-gray-700 mb-2 items-center">
                                         <Palette className="w-4 h-4 mr-1 text-gray-500" />
                                         Transition Effect
                                     </label>
@@ -165,7 +164,7 @@ const EditSlideshowModal: React.FC<EditSlideshowModalProps> = ({
                             </div>
                             {/* Background Music */}
                             <div className="space-y-4 mt-4">
-                                <label className="block text-sm font-medium text-gray-700 mb-2 flex items-center">
+                                <label className="flex text-sm font-medium text-gray-700 mb-2 items-center">
                                     <Music className="w-4 h-4 mr-1 text-gray-500" />
                                     Background Music
                                 </label>
@@ -238,10 +237,10 @@ const EditSlideshowModal: React.FC<EditSlideshowModalProps> = ({
                                                                 ref={provided.innerRef}
                                                                 {...provided.draggableProps}
                                                                 {...provided.dragHandleProps}
-                                                                className={`md:flex items-center gap-3 grid grid-cols-1 bg-gray-50 p-4 rounded-xl border hover:shadow-md transition-all ${snapshot.isDragging ? 'border-blue-500' : 'border-gray-200'
+                                                                className={`md:flex items-center gap-3 bg-gray-50 p-4 rounded-xl border hover:shadow-md transition-all ${snapshot.isDragging ? 'border-blue-500' : 'border-gray-200'
                                                                     }`}
                                                             >
-                                                                <div className="flex-shrink-0 relative md:w-20 md:h-16 h-50 bg-gradient-to-br from-blue-300 to-purple-400 rounded-lg flex items-center justify-center">
+                                                                <div className="flex-shrink-0 relative md:w-20 md:h-16 h-32 bg-gradient-to-br from-blue-300 to-purple-400 rounded-lg flex items-center justify-center">
                                                                     <div className="absolute w-[25px] h-[25px] flex justify-center items-center top-1/2 left-0 transform -translate-x-1/2 -translate-y-1/2 bg-gray-300 rounded-full">
                                                                         <span className="text-sm px-1">{index + 1}</span>
                                                                     </div>

@@ -2,7 +2,6 @@ import React from 'react'
 import PrimaryButton from '../ButtonHoverEffect';
 
 const LeagacyPlans = ({data}:any) => {
-   console.log("asdf", data)
    return (
       <div className="relative w-full py-[80px]">
          <img

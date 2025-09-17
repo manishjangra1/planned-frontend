@@ -5,7 +5,6 @@ import PrimaryButton from "../ButtonHoverEffect";
 
 
 export default function MyLifeMyStorySection({data}:any) {
-   console.log(data,"ASdf")
 
    const services = [
    {

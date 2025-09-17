@@ -15,6 +15,8 @@ import AlertDialog from "../popups/AlertDialog";
 import { urlService } from "@/app/utils/urlService";
 
 interface CreatorType {
+  _id?: string;
+  id?: string;
   isProfilePublished: boolean;
   publicProfileSlug?: string;
 }

@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useRef } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import Image from "next/image";
 import PlatformBranding from '@/app/components/common/PlatformBranding';
-import { Printer } from 'lucide-react';
+import { Printer, ChevronLeft, ChevronRight } from 'lucide-react';
 import QRCode from 'react-qr-code';
 import TrifoldPDFGenerator from './TrifoldPDFGenerator';
 import TrackedPDFDownload from './TrackedPDFDownload';
@@ -12,6 +12,43 @@ import { urlService } from '@/app/utils/urlService';
 export default function EnhancedTrifold({ data, loading }: any) {
     const printRef = useRef<HTMLDivElement>(null);
     const contentRef = useRef<HTMLDivElement>(null);
+    
+    // State for navigation
+    const [currentPage, setCurrentPage] = useState(0); // 0 = outside, 1 = inside
+    const [currentPanel, setCurrentPanel] = useState(0); // 0, 1, 2 for panels within a page
+    const [isMobile, setIsMobile] = useState(false);
+    const [isTablet, setIsTablet] = useState(false);
+    
+    // Screen size detection
+    useEffect(() => {
+        const checkScreenSize = () => {
+            const width = window.innerWidth;
+            setIsMobile(width < 768);
+            setIsTablet(width >= 768 && width < 1024);
+        };
+        
+        checkScreenSize();
+        window.addEventListener('resize', checkScreenSize);
+        return () => window.removeEventListener('resize', checkScreenSize);
+    }, []);
+    
+    // Navigation functions for pages
+    const nextPage = () => {
+        setCurrentPage((prev) => (prev + 1) % 2);
+    };
+    
+    const prevPage = () => {
+        setCurrentPage((prev) => (prev - 1 + 2) % 2);
+    };
+    
+    // Navigation functions for panels (for tablet view)
+    const nextPanel = () => {
+        setCurrentPanel((prev) => (prev + 1) % 3);
+    };
+    
+    const prevPanel = () => {
+        setCurrentPanel((prev) => (prev - 1 + 3) % 3);
+    };
 
     // Generate unique memorial URL based on public slug
     const generateMemorialUrl = () => {
@@ -120,6 +157,78 @@ export default function EnhancedTrifold({ data, loading }: any) {
             <style jsx global>{`
                 @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Open+Sans:wght@300;400;600&display=swap');
                 
+                /* Responsive breakpoints */
+                @media (max-width: 767px) {
+                    .trifold-responsive {
+                        width: 100% !important;
+                        max-width: 100vw !important;
+                        height: auto !important;
+                        margin: 0 !important;
+                        padding: 0 !important;
+                    }
+                    
+                    .trifold-panel {
+                        width: 100% !important;
+                        height: auto !important;
+                        min-height: 60vh !important;
+                        margin-bottom: 1rem !important;
+                    }
+                    
+                    .trifold-grid {
+                        display: block !important;
+                        grid-template-columns: none !important;
+                    }
+                    
+                    .trifold-navigation {
+                        display: flex !important;
+                    }
+                }
+                
+                @media (min-width: 768px) and (max-width: 1023px) {
+                    .trifold-responsive {
+                        width: 90% !important;
+                        max-width: 800px !important;
+                        height: auto !important;
+                    }
+                    
+                    .trifold-panel {
+                        width: 100% !important;
+                        height: auto !important;
+                        min-height: 50vh !important;
+                        margin-bottom: 1.5rem !important;
+                    }
+                    
+                    .trifold-grid {
+                        display: block !important;
+                        grid-template-columns: none !important;
+                    }
+                    
+                    .trifold-navigation {
+                        display: flex !important;
+                    }
+                }
+                
+                @media (min-width: 1024px) {
+                    .trifold-responsive {
+                        width: 11in !important;
+                        height: 8.5in !important;
+                    }
+                    
+                    .trifold-panel {
+                        width: 100% !important;
+                        height: 100% !important;
+                    }
+                    
+                    .trifold-grid {
+                        display: grid !important;
+                        grid-template-columns: 1fr 1fr 1fr !important;
+                    }
+                    
+                    .trifold-navigation {
+                        display: none !important;
+                    }
+                }
+                
                 @media print {
                     @page {
                         size: 11in 8.5in landscape;
@@ -142,16 +251,53 @@ export default function EnhancedTrifold({ data, loading }: any) {
                         height: 8.5in !important;
                         margin: 0 !important;
                         padding: 0 !important;
-                        overflow: visible !important;
-                        page-break-inside: avoid;
+                        overflow: hidden !important;
+                        page-break-inside: avoid !important;
+                        break-inside: avoid !important;
                         transform: none !important;
+                    }
+                    
+                    .trifold-outside-panel,
+                    .trifold-inside-panel {
+                        page-break-inside: avoid !important;
+                        break-inside: avoid !important;
+                        width: 11in !important;
+                        height: 8.5in !important;
+                        overflow: hidden !important;
+                    }
+                    
+                    .trifold-grid {
+                        page-break-inside: avoid !important;
+                        break-inside: avoid !important;
+                    }
+                    
+                    .trifold-panel {
+                        page-break-inside: avoid !important;
+                        break-inside: avoid !important;
+                    }
+                    
+                    /* Prevent content from breaking */
+                    h1, h2, h3, h4, h5, h6, p, img {
+                        page-break-inside: avoid !important;
+                        break-inside: avoid !important;
+                    }
+                    
+                    .trifold-navigation {
+                        display: none !important;
                     }
                 }
             `}</style>
 
+            {/* Navigation Controls - Moved to bottom */}
+
             {/* Trifold Container */}
             <div className="no-print text-center mb-4 text-gray-600">
-                <p className="text-xs sm:text-sm">Scroll down to see both sides of the trifold</p>
+                <p className="text-xs sm:text-sm">
+                    {(isMobile || isTablet)
+                        ? `Page ${currentPage + 1} of 2 - ${currentPage === 0 ? 'Outside (when folded)' : 'Inside (when opened)'} - Use arrows below to navigate`
+                        : "Scroll down to see both sides of the trifold"
+                    }
+                </p>
             </div>
 
             {/* Content wrapper for PDF generation */}
@@ -159,7 +305,7 @@ export default function EnhancedTrifold({ data, loading }: any) {
                 {/* OUTSIDE PANELS (When Folded) */}
                 <div 
                     ref={printRef}
-                    className="print-container trifold-outside-panel bg-white mx-auto mb-8 shadow-xl"
+                    className={`print-container trifold-outside-panel trifold-responsive bg-white mx-auto mb-8 shadow-xl ${(isMobile || isTablet) && currentPage !== 0 ? 'hidden' : ''}`}
                 style={{
                     width: '11in',
                     height: '8.5in',
@@ -171,6 +317,7 @@ export default function EnhancedTrifold({ data, loading }: any) {
                 
                 {/* Three Panels Layout - OUTSIDE */}
                 <div 
+                    className="trifold-grid"
                     style={{
                         display: 'grid',
                         gridTemplateColumns: '1fr 1fr 1fr',
@@ -180,6 +327,7 @@ export default function EnhancedTrifold({ data, loading }: any) {
                 >
                     {/* Panel 1 - Left (Back Cover) */}
                     <div 
+                        className="trifold-panel"
                         style={{
                             padding: '0.5in 0.4in',
                             backgroundColor: '#f8f9fa',
@@ -336,6 +484,7 @@ export default function EnhancedTrifold({ data, loading }: any) {
 
                     {/* Panel 2 - Center (Will be folded inside) */}
                     <div 
+                        className="trifold-panel"
                         style={{
                             padding: '0.75in 0.5in',
                             backgroundColor: '#fafafa',
@@ -354,6 +503,7 @@ export default function EnhancedTrifold({ data, loading }: any) {
 
                     {/* Panel 3 - Right (Front Cover) */}
                     <div 
+                        className="trifold-panel"
                         style={{
                             padding: '0.5in 0.4in',
                             background: 'linear-gradient(180deg, #425586 0%, #2a3654 100%)',
@@ -455,7 +605,7 @@ export default function EnhancedTrifold({ data, loading }: any) {
 
             {/* INSIDE PANELS (When Opened) */}
             <div 
-                className="print-container trifold-inside-panel bg-white mx-auto shadow-xl"
+                className={`print-container trifold-inside-panel trifold-responsive bg-white mx-auto shadow-xl ${(isMobile || isTablet) && currentPage !== 1 ? 'hidden' : ''}`}
                 style={{
                     width: '11in',
                     height: '8.5in',
@@ -468,6 +618,7 @@ export default function EnhancedTrifold({ data, loading }: any) {
                 
                 {/* Three Panels Layout - INSIDE */}
                 <div 
+                    className="trifold-grid"
                     style={{
                         display: 'grid',
                         gridTemplateColumns: '1fr 1fr 1fr',
@@ -477,6 +628,7 @@ export default function EnhancedTrifold({ data, loading }: any) {
                 >
                     {/* Panel 1 - Left (Order of Service) */}
                     <div 
+                        className="trifold-panel"
                         style={{
                             padding: '0.5in',
                             backgroundColor: 'white',
@@ -554,6 +706,7 @@ export default function EnhancedTrifold({ data, loading }: any) {
 
                     {/* Panel 2 - Center (Life Story) */}
                     <div 
+                        className="trifold-panel"
                         style={{
                             padding: '0.5in',
                             backgroundColor: '#fafafa',
@@ -644,6 +797,7 @@ export default function EnhancedTrifold({ data, loading }: any) {
 
                     {/* Panel 3 - Right (Family & Photos) */}
                     <div 
+                        className="trifold-panel"
                         style={{
                             padding: '0.5in',
                             backgroundColor: 'white'
@@ -747,16 +901,62 @@ export default function EnhancedTrifold({ data, loading }: any) {
 
             {/* Instructions for Users */}
             <div className="no-print max-w-7xl mx-auto mt-4 sm:mt-6 bg-blue-50 rounded-lg p-3 sm:p-4 border border-blue-200">
-                <h3 className="font-semibold text-blue-900 mb-2 text-sm sm:text-base">Printing Instructions:</h3>
-                <ul className="text-xs sm:text-sm text-blue-800 space-y-1 list-disc list-inside">
-                    <li>Print both pages on 8.5" x 11" (US Letter) paper in landscape orientation</li>
-                    <li>For best results, print double-sided (flip on short edge)</li>
-                    <li>Select "Actual Size" or "100%" scale (do not fit to page)</li>
-                    <li>Use heavier paper stock (32 lb or 80 gsm) for a professional feel</li>
-                    <li>Fold into thirds along the panel divisions</li>
-                    <li>The front cover will be on the right panel when properly folded</li>
-                </ul>
+                <h3 className="font-semibold text-blue-900 mb-2 text-sm sm:text-base">Trifold Printing Instructions:</h3>
+                <div className="text-xs sm:text-sm text-blue-800 space-y-2">
+                    <div>
+                        <strong>For PDF Download:</strong>
+                        <ul className="list-disc list-inside ml-4 mt-1 space-y-1">
+                            <li>Click "Download PDF" button above</li>
+                            <li>In print dialog, select "Save as PDF"</li>
+                            <li>Choose "More settings" → "Two-sided" → "Short edge (flip)"</li>
+                            <li>Select "Actual Size" or "100%" scale (do not fit to page)</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <strong>For Physical Printing:</strong>
+                        <ul className="list-disc list-inside ml-4 mt-1 space-y-1">
+                            <li>Print both pages on 8.5" x 11" (US Letter) paper in landscape orientation</li>
+                            <li>For best results, print double-sided (flip on short edge)</li>
+                            <li>Use heavier paper stock (32 lb or 80 gsm) for a professional feel</li>
+                            <li>Fold into thirds along the panel divisions</li>
+                            <li>The front cover will be on the right panel when properly folded</li>
+                        </ul>
+                    </div>
+                </div>
             </div>
+
+            {/* Navigation Controls - Bottom */}
+            {(isMobile || isTablet) && (
+                <div className="no-print flex justify-center items-center gap-2 sm:gap-4 mt-4 sm:mt-6 mb-4 px-4">
+                    <button
+                        onClick={prevPage}
+                        className="flex items-center gap-1 sm:gap-2 px-2 sm:px-4 py-1.5 sm:py-2 bg-gray-600 text-white rounded-md sm:rounded-lg hover:bg-gray-700 transition-colors text-xs sm:text-sm"
+                    >
+                        <ChevronLeft className="w-3 h-3 sm:w-4 sm:h-4" />
+                        <span className="hidden xs:inline">Previous Page</span>
+                        <span className="xs:hidden">Prev</span>
+                    </button>
+                    <div className="flex gap-1 sm:gap-2">
+                        {[0, 1].map((index) => (
+                            <button
+                                key={index}
+                                onClick={() => setCurrentPage(index)}
+                                className={`w-2 h-2 sm:w-3 sm:h-3 rounded-full transition-colors ${
+                                    currentPage === index ? 'bg-blue-600' : 'bg-gray-300'
+                                }`}
+                            />
+                        ))}
+                    </div>
+                    <button
+                        onClick={nextPage}
+                        className="flex items-center gap-1 sm:gap-2 px-2 sm:px-4 py-1.5 sm:py-2 bg-gray-600 text-white rounded-md sm:rounded-lg hover:bg-gray-700 transition-colors text-xs sm:text-sm"
+                    >
+                        <span className="hidden xs:inline">Next Page</span>
+                        <span className="xs:hidden">Next</span>
+                        <ChevronRight className="w-3 h-3 sm:w-4 sm:h-4" />
+                    </button>
+                </div>
+            )}
             </div>{/* End of contentRef wrapper */}
         </>
     );

@@ -180,6 +180,34 @@ class AppService {
     }
   }
 
+  // New invitation management methods
+  async getReceivedInvitations() {
+    try {
+      const response = await instance.get(`${ApiConfig.trustedContacts}/received-invitations`);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async acceptInvitation(payload: { legacyCreatorId: string; invitationToken: string }) {
+    try {
+      const response = await instance.post(`${ApiConfig.trustedContacts}/invitations/accept`, payload);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async rejectInvitation(payload: { legacyCreatorId: string; invitationToken: string }) {
+    try {
+      const response = await instance.post(`${ApiConfig.trustedContacts}/invitations/reject`, payload);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
   // get UserInfo
   async getUserInfo() {
     try {
@@ -1020,6 +1048,18 @@ class AppService {
           month,
           years,
         },
+      });
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  // Check if email is registered
+  async checkEmailRegistration(email: string) {
+    try {
+      const response = await instance.get(`${ApiConfig.base}/auth/check-email`, {
+        params: { email }
       });
       return response;
     } catch (error: any) {

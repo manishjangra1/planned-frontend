@@ -32,6 +32,8 @@ import AlertDialog from "@/app/components/popups/AlertDialog";
 import ProfilePublicationCard from "@/app/components/shared/ProfilePublicationCard";
 import CreatorProfileCard from "@/app/components/shared/CreatorProfileCard";
 import Link from "next/link";
+import { useAppSelector } from "@/app/store/hooks";
+import { getUserInfoData } from "@/app/store/reducers/life.selector";
 // Types
 interface Media {
   _id: string;
@@ -73,6 +75,7 @@ const CreatorDetailPage = () => {
   const router = useRouter();
   const params = useParams();
   const { hasAccess, isValidating } = useTrustedContactAccess();
+  const userInfo = useAppSelector(getUserInfoData);
   const [allMedia, setAllMedia] = useState<Media[]>([]);
   const [creator, setCreator] = useState<Creator | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -300,18 +303,28 @@ const CreatorDetailPage = () => {
     }
   };
   // handlePublishProfile
-  const handlePublishProfile = async () => {
+  const handlePublishProfile = async (): Promise<void> => {
     const isPublished = creator?.isProfilePublished;
     let response;
     
     if (!params.id) {
+      const error = new Error("Creator ID is missing.");
       toast.error("Creator ID is missing.");
-      return;
+      throw error;
     }
     
     console.log('🔄 Starting publish/unpublish operation:', { isPublished, creatorId: params.id });
     
-    setAllLoading((prev) => ({ ...prev, publishLoading: true }));
+    setAllLoading((prev) => {
+      console.log('🔄 Setting publishLoading to true');
+      return { ...prev, publishLoading: true };
+    });
+    
+    // Set a timeout to ensure loading state is always reset
+    const loadingTimeout = setTimeout(() => {
+      console.log('⏰ Loading timeout reached, resetting loading state');
+      setAllLoading((prev) => ({ ...prev, publishLoading: false }));
+    }, 30000); // 30 second timeout
     
     try {
       if (isPublished) {
@@ -327,45 +340,55 @@ const CreatorDetailPage = () => {
       // Check if response exists and has the expected structure
       if (response && response.status === 200) {
         console.log('✅ Publish/Unpublish successful');
-        toast.success(response?.data?.message || `Profile ${isPublished ? 'unpublished' : 'published'} successfully`);
         
-        // Safely refresh creator details with a small delay to prevent race conditions
-        setTimeout(async () => {
-          // Only proceed if component is still mounted
-          if (!isMountedRef.current) {
-            console.log('🚫 Component unmounted, skipping refresh');
-            return;
+        // Directly update the creator state to reflect the new publication status
+        setCreator((prevCreator) => {
+          if (prevCreator) {
+            const updatedCreator = {
+              ...prevCreator,
+              isProfilePublished: !isPublished
+            };
+            console.log('🔄 Updating creator state:', {
+              previous: prevCreator.isProfilePublished,
+              new: updatedCreator.isProfilePublished,
+              creatorId: prevCreator._id
+            });
+            return updatedCreator;
           }
-          
-          try {
-            console.log('🔄 Refreshing creator details...');
-            await fetchCreatorDetails();
-            console.log('✅ Creator details refreshed successfully');
-          } catch (refreshError) {
-            console.error('❌ Error refreshing creator details:', refreshError);
-            // Don't show error to user as the main operation was successful
-          }
-        }, 100);
+          return prevCreator;
+        });
+        
+        console.log('✅ Creator state updated with new publication status:', !isPublished);
+        
+        // Don't show toast here as it will be handled by the child component
+        return;
       } else {
         // Handle different error scenarios
         const errorMessage = response?.data?.message || 
                            response?.message || 
                            `Failed to ${isPublished ? 'unpublish' : 'publish'} profile`;
         console.error('❌ Publish/Unpublish error:', response);
+        const error = new Error(errorMessage);
         toast.error(errorMessage);
+        throw error;
       }
     } catch (error: any) {
       console.error('❌ Publish/Unpublish API error:', error);
       const errorMessage = error?.response?.data?.message || 
                           error?.message || 
                           `Failed to ${isPublished ? 'unpublish' : 'publish'} profile`;
+      const apiError = new Error(errorMessage);
       toast.error(errorMessage);
+      throw apiError;
     } finally {
       console.log('🏁 Publish/Unpublish operation completed');
-      // Only update state if component is still mounted
-      if (isMountedRef.current) {
-        setAllLoading((prev) => ({ ...prev, publishLoading: false }));
-      }
+      // Clear the timeout
+      clearTimeout(loadingTimeout);
+      // Always reset loading state, regardless of mount status
+      setAllLoading((prev) => {
+        console.log('🔄 Resetting publishLoading to false');
+        return { ...prev, publishLoading: false };
+      });
     }
   };
   // Effects
@@ -754,7 +777,7 @@ const CreatorDetailPage = () => {
               <DeathCertificateForm />
             </div>
           </div>
-          <div className="h-fit">
+          <div className="h-fit space-y-6">
             <ProfilePublicationCard 
               obituaries={obituaries} 
               creator={creator} 

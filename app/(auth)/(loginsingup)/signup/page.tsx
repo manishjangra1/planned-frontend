@@ -69,6 +69,7 @@ const Signup: React.FC = () => {
         password: "",
         confirmPassword: "",
     });
+    const [selectedRole, setSelectedRole] = useState<string>('legacy_creator');
     const [signupError, setSignupError] = useState<SignupErrors>({});
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -164,6 +165,7 @@ const Signup: React.FC = () => {
             email: signupData.email,
             password: signupData.password,
             confirmPassword: signupData.confirmPassword,
+            role: selectedRole,
         }
 
         try {
@@ -194,6 +196,22 @@ const Signup: React.FC = () => {
 
     useEffect(() => {
         setMounted(true);
+        
+        // Check for pre-filled email and role from email click
+        const prefillEmail = localStorage.getItem('prefillEmail');
+        const prefillRole = localStorage.getItem('prefillRole');
+        
+        if (prefillEmail) {
+            setSignupData(prev => ({ ...prev, email: prefillEmail }));
+            // Clear the prefill email after using it
+            localStorage.removeItem('prefillEmail');
+        }
+        
+        if (prefillRole) {
+            setSelectedRole(prefillRole);
+            // Clear the prefill role after using it
+            localStorage.removeItem('prefillRole');
+        }
     }, []);
 
     // Password strength indicator
@@ -415,6 +433,30 @@ const Signup: React.FC = () => {
                                 Passwords match
                             </p>
                         )}
+                    </div>
+
+                    {/* Role Selection */}
+                    <div className="space-y-2">
+                        <label htmlFor="role" className="block text-sm font-medium text-gray-700">
+                            Account Type
+                        </label>
+                        <div className="relative">
+                            <select
+                                id="role"
+                                value={selectedRole}
+                                onChange={(e) => setSelectedRole(e.target.value)}
+                                className="block w-full px-3 py-3 border border-gray-300 rounded-lg transition-all duration-200 text-gray-900 focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 focus:outline-none"
+                            >
+                                <option value="legacy_creator">Legacy Creator</option>
+                                <option value="trusted_contact">Trusted Contact</option>
+                            </select>
+                        </div>
+                        <p className="text-xs text-gray-500">
+                            {selectedRole === 'legacy_creator' 
+                                ? 'Create and manage your own memorial content' 
+                                : 'Access and manage memorial content shared with you'
+                            }
+                        </p>
                     </div>
 
                     {/* Terms Checkbox */}

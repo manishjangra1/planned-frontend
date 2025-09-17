@@ -64,6 +64,16 @@ const Login = () => {
   // Animation states
   const [mounted, setMounted] = useState(false);
 
+  // Check for pre-filled email from email click
+  useEffect(() => {
+    const prefillEmail = localStorage.getItem('prefillEmail');
+    if (prefillEmail) {
+      setLoginData(prev => ({ ...prev, email: prefillEmail }));
+      // Clear the prefill email after using it
+      localStorage.removeItem('prefillEmail');
+    }
+  }, []);
+
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { id, value } = e.target;
     setLoginData((prev) => ({

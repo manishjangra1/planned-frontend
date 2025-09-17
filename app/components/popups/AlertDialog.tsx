@@ -33,7 +33,7 @@ const AlertDialog = ({
         <div>
             <Dialog
                 open={open}
-                onClose={handleClose}
+                onClose={isLoading ? undefined : handleClose}
                 aria-labelledby="alert-dialog-title"
                 aria-describedby="alert-dialog-description"
                 PaperProps={{
@@ -48,10 +48,15 @@ const AlertDialog = ({
             >
 
                 <button
-                    onClick={handleClose}
-                    className="w-8 h-8 absolute right-2 top-2 bg-gray-100 rounded-full flex items-center justify-center hover:bg-gray-200 transition-colors cursor-pointer"
+                    onClick={isLoading ? undefined : handleClose}
+                    disabled={isLoading}
+                    className={`w-8 h-8 absolute right-2 top-2 rounded-full flex items-center justify-center transition-colors ${
+                        isLoading 
+                            ? 'bg-gray-50 cursor-not-allowed' 
+                            : 'bg-gray-100 hover:bg-gray-200 cursor-pointer'
+                    }`}
                 >
-                    <X className="w-4 h-4 text-gray-600" />
+                    <X className={`w-4 h-4 ${isLoading ? 'text-gray-400' : 'text-gray-600'}`} />
                 </button>
 
 
@@ -79,6 +84,7 @@ const AlertDialog = ({
                         variant='outline'
                         className='flex-1 text-gray-700 hover:bg-gray-100'
                         onClick={handleClose}
+                        disabled={isLoading}
                     >
                         {cancelText}
                     </Button>
@@ -87,8 +93,8 @@ const AlertDialog = ({
                         className='flex-1 bg-red-600 hover:bg-red-700 text-white flex items-center justify-center gap-2'
                         onClick={handleConfirm}
                         isLoading={isLoading}
+                        disabled={isLoading}
                     >
-                        {/* {!isLoading } */}
                         {confirmText}
                     </Button>
                 </DialogActions>

@@ -3,9 +3,13 @@
 import React, { useEffect, useState } from 'react';
 import LeagcyListing from '@/app/components/trusted/LeagcyListing';
 import appServiceInstance from '@/app/services/AppServices';
-import { Users, UserCheck, Calendar, TrendingUp, Search, Filter, BarChart3 } from 'lucide-react';
+import { Users, UserCheck, Calendar, TrendingUp, Search, Filter, BarChart3, Mail } from 'lucide-react';
+import { useAppSelector } from '@/app/store/hooks';
+import { getUserInfoData } from '@/app/store/reducers/life.selector';
+import Link from 'next/link';
 
 const Page = () => {
+    const userInfo = useAppSelector(getUserInfoData);
     const [loading, setLoading] = useState(false);
     const [usersData, setUsersData] = useState([]);
     const [searchTerm, setSearchTerm] = useState('');

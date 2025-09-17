@@ -8,6 +8,7 @@ import {
   CheckCircle,
   AlertCircle,
   Copy,
+  Loader2,
 } from "lucide-react";
 import { toast } from "sonner";
 import AlertDialog from "../popups/AlertDialog";
@@ -21,7 +22,7 @@ interface CreatorType {
 interface ProfilePublicationCardProps {
   creator: CreatorType | null;
   obituaries: any[];
-  handlePublishProfile: () => void;
+  handlePublishProfile: () => Promise<void>;
   isLoading?: boolean;
 }
 
@@ -33,6 +34,9 @@ const ProfilePublicationCard: React.FC<ProfilePublicationCardProps> = ({
 }) => {
   const isPublished = creator?.isProfilePublished;
   const [open, setOpen] = React.useState(false);
+  const [error, setError] = React.useState<string | null>(null);
+  const [successMessage, setSuccessMessage] = React.useState<string | null>(null);
+  const timeoutRef = React.useRef<NodeJS.Timeout | null>(null);
 
   const publicUrl = useMemo(() => {
     if (typeof window !== "undefined" && creator?.publicProfileSlug) {
@@ -60,21 +64,84 @@ const handleCopy = async (slug?: string, type?: string) => {
 };
 
 
-  const handleUnpublish = () => {
+  const handleUnpublish = async () => {
+    // Prevent multiple simultaneous operations
+    if (isLoading) {
+      console.log('⚠️ Operation already in progress, ignoring request');
+      return;
+    }
+
     try {
       console.log('🔄 ProfilePublicationCard: Starting publish/unpublish operation');
-      handlePublishProfile();
+      setError(null);
+      setSuccessMessage(null);
+      
+      // Call the parent's publish handler
+      await handlePublishProfile();
+      
+      // Close dialog after successful operation
       setOpen(false);
-    } catch (error) {
+      
+      // Show success message
+      const message = `Profile ${isPublished ? 'unpublished' : 'published'} successfully!`;
+      setSuccessMessage(message);
+      toast.success(message);
+      
+      // Clear success message after 3 seconds
+      timeoutRef.current = setTimeout(() => {
+        setSuccessMessage(null);
+      }, 3000);
+      
+    } catch (error: any) {
       console.error('❌ ProfilePublicationCard: Error in handleUnpublish:', error);
-      toast.error('An error occurred. Please try again.');
+      const errorMessage = error?.message || 'An error occurred. Please try again.';
+      setError(errorMessage);
+      toast.error(errorMessage);
     }
   };
 
-  console.log(creator);
+  // Clear error and success message when dialog opens
+  React.useEffect(() => {
+    if (open) {
+      setError(null);
+      setSuccessMessage(null);
+      // Clear any pending timeout
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+        timeoutRef.current = null;
+      }
+    }
+  }, [open]);
+
+  // Cleanup timeout on unmount
+  React.useEffect(() => {
+    return () => {
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+      }
+    };
+  }, []);
+
+  console.log('ProfilePublicationCard - Creator state:', {
+    isProfilePublished: creator?.isProfilePublished,
+    publicProfileSlug: creator?.publicProfileSlug,
+    creatorId: creator?._id || creator?.id,
+    isLoading: isLoading
+  });
 
   return (
-    <div className="w-full p-4 bg-gradient-to-br from-white to-gray-50 border border-gray-200 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 lg:sticky top-26 self-start">
+    <div className="relative w-full p-4 bg-gradient-to-br from-white to-gray-50 border border-gray-200 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 lg:sticky top-26 self-start">
+      {/* Loading Overlay */}
+      {isLoading && (
+        <div className="absolute inset-0 bg-white/80 backdrop-blur-sm rounded-2xl flex items-center justify-center z-10">
+          <div className="flex flex-col items-center gap-3">
+            <Loader2 className="w-8 h-8 animate-spin text-[#425586]" />
+            <p className="text-sm font-medium text-gray-700">
+              Processing...
+            </p>
+          </div>
+        </div>
+      )}
       {/* Header */}
       <div className="flex items-center justify-center mb-4">
         <div
@@ -122,14 +189,25 @@ const handleCopy = async (slug?: string, type?: string) => {
         {!isPublished ? (
           <div className="text-center">
             <button
-              className="group relative px-8 py-3 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-xl font-semibold hover:shadow-xl transition-all duration-300 shadow-lg transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-[#425586]/30"
+              className={`group relative px-8 py-3 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-xl font-semibold transition-all duration-300 shadow-lg focus:outline-none focus:ring-4 focus:ring-[#425586]/30 ${
+                isLoading 
+                  ? 'opacity-50 cursor-not-allowed' 
+                  : 'hover:shadow-xl transform hover:scale-105'
+              }`}
               onClick={() => setOpen(true)}
+              disabled={isLoading}
             >
               <div className="flex items-center gap-2">
-                <Globe className="w-5 h-5" />
-                <span>Make Profile Public</span>
+                {isLoading ? (
+                  <Loader2 className="w-5 h-5 animate-spin" />
+                ) : (
+                  <Globe className="w-5 h-5" />
+                )}
+                <span>{isLoading ? 'Processing...' : 'Make Profile Public'}</span>
               </div>
-              <div className="absolute inset-0 bg-white opacity-0 group-hover:opacity-20 rounded-xl transition-opacity duration-300"></div>
+              {!isLoading && (
+                <div className="absolute inset-0 bg-white opacity-0 group-hover:opacity-20 rounded-xl transition-opacity duration-300"></div>
+              )}
             </button>
             <p className="text-xs text-gray-500 mt-2">
               Click to make your profile visible to everyone
@@ -161,11 +239,20 @@ const handleCopy = async (slug?: string, type?: string) => {
                   Need to make changes?
                 </h4>
                 <button
-                  className="group flex items-center justify-center gap-2 px-4 py-2.5 bg-gradient-to-r from-red-500 to-red-600 text-white rounded-xl font-semibold hover:from-red-600 hover:to-red-700 transition-all duration-300 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 focus:outline-none focus:ring-4 focus:ring-red-300 mx-auto"
+                  className={`group flex items-center justify-center gap-2 px-4 py-2.5 bg-gradient-to-r from-red-500 to-red-600 text-white rounded-xl font-semibold transition-all duration-300 shadow-lg focus:outline-none focus:ring-4 focus:ring-red-300 mx-auto ${
+                    isLoading 
+                      ? 'opacity-50 cursor-not-allowed' 
+                      : 'hover:from-red-600 hover:to-red-700 hover:shadow-xl transform hover:-translate-y-0.5'
+                  }`}
                   onClick={() => setOpen(true)}
+                  disabled={isLoading}
                 >
-                  <EyeOff className="w-5 h-5" />
-                  <span>Unpublish Profile</span>
+                  {isLoading ? (
+                    <Loader2 className="w-5 h-5 animate-spin" />
+                  ) : (
+                    <EyeOff className="w-5 h-5" />
+                  )}
+                  <span>{isLoading ? 'Processing...' : 'Unpublish Profile'}</span>
                 </button>
                 <p className="text-xs text-gray-500 mt-2">
                   This will make your profile private again
@@ -268,6 +355,35 @@ const handleCopy = async (slug?: string, type?: string) => {
           </div>
         )}
 
+        {/* Success Display */}
+        {successMessage && (
+          <div className="mt-4 p-3 bg-green-50 border border-green-200 rounded-xl">
+            <div className="flex items-center gap-2 text-sm text-green-700">
+              <CheckCircle className="w-4 h-4 flex-shrink-0" />
+              <span>{successMessage}</span>
+            </div>
+          </div>
+        )}
+
+        {/* Error Display */}
+        {error && (
+          <div className="mt-4 p-3 bg-red-50 border border-red-200 rounded-xl">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-sm text-red-700">
+                <AlertCircle className="w-4 h-4 flex-shrink-0" />
+                <span>{error}</span>
+              </div>
+              <button
+                onClick={() => setOpen(true)}
+                className="text-xs bg-red-100 hover:bg-red-200 text-red-700 px-2 py-1 rounded transition-colors"
+                disabled={isLoading}
+              >
+                Retry
+              </button>
+            </div>
+          </div>
+        )}
+
         {/* Footer Info */}
         <div className="mt-6 pt-3 border-t border-gray-200">
           <div className="flex items-center justify-center gap-2 text-sm text-gray-500">
@@ -283,7 +399,7 @@ const handleCopy = async (slug?: string, type?: string) => {
 
       <AlertDialog
         open={open}
-        handleClose={() => setOpen(false)}
+        handleClose={() => !isLoading && setOpen(false)}
         handleConfirm={handleUnpublish}
         confirmText={isPublished ? "Unpublish" : "Publish"}
         cancelText="Cancel"

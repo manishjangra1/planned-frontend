@@ -12,6 +12,8 @@ import appServiceInstance from '@/app/services/AppServices';
 import { Dialog } from '@mui/material';
 import { AlertCircle, Check, CheckCircle, Mail, MoreVertical, Plus, Search, Send, Shield, Trash2, User, Users, X } from 'lucide-react';
 import AlertDialog from '@/app/components/popups/AlertDialog';
+import { useAppSelector } from '@/app/store/hooks';
+import { getUserInfoData } from '@/app/store/reducers/life.selector';
 
 // Schema with datetime as string
 const contactsSchema = z.object({
@@ -23,6 +25,7 @@ const contactsSchema = z.object({
 type ContactsType = z.infer<typeof contactsSchema>;
 
 const Page = () => {
+  const userInfo = useAppSelector(getUserInfoData);
   const [open, setOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [contacts, setContacts] = useState<ContactsType>({
@@ -44,6 +47,43 @@ const Page = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedFilter, setSelectedFilter] = useState('all');
   const [selectedContactName, setSelectedContactName] = useState('');
+  const [emailCheckLoading, setEmailCheckLoading] = useState<string | null>(null);
+
+  const handleEmailClick = async (email: string) => {
+    if (emailCheckLoading) return; // Prevent multiple clicks while loading
+    
+    setEmailCheckLoading(email);
+    
+    try {
+      const response = await appServiceInstance.checkEmailRegistration(email);
+      
+      if (response?.status === 200) {
+        const isRegistered = response.data?.data?.isRegistered;
+        
+        if (isRegistered) {
+          // Email is registered, redirect to login
+          toast.info(`Redirecting to login for ${email}...`);
+          // Store email for pre-filling login form
+          localStorage.setItem('prefillEmail', email);
+          window.location.href = '/login';
+        } else {
+          // Email is not registered, redirect to signup as legacy_creator
+          toast.info(`Redirecting to signup for ${email} as legacy creator...`);
+          // Store email and role for pre-filling signup form
+          localStorage.setItem('prefillEmail', email);
+          localStorage.setItem('prefillRole', 'legacy_creator');
+          window.location.href = '/signup';
+        }
+      } else {
+        toast.error('Unable to check email registration status');
+      }
+    } catch (error: any) {
+      console.error('Error checking email registration:', error);
+      toast.error('Unable to check email registration status');
+    } finally {
+      setEmailCheckLoading(null);
+    }
+  };
 
   const handleBlur = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { id, value } = e.target;
@@ -113,6 +153,17 @@ const Page = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    // Prevent self-invitation
+    if (userInfo?.email && contacts.email.toLowerCase() === userInfo.email.toLowerCase()) {
+      setErrors((prev) => ({
+        ...prev,
+        email: 'You cannot send an invitation to yourself',
+        api: 'You cannot send an invitation to yourself'
+      }));
+      toast.error('You cannot send an invitation to yourself');
+      return;
+    }
 
     // Check if datetime is in the past
     if (contacts.datetime) {
@@ -416,7 +467,16 @@ const Page = () => {
               <div className="space-y-3">
                 <div className="flex items-center gap-2 text-sm">
                   <Mail className="w-4 h-4 text-gray-400" />
-                  <span className="text-gray-600">{contact.email}</span>
+                  <button
+                    onClick={() => handleEmailClick(contact.email)}
+                    disabled={emailCheckLoading === contact.email}
+                    className={`text-gray-600 hover:text-[#425586] hover:underline transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
+                      emailCheckLoading === contact.email ? 'animate-pulse' : ''
+                    }`}
+                    title="Click to check registration status and redirect to login/signup"
+                  >
+                    {emailCheckLoading === contact.email ? 'Checking...' : contact.email}
+                  </button>
                 </div>
 
                 <div className="flex items-center justify-between">

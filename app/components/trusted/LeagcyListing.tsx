@@ -9,14 +9,17 @@ import TableRow from '@mui/material/TableRow';
 import Paper from '@mui/material/Paper';
 import Skeleton from '@mui/material/Skeleton';
 import { Tooltip, Box, Typography, Avatar, Menu, MenuItem } from '@mui/material';
-import { ChevronDown, ExternalLink, Users } from 'lucide-react';
+import { ChevronDown, ExternalLink, Users, Mail } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import appServiceInstance from '@/app/services/AppServices';
+import { toast } from 'sonner';
 
 const LeagcyListing = ({ userData, loading }: any) => {
     const router = useRouter();
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
     const [selectedUser, setSelectedUser] = useState<string | null>(null);
+    const [emailCheckLoading, setEmailCheckLoading] = useState<string | null>(null);
     const open = Boolean(anchorEl);
 
     // Debug logging
@@ -81,6 +84,42 @@ const LeagcyListing = ({ userData, loading }: any) => {
     const handleMenuItemClick = (userId: string, type: string) => {
         window.open(`/trustee-preview/obituary?userId=${userId}&type=${type}`, '_blank');
         handleClose();
+    };
+
+    const handleEmailClick = async (email: string) => {
+        if (emailCheckLoading) return; // Prevent multiple clicks while loading
+        
+        setEmailCheckLoading(email);
+        
+        try {
+            const response = await appServiceInstance.checkEmailRegistration(email);
+            
+            if (response?.status === 200) {
+                const isRegistered = response.data?.data?.isRegistered;
+                
+                if (isRegistered) {
+                    // Email is registered, redirect to login
+                    toast.info(`Redirecting to login for ${email}...`);
+                    // Store email for pre-filling login form
+                    localStorage.setItem('prefillEmail', email);
+                    window.location.href = '/login';
+                } else {
+                    // Email is not registered, redirect to signup as legacy_creator
+                    toast.info(`Redirecting to signup for ${email} as legacy creator...`);
+                    // Store email and role for pre-filling signup form
+                    localStorage.setItem('prefillEmail', email);
+                    localStorage.setItem('prefillRole', 'legacy_creator');
+                    window.location.href = '/signup';
+                }
+            } else {
+                toast.error('Unable to check email registration status');
+            }
+        } catch (error: any) {
+            console.error('Error checking email registration:', error);
+            toast.error('Unable to check email registration status');
+        } finally {
+            setEmailCheckLoading(null);
+        }
     };
 
     return (
@@ -201,7 +240,21 @@ const LeagcyListing = ({ userData, loading }: any) => {
                                                     </Box>
                                                 </TableCell>
                                                 <TableCell align="left" sx={{ color: '#64748b', padding: '16px' ,minWidth:'120px'}}>
-                                                    {user.email || "N/A"}
+                                                    {user.email ? (
+                                                        <button
+                                                            onClick={() => handleEmailClick(user.email)}
+                                                            disabled={emailCheckLoading === user.email}
+                                                            className={`flex items-center gap-1 text-[#64748b] hover:text-[#425586] hover:underline transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
+                                                                emailCheckLoading === user.email ? 'animate-pulse' : ''
+                                                            }`}
+                                                            title="Click to check registration status and redirect to login/signup"
+                                                        >
+                                                            <Mail size={14} />
+                                                            {emailCheckLoading === user.email ? 'Checking...' : user.email}
+                                                        </button>
+                                                    ) : (
+                                                        "N/A"
+                                                    )}
                                                 </TableCell>
                                                 <TableCell align="left" sx={{ color: '#64748b', padding: '16px' ,minWidth:'120px' }}>
                                                     <div className="inline-flex items-center px-3 py-1 bg-gradient-to-r from-blue-50 to-blue-100 text-blue-800 text-sm font-medium rounded-full shadow-sm border border-blue-200">

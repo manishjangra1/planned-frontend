@@ -17,6 +17,7 @@ const ApiConfig = {
   resetPasswordField: `${apiURL}/auth/reset-password`,
   loginWithGoogle: `${apiURL}/auth/google`,
   loginWithFacebook: `${apiURL}/auth/facebook`,
+  checkEmail: `${apiURL}/auth/check-email`,
   updatePersonalData: `${apiURL}/user/update-personal-data`,
   updatePassword: `${apiURL}/profile`,
 

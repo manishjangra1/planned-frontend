@@ -11,6 +11,8 @@ import {
 import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useAppSelector } from '@/app/store/hooks';
+import { getUserInfoData } from '@/app/store/reducers/life.selector';
 
 dayjs.extend(relativeTime);
 
@@ -26,6 +28,7 @@ interface LegacyCreator {
 
 // Add proper typing for the component
 const RequestPage: React.FC = () => {
+  const userInfo = useAppSelector(getUserInfoData);
   const [loading, setLoading] = useState(false);
   const [usersData, setUsersData] = useState<LegacyCreator[]>([]);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
@@ -43,19 +46,43 @@ const RequestPage: React.FC = () => {
     return user.invitationStatus;
   };
 
-  // Function to fetch all legacy users
-  const getAllLeagcyUsers = async () => {
+  // Function to fetch data based on user role
+  const fetchData = async () => {
     setLoading(true);
     try {
-      const response = await appServiceInstance.getAllLeagcyCreator();
-      if (response.status === 200) {
-        // Ensure data is an array and matches the interface
-        setUsersData(response.data.data.legacyCreators || []);
+      let response;
+      
+      if (userInfo?.role === 'legacy_creator') {
+        // For legacy creators, fetch received invitations
+        response = await appServiceInstance.getReceivedInvitations();
+        console.log('Received invitations:', response);
+        if (response?.status === 200) {
+          console.log('Received invitations:', response.data.data.receivedInvitations);
+          const receivedInvitations = response.data.data.receivedInvitations || [];
+          // Transform received invitations to match the interface
+          const transformedData = receivedInvitations.map((invitation: any) => ({
+            id: invitation.legacyCreatorId,
+            name: invitation.legacyCreatorName,
+            email: invitation.legacyCreatorEmail,
+            invitationStatus: invitation.status,
+            invitationToken: invitation.invitationToken,
+            invitationExpires: invitation.invitationExpires
+          }));
+          setUsersData(transformedData);
+        } else {
+          toast.error('Failed to fetch received invitations.');
+        }
       } else {
-        toast.error('Failed to fetch legacy creators.');
+        // For trusted contacts, fetch legacy creators (existing functionality)
+        response = await appServiceInstance.getAllLeagcyCreator();
+        if (response.status === 200) {
+          setUsersData(response.data.data.legacyCreators || []);
+        } else {
+          toast.error('Failed to fetch legacy creators.');
+        }
       }
     } catch (err: any) {
-      console.error('Error fetching legacy creators:', err);
+      console.error('Error fetching data:', err);
       toast.error(err.message || 'An unexpected error occurred while fetching data.');
     } finally {
       setLoading(false);
@@ -78,18 +105,32 @@ const RequestPage: React.FC = () => {
 
     setActionLoading(user.id); // Set loading for the specific user
     try {
-      // Construct the payload as requested by the user
-      const payload = {
-        legacyCreatorId: user.id,
-        invitationToken: user.invitationToken, 
-      };
+      let response;
+      
+      if (userInfo?.role === 'legacy_creator') {
+        // For legacy creators, use the new invitation API
+        const payload = {
+          legacyCreatorId: user.id,
+          invitationToken: user.invitationToken,
+        };
+        
+        if (action === 'accept') {
+          response = await appServiceInstance.acceptInvitation(payload);
+        } else {
+          response = await appServiceInstance.rejectInvitation(payload);
+        }
+      } else {
+        // For trusted contacts, use the existing API
+        const payload = {
+          legacyCreatorId: user.id,
+          invitationToken: user.invitationToken, 
+        };
+        response = await appServiceInstance.acceptRejectRequest(payload, action);
+      }
 
-      // Assuming appServiceInstance.acceptRejectRequest now accepts a single payload object
-      const response = await appServiceInstance.acceptRejectRequest(payload, action);
-
-      if (response.status === 200) {
+      if (response?.status === 200) {
         toast.success(`Request ${action === 'accept' ? 'accepted' : 'rejected'} successfully!`);
-        getAllLeagcyUsers(); // Refresh the list to reflect the status change
+        fetchData(); // Refresh the list to reflect the status change
       } else {
         toast.error(response?.data?.message || `Failed to ${action} request.`);
       }
@@ -103,8 +144,10 @@ const RequestPage: React.FC = () => {
 
   // Fetch data on component mount
   useEffect(() => {
-    getAllLeagcyUsers();
-  }, []);
+    if (userInfo?.role) {
+      fetchData();
+    }
+  }, [userInfo?.role]);
 
   // Filter and search functionality
   const filteredUsers = usersData.filter(user => {
@@ -137,15 +180,22 @@ const RequestPage: React.FC = () => {
             <div>
               <h1 className="text-3xl md:text-4xl font-bold text-white flex items-center gap-3">
                 <Shield className="w-8 h-8" />
-                Legacy Creators Management
+                {userInfo?.role === 'legacy_creator' ? 'Received Invitations' : 'Legacy Creators Management'}
               </h1>
-              <p className="text-blue-100 mt-2">Manage and review legacy creator invitations</p>
+              <p className="text-blue-100 mt-2">
+                {userInfo?.role === 'legacy_creator' 
+                  ? 'Manage invitations to become a trusted contact' 
+                  : 'Manage and review legacy creator invitations'
+                }
+              </p>
             </div>
             <div className="flex items-center gap-3">
               <Sparkles className="w-6 h-6 text-yellow-300 animate-pulse" />
               <div className="text-white">
                 <p className="text-2xl font-bold">{stats.total}</p>
-                <p className="text-sm text-blue-100">Total Creators</p>
+                <p className="text-sm text-blue-100">
+                  {userInfo?.role === 'legacy_creator' ? 'Total Invitations' : 'Total Creators'}
+                </p>
               </div>
             </div>
           </div>
@@ -243,7 +293,9 @@ const RequestPage: React.FC = () => {
             <div className="absolute inset-0 bg-gradient-to-r from-[#425586] to-[#7B68EE] rounded-full blur-xl opacity-30 animate-pulse" />
             <Loader2 className="h-16 w-16 animate-spin text-[#425586] relative z-10" />
           </div>
-          <p className="mt-4 text-lg text-gray-600 font-medium">Loading legacy creators...</p>
+          <p className="mt-4 text-lg text-gray-600 font-medium">
+            {userInfo?.role === 'legacy_creator' ? 'Loading invitations...' : 'Loading legacy creators...'}
+          </p>
         </motion.div>
       ) : filteredUsers.length === 0 ? (
         <motion.div 
@@ -252,11 +304,16 @@ const RequestPage: React.FC = () => {
           className="bg-white rounded-2xl p-12 text-center shadow-lg"
         >
           <Users className="w-20 h-20 text-gray-300 mx-auto mb-4" />
-          <p className="text-xl font-semibold text-gray-700">No legacy creators found</p>
+          <p className="text-xl font-semibold text-gray-700">
+            {userInfo?.role === 'legacy_creator' ? 'No invitations found' : 'No legacy creators found'}
+          </p>
           <p className="mt-2 text-gray-500">
             {searchTerm || filterStatus !== 'all' 
               ? 'Try adjusting your search or filter criteria'
-              : 'Check back later or add new creators'}
+              : userInfo?.role === 'legacy_creator' 
+                ? 'You have no pending invitations at the moment'
+                : 'Check back later or add new creators'
+            }
           </p>
         </motion.div>
       ) : (
@@ -271,7 +328,7 @@ const RequestPage: React.FC = () => {
               <thead>
                 <tr className="bg-gradient-to-r from-[#425586] to-[#7B68EE]">
                   <th className="px-6 py-4 text-left text-xs font-semibold text-white uppercase tracking-wider">
-                    Creator Info
+                    {userInfo?.role === 'legacy_creator' ? 'Invited By' : 'Creator Info'}
                   </th>
                   <th className="px-6 py-4 text-left text-xs font-semibold text-white uppercase tracking-wider">
                     Contact

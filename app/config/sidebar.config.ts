@@ -184,12 +184,12 @@ export const adminItems: SidebarItem[] = [
     icon: Users,
     url: "/users",
   },
-  {
-    id: "trustees",
-    label: "All Trustees",
-    icon: UserRoundSearch,
-    url: "/trustees",
-  },
+  // {
+  //   id: "trustees",
+  //   label: "All Trustees",
+  //   icon: UserRoundSearch,
+  //   url: "/trustees",
+  // },
   {
     id: "mangae-plan",
     label: "Manage Plans",

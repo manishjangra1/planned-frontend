@@ -166,7 +166,7 @@ export const useSidebar = (setShowLogoutDialog: (show: boolean) => void) => {
     if (!state.isHydrated) return;
 
     // Pages that are always accessible even without a plan
-    const alwaysAccessiblePages = ['/dashboard', '/profile-settings', '/plans', '/trusted-contacts', '/update-password', '/user-transactions', '/support-tickets'];
+    const alwaysAccessiblePages = ['/dashboard', '/request', '/legacy-creators', '/profile-settings', '/plans', '/trusted-contacts', '/update-password', '/user-transactions', '/support-tickets'];
     
     if (userInfo?.role === "legacy_creator" && !hasActivePlan && !alwaysAccessiblePages.includes(pathname)) {
       console.log("Redirecting to plans - no active plan");
@@ -176,6 +176,7 @@ export const useSidebar = (setShowLogoutDialog: (show: boolean) => void) => {
         return;
       }
       router.push('/plans');
+      console.log("Redirecting to plans - no active plan");
       toast.info('Please upgrade your plan to access this feature.');
     }
 

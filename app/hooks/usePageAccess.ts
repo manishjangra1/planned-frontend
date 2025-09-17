@@ -38,7 +38,9 @@ const alwaysAccessibleRoutes = [
   '/trusted-contacts',
   '/update-password',
   '/user-transactions',
-  '/support-tickets'
+  '/support-tickets',
+  '/legacy-creators',
+  '/request'
 ];
 
 export function usePageAccess() {

@@ -70,7 +70,7 @@ const RequestPage: React.FC = () => {
           }));
           setUsersData(transformedData);
         } else {
-          toast.error('Failed to fetch received invitations.');
+          // toast.error('Failed to fetch received invitations.');
         }
       } else {
         // For trusted contacts, fetch legacy creators (existing functionality)

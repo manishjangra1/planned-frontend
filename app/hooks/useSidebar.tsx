@@ -168,7 +168,12 @@ export const useSidebar = (setShowLogoutDialog: (show: boolean) => void) => {
     // Pages that are always accessible even without a plan
     const alwaysAccessiblePages = ['/dashboard', '/request', '/legacy-creators', '/profile-settings', '/plans', '/trusted-contacts', '/update-password', '/user-transactions', '/support-tickets'];
     
-    if (userInfo?.role === "legacy_creator" && !hasActivePlan && !alwaysAccessiblePages.includes(pathname)) {
+    // Check if the current pathname matches any always accessible route (including dynamic routes)
+    const isAlwaysAccessible = alwaysAccessiblePages.some(route => 
+      pathname === route || pathname.startsWith(`${route}/`)
+    );
+    
+    if (userInfo?.role === "legacy_creator" && !hasActivePlan && !isAlwaysAccessible) {
       console.log("Redirecting to plans - no active plan");
       // Disable plans redirection for local development
       if (process.env.NODE_ENV === 'development') {

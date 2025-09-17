@@ -130,15 +130,15 @@ const LeagcyListing = ({ userData, loading }: any) => {
             <Box className="grid">
                 {!loading && userData?.length === 0 ? (
                     <Paper sx={{
-                        padding: 6,
+                        padding: { xs: 4, sm: 6 },
                         textAlign: 'center',
                         borderRadius: 3,
                         border: '2px dashed #e2e8f0',
                         backgroundColor: 'white'
                     }}>
                         <Avatar sx={{
-                            width: 80,
-                            height: 80,
+                            width: { xs: 60, sm: 80 },
+                            height: { xs: 60, sm: 80 },
                             backgroundColor: '#f1f5f9',
                             color: '#64748b',
                             margin: '0 auto 16px'
@@ -148,11 +148,15 @@ const LeagcyListing = ({ userData, loading }: any) => {
                         <Typography variant="h6" sx={{
                             fontWeight: 600,
                             color: '#1e293b',
-                            marginBottom: 1
+                            marginBottom: 1,
+                            fontSize: { xs: '1rem', sm: '1.25rem' }
                         }}>
                             No Users Found
                         </Typography>
-                        <Typography variant="body2" sx={{ color: '#64748b' }}>
+                        <Typography variant="body2" sx={{ 
+                            color: '#64748b',
+                            fontSize: { xs: '0.875rem', sm: '1rem' }
+                        }}>
                             Start by adding users to see them listed here
                         </Typography>
                     </Paper>
@@ -160,12 +164,17 @@ const LeagcyListing = ({ userData, loading }: any) => {
                     <Paper sx={{
                         width: '100%',
                         overflow: 'hidden',
-                        borderRadius: 4,
+                        borderRadius: { xs: 2, sm: 4 },
                         border: '1px solid #e2e8f0',
                         boxShadow: '0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05)'
                     }}>
-                        <TableContainer sx={{ maxHeight: 440 }}>
-                            <Table stickyHeader aria-label="user management table">
+                        <TableContainer sx={{ 
+                            maxHeight: { xs: 300, sm: 440 },
+                            overflowX: 'auto'
+                        }}>
+                            <Table stickyHeader aria-label="user management table" sx={{
+                                minWidth: { xs: 600, sm: 'auto' }
+                            }}>
                                 <TableHead>
                                     <TableRow>
                                         {['Full Name', 'Email', 'Date of Birth', 'Date of Death', 'Age', 'Action'].map((head, i) => (
@@ -177,7 +186,9 @@ const LeagcyListing = ({ userData, loading }: any) => {
                                                     backgroundColor: '#f8fafc',
                                                     borderBottom: '2px solid #e2e8f0',
                                                     color: '#1e293b',
-                                                    fontSize: '0.875rem'
+                                                    fontSize: { xs: '0.75rem', sm: '0.875rem' },
+                                                    padding: { xs: '8px 4px', sm: '16px' },
+                                                    minWidth: { xs: head === 'Full Name' ? '120px' : head === 'Email' ? '100px' : head === 'Action' ? '200px' : '80px', sm: 'auto' }
                                                 }}
                                             >
                                                 {head}
@@ -193,12 +204,12 @@ const LeagcyListing = ({ userData, loading }: any) => {
                                                 sx={{ '&:hover': { backgroundColor: '#f8fafc' } }}
                                             >
                                                 {[...Array(5)].map((__, i) => (
-                                                    <TableCell key={i} sx={{ padding: '16px' }}>
+                                                    <TableCell key={i} sx={{ padding: { xs: '8px 4px', sm: '16px' } }}>
                                                         <Skeleton variant="text" height={20} width="80%" />
                                                     </TableCell>
                                                 ))}
-                                                <TableCell sx={{ padding: '16px' }}>
-                                                    <Box sx={{ display: 'flex', gap: 1, justifyContent: 'center' }}>
+                                                <TableCell sx={{ padding: { xs: '8px 4px', sm: '16px' } }}>
+                                                    <Box sx={{ display: 'flex', gap: 1, justifyContent: 'center', flexWrap: 'wrap' }}>
                                                         <Skeleton variant="rounded" height={32} width={100} />
                                                         <Skeleton variant="rounded" height={32} width={100} />
                                                     </Box>
@@ -219,13 +230,16 @@ const LeagcyListing = ({ userData, loading }: any) => {
                                                     borderBottom: '1px solid #f1f5f9'
                                                 }}
                                             >
-                                                <TableCell align="left" sx={{ padding: '16px',minWidth:'200px' }}>
-                                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                                                <TableCell align="left" sx={{ 
+                                                    padding: { xs: '8px 4px', sm: '16px' },
+                                                    minWidth: { xs: '120px', sm: '200px' }
+                                                }}>
+                                                    <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1, sm: 2 } }}>
                                                         <Avatar sx={{
-                                                            width: 32,
-                                                            height: 32,
+                                                            width: { xs: 24, sm: 32 },
+                                                            height: { xs: 24, sm: 32 },
                                                             backgroundColor: '#3b82f6',
-                                                            fontSize: '0.875rem',
+                                                            fontSize: { xs: '0.75rem', sm: '0.875rem' },
                                                             fontWeight: 600
                                                         }}>
                                                             {user.name?.charAt(0)?.toUpperCase() || "U"}
@@ -233,13 +247,18 @@ const LeagcyListing = ({ userData, loading }: any) => {
                                                         <Typography sx={{
                                                             fontWeight: 600,
                                                             color: '#1e293b',
-                                                            textTransform: 'capitalize'
+                                                            textTransform: 'capitalize',
+                                                            fontSize: { xs: '0.75rem', sm: '0.875rem' }
                                                         }}>
                                                             {user.name || "Unnamed"}
                                                         </Typography>
                                                     </Box>
                                                 </TableCell>
-                                                <TableCell align="left" sx={{ color: '#64748b', padding: '16px' ,minWidth:'120px'}}>
+                                                <TableCell align="left" sx={{ 
+                                                    color: '#64748b', 
+                                                    padding: { xs: '8px 4px', sm: '16px' },
+                                                    minWidth: { xs: '100px', sm: '120px' }
+                                                }}>
                                                     {user.email ? (
                                                         <button
                                                             onClick={() => handleEmailClick(user.email)}
@@ -249,37 +268,55 @@ const LeagcyListing = ({ userData, loading }: any) => {
                                                             }`}
                                                             title="Click to check registration status and redirect to login/signup"
                                                         >
-                                                            <Mail size={14} />
-                                                            {emailCheckLoading === user.email ? 'Checking...' : user.email}
+                                                            <Mail size={12} />
+                                                            <span className="hidden sm:inline">
+                                                                {emailCheckLoading === user.email ? 'Checking...' : user.email}
+                                                            </span>
+                                                            <span className="sm:hidden">
+                                                                {emailCheckLoading === user.email ? 'Checking...' : user.email?.split('@')[0]}
+                                                            </span>
                                                         </button>
                                                     ) : (
                                                         "N/A"
                                                     )}
                                                 </TableCell>
-                                                <TableCell align="left" sx={{ color: '#64748b', padding: '16px' ,minWidth:'120px' }}>
-                                                    <div className="inline-flex items-center px-3 py-1 bg-gradient-to-r from-blue-50 to-blue-100 text-blue-800 text-sm font-medium rounded-full shadow-sm border border-blue-200">
+                                                <TableCell align="left" sx={{ 
+                                                    color: '#64748b', 
+                                                    padding: { xs: '8px 4px', sm: '16px' },
+                                                    minWidth: { xs: '80px', sm: '120px' }
+                                                }}>
+                                                    <div className="inline-flex items-center px-2 sm:px-3 py-1 bg-gradient-to-r from-blue-50 to-blue-100 text-blue-800 text-xs sm:text-sm font-medium rounded-full shadow-sm border border-blue-200">
                                                         {user.dateOfBirth ? new Date(user.dateOfBirth).toLocaleDateString() : 'N/A'}
                                                     </div>
                                                 </TableCell>
-                                                <TableCell align="left" sx={{ padding: '16px' ,minWidth:'180px'}}>
-                                                    <div className="inline-flex items-center px-3 py-1 bg-gradient-to-r from-red-50 to-red-100 text-red-800 text-sm font-medium rounded-full shadow-sm border border-red-200">
+                                                <TableCell align="left" sx={{ 
+                                                    padding: { xs: '8px 4px', sm: '16px' },
+                                                    minWidth: { xs: '80px', sm: '180px' }
+                                                }}>
+                                                    <div className="inline-flex items-center px-2 sm:px-3 py-1 bg-gradient-to-r from-red-50 to-red-100 text-red-800 text-xs sm:text-sm font-medium rounded-full shadow-sm border border-red-200">
                                                         {user.dateOfDeath ? new Date(user.dateOfDeath).toLocaleDateString() : 'Active'}
                                                     </div>
                                                 </TableCell>
-                                                <TableCell align="left" sx={{ padding: '16px' ,minWidth:'110px'}}>
-                                                    <div className="inline-flex items-center px-3 py-1 bg-gradient-to-r from-purple-50 to-purple-100 text-purple-800 text-sm font-medium rounded-full shadow-sm border border-purple-200">
+                                                <TableCell align="left" sx={{ 
+                                                    padding: { xs: '8px 4px', sm: '16px' },
+                                                    minWidth: { xs: '60px', sm: '110px' }
+                                                }}>
+                                                    <div className="inline-flex items-center px-2 sm:px-3 py-1 bg-gradient-to-r from-purple-50 to-purple-100 text-purple-800 text-xs sm:text-sm font-medium rounded-full shadow-sm border border-purple-200">
                                                         {user.dateOfBirth
                                                             ? `${new Date().getFullYear() - new Date(user.dateOfBirth).getFullYear()} yrs`
                                                             : 'N/A'}
                                                     </div>
                                                 </TableCell>
-                                                <TableCell align="center" sx={{ padding: '16px' ,minWidth:'280px'}}>
+                                                <TableCell align="center" sx={{ 
+                                                    padding: { xs: '8px 4px', sm: '16px' },
+                                                    minWidth: { xs: '200px', sm: '280px' }
+                                                }}>
                                                     <Box
                                                         sx={{
                                                             display: 'flex',
                                                             justifyContent: 'center',
                                                             alignItems: 'center',
-                                                            gap: 1,
+                                                            gap: { xs: 0.5, sm: 1 },
                                                             flexWrap: 'wrap'
                                                         }}
                                                     >
@@ -288,7 +325,7 @@ const LeagcyListing = ({ userData, loading }: any) => {
                                                             sx={{
                                                                 background: 'linear-gradient(135deg, #e0f2fe 0%, #b3e5fc 100%)',
                                                                 cursor: 'pointer',
-                                                                padding: '8px 16px',
+                                                                padding: { xs: '6px 12px', sm: '8px 16px' },
                                                                 borderRadius: 3,
                                                                 border: '1px solid #4fc3f7',
                                                                 transition: 'all 0.3s ease-in-out',
@@ -297,7 +334,7 @@ const LeagcyListing = ({ userData, loading }: any) => {
                                                                     boxShadow: '0 8px 25px rgba(79, 195, 247, 0.4)',
                                                                     background: 'linear-gradient(135deg, #b3e5fc 0%, #4fc3f7 100%)'
                                                                 },
-                                                                display: {  md: 'block' }
+                                                                display: { xs: 'block', md: 'block' }
                                                             }}
                                                             onClick={(e) => {
                                                                 setAnchorEl(e.currentTarget);
@@ -306,7 +343,7 @@ const LeagcyListing = ({ userData, loading }: any) => {
                                                         >
                                                             <Typography
                                                                 sx={{
-                                                                    fontSize: '0.75rem',
+                                                                    fontSize: { xs: '0.65rem', sm: '0.75rem' },
                                                                     fontWeight: 600,
                                                                     color: '#1d4ed8',
                                                                     display: 'flex',
@@ -314,7 +351,9 @@ const LeagcyListing = ({ userData, loading }: any) => {
                                                                     gap: 0.5
                                                                 }}
                                                             >
-                                                                Preview <ChevronDown />
+                                                                <span className="hidden sm:inline">Preview</span>
+                                                                <span className="sm:hidden">View</span>
+                                                                <ChevronDown size={12} />
                                                             </Typography>
                                                         </Box>
 
@@ -354,7 +393,7 @@ const LeagcyListing = ({ userData, loading }: any) => {
                                                                     sx={{
                                                                         background: 'linear-gradient(135deg, #e8f5e8 0%, #c8e6c9 100%)',
                                                                         cursor: 'pointer',
-                                                                        padding: '8px 16px',
+                                                                        padding: { xs: '6px 12px', sm: '8px 16px' },
                                                                         borderRadius: 3,
                                                                         border: '1px solid #66bb6a',
                                                                         transition: 'all 0.3s ease-in-out',
@@ -363,7 +402,7 @@ const LeagcyListing = ({ userData, loading }: any) => {
                                                                             boxShadow: '0 8px 25px rgba(102, 187, 106, 0.4)',
                                                                             background: 'linear-gradient(135deg, #c8e6c9 0%, #66bb6a 100%)'
                                                                         },
-                                                                        display: {  md: 'block' }
+                                                                        display: { xs: 'block', md: 'block' }
                                                                     }}
                                                                     onClick={(e) => {
                                                                         e.preventDefault();
@@ -372,7 +411,7 @@ const LeagcyListing = ({ userData, loading }: any) => {
                                                                 >
                                                                     <Typography
                                                                         sx={{
-                                                                            fontSize: '0.75rem',
+                                                                            fontSize: { xs: '0.65rem', sm: '0.75rem' },
                                                                             fontWeight: 600,
                                                                             color: '#15803d',
                                                                             display: 'flex',
@@ -380,7 +419,9 @@ const LeagcyListing = ({ userData, loading }: any) => {
                                                                             gap: 0.5
                                                                         }}
                                                                     >
-                                                                        Details <ExternalLink size={14} />
+                                                                        <span className="hidden sm:inline">Details</span>
+                                                                        <span className="sm:hidden">Info</span>
+                                                                        <ExternalLink size={12} />
                                                                     </Typography>
                                                                 </Box>
                                                             </Link>

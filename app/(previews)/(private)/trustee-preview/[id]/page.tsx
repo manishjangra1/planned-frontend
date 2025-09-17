@@ -43,7 +43,7 @@ const DateInfo = ({
   value,
   color = "#425586",
 }: { icon: React.ReactNode; label: string; value: string; color?: string }) => (
-  <div className="grid grid-cols-[35px_auto] sm:grid-cols-[40px_auto] items-center text-[16px] mt-4 font-normal font-custom-sans gap-x-2">
+  <div className="grid grid-cols-[30px_auto] sm:grid-cols-[35px_auto] md:grid-cols-[40px_auto] items-center text-sm sm:text-base mt-3 sm:mt-4 font-normal font-custom-sans gap-x-2">
     {icon}
     <span className="font-medium" style={{ color }}>
       {label} • {value}
@@ -52,23 +52,23 @@ const DateInfo = ({
 )
 
 const PostCard = ({ post, profileData }: { post: any, profileData: any }) => (
-  <div className="bg-[#E6E8EE24] border border-[#EFEFEF] rounded-xl shadow p-4 space-y-4 hover:shadow-[lightgrey_1px_13px_27px_-5px,lightgrey_1px_8px_16px_-8px]">
-    <div className="flex items-start gap-3">
-      <img src={profileData?.profileImage?.downloadUrl} alt="avatar" className="w-10 h-10 rounded-full object-cover" />
+  <div className="bg-[#E6E8EE24] border border-[#EFEFEF] rounded-lg sm:rounded-xl shadow p-3 sm:p-4 space-y-3 sm:space-y-4 hover:shadow-[lightgrey_1px_13px_27px_-5px,lightgrey_1px_8px_16px_-8px]">
+    <div className="flex items-start gap-2 sm:gap-3">
+      <img src={profileData?.profileImage?.downloadUrl} alt="avatar" className="w-8 h-8 sm:w-10 sm:h-10 rounded-full object-cover" />
       <div>
-        <p className="text-[16px] text-black font-semibold [overflow-wrap:anywhere] line-clamp-2 float-left flex flex-wrap md:gap-1 mb-2 md:mb-0">
+        <p className="text-sm sm:text-base text-black font-semibold [overflow-wrap:anywhere] line-clamp-2 float-left flex flex-wrap gap-1 mb-1 sm:mb-2">
           {post.name}{" "}
           <span className="text-[#424d55] font-normal line-clamp-1 float-left [overflow-wrap:anywhere]">
             {" "}
             @{profileData.name}
           </span>
         </p>
-        <p className="text-[10px] text-[#9E9D9D]">{post.date}</p>
+        <p className="text-xs text-[#9E9D9D]">{post.date}</p>
       </div>
     </div>
 
-    {post.title && <h3 className="font-bold font-custom-sans text-[16px] text-black">{post.title}</h3>}
-    <p className="text-[#0F1419] text-[16px] font-custom-sans whitespace-pre-line">{post.textContent}</p>
+    {post.title && <h3 className="font-bold font-custom-sans text-sm sm:text-base text-black">{post.title}</h3>}
+    <p className="text-[#0F1419] text-sm sm:text-base font-custom-sans whitespace-pre-line">{post.textContent}</p>
 
     {post.image && <img src={post.image || "/placeholder.svg"} alt="post" className="w-full h-auto rounded-lg" />}
 
@@ -97,21 +97,21 @@ const VideoPlayer = ({ src, isMain = false, onPlay }: { src: string; isMain?: bo
 
   return (
     <div
-      className={`relative rounded-[10px] overflow-hidden transform transition duration-300  hover:shadow-xl ${isMain ? "w-full mb-4" : "border border-gray-300 md:min-h-[230px] min-h-[200px] md:h-[230] h-[200px]"}`}
+      className={`relative rounded-lg sm:rounded-xl overflow-hidden transform transition duration-300 hover:shadow-xl ${isMain ? "w-full mb-3 sm:mb-4" : "border border-gray-300 min-h-[150px] sm:min-h-[180px] md:min-h-[200px] lg:min-h-[230px]"}`}
     >
       <div onClick={handleTogglePlay} className="w-full h-full group z-10 absolute cursor-pointer">
 
         {isPlaying ? (
           <div
-            className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-10 w-[70px] h-[70px] rounded-full border border-white flex items-center justify-center bg-black/40 transition ${isPlaying && isMain ? "opacity-0 group-hover:opacity-100" : "opacity-0 group-hover:opacity-100 w-[50px] h-[50px]"}`}
+            className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-10 w-12 h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 lg:w-[70px] lg:h-[70px] rounded-full border border-white flex items-center justify-center bg-black/40 transition ${isPlaying && isMain ? "opacity-0 group-hover:opacity-100" : "opacity-0 group-hover:opacity-100"}`}
           >
-            <span className={`text-white text-[22px] leading-[21px] ${isPlaying && isMain ? "" : "text-[14px] leading-[14px]"}`}>| |</span>
+            <span className={`text-white text-sm sm:text-base md:text-lg lg:text-[22px] leading-tight ${isPlaying && isMain ? "" : "text-xs sm:text-sm"}`}>| |</span>
           </div>
         ) : (
           <div
-            className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-10 w-[70px] h-[70px] rounded-full border border-white flex items-center justify-center bg-black/40 transition ${isPlaying && isMain ? "group-hover:opacity-100" : "group-hover:opacity-100 w-[50px] h-[50px]"}`}
+            className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-10 w-12 h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 lg:w-[70px] lg:h-[70px] rounded-full border border-white flex items-center justify-center bg-black/40 transition ${isPlaying && isMain ? "group-hover:opacity-100" : "group-hover:opacity-100"}`}
           >
-            <svg xmlns="http://www.w3.org/2000/svg" className={` w-7 h-7 text-white ${isPlaying && isMain ? "" : "w-5 h-5"} `} viewBox="0 0 25 40" fill="none">
+            <svg xmlns="http://www.w3.org/2000/svg" className={`w-5 h-5 sm:w-6 sm:h-6 md:w-7 md:h-7 lg:w-7 lg:h-7 text-white ${isPlaying && isMain ? "" : "w-4 h-4 sm:w-5 sm:h-5"} `} viewBox="0 0 25 40" fill="none">
               <path
                 d="M28.5 20L3 3V37L28.5 20Z"
                 stroke="currentColor"
@@ -126,10 +126,9 @@ const VideoPlayer = ({ src, isMain = false, onPlay }: { src: string; isMain?: bo
       <video
         ref={videoRef}
         src={src}
-
         loop
         playsInline
-        className={`w-full object-cover ${isMain ? "max-h-[680px] min-h-[250px]" : "min-h-[230px] h-full"} rounded-[10px]`}
+        className={`w-full object-cover ${isMain ? "max-h-[400px] sm:max-h-[500px] md:max-h-[600px] lg:max-h-[680px] min-h-[200px] sm:min-h-[250px]" : "min-h-[150px] sm:min-h-[180px] md:min-h-[200px] lg:min-h-[230px] h-full"} rounded-lg sm:rounded-xl`}
       />
     </div >
   )
@@ -189,19 +188,19 @@ const MediaPopup = ({
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 flex items-center justify-center bg-black/70 z-50 p-4">
-      <div className="relative bg-white rounded-2xl shadow-2xl p-4 w-full max-w-[85%] h-[90%] overflow-hidden">
-        {/* Close Button */}
+    <div className="fixed inset-0 flex items-center justify-center bg-black/70 z-50 p-2 sm:p-4">
+      <div className="relative bg-white rounded-xl sm:rounded-2xl shadow-2xl p-2 sm:p-4 w-full max-w-[95%] sm:max-w-[90%] md:max-w-[85%] h-[95%] sm:h-[90%] overflow-hidden">
+        {/* Close Button - Responsive */}
         <button
           onClick={onClose}
-          className="absolute top-5 right-5 text-3xl z-50 font-bold text-red-600 rounded-full bg-gray-200 p-1"
+          className="absolute top-2 right-2 sm:top-4 sm:right-4 text-xl sm:text-2xl md:text-3xl z-50 font-bold text-red-600 rounded-full bg-gray-200 p-1 sm:p-2 hover:bg-gray-300 transition-colors"
           aria-label="Close"
         >
-          <X />
+          <X className="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6" />
         </button>
 
-        {/* Media Container */}
-        <div className="relative w-full   flex items-center justify-center h-full bg-black rounded-lg overflow-hidden">
+        {/* Media Container - Responsive */}
+        <div className="relative w-full flex items-center justify-center h-full bg-black rounded-lg overflow-hidden">
           {mediaType === "video" ? (
             <video
               src={mediaItems[currentIndex]}
@@ -219,25 +218,25 @@ const MediaPopup = ({
             />
           )}
 
-          {/* Navigation Buttons */}
+          {/* Navigation Buttons - Responsive */}
           <button
             onClick={handlePrev}
-            className="absolute left-4 top-1/2 -translate-y-1/2 bg-black/50 text-white p-3 rounded-full hover:bg-black/70 transition focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 bg-black/50 text-white p-2 sm:p-3 rounded-full hover:bg-black/70 transition focus:outline-none focus:ring-2 focus:ring-blue-500"
             aria-label="Previous"
           >
-            <MoveLeft />
+            <MoveLeft className="w-4 h-4 sm:w-5 sm:h-5" />
           </button>
           <button
             onClick={handleNext}
-            className="absolute right-4 top-1/2 -translate-y-1/2 bg-black/50 text-white p-3 rounded-full hover:bg-black/70 transition focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 bg-black/50 text-white p-2 sm:p-3 rounded-full hover:bg-black/70 transition focus:outline-none focus:ring-2 focus:ring-blue-500"
             aria-label="Next"
           >
-            <MoveRight />
+            <MoveRight className="w-4 h-4 sm:w-5 sm:h-5" />
           </button>
         </div>
 
-        {/* Pagination */}
-        <div className="text-center mt-4 text-gray-600 text-sm font-medium">
+        {/* Pagination - Responsive */}
+        <div className="text-center mt-2 sm:mt-4 text-gray-600 text-xs sm:text-sm font-medium">
           {currentIndex + 1} / {mediaItems.length}
         </div>
       </div>
@@ -570,21 +569,21 @@ export default function MemorialPage() {
           <div className="mx-auto w-full">
             {timelineData.length > 0 ? (
               <div className="w-full">
-                {/* Timeline Header with Stats */}
+                {/* Timeline Header with Stats - Responsive */}
                 <motion.div
                   initial={{ opacity: 0, y: -20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.6, type: "spring" }}
-                  className="mb-8 text-center"
+                  className="mb-6 sm:mb-8 text-center"
                 >
                   <div className="inline-block">
-                    {/* Memorial Header Design */}
-                    <div className="flex items-center justify-center gap-6 mb-6">
+                    {/* Memorial Header Design - Responsive */}
+                    <div className="flex items-center justify-center gap-3 sm:gap-4 md:gap-6 mb-4 sm:mb-6">
                       <motion.div 
                         initial={{ width: 0 }}
-                        animate={{ width: '100px' }}
+                        animate={{ width: '60px' }}
                         transition={{ duration: 0.8, delay: 0.2 }}
-                        className="h-0.5 bg-gradient-to-r from-transparent via-[#425586]/30 to-[#425586]"
+                        className="h-0.5 bg-gradient-to-r from-transparent via-[#425586]/30 to-[#425586] sm:w-[80px] md:w-[100px]"
                       />
                       <motion.div
                         initial={{ scale: 0, rotate: -180 }}
@@ -593,22 +592,22 @@ export default function MemorialPage() {
                         className="relative"
                       >
                         <div className="absolute inset-0 bg-gradient-to-r from-[#425586] to-[#7B68EE] blur-2xl opacity-20 rounded-full"></div>
-                        <div className="relative bg-white p-4 rounded-full shadow-lg">
-                          <Heart className="w-8 h-8 text-[#425586]" />
+                        <div className="relative bg-white p-2 sm:p-3 md:p-4 rounded-full shadow-lg">
+                          <Heart className="w-5 h-5 sm:w-6 sm:h-6 md:w-8 md:h-8 text-[#425586]" />
                         </div>
                       </motion.div>
                       <motion.div
                         initial={{ width: 0 }}
-                        animate={{ width: '100px' }}
+                        animate={{ width: '60px' }}
                         transition={{ duration: 0.8, delay: 0.2 }}
-                        className="h-0.5 bg-gradient-to-l from-transparent via-[#425586]/30 to-[#425586]"
+                        className="h-0.5 bg-gradient-to-l from-transparent via-[#425586]/30 to-[#425586] sm:w-[80px] md:w-[100px]"
                       />
                     </div>
                     
-                    <h2 className="text-3xl font-bold text-gray-800 mb-2">
+                    <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-800 mb-2">
                       A Life Worth Remembering
                     </h2>
-                    <p className="text-base text-gray-600 font-light italic mb-3">
+                    <p className="text-sm sm:text-base text-gray-600 font-light italic mb-3 px-4">
                       Celebrating {timelineData.length} cherished moments
                       {timelineData.length > 0 && (() => {
                         const years = timelineData.map((t: any) => t.year || new Date().getFullYear());
@@ -619,9 +618,9 @@ export default function MemorialPage() {
                       })()}
                     </p>
                     
-                    {/* Memorial Quote */}
-                    <div className="max-w-2xl mx-auto mt-6 px-8">
-                      <p className="text-sm text-gray-500 text-center italic">
+                    {/* Memorial Quote - Responsive */}
+                    <div className="max-w-2xl mx-auto mt-4 sm:mt-6 px-4 sm:px-6 md:px-8">
+                      <p className="text-xs sm:text-sm text-gray-500 text-center italic">
                         "Every moment captured here represents a chapter in a remarkable journey, 
                         a legacy of love, laughter, and memories that will forever inspire those who follow."
                       </p>
@@ -629,14 +628,13 @@ export default function MemorialPage() {
                   </div>
                 </motion.div>
 
-                {/* Clean Infographic Timeline */}
-                <div className="relative max-w-5xl mx-auto px-8">
+                {/* Clean Infographic Timeline - Responsive */}
+                <div className="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
                   {/* Timeline Events */}
                   <div className="relative">
                     {timelineData
                       .sort((a: any, b: any) => (a.year || 0) - (b.year || 0))
                       .map((item: any, idx: number) => {
-                        const isEven = idx % 2 === 0;
                         const eventColor = getEventColor(item.title || '', item.description || '');
                         const eventIcon = getEventIcon(item.title || '', item.description || '');
                         
@@ -655,55 +653,56 @@ export default function MemorialPage() {
                               type: "spring",
                               stiffness: 100
                             }}
-                            className={`relative flex items-center ${idx === timelineData.length - 1 ? 'mb-6' : 'mb-12'} ${isEven ? 'flex-row' : 'flex-row-reverse'}`}
+                            className={`relative flex flex-col lg:flex-row items-center ${idx === timelineData.length - 1 ? 'mb-6' : 'mb-8 lg:mb-12'}`}
                           >
-                            {/* Content Card */}
+                            {/* Content Card - Mobile: Full width, Desktop: 5/12 */}
                             <motion.div 
-                              className={`w-5/12 ${isEven ? 'text-right pr-8' : 'text-left pl-8'}`}
-                              whileHover={{ x: isEven ? -10 : 10 }}
+                              className="w-full lg:w-5/12 text-center lg:text-left mb-4 lg:mb-0"
+                              whileHover={{ x: 0, y: -5 }}
                               transition={{ type: "spring", stiffness: 300 }}
                             >
                               <motion.div
-                                initial={{ x: isEven ? -50 : 50, opacity: 0 }}
-                                whileInView={{ x: 0, opacity: 1 }}
+                                initial={{ x: 0, y: 20, opacity: 0 }}
+                                whileInView={{ x: 0, y: 0, opacity: 1 }}
                                 transition={{ delay: idx * 0.1 + 0.2 }}
                               >
-                                {/* Memorial Card Content - Compact */}
-                                <div className={`bg-white/80 backdrop-blur-sm rounded-lg p-4 shadow-md border border-gray-100 hover:shadow-lg transition-all duration-300 ${isEven ? 'ml-auto' : 'mr-auto'} max-w-sm`}>
+                                {/* Memorial Card Content - Responsive */}
+                                <div className="bg-white/80 backdrop-blur-sm rounded-lg p-3 sm:p-4 shadow-md border border-gray-100 hover:shadow-lg transition-all duration-300 max-w-sm mx-auto lg:mx-0">
                                   {/* Year Badge */}
-                                  <div className={`inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gradient-to-r ${eventColor} bg-opacity-10 mb-3`}>
+                                  <div className={`inline-flex items-center gap-2 px-2 sm:px-3 py-1 rounded-full bg-gradient-to-r ${eventColor} bg-opacity-10 mb-2 sm:mb-3`}>
                                     <span className="text-xs font-bold text-gray-700 uppercase tracking-wider">
                                       {item.year || 'Timeless'}
                                     </span>
                                   </div>
                                   
                                   {/* Title */}
-                                  <h3 className="text-base font-bold text-gray-800 mb-1.5">
+                                  <h3 className="text-sm sm:text-base font-bold text-gray-800 mb-1 sm:mb-1.5">
                                     {item.title || 'A Cherished Memory'}
                                   </h3>
                                   
                                   {/* Description */}
-                                  <p className="text-gray-600 text-xs leading-relaxed italic">
+                                  <p className="text-gray-600 text-xs sm:text-sm leading-relaxed italic">
                                     {item.description || item.content || 'A beautiful moment that touched hearts and created lasting memories'}
                                   </p>
                                   
-                                  {/* Memorial Tags - Compact */}
-                                  <div className={`flex flex-wrap gap-1.5 mt-3 ${isEven ? 'justify-end' : 'justify-start'}`}>
+                                  {/* Memorial Tags - Responsive */}
+                                  <div className="flex flex-wrap gap-1 sm:gap-1.5 mt-2 sm:mt-3 justify-center lg:justify-start">
                                     {item.location && (
-                                      <span className="text-[10px] text-gray-500 flex items-center gap-0.5 bg-gray-50 px-1.5 py-0.5 rounded-full">
-                                        <MapPin className="w-2.5 h-2.5" />
-                                        {item.location}
+                                      <span className="text-[10px] sm:text-xs text-gray-500 flex items-center gap-0.5 bg-gray-50 px-1 sm:px-1.5 py-0.5 rounded-full">
+                                        <MapPin className="w-2 h-2 sm:w-2.5 sm:h-2.5" />
+                                        <span className="hidden sm:inline">{item.location}</span>
+                                        <span className="sm:hidden">Location</span>
                                       </span>
                                     )}
                                     {item.media?.length > 0 && (
-                                      <span className="text-[10px] text-gray-500 flex items-center gap-0.5 bg-gray-50 px-1.5 py-0.5 rounded-full">
-                                        <Camera className="w-2.5 h-2.5" />
+                                      <span className="text-[10px] sm:text-xs text-gray-500 flex items-center gap-0.5 bg-gray-50 px-1 sm:px-1.5 py-0.5 rounded-full">
+                                        <Camera className="w-2 h-2 sm:w-2.5 sm:h-2.5" />
                                         {item.media.length}
                                       </span>
                                     )}
                                     {/* Legacy Tag */}
-                                    <span className="text-[10px] text-[#425586] flex items-center gap-0.5 bg-[#425586]/5 px-1.5 py-0.5 rounded-full">
-                                      <Heart className="w-2.5 h-2.5" fill="currentColor" />
+                                    <span className="text-[10px] sm:text-xs text-[#425586] flex items-center gap-0.5 bg-[#425586]/5 px-1 sm:px-1.5 py-0.5 rounded-full">
+                                      <Heart className="w-2 h-2 sm:w-2.5 sm:h-2.5" fill="currentColor" />
                                       Remembered
                                     </span>
                                   </div>
@@ -711,16 +710,16 @@ export default function MemorialPage() {
                               </motion.div>
                             </motion.div>
 
-                            {/* Center Column - Connector and Circle */}
-                            <div className="w-2/12 relative flex justify-center">
-                              {/* Connector Shape (like in the image) */}
+                            {/* Center Column - Connector and Circle - Responsive */}
+                            <div className="w-full lg:w-2/12 relative flex justify-center lg:justify-center">
+                              {/* Connector Shape - Hidden on mobile, visible on desktop */}
                               {idx < timelineData.length - 1 && (
                                 <motion.div
                                   initial={{ opacity: 0, scaleY: 0 }}
                                   whileInView={{ opacity: 1, scaleY: 1 }}
                                   viewport={{ once: true }}
                                   transition={{ delay: idx * 0.15 + 0.3, duration: 0.8, ease: "easeInOut" }}
-                                  className="absolute top-full left-1/2 transform -translate-x-1/2 w-0.5 h-12"
+                                  className="hidden lg:block absolute top-full left-1/2 transform -translate-x-1/2 w-0.5 h-12"
                                   style={{ 
                                     background: `linear-gradient(180deg, ${connectorGradient.from} 0%, ${connectorGradient.to} 100%)`,
                                     zIndex: 0,
@@ -729,20 +728,20 @@ export default function MemorialPage() {
                                 />
                               )}
 
-                              {/* Circle Node */}
+                              {/* Circle Node - Responsive */}
                               <motion.div
-                                whileHover={{ scale: 1.2 }}
+                                whileHover={{ scale: 1.1 }}
                                 className="relative z-10"
                               >
-                                {/* Outer dashed circle */}
+                                {/* Outer dashed circle - Smaller on mobile */}
                                 <div 
-                                  className="absolute -inset-4 rounded-full border-2 border-dashed border-[#7B68EE]/30"
+                                  className="absolute -inset-2 sm:-inset-3 lg:-inset-4 rounded-full border-2 border-dashed border-[#7B68EE]/30"
                                   style={{
                                     animation: 'rotate 20s linear infinite'
                                   }}
                                 />
                                 
-                                {/* Main circle */}
+                                {/* Main circle - Responsive sizing */}
                                 <motion.div
                                   initial={{ scale: 0 }}
                                   whileInView={{ scale: 1 }}
@@ -752,18 +751,18 @@ export default function MemorialPage() {
                                     type: "spring",
                                     stiffness: 200
                                   }}
-                                  className="w-16 h-16 bg-white rounded-full shadow-lg border-2 border-gray-100 flex items-center justify-center relative overflow-hidden group cursor-pointer"
+                                  className="w-12 h-12 sm:w-14 sm:h-14 lg:w-16 lg:h-16 bg-white rounded-full shadow-lg border-2 border-gray-100 flex items-center justify-center relative overflow-hidden group cursor-pointer"
                                 >
                                   {/* Background gradient on hover */}
                                   <div className={`absolute inset-0 bg-gradient-to-br ${eventColor} opacity-0 group-hover:opacity-10 transition-opacity duration-300`} />
                                   
-                                  {/* Icon */}
+                                  {/* Icon - Responsive sizing */}
                                   <motion.div
                                     whileHover={{ rotate: 360 }}
                                     transition={{ duration: 0.6 }}
                                     className="relative z-10"
                                   >
-                                    <div className="text-[#425586]">
+                                    <div className="text-[#425586] w-4 h-4 sm:w-5 sm:h-5 lg:w-5 lg:h-5">
                                       {eventIcon}
                                     </div>
                                   </motion.div>
@@ -771,8 +770,8 @@ export default function MemorialPage() {
                               </motion.div>
                             </div>
 
-                            {/* Empty space for opposite side */}
-                            <div className="w-5/12" />
+                            {/* Empty space for opposite side - Hidden on mobile */}
+                            <div className="hidden lg:block w-5/12" />
                           </motion.div>
                         );
                       })}
@@ -853,35 +852,35 @@ export default function MemorialPage() {
               </div>
             )}
 
-            {/* Posts/Stories Section */}
+            {/* Posts/Stories Section - Responsive */}
             {galleryData.filter((item: any) => item?.fileType === "text").length > 0 && (
-              <div className="mt-20">
-                <div className="text-center mb-12">
-                  <h3 className="text-2xl font-bold text-gray-800 mb-4">Shared Stories</h3>
-                  <p className="text-gray-600">Personal thoughts and memories shared over time</p>
+              <div className="mt-12 sm:mt-16 lg:mt-20">
+                <div className="text-center mb-8 sm:mb-10 lg:mb-12">
+                  <h3 className="text-xl sm:text-2xl font-bold text-gray-800 mb-2 sm:mb-4">Shared Stories</h3>
+                  <p className="text-sm sm:text-base text-gray-600 px-4">Personal thoughts and memories shared over time</p>
                 </div>
                 
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
                   {galleryData
                     .filter((item: any) => item?.fileType === "text")
                     .map((post, index) => (
                       <div key={index} className="transform hover:scale-105 transition-all duration-300">
-                        <div className="bg-white/80 backdrop-blur-sm rounded-2xl p-6 shadow-lg border border-white/40 hover:shadow-xl">
-                          <div className="flex items-start gap-3 mb-4">
-                            <div className="w-10 h-10 rounded-full bg-gradient-to-r from-[#425586] to-[#7B68EE] flex items-center justify-center">
-                              <User className="w-5 h-5 text-white" />
+                        <div className="bg-white/80 backdrop-blur-sm rounded-xl sm:rounded-2xl p-4 sm:p-6 shadow-lg border border-white/40 hover:shadow-xl">
+                          <div className="flex items-start gap-3 mb-3 sm:mb-4">
+                            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-gradient-to-r from-[#425586] to-[#7B68EE] flex items-center justify-center">
+                              <User className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
                             </div>
                             <div>
-                              <p className="font-semibold text-gray-800">{post.name || profileData?.name}</p>
+                              <p className="font-semibold text-gray-800 text-sm sm:text-base">{post.name || profileData?.name}</p>
                               <p className="text-xs text-gray-500">{post.date}</p>
                             </div>
                           </div>
                           
                           {post.title && (
-                            <h4 className="font-bold text-gray-800 mb-3">{post.title}</h4>
+                            <h4 className="font-bold text-gray-800 mb-2 sm:mb-3 text-sm sm:text-base">{post.title}</h4>
                           )}
                           
-                          <p className="text-gray-700 leading-relaxed text-sm">
+                          <p className="text-gray-700 leading-relaxed text-xs sm:text-sm">
                             {post.textContent}
                           </p>
                           
@@ -889,7 +888,7 @@ export default function MemorialPage() {
                             <img 
                               src={post.image} 
                               alt="Story" 
-                              className="w-full h-48 object-cover rounded-xl mt-4" 
+                              className="w-full h-32 sm:h-40 md:h-48 object-cover rounded-lg sm:rounded-xl mt-3 sm:mt-4" 
                             />
                           )}
                         </div>
@@ -909,7 +908,7 @@ export default function MemorialPage() {
                 isMain
               />
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 mt-4">
               {galleryData
                 .filter((item: any) => item?.fileType === "video")
                 .slice(1)
@@ -924,7 +923,7 @@ export default function MemorialPage() {
       case "tab3":
         return (
           <>
-            <div className="grid xl:grid-cols-[59.6%_auto] md:grid-cols-2 grid-cols-1 md:gap-4 gap-2 md:mb-5 mb-2 mx-auto">
+            <div className="grid grid-cols-1 lg:grid-cols-[60%_40%] gap-3 sm:gap-4 mb-4 sm:mb-6">
               <div className="w-full" onDoubleClick={() => openPopup("image", 0)}>
                 <img
                   src={
@@ -932,10 +931,10 @@ export default function MemorialPage() {
                     "/placeholder.svg"
                   }
                   alt="Gallery Image 1"
-                  className="w-full md:h-190 h-full object-cover rounded-[10px] shadow-lg transform transition duration-300 hover:scale-103 hover:shadow-xl"
+                  className="w-full h-48 sm:h-64 md:h-80 lg:h-96 object-cover rounded-lg sm:rounded-xl shadow-lg transform transition duration-300 hover:scale-105 hover:shadow-xl"
                 />
               </div>
-              <div className="grid w-full md:grid-cols-2 grid-cols-2 md:gap-4 gap-2 mx-auto">
+              <div className="grid w-full grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-2 sm:gap-3 lg:gap-4">
                 {galleryData
                   .filter((item: any) => item?.fileType === "image")
                   .slice(1, 7)
@@ -944,13 +943,13 @@ export default function MemorialPage() {
                       <img
                         src={item?.downloadUrl}
                         alt={`Gallery Image ${idx + 2}`}
-                        className="w-full h-40 md:h-60 object-cover rounded-[10px] shadow-lg transform transition duration-300 hover:scale-103 hover:shadow-xl"
+                        className="w-full h-24 sm:h-32 md:h-40 lg:h-48 object-cover rounded-lg sm:rounded-xl shadow-lg transform transition duration-300 hover:scale-105 hover:shadow-xl"
                       />
                     </div>
                   ))}
               </div>
             </div>
-            <div className="grid xl:grid-cols-5 md:grid-cols-4 grid-cols-2 md:gap-4 gap-2 mx-auto">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2 sm:gap-3 md:gap-4">
               {galleryData
                 .filter((item: any) => item?.fileType === "image")
                 .slice(7)
@@ -959,8 +958,7 @@ export default function MemorialPage() {
                     <img
                       src={src.downloadUrl || "/placeholder.svg"}
                       alt={`Gallery Image ${idx + 8}`}
-                      className={`w-full object-cover rounded-[10px] shadow-lg transform transition duration-300 hover:scale-103 hover:shadow-xl ${idx < 5 ? "h-60" : "xl:h-110 h-60"
-                        }`}
+                      className="w-full h-24 sm:h-32 md:h-40 lg:h-48 xl:h-56 object-cover rounded-lg sm:rounded-xl shadow-lg transform transition duration-300 hover:scale-105 hover:shadow-xl"
                     />
                   </div>
                 ))}
@@ -969,7 +967,7 @@ export default function MemorialPage() {
         )
       case "tab4":
         return (
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
             {galleryData
               ?.filter((item: any) => item?.fileType === "audio")
               .map((audio) => (
@@ -1044,75 +1042,75 @@ export default function MemorialPage() {
       {/* Enhanced Navigation */}
       <NavEnhanced className="bg-white shadow-sm" menuColorClass="!text-[#0F1419]" />
       
-      {/* Floating Action Bar */}
-      <div className={`fixed top-24 right-6 z-40 flex items-center gap-3 transition-all duration-500 ${scrolled ? 'translate-y-0 opacity-100' : '-translate-y-full opacity-0'}`}>
+      {/* Floating Action Bar - Responsive */}
+      <div className={`fixed top-20 sm:top-24 right-2 sm:right-4 lg:right-6 z-40 flex flex-col sm:flex-row items-end sm:items-center gap-2 sm:gap-3 transition-all duration-500 ${scrolled ? 'translate-y-0 opacity-100' : '-translate-y-full opacity-0'}`}>
         {/* View Counter */}
-        <div className="bg-white/95 backdrop-blur-sm px-5 py-3 rounded-full shadow-xl flex items-center gap-2 border border-gray-100">
-          <Eye className="w-5 h-5 text-gray-600" />
-          <span className="text-sm font-semibold text-gray-700">{viewCount.toLocaleString()} views</span>
+        <div className="bg-white/95 backdrop-blur-sm px-3 sm:px-5 py-2 sm:py-3 rounded-full shadow-xl flex items-center gap-1 sm:gap-2 border border-gray-100">
+          <Eye className="w-4 h-4 sm:w-5 sm:h-5 text-gray-600" />
+          <span className="text-xs sm:text-sm font-semibold text-gray-700">{viewCount.toLocaleString()} views</span>
         </div>
         
         {/* Like Button */}
         <button
           onClick={handleLike}
-          className={`bg-white/95 backdrop-blur-sm px-5 py-3 rounded-full shadow-xl flex items-center gap-2 transition-all border border-gray-100 hover:scale-105 ${
+          className={`bg-white/95 backdrop-blur-sm px-3 sm:px-5 py-2 sm:py-3 rounded-full shadow-xl flex items-center gap-1 sm:gap-2 transition-all border border-gray-100 hover:scale-105 ${
             isLiked ? 'text-red-500' : 'text-gray-600 hover:text-red-500'
           }`}
         >
-          <Heart className={`w-5 h-5 ${isLiked ? 'fill-current' : ''}`} />
-          <span className="text-sm font-semibold">{likeCount}</span>
+          <Heart className={`w-4 h-4 sm:w-5 sm:h-5 ${isLiked ? 'fill-current' : ''}`} />
+          <span className="text-xs sm:text-sm font-semibold">{likeCount}</span>
         </button>
         
         {/* Share Button */}
         <div className="relative">
           <button
             onClick={() => setShowShareMenu(!showShareMenu)}
-            className="bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white px-5 py-3 rounded-full shadow-xl flex items-center gap-2 hover:shadow-2xl transition-all hover:scale-105"
+            className="bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white px-3 sm:px-5 py-2 sm:py-3 rounded-full shadow-xl flex items-center gap-1 sm:gap-2 hover:shadow-2xl transition-all hover:scale-105"
           >
-            <Share2 className="w-5 h-5" />
-            <span className="text-sm font-semibold">Share</span>
+            <Share2 className="w-4 h-4 sm:w-5 sm:h-5" />
+            <span className="text-xs sm:text-sm font-semibold hidden sm:inline">Share</span>
           </button>
           
           {showShareMenu && (
-            <div className="absolute top-14 right-0 bg-white rounded-xl shadow-2xl p-2 min-w-[220px] animate-fadeIn border border-gray-100">
+            <div className="absolute top-12 sm:top-14 right-0 bg-white rounded-xl shadow-2xl p-2 min-w-[200px] sm:min-w-[220px] animate-fadeIn border border-gray-100">
               <button
                 onClick={() => handleShare('facebook')}
-                className="w-full px-4 py-3 flex items-center gap-3 hover:bg-blue-50 rounded-lg transition-colors"
+                className="w-full px-3 sm:px-4 py-2 sm:py-3 flex items-center gap-2 sm:gap-3 hover:bg-blue-50 rounded-lg transition-colors"
               >
-                <Facebook className="w-5 h-5 text-blue-600" />
-                <span className="font-medium">Facebook</span>
+                <Facebook className="w-4 h-4 sm:w-5 sm:h-5 text-blue-600" />
+                <span className="text-sm sm:text-base font-medium">Facebook</span>
               </button>
               <button
                 onClick={() => handleShare('twitter')}
-                className="w-full px-4 py-3 flex items-center gap-3 hover:bg-sky-50 rounded-lg transition-colors"
+                className="w-full px-3 sm:px-4 py-2 sm:py-3 flex items-center gap-2 sm:gap-3 hover:bg-sky-50 rounded-lg transition-colors"
               >
-                <Twitter className="w-5 h-5 text-sky-500" />
-                <span className="font-medium">Twitter</span>
+                <Twitter className="w-4 h-4 sm:w-5 sm:h-5 text-sky-500" />
+                <span className="text-sm sm:text-base font-medium">Twitter</span>
               </button>
               <button
                 onClick={() => handleShare('linkedin')}
-                className="w-full px-4 py-3 flex items-center gap-3 hover:bg-blue-50 rounded-lg transition-colors"
+                className="w-full px-3 sm:px-4 py-2 sm:py-3 flex items-center gap-2 sm:gap-3 hover:bg-blue-50 rounded-lg transition-colors"
               >
-                <Linkedin className="w-5 h-5 text-blue-700" />
-                <span className="font-medium">LinkedIn</span>
+                <Linkedin className="w-4 h-4 sm:w-5 sm:h-5 text-blue-700" />
+                <span className="text-sm sm:text-base font-medium">LinkedIn</span>
               </button>
               <div className="border-t my-2"></div>
               <button
                 onClick={handleCopyLink}
-                className="w-full px-4 py-3 flex items-center gap-3 hover:bg-gray-50 rounded-lg transition-colors"
+                className="w-full px-3 sm:px-4 py-2 sm:py-3 flex items-center gap-2 sm:gap-3 hover:bg-gray-50 rounded-lg transition-colors"
               >
-                <Link2 className="w-5 h-5 text-gray-600" />
-                <span className="font-medium">Copy Link</span>
+                <Link2 className="w-4 h-4 sm:w-5 sm:h-5 text-gray-600" />
+                <span className="text-sm sm:text-base font-medium">Copy Link</span>
               </button>
             </div>
           )}
         </div>
       </div>
       
-      {/* Hero Section with Parallax Effect */}
-      <div className="relative pt-20">
+      {/* Hero Section with Parallax Effect - Responsive */}
+      <div className="relative pt-16 sm:pt-20">
         <div 
-          className="relative h-[450px] md:h-[550px] w-full overflow-hidden bg-gradient-to-b from-[#425586] to-[#2a3654]"
+          className="relative h-[400px] sm:h-[450px] md:h-[500px] lg:h-[550px] w-full overflow-hidden bg-gradient-to-b from-[#425586] to-[#2a3654]"
           style={{ transform: `translateY(${scrolled ? '0' : '0'}px)` }}
         >
           {hasBackgroundImages ? (
@@ -1135,14 +1133,14 @@ export default function MemorialPage() {
             </div>
           )}
           
-          {/* Profile Section Overlay */}
-          <div className="absolute bottom-0 left-0 right-0 p-8">
+          {/* Profile Section Overlay - Responsive */}
+          <div className="absolute bottom-0 left-0 right-0 p-4 sm:p-6 lg:p-8">
             <div className="max-w-7xl mx-auto">
-              <div className="flex flex-col md:flex-row items-center md:items-end gap-6">
-                {/* Profile Image */}
+              <div className="flex flex-col sm:flex-row items-center sm:items-end gap-4 sm:gap-6">
+                {/* Profile Image - Responsive */}
                 <div className="relative group">
                   <div className="absolute -inset-1 bg-gradient-to-r from-[#425586] to-[#7B68EE] rounded-full blur opacity-75 group-hover:opacity-100 transition duration-1000 group-hover:duration-200"></div>
-                  <div className="relative w-36 h-36 md:w-44 md:h-44 rounded-full border-4 border-white shadow-2xl overflow-hidden bg-white">
+                  <div className="relative w-24 h-24 sm:w-32 sm:h-32 md:w-36 md:h-36 lg:w-44 lg:h-44 rounded-full border-2 sm:border-4 border-white shadow-2xl overflow-hidden bg-white">
                     {(profileData?.profileImage?.downloadUrl || profileData?.profile?.avatar) ? (
                       <img 
                         src={profileData?.profileImage?.downloadUrl || profileData?.profile?.avatar}
@@ -1151,7 +1149,7 @@ export default function MemorialPage() {
                       />
                     ) : (
                       <div className="w-full h-full bg-gradient-to-br from-[#425586] to-[#2a3654] flex items-center justify-center">
-                        <span className="text-white text-5xl font-bold">
+                        <span className="text-white text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold">
                           {profileData?.name?.charAt(0) || 'M'}
                         </span>
                       </div>
@@ -1159,49 +1157,51 @@ export default function MemorialPage() {
                   </div>
                 </div>
                 
-                {/* Profile Info */}
-                <div className="text-center md:text-left flex-1">
-                  <h1 className="text-4xl md:text-6xl font-bold text-white mb-3 drop-shadow-2xl">
+                {/* Profile Info - Responsive */}
+                <div className="text-center sm:text-left flex-1">
+                  <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-bold text-white mb-2 sm:mb-3 drop-shadow-2xl">
                     {profileData?.name || 'Memorial'}
                   </h1>
                   {profileData?.dateOfBirth && (
-                    <div className="flex items-center gap-3 text-white/95 text-xl justify-center md:justify-start mb-3">
-                      <Sparkles className="w-6 h-6" />
-                      <p>
-                        {new Date(profileData.dateOfBirth).toLocaleDateString('en-US', { 
-                          month: 'long', 
-                          day: 'numeric', 
-                          year: 'numeric' 
-                        })} - {profileData?.dateOfDeath ? new Date(profileData.dateOfDeath).toLocaleDateString('en-US', {
-                          month: 'long',
-                          day: 'numeric',
-                          year: 'numeric'
-                        }) : 'Present'}
-                      </p>
+                    <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-3 text-white/95 text-sm sm:text-base md:text-lg lg:text-xl justify-center sm:justify-start mb-2 sm:mb-3">
+                      <div className="flex items-center gap-2">
+                        <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6" />
+                        <p className="text-center sm:text-left">
+                          {new Date(profileData.dateOfBirth).toLocaleDateString('en-US', { 
+                            month: 'long', 
+                            day: 'numeric', 
+                            year: 'numeric' 
+                          })} - {profileData?.dateOfDeath ? new Date(profileData.dateOfDeath).toLocaleDateString('en-US', {
+                            month: 'long',
+                            day: 'numeric',
+                            year: 'numeric'
+                          }) : 'Present'}
+                        </p>
+                      </div>
                     </div>
                   )}
                   {profileData?.quote && (
-                    <div className="mt-4 relative max-w-2xl">
-                      <Quote className="w-8 h-8 text-white/50 absolute -top-2 -left-3" />
-                      <p className="text-white/95 italic text-xl pl-8">{profileData.quote}</p>
+                    <div className="mt-3 sm:mt-4 relative max-w-2xl">
+                      <Quote className="w-5 h-5 sm:w-6 sm:h-6 md:w-8 md:h-8 text-white/50 absolute -top-1 sm:-top-2 -left-2 sm:-left-3" />
+                      <p className="text-white/95 italic text-sm sm:text-base md:text-lg lg:text-xl pl-6 sm:pl-8">{profileData.quote}</p>
                     </div>
                   )}
                 </div>
               </div>
               
-              {/* Stats Bar */}
-              <div className="flex flex-wrap items-center gap-6 mt-6 justify-center md:justify-start">
-                <div className="flex items-center gap-2 bg-white/20 backdrop-blur-sm px-4 py-2 rounded-full">
-                  <Camera className="w-5 h-5 text-white" />
-                  <span className="text-white font-semibold">{galleryData.filter((i: any) => i.fileType === 'image').length} Photos</span>
+              {/* Stats Bar - Responsive */}
+              <div className="flex flex-wrap items-center gap-3 sm:gap-4 md:gap-6 mt-4 sm:mt-6 justify-center sm:justify-start">
+                <div className="flex items-center gap-1 sm:gap-2 bg-white/20 backdrop-blur-sm px-2 sm:px-3 md:px-4 py-1 sm:py-2 rounded-full">
+                  <Camera className="w-3 h-3 sm:w-4 sm:h-4 md:w-5 md:h-5 text-white" />
+                  <span className="text-white font-semibold text-xs sm:text-sm md:text-base">{galleryData.filter((i: any) => i.fileType === 'image').length} Photos</span>
                 </div>
-                <div className="flex items-center gap-2 bg-white/20 backdrop-blur-sm px-4 py-2 rounded-full">
-                  <Film className="w-5 h-5 text-white" />
-                  <span className="text-white font-semibold">{galleryData.filter((i: any) => i.fileType === 'video').length} Videos</span>
+                <div className="flex items-center gap-1 sm:gap-2 bg-white/20 backdrop-blur-sm px-2 sm:px-3 md:px-4 py-1 sm:py-2 rounded-full">
+                  <Film className="w-3 h-3 sm:w-4 sm:h-4 md:w-5 md:h-5 text-white" />
+                  <span className="text-white font-semibold text-xs sm:text-sm md:text-base">{galleryData.filter((i: any) => i.fileType === 'video').length} Videos</span>
                 </div>
-                <div className="flex items-center gap-2 bg-white/20 backdrop-blur-sm px-4 py-2 rounded-full">
-                  <Clock className="w-5 h-5 text-white" />
-                  <span className="text-white font-semibold">{timelineData.length} Memories</span>
+                <div className="flex items-center gap-1 sm:gap-2 bg-white/20 backdrop-blur-sm px-2 sm:px-3 md:px-4 py-1 sm:py-2 rounded-full">
+                  <Clock className="w-3 h-3 sm:w-4 sm:h-4 md:w-5 md:h-5 text-white" />
+                  <span className="text-white font-semibold text-xs sm:text-sm md:text-base">{timelineData.length} Memories</span>
                 </div>
               </div>
             </div>
@@ -1209,46 +1209,46 @@ export default function MemorialPage() {
         </div>
       </div>
 
-      {/* Main Content */}
-      <div className="max-w-7xl mx-auto px-4 py-12">
-        <div className="flex flex-col lg:flex-row gap-8">
-          {/* Left Sidebar */}
-          <div className="lg:w-1/4">
-            <div className="lg:sticky lg:top-24 space-y-6">
-              {/* About Card */}
-              <div className="bg-white rounded-2xl shadow-xl p-6">
-                <h3 className="text-xl font-bold mb-4 text-[#425586] flex items-center gap-2">
-                  <Info className="w-5 h-5" />
+      {/* Main Content - Responsive */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+        <div className="flex flex-col xl:flex-row gap-6 lg:gap-8">
+          {/* Left Sidebar - Responsive */}
+          <div className="xl:w-1/4 order-2 xl:order-1">
+            <div className="xl:sticky xl:top-24 space-y-4 sm:space-y-6">
+              {/* About Card - Responsive */}
+              <div className="bg-white rounded-xl sm:rounded-2xl shadow-lg sm:shadow-xl p-4 sm:p-6">
+                <h3 className="text-lg sm:text-xl font-bold mb-3 sm:mb-4 text-[#425586] flex items-center gap-2">
+                  <Info className="w-4 h-4 sm:w-5 sm:h-5" />
                   About
                 </h3>
-                <p className="text-gray-600 leading-relaxed">
+                <p className="text-gray-600 leading-relaxed text-sm sm:text-base">
                   {profileData?.bio || profileData?.description || profileData?.profile?.bio || 'No description available'}
                 </p>
                 
                 {profileData?.dateOfBirth && (
-                  <div className="mt-6 space-y-3">
-                    <div className="flex items-center gap-3">
-                      <Calendar className="w-5 h-5 text-[#425586]" />
-                      <span className="text-gray-600">Born {new Date(profileData.dateOfBirth).toLocaleDateString()}</span>
+                  <div className="mt-4 sm:mt-6 space-y-2 sm:space-y-3">
+                    <div className="flex items-center gap-2 sm:gap-3">
+                      <Calendar className="w-4 h-4 sm:w-5 sm:h-5 text-[#425586] flex-shrink-0" />
+                      <span className="text-gray-600 text-sm sm:text-base">Born {new Date(profileData.dateOfBirth).toLocaleDateString()}</span>
                     </div>
                     {(profileData?.address || profileData?.location) && (
-                      <div className="flex items-center gap-3">
-                        <MapPin className="w-5 h-5 text-[#425586]" />
-                        <span className="text-gray-600">{profileData.address || profileData.location}</span>
+                      <div className="flex items-center gap-2 sm:gap-3">
+                        <MapPin className="w-4 h-4 sm:w-5 sm:h-5 text-[#425586] flex-shrink-0" />
+                        <span className="text-gray-600 text-sm sm:text-base">{profileData.address || profileData.location}</span>
                       </div>
                     )}
                   </div>
                 )}
               </div>
 
-              {/* QR Code Section */}
-              <div className="bg-white rounded-2xl shadow-xl p-6">
-                <h3 className="text-xl font-bold mb-4 text-[#425586] flex items-center gap-2">
-                  <QrCode className="w-5 h-5" />
+              {/* QR Code Section - Responsive */}
+              <div className="bg-white rounded-xl sm:rounded-2xl shadow-lg sm:shadow-xl p-4 sm:p-6">
+                <h3 className="text-lg sm:text-xl font-bold mb-3 sm:mb-4 text-[#425586] flex items-center gap-2">
+                  <QrCode className="w-4 h-4 sm:w-5 sm:h-5" />
                   Share This Profile
                 </h3>
                 <div className="text-center">
-                  <div className="inline-block p-4 bg-gray-50 rounded-xl">
+                  <div className="inline-block p-3 sm:p-4 bg-gray-50 rounded-lg sm:rounded-xl">
                     <QRCode 
                       value={generateShareUrl()}
                       size={150}
@@ -1257,7 +1257,7 @@ export default function MemorialPage() {
                       bgColor="#ffffff"
                     />
                   </div>
-                  <p className="text-sm text-gray-600 mt-3">
+                  <p className="text-xs sm:text-sm text-gray-600 mt-2 sm:mt-3">
                     Scan to view this memorial profile
                   </p>
                 </div>
@@ -1265,16 +1265,16 @@ export default function MemorialPage() {
             </div>
           </div>
 
-          {/* Main Content Area */}
-          <div className="lg:w-3/4">
-            {/* Enhanced Tabs */}
-            <div className="bg-white rounded-2xl shadow-xl p-6 mb-8">
-              <div className="flex flex-wrap gap-3 justify-center">
+          {/* Main Content Area - Responsive */}
+          <div className="xl:w-3/4 order-1 xl:order-2">
+            {/* Enhanced Tabs - Responsive */}
+            <div className="bg-white rounded-xl sm:rounded-2xl shadow-lg sm:shadow-xl p-4 sm:p-6 mb-6 sm:mb-8">
+              <div className="flex flex-wrap gap-2 sm:gap-3 justify-center">
                 {TABS_CONFIG.map((tab) => (
                   <button
                     key={tab.id}
                     onClick={() => setActiveTab(tab.id)}
-                    className={`group px-6 py-3 rounded-xl font-semibold transition-all duration-300 flex items-center gap-2 ${
+                    className={`group px-3 sm:px-4 md:px-6 py-2 sm:py-3 rounded-lg sm:rounded-xl font-semibold transition-all duration-300 flex items-center gap-1 sm:gap-2 text-xs sm:text-sm md:text-base ${
                       activeTab === tab.id
                         ? `bg-gradient-to-r ${tab.color} text-white shadow-lg scale-105`
                         : 'bg-gray-100 text-gray-600 hover:bg-gray-200 hover:scale-105'
@@ -1283,105 +1283,107 @@ export default function MemorialPage() {
                     <span className={`transition-transform duration-300 ${activeTab === tab.id ? 'scale-110' : 'group-hover:scale-110'}`}>
                       {tab.icon}
                     </span>
-                    {tab.label}
+                    <span className="hidden sm:inline">{tab.label}</span>
+                    <span className="sm:hidden">{tab.label.split(' ')[0]}</span>
                   </button>
                 ))}
               </div>
             </div>
 
-            {/* Tab Content */}
-            <div className="bg-white rounded-2xl shadow-xl p-8 min-h-[600px]">
+            {/* Tab Content - Responsive */}
+            <div className="bg-white rounded-xl sm:rounded-2xl shadow-lg sm:shadow-xl p-4 sm:p-6 lg:p-8 min-h-[400px] sm:min-h-[500px] lg:min-h-[600px]">
               {renderTabContent()}
             </div>
           </div>
         </div>
       </div>
 
-      {/* Memorial Messages Section */}
-      <div className="max-w-7xl mx-auto px-4 py-12">
-        <div className="bg-white rounded-2xl shadow-xl p-8">
-          <div className="flex items-center justify-between mb-8">
-            <h2 className="text-3xl font-bold text-[#425586] flex items-center gap-3">
-              <MessageCircle className="w-8 h-8" />
+      {/* Memorial Messages Section - Responsive */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+        <div className="bg-white rounded-xl sm:rounded-2xl shadow-lg sm:shadow-xl p-4 sm:p-6 lg:p-8">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 sm:gap-0 mb-6 sm:mb-8">
+            <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-[#425586] flex items-center gap-2 sm:gap-3">
+              <MessageCircle className="w-6 h-6 sm:w-7 sm:h-7 md:w-8 md:h-8" />
               Memorial Messages
             </h2>
             <button
               onClick={() => setShowAddMessage(true)}
-              className="px-6 py-3 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-xl hover:shadow-lg transition-all flex items-center gap-2"
+              className="px-4 sm:px-6 py-2 sm:py-3 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-lg sm:rounded-xl hover:shadow-lg transition-all flex items-center gap-2 text-sm sm:text-base"
             >
-              <Send className="w-5 h-5" />
-              Add Message
+              <Send className="w-4 h-4 sm:w-5 sm:h-5" />
+              <span className="hidden sm:inline">Add Message</span>
+              <span className="sm:hidden">Add</span>
             </button>
           </div>
 
-          {/* Messages Grid */}
+          {/* Messages Grid - Responsive */}
           {memorialMessages && memorialMessages.length > 0 ? (
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
               {memorialMessages.map((msg) => (
                 <motion.div
                   key={msg._id}
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="bg-gradient-to-br from-gray-50 to-white p-6 rounded-xl border border-gray-100 hover:shadow-lg transition-all"
+                  className="bg-gradient-to-br from-gray-50 to-white p-4 sm:p-6 rounded-lg sm:rounded-xl border border-gray-100 hover:shadow-lg transition-all"
                 >
-                  <div className="flex items-start gap-3 mb-4">
-                    <div className="w-10 h-10 bg-gradient-to-r from-[#425586] to-[#7B68EE] rounded-full flex items-center justify-center text-white font-bold">
+                  <div className="flex items-start gap-3 mb-3 sm:mb-4">
+                    <div className="w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-r from-[#425586] to-[#7B68EE] rounded-full flex items-center justify-center text-white font-bold text-sm sm:text-base">
                       {msg.name.charAt(0).toUpperCase()}
                     </div>
                     <div>
-                      <h4 className="font-semibold text-gray-800">{msg.name}</h4>
+                      <h4 className="font-semibold text-gray-800 text-sm sm:text-base">{msg.name}</h4>
                       <p className="text-xs text-gray-500">
                         {new Date(msg.createdAt).toLocaleDateString()}
                       </p>
                     </div>
                   </div>
-                  <p className="text-gray-700 leading-relaxed">{msg.message}</p>
+                  <p className="text-gray-700 leading-relaxed text-sm sm:text-base">{msg.message}</p>
                 </motion.div>
               ))}
             </div>
           ) : (
-            <div className="text-center py-12">
-              <MessageCircle className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-              <p className="text-gray-500 mb-4">No messages yet. Be the first to leave a memorial message.</p>
+            <div className="text-center py-8 sm:py-12">
+              <MessageCircle className="w-12 h-12 sm:w-16 sm:h-16 text-gray-300 mx-auto mb-3 sm:mb-4" />
+              <p className="text-gray-500 mb-4 text-sm sm:text-base">No messages yet. Be the first to leave a memorial message.</p>
             </div>
           )}
         </div>
       </div>
 
-      {/* Add Message Modal */}
+      {/* Add Message Modal - Responsive */}
       {showAddMessage && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-2 sm:p-4">
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="bg-white rounded-2xl shadow-2xl p-8 max-w-md w-full"
+            className="bg-white rounded-xl sm:rounded-2xl shadow-2xl p-4 sm:p-6 md:p-8 max-w-sm sm:max-w-md w-full max-h-[90vh] overflow-y-auto"
           >
-            <h3 className="text-2xl font-bold text-[#425586] mb-6">Leave a Memorial Message</h3>
-            <div className="space-y-4">
+            <h3 className="text-lg sm:text-xl md:text-2xl font-bold text-[#425586] mb-4 sm:mb-6">Leave a Memorial Message</h3>
+            <div className="space-y-3 sm:space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Your Name</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1 sm:mb-2">Your Name</label>
                 <input
                   type="text"
                   value={newMessage.name}
                   onChange={(e) => setNewMessage({ ...newMessage, name: e.target.value })}
-                  className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 transition-all"
+                  className="w-full px-3 sm:px-4 py-2 sm:py-3 rounded-lg border border-gray-300 focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 transition-all text-sm sm:text-base"
                   placeholder="Enter your name"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Your Message</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1 sm:mb-2">Your Message</label>
                 <textarea
                   value={newMessage.message}
                   onChange={(e) => setNewMessage({ ...newMessage, message: e.target.value })}
-                  className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 transition-all h-32 resize-none"
+                  className="w-full px-3 sm:px-4 py-2 sm:py-3 rounded-lg border border-gray-300 focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 transition-all h-24 sm:h-32 resize-none text-sm sm:text-base"
                   placeholder="Share your memories and condolences..."
                 />
               </div>
             </div>
-            <div className="flex gap-3 mt-6">
+            <div className="flex flex-col sm:flex-row gap-2 sm:gap-3 mt-4 sm:mt-6">
               <button
                 onClick={handleAddMessage}
-                className="flex-1 px-6 py-3 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-xl hover:shadow-lg transition-all"
+                className="flex-1 px-4 sm:px-6 py-2 sm:py-3 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-lg sm:rounded-xl hover:shadow-lg transition-all text-sm sm:text-base"
               >
                 Submit Message
               </button>
@@ -1390,7 +1392,7 @@ export default function MemorialPage() {
                   setShowAddMessage(false);
                   setNewMessage({ name: '', message: '' });
                 }}
-                className="px-6 py-3 bg-gray-200 text-gray-700 rounded-xl hover:bg-gray-300 transition-all"
+                className="px-4 sm:px-6 py-2 sm:py-3 bg-gray-200 text-gray-700 rounded-lg sm:rounded-xl hover:bg-gray-300 transition-all text-sm sm:text-base"
               >
                 Cancel
               </button>

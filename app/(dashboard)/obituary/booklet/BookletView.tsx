@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useRef, useState } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import { 
     QrCode, FileText, Facebook, Twitter, Instagram, Mail, 
     MapPin, Heart, Calendar, Clock, Book, ChevronLeft, 
@@ -22,6 +22,9 @@ const BookletView: React.FC<BookletProps> = ({ bookletData, obituaryId }) => {
     const [currentSpread, setCurrentSpread] = useState(0);
     const [viewMode, setViewMode] = useState<'spread' | 'single'>('single');
     const [isExporting, setIsExporting] = useState(false);
+    const [isMobile, setIsMobile] = useState(false);
+    const [touchStart, setTouchStart] = useState<number | null>(null);
+    const [touchEnd, setTouchEnd] = useState<number | null>(null);
     
     // Add safety checks for bookletData
     if (!bookletData || !bookletData.section1 || !bookletData.section2 || !bookletData.section3) {
@@ -38,20 +41,82 @@ const BookletView: React.FC<BookletProps> = ({ bookletData, obituaryId }) => {
     const totalPages = bookletData.section2.length + 2;
     const totalSpreads = Math.ceil(totalPages / 2);
 
+    // Mobile detection and responsive behavior
+    useEffect(() => {
+        const checkMobile = () => {
+            const mobile = window.innerWidth < 768; // md breakpoint
+            setIsMobile(mobile);
+            // Auto-switch to single page view on mobile
+            if (mobile && viewMode === 'spread') {
+                setViewMode('single');
+            }
+        };
+
+        checkMobile();
+        window.addEventListener('resize', checkMobile);
+        return () => window.removeEventListener('resize', checkMobile);
+    }, [viewMode]);
+
+    // Touch gesture handling
+    const minSwipeDistance = 50;
+
+    const onTouchStart = (e: React.TouchEvent) => {
+        setTouchEnd(null);
+        setTouchStart(e.targetTouches[0].clientX);
+    };
+
+    const onTouchMove = (e: React.TouchEvent) => {
+        setTouchEnd(e.targetTouches[0].clientX);
+    };
+
+    const onTouchEnd = () => {
+        if (!touchStart || !touchEnd) return;
+        
+        const distance = touchStart - touchEnd;
+        const isLeftSwipe = distance > minSwipeDistance;
+        const isRightSwipe = distance < -minSwipeDistance;
+
+        if (isLeftSwipe) {
+            // Swipe left - go to next page
+            if (viewMode === 'spread') {
+                setCurrentSpread(Math.min(totalSpreads - 1, currentSpread + 1));
+            } else {
+                setCurrentSpread(Math.min(totalPages - 1, currentSpread + 1));
+            }
+        }
+        
+        if (isRightSwipe) {
+            // Swipe right - go to previous page
+            setCurrentSpread(Math.max(0, currentSpread - 1));
+        }
+    };
+
     // Page Components with Print-Ready Styling
-    const PageTemplate = ({ children, pageNum, isLeft = true }: any) => (
-        <div 
-            className={`booklet-page bg-white relative ${isLeft ? 'page-left' : 'page-right'}`}
-            style={{
-                width: viewMode === 'spread' ? '420px' : '100%',
-                height: '595px',
-                padding: '40px',
-                display: 'flex',
-                flexDirection: 'column',
-                pageBreakAfter: 'always',
-                boxShadow: viewMode === 'spread' ? (isLeft ? 'inset -3px 0 10px rgba(0,0,0,0.1)' : 'inset 3px 0 10px rgba(0,0,0,0.1)') : 'none'
-            }}
-        >
+    const PageTemplate = ({ children, pageNum, isLeft = true }: any) => {
+        // Determine padding based on screen size
+        const getPadding = () => {
+            if (isMobile) return '20px';
+            // Check if it's tablet size (768px - 1024px)
+            if (typeof window !== 'undefined' && window.innerWidth >= 768 && window.innerWidth <= 1024) {
+                return '24px'; // Reduced padding for tablet
+            }
+            return '40px'; // Full padding for desktop
+        };
+
+        return (
+            <div 
+                className={`booklet-page bg-white relative ${isLeft ? 'page-left' : 'page-right'}`}
+                style={{
+                    width: viewMode === 'spread' ? (isMobile ? '100%' : '420px') : '100%',
+                    height: isMobile ? 'auto' : '595px',
+                    minHeight: isMobile ? '80vh' : '595px',
+                    padding: getPadding(),
+                    display: 'flex',
+                    flexDirection: 'column',
+                    pageBreakAfter: 'always',
+                    boxShadow: viewMode === 'spread' ? (isLeft ? 'inset -3px 0 10px rgba(0,0,0,0.1)' : 'inset 3px 0 10px rgba(0,0,0,0.1)') : 'none'
+                }}
+            >
             {/* Header */}
             <div className="flex justify-between items-center pb-3 mb-4 border-b border-gray-200">
                 <div className="flex items-center gap-2">
@@ -74,36 +139,37 @@ const BookletView: React.FC<BookletProps> = ({ bookletData, obituaryId }) => {
                 <div className="text-xs font-medium text-gray-600">Page {pageNum} of {totalPages}</div>
             </div>
         </div>
-    );
+        );
+    };
 
     // Cover Page (Page 1)
     const CoverPage = () => (
         <PageTemplate pageNum={1} isLeft={true}>
             <div className="flex flex-col items-center justify-center h-full text-center">
-                <h1 className="text-3xl font-serif text-gray-800 mb-6">
+                <h1 className={`font-serif text-gray-800 mb-6 ${isMobile ? 'text-2xl' : 'text-3xl'}`}>
                     {bookletData.section1.heading}
                 </h1>
                 
                 {bookletData.section1.image && (
-                    <div className="w-48 h-48 mx-auto rounded-full overflow-hidden border-4 border-gray-200 shadow-xl mb-6">
+                    <div className={`mx-auto rounded-full overflow-hidden border-4 border-gray-200 shadow-xl mb-6 ${isMobile ? 'w-32 h-32' : 'w-48 h-48'}`}>
                         <img src={bookletData.section1.image} alt={bookletData.section1.name} 
                              className="w-full h-full object-cover" />
                     </div>
                 )}
                 
-                <h2 className="text-2xl font-bold text-gray-900 mb-3">
+                <h2 className={`font-bold text-gray-900 mb-3 ${isMobile ? 'text-xl' : 'text-2xl'}`}>
                     {bookletData.section1.name}
                 </h2>
                 
-                <div className="flex items-center gap-4 text-sm text-gray-600 mb-6">
+                <div className={`flex items-center gap-4 text-gray-600 mb-6 ${isMobile ? 'text-xs flex-col gap-1' : 'text-sm'}`}>
                     <span>{bookletData.section1.DOB}</span>
-                    <span>—</span>
+                    <span className={isMobile ? 'hidden' : ''}>—</span>
                     <span>{bookletData.section1.DOD}</span>
                 </div>
                 
                 <div className="flex items-center gap-2 text-gray-500 mt-auto">
                     <Heart className="w-4 h-4" />
-                    <span className="italic text-sm">"A life that touches others goes on forever"</span>
+                    <span className={`italic ${isMobile ? 'text-xs' : 'text-sm'}`}>"A life that touches others goes on forever"</span>
                 </div>
             </div>
         </PageTemplate>
@@ -113,19 +179,19 @@ const BookletView: React.FC<BookletProps> = ({ bookletData, obituaryId }) => {
     const ContentPage = ({ item, pageNum }: any) => (
         <PageTemplate pageNum={pageNum} isLeft={pageNum % 2 === 0}>
             <div>
-                <h3 className="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
-                    <Book className="w-5 h-5 text-blue-500" />
+                <h3 className={`font-bold text-gray-800 mb-4 flex items-center gap-2 ${isMobile ? 'text-lg' : 'text-xl'}`}>
+                    <Book className={`text-blue-500 ${isMobile ? 'w-4 h-4' : 'w-5 h-5'}`} />
                     {item.label}
                 </h3>
                 
                 {item.image && (
-                    <div className="mb-4 rounded-lg overflow-hidden" style={{ maxHeight: '200px' }}>
+                    <div className="mb-4 rounded-lg overflow-hidden" style={{ maxHeight: isMobile ? '150px' : '200px' }}>
                         <img src={item.image} alt={item.label} 
                              className="w-full h-full object-cover" />
                     </div>
                 )}
                 
-                <p className="text-sm text-gray-700 leading-relaxed text-justify">
+                <p className={`text-gray-700 leading-relaxed text-justify ${isMobile ? 'text-xs' : 'text-sm'}`}>
                     {item.description}
                 </p>
             </div>
@@ -136,13 +202,13 @@ const BookletView: React.FC<BookletProps> = ({ bookletData, obituaryId }) => {
     const BackPage = () => (
         <PageTemplate pageNum={totalPages} isLeft={totalPages % 2 === 0}>
             <div className="h-full flex flex-col">
-                <div className="grid grid-cols-2 gap-6 flex-1">
+                <div className={`grid gap-6 flex-1 ${isMobile ? 'grid-cols-1' : 'grid-cols-2'}`}>
                     {/* QR Code Section */}
                     <div>
-                        <h3 className="text-sm font-bold text-gray-800 mb-3">Visit Online Memorial</h3>
+                        <h3 className={`font-bold text-gray-800 mb-3 ${isMobile ? 'text-xs' : 'text-sm'}`}>Visit Online Memorial</h3>
                         <div className="bg-gray-50 p-4 rounded text-center">
-                            <QRCode value={uniqueQrUrl} size={120} fgColor="#425586" />
-                            <p className="text-[10px] text-gray-600 mt-2">Scan for online memorial</p>
+                            <QRCode value={uniqueQrUrl} size={isMobile ? 80 : 120} fgColor="#425586" />
+                            <p className={`text-gray-600 mt-2 ${isMobile ? 'text-[8px]' : 'text-[10px]'}`}>Scan for online memorial</p>
                         </div>
                         
                         {/* Service Info */}
@@ -162,17 +228,17 @@ const BookletView: React.FC<BookletProps> = ({ bookletData, obituaryId }) => {
 
                         {/* Service Info */}
                         <div className="mt-4">
-                            <h4 className="text-xs font-semibold text-gray-800 mb-2">Memorial Service</h4>
-                            <div className="space-y-1 text-[10px] text-gray-600">
+                            <h4 className={`font-semibold text-gray-800 mb-2 ${isMobile ? 'text-[10px]' : 'text-xs'}`}>Memorial Service</h4>
+                            <div className={`space-y-1 text-gray-600 ${isMobile ? 'text-[8px]' : 'text-[10px]'}`}>
                                 {bookletData?.section3?.service?.churchName && (
                                     <div className="flex items-center gap-1">
-                                        <MapPin className="w-3 h-3" />
+                                        <MapPin className={`${isMobile ? 'w-2 h-2' : 'w-3 h-3'}`} />
                                         <span>{bookletData.section3.service.churchName}</span>
                                     </div>
                                 )}
                                 {bookletData?.section3?.service?.serviceDate && bookletData?.section3?.service?.serviceTime && (
                                     <div className="flex items-center gap-1">
-                                        <Calendar className="w-3 h-3" />
+                                        <Calendar className={`${isMobile ? 'w-2 h-2' : 'w-3 h-3'}`} />
                                         <span>{`${bookletData.section3.service.serviceDate}, ${bookletData.section3.service.serviceTime}`}</span>
                                     </div>
                                 )}
@@ -182,21 +248,21 @@ const BookletView: React.FC<BookletProps> = ({ bookletData, obituaryId }) => {
                     
                     {/* Final Message & Social */}
                     <div>
-                        <h3 className="text-sm font-bold text-gray-800 mb-3">
+                        <h3 className={`font-bold text-gray-800 mb-3 ${isMobile ? 'text-xs' : 'text-sm'}`}>
                             {bookletData.section3.label}
                         </h3>
-                        <p className="text-[11px] text-gray-700 leading-relaxed mb-4">
+                        <p className={`text-gray-700 leading-relaxed mb-4 ${isMobile ? 'text-[9px]' : 'text-[11px]'}`}>
                             {bookletData.section3.description}
                         </p>
                         
                         {/* Social Links */}
                         <div className="mb-4">
-                            <p className="text-xs font-semibold text-gray-800 mb-2">Share Memorial</p>
+                            <p className={`font-semibold text-gray-800 mb-2 ${isMobile ? 'text-[10px]' : 'text-xs'}`}>Share Memorial</p>
                             <div className="flex gap-2">
-                                <Facebook className="w-4 h-4 text-blue-600" />
-                                <Twitter className="w-4 h-4 text-sky-500" />
-                                <Instagram className="w-4 h-4 text-pink-600" />
-                                <Mail className="w-4 h-4 text-gray-600" />
+                                <Facebook className={`text-blue-600 ${isMobile ? 'w-3 h-3' : 'w-4 h-4'}`} />
+                                <Twitter className={`text-sky-500 ${isMobile ? 'w-3 h-3' : 'w-4 h-4'}`} />
+                                <Instagram className={`text-pink-600 ${isMobile ? 'w-3 h-3' : 'w-4 h-4'}`} />
+                                <Mail className={`text-gray-600 ${isMobile ? 'w-3 h-3' : 'w-4 h-4'}`} />
                             </div>
                         </div>
                     </div>
@@ -425,33 +491,42 @@ const BookletView: React.FC<BookletProps> = ({ bookletData, obituaryId }) => {
                                 <h1 className="text-base sm:text-lg font-bold text-gray-800">Memorial Booklet Preview</h1>
                             </div>
                             
-                            {/* View Mode Toggle */}
-                            <div className="flex items-center gap-1 sm:gap-2">
-                                <button
-                                    onClick={() => setViewMode('spread')}
-                                    className={`px-2 sm:px-3 py-1 rounded-lg text-xs sm:text-sm font-medium transition-colors ${
-                                        viewMode === 'spread' 
-                                            ? 'bg-blue-600 text-white' 
-                                            : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                                    }`}
-                                >
-                                    <BookOpen className="w-3 h-3 sm:w-4 sm:h-4 inline mr-1" />
-                                    <span className="hidden sm:inline">Book View</span>
-                                    <span className="sm:hidden">Book</span>
-                                </button>
-                                <button
-                                    onClick={() => setViewMode('single')}
-                                    className={`px-2 sm:px-3 py-1 rounded-lg text-xs sm:text-sm font-medium transition-colors ${
-                                        viewMode === 'single' 
-                                            ? 'bg-blue-600 text-white' 
-                                            : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                                    }`}
-                                >
-                                    <FileText className="w-3 h-3 sm:w-4 sm:h-4 inline mr-1" />
-                                    <span className="hidden sm:inline">Single Page</span>
-                                    <span className="sm:hidden">Single</span>
-                                </button>
-                            </div>
+                            {/* View Mode Toggle - Hide book view on mobile */}
+                            {!isMobile && (
+                                <div className="flex items-center gap-1 sm:gap-2">
+                                    <button
+                                        onClick={() => setViewMode('spread')}
+                                        className={`px-2 sm:px-3 py-1 rounded-lg text-xs sm:text-sm font-medium transition-colors ${
+                                            viewMode === 'spread' 
+                                                ? 'bg-blue-600 text-white' 
+                                                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                                        }`}
+                                    >
+                                        <BookOpen className="w-3 h-3 sm:w-4 sm:h-4 inline mr-1" />
+                                        <span className="hidden sm:inline">Book View</span>
+                                        <span className="sm:hidden">Book</span>
+                                    </button>
+                                    <button
+                                        onClick={() => setViewMode('single')}
+                                        className={`px-2 sm:px-3 py-1 rounded-lg text-xs sm:text-sm font-medium transition-colors ${
+                                            viewMode === 'single' 
+                                                ? 'bg-blue-600 text-white' 
+                                                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                                        }`}
+                                    >
+                                        <FileText className="w-3 h-3 sm:w-4 sm:h-4 inline mr-1" />
+                                        <span className="hidden sm:inline">Single Page</span>
+                                        <span className="sm:hidden">Single</span>
+                                    </button>
+                                </div>
+                            )}
+                            
+                            {/* Mobile swipe instruction */}
+                            {isMobile && (
+                                <div className="flex items-center gap-2 text-xs text-gray-600">
+                                    <span>Swipe left/right to navigate</span>
+                                </div>
+                            )}
                         </div>
                         
                         <div className="flex items-center gap-2 sm:gap-3 w-full lg:w-auto">
@@ -479,9 +554,9 @@ const BookletView: React.FC<BookletProps> = ({ bookletData, obituaryId }) => {
             {/* Book Display */}
             <div className="py-8">
                 <div className="max-w-6xl mx-auto px-4">
-                    {viewMode === 'spread' ? (
+                    {viewMode === 'spread' && !isMobile ? (
                         <>
-                            {/* Book Spread View */}
+                            {/* Book Spread View - Desktop Only */}
                             <div className="bg-gray-800 rounded-2xl p-8 shadow-2xl">
                                 <div 
                                     ref={bookRef}
@@ -505,29 +580,29 @@ const BookletView: React.FC<BookletProps> = ({ bookletData, obituaryId }) => {
                             </div>
                             
                             {/* Navigation */}
-                            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 mt-4 sm:mt-6">
+                            <div className="flex items-center justify-center gap-2 mt-4 sm:mt-6">
                                 <button
                                     onClick={() => setCurrentSpread(Math.max(0, currentSpread - 1))}
                                     disabled={currentSpread === 0}
-                                    className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-white rounded-lg shadow hover:shadow-md disabled:opacity-50 text-sm sm:text-base w-full sm:w-auto justify-center"
+                                    className="flex items-center gap-1 px-2 py-1.5 bg-white rounded-md shadow hover:shadow-md disabled:opacity-50 text-xs w-auto justify-center"
                                 >
-                                    <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
+                                    <ChevronLeft className="w-3 h-3" />
                                     <span className="hidden sm:inline">Previous</span>
                                     <span className="sm:hidden">Prev</span>
                                 </button>
                                 
-                                <span className="px-3 sm:px-4 py-2 bg-blue-100 text-blue-700 rounded-lg font-medium text-xs sm:text-sm text-center">
+                                <span className="px-2 py-1.5 bg-blue-100 text-blue-700 rounded-md font-medium text-xs text-center">
                                     Pages {currentSpread * 2 + 1}-{Math.min((currentSpread + 1) * 2, totalPages)} of {totalPages}
                                 </span>
                                 
                                 <button
                                     onClick={() => setCurrentSpread(Math.min(totalSpreads - 1, currentSpread + 1))}
                                     disabled={currentSpread >= totalSpreads - 1}
-                                    className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-white rounded-lg shadow hover:shadow-md disabled:opacity-50 text-sm sm:text-base w-full sm:w-auto justify-center"
+                                    className="flex items-center gap-1 px-2 py-1.5 bg-white rounded-md shadow hover:shadow-md disabled:opacity-50 text-xs w-auto justify-center"
                                 >
                                     <span className="hidden sm:inline">Next</span>
                                     <span className="sm:hidden">Next</span>
-                                    <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
+                                    <ChevronRight className="w-3 h-3" />
                                 </button>
                             </div>
                         </>
@@ -535,35 +610,40 @@ const BookletView: React.FC<BookletProps> = ({ bookletData, obituaryId }) => {
                         <>
                             {/* Single Page View */}
                             <div className="max-w-2xl mx-auto">
-                                <div className="bg-white rounded-lg shadow-2xl overflow-hidden">
+                                <div 
+                                    className="bg-white rounded-lg shadow-2xl overflow-hidden"
+                                    onTouchStart={onTouchStart}
+                                    onTouchMove={onTouchMove}
+                                    onTouchEnd={onTouchEnd}
+                                >
                                     {allPages[currentSpread]}
                                 </div>
                             </div>
                             
                             {/* Navigation */}
-                            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 mt-4 sm:mt-6">
+                            <div className="flex items-center justify-center gap-2 mt-4 sm:mt-6">
                                 <button
                                     onClick={() => setCurrentSpread(Math.max(0, currentSpread - 1))}
                                     disabled={currentSpread === 0}
-                                    className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-white rounded-lg shadow hover:shadow-md disabled:opacity-50 text-sm sm:text-base w-full sm:w-auto justify-center"
+                                    className="flex items-center gap-1 px-2 py-1.5 bg-white rounded-md shadow hover:shadow-md disabled:opacity-50 text-xs w-auto justify-center"
                                 >
-                                    <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
+                                    <ChevronLeft className="w-3 h-3" />
                                     <span className="hidden sm:inline">Previous</span>
                                     <span className="sm:hidden">Prev</span>
                                 </button>
                                 
-                                <span className="px-3 sm:px-4 py-2 bg-blue-100 text-blue-700 rounded-lg font-medium text-xs sm:text-sm text-center">
+                                <span className="px-2 py-1.5 bg-blue-100 text-blue-700 rounded-md font-medium text-xs text-center">
                                     Page {currentSpread + 1} of {totalPages}
                                 </span>
                                 
                                 <button
                                     onClick={() => setCurrentSpread(Math.min(totalPages - 1, currentSpread + 1))}
                                     disabled={currentSpread >= totalPages - 1}
-                                    className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-white rounded-lg shadow hover:shadow-md disabled:opacity-50 text-sm sm:text-base w-full sm:w-auto justify-center"
+                                    className="flex items-center gap-1 px-2 py-1.5 bg-white rounded-md shadow hover:shadow-md disabled:opacity-50 text-xs w-auto justify-center"
                                 >
                                     <span className="hidden sm:inline">Next</span>
                                     <span className="sm:hidden">Next</span>
-                                    <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
+                                    <ChevronRight className="w-3 h-3" />
                                 </button>
                             </div>
                         </>
@@ -630,6 +710,20 @@ const BookletView: React.FC<BookletProps> = ({ bookletData, obituaryId }) => {
                 @page {
                     size: A4;
                     margin: 0;
+                }
+
+                /* Tablet-specific padding adjustments */
+                @media (min-width: 768px) and (max-width: 1024px) {
+                    .booklet-page {
+                        padding: 24px !important;
+                    }
+                }
+
+                /* Desktop padding */
+                @media (min-width: 1025px) {
+                    .booklet-page {
+                        padding: 40px !important;
+                    }
                 }
             `}</style>
         </div>

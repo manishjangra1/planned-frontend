@@ -464,14 +464,14 @@ const CreatorDetailPage = () => {
   const MediaItem = ({ item }: { item: Media }) => (
     <div key={item._id} className="group relative z-10">
       <div
-        className={`bg-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 cursor-pointer overflow-hidden transform hover:scale-105 ${
+        className={`bg-white rounded-lg sm:rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 cursor-pointer overflow-hidden transform hover:scale-105 ${
           selectedFileId === item._id 
             ? "border-2 border-[#425586] bg-gradient-to-br from-[#425586]/5 to-[#7B68EE]/5" 
             : "border-2 border-gray-200 hover:border-gray-300"
         }`}
         onClick={() => setSelectedFileId(item._id)}
       >
-        <div className="h-36 flex items-center justify-center overflow-hidden bg-gradient-to-br from-gray-50 to-gray-100">
+        <div className="h-24 sm:h-32 md:h-36 flex items-center justify-center overflow-hidden bg-gradient-to-br from-gray-50 to-gray-100">
           {item?.fileType === "image" ? (
             <img
               src={item.downloadUrl}
@@ -479,64 +479,68 @@ const CreatorDetailPage = () => {
               className="object-cover w-full h-full"
             />
           ) : item?.fileType === "document" ? (
-            <div className="flex flex-col items-center justify-center p-4 w-full">
-              <FileText className="w-10 h-10 text-indigo-600 mb-2" />
-              <div className="text-xs font-medium text-gray-700 text-center truncate w-full">
+            <div className="flex flex-col items-center justify-center p-2 sm:p-4 w-full">
+              <FileText className="w-6 h-6 sm:w-8 sm:h-8 md:w-10 md:h-10 text-indigo-600 mb-1 sm:mb-2" />
+              <div className="text-xs font-medium text-gray-700 text-center truncate w-full px-1">
                 {item.title || "Untitled Document"}
               </div>
-              <a
-                href={item.downloadUrl}
-                download
-                onClick={(e) => e.stopPropagation()}
-                className="mt-2 inline-flex items-center gap-1 text-sm text-indigo-600 font-semibold hover:underline"
-              >
-                <Download className="w-4 h-4" />
-                Download
-              </a>
-              <a
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setPreviewUrl(item.downloadUrl || null);
-                  setPreviewModal(true);
-                }}
-                className="mt-2 inline-flex border border-blue-300 p-1 rounded-2xl items-center gap-1 text-sm text-indigo-600 font-semibold hover:underline"
-              >
-                <FileText className="w-4 h-4" />
-                Preview
-              </a>
+              <div className="flex flex-col sm:flex-row gap-1 sm:gap-2 mt-1 sm:mt-2">
+                <a
+                  href={item.downloadUrl}
+                  download
+                  onClick={(e) => e.stopPropagation()}
+                  className="inline-flex items-center gap-1 text-xs sm:text-sm text-indigo-600 font-semibold hover:underline"
+                >
+                  <Download className="w-3 h-3 sm:w-4 sm:h-4" />
+                  <span className="hidden sm:inline">Download</span>
+                  <span className="sm:hidden">DL</span>
+                </a>
+                <a
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setPreviewUrl(item.downloadUrl || null);
+                    setPreviewModal(true);
+                  }}
+                  className="inline-flex border border-blue-300 p-1 rounded-lg sm:rounded-2xl items-center gap-1 text-xs sm:text-sm text-indigo-600 font-semibold hover:underline"
+                >
+                  <FileText className="w-3 h-3 sm:w-4 sm:h-4" />
+                  <span className="hidden sm:inline">Preview</span>
+                  <span className="sm:hidden">View</span>
+                </a>
+              </div>
             </div>
           ) : null}
         </div>
         {selectedFileId === item._id && (
-          <div className="absolute top-2 right-2 bg-blue-500 w-[22px] h-[22px] rounded-full flex items-center justify-center z-50">
-            <Check className="w-4 h-4 text-white" />
+          <div className="absolute top-1 sm:top-2 right-1 sm:right-2 bg-blue-500 w-5 h-5 sm:w-[22px] sm:h-[22px] rounded-full flex items-center justify-center z-50">
+            <Check className="w-3 h-3 sm:w-4 sm:h-4 text-white" />
           </div>
         )}
         <button
-          className="absolute bottom-2 right-2 bg-red-100 hover:bg-red-200 p-1 rounded-full z-50"
+          className="absolute bottom-1 sm:bottom-2 right-1 sm:right-2 bg-red-100 hover:bg-red-200 p-1 rounded-full z-50 transition-colors"
           onClick={(e) => {
             e.preventDefault();
             e.stopPropagation();
             setDeleteDialog(true);
           }}
         >
-          <Trash className="w-4 h-4 text-red-600" />
+          <Trash className="w-3 h-3 sm:w-4 sm:h-4 text-red-600" />
         </button>
       </div>
     </div>
   );
   const UploadModal = () => (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 px-4">
-      <div className="bg-white rounded-2xl w-full lg:max-w-[700px] p-8 shadow-2xl border border-gray-100">
-        <div className="flex items-center gap-3 mb-6">
-          <div className="p-3 bg-gradient-to-r from-[#425586] to-[#7B68EE] rounded-xl">
-            <Upload className="w-6 h-6 text-white" />
+    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-3 sm:p-4">
+      <div className="bg-white rounded-xl sm:rounded-2xl w-full max-w-[700px] max-h-[90vh] p-4 sm:p-6 md:p-8 shadow-2xl border border-gray-100 overflow-y-auto">
+        <div className="flex items-center gap-2 sm:gap-3 mb-4 sm:mb-6">
+          <div className="p-2 sm:p-3 bg-gradient-to-r from-[#425586] to-[#7B68EE] rounded-lg sm:rounded-xl flex-shrink-0">
+            <Upload className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
           </div>
-          <h2 className="text-2xl font-bold text-gray-800">
+          <h2 className="text-lg sm:text-xl md:text-2xl font-bold text-gray-800">
             Upload Certificate of Death
           </h2>
         </div>
-        <div className="mb-4">
+        <div className="mb-3 sm:mb-4">
           <InputWithLabel
             id="certificateTitle"
             label="Title"
@@ -545,7 +549,7 @@ const CreatorDetailPage = () => {
             onChange={(e) => setCertificateTitle(e.target.value)}
           />
         </div>
-        <div className="mb-4">
+        <div className="mb-3 sm:mb-4">
           <InputWithLabel
             id="certificateDescription"
             label="Description"
@@ -554,31 +558,33 @@ const CreatorDetailPage = () => {
             onChange={(e) => setCertificateDescription(e.target.value)}
           />
         </div>
-        <div className="mb-4 space-x-3">
-          <label className="block text-sm font-medium text-gray-700">
+        <div className="mb-3 sm:mb-4">
+          <label className="block text-sm font-medium text-gray-700 mb-2">
             Select File
           </label>
-          <input
-            type="file"
-            accept=".pdf, .jpg, .jpeg, .png"
-            className="p-2 border border-gray-400 border-dashed mt-2 rounded-lg w-fit cursor-pointer"
-            onChange={(e) => {
-              if (e.target.files?.[0]) setCertificateFile(e.target.files[0]);
-            }}
-          />
-          <button
-            className="px-5 py-2.5 mt-4 md:mt-0 rounded-xl bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white hover:shadow-lg disabled:opacity-50 transition-all font-medium"
-            disabled={
-              !certificateTitle || !certificateFile || allLoading.uploadLoading
-            }
-            onClick={handleUploadCertificate}
-          >
-            {allLoading.uploadLoading ? "Uploading..." : "Upload"}
-          </button>
+          <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 items-start sm:items-center">
+            <input
+              type="file"
+              accept=".pdf, .jpg, .jpeg, .png"
+              className="p-2 border border-gray-400 border-dashed rounded-lg w-full sm:w-fit cursor-pointer text-sm"
+              onChange={(e) => {
+                if (e.target.files?.[0]) setCertificateFile(e.target.files[0]);
+              }}
+            />
+            <button
+              className="px-4 sm:px-5 py-2 sm:py-2.5 rounded-lg sm:rounded-xl bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white hover:shadow-lg disabled:opacity-50 transition-all font-medium text-sm sm:text-base w-full sm:w-auto"
+              disabled={
+                !certificateTitle || !certificateFile || allLoading.uploadLoading
+              }
+              onClick={handleUploadCertificate}
+            >
+              {allLoading.uploadLoading ? "Uploading..." : "Upload"}
+            </button>
+          </div>
         </div>
-        <div className="rounded-xl p-4 mb-6 bg-gradient-to-br from-gray-50 to-blue-50/30 border border-gray-100 md:max-h-[calc(100vh-200px)] max-h-[calc(100vh-300px)] overflow-y-auto overflow-x-hidden">
+        <div className="rounded-lg sm:rounded-xl p-3 sm:p-4 mb-4 sm:mb-6 bg-gradient-to-br from-gray-50 to-blue-50/30 border border-gray-100 max-h-[300px] sm:max-h-[400px] overflow-y-auto overflow-x-hidden">
           {allMedia?.length > 0 && (
-            <div className="grid md:grid-cols-3 grid-cols-2 gap-4">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
               {allMedia.map((item) => (
                 <MediaItem key={item._id} item={item} />
               ))}
@@ -597,15 +603,15 @@ const CreatorDetailPage = () => {
             handleConfirm={handleDeleteMedia}
           />
         )}
-        <div className="flex justify-end gap-4">
+        <div className="flex flex-col sm:flex-row justify-end gap-3 sm:gap-4">
           <button
-            className="px-6 py-3 rounded-xl bg-gray-100 hover:bg-gray-200 font-semibold transition-all"
+            className="px-4 sm:px-6 py-2.5 sm:py-3 rounded-lg sm:rounded-xl bg-gray-100 hover:bg-gray-200 font-semibold transition-all text-sm sm:text-base w-full sm:w-auto"
             onClick={() => setIsModalOpen(false)}
           >
             Cancel
           </button>
           <button
-            className="px-6 py-3 rounded-xl bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white hover:shadow-lg transition-all disabled:opacity-50 font-semibold"
+            className="px-4 sm:px-6 py-2.5 sm:py-3 rounded-lg sm:rounded-xl bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white hover:shadow-lg transition-all disabled:opacity-50 font-semibold text-sm sm:text-base w-full sm:w-auto"
             disabled={!selectedFileId}
             onClick={() => setIsModalOpen(false)}
           >
@@ -616,30 +622,30 @@ const CreatorDetailPage = () => {
     </div>
   );
   const PreviewModal = () => (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50">
-      <div className="bg-white rounded-2xl w-full max-w-4xl max-h-[90vh] p-8 shadow-2xl flex flex-col border border-gray-100">
-        <div className="flex justify-between items-center mb-4 flex-wrap gap-4">
-          <h2 className="text-xl font-semibold">Document Preview</h2>
+    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-3 sm:p-4">
+      <div className="bg-white rounded-xl sm:rounded-2xl w-full max-w-4xl max-h-[90vh] p-4 sm:p-6 md:p-8 shadow-2xl flex flex-col border border-gray-100">
+        <div className="flex justify-between items-center mb-3 sm:mb-4 flex-wrap gap-3 sm:gap-4">
+          <h2 className="text-lg sm:text-xl font-semibold">Document Preview</h2>
           <button
-            className="p-1 rounded-full bg-gray-100 hover:bg-gray-200"
+            className="p-1 sm:p-2 rounded-full bg-gray-100 hover:bg-gray-200 transition-colors"
             onClick={() => {
               setPreviewModal(false);
               setPreviewUrl(null);
             }}
           >
-            <X className="w-6 h-6 text-gray-600" />
+            <X className="w-5 h-5 sm:w-6 sm:h-6 text-gray-600" />
           </button>
         </div>
         <div className="flex-1 overflow-auto">
           <iframe
             src={previewUrl || ""}
-            className="w-full h-[70vh] border border-gray-200 rounded-lg"
+            className="w-full h-[50vh] sm:h-[60vh] md:h-[70vh] border border-gray-200 rounded-lg"
             title="Document Preview"
           />
         </div>
-        <div className="flex justify-end gap-4 mt-4">
+        <div className="flex flex-col sm:flex-row justify-end gap-3 sm:gap-4 mt-3 sm:mt-4">
           <button
-            className="px-4 py-2 rounded-md bg-gray-200 hover:bg-gray-300"
+            className="px-4 py-2 rounded-md bg-gray-200 hover:bg-gray-300 transition-colors text-sm sm:text-base w-full sm:w-auto"
             onClick={() => {
               setPreviewModal(false);
               setPreviewUrl(null);
@@ -650,7 +656,7 @@ const CreatorDetailPage = () => {
           <a
             href={previewUrl || ""}
             download
-            className="px-4 py-2 rounded-md bg-blue-600 text-white hover:bg-blue-700 inline-flex items-center gap-1"
+            className="px-4 py-2 rounded-md bg-blue-600 text-white hover:bg-blue-700 inline-flex items-center justify-center gap-1 transition-colors text-sm sm:text-base w-full sm:w-auto"
           >
             <Download className="w-4 h-4" />
             Download
@@ -660,16 +666,16 @@ const CreatorDetailPage = () => {
     </div>
   );
   const DeathCertificateForm = () => (
-    <div className="w-full rounded-[15px] pt-16 px-4">
-      <div className="flex items-center gap-3 mb-6">
-        <div className="p-2 bg-gradient-to-r from-[#425586] to-[#7B68EE] rounded-lg">
-          <Shield className="w-5 h-5 text-white" />
+    <div className="w-full rounded-[15px] pt-12 sm:pt-16 px-3 sm:px-4">
+      <div className="flex items-center gap-2 sm:gap-3 mb-4 sm:mb-6">
+        <div className="p-2 bg-gradient-to-r from-[#425586] to-[#7B68EE] rounded-lg flex-shrink-0">
+          <Shield className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
         </div>
-        <h3 className="text-2xl font-bold text-gray-800">
+        <h3 className="text-lg sm:text-xl md:text-2xl font-bold text-gray-800">
           Enter User Details
         </h3>
       </div>
-      <div className="w-full flex flex-col gap-5 mt-5">
+      <div className="w-full flex flex-col gap-4 sm:gap-5 mt-4 sm:mt-5">
         <InputWithLabel
           id="dateOfDeath"
           label="Date of Death"
@@ -682,14 +688,15 @@ const CreatorDetailPage = () => {
             Certificate of Death
           </label>
           <div
-            className="flex p-3 border border-gray-300 mt-5 rounded-lg w-fit cursor-pointer"
+            className="flex items-center gap-2 p-3 border border-gray-300 mt-3 sm:mt-5 rounded-lg w-full sm:w-fit cursor-pointer hover:bg-gray-50 transition-colors"
             onClick={() => setIsModalOpen(true)}
           >
-            <Upload /> Upload Certificate of Death
+            <Upload className="w-4 h-4 flex-shrink-0" />
+            <span className="text-sm sm:text-base">Upload Certificate of Death</span>
           </div>
         </div>
         {selectedFileId && (
-          <div className="text-green-600 font-medium mt-2">
+          <div className="text-green-600 font-medium mt-2 text-sm sm:text-base">
             ✔ Certificate selected
           </div>
         )}
@@ -709,6 +716,7 @@ const CreatorDetailPage = () => {
           disabled={allLoading.submitLoading}
           isLoading={allLoading.submitLoading}
           onClick={handleSubmit}
+          className="w-full sm:w-auto"
         >
           Save Changes
         </Button>
@@ -747,37 +755,38 @@ const CreatorDetailPage = () => {
 
   return (
     <>
-      <div className="mx-auto mb-10">
+      <div className="mx-auto mb-6 sm:mb-8 md:mb-10 p-3 sm:p-4 md:p-6">
         {/* Enhanced Header Section */}
-        <div className="bg-gradient-to-r from-[#425586]/5 via-[#7B68EE]/5 to-[#425586]/5 rounded-2xl p-6 mb-8 border border-gray-100">
-          <div className="flex flex-wrap gap-4 items-center justify-between w-full">
+        <div className="bg-gradient-to-r from-[#425586]/5 via-[#7B68EE]/5 to-[#425586]/5 rounded-xl sm:rounded-2xl p-4 sm:p-6 mb-6 sm:mb-8 border border-gray-100">
+          <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 items-start sm:items-center justify-between w-full">
             <Breadcrumbs />
             <button
-              className="group flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-xl font-semibold hover:shadow-xl transition-all duration-300 transform hover:scale-105"
+              className="group flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-lg sm:rounded-xl font-semibold hover:shadow-xl transition-all duration-300 transform hover:scale-105 w-full sm:w-auto"
               onClick={() => setOpen(true)}
             >
               <Edit3 className="w-4 h-4" />
-              Edit Profile Details
+              <span className="hidden sm:inline">Edit Profile Details</span>
+              <span className="sm:hidden">Edit Profile</span>
               <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </button>
           </div>
         </div>
-        <div className="grid lg:grid-cols-[64%_35%] xl:grid-cols-[64%_35%] justify-between gap-6">
-          <div className="w-full flex flex-col gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-[64%_35%] xl:grid-cols-[64%_35%] gap-4 sm:gap-6">
+          <div className="w-full flex flex-col gap-4 sm:gap-6">
             <CreatorProfileCard creator={creator} allLoading={allLoading} />
             <div
-              className={`fixed right-0 top-0 z-50 h-full bg-white shadow-2xl w-full max-w-[450px] transition-transform duration-300 ease-in-out ${open ? "translate-x-0" : "translate-x-full"}`}
+              className={`fixed right-0 top-0 z-50 h-full bg-white shadow-2xl w-full sm:max-w-[450px] transition-transform duration-300 ease-in-out ${open ? "translate-x-0" : "translate-x-full"}`}
             >
               <button
-                className="absolute right-4 top-4 rounded-full w-12 h-12 bg-gradient-to-r from-gray-100 to-gray-200 hover:from-gray-200 hover:to-gray-300 transition-all flex justify-center items-center group"
+                className="absolute right-3 sm:right-4 top-3 sm:top-4 rounded-full w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-r from-gray-100 to-gray-200 hover:from-gray-200 hover:to-gray-300 transition-all flex justify-center items-center group"
                 onClick={() => setOpen(false)}
               >
-                <X className="w-5 h-5 text-gray-700 group-hover:rotate-90 transition-transform" />
+                <X className="w-4 h-4 sm:w-5 sm:h-5 text-gray-700 group-hover:rotate-90 transition-transform" />
               </button>
               <DeathCertificateForm />
             </div>
           </div>
-          <div className="h-fit space-y-6">
+          <div className="h-fit space-y-4 sm:space-y-6">
             <ProfilePublicationCard 
               obituaries={obituaries} 
               creator={creator} 
@@ -787,11 +796,11 @@ const CreatorDetailPage = () => {
           </div>
         </div>
         {error && (
-          <div className="bg-red-50 border border-red-200 text-red-700 px-6 py-4 rounded-xl mt-6 flex items-center gap-3">
-            <div className="p-2 bg-red-100 rounded-lg">
-              <X className="w-5 h-5 text-red-600" />
+          <div className="bg-red-50 border border-red-200 text-red-700 px-4 sm:px-6 py-3 sm:py-4 rounded-lg sm:rounded-xl mt-4 sm:mt-6 flex items-center gap-2 sm:gap-3">
+            <div className="p-1.5 sm:p-2 bg-red-100 rounded-lg flex-shrink-0">
+              <X className="w-4 h-4 sm:w-5 sm:h-5 text-red-600" />
             </div>
-            <p className="font-medium">{error}</p>
+            <p className="font-medium text-sm sm:text-base">{error}</p>
           </div>
         )}
       </div>

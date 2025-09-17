@@ -791,17 +791,34 @@ const BookletObituaryPage = () => {
                     {/* Service Date */}
                     <div>
                         <label className="text-xs sm:text-sm font-semibold text-gray-700 flex items-center gap-2">
-                            {/* <Calendar className="w-3 h-3 sm:w-4 sm:h-4 text-blue-500" /> */}
+                            <Calendar className="w-3 h-3 sm:w-4 sm:h-4 text-blue-500" />
                             <span className="text-sm sm:text-base">Service Date</span>
                         </label>
                         <input
                             type="date"
                             value={bookletData?.section3?.service?.serviceDate || ''}
-                            onChange={(e) =>
-                                handleInputChange(e, 'section3.service.serviceDate')
-                            }
+                            onChange={(e) => {
+                                const selectedDate = e.target.value;
+                                const today = new Date().toISOString().split('T')[0];
+                                
+                                // Check if selected date is in the past
+                                if (selectedDate && selectedDate < today) {
+                                    toast.error('Service date cannot be in the past');
+                                    return;
+                                }
+                                
+                                handleInputChange(e, 'section3.service.serviceDate');
+                            }}
+                            min={new Date().toISOString().split('T')[0]}
                             className="w-full px-3 sm:px-4 py-2 sm:py-3 bg-gray-50 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 text-sm sm:text-base"
                         />
+                        {bookletData?.section3?.service?.serviceDate && (
+                            <p className="text-xs text-gray-600 mt-1">Service date: {new Date(bookletData.section3.service.serviceDate).toLocaleDateString('en-US', { 
+                                year: 'numeric', 
+                                month: 'long', 
+                                day: 'numeric' 
+                            })}</p>
+                        )}
                     </div>
 
                     {/* Service Time */}

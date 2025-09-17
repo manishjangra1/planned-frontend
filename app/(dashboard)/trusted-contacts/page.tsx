@@ -400,38 +400,38 @@ const Page = () => {
 
   return (
 
-    <div className="flex flex-col justify-center w-full mt-10 min-h-screen bg-gradient-to-br from-[#F9FAFB] via-[#F8FAFC] to-[#F1F5F9] p-6">
+    <div className="flex flex-col justify-center w-full mt-4 sm:mt-6 md:mt-10 min-h-screen bg-gradient-to-br from-[#F9FAFB] via-[#F8FAFC] to-[#F1F5F9] p-3 sm:p-4 md:p-6">
 
-      <div className="bg-white/80 backdrop-blur-xl md:rounded-3xl rounded-[12px] mb-10 shadow-2xl border border-white/20 p-8 max-w-7xl mx-auto">
+      <div className="bg-white/80 backdrop-blur-xl md:rounded-3xl rounded-[12px] mb-6 sm:mb-8 md:mb-10 shadow-2xl border border-white/20 p-4 sm:p-6 md:p-8 max-w-7xl mx-auto w-full">
         {/* Content Header */}
-        <div className="flex justify-between items-center mb-8">
-          <h2 className="text-[24px] md:text-[30px] font-semibold text-gray-800">Add Trusted Contacts</h2>
+        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 sm:gap-0 mb-6 sm:mb-8">
+          <h2 className="text-[20px] sm:text-[24px] md:text-[30px] font-semibold text-gray-800 text-center sm:text-left">Add Trusted Contacts</h2>
           <button
             onClick={() => setOpen(true)}
-            className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-xl font-medium hover:scale-105 hover:[box-shadow:-1px_-1px_0_#000,0px_1px_0_#000,1px_0px_0_#000,-1px_3px_0_#000,0px_5px_0_#000] transition-all duration-300 shadow-lg cursor-pointer"
+            className="flex items-center justify-center gap-2 px-4 sm:px-6 py-2 sm:py-3 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-xl font-medium hover:scale-105 hover:[box-shadow:-1px_-1px_0_#000,0px_1px_0_#000,1px_0px_0_#000,-1px_3px_0_#000,0px_5px_0_#000] transition-all duration-300 shadow-lg cursor-pointer w-full sm:w-auto"
           >
             Add
-            <Plus className="w-5 h-5" />
+            <Plus className="w-4 h-4 sm:w-5 sm:h-5" />
           </button>
         </div>
 
         {/* Search and Filter */}
-        <div className="flex flex-col sm:flex-row gap-4 mb-8 z-20">
+        <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 mb-6 sm:mb-8 z-20">
           <div className="flex-1 relative z-3">
-            <Search className="w-5 h-5 text-gray-400 absolute z-20 left-3 top-1/2 transform -translate-y-1/2" />
+            <Search className="w-4 h-4 sm:w-5 sm:h-5 text-gray-400 absolute z-20 left-3 top-1/2 transform -translate-y-1/2" />
             <input
               type="text"
               placeholder="Search contacts..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-3 bg-[#F8FAFC]/50 border border-gray-200 rounded-xl focus:outline-none  transition-all"
+              className="w-full pl-9 sm:pl-10 pr-3 sm:pr-4 py-2.5 sm:py-3 bg-[#F8FAFC]/50 border border-gray-200 rounded-xl focus:outline-none transition-all text-sm sm:text-base"
             />
           </div>
-          <div className="flex gap-2">
+          <div className="flex gap-2 w-full sm:w-auto">
             <select
               value={selectedFilter}
               onChange={(e) => setSelectedFilter(e.target.value)}
-              className="px-4 py-3 bg-[#F8FAFC]/50 border border-gray-200 rounded-xl focus:outline-none "
+              className="flex-1 sm:flex-none px-3 sm:px-4 py-2.5 sm:py-3 bg-[#F8FAFC]/50 border border-gray-200 rounded-xl focus:outline-none text-sm sm:text-base"
             >
               <option value="all">All Status</option>
               <option value="active">Active</option>
@@ -442,35 +442,35 @@ const Page = () => {
         </div>
 
         {/* Contacts Grid */}
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
           {filteredContacts.map((contact: any) => (
-            <div key={contact.id} className="bg-gradient-to-br from-white to-gray-50 border border-[#425586]/10 rounded-2xl p-6 hover:shadow-xl hover:scale-105 transition-all duration-300 group hover:border-[#4A90E2]/30">
-              <div className="flex items-start justify-between mb-4">
-                <div className="flex items-center gap-4">
-                  <div className="w-16 h-16 bg-[#F8FAFC] rounded-full flex items-center justify-center">
+            <div key={contact.id} className="bg-gradient-to-br from-white to-gray-50 border border-[#425586]/10 rounded-2xl p-4 sm:p-6 hover:shadow-xl hover:scale-105 transition-all duration-300 group hover:border-[#4A90E2]/30">
+              <div className="flex items-start justify-between mb-3 sm:mb-4">
+                <div className="flex items-center gap-3 sm:gap-4 flex-1 min-w-0">
+                  <div className="w-12 h-12 sm:w-16 sm:h-16 bg-[#F8FAFC] rounded-full flex items-center justify-center flex-shrink-0">
                     {contact.avatar ? (
                       <img src={contact.avatar} alt={contact.name} className="w-full h-full rounded-full object-cover" />
                     ) : (
-                      <User className="w-8 h-8 text-[#425586]" />
+                      <User className="w-6 h-6 sm:w-8 sm:h-8 text-[#425586]" />
                     )}
                   </div>
-                  <div>
-                    <h3 className="font-semibold text-gray-800 text-lg">{contact.name}</h3>
-                    <p className="text-sm text-gray-500">{contact.role}</p>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="font-semibold text-gray-800 text-base sm:text-lg truncate">{contact.name}</h3>
+                    <p className="text-xs sm:text-sm text-gray-500 truncate">{contact.role}</p>
                   </div>
                 </div>
-                <button className="opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer">
-                  <MoreVertical className="w-5 h-5 text-gray-400 hover:text-gray-600" />
+                <button className="opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer flex-shrink-0 ml-2">
+                  <MoreVertical className="w-4 h-4 sm:w-5 sm:h-5 text-gray-400 hover:text-gray-600" />
                 </button>
               </div>
 
-              <div className="space-y-3">
-                <div className="flex items-center gap-2 text-sm">
-                  <Mail className="w-4 h-4 text-gray-400" />
+              <div className="space-y-2 sm:space-y-3">
+                <div className="flex items-center gap-2 text-xs sm:text-sm">
+                  <Mail className="w-3 h-3 sm:w-4 sm:h-4 text-gray-400 flex-shrink-0" />
                   <button
                     onClick={() => handleEmailClick(contact.email)}
                     disabled={emailCheckLoading === contact.email}
-                    className={`text-gray-600 hover:text-[#425586] hover:underline transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
+                    className={`text-gray-600 hover:text-[#425586] hover:underline transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed truncate ${
                       emailCheckLoading === contact.email ? 'animate-pulse' : ''
                     }`}
                     title="Click to check registration status and redirect to login/signup"
@@ -480,41 +480,41 @@ const Page = () => {
                 </div>
 
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm font-medium text-gray-700">Status:</span>
-                    <span className={`flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium ${getStatusStyle(contact.status)}`}>
-                      {contact.status === 'active' && <CheckCircle className="w-4 h-4" />}
-                      {contact.status === 'pending' && <AlertCircle className="w-4 h-4" />}
-                      {contact.status === 'inactive' && <X className="w-4 h-4" />}
-                      {contact.status.toUpperCase()}
+                  <div className="flex items-center gap-1 sm:gap-2 min-w-0">
+                    <span className="text-xs sm:text-sm font-medium text-gray-700 flex-shrink-0">Status:</span>
+                    <span className={`flex items-center gap-1 px-2 sm:px-3 py-1 rounded-full text-xs font-medium ${getStatusStyle(contact.status)}`}>
+                      {contact.status === 'active' && <CheckCircle className="w-3 h-3 sm:w-4 sm:h-4" />}
+                      {contact.status === 'pending' && <AlertCircle className="w-3 h-3 sm:w-4 sm:h-4" />}
+                      {contact.status === 'inactive' && <X className="w-3 h-3 sm:w-4 sm:h-4" />}
+                      <span className="hidden sm:inline">{contact.status.toUpperCase()}</span>
+                      <span className="sm:hidden">{contact.status.charAt(0).toUpperCase() + contact.status.slice(1)}</span>
                     </span>
                   </div>
                 </div>
 
                 <div className="text-xs text-gray-400">
-                  {/* Added on {new Date(contact.addedDate).toLocaleDateString()}
-                   */}
                   Added on {new Date(contact.addedDate).toLocaleDateString()}
                 </div>
               </div>
 
-              <div className="flex gap-2 mt-6">
+              <div className="flex flex-col sm:flex-row gap-2 mt-4 sm:mt-6">
                 {(contact.status === 'pending' || contact.status === 'rejected') && (
                   <button
-                    className={`flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-[#F8FAFC]/50 ${resentLoading ? 'opacity-50 cursor-not-allowed' : ''} text-[#425586] rounded-lg font-medium hover:bg-[#F1F5F9] transition-colors text-sm cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed`}
+                    className={`flex-1 flex items-center justify-center gap-1 sm:gap-2 px-3 sm:px-4 py-2 bg-[#F8FAFC]/50 ${resentLoading ? 'opacity-50 cursor-not-allowed' : ''} text-[#425586] rounded-lg font-medium hover:bg-[#F1F5F9] transition-colors text-xs sm:text-sm cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed`}
                     onClick={() => handleResendInvite(contact)}
                     disabled={loading}
                   >
-                    <Send className="w-4 h-4" />
-                    {resentLoading ? 'Resend Invite...' : 'Resend Invite'}
+                    <Send className="w-3 h-3 sm:w-4 sm:h-4" />
+                    <span className="hidden sm:inline">{resentLoading ? 'Resend Invite...' : 'Resend Invite'}</span>
+                    <span className="sm:hidden">{resentLoading ? 'Resend...' : 'Resend'}</span>
                   </button>
                 )}
                 <button
                   onClick={() => handleDeleteContact(contact.id, contact.name)}
-                  className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-red-50 text-red-600 rounded-lg font-medium hover:bg-red-100 hover:scale-105 hover:shadow-md transition-all duration-300 text-sm cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="flex-1 flex items-center justify-center gap-1 sm:gap-2 px-3 sm:px-4 py-2 bg-red-50 text-red-600 rounded-lg font-medium hover:bg-red-100 hover:scale-105 hover:shadow-md transition-all duration-300 text-xs sm:text-sm cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                   disabled={loading}
                 >
-                  <Trash2 className="w-4 h-4" />
+                  <Trash2 className="w-3 h-3 sm:w-4 sm:h-4" />
                   Delete
                 </button>
               </div>
@@ -524,35 +524,35 @@ const Page = () => {
 
         {/* Empty State */}
         {filteredContacts.length === 0 && (
-          <div className="text-center py-12">
-            <Users className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-            <h3 className="text-lg font-medium text-gray-600 mb-2">No contacts found</h3>
-            <p className="text-gray-400">Try adjusting your search or filter criteria</p>
+          <div className="text-center py-8 sm:py-12">
+            <Users className="w-12 h-12 sm:w-16 sm:h-16 text-gray-300 mx-auto mb-3 sm:mb-4" />
+            <h3 className="text-base sm:text-lg font-medium text-gray-600 mb-2">No contacts found</h3>
+            <p className="text-sm sm:text-base text-gray-400 px-4">Try adjusting your search or filter criteria</p>
           </div>
         )}
 
         {/* Info Section */}
-        <div className="mt-12 bg-[#F8FAFC]/50 rounded-xl p-6">
-          <div className="flex items-start gap-4">
-            <Shield className="w-6 h-6 text-[#425586] flex-shrink-0 mt-1" />
-            <div>
-              <h4 className="font-semibold text-gray-800 mb-2">About Trusted Contacts</h4>
-              <p className="text-sm text-gray-600 mb-3">
+        <div className="mt-8 sm:mt-12 bg-[#F8FAFC]/50 rounded-xl p-4 sm:p-6">
+          <div className="flex flex-col sm:flex-row items-start gap-3 sm:gap-4">
+            <Shield className="w-5 h-5 sm:w-6 sm:h-6 text-[#425586] flex-shrink-0 mt-1" />
+            <div className="flex-1">
+              <h4 className="font-semibold text-gray-800 mb-2 text-sm sm:text-base">About Trusted Contacts</h4>
+              <p className="text-xs sm:text-sm text-gray-600 mb-3 leading-relaxed">
                 Trusted contacts are individuals you authorize to access your important documents and information when needed.
                 They will receive an invitation email and must accept it to become active.
               </p>
-              <ul className="text-sm text-gray-600 space-y-1">
+              <ul className="text-xs sm:text-sm text-gray-600 space-y-1 sm:space-y-2">
                 <li className="flex items-start gap-2">
-                  <Check className="w-4 h-4 text-green-500 flex-shrink-0 mt-0.5" />
-                  <span>Contacts can only access information you specifically share with them</span>
+                  <Check className="w-3 h-3 sm:w-4 sm:h-4 text-green-500 flex-shrink-0 mt-0.5" />
+                  <span className="leading-relaxed">Contacts can only access information you specifically share with them</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <Check className="w-4 h-4 text-green-500 flex-shrink-0 mt-0.5" />
-                  <span>You can revoke access at any time</span>
+                  <Check className="w-3 h-3 sm:w-4 sm:h-4 text-green-500 flex-shrink-0 mt-0.5" />
+                  <span className="leading-relaxed">You can revoke access at any time</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <Check className="w-4 h-4 text-green-500 flex-shrink-0 mt-0.5" />
-                  <span>All activities are logged for your security</span>
+                  <Check className="w-3 h-3 sm:w-4 sm:h-4 text-green-500 flex-shrink-0 mt-0.5" />
+                  <span className="leading-relaxed">All activities are logged for your security</span>
                 </li>
               </ul>
             </div>
@@ -567,13 +567,18 @@ const Page = () => {
         aria-describedby="alert-dialog-description"
         maxWidth="sm"
         fullWidth
+        fullScreen={false}
         // 1: Let the Paper overflow
         PaperProps={{
           sx: {
             overflow: 'visible',
             p: 0,
             m: 0,
-            borderRadius: '20px',
+            borderRadius: { xs: '0px', sm: '20px' },
+            maxHeight: { xs: '100vh', sm: '90vh' },
+            margin: { xs: '0px', sm: '32px' },
+            width: { xs: '100%', sm: 'auto' },
+            height: { xs: '100%', sm: 'auto' },
           }
         }}
 
@@ -584,20 +589,20 @@ const Page = () => {
           }
         }}
       >
-        <div className="p-6 border-b border-gray-200">
+        <div className="p-4 sm:p-6 border-b border-gray-200">
           <div className="flex items-center justify-between">
-            <h3 className="text-xl font-bold text-gray-800">Add New Contact</h3>
+            <h3 className="text-lg sm:text-xl font-bold text-gray-800">Add New Contact</h3>
             <button
               onClick={() => handleClose()}
-              className="w-8 h-8 bg-gray-100 rounded-full flex items-center justify-center hover:bg-gray-200 transition-colors"
+              className="w-7 h-7 sm:w-8 sm:h-8 bg-gray-100 rounded-full flex items-center justify-center hover:bg-gray-200 transition-colors"
             >
-              <X className="w-4 h-4 text-gray-600" />
+              <X className="w-3 h-3 sm:w-4 sm:h-4 text-gray-600" />
             </button>
           </div>
         </div>
         <form
           onSubmit={handleSubmit}
-          className="flex flex-col gap-3 md:rounded-3xl rounded-[15px] p-6"
+          className="flex flex-col gap-3 sm:gap-4 md:rounded-3xl rounded-[15px] p-4 sm:p-6"
         >
 
           <InputWithLabel
@@ -639,9 +644,9 @@ const Page = () => {
             {errors?.datetime && <p className="text-red-500 mt-1">{errors?.datetime}</p>}
           </div>
 
-          <div className='flex justify-end gap-4 mt-3'>
-            <Button variant='secondary' className='w-full' onClick={handleClose} >Cancel</Button>
-            <Button type="submit" isLoading={loading} className='w-full' >Send Invitation</Button>
+          <div className='flex flex-col sm:flex-row justify-end gap-3 sm:gap-4 mt-3'>
+            <Button variant='secondary' className='w-full sm:w-auto' onClick={handleClose} >Cancel</Button>
+            <Button type="submit" isLoading={loading} className='w-full sm:w-auto' >Send Invitation</Button>
           </div>
 
           {/* <Button type="submit" isLoading={loading} >Add Person</Button> */}

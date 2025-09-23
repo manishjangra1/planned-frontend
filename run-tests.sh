@@ -19,7 +19,7 @@ NC='\033[0m' # No Color
 TEST_TYPE="all"
 HEADLESS="true"
 BROWSER="all"
-BASE_URL="http://localhost:3000"
+BASE_URL="${NEXT_PUBLIC_BASE_URL:-http://localhost:3000}"
 
 # Function to display help
 show_help() {

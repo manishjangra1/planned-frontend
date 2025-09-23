@@ -58,7 +58,7 @@ export default function TrackedPDFDownload({ data, type }: TrackedPDFDownloadPro
         if (!token) return false; // no token yet
         try {
             // const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:8080";
-            const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8070/api/v1";
+            const baseUrl = process.env.NEXT_PUBLIC_API_URL || '';
             const response = await fetch(`${baseUrl}/subscription/track-download`, {
                 method: "POST",
                 headers: {

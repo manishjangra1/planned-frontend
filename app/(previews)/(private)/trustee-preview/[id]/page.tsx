@@ -443,7 +443,7 @@ export default function MemorialPage() {
       return urlService.getProfileUrl(profileData.publicProfileSlug)
     }
     // Fallback for preview mode
-    const baseUrl = typeof window !== 'undefined' ? window.location.origin : 'https://mylifemystory.com'
+    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || ''
     return `${baseUrl}/memorial/${profileData?._id || 'preview'}`
   }
   

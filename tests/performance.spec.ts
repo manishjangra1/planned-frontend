@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-const BASE_URL = process.env.BASE_URL || 'http://localhost:3000';
+const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || '';
 
 test.describe('Performance and Monitoring Tests', () => {
   test.beforeEach(async ({ page }) => {
@@ -399,8 +399,20 @@ test.describe('Performance and Monitoring Tests', () => {
     await page.waitForTimeout(2000);
 
     const webVitals = await page.evaluate(() => {
-      return new Promise((resolve) => {
-        const vitals: any = {};
+      return new Promise<{
+        TTFB?: number;
+        FCP?: number;
+        LCP?: number;
+        FID?: number | null;
+        CLS?: number | null;
+      }>((resolve) => {
+        const vitals: {
+          TTFB?: number;
+          FCP?: number;
+          LCP?: number;
+          FID?: number | null;
+          CLS?: number | null;
+        } = {};
         
         // Try to get Web Vitals if available
         if ('web-vitals' in window) {

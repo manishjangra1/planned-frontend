@@ -48,12 +48,15 @@ export const formatTime = (seconds) => {
 
 // ✅ Token setter
 export const setToken = (data) => {
+  // Detect production environment
+  const isProduction = process.env.NODE_ENV === "production";
+  
   // Set cookies with proper options that match what middleware expects
   const cookieOptions = {
     path: "/",
-    sameSite: process.env.NODE_ENV === "production" ? "lax" : "strict",
-    secure: process.env.NODE_ENV === "production",
-    domain: process.env.NODE_ENV === "production" ? ".mlmh.dupleit.com" : undefined
+    sameSite: isProduction ? "lax" : "strict",
+    secure: isProduction,
+    domain: process.env.NEXT_PUBLIC_DOMAIN || undefined
   };
   
   Cookies.set("token", data?.accessToken || "", cookieOptions);

@@ -15,7 +15,7 @@ async function testTextUpload() {
     // You'll need to get a valid token first by logging in
     // For now, let's test if the endpoint is reachable
     const response = await axios.post(
-      'http://localhost:8080/api/v1/file-manager/media',
+      `${process.env.NEXT_PUBLIC_API_URL || ''}/file-manager/media`,
       formData,
       {
         headers: {
@@ -40,7 +40,7 @@ async function testLogin() {
     console.log('Testing login endpoint...');
     
     const response = await axios.post(
-      'http://localhost:8080/api/v1/auth/login',
+      `${process.env.NEXT_PUBLIC_API_URL || ''}/auth/login`,
       {
         email: 'test@example.com', // Replace with your test credentials
         password: 'password123'
@@ -61,7 +61,7 @@ async function testLogin() {
 async function testConnection() {
   try {
     console.log('Testing backend connection...');
-    const response = await axios.get('http://localhost:8080/health');
+    const response = await axios.get(`${process.env.NEXT_PUBLIC_BASE_URL || ''}/health`);
     console.log('✅ Backend is running:', response.data);
     console.log('');
   } catch (error) {

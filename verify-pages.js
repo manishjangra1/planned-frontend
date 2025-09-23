@@ -3,8 +3,8 @@ const http = require('http');
 console.log('🔍 Verifying pages are loading...\n');
 
 const pages = [
-  { name: 'Homepage', url: 'http://localhost:3000/' },
-  { name: 'About Us', url: 'http://localhost:3000/about-us' },
+  { name: 'Homepage', url: `${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'}/` },
+  { name: 'About Us', url: `${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'}/about-us` },
 ];
 
 function checkPage(page) {
@@ -54,7 +54,7 @@ async function verifyAll() {
   console.log('  • Context-aware styling (different for homepage vs other pages)');
   
   console.log('\n🎯 To test navigation scroll:');
-  console.log('  1. Open http://localhost:3000/about-us');
+  console.log(`  1. Open ${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'}/about-us`);
   console.log('  2. Scroll down to see navigation shrink');
   console.log('  3. Scroll back up to see it expand');
 }

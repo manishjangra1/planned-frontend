@@ -6,6 +6,6 @@ export async function GET() {
     message: 'Website is running!',
     timestamp: new Date().toISOString(),
     frontend: 'Next.js server is working',
-    backend: 'Check http://localhost:8080/health'
+    backend: `Check ${process.env.NEXT_PUBLIC_BASE_URL || ''}/health`
   });
 }

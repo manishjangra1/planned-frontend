@@ -9,8 +9,8 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         protocol: "http",
-        hostname: "69.62.85.124",
-        port: "8070",
+        hostname: process.env.NEXT_PUBLIC_MEDIA_HOSTNAME || "localhost",
+        port: process.env.NEXT_PUBLIC_MEDIA_PORT || "8070",
         pathname: "/**",
       },
       {
@@ -59,6 +59,21 @@ const nextConfig: NextConfig = {
       {
         protocol: "https",
         hostname: "mlmh.dupleit.com",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "https://mylifemystoryobituaryservices.com",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: process.env.NEXT_PUBLIC_BASE_URL || "",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: process.env.NEXT_PUBLIC_DOMAIN || "",
         pathname: "/**",
       },
     ],

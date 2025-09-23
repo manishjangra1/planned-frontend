@@ -38,28 +38,7 @@ export const getImageSrc = (src: string | null | undefined, fallback: string = '
  * @returns Base URL for the application
  */
 export const getBaseUrl = (): string => {
-  if (typeof window !== 'undefined') {
-    // Client-side: detect production environment
-    const isProduction = window.location.hostname === (process.env.NEXT_PUBLIC_PRODUCTION_DOMAIN || 'mlmh.dupleit.com');
-    
-    if (isProduction) {
-      return process.env.NEXT_PUBLIC_PRODUCTION_API_URL || process.env.NEXT_PUBLIC_API_URL || 'https://mlmh.dupleit.com/api/v1';
-    }
-    
-    // Development environment
-    return process.env.NEXT_PUBLIC_API_URL || 
-           process.env.NEXT_PUBLIC_BASE_URL || 
-           `${window.location.protocol}//${window.location.hostname}:8080`;
-  }
-  
-  // Server-side: check NODE_ENV or use env vars
-  if (process.env.NODE_ENV === 'production') {
-    return process.env.NEXT_PUBLIC_PRODUCTION_API_URL || process.env.NEXT_PUBLIC_API_URL || 'https://mlmh.dupleit.com/api/v1';
-  }
-  
-  return process.env.NEXT_PUBLIC_API_URL || 
-         process.env.NEXT_PUBLIC_BASE_URL || 
-         'http://localhost:8080/api/v1';
+  return process.env.NEXT_PUBLIC_API_URL || '';
 };
 
 /**

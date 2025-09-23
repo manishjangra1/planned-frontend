@@ -1,7 +1,7 @@
 // Seed Script for Adding Dummy Data to My Life, My Story Platform
 // Run this script after logging in to populate test data
 
-const API_BASE_URL = 'http://localhost:8080/api/v1';
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || '';
 
 // You'll need to get the auth token after logging in
 // You can get it from localStorage or from the network tab in browser dev tools

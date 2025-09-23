@@ -37,7 +37,7 @@ export default function DebugHelper() {
             const token = Cookies.get('token');
             console.log('Testing API with token:', token ? 'Token exists' : 'No token found');
             
-            const response = await fetch('http://localhost:8080/api/v1/profile', {
+            const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || ''}/profile`, {
                 headers: {
                     'Authorization': `Bearer ${token}`,
                     'Content-Type': 'application/json'
@@ -95,7 +95,7 @@ export default function DebugHelper() {
             const token = Cookies.get('token');
             console.log('Creating obituary with token:', token ? 'Token exists' : 'No token found');
             
-            const response = await fetch('http://localhost:8080/api/v1/obituaries', {
+            const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || ''}/obituaries`, {
                 method: 'POST',
                 headers: {
                     'Authorization': `Bearer ${token}`,

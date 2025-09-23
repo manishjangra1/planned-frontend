@@ -22,7 +22,7 @@ async function globalSetup(config: FullConfig) {
 
   try {
     // Check if the application is running
-    const baseURL = process.env.BASE_URL || 'http://localhost:3000';
+    const baseURL = process.env.NEXT_PUBLIC_BASE_URL || '';
     await page.goto(baseURL, { waitUntil: 'networkidle' });
     console.log('✅ Application is running and accessible');
     

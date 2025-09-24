@@ -3,6 +3,7 @@ import React from "react";
 import appServiceInstance from "../services/AppServices";
 import { useAppDispatch } from "../store/hooks";
 import { setUserPlan } from "../store/reducers/life.reducer";
+import { updateUserDataInLocalStorage } from "../utils/localStorageHelpers";
 
 const useGetUserPlanDetail = () => {
   const dispatch = useAppDispatch();
@@ -18,6 +19,10 @@ const useGetUserPlanDetail = () => {
       if (response?.status === 200) {
         setData(response.data.data);
         dispatch(setUserPlan(response.data.data.activePlan));
+        
+        // Update localStorage with the latest user plan data
+        console.log('useGetUserPlanDetail - API response:', response.data.data);
+        updateUserDataInLocalStorage(response.data.data);
       } else {
         setError(new Error("Unexpected response format"));
       }
@@ -37,6 +42,10 @@ const useGetUserPlanDetail = () => {
         if (isMounted && response?.status === 200) {
           setData(response.data.data);
           dispatch(setUserPlan(response.data.data));
+          
+          // Update localStorage with the latest user plan data
+          console.log('useGetUserPlanDetail useEffect - API response:', response.data.data);
+          updateUserDataInLocalStorage(response.data.data);
         }
       } catch (err) {
         if (isMounted) setError(err);

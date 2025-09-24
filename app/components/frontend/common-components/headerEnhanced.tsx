@@ -63,9 +63,10 @@ const NavEnhanced = ({ className = '', menuColorClass = '' }: NavProps) => {
   const toggleMenu = () => setMenuOpen(!menuOpen);
 
   const handleNavigateDashboard = () => {
-    if (userInfo.role === 'legacy_creator') {
+    const role = userInfo?.role;
+    if (role === 'legacy_creator') {
       router.push('/dashboard');
-    } else if (userInfo.role === 'admin') {
+    } else if (role === 'admin') {
       router.push('/content-manage');
     } else {
       router.push('/legacy-creators');
@@ -191,7 +192,7 @@ const NavEnhanced = ({ className = '', menuColorClass = '' }: NavProps) => {
                             {userInfo.name}
                           </span>
                           <span className="transition-all duration-500 ease-in-out text-[10px] text-gray-500">
-                            {userInfo.role?.replace('_', ' ')}
+                            {typeof userInfo.role === 'string' ? userInfo.role.replace('_', ' ') : userInfo.role || 'User'}
                           </span>
                         </div>
                       )}
@@ -347,7 +348,7 @@ const NavEnhanced = ({ className = '', menuColorClass = '' }: NavProps) => {
                     />
                     <div>
                       <p className="font-semibold text-[15px]">{userInfo.name}</p>
-                      <p className="text-[13px] text-gray-600">{userInfo.role?.replace('_', ' ')}</p>
+                      <p className="text-[13px] text-gray-600">{typeof userInfo.role === 'string' ? userInfo.role.replace('_', ' ') : userInfo.role || 'User'}</p>
                     </div>
                   </div>
                   <button

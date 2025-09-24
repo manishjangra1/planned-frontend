@@ -1,36 +1,115 @@
 "use client";
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import useGetUserPlanDetail from '@/app/hooks/useGetUserPlanDetail';
 import { useAppDispatch } from '@/app/store/hooks';
 import { setUserPlan } from '@/app/store/reducers/life.reducer';
+import { updateUserDataInLocalStorage } from '@/app/utils/localStorageHelpers';
 
 const PaymentSuccessPage: React.FC = () => {
   const dispatch = useAppDispatch();
   const router = useRouter();
-  const { data, loading } = useGetUserPlanDetail();
+  const { data, loading, refetch } = useGetUserPlanDetail();
+  const [displayData, setDisplayData] = useState<any>(null);
+  const [isRefreshing, setIsRefreshing] = useState(false);
 
   const handleGoToProfileSettings = () => {
     router.push('/profile-settings');
   };
 
 
+  // Immediately update localStorage with the latest data and force refresh
+  useEffect(() => {
+    const initializePaymentSuccess = async () => {
+      console.log('Payment success page - initializing with latest data');
+      
+      // First, try to get fresh data from API
+      setIsRefreshing(true);
+      try {
+        await refetch();
+      } catch (error) {
+        console.error('Error refreshing data:', error);
+      } finally {
+        setIsRefreshing(false);
+      }
+    };
+
+    // Start immediately, no delay
+    initializePaymentSuccess();
+  }, []);
+
   useEffect(() => {
     if (data) {
-      dispatch(setUserPlan(data.activePlan));
+      console.log('Payment success - received fresh data:', data);
+      
+      // Immediately update localStorage with the fresh data
+      console.log('Payment success - updating localStorage with fresh data:', data);
+      const updateSuccess = updateUserDataInLocalStorage(data);
+      
+      if (updateSuccess) {
+        console.log('Payment success - localStorage updated successfully');
+        // Use the fresh data for display
+        setDisplayData(data);
+        dispatch(setUserPlan(data.activePlan));
+        
+        // Double-check that localStorage has the correct data
+        setTimeout(() => {
+          const verification = localStorage.getItem('userData');
+          if (verification) {
+            const parsedVerification = JSON.parse(verification);
+            console.log('🔍 localStorage verification after update:', parsedVerification.activePlan);
+          }
+        }, 100);
+      } else {
+        console.error('Payment success - failed to update localStorage');
+        // Fallback to the data anyway
+        setDisplayData(data);
+        dispatch(setUserPlan(data.activePlan));
+      }
     }
-  }, [data, dispatch])
+  }, [data, dispatch]);
 
-  if (loading) {
+  // If no fresh data is available, use localStorage data immediately
+  useEffect(() => {
+    if (!data && !loading && !isRefreshing) {
+      console.log('Payment success - using localStorage data as fallback');
+      try {
+        const localStorageData = localStorage.getItem('userData');
+        if (localStorageData) {
+          const parsedData = JSON.parse(localStorageData);
+          console.log('Payment success - using localStorage data:', parsedData);
+          setDisplayData(parsedData);
+          dispatch(setUserPlan(parsedData.activePlan));
+        }
+      } catch (error) {
+        console.error('Error reading from localStorage:', error);
+      }
+    }
+  }, [data, loading, isRefreshing, dispatch]);
+
+  if (loading || isRefreshing) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <p className="text-lg text-gray-600">Loading your plan details...</p>
+        <p className="text-lg text-gray-600">
+          {isRefreshing ? 'Refreshing your plan details...' : 'Loading your plan details...'}
+        </p>
+      </div>
+    );
+  }
+
+  // Use displayData if available, otherwise fall back to data
+  const currentData = displayData || data;
+  
+  if (!currentData) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+        <p className="text-lg text-gray-600">Unable to load plan details. Please try refreshing the page.</p>
       </div>
     );
   }
   
-  const { activePlan, purchaseHistory } = data;
+  const { activePlan, purchaseHistory } = currentData;
   const purchase = purchaseHistory?.[purchaseHistory.length - 1];
 
   return (

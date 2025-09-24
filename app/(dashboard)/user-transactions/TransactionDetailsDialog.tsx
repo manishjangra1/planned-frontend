@@ -286,7 +286,7 @@ const TransactionDetailsDialog: React.FC<TransactionDetailsDialogProps> = ({
             <div className="bg-white/70 backdrop-blur rounded-lg p-3">
               <Typography variant="caption" className="text-gray-500 text-xs sm:text-sm">Maintenance Fee</Typography>
               <Typography variant="body1" className="font-semibold text-sm sm:text-base">
-                ${planSnapshot?.maintenanceFee}/year
+                ${planSnapshot?.maintenanceFee}/month
               </Typography>
             </div>
             <div className="bg-white/70 backdrop-blur rounded-lg p-3">

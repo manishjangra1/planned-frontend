@@ -235,9 +235,40 @@ class AppService {
   // media
   async addMedia(payload: any) {
     try {
+      // Validate file before upload
+      if (payload instanceof FormData) {
+        const file = payload.get('file') as File;
+        if (file) {
+          // Basic file validation
+          if (file.size === 0) {
+            throw new Error('File is empty');
+          }
+          
+          // Check file size limits
+          const maxSizeMB = 100; // 100MB default limit
+          const fileSizeMB = file.size / (1024 * 1024);
+          if (fileSizeMB > maxSizeMB) {
+            throw new Error(`File size (${fileSizeMB.toFixed(1)}MB) exceeds the ${maxSizeMB}MB limit`);
+          }
+        }
+      }
+
       const response = await instance.post(`${ApiConfig.media}`, payload);
       return response;
     } catch (error: any) {
+      // Enhanced error handling
+      if (error.message?.includes('File size')) {
+        throw new Error(error.message);
+      }
+      if (error.message?.includes('File is empty')) {
+        throw new Error(error.message);
+      }
+      if (error.response?.status === 413) {
+        throw new Error('File is too large for upload');
+      }
+      if (error.response?.status === 415) {
+        throw new Error('Unsupported file type');
+      }
       return error.response;
     }
   }
@@ -245,9 +276,56 @@ class AppService {
   // multiple media upload
   async addMultipleMedia(payload: any) {
     try {
+      // Validate multiple files before upload
+      if (payload instanceof FormData) {
+        const files = payload.getAll('files') as File[];
+        if (files.length > 0) {
+          // Check total number of files
+          if (files.length > 20) {
+            throw new Error('Too many files. Maximum allowed: 20');
+          }
+
+          // Check each file
+          for (const file of files) {
+            if (file.size === 0) {
+              throw new Error(`File "${file.name}" is empty`);
+            }
+            
+            const maxSizeMB = 100;
+            const fileSizeMB = file.size / (1024 * 1024);
+            if (fileSizeMB > maxSizeMB) {
+              throw new Error(`File "${file.name}" (${fileSizeMB.toFixed(1)}MB) exceeds the ${maxSizeMB}MB limit`);
+            }
+          }
+
+          // Check total size
+          const totalSizeMB = files.reduce((sum, file) => sum + file.size, 0) / (1024 * 1024);
+          const maxTotalSizeMB = 500; // 500MB total limit
+          if (totalSizeMB > maxTotalSizeMB) {
+            throw new Error(`Total file size (${totalSizeMB.toFixed(1)}MB) exceeds the ${maxTotalSizeMB}MB limit`);
+          }
+        }
+      }
+
       const response = await instance.post(`${ApiConfig.media}/multiple`, payload);
       return response;
     } catch (error: any) {
+      // Enhanced error handling for multiple files
+      if (error.message?.includes('Too many files')) {
+        throw new Error(error.message);
+      }
+      if (error.message?.includes('File') && error.message?.includes('is empty')) {
+        throw new Error(error.message);
+      }
+      if (error.message?.includes('exceeds the') && error.message?.includes('limit')) {
+        throw new Error(error.message);
+      }
+      if (error.response?.status === 413) {
+        throw new Error('Files are too large for upload');
+      }
+      if (error.response?.status === 415) {
+        throw new Error('One or more files have unsupported types');
+      }
       return error.response;
     }
   }

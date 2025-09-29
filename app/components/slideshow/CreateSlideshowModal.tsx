@@ -1,8 +1,11 @@
-import React from 'react';
-import { Image, Music, Type, Palette, Timer, Check, Play, Pause, Volume2, VolumeX, X } from 'lucide-react';
+import React, { useState } from 'react';
+import { Image, Music, Type, Palette, Timer, Check, Play, Pause, Volume2, VolumeX, X, AlertTriangle } from 'lucide-react';
 import { formatFileSize, formatTime } from '@/app/utils/helpers';
 import CustomTabs from './CustomTabs';
 import { toast } from 'sonner';
+import { useFileValidation } from '@/app/hooks/useFileValidation';
+import FileErrorDisplay from '@/app/components/shared/FileErrorDisplay';
+import { FileValidationResult } from '@/app/utils/fileValidation';
 
 interface MediaItem {
   _id: string;
@@ -64,7 +67,58 @@ const CreateSlideshowModal: React.FC<CreateSlideshowModalProps> = ({
   handleSubmit,
   loading,
 }) => {
+  const [validationResults, setValidationResults] = useState<FileValidationResult[]>([]);
+  const [showValidationErrors, setShowValidationErrors] = useState(false);
+  
+  const { validateSingleFile, getFileSizeInfo } = useFileValidation({
+    maxFiles: 20,
+    showToast: true,
+    onValidationChange: (result) => {
+      setValidationResults(prev => [...prev, result]);
+    }
+  });
+
   if (!isOpen) return null;
+
+  const handleAddSlideWithValidation = (item: MediaItem) => {
+    // Only allow image and text for slides
+    if (item.fileType !== 'image' && item.fileType !== 'text') {
+      toast.error('Only images and text can be added as slides');
+      return;
+    }
+    
+    if (slideshowData.mediaIds.length >= 20) {
+      toast.error('You can only add up to 20 slides');
+      return;
+    }
+
+    // Validate file size if available
+    if (item.fileSize) {
+      const fileSizeInfo = getFileSizeInfo({ size: item.fileSize } as File);
+      if (fileSizeInfo.isOverLimit) {
+        toast.error(`File "${item.title}" is too large (${fileSizeInfo.size}). Maximum allowed: ${fileSizeInfo.limitMB}MB`);
+        return;
+      }
+      if (fileSizeInfo.isNearLimit) {
+        toast.warning(`File "${item.title}" is close to the size limit (${fileSizeInfo.size})`);
+      }
+    }
+
+    handleAddSlide(item);
+  };
+
+  const handleAddMusicWithValidation = (item: MediaItem) => {
+    // Validate audio file size
+    if (item.fileSize) {
+      const fileSizeInfo = getFileSizeInfo({ size: item.fileSize } as File);
+      if (fileSizeInfo.isOverLimit) {
+        toast.error(`Audio file "${item.title}" is too large (${fileSizeInfo.size}). Maximum allowed: 50MB`);
+        return;
+      }
+    }
+
+    handleAddMusic(item);
+  };
 
   
 console.log(slideshowData)
@@ -181,19 +235,7 @@ console.log(slideshowData)
                           className={`bg-gray-100 border-2 cursor-pointer ${
                             slideshowData.mediaIds.some((e) => e._id === item._id) ? 'border-blue-500' : 'border-gray-300'
                           } rounded-2xl z-10 overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02]`}
-                          onClick={() => {
-                            // Only allow image and text for slides
-                            if (item.fileType !== 'image' && item.fileType !== 'text') {
-                              toast.error('Only images and text can be added as slides');
-                              return;
-                            }
-                            
-                            if (slideshowData.mediaIds.length >= 20) {
-                              toast.error('You can only add up to 20 slides');
-                              return;
-                            }
-                            handleAddSlide(item);
-                          }}
+                          onClick={() => handleAddSlideWithValidation(item)}
                         >
                           <div
                             className={`h-22 flex items-center justify-center overflow-hidden ${
@@ -254,7 +296,7 @@ console.log(slideshowData)
                               className={`flex items-center border ${
                                 slideshowData.mediaIds.some((e) => e._id === item._id) ? 'border-blue-500' : 'border-gray-300'
                               } bg-gray-100 rounded-xl p-3 cursor-pointer`}
-                              onClick={() => handleAddMusic(item)}
+                              onClick={() => handleAddMusicWithValidation(item)}
                             >
                               <audio
                                 src={item.downloadUrl}
@@ -367,9 +409,30 @@ console.log(slideshowData)
                     ))}
                 </div>
               )}
-              <p className="text-xs text-gray-500 mt-2">Supported formats: MP3, WAV (Max 20MB)</p>
+              <p className="text-xs text-gray-500 mt-2">Supported formats: MP3, WAV (Max 50MB)</p>
             </div>
           </div>
+
+          {/* File Validation Errors */}
+          {validationResults.length > 0 && (
+            <div>
+              <h4 className="text-lg font-semibold text-gray-700 mb-4 flex items-center">
+                <AlertTriangle className="w-5 h-5 mr-2 text-red-600" />
+                File Validation Issues
+              </h4>
+              <div className="space-y-3">
+                {validationResults.map((result, index) => (
+                  <FileErrorDisplay
+                    key={index}
+                    validationResult={result}
+                    onDismiss={() => {
+                      setValidationResults(prev => prev.filter((_, i) => i !== index));
+                    }}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
         </div>
         <div className="p-6 border-t border-gray-200 flex items-center justify-end space-x-4 sticky bottom-0 bg-white">
           <button

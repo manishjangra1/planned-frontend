@@ -19,9 +19,14 @@ import {
     Music,
     PenTool,
     Trash2,
+    AlertTriangle,
 } from "lucide-react";
 import { ALLOWED_FILE_TYPES, tabsValue } from "@/app/services/constant";
 import MediaCaptureDialog from "./MediaCaptureDialog";
+import { useFileValidation } from "@/app/hooks/useFileValidation";
+import FileErrorDisplay from "@/app/components/shared/FileErrorDisplay";
+import { FileValidationResult } from "@/app/utils/fileValidation";
+import { toast } from "sonner";
 
 interface SelectContentDialogProps {
     open: boolean;
@@ -63,6 +68,17 @@ const SelectContentDialogEnhanced = ({
     const [descriptionValue, setDescriptionValue] = useState('');
     const [textContentValue, setTextContentValue] = useState('');
     const [currentStep, setCurrentStep] = useState(1);
+    const [validationResults, setValidationResults] = useState<FileValidationResult[]>([]);
+    const [showValidationErrors, setShowValidationErrors] = useState(false);
+
+    // File validation hook
+    const { validateFiles, getFileSizeInfo, clearValidationResults } = useFileValidation({
+        maxFiles: selectedContenetType === 'text' ? 1 : 10,
+        showToast: true,
+        onValidationChange: (result) => {
+            setValidationResults(prev => [...prev, result]);
+        }
+    });
     
     // Reset state when dialog opens/closes
     React.useEffect(() => {
@@ -82,48 +98,87 @@ const SelectContentDialogEnhanced = ({
         e.preventDefault();
     };
 
-    const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+    const handleDrop = async (e: React.DragEvent<HTMLDivElement>) => {
         e.preventDefault();
         const files = Array.from(e.dataTransfer.files || []);
         if (files.length > 0) {
-            if (files.length === 1) {
-                // Single file - maintain backward compatibility
-                setSelectedFile(files[0]);
-                setContentData((prev: any) => ({
-                    ...prev,
-                    file: files[0],
-                }));
-            } else {
-                // Multiple files
-                setSelectedFiles(files);
-                setContentData((prev: any) => ({
-                    ...prev,
-                    files: files,
-                }));
-            }
+            await handleFilesWithValidation(files);
         }
     };
 
-    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const files = Array.from(e.target.files || []);
         if (files.length > 0) {
             setCapturedFile(null);
+            await handleFilesWithValidation(files);
+        }
+    };
+
+    const handleFilesWithValidation = async (files: File[]) => {
+        // Clear previous validation results
+        clearValidationResults();
+        setValidationResults([]);
+
+        if (selectedContenetType === 'text') {
+            // For text content, we don't need file validation
             if (files.length === 1) {
-                // Single file - maintain backward compatibility
                 setSelectedFile(files[0]);
                 setContentData((prev: any) => ({
                     ...prev,
                     file: files[0],
                 }));
-            } else {
-                // Multiple files
-                setSelectedFiles(files);
-                setContentData((prev: any) => ({
-                    ...prev,
-                    files: files,
-                }));
             }
+            return;
         }
+
+        // Validate files for other content types
+        const validationResult = validateFiles(files, selectedContenetType as any);
+        
+        if (!validationResult.isValid) {
+            setShowValidationErrors(true);
+            
+            // Show user-friendly error messages
+            if (validationResult.errors.some(error => error.includes('Invalid file type'))) {
+                const allowedTypes = selectedContenetType === 'image' ? 'JPG, PNG, GIF, WebP' :
+                                   selectedContenetType === 'video' ? 'MP4, MOV, AVI, WebM' :
+                                   selectedContenetType === 'audio' ? 'MP3, WAV, M4A, OGG' : 'Text files';
+                toast.error(`Please select valid ${selectedContenetType} files (${allowedTypes})`);
+            } else if (validationResult.errors.some(error => error.includes('File size'))) {
+                const maxSize = selectedContenetType === 'image' ? '10MB' :
+                              selectedContenetType === 'video' ? '100MB' :
+                              selectedContenetType === 'audio' ? '50MB' : '5MB';
+                toast.error(`File is too large. Maximum size for ${selectedContenetType}s is ${maxSize}`);
+            } else if (validationResult.errors.some(error => error.includes('Too many files'))) {
+                toast.error('Too many files selected. Please select fewer files.');
+            } else {
+                toast.error('Please check the file requirements and try again.');
+            }
+            return;
+        }
+
+        // If validation passes, hide any previous error sections
+        setShowValidationErrors(false);
+
+        // If validation passes, proceed with file selection
+        if (files.length === 1) {
+            // Single file - maintain backward compatibility
+            setSelectedFile(files[0]);
+            setContentData((prev: any) => ({
+                ...prev,
+                file: files[0],
+            }));
+        } else {
+            // Multiple files
+            setSelectedFiles(files);
+            setContentData((prev: any) => ({
+                ...prev,
+                files: files,
+            }));
+        }
+
+        // Clear any previous validation errors since files are valid
+        setValidationResults([]);
+        setShowValidationErrors(false);
     };
 
     const handleSelectContentType = (id: string) => {
@@ -131,6 +186,9 @@ const SelectContentDialogEnhanced = ({
         setSelectedFile(null);
         setSelectedFiles([]);
         setCapturedFile(null);
+        setValidationResults([]);
+        setShowValidationErrors(false);
+        clearValidationResults();
         setContentData((prev: any) => ({
             ...prev,
             contentType: id,
@@ -619,6 +677,37 @@ const SelectContentDialogEnhanced = ({
                                     </div>
                                 </div>
                             )}
+
+                            {/* File Validation Errors - Only show if there are actual errors */}
+                            {showValidationErrors && validationResults.length > 0 && validationResults.some(result => !result.isValid) && (
+                                <div className="mt-4">
+                                    <div className="flex items-center gap-2 mb-3">
+                                        <AlertTriangle className="w-5 h-5 text-red-600" />
+                                        <h4 className="text-sm font-semibold text-red-800">
+                                            📁 File Upload Issues
+                                        </h4>
+                                        <button
+                                            onClick={() => setShowValidationErrors(false)}
+                                            className="ml-auto text-red-400 hover:text-red-600 transition-colors"
+                                        >
+                                            <X className="w-4 h-4" />
+                                        </button>
+                                    </div>
+                                    <div className="space-y-2">
+                                        {validationResults
+                                            .filter(result => !result.isValid)
+                                            .map((result, index) => (
+                                                <FileErrorDisplay
+                                                    key={index}
+                                                    validationResult={result}
+                                                    onDismiss={() => {
+                                                        setValidationResults(prev => prev.filter((_, i) => i !== index));
+                                                    }}
+                                                />
+                                            ))}
+                                    </div>
+                                </div>
+                            )}
                         </div>
                     )}
 
@@ -626,10 +715,10 @@ const SelectContentDialogEnhanced = ({
                     <input
                         ref={fileInputRef}
                         type="file"
-                        multiple
-                        accept={selectedContenetType === 'image' ? 'image/*' : 
-                                selectedContenetType === 'video' ? 'video/*' : 
-                                selectedContenetType === 'audio' ? 'audio/*' : '*'}
+                        multiple={selectedContenetType !== 'text'}
+                        accept={selectedContenetType === 'image' ? ALLOWED_FILE_TYPES.image.join(',') : 
+                                selectedContenetType === 'video' ? ALLOWED_FILE_TYPES.video.join(',') : 
+                                selectedContenetType === 'audio' ? ALLOWED_FILE_TYPES.audio.join(',') : '*'}
                         onChange={handleFileChange}
                         className="hidden"
                     />

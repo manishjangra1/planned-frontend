@@ -10,7 +10,8 @@ import { tabsValue } from "@/app/services/constant";
 import SearchAndFilter from "@/app/components/gallery/SearchAndFilter";
 import MediaGallery from "@/app/components/gallery/MediaGallery";
 import Pagination from "@/app/components/gallery/Pagination";
-import { Plus, Image, Video, Mic, FileText, Upload, Camera, Folder, Grid3x3, Filter } from "lucide-react";
+import { Plus, Image, Video, Mic, FileText, Upload, Camera, Folder, Grid3x3, Filter, AlertTriangle } from "lucide-react";
+import { toast } from "sonner";
 
 const Page = () => {
   usePageAccess(); // This will handle the access check and redirect
@@ -298,6 +299,34 @@ const Page = () => {
           </button>
         </div>
         
+        {/* File Size Guidelines */}
+        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4 sm:mb-6">
+          <div className="flex items-start gap-3">
+            <AlertTriangle className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
+            <div className="flex-1">
+              <h4 className="text-sm font-semibold text-blue-800 mb-2">File Upload Guidelines</h4>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs text-blue-700">
+                <div className="flex items-center gap-2">
+                  <Image className="w-4 h-4 text-blue-600" />
+                  <span>Images: Max 10MB</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Video className="w-4 h-4 text-green-600" />
+                  <span>Videos: Max 100MB</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Mic className="w-4 h-4 text-purple-600" />
+                  <span>Audio: Max 50MB</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <FileText className="w-4 h-4 text-amber-600" />
+                  <span>Text: Max 5MB</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
         {/* Stats Cards */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           <div className="bg-white rounded-lg sm:rounded-xl border border-gray-200 p-3 sm:p-4 hover:shadow-md transition-all">

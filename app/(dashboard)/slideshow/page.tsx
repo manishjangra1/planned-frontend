@@ -96,6 +96,8 @@ const SlideshowPage: React.FC = () => {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [slideProgress, setSlideProgress] = useState(0);
   const [isMuted, setIsMuted] = useState(false);
+  const [backgroundAudioRef, setBackgroundAudioRef] = useState<HTMLAudioElement | null>(null);
+  const [hasUserInteracted, setHasUserInteracted] = useState(false);
 
   // Transition options
   const transitions = [
@@ -124,6 +126,7 @@ const SlideshowPage: React.FC = () => {
 
   const togglePlayPause = () => {
     setIsPlaying(!isPlaying);
+    setHasUserInteracted(true); // Mark user interaction for autoplay
     if (!isPlaying) {
       toast.success('Slideshow started');
     } else {
@@ -419,8 +422,52 @@ const SlideshowPage: React.FC = () => {
     setAudioStates(initialAudioStates);
   }, [allMedia]);
 
+  // Handle background music playback
+  useEffect(() => {
+    if (backgroundAudioRef && slideshowData.slideShowMetaData.backgroundMusic.length > 0) {
+      if (isPlaying && hasUserInteracted) {
+        // Try to play the background music
+        const playPromise = backgroundAudioRef.play();
+        if (playPromise !== undefined) {
+          playPromise.catch((error) => {
+            console.log('Background music autoplay prevented:', error);
+            // If autoplay is prevented, we can show a user interaction prompt
+            // For now, we'll just log it
+          });
+        }
+      } else {
+        backgroundAudioRef.pause();
+      }
+    }
+  }, [isPlaying, hasUserInteracted, backgroundAudioRef, slideshowData.slideShowMetaData.backgroundMusic.length]);
+
+  // Handle background music muting when current slide is audio/video
+  useEffect(() => {
+    if (backgroundAudioRef && currentSlides.length > 0) {
+      const currentSlideData = currentSlides[currentSlide];
+      const shouldMute = currentSlideData?.fileType === "audio" || currentSlideData?.fileType === "video" || isMuted;
+      backgroundAudioRef.muted = shouldMute;
+    }
+  }, [currentSlide, currentSlides, isMuted, backgroundAudioRef]);
+
   return (
     <div className="min-h-screen bg-gray-50 p-3 sm:p-4 md:p-6">
+      {/* Background Music Audio Element */}
+      {slideshowData.slideShowMetaData.backgroundMusic.length > 0 && (
+        <audio
+          ref={setBackgroundAudioRef}
+          src={slideshowData.slideShowMetaData.backgroundMusic[0].downloadUrl}
+          loop
+          playsInline
+          preload="metadata"
+          onError={(e) => {
+            console.error('Background music failed to load:', e);
+          }}
+          onCanPlayThrough={() => {
+            console.log('Background music ready to play');
+          }}
+        />
+      )}
       {/* Clean Professional Header */}
       <div className="bg-white rounded-lg sm:rounded-xl p-4 sm:p-6 mb-4 sm:mb-6 shadow-sm border border-gray-200 max-w-7xl mx-auto">
         <div className="flex flex-col sm:flex-row sm:flex-wrap gap-4 justify-between items-start sm:items-center">

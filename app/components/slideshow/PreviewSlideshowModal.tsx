@@ -69,6 +69,7 @@ const PreviewSlideshowModal: React.FC<PreviewSlideshowModalProps> = ({
     const [isPlaying, setIsPlaying] = useState(false)
     const [direction, setDirection] = useState(1)
     // const [imageLoaded, setImageLoaded] = useState(false)
+    const [hasUserInteracted, setHasUserInteracted] = useState(false)
     const audioRef = useRef<HTMLAudioElement | null>(null)
     const videoRef = useRef<HTMLVideoElement | null>(null)
     const intervalRef = useRef<NodeJS.Timeout | null>(null)
@@ -104,12 +105,14 @@ const PreviewSlideshowModal: React.FC<PreviewSlideshowModalProps> = ({
     const nextSlide = useCallback(() => {
         setDirection(1)
         setCurrentSlide((prev) => (prev + 1) % enhancedSlides.length)
+        setHasUserInteracted(true) // Mark user interaction for autoplay
         // setImageLoaded(false)
     }, [enhancedSlides.length])
 
     const prevSlide = useCallback(() => {
         setDirection(-1)
         setCurrentSlide((prev) => (prev - 1 + enhancedSlides.length) % enhancedSlides.length)
+        setHasUserInteracted(true) // Mark user interaction for autoplay
         // setImageLoaded(false)
     }, [enhancedSlides.length])
 
@@ -117,6 +120,7 @@ const PreviewSlideshowModal: React.FC<PreviewSlideshowModalProps> = ({
         (slideIndex: number) => {
             setDirection(slideIndex > currentSlide ? 1 : -1)
             setCurrentSlide(slideIndex)
+            setHasUserInteracted(true) // Mark user interaction for autoplay
             // setImageLoaded(false)
         },
         [currentSlide],
@@ -124,6 +128,7 @@ const PreviewSlideshowModal: React.FC<PreviewSlideshowModalProps> = ({
 
     const togglePlayPause = () => {
         setIsPlaying((prev) => !prev)
+        setHasUserInteracted(true) // Mark user interaction for autoplay
     }
 
     // Auto-advance slides
@@ -158,6 +163,38 @@ const PreviewSlideshowModal: React.FC<PreviewSlideshowModalProps> = ({
             }
         }
     }, [isPlaying, currentSlide])
+
+    // Handle background music playback
+    useEffect(() => {
+        if (audioRef.current && backgroundMusic.length > 0) {
+            console.log('Background music control:', { isPlaying, hasUserInteracted })
+            if (isPlaying && hasUserInteracted) {
+                // Try to play the audio, handle autoplay restrictions
+                console.log('Attempting to play background music')
+                const playPromise = audioRef.current.play()
+                if (playPromise !== undefined) {
+                    playPromise.catch((error) => {
+                        console.log('Autoplay prevented:', error)
+                        // If autoplay is prevented, we can show a user interaction prompt
+                        // For now, we'll just log it
+                    })
+                }
+            } else {
+                // Always pause when not playing, regardless of user interaction
+                console.log('Pausing background music')
+                audioRef.current.pause()
+            }
+        }
+    }, [isPlaying, hasUserInteracted, backgroundMusic.length])
+
+    // Handle audio muting when current slide is audio/video
+    useEffect(() => {
+        if (audioRef.current && enhancedSlides.length > 0) {
+            const currentSlideData = enhancedSlides[currentSlide]
+            const shouldMute = currentSlideData?.fileType === "audio" || currentSlideData?.fileType === "video"
+            audioRef.current.muted = shouldMute
+        }
+    }, [currentSlide, enhancedSlides])
 
     // Keyboard controls
     useEffect(() => {
@@ -238,10 +275,15 @@ const PreviewSlideshowModal: React.FC<PreviewSlideshowModalProps> = ({
                     <audio
                         ref={audioRef}
                         src={backgroundMusic[0].downloadUrl}
-                        autoPlay
                         loop
                         playsInline
-                        muted={currentSlideData?.fileType === "audio" || currentSlideData?.fileType === "video"}
+                        preload="metadata"
+                        onError={(e) => {
+                            console.error('Background music failed to load:', e)
+                        }}
+                        onCanPlayThrough={() => {
+                            console.log('Background music ready to play')
+                        }}
                     />
                 )}
 

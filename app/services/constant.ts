@@ -41,6 +41,14 @@ export const ALLOWED_FILE_TYPES = {
   ],
   image: ["image/jpeg", "image/png", "image/gif", "image/webp"],
   audio: ["audio/mpeg", "audio/wav", "audio/ogg", "audio/flac"],
+  text: [
+    "text/plain",
+    "text/csv",
+    "application/pdf",
+    "application/msword",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "text/rtf"
+  ],
 };
 
 // roles: Admin, trusted_contact, user (adjust as per your app)

@@ -1,6 +1,9 @@
 // File validation utilities for handling invalid/oversized files
 import { ALLOWED_FILE_TYPES } from '@/app/services/constant';
 
+// Re-export ALLOWED_FILE_TYPES for use in other modules
+export { ALLOWED_FILE_TYPES };
+
 // File size limits in MB
 export const FILE_SIZE_LIMITS = {
   image: 10, // 10MB for images

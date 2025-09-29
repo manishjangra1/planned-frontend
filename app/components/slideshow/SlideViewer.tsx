@@ -44,6 +44,12 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
   const [touchStart, setTouchStart] = useState(0);
   const [touchEnd, setTouchEnd] = useState(0);
 
+  console.log("slides", slides);
+  console.log("currentSlide", currentSlide);
+  console.log("viewMode", viewMode);
+  console.log("isPlaying", isPlaying);
+  console.log("transition", transition);
+
   // Handle zoom
   const handleZoomIn = () => {
     setZoom((prev) => Math.min(prev + 0.25, 3));

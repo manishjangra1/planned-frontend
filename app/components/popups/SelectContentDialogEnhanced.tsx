@@ -73,7 +73,7 @@ const SelectContentDialogEnhanced = ({
 
     // File validation hook
     const { validateFiles, getFileSizeInfo, clearValidationResults } = useFileValidation({
-        maxFiles: selectedContenetType === 'text' ? 1 : 10,
+        maxFiles: selectedContenetType === 'text' ? 1 : 20,
         showToast: true,
         onValidationChange: (result) => {
             setValidationResults(prev => [...prev, result]);

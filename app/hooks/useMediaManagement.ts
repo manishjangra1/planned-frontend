@@ -221,37 +221,36 @@ export const useMediaManagement = () => {
   };
 
   const handleAddMedia = async (): Promise<boolean> => {
+    // Determine files to upload first
+    const filesToUpload = capturedFile 
+      ? [capturedFile] 
+      : contentData.files?.length > 0 
+        ? contentData.files 
+        : contentData.file 
+          ? [contentData.file] 
+          : [];
+    
+    // Update contentData with the actual files to upload
+    const updatedContentData = {
+      ...contentData,
+      file: filesToUpload[0] || null,
+      files: filesToUpload,
+      contentType: selectedContentType
+    };
+    
+    // Log for debugging
+    console.log("Media upload debug:", {
+      selectedContentType,
+      hasFile: !!filesToUpload[0],
+      hasFiles: filesToUpload.length > 0,
+      filesCount: filesToUpload.length,
+      hasTextContent: !!contentData.textContent,
+      title: contentData.title,
+      description: contentData.description
+    });
+    
+    // Validate form data first (before setting loading state)
     try {
-      setAllLoading((prev) => ({ ...prev, uploadLoading: true }));
-      
-      // Determine files to upload
-      const filesToUpload = capturedFile 
-        ? [capturedFile] 
-        : contentData.files?.length > 0 
-          ? contentData.files 
-          : contentData.file 
-            ? [contentData.file] 
-            : [];
-      
-      // Update contentData with the actual files to upload
-      const updatedContentData = {
-        ...contentData,
-        file: filesToUpload[0] || null,
-        files: filesToUpload,
-        contentType: selectedContentType
-      };
-      
-      // Log for debugging
-      console.log("Media upload debug:", {
-        selectedContentType,
-        hasFile: !!filesToUpload[0],
-        hasFiles: filesToUpload.length > 0,
-        filesCount: filesToUpload.length,
-        hasTextContent: !!contentData.textContent,
-        title: contentData.title,
-        description: contentData.description
-      });
-      
       contentDataSchema.parse(updatedContentData);
     } catch (error: any) {
       if (error instanceof z.ZodError) {
@@ -264,38 +263,29 @@ export const useMediaManagement = () => {
         });
         console.log("Validation errors:", newErrors);
         toast.error("Please check the form for errors");
-        setAllLoading((prev) => ({ ...prev, uploadLoading: false }));
         return false;
       }
     }
-
-    // Determine files to upload
-    const filesToUpload = capturedFile 
-      ? [capturedFile] 
-      : contentData.files?.length > 0 
-        ? contentData.files 
-        : contentData.file 
-          ? [contentData.file] 
-          : [];
 
     // Validate file size and storage limits for non-text content (only for legacy_creator)
     if (selectedContentType !== "text" && filesToUpload.length > 0) {
       for (const file of filesToUpload) {
         if (!validateFileSize(file as File)) {
-          setAllLoading((prev) => ({ ...prev, uploadLoading: false }));
           return false;
         }
 
         if (!validateTotalStorage((file as File).size)) {
-          setAllLoading((prev) => ({ ...prev, uploadLoading: false }));
           return false;
         }
       }
     }
 
-    // If multiple files, upload them using the multiple upload endpoint
-    if (filesToUpload.length > 1) {
-      try {
+    // Only set loading state after all validations pass
+    setAllLoading((prev) => ({ ...prev, uploadLoading: true }));
+
+    try {
+      // If multiple files, upload them using the multiple upload endpoint
+      if (filesToUpload.length > 1) {
         const formData = new FormData();
         formData.append("title", contentData?.title ?? "");
         formData.append("description", contentData.description ?? "");
@@ -341,35 +331,29 @@ export const useMediaManagement = () => {
           toast.error(response?.data?.message || "Failed to upload multiple files");
           return false;
         }
-      } catch (error: any) {
-        console.error("Multiple files upload error:", error);
-        toast.error(error?.message || "Failed to upload multiple files");
-        return false;
-      }
-    } else if (filesToUpload.length === 1) {
-      // Single file upload (existing logic)
-      const formData = new FormData();
-      formData.append("title", contentData?.title ?? "");
-      formData.append("description", contentData.description ?? "");
-      
-      // Always append contentType
-      formData.append("contentType", selectedContentType);
-      
-      if (selectedContentType === "text") {
-        // For text content, send the textContent
-        formData.append("textContent", contentData.textContent ?? "");
-      } else if (filesToUpload[0]) {
-        // For other types, send the file
-        formData.append("file", filesToUpload[0]);
-      }
-      
-      // Log FormData contents for debugging
-      console.log("FormData being sent:");
-      for (const [key, value] of formData.entries()) {
-        console.log(`${key}:`, value instanceof File ? `File: ${value.name}` : value);
-      }
+      } else if (filesToUpload.length === 1) {
+        // Single file upload (existing logic)
+        const formData = new FormData();
+        formData.append("title", contentData?.title ?? "");
+        formData.append("description", contentData.description ?? "");
+        
+        // Always append contentType
+        formData.append("contentType", selectedContentType);
+        
+        if (selectedContentType === "text") {
+          // For text content, send the textContent
+          formData.append("textContent", contentData.textContent ?? "");
+        } else if (filesToUpload[0]) {
+          // For other types, send the file
+          formData.append("file", filesToUpload[0]);
+        }
+        
+        // Log FormData contents for debugging
+        console.log("FormData being sent:");
+        for (const [key, value] of formData.entries()) {
+          console.log(`${key}:`, value instanceof File ? `File: ${value.name}` : value);
+        }
 
-      try {
         console.log("Sending media to backend...");
         const response = await appServiceInstance.addMedia(formData);
         console.log("Media upload response:", response);
@@ -397,14 +381,17 @@ export const useMediaManagement = () => {
           toast.error(response?.data?.message || "Failed to add content");
           return false;
         }
-      } catch (error: any) {
-        console.error("Upload error:", error);
-        toast.error(error?.message || "Failed to add content");
+      } else {
+        toast.error("No files selected for upload");
         return false;
       }
-    } else {
-      toast.error("No files selected for upload");
+    } catch (error: any) {
+      console.error("Upload error:", error);
+      toast.error(error?.message || "Failed to add content");
       return false;
+    } finally {
+      // Always reset loading state
+      setAllLoading((prev) => ({ ...prev, uploadLoading: false }));
     }
   };
 

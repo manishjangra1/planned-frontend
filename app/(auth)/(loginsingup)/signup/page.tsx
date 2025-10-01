@@ -48,6 +48,66 @@ const SignupSchema = z.object({
 
 type SignupData = z.infer<typeof SignupSchema>;
 
+// Helper function to get user-friendly error messages for signup
+const getSignupErrorMessage = (response: any): string => {
+  if (!response) {
+    return "Unable to connect to the server. Please check your connection and try again.";
+  }
+
+  const status = response.status;
+  const data = response.data;
+
+  switch (status) {
+    case 400:
+      // Handle specific validation errors
+      if (data?.message) {
+        if (data.message.includes('email') && data.message.includes('already')) {
+          return "An account with this email already exists. Please use a different email or try signing in.";
+        }
+        if (data.message.includes('email') && data.message.includes('invalid')) {
+          return "Please enter a valid email address.";
+        }
+        if (data.message.includes('password') && data.message.includes('weak')) {
+          return "Password is too weak. Please choose a stronger password with at least 6 characters, including uppercase, lowercase, and numbers.";
+        }
+        if (data.message.includes('name') || data.message.includes('fullName')) {
+          return "Please enter a valid full name with at least 2 characters.";
+        }
+        return data.message;
+      }
+      return "Please check your information and try again.";
+    case 409:
+      return "An account with this email already exists. Please use a different email or try signing in.";
+    case 422:
+      return "Please check your information and try again.";
+    case 429:
+      return "Too many signup attempts. Please wait a few minutes before trying again.";
+    case 500:
+      return "Server error. Please try again in a few moments.";
+    case 503:
+      return "Service temporarily unavailable. Please try again later.";
+    default:
+      // Check for specific error messages in the response
+      if (data?.message) {
+        // Handle specific backend error messages
+        if (data.message.includes('email') && data.message.includes('exists')) {
+          return "An account with this email already exists. Please use a different email or try signing in.";
+        }
+        if (data.message.includes('email') && data.message.includes('taken')) {
+          return "This email address is already registered. Please use a different email or try signing in.";
+        }
+        if (data.message.includes('password') && data.message.includes('weak')) {
+          return "Password is too weak. Please choose a stronger password.";
+        }
+        if (data.message.includes('validation') || data.message.includes('invalid')) {
+          return "Please check your information and try again.";
+        }
+        return data.message;
+      }
+      return "Something went wrong. Please try again.";
+  }
+};
+
 // Define error interface
 interface SignupErrors {
     fullName?: string;
@@ -177,16 +237,38 @@ const Signup: React.FC = () => {
                     router.push('/login');
                 }, 2000);
             } else {
+                // Handle different error scenarios with user-friendly messages
+                const errorMessage = getSignupErrorMessage(response);
                 setSignupError((prev) => ({
                     ...prev,
-                    api: response.data?.message || "Something went wrong"
+                    api: errorMessage
                 }));
             }
-        } catch (err) {
-            console.log(err);
+        } catch (error: any) {
+            console.error("Signup Error:", error);
+            
+            // Handle different types of errors with user-friendly messages
+            let errorMessage = "Unable to create account. Please try again.";
+            
+            if (error?.response?.status === 400) {
+                errorMessage = "Please check your information and try again.";
+            } else if (error?.response?.status === 409) {
+                errorMessage = "An account with this email already exists. Please use a different email or try signing in.";
+            } else if (error?.response?.status === 422) {
+                errorMessage = "Please check your information and try again.";
+            } else if (error?.response?.status === 429) {
+                errorMessage = "Too many signup attempts. Please wait a few minutes before trying again.";
+            } else if (error?.response?.status === 500) {
+                errorMessage = "Server error. Please try again in a few moments.";
+            } else if (error?.response?.data?.message) {
+                errorMessage = error.response.data.message;
+            } else if (error?.message) {
+                errorMessage = error.message;
+            }
+            
             setSignupError((prev) => ({
                 ...prev,
-                api: "Unable to create account. Please try again."
+                api: errorMessage
             }));
         } finally {
             setLoading(false);
@@ -505,7 +587,25 @@ const Signup: React.FC = () => {
                     {signupError?.api && (
                         <div className="flex items-start gap-3 p-4 bg-gradient-to-r from-red-50 to-pink-50 border border-red-200 rounded-lg animate-fadeIn">
                             <AlertCircle className="w-5 h-5 text-red-600 mt-0.5 flex-shrink-0" />
-                            <p className="text-red-700 text-sm font-medium">{signupError.api}</p>
+                            <div className="flex-1">
+                                <p className="text-red-700 text-sm font-medium">{signupError.api}</p>
+                                {/* {(signupError.api.includes('already exists') || signupError.api.includes('already registered')) && (
+                                    <Link
+                                        href="/login"
+                                        className="text-sm text-red-600 underline hover:text-red-800 mt-1 inline-block"
+                                    >
+                                        Sign In Instead
+                                    </Link>
+                                )} */}
+                                {/* {signupError.api.includes('email') && !signupError.api.includes('already') && (
+                                    <Link
+                                        href="/forgot-password"
+                                        className="text-sm text-red-600 underline hover:text-red-800 mt-1 inline-block ml-2"
+                                    >
+                                        Forgot Password?
+                                    </Link>
+                                )} */}
+                            </div>
                         </div>
                     )}
 

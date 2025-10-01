@@ -20,31 +20,49 @@ interface MediaStats {
   byFileType: { _id: string; count: number; totalSize: number }[];
 }
 
-// Plan-based file size limits (in MB)
+// Plan-based file size limits (in MB) - Updated with new limits
 const PLAN_LIMITS = {
   Free: {
-    maxFileSize: 10, // Updated to 10MB as per user request
-    maxTotalStorage: 25, // 50MB
+    maxFileSize: 10, // 10MB for images and text
+    maxVideoSize: 500, // 500MB for videos
+    maxAudioSize: 50, // 50MB for audio
+    maxTotalStorage: 100, // 100MB
+    maxTotalUploadSize: 2 * 1024, // 2GB for multiple uploads
   },
   Basic: {
-    maxFileSize: 10, // 10MB
-    maxTotalStorage: 50, // 200MB
+    maxFileSize: 10, // 10MB for images and text
+    maxVideoSize: 500, // 500MB for videos
+    maxAudioSize: 50, // 50MB for audio
+    maxTotalStorage: 250, // 250MB
+    maxTotalUploadSize: 2 * 1024, // 2GB for multiple uploads
   },
   "Tier One": {
-    maxFileSize: 15, // 25MB
-    maxTotalStorage: 75, // 500MB
+    maxFileSize: 10, // 10MB for images and text
+    maxVideoSize: 500, // 500MB for videos
+    maxAudioSize: 50, // 50MB for audio
+    maxTotalStorage: 500, // 500MB
+    maxTotalUploadSize: 2 * 1024, // 2GB for multiple uploads
   },
   "Tier Two": {
-    maxFileSize: 15, // 50MB
-    maxTotalStorage: 100, // 1GB
+    maxFileSize: 10, // 10MB for images and text
+    maxVideoSize: 500, // 500MB for videos
+    maxAudioSize: 50, // 50MB for audio
+    maxTotalStorage: 1000, // 1GB
+    maxTotalUploadSize: 2 * 1024, // 2GB for multiple uploads
   },
   "Tier Three": {
-    maxFileSize: 30, // 100MB
-    maxTotalStorage: 150, // 2GB
+    maxFileSize: 10, // 10MB for images and text
+    maxVideoSize: 500, // 500MB for videos
+    maxAudioSize: 50, // 50MB for audio
+    maxTotalStorage: 2000, // 2GB
+    maxTotalUploadSize: 2 * 1024, // 2GB for multiple uploads
   },
   "Tier Four": {
-    maxFileSize: 30, // 200MB
-    maxTotalStorage: 200, // 5GB
+    maxFileSize: 10, // 10MB for images and text
+    maxVideoSize: 500, // 500MB for videos
+    maxAudioSize: 50, // 50MB for audio
+    maxTotalStorage: 5000, // 5GB
+    maxTotalUploadSize: 2 * 1024, // 2GB for multiple uploads
   },
 };
 
@@ -101,19 +119,27 @@ export const useMediaManagement = () => {
   };
 
   // Check if file size is within plan limits (only for legacy_creator)
-  const validateFileSize = (file: File) => {
+  const validateFileSize = (file: File, contentType?: string) => {
     // Skip validation for non-legacy_creator roles
     if (userRole !== "legacy_creator") {
       return true;
     }
 
     const fileSizeMB = bytesToMB(file.size);
+    let maxSizeMB = planLimits.maxFileSize; // Default for images and text
 
-    if (fileSizeMB > planLimits.maxFileSize) {
+    // Determine size limit based on content type
+    if (contentType === 'video') {
+      maxSizeMB = planLimits.maxVideoSize;
+    } else if (contentType === 'audio') {
+      maxSizeMB = planLimits.maxAudioSize;
+    }
+
+    if (fileSizeMB > maxSizeMB) {
       toast.error(
         `File size (${formatFileSize(file.size)}) exceeds your plan limit of ${
-          planLimits.maxFileSize
-        }MB. Please upgrade your plan or choose a smaller file.`
+          maxSizeMB
+        }MB for ${contentType || 'this file type'}. Please upgrade your plan or choose a smaller file.`
       );
       return false;
     }
@@ -142,6 +168,20 @@ export const useMediaManagement = () => {
         }MB. Current usage: ${currentStorageMB.toFixed(
           1
         )}MB. Please upgrade your plan or delete some files.`
+      );
+      return false;
+    }
+
+    return true;
+  };
+
+  // Check total upload size for multiple files (2GB limit)
+  const validateTotalUploadSize = (files: File[]) => {
+    const totalSizeMB = files.reduce((sum, file) => sum + bytesToMB(file.size), 0);
+    
+    if (totalSizeMB > planLimits.maxTotalUploadSize) {
+      toast.error(
+        `Total file size (${totalSizeMB.toFixed(1)}MB) exceeds the 2GB limit for multiple uploads. Please reduce the number or size of files.`
       );
       return false;
     }
@@ -267,10 +307,26 @@ export const useMediaManagement = () => {
       }
     }
 
+    // Additional validation for text content
+    if (selectedContentType === "text") {
+      if (!contentData.textContent || contentData.textContent.trim() === "") {
+        toast.error("Please enter some text content");
+        return false;
+      }
+      // For text content, we don't need any files - skip all file validations
+      console.log("Text content validation passed, skipping file validations");
+      console.log("Text content:", contentData.textContent);
+    }
+
     // Validate file size and storage limits for non-text content (only for legacy_creator)
     if (selectedContentType !== "text" && filesToUpload.length > 0) {
+      // Validate total upload size for multiple files (2GB limit)
+      if (!validateTotalUploadSize(filesToUpload as File[])) {
+        return false;
+      }
+
       for (const file of filesToUpload) {
-        if (!validateFileSize(file as File)) {
+        if (!validateFileSize(file as File, selectedContentType)) {
           return false;
         }
 
@@ -284,8 +340,66 @@ export const useMediaManagement = () => {
     setAllLoading((prev) => ({ ...prev, uploadLoading: true }));
 
     try {
+      console.log("Starting upload logic:", {
+        selectedContentType,
+        filesToUploadLength: filesToUpload.length,
+        hasTextContent: !!contentData.textContent,
+        textContentLength: contentData.textContent?.length || 0
+      });
+      
+      // Handle text content separately - NO FILES NEEDED
+      if (selectedContentType === "text") {
+        console.log("Processing text content...");
+        console.log("Text content details:", {
+          title: contentData?.title,
+          description: contentData.description,
+          textContent: contentData.textContent,
+          textContentLength: contentData.textContent?.length || 0
+        });
+        
+        const formData = new FormData();
+        formData.append("title", contentData?.title ?? "");
+        formData.append("description", contentData.description ?? "");
+        formData.append("contentType", selectedContentType);
+        formData.append("textContent", contentData.textContent ?? "");
+        
+        // Log FormData contents for debugging
+        console.log("Text content FormData being sent:");
+        for (const [key, value] of formData.entries()) {
+          console.log(`${key}:`, value instanceof File ? `File: ${value.name}` : value);
+        }
+
+        console.log("Sending text content to backend...");
+        const response = await appServiceInstance.addMedia(formData);
+        console.log("Text content upload response:", response);
+        console.log("Response status:", response?.status);
+        console.log("Response data:", response?.data);
+        
+        if (response?.status === 201 || response?.status === 200) {
+          toast.success("Text content added successfully!");
+          setContentData({
+            title: "",
+            description: "",
+            file: null,
+            files: [],
+            textContent: "",
+            contentType: "image",
+          });
+          setSelectedFile(null);
+          setSelectedFiles([]);
+          setCapturedFile(null);
+          await getAllMedia(); // Refresh the media list
+          await getMediaStats(); // refresh stats
+          return true;
+        } else {
+          console.error("Text content upload failed:", response);
+          toast.error(response?.data?.message || "Failed to add text content");
+          return false;
+        }
+      }
       // If multiple files, upload them using the multiple upload endpoint
-      if (filesToUpload.length > 1) {
+      else if (filesToUpload.length > 1) {
+        console.log("Processing multiple files...");
         const formData = new FormData();
         formData.append("title", contentData?.title ?? "");
         formData.append("description", contentData.description ?? "");
@@ -332,36 +446,28 @@ export const useMediaManagement = () => {
           return false;
         }
       } else if (filesToUpload.length === 1) {
-        // Single file upload (existing logic)
+        console.log("Processing single file...");
+        // Single file upload
         const formData = new FormData();
         formData.append("title", contentData?.title ?? "");
         formData.append("description", contentData.description ?? "");
-        
-        // Always append contentType
         formData.append("contentType", selectedContentType);
-        
-        if (selectedContentType === "text") {
-          // For text content, send the textContent
-          formData.append("textContent", contentData.textContent ?? "");
-        } else if (filesToUpload[0]) {
-          // For other types, send the file
-          formData.append("file", filesToUpload[0]);
-        }
+        formData.append("file", filesToUpload[0]);
         
         // Log FormData contents for debugging
-        console.log("FormData being sent:");
+        console.log("Single file FormData being sent:");
         for (const [key, value] of formData.entries()) {
           console.log(`${key}:`, value instanceof File ? `File: ${value.name}` : value);
         }
 
-        console.log("Sending media to backend...");
+        console.log("Sending single file to backend...");
         const response = await appServiceInstance.addMedia(formData);
-        console.log("Media upload response:", response);
+        console.log("Single file upload response:", response);
         console.log("Response status:", response?.status);
         console.log("Response data:", response?.data);
         
         if (response?.status === 201 || response?.status === 200) {
-          toast.success("Content added successfully!");
+          toast.success("File uploaded successfully!");
           setContentData({
             title: "",
             description: "",
@@ -375,14 +481,27 @@ export const useMediaManagement = () => {
           setCapturedFile(null);
           await getAllMedia(); // Refresh the media list
           await getMediaStats(); // refresh stats
-          return true; // Return success
+          return true;
         } else {
-          console.error("Upload failed:", response);
-          toast.error(response?.data?.message || "Failed to add content");
+          console.error("Single file upload failed:", response);
+          toast.error(response?.data?.message || "Failed to upload file");
           return false;
         }
       } else {
-        toast.error("No files selected for upload");
+        console.log("No valid content found - showing error");
+        console.log("Debug info:", {
+          selectedContentType,
+          filesToUploadLength: filesToUpload.length,
+          hasTextContent: !!contentData.textContent,
+          textContentValue: contentData.textContent
+        });
+        
+        // Provide appropriate error message based on content type
+        if (selectedContentType === "text" as any) {
+          toast.error("Please enter some text content");
+        } else {
+          toast.error("No files selected for upload");
+        }
         return false;
       }
     } catch (error: any) {
@@ -444,6 +563,7 @@ export const useMediaManagement = () => {
     handleDeleteMedia,
     planLimits,
     validateFileSize,
+    validateTotalUploadSize,
     formatFileSize,
   };
 };

@@ -37,6 +37,50 @@ const LoginSchema = z.object({
 
 type LoginData = z.infer<typeof LoginSchema>;
 
+// Helper function to get user-friendly error messages
+const getLoginErrorMessage = (response: any): string => {
+  if (!response) {
+    return "Unable to connect to the server. Please check your connection and try again.";
+  }
+
+  const status = response.status;
+  const data = response.data;
+
+  switch (status) {
+    case 401:
+      return "Invalid email or password. Please check your credentials and try again.";
+    case 403:
+      return "Your account is not authorized. Please contact support if you believe this is an error.";
+    case 404:
+      return "Account not found. Please check your email address or sign up for a new account.";
+    case 429:
+      return "Too many login attempts. Please wait a few minutes before trying again.";
+    case 500:
+      return "Server error. Please try again in a few moments.";
+    case 503:
+      return "Service temporarily unavailable. Please try again later.";
+    default:
+      // Check for specific error messages in the response
+      if (data?.message) {
+        // Handle specific backend error messages
+        if (data.message.includes('email') && data.message.includes('not found')) {
+          return "No account found with this email address. Please check your email or sign up for a new account.";
+        }
+        if (data.message.includes('password') || data.message.includes('incorrect')) {
+          return "Incorrect password. Please try again or use 'Forgot Password' to reset it.";
+        }
+        if (data.message.includes('verified') || data.message.includes('verification')) {
+          return "Please verify your email address before logging in. Check your inbox for a verification email.";
+        }
+        if (data.message.includes('blocked') || data.message.includes('suspended')) {
+          return "Your account has been temporarily suspended. Please contact support for assistance.";
+        }
+        return data.message;
+      }
+      return "Something went wrong. Please try again.";
+  }
+};
+
 // Security features to display
 // const securityFeatures = [
 //   { icon: <Shield className="w-4 h-4" />, text: "256-bit encryption" },
@@ -181,20 +225,35 @@ const Login = () => {
             });
           }
         }, 1000);
-      }
-      else if (response?.status === 401) {
-        setLoginError({
-          api: "Invalid email or password. Please try again.",
-        });
       } else {
+        // Handle different error scenarios with user-friendly messages
+        const errorMessage = getLoginErrorMessage(response);
         setLoginError({
-          api: response?.data?.message || "Something went wrong. Please try again.",
+          api: errorMessage,
         });
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error("Login Error:", error);
+      
+      // Handle different types of errors with user-friendly messages
+      let errorMessage = "Unable to connect to the server. Please check your connection and try again.";
+      
+      if (error?.response?.status === 401) {
+        errorMessage = "Invalid email or password. Please check your credentials and try again.";
+      } else if (error?.response?.status === 403) {
+        errorMessage = "Your account is not authorized. Please contact support if you believe this is an error.";
+      } else if (error?.response?.status === 429) {
+        errorMessage = "Too many login attempts. Please wait a few minutes before trying again.";
+      } else if (error?.response?.status === 500) {
+        errorMessage = "Server error. Please try again in a few moments.";
+      } else if (error?.response?.data?.message) {
+        errorMessage = error.response.data.message;
+      } else if (error?.message) {
+        errorMessage = error.message;
+      }
+      
       setLoginError({
-        api: "Unable to connect to the server. Please check your connection and try again.",
+        api: errorMessage,
       });
     } finally {
       setLoading(false);
@@ -345,7 +404,7 @@ const Login = () => {
             <AlertCircle className="w-5 h-5 text-red-600 mt-0.5 flex-shrink-0" />
             <div className="flex-1">
               <p className="text-red-700 text-sm font-medium">{loginError.api}</p>
-              {loginError.api === 'Email not verified' && (
+              {(loginError.api.includes('verification') || loginError.api.includes('verify')) && (
                 <Link
                   href="/resend-verification"
                   className="text-sm text-red-600 underline hover:text-red-800 mt-1 inline-block"
@@ -353,6 +412,14 @@ const Login = () => {
                   Resend Verification Email
                 </Link>
               )}
+              {/* {loginError.api.includes('password') && (
+                <Link
+                  href="/forgot-password"
+                  className="text-sm text-red-600 underline hover:text-red-800 mt-1 inline-block ml-2"
+                >
+                  Forgot Password?
+                </Link>
+              )} */}
             </div>
           </div>
         )}

@@ -7,11 +7,14 @@ export { ALLOWED_FILE_TYPES };
 // File size limits in MB
 export const FILE_SIZE_LIMITS = {
   image: 10, // 10MB for images
-  video: 100, // 100MB for videos
+  video: 500, // 500MB for videos
   audio: 50, // 50MB for audio
-  text: 5, // 5MB for text files
+  text: 10, // 10MB for text files
   default: 10 // Default limit
 } as const;
+
+// Maximum total size for multiple file uploads (2GB)
+export const MAX_TOTAL_UPLOAD_SIZE = 2 * 1024; // 2GB in MB
 
 // File type validation
 export const validateFileType = (file: File, expectedType: keyof typeof ALLOWED_FILE_TYPES): boolean => {
@@ -88,12 +91,11 @@ export const validateMultipleFiles = (
     errors.push(`Too many files. Maximum allowed: ${maxFiles}`);
   }
 
-  // Check total size (sum of all files)
+  // Check total size (sum of all files) - 2GB limit for multiple uploads
   const totalSizeMB = files.reduce((sum, file) => sum + file.size, 0) / (1024 * 1024);
-  const maxTotalSizeMB = FILE_SIZE_LIMITS[expectedType] * maxFiles;
   
-  if (totalSizeMB > maxTotalSizeMB) {
-    errors.push(`Total file size (${totalSizeMB.toFixed(1)}MB) exceeds the limit`);
+  if (totalSizeMB > MAX_TOTAL_UPLOAD_SIZE) {
+    errors.push(`Total file size (${totalSizeMB.toFixed(1)}MB) exceeds the 2GB limit for multiple uploads`);
   }
 
   // Validate each file

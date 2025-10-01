@@ -244,11 +244,23 @@ class AppService {
             throw new Error('File is empty');
           }
           
-          // Check file size limits
-          const maxSizeMB = 100; // 100MB default limit
+          // Get content type from FormData to determine appropriate limit
+          const contentType = payload.get('contentType') as string;
+          let maxSizeMB = 10; // Default limit
+          
+          if (contentType === 'image') {
+            maxSizeMB = 10; // 10MB for images
+          } else if (contentType === 'video') {
+            maxSizeMB = 500; // 500MB for videos
+          } else if (contentType === 'audio') {
+            maxSizeMB = 50; // 50MB for audio
+          } else if (contentType === 'text') {
+            maxSizeMB = 10; // 10MB for text
+          }
+          
           const fileSizeMB = file.size / (1024 * 1024);
           if (fileSizeMB > maxSizeMB) {
-            throw new Error(`File size (${fileSizeMB.toFixed(1)}MB) exceeds the ${maxSizeMB}MB limit`);
+            throw new Error(`File size (${fileSizeMB.toFixed(1)}MB) exceeds the ${maxSizeMB}MB limit for ${contentType} files`);
           }
         }
       }
@@ -285,24 +297,37 @@ class AppService {
             throw new Error('Too many files. Maximum allowed: 20');
           }
 
+          // Get content type from FormData to determine appropriate limits
+          const contentType = payload.get('contentType') as string;
+          let maxFileSizeMB = 10; // Default limit
+          
+          if (contentType === 'image') {
+            maxFileSizeMB = 10; // 10MB for images
+          } else if (contentType === 'video') {
+            maxFileSizeMB = 500; // 500MB for videos
+          } else if (contentType === 'audio') {
+            maxFileSizeMB = 50; // 50MB for audio
+          } else if (contentType === 'text') {
+            maxFileSizeMB = 10; // 10MB for text
+          }
+
           // Check each file
           for (const file of files) {
             if (file.size === 0) {
               throw new Error(`File "${file.name}" is empty`);
             }
             
-            const maxSizeMB = 100;
             const fileSizeMB = file.size / (1024 * 1024);
-            if (fileSizeMB > maxSizeMB) {
-              throw new Error(`File "${file.name}" (${fileSizeMB.toFixed(1)}MB) exceeds the ${maxSizeMB}MB limit`);
+            if (fileSizeMB > maxFileSizeMB) {
+              throw new Error(`File "${file.name}" (${fileSizeMB.toFixed(1)}MB) exceeds the ${maxFileSizeMB}MB limit for ${contentType} files`);
             }
           }
 
-          // Check total size
+          // Check total size - 2GB limit for multiple uploads
           const totalSizeMB = files.reduce((sum, file) => sum + file.size, 0) / (1024 * 1024);
-          const maxTotalSizeMB = 500; // 500MB total limit
+          const maxTotalSizeMB = 2 * 1024; // 2GB total limit
           if (totalSizeMB > maxTotalSizeMB) {
-            throw new Error(`Total file size (${totalSizeMB.toFixed(1)}MB) exceeds the ${maxTotalSizeMB}MB limit`);
+            throw new Error(`Total file size (${totalSizeMB.toFixed(1)}MB) exceeds the 2GB limit for multiple uploads`);
           }
         }
       }

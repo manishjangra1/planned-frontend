@@ -51,8 +51,8 @@ const GalleryDialog: React.FC<GalleryDialogProps> = ({
     const file = e.target.files?.[0];
     if (!file) return;
 
-    // Validate file size (10MB limit)
-    const MAX_FILE_SIZE_MB = 10;
+    // Validate file size (25MB limit for comprehensive format support)
+    const MAX_FILE_SIZE_MB = 25;
     const fileSizeMB = file.size / (1024 * 1024);
     
     if (fileSizeMB > MAX_FILE_SIZE_MB) {
@@ -66,10 +66,17 @@ const GalleryDialog: React.FC<GalleryDialogProps> = ({
       return;
     }
 
-    // Validate file type
-    const allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+    // Validate file type using comprehensive format support
+    const allowedTypes = [
+      'image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp',
+      'image/bmp', 'image/tiff', 'image/tif', 'image/svg+xml', 'image/ico',
+      'image/x-icon', 'image/vnd.microsoft.icon', 'image/heic', 'image/heif',
+      'image/avif', 'image/jp2', 'image/jpx', 'image/jpm', 'image/mj2',
+      'image/psd', 'image/raw', 'image/cr2', 'image/nef', 'image/arw',
+      'image/dng', 'image/x-canon-cr2', 'image/x-nikon-nef', 'image/x-sony-arw'
+    ];
     if (!allowedTypes.includes(file.type)) {
-      toast.error('Please upload a valid image file (JPEG, PNG, GIF, or WebP).');
+      toast.error('Please upload a valid image file. Supported formats: JPEG, PNG, GIF, WebP, BMP, TIFF, SVG, ICO, HEIC, HEIF, AVIF, RAW formats, and more.');
       // Reset the file input
       if (fileInputRef.current) {
         fileInputRef.current.value = '';

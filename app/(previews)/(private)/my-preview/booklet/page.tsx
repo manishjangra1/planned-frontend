@@ -1,20 +1,67 @@
-import React from 'react'
+import React, { useState } from 'react'
 import PlatformBranding from '@/app/components/common/PlatformBranding'
 
 const Booklet = () => {
+   const [pageSize, setPageSize] = useState<'A4' | 'A5'>('A4')
+   
    return (
       <div>
+         {/* Page Size Controls */}
+         <div className="bg-white shadow-lg sticky top-0 z-10 border-b">
+            <div className="max-w-7xl mx-auto px-3 sm:px-4 py-2 sm:py-3">
+               <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-3 lg:gap-0">
+                  <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-4 w-full lg:w-auto">
+                     <div className="flex items-center gap-2 sm:gap-4">
+                        <h1 className="text-base sm:text-lg font-bold text-gray-800">Memorial Booklet Preview</h1>
+                     </div>
+                     
+                     {/* Page Size Toggle */}
+                     <div className="flex items-center gap-1 sm:gap-2">
+                        <button
+                           onClick={() => setPageSize('A4')}
+                           className={`px-2 sm:px-3 py-1 rounded-lg text-xs sm:text-sm font-medium transition-colors ${
+                              pageSize === 'A4' 
+                                 ? 'bg-green-600 text-white' 
+                                 : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                           }`}
+                        >
+                           <span className="hidden sm:inline">A4</span>
+                           <span className="sm:hidden">A4</span>
+                        </button>
+                        <button
+                           onClick={() => setPageSize('A5')}
+                           className={`px-2 sm:px-3 py-1 rounded-lg text-xs sm:text-sm font-medium transition-colors ${
+                              pageSize === 'A5' 
+                                 ? 'bg-green-600 text-white' 
+                                 : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                           }`}
+                        >
+                           <span className="hidden sm:inline">A5</span>
+                           <span className="sm:hidden">A5</span>
+                        </button>
+                     </div>
+                  </div>
+               </div>
+            </div>
+         </div>
+
          <div className=" flex items-center justify-center px-4 pb-10">
-            <div className='max-w-md w-full mx-auto space-y-2'>
-               <div className="relative px-[50px] bg-[#f4e9e6] py-[35px] w-full text-center overflow-hidden">
+            <div className={`w-full mx-auto space-y-2 ${
+               pageSize === 'A5' ? 'max-w-sm' : 'max-w-md'
+            }`}>
+               <div className={`relative bg-[#f4e9e6] w-full text-center overflow-hidden ${
+                  pageSize === 'A5' ? 'px-[30px] py-[25px]' : 'px-[50px] py-[35px]'
+               }`}>
 
                   <svg
-                     width="80"
-                     height="80"
+                     width={pageSize === 'A5' ? '60' : '80'}
+                     height={pageSize === 'A5' ? '60' : '80'}
                      viewBox="0 0 100 150"
                      fill="none"
                      xmlns="http://www.w3.org/2000/svg"
-                     className="text-white absolute left-[-18px] top-[95px]"
+                     className={`text-white absolute ${
+                        pageSize === 'A5' ? 'left-[-12px] top-[70px]' : 'left-[-18px] top-[95px]'
+                     }`}
                   >
                      {Array.from({ length: 16 }).map((_, row) =>
                         Array.from({ length: 7 }).map((_, col) => (
@@ -29,33 +76,51 @@ const Booklet = () => {
                      )}
                   </svg>
 
-                  <div className='border-[2px] border-[#d88728] p-2'>
-                     <div className='border-[2px] border-[#d88728] px-[25px]' >
+                  <div className={`border-[2px] border-[#d88728] p-2`}>
+                     <div className={`border-[2px] border-[#d88728] ${
+                        pageSize === 'A5' ? 'px-[15px]' : 'px-[25px]'
+                     }`}>
                         <img
                            src="/img/bookletflower.jpg"
                            alt="Top Floral"
-                           className="absolute mix-blend-darken select-none -top-[90px] left-1/2 -translate-x-1/2 w-[320px]"
+                           className={`absolute mix-blend-darken select-none -top-[90px] left-1/2 -translate-x-1/2 ${
+                              pageSize === 'A5' ? 'w-[240px]' : 'w-[320px]'
+                           }`}
                         />
                         <div>
-                           <h1 className="md:text-[80px] text-[30px] font-mumbai font-display font-medium text-[#2b403d] mt-8 line-clamp-1">
+                           <h1 className={`font-mumbai font-display font-medium text-[#2b403d] mt-8 line-clamp-1 ${
+                              pageSize === 'A5' 
+                                 ? 'md:text-[60px] text-[24px]' 
+                                 : 'md:text-[80px] text-[30px]'
+                           }`}>
                               Celebrating
                            </h1>
-                           <p className="text-[18px] font-texgyre text-[#2b403d] tracking-wide mt-1 uppercase font-bold line-clamp-2">
+                           <p className={`font-texgyre text-[#2b403d] tracking-wide mt-1 uppercase font-bold line-clamp-2 ${
+                              pageSize === 'A5' ? 'text-[14px]' : 'text-[18px]'
+                           }`}>
                               In loving memory of
                            </p>
                            <div className="mt-6 mb-5">
                               <img
                                  src="/img/booklet-girl.jpg"
                                  alt="Juliana Silva"
-                                 className="w-[300px] h-[220px] object-cover"
+                                 className={`object-cover ${
+                                    pageSize === 'A5' ? 'w-[220px] h-[160px]' : 'w-[300px] h-[220px]'
+                                 }`}
                               />
                            </div>
 
                            <div className='mb-8'>
-                              <h2 className="md:text-[35px] md:leading-[40px] font-texgyre uppercase font-bold text-[#2b403d] line-clamp-2">
+                              <h2 className={`font-texgyre uppercase font-bold text-[#2b403d] line-clamp-2 ${
+                                 pageSize === 'A5' 
+                                    ? 'md:text-[28px] md:leading-[32px]' 
+                                    : 'md:text-[35px] md:leading-[40px]'
+                              }`}>
                                  Juliana Silva
                               </h2>
-                              <p className="text-sm text-[#2b403d] font-poppins uppercase font-bold mt-2 line-clamp-1">
+                              <p className={`text-[#2b403d] font-poppins uppercase font-bold mt-2 line-clamp-1 ${
+                                 pageSize === 'A5' ? 'text-xs' : 'text-sm'
+                              }`}>
                                  2 June 2010 - 22 July 2023
                               </p>
                            </div>
@@ -86,15 +151,19 @@ const Booklet = () => {
                      </div>
                   </div>
                </div>
-               <div className="relative px-[50px] bg-[#f4e9e6] py-[35px] w-full text-center overflow-hidden">
+               <div className={`relative bg-[#f4e9e6] w-full text-center overflow-hidden ${
+                  pageSize === 'A5' ? 'px-[30px] py-[25px]' : 'px-[50px] py-[35px]'
+               }`}>
 
                   <svg
-                     width="80"
-                     height="80"
+                     width={pageSize === 'A5' ? '60' : '80'}
+                     height={pageSize === 'A5' ? '60' : '80'}
                      viewBox="0 0 100 150"
                      fill="none"
                      xmlns="http://www.w3.org/2000/svg"
-                     className="text-white absolute left-[-18px] top-[95px]"
+                     className={`text-white absolute ${
+                        pageSize === 'A5' ? 'left-[-12px] top-[70px]' : 'left-[-18px] top-[95px]'
+                     }`}
                   >
                      {Array.from({ length: 16 }).map((_, row) =>
                         Array.from({ length: 7 }).map((_, col) => (
@@ -109,18 +178,30 @@ const Booklet = () => {
                      )}
                   </svg>
 
-                  <div className='w-full px-[10px]'>
+                  <div className={`w-full ${
+                     pageSize === 'A5' ? 'px-[5px]' : 'px-[10px]'
+                  }`}>
 
                      <div>
-                        <div className='mb-14 mt-8'>
-                           <h2 className="md:text-[35px] md:leading-[40px] font-texgyre uppercase mb-4 font-bold text-[#2b403d] line-clamp-2">
+                        <div className={`${
+                           pageSize === 'A5' ? 'mb-10 mt-6' : 'mb-14 mt-8'
+                        }`}>
+                           <h2 className={`font-texgyre uppercase mb-4 font-bold text-[#2b403d] line-clamp-2 ${
+                              pageSize === 'A5' 
+                                 ? 'md:text-[28px] md:leading-[32px]' 
+                                 : 'md:text-[35px] md:leading-[40px]'
+                           }`}>
                               YOUR FAMILY
                            </h2>
                            <div className='w-full border-b-[2px] border-[#d88728] mb-1' />
                            <div className='w-full border-b-[2px] border-[#d88728]' />
 
-                           <div className='flex justify-between gap-4 my-6'>
-                              <svg width="300" height="300" viewBox="0 0 300 300" className="w-[80px] h-[80px]">
+                           <div className={`flex justify-between gap-4 ${
+                              pageSize === 'A5' ? 'my-4' : 'my-6'
+                           }`}>
+                              <svg width="300" height="300" viewBox="0 0 300 300" className={`${
+                                 pageSize === 'A5' ? 'w-[60px] h-[60px]' : 'w-[80px] h-[80px]'
+                              }`}>
                                  {Array.from({ length: 32 }, (_, i) => {
                                     const angle = (i * 360) / 32;
                                     const radian = (angle * Math.PI) / 180;
@@ -150,9 +231,13 @@ const Booklet = () => {
                                  <circle cx="150" cy="150" r="45" fill="#6B7C6B" />
                               </svg>
 
-                              <img src="/img/booklet-family-icon.svg" alt="" className='max-w-[80px]' />
+                              <img src="/img/booklet-family-icon.svg" alt="" className={`${
+                                 pageSize === 'A5' ? 'max-w-[60px]' : 'max-w-[80px]'
+                              }`} />
 
-                              <svg width="300" height="300" viewBox="0 0 300 300" className="w-[80px] h-[80px]">
+                              <svg width="300" height="300" viewBox="0 0 300 300" className={`${
+                                 pageSize === 'A5' ? 'w-[60px] h-[60px]' : 'w-[80px] h-[80px]'
+                              }`}>
                                  {Array.from({ length: 32 }, (_, i) => {
                                     const angle = (i * 360) / 32;
                                     const radian = (angle * Math.PI) / 180;
@@ -187,18 +272,28 @@ const Booklet = () => {
                               <img
                                  src="/img/booklet-family.jpg"
                                  alt="booklet-family"
-                                 className="w-full h-[160px] object-cover"
+                                 className={`w-full object-cover ${
+                                    pageSize === 'A5' ? 'h-[120px]' : 'h-[160px]'
+                                 }`}
                               />
                            </div>
 
-                           <p className="text-sm text-[#2b403d] font-poppins font-medium mb-5 line-clamp-6 max-w-[330px] mx-auto">
+                           <p className={`text-[#2b403d] font-poppins font-medium mb-5 line-clamp-6 mx-auto ${
+                              pageSize === 'A5' 
+                                 ? 'text-xs max-w-[250px]' 
+                                 : 'text-sm max-w-[330px]'
+                           }`}>
                               Lorem ipsum dolor sit amet, consectetur
                               adipiscing elit. Pellentesque id ante
                               cursus, volutpat est ac, sodales diam.
                               Integer id metus sit amet ipsum interdum
                               fermentum
                            </p>
-                           <h2 className="md:text-[24px] md:leading-[34px] font-texgyre uppercase font-bold text-[#2b403d] line-clamp-2">
+                           <h2 className={`font-texgyre uppercase font-bold text-[#2b403d] line-clamp-2 ${
+                              pageSize === 'A5' 
+                                 ? 'md:text-[20px] md:leading-[28px]' 
+                                 : 'md:text-[24px] md:leading-[34px]'
+                           }`}>
                               Juliana Silva
                            </h2>
                         </div>
@@ -231,15 +326,19 @@ const Booklet = () => {
 
                   </div>
                </div>
-               <div className="relative px-[50px] bg-[#f4e9e6]  py-[35px] w-full text-center overflow-hidden">
+               <div className={`relative bg-[#f4e9e6] w-full text-center overflow-hidden ${
+                  pageSize === 'A5' ? 'px-[30px] py-[25px]' : 'px-[50px] py-[35px]'
+               }`}>
 
                   <svg
-                     width="80"
-                     height="80"
+                     width={pageSize === 'A5' ? '60' : '80'}
+                     height={pageSize === 'A5' ? '60' : '80'}
                      viewBox="0 0 100 150"
                      fill="none"
                      xmlns="http://www.w3.org/2000/svg"
-                     className="text-white absolute left-[-18px] top-[95px]"
+                     className={`text-white absolute ${
+                        pageSize === 'A5' ? 'left-[-12px] top-[70px]' : 'left-[-18px] top-[95px]'
+                     }`}
                   >
                      {Array.from({ length: 16 }).map((_, row) =>
                         Array.from({ length: 7 }).map((_, col) => (
@@ -255,11 +354,15 @@ const Booklet = () => {
                   </svg>
 
                   <div className='border-[2px] border-[#d88728] p-2'>
-                     <div className='border-[2px] border-[#d88728] px-[25px]' >
+                     <div className={`border-[2px] border-[#d88728] ${
+                        pageSize === 'A5' ? 'px-[15px]' : 'px-[25px]'
+                     }`}>
                         <img
                            src="/img/bookletflower.jpg"
                            alt="Top Floral"
-                           className="absolute mix-blend-darken select-none -top-[90px] left-1/2 -translate-x-1/2 w-[320px]"
+                           className={`absolute mix-blend-darken select-none -top-[90px] left-1/2 -translate-x-1/2 ${
+                              pageSize === 'A5' ? 'w-[240px]' : 'w-[320px]'
+                           }`}
                         />
                         <div>
 
@@ -267,15 +370,25 @@ const Booklet = () => {
                               <img
                                  src="/img/booklet-girl.jpg"
                                  alt="Juliana Silva"
-                                 className="w-[300px] h-[300px] object-cover"
+                                 className={`object-cover ${
+                                    pageSize === 'A5' ? 'w-[220px] h-[220px]' : 'w-[300px] h-[300px]'
+                                 }`}
                               />
                            </div>
 
                            <div className='mb-8'>
-                              <h2 className="md:text-[35px] md:leading-[40px] font-texgyre uppercase font-bold text-[#2b403d] line-clamp-2">
+                              <h2 className={`font-texgyre uppercase font-bold text-[#2b403d] line-clamp-2 ${
+                                 pageSize === 'A5' 
+                                    ? 'md:text-[28px] md:leading-[32px]' 
+                                    : 'md:text-[35px] md:leading-[40px]'
+                              }`}>
                                  Juliana Silva
                               </h2>
-                              <p className="text-sm text-[#2b403d] font-poppins font-medium mt-2 line-clamp-6 max-w-[260px] mx-auto">
+                              <p className={`text-[#2b403d] font-poppins font-medium mt-2 line-clamp-6 mx-auto ${
+                                 pageSize === 'A5' 
+                                    ? 'text-xs max-w-[200px]' 
+                                    : 'text-sm max-w-[260px]'
+                              }`}>
                                  Lorem ipsum dolor sit amet, consectetur
                                  adipiscing elit. Pellentesque id ante
                                  cursus, volutpat est ac, sodales diam.

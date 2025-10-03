@@ -143,6 +143,18 @@ const Page = () => {
 
   return (
     <div className="relative min-h-screen bg-gray-50 p-3 sm:p-4 md:p-6">
+      {/* Uploading Status Banner */}
+      {allLoading.uploadLoading && (
+        <div className="fixed top-0 left-0 right-0 z-50 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white shadow-lg">
+          <div className="max-w-7xl mx-auto px-4 py-3">
+            <div className="flex items-center justify-center gap-3">
+              <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+              <span className="font-medium">Uploading media... Please wait</span>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Clean Header */}
       <div className="bg-white rounded-lg sm:rounded-xl p-4 sm:p-6 mb-4 sm:mb-6 shadow-sm border border-gray-200 max-w-7xl mx-auto">
         <div className="flex flex-col sm:flex-row sm:flex-wrap gap-4 justify-between items-start sm:items-center mb-4 sm:mb-6">
@@ -156,22 +168,38 @@ const Page = () => {
           </div>
           <button
             onClick={handleAddNew}
-            className="w-full sm:w-auto px-4 py-2 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-lg font-medium flex items-center justify-center gap-2 hover:shadow-lg transition-all duration-300"
+            disabled={allLoading.uploadLoading}
+            className={`w-full sm:w-auto px-4 py-2 rounded-lg font-medium flex items-center justify-center gap-2 transition-all duration-300 ${
+              allLoading.uploadLoading
+                ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                : 'bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white hover:shadow-lg'
+            }`}
           >
-            <Plus className="w-4 h-4" />
-            <span className="hidden xs:inline">Add New Media</span>
-            <span className="xs:hidden">Add Media</span>
+            {allLoading.uploadLoading ? (
+              <>
+                <div className="w-4 h-4 border-2 border-gray-400 border-t-transparent rounded-full animate-spin"></div>
+                <span className="hidden xs:inline">Uploading...</span>
+                <span className="xs:hidden">Uploading...</span>
+              </>
+            ) : (
+              <>
+                <Plus className="w-4 h-4" />
+                <span className="hidden xs:inline">Add New Media</span>
+                <span className="xs:hidden">Add Media</span>
+              </>
+            )}
           </button>
         </div>
         
         {/* Quick Add Options - Make all 4 options prominent */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-4 sm:mb-6">
+        <div className={`grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-4 sm:mb-6 ${allLoading.uploadLoading ? 'opacity-50 pointer-events-none' : ''}`}>
           <button
             onClick={() => {
               setSelectedContentType('image');
               setIsSelectContentDialogOpen(true);
             }}
-            className="group bg-gradient-to-br from-blue-50 to-blue-100 border-2 border-blue-200 rounded-lg sm:rounded-xl p-3 sm:p-5 hover:shadow-lg transition-all duration-300 hover:scale-105 hover:border-[#4A90E2]">
+            disabled={allLoading.uploadLoading}
+            className="group bg-gradient-to-br from-blue-50 to-blue-100 border-2 border-blue-200 rounded-lg sm:rounded-xl p-3 sm:p-5 hover:shadow-lg transition-all duration-300 hover:scale-105 hover:border-[#4A90E2] disabled:cursor-not-allowed">
             <div className="flex flex-col items-center gap-2 sm:gap-3">
               <div className="p-2 sm:p-3 bg-white rounded-lg sm:rounded-xl group-hover:bg-[#4A90E2] transition-all duration-300">
                 <Image className="w-6 h-6 sm:w-8 sm:h-8 text-[#4A90E2] group-hover:text-white" />
@@ -188,7 +216,8 @@ const Page = () => {
               setSelectedContentType('video');
               setIsSelectContentDialogOpen(true);
             }}
-            className="group bg-gradient-to-br from-green-50 to-green-100 border-2 border-green-200 rounded-lg sm:rounded-xl p-3 sm:p-5 hover:shadow-lg transition-all duration-300 hover:scale-105 hover:border-green-500">
+            disabled={allLoading.uploadLoading}
+            className="group bg-gradient-to-br from-green-50 to-green-100 border-2 border-green-200 rounded-lg sm:rounded-xl p-3 sm:p-5 hover:shadow-lg transition-all duration-300 hover:scale-105 hover:border-green-500 disabled:cursor-not-allowed">
             <div className="flex flex-col items-center gap-2 sm:gap-3">
               <div className="p-2 sm:p-3 bg-white rounded-lg sm:rounded-xl group-hover:bg-green-500 transition-all duration-300">
                 <Video className="w-6 h-6 sm:w-8 sm:h-8 text-green-500 group-hover:text-white" />
@@ -205,7 +234,8 @@ const Page = () => {
               setSelectedContentType('audio');
               setIsSelectContentDialogOpen(true);
             }}
-            className="group bg-gradient-to-br from-purple-50 to-purple-100 border-2 border-purple-200 rounded-lg sm:rounded-xl p-3 sm:p-5 hover:shadow-lg transition-all duration-300 hover:scale-105 hover:border-purple-500">
+            disabled={allLoading.uploadLoading}
+            className="group bg-gradient-to-br from-purple-50 to-purple-100 border-2 border-purple-200 rounded-lg sm:rounded-xl p-3 sm:p-5 hover:shadow-lg transition-all duration-300 hover:scale-105 hover:border-purple-500 disabled:cursor-not-allowed">
             <div className="flex flex-col items-center gap-2 sm:gap-3">
               <div className="p-2 sm:p-3 bg-white rounded-lg sm:rounded-xl group-hover:bg-purple-500 transition-all duration-300">
                 <Mic className="w-6 h-6 sm:w-8 sm:h-8 text-purple-500 group-hover:text-white" />
@@ -222,7 +252,8 @@ const Page = () => {
               setSelectedContentType('text');
               setIsSelectContentDialogOpen(true);
             }}
-            className="group bg-gradient-to-br from-amber-50 to-amber-100 border-2 border-amber-200 rounded-lg sm:rounded-xl p-3 sm:p-5 hover:shadow-lg transition-all duration-300 hover:scale-105 hover:border-amber-500">
+            disabled={allLoading.uploadLoading}
+            className="group bg-gradient-to-br from-amber-50 to-amber-100 border-2 border-amber-200 rounded-lg sm:rounded-xl p-3 sm:p-5 hover:shadow-lg transition-all duration-300 hover:scale-105 hover:border-amber-500 disabled:cursor-not-allowed">
             <div className="flex flex-col items-center gap-2 sm:gap-3">
               <div className="p-2 sm:p-3 bg-white rounded-lg sm:rounded-xl group-hover:bg-amber-500 transition-all duration-300">
                 <FileText className="w-6 h-6 sm:w-8 sm:h-8 text-amber-500 group-hover:text-white" />
@@ -380,12 +411,29 @@ const Page = () => {
       </div>
 
       {/* Main Content Area */}
-      <div className="bg-white rounded-lg sm:rounded-xl p-4 sm:p-6 border border-gray-200 shadow-sm max-w-7xl mx-auto mt-4 sm:mt-6 transition-all duration-300">
+      <div className="bg-white rounded-lg sm:rounded-xl p-4 sm:p-6 border border-gray-200 shadow-sm max-w-7xl mx-auto mt-4 sm:mt-6 transition-all duration-300 relative">
+        {/* Uploading Overlay for Main Content */}
+        {allLoading.uploadLoading && (
+          <div className="absolute inset-0 bg-white/90 backdrop-blur-sm z-20 flex items-center justify-center rounded-lg sm:rounded-xl">
+            <div className="text-center">
+              <div className="w-16 h-16 border-4 border-[#425586] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+              <h3 className="text-lg font-semibold text-gray-800 mb-2">Uploading Media</h3>
+              <p className="text-sm text-gray-600 mb-4">
+                Please wait while your media is being processed...
+              </p>
+              <div className="bg-gray-100 rounded-full h-2 w-64 mx-auto overflow-hidden">
+                <div className="bg-gradient-to-r from-[#425586] to-[#4A90E2] h-full w-full animate-pulse"></div>
+              </div>
+            </div>
+          </div>
+        )}
         <div className="flex flex-col sm:flex-row sm:flex-wrap gap-4 items-start sm:items-center justify-between mb-4 sm:mb-6">
           <h2 className="text-lg sm:text-xl font-semibold text-gray-800">
             Media Collection
           </h2>
-          <SearchAndFilter onFilterChange={handleFilterChange} />
+          <div className={`${allLoading.uploadLoading ? 'opacity-50 pointer-events-none' : ''}`}>
+            <SearchAndFilter onFilterChange={handleFilterChange} />
+          </div>
         </div>
 
           {allLoading.fetchLoading ? (

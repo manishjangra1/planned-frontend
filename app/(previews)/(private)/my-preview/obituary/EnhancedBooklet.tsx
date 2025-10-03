@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import Image from "next/image";
 import { Printer, Download } from 'lucide-react';
 import { toast } from 'sonner';
@@ -11,6 +11,7 @@ import { urlService } from '@/app/utils/urlService';
 export default function EnhancedBooklet({ data, loading }: any) {
     const printRef = useRef<HTMLDivElement>(null);
     const contentRef = useRef<HTMLDivElement>(null);
+    const [pageSize, setPageSize] = useState<'A4' | 'A5'>('A4');
 
     console.log(`Data:`, data);
     
@@ -46,8 +47,8 @@ export default function EnhancedBooklet({ data, loading }: any) {
                     @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Open+Sans:wght@300;400;600&display=swap');
                     
                     @page {
-                        size: 8.5in 11in;
-                        margin: 0.5in;
+                        size: ${pageSize === 'A5' ? '5.83in 8.27in' : '8.5in 11in'};
+                        margin: ${pageSize === 'A5' ? '0.25in' : '0.5in'};
                     }
                     
                     body {
@@ -102,27 +103,27 @@ export default function EnhancedBooklet({ data, loading }: any) {
                     }
                     
                     .booklet-content .page {
-                        min-height: 10in !important;
+                        min-height: ${pageSize === 'A5' ? '7.5in' : '10in'} !important;
                         margin-bottom: 0 !important;
                     }
                     
                     .booklet-content h1 {
-                        font-size: 36pt !important;
+                        font-size: ${pageSize === 'A5' ? '28pt' : '36pt'} !important;
                         line-height: 1.2 !important;
                     }
                     
                     .booklet-content h2 {
-                        font-size: 28pt !important;
+                        font-size: ${pageSize === 'A5' ? '22pt' : '28pt'} !important;
                         line-height: 1.2 !important;
                     }
                     
                     .booklet-content h3 {
-                        font-size: 24pt !important;
+                        font-size: ${pageSize === 'A5' ? '18pt' : '24pt'} !important;
                         line-height: 1.2 !important;
                     }
                     
                     .booklet-content p {
-                        font-size: 12pt !important;
+                        font-size: ${pageSize === 'A5' ? '10pt' : '12pt'} !important;
                         line-height: 1.8 !important;
                     }
                     
@@ -245,9 +246,34 @@ export default function EnhancedBooklet({ data, loading }: any) {
                 <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 sm:gap-0">
                     <div className="text-center sm:text-left">
                         <h2 className="text-lg sm:text-xl font-semibold text-gray-800">Booklet Memorial Program</h2>
-                        <p className="text-xs sm:text-sm text-gray-600 mt-1">Ready for printing on 8.5" x 11" paper (US Letter)</p>
+                        <p className="text-xs sm:text-sm text-gray-600 mt-1">
+                            Ready for printing on {pageSize === 'A5' ? '5.83" x 8.27" (A5)' : '8.5" x 11" (US Letter)'} paper
+                        </p>
                     </div>
-                    <div className="flex justify-center sm:justify-end">
+                    <div className="flex flex-col sm:flex-row items-center gap-3">
+                        {/* Page Size Toggle */}
+                        <div className="flex items-center gap-2">
+                            <button
+                                onClick={() => setPageSize('A4')}
+                                className={`px-3 py-1 rounded-lg text-sm font-medium transition-colors ${
+                                    pageSize === 'A4' 
+                                        ? 'bg-green-600 text-white' 
+                                        : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                                }`}
+                            >
+                                A4
+                            </button>
+                            <button
+                                onClick={() => setPageSize('A5')}
+                                className={`px-3 py-1 rounded-lg text-sm font-medium transition-colors ${
+                                    pageSize === 'A5' 
+                                        ? 'bg-green-600 text-white' 
+                                        : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                                }`}
+                            >
+                                A5
+                            </button>
+                        </div>
                         <button
                             onClick={handleDownload}
                             className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm sm:text-base"
@@ -421,22 +447,22 @@ export default function EnhancedBooklet({ data, loading }: any) {
 
                             <h1 style={{
                                 fontFamily: "'Playfair Display', serif",
-                                fontSize: '36pt',
-                                marginBottom: '0.5in',
+                                fontSize: pageSize === 'A5' ? '28pt' : '36pt',
+                                marginBottom: pageSize === 'A5' ? '0.3in' : '0.5in',
                                 textShadow: '2px 2px 4px rgba(0,0,0,0.3)'
                             }}
-                            className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl"
+                            className={`${pageSize === 'A5' ? 'text-xl sm:text-2xl md:text-3xl lg:text-4xl' : 'text-2xl sm:text-3xl md:text-4xl lg:text-5xl'}`}
                             >
                                 {content.section1.heading || "Celebrating Life"}
                             </h1>
 
                             <p style={{
-                                fontSize: '12pt',
+                                fontSize: pageSize === 'A5' ? '10pt' : '12pt',
                                 letterSpacing: '2px',
-                                marginBottom: '0.5in',
+                                marginBottom: pageSize === 'A5' ? '0.3in' : '0.5in',
                                 opacity: 0.9
                             }}
-                            className="text-xs sm:text-sm md:text-base"
+                            className={`${pageSize === 'A5' ? 'text-xs sm:text-sm' : 'text-xs sm:text-sm md:text-base'}`}
                             >
                                 IN LOVING MEMORY OF
                             </p>
@@ -444,15 +470,15 @@ export default function EnhancedBooklet({ data, loading }: any) {
                             {/* Main Photo */}
                             {content.section1.image && (
                                 <div style={{
-                                    width: '3in',
-                                    height: '3in',
+                                    width: pageSize === 'A5' ? '2.2in' : '3in',
+                                    height: pageSize === 'A5' ? '2.2in' : '3in',
                                     borderRadius: '8px',
                                     overflow: 'hidden',
                                     border: '4px solid rgba(255,255,255,0.3)',
-                                    marginBottom: '0.5in',
+                                    marginBottom: pageSize === 'A5' ? '0.3in' : '0.5in',
                                     boxShadow: '0 10px 30px rgba(0,0,0,0.3)'
                                 }}
-                                className="w-32 h-32 sm:w-48 sm:h-48 md:w-64 md:h-64 lg:w-72 lg:h-72"
+                                className={`${pageSize === 'A5' ? 'w-24 h-24 sm:w-32 sm:h-32 md:w-40 md:h-40 lg:w-48 lg:h-48' : 'w-32 h-32 sm:w-48 sm:h-48 md:w-64 md:h-64 lg:w-72 lg:h-72'}`}
                                 >
                                     <Image
                                         src={content.section1.image}
@@ -468,27 +494,27 @@ export default function EnhancedBooklet({ data, loading }: any) {
                             {/* Name */}
                             <h2 style={{
                                 fontFamily: "'Playfair Display', serif",
-                                fontSize: '28pt',
-                                marginBottom: '0.25in',
+                                fontSize: pageSize === 'A5' ? '22pt' : '28pt',
+                                marginBottom: pageSize === 'A5' ? '0.15in' : '0.25in',
                                 textAlign: 'center',
                                 textShadow: '2px 2px 4px rgba(0,0,0,0.3)'
                             }}
-                            className="text-lg sm:text-xl md:text-2xl lg:text-3xl"
+                            className={`${pageSize === 'A5' ? 'text-base sm:text-lg md:text-xl lg:text-2xl' : 'text-lg sm:text-xl md:text-2xl lg:text-3xl'}`}
                             >
                                 {content.section1.name || "Enter Name"}
                             </h2>
 
                             {/* Dates */}
                             <div style={{
-                                fontSize: '14pt',
-                                marginBottom: '0.5in',
+                                fontSize: pageSize === 'A5' ? '11pt' : '14pt',
+                                marginBottom: pageSize === 'A5' ? '0.3in' : '0.5in',
                                 textAlign: 'center',
                                 letterSpacing: '1px'
                             }}
-                            className="text-sm sm:text-base md:text-lg"
+                            className={`${pageSize === 'A5' ? 'text-xs sm:text-sm' : 'text-sm sm:text-base md:text-lg'}`}
                             >
                                 <p style={{ margin: 0 }}>{content.section1.DOB || "Date of Birth"}</p>
-                                <p style={{ margin: '8pt 0', fontSize: '18pt' }} className="text-lg sm:text-xl md:text-2xl">✦</p>
+                                <p style={{ margin: '8pt 0', fontSize: pageSize === 'A5' ? '14pt' : '18pt' }} className={`${pageSize === 'A5' ? 'text-sm sm:text-base md:text-lg' : 'text-lg sm:text-xl md:text-2xl'}`}>✦</p>
                                 <p style={{ margin: 0 }}>{content.section1.DOD || "Date of Death"}</p>
                             </div>
                         </div>
@@ -496,24 +522,24 @@ export default function EnhancedBooklet({ data, loading }: any) {
 
                     {/* Interior Pages - Dynamic Content */}
                     {content.section2 && content.section2.length > 0 && content.section2.map((item: any, index: number) => (
-                        <div key={index} className="page mb-4 sm:mb-8" style={{ minHeight: '10in', pageBreakAfter: 'always' }}>
+                        <div key={index} className="page mb-4 sm:mb-8" style={{ minHeight: pageSize === 'A5' ? '7.5in' : '10in', pageBreakAfter: 'always' }}>
                             <div style={{
-                                padding: '1in',
-                                minHeight: '10in'
+                                padding: pageSize === 'A5' ? '0.5in' : '1in',
+                                minHeight: pageSize === 'A5' ? '7.5in' : '10in'
                             }}
-                            className="p-4 sm:p-8 md:p-16"
+                            className={`${pageSize === 'A5' ? 'p-2 sm:p-4 md:p-8' : 'p-4 sm:p-8 md:p-16'}`}
                             >
                                 {item.label && (
                                     <h3 style={{
                                         fontFamily: "'Playfair Display', serif",
-                                        fontSize: '24pt',
+                                        fontSize: pageSize === 'A5' ? '18pt' : '24pt',
                                         color: '#425586',
-                                        marginBottom: '0.5in',
+                                        marginBottom: pageSize === 'A5' ? '0.3in' : '0.5in',
                                         textAlign: 'center',
                                         borderBottom: '2px solid #425586',
-                                        paddingBottom: '0.25in'
+                                        paddingBottom: pageSize === 'A5' ? '0.15in' : '0.25in'
                                     }}
-                                    className="text-lg sm:text-xl md:text-2xl lg:text-3xl"
+                                    className={`${pageSize === 'A5' ? 'text-base sm:text-lg md:text-xl lg:text-2xl' : 'text-lg sm:text-xl md:text-2xl lg:text-3xl'}`}
                                     >
                                         {item.label}
                                     </h3>
@@ -521,14 +547,14 @@ export default function EnhancedBooklet({ data, loading }: any) {
 
                                 {item.image && (
                                     <div style={{
-                                        width: '4in',
-                                        height: '3in',
+                                        width: pageSize === 'A5' ? '3in' : '4in',
+                                        height: pageSize === 'A5' ? '2.2in' : '3in',
                                         margin: '0 auto 0.5in',
                                         borderRadius: '8px',
                                         overflow: 'hidden',
                                         boxShadow: '0 4px 6px rgba(0,0,0,0.1)'
                                     }}
-                                    className="w-full max-w-sm sm:max-w-md md:max-w-lg lg:max-w-xl mx-auto mb-4 sm:mb-8"
+                                    className={`${pageSize === 'A5' ? 'w-full max-w-xs sm:max-w-sm md:max-w-md' : 'w-full max-w-sm sm:max-w-md md:max-w-lg lg:max-w-xl'} mx-auto mb-4 sm:mb-8`}
                                     >
                                         <Image
                                             src={item.image}
@@ -543,13 +569,13 @@ export default function EnhancedBooklet({ data, loading }: any) {
 
                                 {item.description && (
                                     <p style={{
-                                        fontSize: '12pt',
+                                        fontSize: pageSize === 'A5' ? '10pt' : '12pt',
                                         lineHeight: '1.8',
                                         textAlign: 'justify',
                                         color: '#333',
                                         fontFamily: "'Open Sans', sans-serif"
                                     }}
-                                    className="text-sm sm:text-base md:text-lg"
+                                    className={`${pageSize === 'A5' ? 'text-xs sm:text-sm' : 'text-sm sm:text-base md:text-lg'}`}
                                     >
                                         {item.description}
                                     </p>
@@ -559,27 +585,27 @@ export default function EnhancedBooklet({ data, loading }: any) {
                     ))}
 
                     {/* Back Cover Page */}
-                    <div className="page" style={{ minHeight: '10in' }}>
+                    <div className="page" style={{ minHeight: pageSize === 'A5' ? '7.5in' : '10in' }}>
                         <div style={{
-                            padding: '1in',
-                            minHeight: '10in',
+                            padding: pageSize === 'A5' ? '0.5in' : '1in',
+                            minHeight: pageSize === 'A5' ? '7.5in' : '10in',
                             display: 'flex',
                             flexDirection: 'column',
                             justifyContent: 'center',
                             alignItems: 'center',
                             background: 'linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%)'
                         }}
-                        className="p-4 sm:p-8 md:p-16"
+                        className={`${pageSize === 'A5' ? 'p-2 sm:p-4 md:p-8' : 'p-4 sm:p-8 md:p-16'}`}
                         >
                             {content.section3.label && (
                                 <h3 style={{
                                     fontFamily: "'Playfair Display', serif",
-                                    fontSize: '24pt',
+                                    fontSize: pageSize === 'A5' ? '18pt' : '24pt',
                                     color: '#425586',
-                                    marginBottom: '0.5in',
+                                    marginBottom: pageSize === 'A5' ? '0.3in' : '0.5in',
                                     textAlign: 'center'
                                 }}
-                                className="text-lg sm:text-xl md:text-2xl lg:text-3xl"
+                                className={`${pageSize === 'A5' ? 'text-base sm:text-lg md:text-xl lg:text-2xl' : 'text-lg sm:text-xl md:text-2xl lg:text-3xl'}`}
                                 >
                                     {content.section3.label}
                                 </h3>
@@ -587,15 +613,15 @@ export default function EnhancedBooklet({ data, loading }: any) {
 
                             {content.section3.image && (
                                 <div style={{
-                                    width: '3in',
-                                    height: '3in',
+                                    width: pageSize === 'A5' ? '2.2in' : '3in',
+                                    height: pageSize === 'A5' ? '2.2in' : '3in',
                                     borderRadius: '50%',
                                     overflow: 'hidden',
                                     border: '4px solid #425586',
-                                    marginBottom: '0.5in',
+                                    marginBottom: pageSize === 'A5' ? '0.3in' : '0.5in',
                                     boxShadow: '0 4px 6px rgba(0,0,0,0.1)'
                                 }}
-                                className="w-32 h-32 sm:w-48 sm:h-48 md:w-64 md:h-64 lg:w-72 lg:h-72"
+                                className={`${pageSize === 'A5' ? 'w-24 h-24 sm:w-32 sm:h-32 md:w-40 md:h-40 lg:w-48 lg:h-48' : 'w-32 h-32 sm:w-48 sm:h-48 md:w-64 md:h-64 lg:w-72 lg:h-72'}`}
                                 >
                                     <Image
                                         src={content.section3.image}
@@ -611,22 +637,22 @@ export default function EnhancedBooklet({ data, loading }: any) {
                             {content.section3.description && (
                                 <div style={{
                                     backgroundColor: 'white',
-                                    padding: '0.5in',
+                                    padding: pageSize === 'A5' ? '0.3in' : '0.5in',
                                     borderRadius: '8px',
-                                    marginBottom: '0.5in',
+                                    marginBottom: pageSize === 'A5' ? '0.3in' : '0.5in',
                                     boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
-                                    maxWidth: '5in'
+                                    maxWidth: pageSize === 'A5' ? '3.5in' : '5in'
                                 }}
-                                className="p-4 sm:p-6 md:p-8 max-w-xs sm:max-w-sm md:max-w-md lg:max-w-lg"
+                                className={`${pageSize === 'A5' ? 'p-2 sm:p-4 md:p-6 max-w-xs sm:max-w-sm' : 'p-4 sm:p-6 md:p-8 max-w-xs sm:max-w-sm md:max-w-md lg:max-w-lg'}`}
                                 >
                                     <p style={{
-                                        fontSize: '11pt',
+                                        fontSize: pageSize === 'A5' ? '9pt' : '11pt',
                                         lineHeight: '1.6',
                                         textAlign: 'center',
                                         color: '#333',
                                         fontStyle: 'italic'
                                     }}
-                                    className="text-xs sm:text-sm md:text-base"
+                                    className={`${pageSize === 'A5' ? 'text-xs sm:text-sm' : 'text-xs sm:text-sm md:text-base'}`}
                                     >
                                         {content.section3.description}
                                     </p>
@@ -672,9 +698,9 @@ export default function EnhancedBooklet({ data, loading }: any) {
                                         ? urlService.getObituaryUrl(data.publicSlug, data.type)
                                         : `${window.location.origin}/memorial/${data._id}`
                                     }
-                                    size={150}
+                                    size={pageSize === 'A5' ? 120 : 150}
                                     level="H"
-                                    className="w-24 h-24 sm:w-32 sm:h-32 md:w-36 md:h-36 lg:w-40 lg:h-40"
+                                    className={`${pageSize === 'A5' ? 'w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28' : 'w-24 h-24 sm:w-32 sm:h-32 md:w-36 md:h-36 lg:w-40 lg:h-40'}`}
                                 />
                             </div>
                             <p className="text-xs sm:text-sm text-gray-600 mt-2 sm:mt-4">Scan to visit this memorial page</p>
@@ -699,7 +725,7 @@ export default function EnhancedBooklet({ data, loading }: any) {
                     <div>
                         <strong>For Physical Printing:</strong>
                         <ul className="list-disc list-inside ml-4 mt-1 space-y-1">
-                            <li>Use 8.5" x 11" (US Letter) paper</li>
+                            <li>Use {pageSize === 'A5' ? '5.83" x 8.27" (A5)' : '8.5" x 11" (US Letter)'} paper</li>
                             <li>Print double-sided (flip on short edge)</li>
                             <li>Use heavier paper stock (32 lb or 80 gsm) for professional feel</li>
                             <li>Fold in half along the center line</li>

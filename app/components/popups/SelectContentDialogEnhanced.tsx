@@ -272,9 +272,16 @@ const SelectContentDialogEnhanced = ({
                         </div>
                         <button
                             onClick={handleClose}
-                            className="w-10 h-10 bg-white/20 backdrop-blur-sm rounded-lg flex items-center justify-center hover:bg-white/30 transition-all duration-200 group"
+                            disabled={isLoading}
+                            className={`w-10 h-10 backdrop-blur-sm rounded-lg flex items-center justify-center transition-all duration-200 group ${
+                                isLoading 
+                                    ? 'bg-white/10 cursor-not-allowed' 
+                                    : 'bg-white/20 hover:bg-white/30'
+                            }`}
                         >
-                            <X className="w-5 h-5 text-white group-hover:rotate-90 transition-transform duration-200" />
+                            <X className={`w-5 h-5 text-white transition-transform duration-200 ${
+                                isLoading ? 'opacity-50' : 'group-hover:rotate-90'
+                            }`} />
                         </button>
                     </div>
                     
@@ -314,7 +321,27 @@ const SelectContentDialogEnhanced = ({
                 </div>
 
                 {/* Scrollable Content Area */}
-                <div className="flex-1 p-6 space-y-6 overflow-x-hidden overflow-y-auto">
+                <div className="flex-1 p-6 space-y-6 overflow-x-hidden overflow-y-auto relative">
+                    {/* Uploading Overlay */}
+                    {isLoading && (
+                        <div className="absolute inset-0 bg-white/80 backdrop-blur-sm z-10 flex items-center justify-center">
+                            <div className="bg-white rounded-xl p-8 shadow-2xl border border-gray-200 max-w-md mx-4">
+                                <div className="text-center">
+                                    <div className="w-16 h-16 border-4 border-[#425586] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+                                    <h3 className="text-lg font-semibold text-gray-800 mb-2">Uploading Media</h3>
+                                    <p className="text-sm text-gray-600 mb-4">
+                                        Please wait while your {selectedContenetType} is being uploaded...
+                                    </p>
+                                    <div className="bg-gray-100 rounded-full h-2 overflow-hidden">
+                                        <div className="bg-gradient-to-r from-[#425586] to-[#4A90E2] h-full w-full animate-pulse"></div>
+                                    </div>
+                                    <p className="text-xs text-gray-500 mt-3">
+                                        Do not close this window or refresh the page
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    )}
                     {/* Step 1: Basic Information */}
                     <div className="space-y-4">
                         <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
@@ -740,20 +767,34 @@ const SelectContentDialogEnhanced = ({
                         <div className="flex gap-3">
                             <button
                                 onClick={handleClose}
-                                className="px-4 py-2 border border-gray-300 text-gray-600 rounded-lg font-medium hover:bg-gray-100 transition-all duration-200"
+                                disabled={isLoading}
+                                className={`px-4 py-2 border rounded-lg font-medium transition-all duration-200 ${
+                                    isLoading
+                                        ? 'border-gray-200 text-gray-400 cursor-not-allowed'
+                                        : 'border-gray-300 text-gray-600 hover:bg-gray-100'
+                                }`}
                             >
-                                Cancel
+                                {isLoading ? 'Uploading...' : 'Cancel'}
                             </button>
                             <button
                                 onClick={handleAddMedia}
                                 disabled={!canUpload || isLoading}
-                                className={`px-6 py-2 rounded-lg font-medium transition-all duration-200 ${
+                                className={`px-6 py-2 rounded-lg font-medium transition-all duration-200 flex items-center gap-2 ${
                                     canUpload && !isLoading
                                         ? 'bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white hover:shadow-lg'
                                         : 'bg-gray-200 text-gray-400 cursor-not-allowed'
                                 }`}
                             >
-                                {isLoading ? 'Uploading...' : selectedFiles.length > 0 ? `Add ${selectedFiles.length} Files to Gallery` : 'Add to Gallery'}
+                                {isLoading ? (
+                                    <>
+                                        <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                                        Uploading...
+                                    </>
+                                ) : selectedFiles.length > 0 ? (
+                                    `Add ${selectedFiles.length} Files to Gallery`
+                                ) : (
+                                    'Add to Gallery'
+                                )}
                             </button>
                         </div>
                     </div>

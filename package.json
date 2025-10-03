@@ -20,7 +20,9 @@
     "test:e2e:basic": "playwright test e2e.spec.ts",
     "test:report": "playwright show-report",
     "test:install": "playwright install",
-    "test:ci": "playwright test --reporter=github"
+    "test:ci": "playwright test --reporter=github",
+    "test:upload": "node test-upload.js",
+    "test:upload:large": "node test-upload.js test-file-100mb.bin"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",

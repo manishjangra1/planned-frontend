@@ -5,6 +5,17 @@ const nextConfig: NextConfig = {
   eslint: {
     ignoreDuringBuilds: true,
   },
+  // Configure API routes for large file uploads
+  api: {
+    bodyParser: {
+      sizeLimit: '500mb', // Allow up to 500MB file uploads
+    },
+    responseLimit: false,
+  },
+  // Configure experimental features for large uploads
+  experimental: {
+    serverComponentsExternalPackages: [],
+  },
   images: {
     remotePatterns: [
       {

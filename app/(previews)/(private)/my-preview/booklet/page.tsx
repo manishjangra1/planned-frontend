@@ -1,3 +1,5 @@
+"use client";
+
 import React, { useState } from 'react'
 import PlatformBranding from '@/app/components/common/PlatformBranding'
 

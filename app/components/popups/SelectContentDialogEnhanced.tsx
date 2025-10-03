@@ -774,7 +774,7 @@ const SelectContentDialogEnhanced = ({
                                         : 'border-gray-300 text-gray-600 hover:bg-gray-100'
                                 }`}
                             >
-                                {isLoading ? 'Uploading...' : 'Cancel'}
+                                Cancel
                             </button>
                             <button
                                 onClick={handleAddMedia}

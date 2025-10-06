@@ -232,8 +232,8 @@ const SelectContentDialogEnhanced = ({
             icon: "bg-green-500",
             hover: "hover:border-green-400 hover:shadow-green-200",
             features: ["Upload multiple videos", "Record video"],
-            formats: "MP4, MOV, AVI",
-            maxSize: "100MB"
+            formats: "MP4, MOV",
+            maxSize: "500MB"
         },
         audio: { 
             bg: "from-purple-50 to-purple-100", 

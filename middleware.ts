@@ -279,38 +279,60 @@ const validateTrustedContactAccess = async (token: string, creatorId: string): P
     const apiUrl = `${baseURL}/trusted-contacts/legacy-creators/${creatorId}/profile`;
     console.log('🔍 validateTrustedContactAccess: API URL:', apiUrl);
 
-    // Use timeout to prevent hanging requests
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 3000); // 3 second timeout
+    // Wrap a single attempt with timeout support
+    const attemptFetch = async (timeoutMs: number) => {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        console.log('📡 validateTrustedContactAccess: Making API request...');
+        const response = await fetch(apiUrl, {
+          method: 'GET',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json',
+          },
+          signal: controller.signal,
+        });
+        return response;
+      } finally {
+        clearTimeout(timeoutId);
+      }
+    };
 
+    // First try with a longer timeout; if aborted or network error, retry once
+    let response: Response | null = null;
     try {
-      console.log('📡 validateTrustedContactAccess: Making API request...');
-      const response = await fetch(apiUrl, {
-        method: 'GET',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-        signal: controller.signal,
-      });
-
-      clearTimeout(timeoutId);
-
-      console.log('📡 validateTrustedContactAccess: Response status:', response.status);
-      console.log('📡 validateTrustedContactAccess: Response ok:', response.ok);
-      
-      const hasAccess = response.ok;
-      
-      // Cache the result
-      trustedContactAccessCache.set(cacheKey, { hasAccess, timestamp: Date.now() });
-      console.log('🔍 validateTrustedContactAccess: Cached result:', hasAccess);
-
-      return hasAccess;
-    } catch (error) {
-      clearTimeout(timeoutId);
-      console.error('❌ validateTrustedContactAccess: API request error:', error);
-      throw error;
+      response = await attemptFetch(8000); // 8s timeout
+    } catch (err: any) {
+      if (err?.name === 'AbortError') {
+        console.warn('⏱️ validateTrustedContactAccess: First attempt aborted by timeout, retrying once with longer timeout...');
+        try {
+          response = await attemptFetch(12000); // 12s timeout on retry
+        } catch (retryErr) {
+          console.error('❌ validateTrustedContactAccess: Retry failed:', retryErr);
+          throw retryErr;
+        }
+      } else {
+        console.error('❌ validateTrustedContactAccess: First attempt failed:', err);
+        throw err;
+      }
     }
+
+    if (!response) {
+      console.error('❌ validateTrustedContactAccess: No response received after retries');
+      return false;
+    }
+
+    console.log('📡 validateTrustedContactAccess: Response status:', response.status);
+    console.log('📡 validateTrustedContactAccess: Response ok:', response.ok);
+    
+    const hasAccess = response.ok;
+    
+    // Cache the result
+    trustedContactAccessCache.set(cacheKey, { hasAccess, timestamp: Date.now() });
+    console.log('🔍 validateTrustedContactAccess: Cached result:', hasAccess);
+
+    return hasAccess;
   } catch (error) {
     console.error('❌ validateTrustedContactAccess: General error:', error);
     return false;

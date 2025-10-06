@@ -94,13 +94,14 @@ const Page = () => {
 
 
   const handleAddMediaAndClose = async () => {
+    // Close the dialog immediately when upload starts
+    handleDialogClose();
+    
     // Call the original handleAddMedia logic
     const success = await handleAddMedia(); // Assuming this is an async operation
 
-    // After media is added successfully, close the dialog
-    if (success) {
-      handleDialogClose();
-    }
+    // The dialog is already closed, so no need to close it again
+    // The uploading overlay will be shown automatically via allLoading.uploadLoading state
   };
 
   const handleFilterChange = (params: {
@@ -143,20 +144,27 @@ const Page = () => {
 
   return (
     <div className="relative min-h-screen bg-gray-50 p-3 sm:p-4 md:p-6">
-      {/* Uploading Status Banner */}
+      {/* Uploading Modal */}
       {allLoading.uploadLoading && (
-        <div className="fixed top-0 left-0 right-0 z-50 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white shadow-lg">
-          <div className="max-w-7xl mx-auto px-4 py-3">
-            <div className="flex items-center justify-center gap-3">
-              <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-              <span className="font-medium">Uploading media... Please wait</span>
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[9999] flex items-center justify-center p-4">
+          <div className="bg-white rounded-xl shadow-2xl max-w-md w-full p-8 text-center">
+            <div className="w-20 h-20 border-4 border-[#425586] border-t-transparent rounded-full animate-spin mx-auto mb-6"></div>
+            <h3 className="text-2xl font-bold text-gray-800 mb-3">Uploading Your Media</h3>
+            <p className="text-gray-600 mb-6">
+              Please wait while your media is being processed and uploaded to your gallery...
+            </p>
+            <div className="bg-gray-200 rounded-full h-3 w-full overflow-hidden mb-4">
+              <div className="bg-gradient-to-r from-[#425586] to-[#4A90E2] h-full w-full animate-pulse"></div>
             </div>
+            <p className="text-sm text-gray-500">
+              This may take a few moments depending on file size
+            </p>
           </div>
         </div>
       )}
 
       {/* Clean Header */}
-      <div className="bg-white rounded-lg sm:rounded-xl p-4 sm:p-6 mb-4 sm:mb-6 shadow-sm border border-gray-200 max-w-7xl mx-auto">
+      <div className={`bg-white rounded-lg sm:rounded-xl p-4 sm:p-6 mb-4 sm:mb-6 shadow-sm border border-gray-200 max-w-7xl mx-auto ${allLoading.uploadLoading ? 'pointer-events-none opacity-50' : ''}`}>
         <div className="flex flex-col sm:flex-row sm:flex-wrap gap-4 justify-between items-start sm:items-center mb-4 sm:mb-6">
           <div className="flex-1 min-w-0">
             <h1 className="text-xl sm:text-2xl font-bold text-gray-800 mb-1">
@@ -412,21 +420,6 @@ const Page = () => {
 
       {/* Main Content Area */}
       <div className="bg-white rounded-lg sm:rounded-xl p-4 sm:p-6 border border-gray-200 shadow-sm max-w-7xl mx-auto mt-4 sm:mt-6 transition-all duration-300 relative">
-        {/* Uploading Overlay for Main Content */}
-        {allLoading.uploadLoading && (
-          <div className="absolute inset-0 bg-white/90 backdrop-blur-sm z-20 flex items-center justify-center rounded-lg sm:rounded-xl">
-            <div className="text-center">
-              <div className="w-16 h-16 border-4 border-[#425586] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-              <h3 className="text-lg font-semibold text-gray-800 mb-2">Uploading Media</h3>
-              <p className="text-sm text-gray-600 mb-4">
-                Please wait while your media is being processed...
-              </p>
-              <div className="bg-gray-100 rounded-full h-2 w-64 mx-auto overflow-hidden">
-                <div className="bg-gradient-to-r from-[#425586] to-[#4A90E2] h-full w-full animate-pulse"></div>
-              </div>
-            </div>
-          </div>
-        )}
         <div className="flex flex-col sm:flex-row sm:flex-wrap gap-4 items-start sm:items-center justify-between mb-4 sm:mb-6">
           <h2 className="text-lg sm:text-xl font-semibold text-gray-800">
             Media Collection

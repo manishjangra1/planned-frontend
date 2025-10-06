@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useRef, useState, useEffect } from 'react';
+import { createRoot } from 'react-dom/client';
 import { 
     QrCode, FileText, Facebook, Twitter, Instagram, Mail, 
     MapPin, Heart, Calendar, Clock, Book, ChevronLeft, 
@@ -11,13 +12,16 @@ import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
 import { toast } from 'sonner';
 import { safeRemoveElementById } from '@/app/utils/domUtils';
+import { urlService } from '@/app/utils/urlService';
 
 interface BookletProps {
     bookletData: any;
     obituaryId: string | null;
+    publicSlug?: string;
+    type?: string;
 }
 
-const BookletView: React.FC<BookletProps> = ({ bookletData, obituaryId }) => {
+const BookletView: React.FC<BookletProps> = ({ bookletData, obituaryId, publicSlug, type }) => {
     const bookRef = useRef<HTMLDivElement>(null);
     const [currentSpread, setCurrentSpread] = useState(0);
     const [viewMode, setViewMode] = useState<'spread' | 'single'>('single');
@@ -38,7 +42,10 @@ const BookletView: React.FC<BookletProps> = ({ bookletData, obituaryId }) => {
         );
     }
     
-    const uniqueQrUrl = `${typeof window !== 'undefined' ? window.location.origin : ''}/memorial/${obituaryId || 'temp'}`;
+    // Generate public URL using urlService like EnhancedBooklet
+    const uniqueQrUrl = publicSlug && type 
+        ? urlService.getObituaryUrl(publicSlug, type)
+        : `${typeof window !== 'undefined' ? window.location.origin : ''}/memorial/${obituaryId || 'temp'}`;
     const totalPages = bookletData.section2.length + 2;
     const totalSpreads = Math.ceil(totalPages / 2);
 
@@ -432,10 +439,65 @@ const BookletView: React.FC<BookletProps> = ({ bookletData, obituaryId }) => {
         return [allPages[startIdx], allPages[startIdx + 1]];
     };
 
+
     // Export to PDF
     const exportToPDF = async () => {
         setIsExporting(true);
         try {
+            // Generate QR code data URL
+            const qrCodeDataURL = await new Promise<string>((resolve) => {
+                const canvas = document.createElement('canvas');
+                const size = pageSize === 'A5' ? 80 : 100;
+                canvas.width = size;
+                canvas.height = size;
+                const ctx = canvas.getContext('2d');
+                
+                if (!ctx) {
+                    resolve('');
+                    return;
+                }
+                
+                // Create temporary container for QR code
+                const tempContainer = document.createElement('div');
+                tempContainer.style.position = 'absolute';
+                tempContainer.style.left = '-9999px';
+                tempContainer.style.top = '0';
+                tempContainer.style.width = `${size}px`;
+                tempContainer.style.height = `${size}px`;
+                document.body.appendChild(tempContainer);
+                
+                // Render QR code
+                const root = createRoot(tempContainer);
+                root.render(React.createElement(QRCode, {
+                    value: uniqueQrUrl,
+                    size: size,
+                    fgColor: '#425586',
+                    bgColor: '#ffffff'
+                }));
+                
+                // Wait for render and convert to image
+                setTimeout(() => {
+                    const svg = tempContainer.querySelector('svg');
+                    if (svg) {
+                        const svgData = new XMLSerializer().serializeToString(svg);
+                        const img = new Image();
+                        img.onload = () => {
+                            ctx.clearRect(0, 0, size, size);
+                            ctx.fillStyle = '#ffffff';
+                            ctx.fillRect(0, 0, size, size);
+                            ctx.drawImage(img, 0, 0, size, size);
+                            const dataURL = canvas.toDataURL('image/png');
+                            document.body.removeChild(tempContainer);
+                            resolve(dataURL);
+                        };
+                        img.src = 'data:image/svg+xml;base64,' + btoa(svgData);
+                    } else {
+                        document.body.removeChild(tempContainer);
+                        resolve('');
+                    }
+                }, 500);
+            });
+
             // Create a container for all pages
             const printContainer = document.createElement('div');
             printContainer.id = 'print-booklet';
@@ -497,7 +559,13 @@ const BookletView: React.FC<BookletProps> = ({ bookletData, obituaryId }) => {
                                     <div>
                                         <h3 style="font-size: 16px; font-weight: bold; color: #1f2937; margin-bottom: 12px;">Visit Online Memorial</h3>
                                         <div style="background: #f9fafb; padding: 16px; border-radius: 8px; text-align: center;">
-                                            <div id="qr-placeholder-${index}" style="margin-bottom: 8px;">QR Code</div>
+                                            ${qrCodeDataURL ? `
+                                                <img src="${qrCodeDataURL}" alt="QR Code" style="width: ${pageSize === 'A5' ? '80px' : '100px'}; height: ${pageSize === 'A5' ? '80px' : '100px'}; margin-bottom: 8px;" />
+                                            ` : `
+                                                <div style="width: ${pageSize === 'A5' ? '80px' : '100px'}; height: ${pageSize === 'A5' ? '80px' : '100px'}; background: #e5e7eb; margin: 0 auto 8px; display: flex; align-items: center; justify-content: center; border-radius: 4px;">
+                                                    <span style="font-size: 10px; color: #6b7280;">QR Code</span>
+                                                </div>
+                                            `}
                                             <p style="font-size: 10px; color: #4b5563;">Scan for online memorial</p>
                                         </div>
                                     </div>

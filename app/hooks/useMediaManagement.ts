@@ -161,16 +161,16 @@ export const useMediaManagement = () => {
     const newFileSizeMB = bytesToMB(newFileSize);
     const totalAfterUpload = currentStorageMB + newFileSizeMB;
 
-    if (totalAfterUpload > planLimits.maxTotalStorage) {
-      toast.error(
-        `Adding this file would exceed your storage limit of ${
-          planLimits.maxTotalStorage
-        }MB. Current usage: ${currentStorageMB.toFixed(
-          1
-        )}MB. Please upgrade your plan or delete some files.`
-      );
-      return false;
-    }
+    // if (totalAfterUpload > planLimits.maxTotalStorage) {
+    //   toast.error(
+    //     `Adding this file would exceed your storage limit of ${
+    //       planLimits.maxTotalStorage
+    //     }MB. Current usage: ${currentStorageMB.toFixed(
+    //       1
+    //     )}MB. Please upgrade your plan or delete some files.`
+    //   );
+    //   return false;
+    // }
 
     return true;
   };

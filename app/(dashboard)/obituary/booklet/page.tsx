@@ -438,7 +438,12 @@ const BookletObituaryPage = () => {
                         ← Back to Editor
                     </button>
                 </div>
-                <BookletView bookletData={bookletData} obituaryId={obituaryId || 'temp'} />
+                <BookletView 
+                    bookletData={bookletData} 
+                    obituaryId={obituaryId || 'temp'} 
+                    publicSlug={bookletData.publicSlug}
+                    type={bookletData.type}
+                />
             </div>
         );
     }

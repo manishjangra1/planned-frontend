@@ -5,7 +5,6 @@ import Image from "next/image";
 import { Printer, Download } from 'lucide-react';
 import { toast } from 'sonner';
 import QRCode from 'react-qr-code';
-import { motion, AnimatePresence } from "framer-motion";
 import { urlService } from '@/app/utils/urlService';
 
 export default function EnhancedBooklet({ data, loading }: any) {
@@ -15,6 +14,16 @@ export default function EnhancedBooklet({ data, loading }: any) {
 
     console.log(`Data:`, data);
     
+
+    // Generate unique memorial URL based on public slug
+    const generateMemorialUrl = () => {
+        if (data?.publicSlug && data?.type) {
+            return urlService.getObituaryUrl(data.publicSlug, data.type);
+        }
+        const publicSlug = data?.publicSlug || 'sample-slug';
+        const baseUrl = typeof window !== 'undefined' ? window.location.origin : 'https://mylifemystory.com';
+        return `${baseUrl}/public/obituary/${publicSlug}`;
+    };
 
     const handlePrint = () => {
         window.print();
@@ -659,6 +668,54 @@ export default function EnhancedBooklet({ data, loading }: any) {
                                 </div>
                             )}
 
+                            {/* QR Code Section (prints inside back cover) */}
+                            <div style={{
+                                backgroundColor: 'white',
+                                padding: pageSize === 'A5' ? '0.2in' : '0.3in',
+                                borderRadius: '8px',
+                                marginBottom: pageSize === 'A5' ? '0.3in' : '0.5in',
+                                boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
+                                textAlign: 'center',
+                                pageBreakInside: 'avoid',
+                                breakInside: 'avoid'
+                            }}>
+                                <p style={{
+                                    fontSize: pageSize === 'A5' ? '9pt' : '10pt',
+                                    color: '#425586',
+                                    fontWeight: 700,
+                                    marginBottom: pageSize === 'A5' ? '0.1in' : '0.15in'
+                                }}>
+                                    View Online Memorial
+                                </p>
+                                <div style={{
+                                    width: pageSize === 'A5' ? '1.1in' : '1.4in',
+                                    height: pageSize === 'A5' ? '1.1in' : '1.4in',
+                                    margin: '0 auto',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    backgroundColor: 'white',
+                                    padding: pageSize === 'A5' ? '0.05in' : '0.08in',
+                                    borderRadius: '4px'
+                                }}>
+                                    <QRCode 
+                                        value={generateMemorialUrl()}
+                                        size={pageSize === 'A5' ? 96 : 128}
+                                        style={{ height: 'auto', maxWidth: '100%', width: '100%' }}
+                                        viewBox={`0 0 256 256`}
+                                        fgColor="#425586"
+                                        bgColor="#FFFFFF"
+                                    />
+                                </div>
+                                <p style={{
+                                    fontSize: pageSize === 'A5' ? '7pt' : '8pt',
+                                    color: '#666',
+                                    marginTop: pageSize === 'A5' ? '0.05in' : '0.08in'
+                                }}>
+                                    Scan to view online
+                                </p>
+                            </div>
+
                             {/* Platform Branding */}
                             <div style={{
                                 marginTop: '1in',
@@ -684,27 +741,7 @@ export default function EnhancedBooklet({ data, loading }: any) {
                             </div>
                         </div>
 
-                        <motion.div
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: 0.6 }}
-                            className="text-center py-4 sm:py-8 border-t border-gray-200 mt-2"
-                            style={{ pageBreakInside: 'avoid', breakInside: 'avoid' }}
-                        >
-                            <h3 className="text-lg sm:text-xl font-semibold text-gray-800 mb-2 sm:mb-4">Share This Memorial</h3>
-                            <div className="inline-block p-2 sm:p-4 bg-white rounded-xl shadow-lg">
-                                <QRCode
-                                    value={data?.publicSlug && data?.type 
-                                        ? urlService.getObituaryUrl(data.publicSlug, data.type)
-                                        : `${window.location.origin}/memorial/${data._id}`
-                                    }
-                                    size={pageSize === 'A5' ? 120 : 150}
-                                    level="H"
-                                    className={`${pageSize === 'A5' ? 'w-20 h-20 sm:w-24 sm:h-24 md:w-28 md:h-28' : 'w-24 h-24 sm:w-32 sm:h-32 md:w-36 md:h-36 lg:w-40 lg:h-40'}`}
-                                />
-                            </div>
-                            <p className="text-xs sm:text-sm text-gray-600 mt-2 sm:mt-4">Scan to visit this memorial page</p>
-                        </motion.div>
+                        {/* Removed separate bottom QR section; QR now included on back cover page for proper printing */}
                     </div>
                 </div>
             </div>

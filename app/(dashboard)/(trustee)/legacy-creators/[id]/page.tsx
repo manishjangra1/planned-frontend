@@ -97,6 +97,12 @@ const CreatorDetailPage = () => {
     publishLoading: false,
   });
   
+  // Track if we've made local changes to prevent unnecessary re-fetches
+  const [hasLocalChanges, setHasLocalChanges] = useState(false);
+  
+  // Ref to store timeout ID for cleanup
+  const syncTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  
   // Add a ref to track if component is mounted to prevent state updates after unmount
   const isMountedRef = useRef(true);
   // Data Fetching
@@ -160,7 +166,23 @@ const CreatorDetailPage = () => {
           fetchedCreator.backgroundDisplayImageMediaIds = fetchedCreator.backgroundImages;
         }
         
-        setCreator(fetchedCreator);
+        // Preserve current publication status if we have local changes or if it differs from fetched data
+        setCreator((prevCreator) => {
+          if (prevCreator && (hasLocalChanges || prevCreator.isProfilePublished !== fetchedCreator.isProfilePublished)) {
+            console.log('🔄 Preserving publication status:', {
+              previous: prevCreator.isProfilePublished,
+              fetched: fetchedCreator.isProfilePublished,
+              preserving: prevCreator.isProfilePublished,
+              hasLocalChanges: hasLocalChanges
+            });
+            return {
+              ...fetchedCreator,
+              isProfilePublished: prevCreator.isProfilePublished,
+              publicProfileSlug: prevCreator.publicProfileSlug || fetchedCreator.publicProfileSlug
+            };
+          }
+          return fetchedCreator;
+        });
         setDateOfDeath(
           fetchedCreator?.dateOfDeath
             ? dayjs(fetchedCreator?.dateOfDeath).format("YYYY-MM-DD")
@@ -358,9 +380,25 @@ const CreatorDetailPage = () => {
           return prevCreator;
         });
         
+        // Mark that we have local changes to prevent unnecessary re-fetches
+        setHasLocalChanges(true);
+        
+        // Clear any existing timeout
+        if (syncTimeoutRef.current) {
+          clearTimeout(syncTimeoutRef.current);
+        }
+        
+        // Schedule a sync with server after 5 seconds to ensure data consistency
+        syncTimeoutRef.current = setTimeout(() => {
+          console.log('🔄 Syncing with server after local changes...');
+          setHasLocalChanges(false);
+          fetchCreatorDetails();
+        }, 5000);
+        
         console.log('✅ Creator state updated with new publication status:', !isPublished);
         
         // Don't show toast here as it will be handled by the child component
+        // Don't trigger a re-fetch as we've already updated the state
         return;
       } else {
         // Handle different error scenarios
@@ -393,6 +431,8 @@ const CreatorDetailPage = () => {
   };
   // Effects
   useEffect(() => {
+    // Reset local changes flag when component mounts or params change
+    setHasLocalChanges(false);
     fetchCreatorDetails();
     fetchAllMedia();
   }, [params.id]);
@@ -410,6 +450,10 @@ const CreatorDetailPage = () => {
         deleteLoading: false,
         publishLoading: false,
       });
+      // Clear sync timeout
+      if (syncTimeoutRef.current) {
+        clearTimeout(syncTimeoutRef.current);
+      }
     };
   }, []);
 

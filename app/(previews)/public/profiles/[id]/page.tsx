@@ -7,9 +7,22 @@ import Footer from "@/app/components/frontend/footer"
 import appServiceInstance from "@/app/services/AppServices"
 import { Skeleton } from "@mui/material"
 import AudioPlayer from "@/app/components/slideshow/AudioPlayer"
-import { ExternalLink, MoveLeft, MoveRight, X } from "lucide-react"
+import { ExternalLink, MoveLeft, MoveRight, X, QrCode } from "lucide-react"
 import SlideShowPreview from "@/app/(previews)/(private)/my-preview/SlideShowPreview"
 import { useParams, useRouter } from "next/navigation"
+import dynamic from 'next/dynamic'
+import { urlService } from '@/app/utils/urlService'
+import { toast } from "sonner"
+
+// Dynamically import QRCode to avoid SSR issues
+const QRCode = dynamic(() => import('react-qr-code'), { 
+  ssr: false,
+  loading: () => (
+    <div className="w-[150px] h-[150px] bg-gray-100 rounded flex items-center justify-center">
+      <div className="text-gray-400 text-sm">Loading QR...</div>
+    </div>
+  )
+})
 
 const TABS_CONFIG = [
   { id: "tab1", label: "Timeline", position: "left" },
@@ -231,6 +244,18 @@ const MediaPopup = ({
   )
 }
 
+// Generate share URL for the current profile
+const generateShareUrl = (profileData: any) => {
+  if (typeof window !== 'undefined' && profileData?.publicProfileSlug) {
+    return urlService.getProfileUrl(profileData.publicProfileSlug);
+  }
+  // Fallback to current URL if no public slug available
+  if (typeof window !== 'undefined') {
+    return window.location.href;
+  }
+  return '';
+}
+
 export default function MemorialPage() {
   const params = useParams();
   const router = useRouter();
@@ -240,6 +265,7 @@ export default function MemorialPage() {
   const [galleryData, setGalleryData] = useState([])
   const [slideshowData, setSlideshowData] = useState<any>([]);
   const [showNotPublishedPopup, setShowNotPublishedPopup] = useState(false);
+  const [showQRCode, setShowQRCode] = useState(false);
 
   // const [backgroundMusic, setB]
   const [loading, setLoading] = useState({
@@ -683,6 +709,67 @@ export default function MemorialPage() {
           </div>
         </div>
       )}
+
+      {/* QR Code Modal */}
+      {showQRCode && (
+        <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-3 sm:p-4" onClick={() => setShowQRCode(false)}>
+          <div className="bg-white rounded-xl p-4 sm:p-6 lg:p-8 max-w-sm w-full" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between mb-3 sm:mb-4">
+              <h3 className="text-lg sm:text-xl font-semibold text-[#425586] flex items-center gap-2">
+                <QrCode className="w-5 h-5" />
+                Share This Profile
+              </h3>
+              <button onClick={() => setShowQRCode(false)} className="text-gray-500 hover:text-gray-700">
+                <X className="w-5 h-5 sm:w-6 sm:h-6" />
+              </button>
+            </div>
+            
+            <div className="bg-gray-100 p-4 sm:p-6 lg:p-8 rounded-lg flex items-center justify-center mb-3 sm:mb-4">
+              <div className="qr-code">
+                <QRCode 
+                  value={generateShareUrl(profileData)}
+                  size={150}
+                  style={{ height: "auto", maxWidth: "100%", width: "100%" }}
+                  viewBox={`0 0 256 256`}
+                  fgColor="#425586"
+                  bgColor="#FFFFFF"
+                />
+              </div>
+            </div>
+            
+            <p className="text-center text-gray-600 mb-3 sm:mb-4 text-sm sm:text-base">Scan this QR code to view this memorial profile</p>
+            
+            <div className="flex gap-2">
+              <button
+                onClick={() => {
+                  navigator.clipboard.writeText(generateShareUrl(profileData));
+                  toast.success('Link copied to clipboard');
+                }}
+                className="flex-1 bg-[#425586] text-white px-4 py-2 rounded-lg hover:bg-[#2f3f5a] transition-colors text-sm font-medium"
+              >
+                Copy Link
+              </button>
+              <button
+                onClick={() => setShowQRCode(false)}
+                className="flex-1 bg-gray-200 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-300 transition-colors text-sm font-medium"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* QR Code Floating Button */}
+      <div className="fixed bottom-4 right-4 z-40">
+        <button
+          onClick={() => setShowQRCode(true)}
+          className="bg-[#425586] text-white p-3 rounded-full shadow-lg hover:bg-[#2f3f5a] transition-all duration-300 hover:scale-105 focus:outline-none focus:ring-2 focus:ring-[#425586] focus:ring-offset-2"
+          aria-label="Show QR Code"
+        >
+          <QrCode className="w-5 h-5" />
+        </button>
+      </div>
 
       <Footer />
     </div>

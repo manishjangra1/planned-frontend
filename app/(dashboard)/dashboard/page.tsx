@@ -136,7 +136,7 @@ const DashboardPage = () => {
         // Fetch trusted contacts count
         try {
           const contactsResponse = await appServiceInstance.getTrustedContacts();
-          trustedContacts = contactsResponse?.data?.data?.length || 0;
+          trustedContacts = contactsResponse?.data?.data?.trustedContacts?.length || 0;
         } catch (e) {
           // Silent fail for contacts
         }
@@ -145,9 +145,9 @@ const DashboardPage = () => {
         try {
           const contentResponse = await appServiceInstance.getContent();
           // Count different types of content
-          if (contentResponse?.data?.data) {
-            const content = contentResponse.data.data;
-            totalContent = 
+          if (contentResponse?.data?.data?.content) {
+            const content = contentResponse.data.data.content;
+            totalContent = content.length +
               (content.bookletObituary ? 1 : 0) +
               (content.trifoldObituary ? 1 : 0) +
               (content.voiceObituary ? 1 : 0) +
@@ -160,7 +160,7 @@ const DashboardPage = () => {
         // Fetch timeline events
         try {
           const timelineResponse = await appServiceInstance.getTimeline();
-          timelineEvents = timelineResponse?.data?.data?.timeline?.length || 0;
+          timelineEvents = timelineResponse?.data?.data?.moments?.length || 0;
         } catch (e) {
           // Silent fail for timeline
         }
@@ -507,17 +507,17 @@ const DashboardPage = () => {
                           <div className={`p-2 sm:p-3 rounded-xl sm:rounded-2xl bg-gradient-to-br ${stat.gradient} shadow-lg`}>
                             <IconComponent className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
                           </div>
-                          <div className={`px-2 py-1 rounded-full text-xs font-medium ${
+                          <div className={`hidden px-2 py-1 rounded-full text-xs font-medium ${
                             stat.changeType === 'positive' ? 'bg-green-100 text-green-600' :
                             stat.changeType === 'negative' ? 'bg-red-100 text-red-600' :
                             'bg-gray-100 text-[#425586]'
                           }`}>
-                            <span className="hidden sm:inline">{stat.change}</span>
-                            <span className="sm:hidden">
+                            {/* <span className="hidden sm:inline">{stat.change}</span> */}
+                            {/* <span className="sm:hidden">
                               {stat.title === 'Trusted Contacts' ? '✓' : 
                                stat.changeType === 'positive' ? '+' : 
                                stat.changeType === 'negative' ? '-' : '•'}
-                            </span>
+                            </span> */}
                           </div>
                         </div>
                         

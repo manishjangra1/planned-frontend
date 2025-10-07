@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useRef, useState, useEffect } from 'react';
+import { createRoot } from 'react-dom/client';
 import { 
     QrCode, FileText, Facebook, Twitter, Instagram, Mail, 
     MapPin, Heart, Calendar, Clock, Book, ChevronLeft, 
@@ -29,6 +30,7 @@ const BookletObituary: React.FC<BookletProps> = ({ data, loading, isPublic = fal
     const [isFlipping, setIsFlipping] = useState(false);
     const [touchStart, setTouchStart] = useState<number | null>(null);
     const [touchEnd, setTouchEnd] = useState<number | null>(null);
+    const [pageSize, setPageSize] = useState<'A4' | 'A5'>('A4'); // Page size state
 
     // Detect screen size and update mobile state
     useEffect(() => {
@@ -141,32 +143,63 @@ const BookletObituary: React.FC<BookletProps> = ({ data, loading, isPublic = fal
     const totalPages = bookletData.section2.length + 2;
     const totalSpreads = Math.ceil(totalPages / 2);
 
+    // Page size dimensions (in mm)
+    const getPageDimensions = () => {
+        if (pageSize === 'A5') {
+            return {
+                width: 148, // A5 width in mm
+                height: 210, // A5 height in mm
+                widthPx: 420, // A5 width in pixels at 96 DPI
+                heightPx: 595, // A5 height in pixels at 96 DPI
+                aspectRatio: 148 / 210 // A5 aspect ratio
+            };
+        } else {
+            return {
+                width: 210, // A4 width in mm
+                height: 297, // A4 height in mm
+                widthPx: 595, // A4 width in pixels at 96 DPI
+                heightPx: 842, // A4 height in pixels at 96 DPI
+                aspectRatio: 210 / 297 // A4 aspect ratio
+            };
+        }
+    };
+
+    const pageDimensions = getPageDimensions();
+
     // Page Components with Print-Ready Styling
     const PageTemplate = ({ children, pageNum, isLeft = true }: any) => {
-        // Determine padding based on screen size
+        // Determine padding based on screen size and page size
         const getPadding = () => {
-            if (isMobile) return '20px';
-            if (viewMode === 'spread') return '20px';
+            if (isMobile) return pageSize === 'A5' ? '12px' : '20px';
+            if (viewMode === 'spread') return pageSize === 'A5' ? '12px' : '20px';
             // Check if it's tablet size (768px - 1024px)
             if (typeof window !== 'undefined' && window.innerWidth >= 768 && window.innerWidth <= 1024) {
-                return '24px'; // Reduced padding for tablet
+                return pageSize === 'A5' ? '16px' : '24px'; // Reduced padding for tablet
             }
-            return '40px'; // Full padding for desktop
+            return pageSize === 'A5' ? '24px' : '40px'; // Full padding for desktop
+        };
+
+        // Calculate responsive dimensions
+        const getPageStyle = () => {
+            const baseWidth = pageSize === 'A5' ? 300 : 420; // Base width for spread view
+            const baseHeight = pageSize === 'A5' ? 420 : 595; // Base height
+            
+            return {
+                width: viewMode === 'spread' ? (isMobile ? '100%' : `${baseWidth}px`) : '100%',
+                height: isMobile ? 'auto' : `${baseHeight}px`,
+                minHeight: isMobile ? '80vh' : `${baseHeight}px`,
+                padding: getPadding(),
+                display: 'flex' as const,
+                flexDirection: 'column' as const,
+                pageBreakAfter: 'always' as const,
+                boxShadow: viewMode === 'spread' ? (isLeft ? 'inset -3px 0 10px rgba(0,0,0,0.1)' : 'inset 3px 0 10px rgba(0,0,0,0.1)') : 'none'
+            };
         };
 
         return (
             <div 
                 className={`booklet-page bg-white relative ${isLeft ? 'page-left' : 'page-right'}`}
-                style={{
-                    width: viewMode === 'spread' ? (isMobile ? '100%' : '420px') : '100%',
-                    height: isMobile ? 'auto' : '595px',
-                    minHeight: isMobile ? '80vh' : '595px',
-                    padding: getPadding(),
-                    display: 'flex',
-                    flexDirection: 'column',
-                    pageBreakAfter: 'always',
-                    boxShadow: viewMode === 'spread' ? (isLeft ? 'inset -3px 0 10px rgba(0,0,0,0.1)' : 'inset 3px 0 10px rgba(0,0,0,0.1)') : 'none'
-                }}
+                style={getPageStyle()}
             >
             {/* Header */}
             <div className={`flex justify-between items-center border-b border-gray-200 ${
@@ -202,14 +235,18 @@ const BookletObituary: React.FC<BookletProps> = ({ data, loading, isPublic = fal
         <PageTemplate pageNum={1} isLeft={true}>
             <div className="flex flex-col items-center justify-center h-full text-center">
                 <h1 className={`font-serif text-gray-800 ${
-                    isMobile && viewMode === 'spread' ? 'text-lg mb-3' : 'text-xl sm:text-2xl md:text-3xl mb-4 sm:mb-6'
+                    pageSize === 'A5' 
+                        ? (isMobile && viewMode === 'spread' ? 'text-sm mb-2' : 'text-lg sm:text-xl mb-3 sm:mb-4')
+                        : (isMobile && viewMode === 'spread' ? 'text-lg mb-3' : 'text-xl sm:text-2xl md:text-3xl mb-4 sm:mb-6')
                 }`}>
                     {bookletData.section1.heading}
                 </h1>
                 
                 {bookletData.section1.image && (
                     <div className={`mx-auto rounded-full overflow-hidden border-2 sm:border-4 border-gray-200 shadow-xl ${
-                        isMobile && viewMode === 'spread' ? 'w-24 h-24 mb-3' : 'w-32 h-32 sm:w-40 sm:h-40 md:w-48 md:h-48 mb-4 sm:mb-6'
+                        pageSize === 'A5' 
+                            ? (isMobile && viewMode === 'spread' ? 'w-16 h-16 mb-2' : 'w-20 h-20 sm:w-24 sm:h-24 mb-3 sm:mb-4')
+                            : (isMobile && viewMode === 'spread' ? 'w-24 h-24 mb-3' : 'w-32 h-32 sm:w-40 sm:h-40 md:w-48 md:h-48 mb-4 sm:mb-6')
                     }`}>
                         <img src={bookletData.section1.image} alt={bookletData.section1.name} 
                              className="w-full h-full object-cover" />
@@ -217,13 +254,17 @@ const BookletObituary: React.FC<BookletProps> = ({ data, loading, isPublic = fal
                 )}
                 
                 <h2 className={`font-bold text-gray-900 ${
-                    isMobile && viewMode === 'spread' ? 'text-base mb-2' : 'text-lg sm:text-xl md:text-2xl mb-2 sm:mb-3'
+                    pageSize === 'A5' 
+                        ? (isMobile && viewMode === 'spread' ? 'text-sm mb-1' : 'text-base sm:text-lg mb-2 sm:mb-3')
+                        : (isMobile && viewMode === 'spread' ? 'text-base mb-2' : 'text-lg sm:text-xl md:text-2xl mb-2 sm:mb-3')
                 }`}>
                     {bookletData.section1.name}
                 </h2>
                 
                 <div className={`flex items-center text-gray-600 ${
-                    isMobile && viewMode === 'spread' ? 'gap-1 text-xs mb-3' : 'gap-2 sm:gap-4 text-xs sm:text-sm mb-4 sm:mb-6'
+                    pageSize === 'A5' 
+                        ? (isMobile && viewMode === 'spread' ? 'gap-1 text-[10px] mb-2' : 'gap-1 sm:gap-2 text-[10px] sm:text-xs mb-2 sm:mb-3')
+                        : (isMobile && viewMode === 'spread' ? 'gap-1 text-xs mb-3' : 'gap-2 sm:gap-4 text-xs sm:text-sm mb-4 sm:mb-6')
                 }`}>
                     <span>{bookletData.section1.DOB}</span>
                     <span>—</span>
@@ -247,23 +288,33 @@ const BookletObituary: React.FC<BookletProps> = ({ data, loading, isPublic = fal
         <PageTemplate pageNum={pageNum} isLeft={pageNum % 2 === 0}>
             <div>
                 <h3 className={`font-bold text-gray-800 flex items-center gap-2 ${
-                    isMobile && viewMode === 'spread' ? 'text-base mb-2' : 'text-lg sm:text-xl mb-3 sm:mb-4'
+                    pageSize === 'A5' 
+                        ? (isMobile && viewMode === 'spread' ? 'text-sm mb-1' : 'text-base sm:text-lg mb-2 sm:mb-3')
+                        : (isMobile && viewMode === 'spread' ? 'text-base mb-2' : 'text-lg sm:text-xl mb-3 sm:mb-4')
                 }`}>
-                    <Book className="w-4 h-4 sm:w-5 sm:h-5 text-blue-500" />
+                    <Book className={`text-blue-500 ${pageSize === 'A5' ? 'w-3 h-3 sm:w-4 sm:h-4' : 'w-4 h-4 sm:w-5 sm:h-5'}`} />
                     {item.label}
                 </h3>
                 
                 {item.image && (
                     <div className={`rounded-lg overflow-hidden ${
-                        isMobile && viewMode === 'spread' ? 'mb-2' : 'mb-3 sm:mb-4'
-                    }`} style={{ maxHeight: isMobile && viewMode === 'spread' ? '120px' : '150px' }}>
+                        pageSize === 'A5' 
+                            ? (isMobile && viewMode === 'spread' ? 'mb-1' : 'mb-2 sm:mb-3')
+                            : (isMobile && viewMode === 'spread' ? 'mb-2' : 'mb-3 sm:mb-4')
+                    }`} style={{ 
+                        maxHeight: pageSize === 'A5' 
+                            ? (isMobile && viewMode === 'spread' ? '80px' : '100px')
+                            : (isMobile && viewMode === 'spread' ? '120px' : '150px')
+                    }}>
                         <img src={item.image} alt={item.label} 
                              className="w-full h-full object-cover" />
                     </div>
                 )}
                 
                 <p className={`text-gray-700 leading-relaxed text-justify ${
-                    isMobile && viewMode === 'spread' ? 'text-xs' : 'text-xs sm:text-sm'
+                    pageSize === 'A5' 
+                        ? (isMobile && viewMode === 'spread' ? 'text-[10px]' : 'text-[10px] sm:text-xs')
+                        : (isMobile && viewMode === 'spread' ? 'text-xs' : 'text-xs sm:text-sm')
                 }`}>
                     {item.description}
                 </p>
@@ -276,19 +327,31 @@ const BookletObituary: React.FC<BookletProps> = ({ data, loading, isPublic = fal
         <PageTemplate pageNum={totalPages} isLeft={totalPages % 2 === 0}>
             <div className="h-full flex flex-col">
                 <div className={`grid flex-1 ${
-                    isMobile && viewMode === 'spread' ? 'grid-cols-1 gap-3' : 'grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6'
+                    pageSize === 'A5' 
+                        ? (isMobile && viewMode === 'spread' ? 'grid-cols-1 gap-2' : 'grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3')
+                        : (isMobile && viewMode === 'spread' ? 'grid-cols-1 gap-3' : 'grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6')
                 }`}>
                     {/* QR Code Section */}
                     <div>
                         <h3 className={`font-bold text-gray-800 ${
-                            isMobile && viewMode === 'spread' ? 'text-xs mb-2' : 'text-xs sm:text-sm mb-2 sm:mb-3'
+                            pageSize === 'A5' 
+                                ? (isMobile && viewMode === 'spread' ? 'text-[10px] mb-1' : 'text-[10px] sm:text-xs mb-1 sm:mb-2')
+                                : (isMobile && viewMode === 'spread' ? 'text-xs mb-2' : 'text-xs sm:text-sm mb-2 sm:mb-3')
                         }`}>Visit Online Memorial</h3>
                         <div className={`bg-gray-50 rounded text-center ${
-                            isMobile && viewMode === 'spread' ? 'p-2' : 'p-3 sm:p-4'
+                            pageSize === 'A5' 
+                                ? (isMobile && viewMode === 'spread' ? 'p-1' : 'p-2 sm:p-3')
+                                : (isMobile && viewMode === 'spread' ? 'p-2' : 'p-3 sm:p-4')
                         }`}>
-                            <QRCode value={uniqueQrUrl} size={isMobile && viewMode === 'spread' ? 60 : 80} fgColor="#425586" className="sm:w-[120px] sm:h-[120px]" />
+                            <QRCode value={uniqueQrUrl} size={
+                                pageSize === 'A5' 
+                                    ? (isMobile && viewMode === 'spread' ? 40 : 60)
+                                    : (isMobile && viewMode === 'spread' ? 60 : 80)
+                            } fgColor="#425586" className={`${pageSize === 'A5' ? 'sm:w-[80px] sm:h-[80px]' : 'sm:w-[120px] sm:h-[120px]'}`} />
                             <p className={`text-gray-600 mt-2 ${
-                                isMobile && viewMode === 'spread' ? 'text-[7px]' : 'text-[8px] sm:text-[10px]'
+                                pageSize === 'A5' 
+                                    ? (isMobile && viewMode === 'spread' ? 'text-[6px]' : 'text-[6px] sm:text-[8px]')
+                                    : (isMobile && viewMode === 'spread' ? 'text-[7px]' : 'text-[8px] sm:text-[10px]')
                             }`}>Scan for online memorial</p>
                         </div>
                         
@@ -402,120 +465,211 @@ const BookletObituary: React.FC<BookletProps> = ({ data, loading, isPublic = fal
     const exportToPDF = async () => {
         setIsExporting(true);
         try {
-            // Create a container for all pages
-            const printContainer = document.createElement('div');
-            printContainer.id = 'print-booklet';
-            printContainer.style.position = 'absolute';
-            printContainer.style.left = '-9999px';
-            printContainer.style.top = '0';
-            printContainer.style.width = '210mm';
-            printContainer.style.backgroundColor = 'white';
-            printContainer.style.fontFamily = 'Arial, sans-serif';
-            document.body.appendChild(printContainer);
 
-            // Generate QR code data URL for PDF
-            const generateQRCodeDataURL = (url: string, size: number = 120) => {
-                const canvas = document.createElement('canvas');
-                canvas.width = size;
-                canvas.height = size;
-                const ctx = canvas.getContext('2d');
-                
-                if (ctx) {
-                    // Create a simple QR code placeholder (you can replace this with actual QR code generation)
-                    ctx.fillStyle = '#425586';
-                    ctx.fillRect(0, 0, size, size);
-                    ctx.fillStyle = 'white';
-                    ctx.font = '12px Arial';
-                    ctx.textAlign = 'center';
-                    ctx.fillText('QR Code', size/2, size/2);
-                }
-                
-                return canvas.toDataURL('image/png');
+            // Generate QR code data URL for PDF using the same QRCode component
+            const generateQRCodeDataURL = async (url: string, size: number = 120): Promise<string> => {
+                return new Promise((resolve) => {
+                    // Create a temporary container for the QR code
+                    const qrContainer = document.createElement('div');
+                    qrContainer.style.position = 'absolute';
+                    qrContainer.style.left = '-9999px';
+                    qrContainer.style.top = '0';
+                    qrContainer.style.width = `${size}px`;
+                    qrContainer.style.height = `${size}px`;
+                    qrContainer.style.backgroundColor = 'white';
+                    document.body.appendChild(qrContainer);
+
+                    // Create a temporary React root to render the QR code
+                    const root = createRoot(qrContainer);
+                    
+                    // Import QRCode component dynamically
+                    const QRCodeComponent = require('react-qr-code').default;
+                    
+                    // Render the QR code
+                    root.render(
+                        React.createElement(QRCodeComponent, {
+                            value: url,
+                            size: size,
+                            fgColor: '#425586',
+                            bgColor: '#ffffff',
+                            level: 'M'
+                        })
+                    );
+
+                    // Wait for the QR code to render
+                    setTimeout(() => {
+                        // Convert the QR code to canvas
+                        html2canvas(qrContainer, {
+                            scale: 2,
+                            useCORS: true,
+                            allowTaint: true,
+                            backgroundColor: '#ffffff',
+                            width: size,
+                            height: size
+                        }).then(canvas => {
+                            const dataURL = canvas.toDataURL('image/png');
+                            
+                            // Clean up
+                            root.unmount();
+                            document.body.removeChild(qrContainer);
+                            
+                            resolve(dataURL);
+                        }).catch(() => {
+                            // Fallback to simple QR code if rendering fails
+                            const canvas = document.createElement('canvas');
+                            canvas.width = size;
+                            canvas.height = size;
+                            const ctx = canvas.getContext('2d');
+                            
+                            if (ctx) {
+                                // Create a simple QR code pattern
+                                ctx.fillStyle = '#ffffff';
+                                ctx.fillRect(0, 0, size, size);
+                                
+                                ctx.fillStyle = '#425586';
+                                const moduleSize = Math.floor(size / 25);
+                                
+                                // Create a simple pattern based on URL hash
+                                const urlHash = url.split('').reduce((a, b) => {
+                                    a = ((a << 5) - a) + b.charCodeAt(0);
+                                    return a & a;
+                                }, 0);
+                                
+                                for (let row = 0; row < 25; row++) {
+                                    for (let col = 0; col < 25; col++) {
+                                        const hash = (row * 25 + col + urlHash) % 3;
+                                        if (hash === 0) {
+                                            ctx.fillRect(col * moduleSize, row * moduleSize, moduleSize, moduleSize);
+                                        }
+                                    }
+                                }
+                                
+                                // Add border
+                                ctx.strokeStyle = '#425586';
+                                ctx.lineWidth = 1;
+                                ctx.strokeRect(0, 0, size, size);
+                            }
+                            
+                            // Clean up
+                            root.unmount();
+                            document.body.removeChild(qrContainer);
+                            
+                            resolve(canvas.toDataURL('image/png'));
+                        });
+                    }, 500);
+                });
             };
 
-            // Render all pages to the container
-            const pagesHTML = allPages.map((page, index) => {
-                const pageNum = index + 1;
-                
-                return `
-                    <div style="width: 210mm; height: 297mm; padding: 15mm; display: flex; flex-direction: column; page-break-after: always; background: white; box-sizing: border-box;">
+
+            // Create PDF with correct page size
+            const pdf = new jsPDF({
+                orientation: 'portrait',
+                unit: 'mm',
+                format: pageSize === 'A5' ? 'a5' : 'a4' // Use A5 or A4 format
+            });
+
+            // Page dimensions in mm
+            const pageWidthMM = pageDimensions.width;
+            const pageHeightMM = pageDimensions.height;
+            
+            // Process each page individually for better quality
+            for (let i = 0; i < allPages.length; i++) {
+                if (i > 0) {
+                    pdf.addPage(pageSize === 'A5' ? 'a5' : 'a4', 'portrait');
+                }
+
+                // Create a temporary container for this specific page
+                const pageContainer = document.createElement('div');
+                pageContainer.style.position = 'absolute';
+                pageContainer.style.left = '-9999px';
+                pageContainer.style.top = '0';
+                pageContainer.style.width = `${pageDimensions.width}mm`;
+                pageContainer.style.height = `${pageDimensions.height}mm`;
+                pageContainer.style.backgroundColor = 'white';
+                pageContainer.style.fontFamily = 'Arial, sans-serif';
+                pageContainer.style.padding = `${pageSize === 'A5' ? '8mm' : '12mm'}`;
+                pageContainer.style.boxSizing = 'border-box';
+                pageContainer.style.overflow = 'hidden';
+                pageContainer.style.display = 'flex';
+                pageContainer.style.flexDirection = 'column';
+                document.body.appendChild(pageContainer);
+
+                // Generate HTML for this specific page
+                const pageNum = i + 1;
+                const pageHTML = `
+                    <div style="width: 100%; height: 100%; display: flex; flex-direction: column; background: white; box-sizing: border-box; overflow: hidden;">
                         <!-- Header -->
-                        <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; margin-bottom: 15px; border-bottom: 1px solid #e5e7eb;">
-                            <div style="display: flex; align-items: center; gap: 8px;">
-                                <div style="width: 24px; height: 24px; background: #425586; border-radius: 4px; display: flex; align-items: center; justify-content: center; color: white; font-size: 10px; font-weight: bold;">ML</div>
-                                <div style="font-size: 12px; color: #4b5563;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 8px; margin-bottom: 12px; border-bottom: 1px solid #e5e7eb; flex-shrink: 0;">
+                            <div style="display: flex; align-items: center; gap: 6px;">
+                                <div style="width: 20px; height: 20px; background: #425586; border-radius: 3px; display: flex; align-items: center; justify-content: center; color: white; font-size: 8px; font-weight: bold;">ML</div>
+                                <div style="font-size: 10px; color: #4b5563;">
                                     <div style="font-weight: 600;">My Life, My Story</div>
-                                    <div style="font-size: 10px;">Digital Memorial</div>
                                 </div>
                             </div>
-                            <div style="font-size: 12px; color: #6b7280;">Memorial Booklet</div>
+                            <div style="font-size: 10px; color: #6b7280;">Memorial Booklet</div>
                         </div>
                         
                         <!-- Content -->
-                        <div style="flex: 1; overflow: hidden;">
-                            ${index === 0 ? `
+                        <div style="flex: 1; overflow: hidden; display: flex; flex-direction: column; justify-content: center;">
+                            ${i === 0 ? `
                                 <!-- Cover Page -->
                                 <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; text-align: center;">
-                                    <h1 style="font-size: 32px; font-family: serif; color: #1f2937; margin-bottom: 24px; line-height: 1.2;">
+                                    <h1 style="font-size: ${pageSize === 'A5' ? '24px' : '32px'}; font-family: serif; color: #1f2937; margin-bottom: 16px; line-height: 1.2;">
                                         ${bookletData.section1.heading || 'In Loving Memory'}
                                     </h1>
                                     ${bookletData.section1.image ? `
-                                        <div style="width: 200px; height: 200px; margin: 0 auto 24px; border-radius: 50%; overflow: hidden; border: 4px solid #e5e7eb;">
+                                        <div style="width: ${pageSize === 'A5' ? '120px' : '160px'}; height: ${pageSize === 'A5' ? '120px' : '160px'}; margin: 0 auto 16px; border-radius: 50%; overflow: hidden; border: 3px solid #e5e7eb;">
                                             <img src="${bookletData.section1.image}" alt="${bookletData.section1.name}" 
                                                  style="width: 100%; height: 100%; object-fit: cover;" />
                                         </div>
-                                    ` : `
-                                        <div style="width: 200px; height: 200px; margin: 0 auto 24px; border-radius: 50%; background: #f3f4f6; border: 4px solid #e5e7eb; display: flex; align-items: center; justify-content: center; color: #6b7280; font-size: 14px;">
-                                            Photo
-                                        </div>
-                                    `}
-                                    <h2 style="font-size: 28px; font-weight: bold; color: #111827; margin-bottom: 12px; line-height: 1.2;">
+                                    ` : ''}
+                                    <h2 style="font-size: ${pageSize === 'A5' ? '20px' : '28px'}; font-weight: bold; color: #111827; margin-bottom: 8px; line-height: 1.2;">
                                         ${bookletData.section1.name || 'Name'}
                                     </h2>
-                                    <div style="display: flex; align-items: center; gap: 16px; font-size: 14px; color: #4b5563; margin-bottom: 24px;">
+                                    <div style="display: flex; align-items: center; gap: 12px; font-size: ${pageSize === 'A5' ? '12px' : '14px'}; color: #4b5563; margin-bottom: 16px;">
                                         <span>${bookletData.section1.DOB || 'Date of Birth'}</span>
                                         <span>—</span>
                                         <span>${bookletData.section1.DOD || 'Date of Death'}</span>
                                     </div>
-                                    <div style="margin-top: auto; padding-top: 24px; font-style: italic; color: #6b7280; font-size: 14px;">
+                                    <div style="margin-top: auto; padding-top: 16px; font-style: italic; color: #6b7280; font-size: ${pageSize === 'A5' ? '12px' : '14px'};">
                                         "A life that touches others goes on forever"
                                     </div>
                                 </div>
-                            ` : index === allPages.length - 1 ? `
+                            ` : i === allPages.length - 1 ? `
                                 <!-- Back Page -->
-                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; height: 100%;">
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; height: 100%; max-height: 100%; overflow: hidden;">
                                     <div>
-                                        <h3 style="font-size: 16px; font-weight: bold; color: #1f2937; margin-bottom: 12px;">Visit Online Memorial</h3>
-                                        <div style="background: #f9fafb; padding: 16px; border-radius: 8px; text-align: center; margin-bottom: 16px;">
-                                            <img src="${generateQRCodeDataURL(uniqueQrUrl)}" alt="QR Code" style="width: 80px; height: 80px; margin: 0 auto 8px; display: block;" />
-                                            <p style="font-size: 10px; color: #4b5563;">Scan for online memorial</p>
+                                        <h3 style="font-size: ${pageSize === 'A5' ? '14px' : '16px'}; font-weight: bold; color: #1f2937; margin-bottom: 8px;">Visit Online Memorial</h3>
+                                        <div style="background: #f9fafb; padding: 12px; border-radius: 6px; text-align: center; margin-bottom: 12px;">
+                                            <div id="qr-code-${i}" style="width: ${pageSize === 'A5' ? '60px' : '80px'}; height: ${pageSize === 'A5' ? '60px' : '80px'}; margin: 0 auto 6px; display: block;"></div>
+                                            <p style="font-size: ${pageSize === 'A5' ? '8px' : '10px'}; color: #4b5563;">Scan for online memorial</p>
                                         </div>
                                         
                                         <!-- Service Info -->
                                         <div>
-                                            <h4 style="font-size: 12px; font-weight: bold; color: #1f2937; margin-bottom: 8px;">Memorial Service</h4>
-                                            <div style="font-size: 10px; color: #4b5563; line-height: 1.4;">
-                                                <div style="margin-bottom: 4px;">📍 Grace Community Church</div>
+                                            <h4 style="font-size: ${pageSize === 'A5' ? '10px' : '12px'}; font-weight: bold; color: #1f2937; margin-bottom: 6px;">Memorial Service</h4>
+                                            <div style="font-size: ${pageSize === 'A5' ? '8px' : '10px'}; color: #4b5563; line-height: 1.4;">
+                                                <div style="margin-bottom: 3px;">📍 Grace Community Church</div>
                                                 <div>📅 December 15, 2024, 2:00 PM</div>
                                             </div>
                                         </div>
                                     </div>
                                     <div>
-                                        <h3 style="font-size: 16px; font-weight: bold; color: #1f2937; margin-bottom: 12px;">
+                                        <h3 style="font-size: ${pageSize === 'A5' ? '14px' : '16px'}; font-weight: bold; color: #1f2937; margin-bottom: 8px;">
                                             ${bookletData.section3.label || 'Forever in Our Hearts'}
                                         </h3>
-                                        <p style="font-size: 12px; color: #374151; line-height: 1.5; margin-bottom: 16px;">
+                                        <p style="font-size: ${pageSize === 'A5' ? '10px' : '12px'}; color: #374151; line-height: 1.5; margin-bottom: 12px;">
                                             ${bookletData.section3.description || 'Though they have left this earthly realm, their spirit lives on in the countless lives they touched. Their legacy of love, compassion, and service will continue to inspire all who knew them.'}
                                         </p>
                                         
                                         <!-- Social Links -->
                                         <div>
-                                            <p style="font-size: 11px; font-weight: bold; color: #1f2937; margin-bottom: 8px;">Share Memorial</p>
-                                            <div style="display: flex; gap: 8px;">
-                                                <span style="font-size: 10px; color: #3b82f6;">📘 Facebook</span>
-                                                <span style="font-size: 10px; color: #1da1f2;">🐦 Twitter</span>
-                                                <span style="font-size: 10px; color: #e4405f;">📷 Instagram</span>
-                                                <span style="font-size: 10px; color: #6b7280;">✉️ Email</span>
+                                            <p style="font-size: ${pageSize === 'A5' ? '9px' : '11px'}; font-weight: bold; color: #1f2937; margin-bottom: 6px;">Share Memorial</p>
+                                            <div style="display: flex; gap: 6px;">
+                                                <span style="font-size: ${pageSize === 'A5' ? '8px' : '10px'}; color: #3b82f6;">📘 Facebook</span>
+                                                <span style="font-size: ${pageSize === 'A5' ? '8px' : '10px'}; color: #1da1f2;">🐦 Twitter</span>
+                                                <span style="font-size: ${pageSize === 'A5' ? '8px' : '10px'}; color: #e4405f;">📷 Instagram</span>
+                                                <span style="font-size: ${pageSize === 'A5' ? '8px' : '10px'}; color: #6b7280;">✉️ Email</span>
                                             </div>
                                         </div>
                                     </div>
@@ -523,101 +677,89 @@ const BookletObituary: React.FC<BookletProps> = ({ data, loading, isPublic = fal
                             ` : `
                                 <!-- Content Page -->
                                 <div>
-                                    <h3 style="font-size: 20px; font-weight: bold; color: #1f2937; margin-bottom: 16px; line-height: 1.2;">
-                                        📖 ${bookletData.section2[index - 1]?.label || 'Life Story'}
+                                    <h3 style="font-size: ${pageSize === 'A5' ? '16px' : '20px'}; font-weight: bold; color: #1f2937; margin-bottom: 12px; line-height: 1.2;">
+                                        📖 ${bookletData.section2[i - 1]?.label || 'Life Story'}
                                     </h3>
-                                    ${bookletData.section2[index - 1]?.image ? `
-                                        <div style="margin-bottom: 16px; border-radius: 8px; overflow: hidden; max-height: 200px;">
-                                            <img src="${bookletData.section2[index - 1].image}" alt="${bookletData.section2[index - 1].label}" 
+                                    ${bookletData.section2[i - 1]?.image ? `
+                                        <div style="margin-bottom: 12px; border-radius: 6px; overflow: hidden; max-height: ${pageSize === 'A5' ? '120px' : '160px'};">
+                                            <img src="${bookletData.section2[i - 1].image}" alt="${bookletData.section2[i - 1].label}" 
                                                  style="width: 100%; height: auto; object-fit: cover;" />
                                         </div>
                                     ` : ''}
-                                    <p style="font-size: 14px; color: #374151; line-height: 1.6; text-align: justify;">
-                                        ${bookletData.section2[index - 1]?.description || 'This page contains memories and stories about their life, achievements, and the impact they had on those around them.'}
+                                    <p style="font-size: ${pageSize === 'A5' ? '11px' : '14px'}; color: #374151; line-height: 1.5; text-align: justify;">
+                                        ${bookletData.section2[i - 1]?.description || 'This page contains memories and stories about their life, achievements, and the impact they had on those around them.'}
                                     </p>
                                 </div>
                             `}
                         </div>
                         
                         <!-- Footer -->
-                        <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 10px; margin-top: 15px; border-top: 1px solid #e5e7eb;">
-                            <div style="font-size: 10px; color: #6b7280;">© 2024 My Life, My Story</div>
-                            <div style="font-size: 12px; font-weight: 500; color: #4b5563;">Page ${pageNum} of ${totalPages}</div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 8px; margin-top: 12px; border-top: 1px solid #e5e7eb; flex-shrink: 0;">
+                            <div style="font-size: ${pageSize === 'A5' ? '8px' : '10px'}; color: #6b7280;">© 2024 My Life, My Story</div>
+                            <div style="font-size: ${pageSize === 'A5' ? '10px' : '12px'}; font-weight: 500; color: #4b5563;">Page ${pageNum} of ${totalPages}</div>
                         </div>
                     </div>
                 `;
-            }).join('');
 
-            printContainer.innerHTML = pagesHTML;
+                pageContainer.innerHTML = pageHTML;
 
-            // Wait for images to load
-            await new Promise(resolve => setTimeout(resolve, 2000));
-
-            // Convert to canvas and then PDF with proper A4 dimensions
-            const canvas = await html2canvas(printContainer, {
-                scale: 2, // Higher quality
-                useCORS: true,
-                allowTaint: true,
-                logging: false,
-                width: 794, // A4 width in pixels at 96 DPI (210mm)
-                height: 1123 * allPages.length, // A4 height (297mm) * number of pages
-                backgroundColor: '#ffffff'
-            });
-
-            // Create PDF with exact A4 dimensions
-            const pdf = new jsPDF({
-                orientation: 'portrait',
-                unit: 'mm',
-                format: 'a4' // This ensures 210mm x 297mm
-            });
-
-            // A4 dimensions in mm
-            const pageWidthMM = 210;
-            const pageHeightMM = 297;
-            
-            // Calculate dimensions for proper scaling
-            const pageHeightPx = canvas.height / allPages.length;
-            const pageWidthPx = canvas.width;
-
-            for (let i = 0; i < allPages.length; i++) {
-                if (i > 0) {
-                    pdf.addPage('a4', 'portrait');
+                // Handle QR code generation for back page
+                if (i === allPages.length - 1) {
+                    const qrCodeDiv = pageContainer.querySelector(`#qr-code-${i}`);
+                    if (qrCodeDiv) {
+                        try {
+                            const qrCodeDataURL = await generateQRCodeDataURL(uniqueQrUrl, pageSize === 'A5' ? 60 : 80);
+                            qrCodeDiv.innerHTML = `<img src="${qrCodeDataURL}" alt="QR Code" style="width: 100%; height: 100%; object-fit: contain;" />`;
+                        } catch (error) {
+                            console.error('Error generating QR code:', error);
+                            qrCodeDiv.innerHTML = '<div style="width: 100%; height: 100%; background: #f0f0f0; display: flex; align-items: center; justify-content: center; font-size: 8px; color: #666;">QR Code</div>';
+                        }
+                    }
                 }
 
-                // Create a temporary canvas for this page
-                const pageCanvas = document.createElement('canvas');
-                pageCanvas.width = pageWidthPx;
-                pageCanvas.height = pageHeightPx;
-                const ctx = pageCanvas.getContext('2d');
+                // Wait for images to load
+                await new Promise(resolve => setTimeout(resolve, 1000));
+
+                // Convert this page to canvas with proper dimensions
+                const canvas = await html2canvas(pageContainer, {
+                    scale: 1.5, // Balanced quality and performance
+                    useCORS: true,
+                    allowTaint: true,
+                    logging: false,
+                    backgroundColor: '#ffffff',
+                    width: pageDimensions.widthPx,
+                    height: pageDimensions.heightPx,
+                    scrollX: 0,
+                    scrollY: 0,
+                    windowWidth: pageDimensions.widthPx,
+                    windowHeight: pageDimensions.heightPx
+                });
+
+                // Add this page to PDF with proper positioning
+                const pageData = canvas.toDataURL('image/png', 1.0);
                 
-                if (ctx) {
-                    // Fill with white background
-                    ctx.fillStyle = '#ffffff';
-                    ctx.fillRect(0, 0, pageWidthPx, pageHeightPx);
-                    
-                    // Draw the specific page section from the main canvas
-                    ctx.drawImage(
-                        canvas,
-                        0, i * pageHeightPx, pageWidthPx, pageHeightPx, // Source
-                        0, 0, pageWidthPx, pageHeightPx // Destination
-                    );
-                    
-                    const pageData = pageCanvas.toDataURL('image/png', 1.0);
-                    
-                    // Add image to PDF with exact A4 dimensions
-                    pdf.addImage(
-                        pageData, 
-                        'PNG', 
-                        0, 0, // Position (x, y)
-                        pageWidthMM, pageHeightMM, // Size (width, height in mm)
-                        undefined, // alias
-                        'FAST' // compression
-                    );
-                }
+                // Calculate the actual canvas dimensions in mm
+                const canvasWidthMM = (canvas.width / 1.5) * 0.264583; // Convert pixels to mm (96 DPI)
+                const canvasHeightMM = (canvas.height / 1.5) * 0.264583;
+                
+                // Center the content if canvas is smaller than page
+                const offsetX = Math.max(0, (pageWidthMM - canvasWidthMM) / 2);
+                const offsetY = Math.max(0, (pageHeightMM - canvasHeightMM) / 2);
+                
+                pdf.addImage(
+                    pageData, 
+                    'PNG', 
+                    offsetX, offsetY, // Position (x, y) - centered
+                    Math.min(canvasWidthMM, pageWidthMM), Math.min(canvasHeightMM, pageHeightMM), // Size (width, height in mm)
+                    undefined, // alias
+                    'FAST' // compression
+                );
+
+                // Clean up this page container
+                document.body.removeChild(pageContainer);
             }
 
-            // Clean up - safe removal
-            safeRemoveElementById('print-booklet');
+            // Clean up - no need to remove printContainer as we're processing pages individually
 
             // Save the PDF
             const fileName = `memorial-booklet-${data?.publicSlug || data?.user?.name || 'memorial'}.pdf`;
@@ -675,6 +817,33 @@ const BookletObituary: React.FC<BookletProps> = ({ data, loading, isPublic = fal
                                     </button>
                                 </div>
                             )}
+                            
+                            {/* Page Size Selector */}
+                            <div className="flex items-center gap-1 sm:gap-2">
+                                <span className="text-xs sm:text-sm text-gray-600 font-medium">Page Size:</span>
+                                <div className="flex items-center gap-1">
+                                    <button
+                                        onClick={() => setPageSize('A4')}
+                                        className={`px-2 sm:px-3 py-1 rounded-lg text-xs sm:text-sm font-medium transition-colors ${
+                                            pageSize === 'A4' 
+                                                ? 'bg-blue-600 text-white' 
+                                                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                                        }`}
+                                    >
+                                        A4
+                                    </button>
+                                    <button
+                                        onClick={() => setPageSize('A5')}
+                                        className={`px-2 sm:px-3 py-1 rounded-lg text-xs sm:text-sm font-medium transition-colors ${
+                                            pageSize === 'A5' 
+                                                ? 'bg-blue-600 text-white' 
+                                                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                                        }`}
+                                    >
+                                        A5
+                                    </button>
+                                </div>
+                            </div>
                             
                             {/* Mobile swipe instruction */}
                             {isMobile && (
@@ -896,29 +1065,29 @@ const BookletObituary: React.FC<BookletProps> = ({ data, loading, isPublic = fal
                         position: absolute;
                         left: 0;
                         top: 0;
-                        width: 210mm;
-                        height: 297mm;
+                        width: ${pageDimensions.width}mm;
+                        height: ${pageDimensions.height}mm;
                         page-break-after: always;
                         page-break-inside: avoid;
                     }
                 }
                 
                 @page {
-                    size: A4;
+                    size: ${pageSize};
                     margin: 0;
                 }
 
                 /* Tablet-specific padding adjustments */
                 @media (min-width: 768px) and (max-width: 1024px) {
                     .booklet-page {
-                        padding: 24px !important;
+                        padding: ${pageSize === 'A5' ? '16px' : '24px'} !important;
                     }
                 }
 
                 /* Desktop padding */
                 @media (min-width: 1025px) {
                     .booklet-page {
-                        padding: 40px !important;
+                        padding: ${pageSize === 'A5' ? '24px' : '40px'} !important;
                     }
                 }
 

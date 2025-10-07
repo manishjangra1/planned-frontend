@@ -996,59 +996,6 @@ const BookletObituary: React.FC<BookletProps> = ({ data, loading, isPublic = fal
                         </>
                     )}
                     
-                    {/* Page Thumbnails */}
-                    <div className="mt-6 sm:mt-8 bg-white rounded-lg shadow p-3 sm:p-4">
-                        <div className="flex items-center gap-1 sm:gap-2 justify-center flex-wrap">
-                            <span className="text-xs sm:text-sm text-gray-600 mr-1 sm:mr-2">Jump to:</span>
-                            {viewMode === 'spread' ? (
-                                isMobile ? (
-                                    // On mobile, show individual page numbers even in book view
-                                    Array.from({ length: totalPages }, (_, i) => (
-                                        <button
-                                            key={i}
-                                            onClick={() => setCurrentSpread(i)}
-                                            className={`w-6 h-6 sm:w-8 sm:h-8 rounded-lg text-xs sm:text-sm font-medium transition-colors ${
-                                                currentSpread === i
-                                                    ? 'bg-blue-600 text-white'
-                                                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                                            }`}
-                                        >
-                                            {i + 1}
-                                        </button>
-                                    ))
-                                ) : (
-                                    // On desktop, show spread ranges
-                                    Array.from({ length: totalSpreads }, (_, i) => (
-                                        <button
-                                            key={i}
-                                            onClick={() => setCurrentSpread(i)}
-                                            className={`px-2 sm:px-3 py-1 rounded-lg text-xs sm:text-sm font-medium transition-colors ${
-                                                currentSpread === i
-                                                    ? 'bg-blue-600 text-white'
-                                                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                                            }`}
-                                        >
-                                            {i * 2 + 1}-{Math.min((i + 1) * 2, totalPages)}
-                                        </button>
-                                    ))
-                                )
-                            ) : (
-                                Array.from({ length: totalPages }, (_, i) => (
-                                    <button
-                                        key={i}
-                                        onClick={() => setCurrentSpread(i)}
-                                        className={`w-6 h-6 sm:w-8 sm:h-8 rounded-lg text-xs sm:text-sm font-medium transition-colors ${
-                                            currentSpread === i
-                                                ? 'bg-blue-600 text-white'
-                                                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                                        }`}
-                                    >
-                                        {i + 1}
-                                    </button>
-                                ))
-                            )}
-                        </div>
-                    </div>
                 </div>
             </div>
 

@@ -518,7 +518,7 @@ const Signup: React.FC = () => {
                     </div>
 
                     {/* Role Selection */}
-                    <div className="space-y-2">
+                    <div className="hidden space-y-2">
                         <label htmlFor="role" className="block text-sm font-medium text-gray-700">
                             Account Type
                         </label>

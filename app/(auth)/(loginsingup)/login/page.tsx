@@ -50,7 +50,7 @@ const getLoginErrorMessage = (response: any): string => {
     case 401:
       return "Invalid email or password. Please check your credentials and try again.";
     case 403:
-      return "Your account is not authorized. Please contact support if you believe this is an error.";
+      return "Your account is not authorized.";
     case 404:
       return "Account not found. Please check your email address or sign up for a new account.";
     case 429:

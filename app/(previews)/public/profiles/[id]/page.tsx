@@ -30,7 +30,7 @@ const TABS_CONFIG = [
   { id: "tab3", label: "Images", position: "left" },
   { id: "tab4", label: "Audio ", position: "right" },
   { id: "tab5", label: "SlideShow", position: "right" },
-  // { id: "tab6", label: "Obituary ", position: "right" },
+  { id: "tab6", label: "Obituary ", position: "right" },
 ]
 
 const DateInfo = ({
@@ -139,6 +139,101 @@ const AudioCard = ({ audio }: { audio: any }) => {
 
   )
 }
+
+const ObituaryCard = ({ obituary }: { obituary: any }) => {
+  const getObituaryTypeIcon = (type: string) => {
+    switch (type) {
+      case 'trifold':
+        return (
+          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+        );
+      case 'video':
+        return (
+          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+          </svg>
+        );
+      case 'audio':
+        return (
+          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+          </svg>
+        );
+      case 'booklet':
+        return (
+          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+        );
+      default:
+        return (
+          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+        );
+    }
+  };
+
+  const getObituaryTypeLabel = (type: string) => {
+    switch (type) {
+      case 'trifold':
+        return 'Trifold Obituary';
+      case 'video':
+        return 'Video Obituary';
+      case 'audio':
+        return 'Audio Obituary';
+      case 'booklet':
+        return 'Memorial Booklet';
+      default:
+        return 'Obituary';
+    }
+  };
+
+  const handleObituaryClick = () => {
+    if (obituary.publicSlug) {
+      const obituaryUrl = urlService.getObituaryUrl(obituary.publicSlug, obituary.type);
+      window.open(obituaryUrl, '_blank');
+    }
+  };
+
+  return (
+    <div 
+      className="bg-white rounded-lg shadow-md hover:shadow-lg transition-all duration-300 cursor-pointer border border-gray-200 overflow-hidden"
+      onClick={handleObituaryClick}
+    >
+      <div className="p-4 sm:p-6">
+        <div className="flex items-center gap-3 mb-3">
+          <div className="p-2 bg-[#425586] text-white rounded-lg">
+            {getObituaryTypeIcon(obituary.type)}
+          </div>
+          <div>
+            <h3 className="font-semibold text-gray-800 text-sm sm:text-base">
+              {getObituaryTypeLabel(obituary.type)}
+            </h3>
+            <p className="text-xs text-gray-500 capitalize">
+              {obituary.type} format
+            </p>
+          </div>
+        </div>
+        
+        {obituary.content?.section1?.heading && (
+          <p className="text-sm text-gray-600 mb-3 line-clamp-2">
+            {obituary.content.section1.heading}
+          </p>
+        )}
+        
+        <div className="flex items-center justify-between">
+          <span className="text-xs text-gray-500">
+            {obituary.createdAt ? new Date(obituary.createdAt).toLocaleDateString() : 'Recently created'}
+          </span>
+          <ExternalLink className="w-4 h-4 text-gray-400" />
+        </div>
+      </div>
+    </div>
+  );
+};
 
 const TabButton = ({
   tab,
@@ -264,6 +359,7 @@ export default function MemorialPage() {
   const [timelineData, setTimelineData] = useState([])
   const [galleryData, setGalleryData] = useState([])
   const [slideshowData, setSlideshowData] = useState<any>([]);
+  const [obituariesData, setObituariesData] = useState([]);
   const [showNotPublishedPopup, setShowNotPublishedPopup] = useState(false);
   const [showQRCode, setShowQRCode] = useState(false);
 
@@ -272,6 +368,7 @@ export default function MemorialPage() {
     profile: false,
     timeline: false,
     gallery: false,
+    obituaries: false,
   })
   const [popupState, setPopupState] = useState<{
     isOpen: boolean
@@ -287,7 +384,7 @@ export default function MemorialPage() {
   // console.log(params.id)
 
   const fetchAllData = async () => {
-    setLoading({ profile: true, timeline: true, gallery: true });
+    setLoading({ profile: true, timeline: true, gallery: true, obituaries: true });
     try {
       const response = await appServiceInstance.handleFetchFromSlug(params.id as string);
 
@@ -308,6 +405,17 @@ export default function MemorialPage() {
             slideshowMetaData: slideshow.slideshowMetaData || {},
           });
         }
+
+        // Fetch obituaries for this user
+        try {
+          const obituariesResponse = await appServiceInstance.getObituaryContentByTrustee(profile?.userId || profile?._id);
+          if (obituariesResponse?.status === 200) {
+            setObituariesData(obituariesResponse.data?.data?.obituaries || []);
+          }
+        } catch (obituaryError) {
+          console.log("No obituaries found for this user:", obituaryError);
+          setObituariesData([]);
+        }
       } else if (response?.status === 404) {
         setShowNotPublishedPopup(true);
       }
@@ -315,7 +423,7 @@ export default function MemorialPage() {
       console.error("Error fetching data:", err.message);
       // Optionally show popup for any unhandled fetch failure
     } finally {
-      setLoading({ profile: false, timeline: false, gallery: false });
+      setLoading({ profile: false, timeline: false, gallery: false, obituaries: false });
     }
   };
 
@@ -504,6 +612,24 @@ export default function MemorialPage() {
                 currentSlides={slideshowData?.mediaIds || []}
                 backgroundMusic={slideshowData?.slideshowMetaData?.backgroundMusic || null}
               />
+            )}
+          </div>
+        )
+      case "tab6":
+        return (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+            {loading.obituaries ? (
+              <div className="col-span-full flex justify-center items-center py-8">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#425586]"></div>
+              </div>
+            ) : obituariesData.length === 0 ? (
+              <div className="col-span-full text-center py-8">
+                <p className="text-gray-600">No obituaries available for this memorial.</p>
+              </div>
+            ) : (
+              obituariesData.map((obituary: any, index: number) => (
+                <ObituaryCard key={obituary._id || index} obituary={obituary} />
+              ))
             )}
           </div>
         )

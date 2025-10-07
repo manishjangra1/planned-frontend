@@ -1417,7 +1417,7 @@ export default function EnhancedMemorialPage() {
         {/* Like Button */}
         <button
           onClick={handleLike}
-          className={`bg-white/95 backdrop-blur-sm px-3 lg:px-5 py-2 lg:py-3 rounded-full shadow-xl flex items-center gap-1 sm:gap-2 transition-all border border-gray-100 hover:scale-105 ${
+          className={`hidden bg-white/95 backdrop-blur-sm px-3 lg:px-5 py-2 lg:py-3 rounded-full shadow-xl items-center gap-1 sm:gap-2 transition-all border border-gray-100 hover:scale-105 ${
             isLiked ? 'text-red-500' : 'text-gray-600 hover:text-red-500'
           }`}
         >

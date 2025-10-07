@@ -208,11 +208,11 @@ export default function FeatureGate({
     }
 
     // Show remaining downloads warning if low
-    if (subscription.downloadsRemaining <= 2) {
-      toast.warning(`Only ${subscription.downloadsRemaining} download(s) remaining`, {
-        duration: 5000
-      });
-    }
+    // if (subscription.downloadsRemaining <= 2) {
+    //   toast.warning(`Only ${subscription.downloadsRemaining} download(s) remaining`, {
+    //     duration: 5000
+    //   });
+    // }
   }
 
   return <>{children}</>;

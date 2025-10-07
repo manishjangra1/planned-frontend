@@ -16,7 +16,7 @@ interface Media {
 interface AllMediaDialogProps {
     open: boolean;
     setOpen: (open: boolean) => void;
-    setSelectedMediaId: (id: string) => void;
+    setSelectedMediaId: (id: string | any) => void;
     allowedTabs?: ('image' | 'video' | 'audio')[];
     forSlideshow?: boolean;
 }
@@ -93,15 +93,16 @@ const AllMediaDialog = ({
         
         try {
             if (forSlideshow) {
+                // For slideshow, pass the full media object
                 setSelectedMediaId(selectedMedia);
             } else {
-                // Make sure we have a valid downloadUrl
+                // For other components, check if they expect a string (URL) or object
                 if (selectedMedia?.downloadUrl) {
-                    const url = selectedMedia.downloadUrl;
-                    console.log('Setting media URL:', url);
+                    console.log('Setting media object:', selectedMedia);
                     
-                    // Pass the URL to parent component
-                    setSelectedMediaId(url);
+                    // Pass the full media object to parent component
+                    // The parent component can handle both string and object
+                    setSelectedMediaId(selectedMedia);
                     
                     // Close dialog immediately
                     setOpen(false);

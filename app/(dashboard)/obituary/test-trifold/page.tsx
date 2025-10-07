@@ -13,14 +13,22 @@ export default function TestTrifoldPage() {
     React.useEffect(() => {
         if (selectedMediaId) {
             console.log('=== TEST PAGE: Media Selected ===');
-            console.log('Selected Media ID:', selectedMediaId);
+            console.log('Selected Media:', selectedMediaId);
             console.log('Type:', typeof selectedMediaId);
-            console.log('Length:', selectedMediaId?.length);
             
             try {
-                // Try to use the selected media
-                setSelectedImage(selectedMediaId);
-                toast.success('Image selected successfully!');
+                // Handle both string (URL) and object (media object) cases
+                const imageUrl = typeof selectedMediaId === 'string' 
+                    ? selectedMediaId 
+                    : selectedMediaId?.downloadUrl;
+                
+                if (imageUrl) {
+                    setSelectedImage(imageUrl);
+                    toast.success('Image selected successfully!');
+                } else {
+                    console.error('No valid image URL found');
+                    toast.error('Invalid media selection');
+                }
                 
                 // Reset after successful selection
                 setTimeout(() => {

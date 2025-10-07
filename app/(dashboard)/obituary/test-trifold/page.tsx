@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 
 export default function TestTrifoldPage() {
     const [openGalleryDialog, setOpenGalleryDialog] = useState(false);
-    const [selectedMediaId, setSelectedMediaId] = useState('');
+    const [selectedMediaId, setSelectedMediaId] = useState<string | { downloadUrl?: string } | null>('');
     const [selectedImage, setSelectedImage] = useState('');
 
     // This simulates what happens when media is selected

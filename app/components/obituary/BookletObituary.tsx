@@ -779,7 +779,7 @@ const BookletObituary: React.FC<BookletProps> = ({ data, loading, isPublic = fal
     return (
         <div className="min-h-screen bg-gray-100">
             {/* Controls */}
-            <div className="bg-white shadow-lg sticky top-0 z-20 border-b">
+            <div className="bg-white shadow-lg sticky top-0 z-[60] border-b mt-23">
                 <div className="max-w-7xl mx-auto px-3 sm:px-4 py-2 sm:py-3">
                     <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4">
                         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-4 w-full sm:w-auto">
@@ -854,35 +854,19 @@ const BookletObituary: React.FC<BookletProps> = ({ data, loading, isPublic = fal
                         </div>
                         
                         <div className="flex items-center gap-2 sm:gap-3 w-full sm:w-auto">
-                            {isPublic ? (
-                                <button
-                                    onClick={exportToPDF}
-                                    disabled={isExporting}
-                                    className="flex items-center gap-1 sm:gap-2 px-3 sm:px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 text-xs sm:text-sm"
-                                >
-                                    <Download className="w-3 h-3 sm:w-4 sm:h-4" />
-                                    <span className="hidden sm:inline">
-                                        {isExporting ? 'Generating PDF...' : 'Download PDF'}
-                                    </span>
-                                    <span className="sm:hidden">
-                                        {isExporting ? 'Generating...' : 'Download'}
-                                    </span>
-                                </button>
-                            ) : (
-                                <button
-                                    onClick={exportToPDF}
-                                    disabled={isExporting}
-                                    className="flex items-center gap-1 sm:gap-2 px-3 sm:px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 text-xs sm:text-sm"
-                                >
-                                    <Download className="w-3 h-3 sm:w-4 sm:h-4" />
-                                    <span className="hidden sm:inline">
-                                        {isExporting ? 'Generating PDF...' : 'Download PDF'}
-                                    </span>
-                                    <span className="sm:hidden">
-                                        {isExporting ? 'Generating...' : 'Download'}
-                                    </span>
-                                </button>
-                            )}
+                            <button
+                                onClick={exportToPDF}
+                                disabled={isExporting}
+                                className="flex items-center gap-1 sm:gap-2 px-3 sm:px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 text-xs sm:text-sm"
+                            >
+                                <Download className="w-3 h-3 sm:w-4 sm:h-4" />
+                                <span className="hidden sm:inline">
+                                    {isExporting ? 'Generating PDF...' : 'Download PDF'}
+                                </span>
+                                <span className="sm:hidden">
+                                    {isExporting ? 'Generating...' : 'Download'}
+                                </span>
+                            </button>
                         </div>
                     </div>
                 </div>

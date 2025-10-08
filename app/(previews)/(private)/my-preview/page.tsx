@@ -21,12 +21,20 @@ import FooterEnhanced from '@/app/components/frontend/common-components/FooterEn
 import QRCode from 'react-qr-code';
 import { urlService } from '@/app/utils/urlService';
 
+// const ALL_TABS = [
+//   { id: "tab1", label: "Timeline", icon: <Clock className="w-4 h-4" />, color: "from-blue-500 to-blue-600", requiresFeature: null },
+//   { id: "tab2", label: "Videos", icon: <Film className="w-4 h-4" />, color: "from-red-500 to-red-600", requiresFeature: 'videoRecording' },
+//   { id: "tab3", label: "Images", icon: <Camera className="w-4 h-4" />, color: "from-green-500 to-green-600", requiresFeature: null },
+//   { id: "tab4", label: "Audio", icon: <Headphones className="w-4 h-4" />, color: "from-purple-500 to-purple-600", requiresFeature: 'voiceRecording' },
+//   { id: "tab5", label: "SlideShow", icon: <Presentation className="w-4 h-4" />, color: "from-pink-500 to-pink-600", requiresFeature: 'photoSlideshow' },
+// ]
+
 const ALL_TABS = [
   { id: "tab1", label: "Timeline", icon: <Clock className="w-4 h-4" />, color: "from-blue-500 to-blue-600", requiresFeature: null },
-  { id: "tab2", label: "Videos", icon: <Film className="w-4 h-4" />, color: "from-red-500 to-red-600", requiresFeature: 'videoRecording' },
+  { id: "tab2", label: "Videos", icon: <Film className="w-4 h-4" />, color: "from-red-500 to-red-600", requiresFeature: null },
   { id: "tab3", label: "Images", icon: <Camera className="w-4 h-4" />, color: "from-green-500 to-green-600", requiresFeature: null },
-  { id: "tab4", label: "Audio", icon: <Headphones className="w-4 h-4" />, color: "from-purple-500 to-purple-600", requiresFeature: 'voiceRecording' },
-  { id: "tab5", label: "SlideShow", icon: <Presentation className="w-4 h-4" />, color: "from-pink-500 to-pink-600", requiresFeature: 'photoSlideshow' },
+  { id: "tab4", label: "Audio", icon: <Headphones className="w-4 h-4" />, color: "from-purple-500 to-purple-600", requiresFeature: null },
+  { id: "tab5", label: "SlideShow", icon: <Presentation className="w-4 h-4" />, color: "from-pink-500 to-pink-600", requiresFeature: null },
 ]
 
 const FORMAT_CONFIG: Record<string, any> = {

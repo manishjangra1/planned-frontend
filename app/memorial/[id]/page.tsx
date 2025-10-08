@@ -435,7 +435,7 @@ export default function MemorialPage() {
             <div className="mt-16 bg-white border-t">
                 <div className="max-w-7xl mx-auto px-4 py-6">
                     <div className="text-center text-sm text-gray-600">
-                        © 2024 My Life, My Story. All rights reserved.
+                        © 2025 My Life, My Story Obituary Services. All rights reserved.
                     </div>
                 </div>
             </div>

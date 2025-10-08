@@ -98,6 +98,7 @@ const BookletObituary: React.FC<BookletProps> = ({ data, loading, isPublic = fal
     const bookletData = {
         section1: {
             heading: data?.content?.section1?.heading || data?.content?.section1?.title || '',
+            tagline: data?.content?.section1?.tagline || '',
             image: data?.content?.section1?.image || '',
             name: data?.content?.section1?.name || '',
             DOB: data?.content?.section1?.DOB || '',
@@ -223,7 +224,7 @@ const BookletObituary: React.FC<BookletProps> = ({ data, loading, isPublic = fal
             <div className={`flex justify-between items-center border-t border-gray-200 ${
                 isMobile ? 'pt-2 mt-3' : 'pt-2 sm:pt-3 mt-3 sm:mt-4'
             }`}>
-                <div className="text-[8px] sm:text-[10px] text-gray-500">© 2024 My Life, My Story</div>
+                <div className="text-[8px] sm:text-[10px] text-gray-500">© 2025 My Life, My Story Obituary Services</div>
                 <div className="text-[10px] sm:text-xs font-medium text-gray-600">Page {pageNum} of {totalPages}</div>
             </div>
         </div>
@@ -275,9 +276,12 @@ const BookletObituary: React.FC<BookletProps> = ({ data, loading, isPublic = fal
                     isMobile && viewMode === 'spread' ? 'gap-1' : 'gap-1 sm:gap-2'
                 }`}>
                     <Heart className="w-3 h-3 sm:w-4 sm:h-4" />
+                    {/* <span className={`italic ${
+                        isMobile && viewMode === 'spread' ? 'text-xs' : 'text-xs sm:text-sm'
+                    }`}>"A life that touches others goes on forever"</span> */}
                     <span className={`italic ${
                         isMobile && viewMode === 'spread' ? 'text-xs' : 'text-xs sm:text-sm'
-                    }`}>"A life that touches others goes on forever"</span>
+                    }`}>{bookletData.section1.tagline}</span>
                 </div>
             </div>
         </PageTemplate>
@@ -632,7 +636,7 @@ const BookletObituary: React.FC<BookletProps> = ({ data, loading, isPublic = fal
                                         <span>${bookletData.section1.DOD || 'Date of Death'}</span>
                                     </div>
                                     <div style="margin-top: auto; padding-top: 16px; font-style: italic; color: #6b7280; font-size: ${pageSize === 'A5' ? '12px' : '14px'};">
-                                        "A life that touches others goes on forever"
+                                        ${bookletData.section1.tagline || 'A life that touches others goes on forever'}
                                     </div>
                                 </div>
                             ` : i === allPages.length - 1 ? `
@@ -695,7 +699,7 @@ const BookletObituary: React.FC<BookletProps> = ({ data, loading, isPublic = fal
                         
                         <!-- Footer -->
                         <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 8px; margin-top: 12px; border-top: 1px solid #e5e7eb; flex-shrink: 0;">
-                            <div style="font-size: ${pageSize === 'A5' ? '8px' : '10px'}; color: #6b7280;">© 2024 My Life, My Story</div>
+                            <div style="font-size: ${pageSize === 'A5' ? '8px' : '10px'}; color: #6b7280;">© 2025 My Life, My Story Obituary Services</div>
                             <div style="font-size: ${pageSize === 'A5' ? '10px' : '12px'}; font-weight: 500; color: #4b5563;">Page ${pageNum} of ${totalPages}</div>
                         </div>
                     </div>

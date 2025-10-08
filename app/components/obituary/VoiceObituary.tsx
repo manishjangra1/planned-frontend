@@ -33,6 +33,8 @@ const VoiceObituary = ({ data, loading, isPublic = false }: any) => {
   const [isLoading, setIsLoading] = useState(true);
   const [showShareModal, setShowShareModal] = useState(false);
 
+  console.log(data);
+
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
@@ -247,7 +249,8 @@ const VoiceObituary = ({ data, loading, isPublic = false }: any) => {
                       </p>
                     )}
                     <p className="text-white/80 text-base sm:text-lg leading-relaxed mb-4 sm:mb-6">
-                      A cherished soul whose voice and memories continue to inspire and comfort us.
+                      {/* A cherished soul whose voice and memories continue to inspire and comfort us. */}
+                      {data?.content?.bio}
                     </p>
                     <div className="flex gap-2 sm:gap-3 justify-center md:justify-start">
                       {/* <button

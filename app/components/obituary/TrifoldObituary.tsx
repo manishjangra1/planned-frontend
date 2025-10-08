@@ -58,7 +58,7 @@ export default function TriFoldObituary({ data, loading, isPublic = false }: any
               <div className="bg-blue-50/30 p-4 sm:p-6 md:p-8 flex flex-col order-1 sm:order-1">
                 <h3 className="text-[#425586] font-serif text-lg sm:text-xl md:text-2xl mb-4 sm:mb-6">Acknowledgments</h3>
                 <p className="text-gray-700 text-xs sm:text-sm leading-relaxed mb-6 sm:mb-8">
-                  The family wishes to express their heartfelt gratitude for the love, support, and kindness shown during this difficult time.
+                  {data?.content?.page1?.section2?.acknowledgement || "The family wishes to express their heartfelt gratitude for the love, support, and kindness shown during this difficult time."}
                 </p>
                 
                 <div className="mb-auto">
@@ -100,7 +100,8 @@ export default function TriFoldObituary({ data, loading, isPublic = false }: any
               <div className="bg-gray-50/50 p-4 sm:p-6 md:p-8 flex flex-col items-center justify-center text-center order-2 sm:order-2">
                 <p className="text-xs text-gray-400 mb-3 sm:mb-4">This panel folds inside</p>
                 <div className="text-gray-600 italic max-w-xs text-xs sm:text-sm">
-                  {data?.content?.memorial_quote || '"Her memory will forever be a blessing to all who knew her"'}
+                  {/* {data?.content?.memorial_quote || '"Her memory will forever be a blessing to all who knew her"'} */}
+                  {data?.content?.page1?.section1?.tagQuote || '"Her memory will forever be a blessing to all who knew her"'}
                 </div>
               </div>
 

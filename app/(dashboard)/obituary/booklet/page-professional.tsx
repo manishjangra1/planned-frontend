@@ -17,6 +17,7 @@ import QRCode from 'react-qr-code';
 interface BookletData {
     section1: {
         heading: string;
+        tagline: string;
         image: string;
         name: string;
         DOB: string;
@@ -52,6 +53,7 @@ const ProfessionalBookletPage = () => {
     const [bookletData, setBookletData] = useState<BookletData>({
         section1: {
             heading: 'In Loving Memory',
+            tagline: 'A life that touches others goes on forever',
             image: 'https://images.unsplash.com/photo-1542103749-8ef59b94f47e?w=800&q=80',
             name: 'Margaret Elizabeth Thompson',
             DOB: 'March 15, 1945',
@@ -113,7 +115,7 @@ const ProfessionalBookletPage = () => {
     const BookletFooter = ({ pageNum, total }: { pageNum: number; total: number }) => (
         <div className="flex justify-between items-center px-8 py-4 border-t border-gray-200 mt-auto">
             <div className="text-xs text-gray-500">
-                © 2024 My Life, My Story. All rights reserved.
+                © 2025 My Life, My Story Obituary Services. All rights reserved.
             </div>
             <div className="flex items-center gap-2">
                 <FileText className="w-4 h-4 text-gray-400" />
@@ -168,7 +170,7 @@ const ProfessionalBookletPage = () => {
                             <div className="inline-flex items-center gap-2 text-gray-500">
                                 <Heart className="w-5 h-5" />
                                 <span className="italic text-lg">
-                                    "A life that touches others goes on forever"
+                                    {bookletData.section1.tagline}
                                 </span>
                             </div>
                         </div>

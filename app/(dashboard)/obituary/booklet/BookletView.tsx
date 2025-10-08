@@ -169,7 +169,7 @@ const BookletView: React.FC<BookletProps> = ({ bookletData, obituaryId, publicSl
             <div className={`flex justify-between items-center border-t border-gray-200 ${
                 pageSize === 'A5' ? 'pt-2 mt-3' : 'pt-3 mt-4'
             }`}>
-                <div className={`text-gray-500 ${pageSize === 'A5' ? 'text-[8px]' : 'text-[10px]'}`}>© 2024 My Life, My Story</div>
+                <div className={`text-gray-500 ${pageSize === 'A5' ? 'text-[8px]' : 'text-[10px]'}`}>© 2025 My Life, My Story Obituary Services</div>
                 <div className={`font-medium text-gray-600 ${pageSize === 'A5' ? 'text-[8px]' : 'text-xs'}`}>Page {pageNum} of {totalPages}</div>
             </div>
         </div>
@@ -180,13 +180,23 @@ const BookletView: React.FC<BookletProps> = ({ bookletData, obituaryId, publicSl
     const CoverPage = () => (
         <PageTemplate pageNum={1} isLeft={true}>
             <div className="flex flex-col items-center justify-center h-full text-center px-2">
-                <h1 className={`font-serif text-gray-800 mb-4 ${
+                <h1 className={`font-serif text-gray-800 mb-2 ${
                     isMobile 
                         ? (pageSize === 'A5' ? 'text-lg' : 'text-xl')
                         : (pageSize === 'A5' ? 'text-xl' : 'text-2xl')
                 }`} style={{ lineHeight: '1.2' }}>
                     {bookletData.section1.heading}
                 </h1>
+                
+                {bookletData.section1.tagline && (
+                    <p className={`text-gray-600 mb-4 ${
+                        isMobile 
+                            ? (pageSize === 'A5' ? 'text-sm' : 'text-base')
+                            : (pageSize === 'A5' ? 'text-base' : 'text-lg')
+                    }`} style={{ lineHeight: '1.3' }}>
+                        {bookletData.section1.tagline}
+                    </p>
+                )}
                 
                 {bookletData.section1.image && (
                     <div className={`mx-auto rounded-full overflow-hidden mb-4 ${
@@ -223,7 +233,7 @@ const BookletView: React.FC<BookletProps> = ({ bookletData, obituaryId, publicSl
                         isMobile 
                             ? (pageSize === 'A5' ? 'text-[8px]' : 'text-[9px]')
                             : (pageSize === 'A5' ? 'text-[9px]' : 'text-[10px]')
-                    }`} style={{ lineHeight: '1.2' }}>"A life that touches others goes on forever"</span>
+                    }`} style={{ lineHeight: '1.2' }}>{bookletData.section1.tagline}</span>
                 </div>
             </div>
         </PageTemplate>
@@ -532,9 +542,14 @@ const BookletView: React.FC<BookletProps> = ({ bookletData, obituaryId, publicSl
                             ${index === 0 ? `
                                 <!-- Cover Page -->
                                 <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; text-align: center;">
-                                    <h1 style="font-size: 32px; font-family: serif; color: #1f2937; margin-bottom: 24px;">
+                                    <h1 style="font-size: 32px; font-family: serif; color: #1f2937; margin-bottom: 12px;">
                                         ${bookletData.section1.heading}
                                     </h1>
+                                    ${bookletData.section1.tagline ? `
+                                        <p style="font-size: 18px; color: #4b5563; margin-bottom: 24px; font-style: italic;">
+                                            ${bookletData.section1.tagline}
+                                        </p>
+                                    ` : ''}
                                     ${bookletData.section1.image ? `
                                         <div style="width: 200px; height: 200px; margin: 0 auto 24px; border-radius: 50%; overflow: hidden; border: 4px solid #e5e7eb;">
                                             <img src="${bookletData.section1.image}" alt="${bookletData.section1.name}" 
@@ -550,7 +565,7 @@ const BookletView: React.FC<BookletProps> = ({ bookletData, obituaryId, publicSl
                                         <span>${bookletData.section1.DOD}</span>
                                     </div>
                                     <div style="margin-top: auto; padding-top: 24px; font-style: italic; color: #6b7280;">
-                                        "A life that touches others goes on forever"
+                                        ${bookletData.section1.tagline || 'A life that touches others goes on forever'}
                                     </div>
                                 </div>
                             ` : index === allPages.length - 1 ? `
@@ -599,7 +614,7 @@ const BookletView: React.FC<BookletProps> = ({ bookletData, obituaryId, publicSl
                         
                         <!-- Footer -->
                         <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 10px; margin-top: 15px; border-top: 1px solid #e5e7eb;">
-                            <div style="font-size: 10px; color: #6b7280;">© 2024 My Life, My Story</div>
+                            <div style="font-size: 10px; color: #6b7280;">© 2025 My Life, My Story Obituary Services</div>
                             <div style="font-size: 12px; font-weight: 500; color: #4b5563;">Page ${pageNum} of ${totalPages}</div>
                         </div>
                     </div>

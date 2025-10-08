@@ -26,6 +26,8 @@ interface TrifoldData {
             eventList: { label: string; description: string }[];
             pallbearers: string[];  // Added pallbearers
             survivedBy?: string;
+            acknowledgement: string;
+            tagline: string;
         };
         section3: {
             name: string;
@@ -93,7 +95,9 @@ const TrifoldObituaryPage = () => {
                     { label: '', description: '' }
                 ], 
                 pallbearers: [] ,
-                survivedBy: ''
+                survivedBy: '',
+                acknowledgement: '',
+                tagline: ''
             },
             section3: { 
                 name: '', 
@@ -285,6 +289,13 @@ const TrifoldObituaryPage = () => {
                         loadedData.page1 = loadedData.page1 || {};
                         loadedData.page1.section2 = loadedData.page1.section2 || {};
                         loadedData.page1.section2.pallbearers = [''];
+                    }
+                    // Ensure acknowledgement and tagline fields exist when loading data
+                    if (!loadedData.page1?.section2?.acknowledgement) {
+                        loadedData.page1.section2.acknowledgement = '';
+                    }
+                    if (!loadedData.page1?.section2?.tagline) {
+                        loadedData.page1.section2.tagline = '';
                     }
                     setTrifoldData(loadedData);
                     setObituaryId(trifold[0]._id); // Set the obituary ID for updates
@@ -723,6 +734,27 @@ const TrifoldObituaryPage = () => {
                         className="w-full px-3 sm:px-4 py-2 sm:py-3 bg-blue-50/40 border border-gray-300 rounded-lg sm:rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm sm:text-base"
                         rows={4}
                     />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mt-4 sm:mt-6">
+                    <div>
+                        <InputWithLabel
+                            label="Acknowledgement"
+                            type="text"
+                            value={trifoldData.page1?.section2?.acknowledgement || ''}
+                            onChange={(e) => handleInputChange(e, 'page1.section2.acknowledgement')}
+                            placeholder="Enter acknowledgement message"
+                        />
+                    </div>
+                    <div>
+                        <InputWithLabel
+                            label="Tagline"
+                            type="text"
+                            value={trifoldData.page1?.section2?.tagline || ''}
+                            onChange={(e) => handleInputChange(e, 'page1.section2.tagline')}
+                            placeholder="Enter tagline"
+                        />
+                    </div>
                 </div>
             </div>
 

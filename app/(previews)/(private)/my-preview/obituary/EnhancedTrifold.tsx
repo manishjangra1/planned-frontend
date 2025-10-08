@@ -86,7 +86,9 @@ export default function EnhancedTrifold({ data, loading }: any) {
                 visitation: data?.content?.page1?.section2?.visitation || "",
                 service: data?.content?.page1?.section2?.service || "",
                 location: data?.content?.page1?.section2?.location || "",
-                eventList: data?.content?.page1?.section2?.eventList?.length > 0 ? data?.content?.page1?.section2?.eventList : []
+                eventList: data?.content?.page1?.section2?.eventList?.length > 0 ? data?.content?.page1?.section2?.eventList : [],
+                acknowledgement: data?.content?.page1?.section2?.acknowledgement || "",
+                tagline: data?.content?.page1?.section2?.tagline || ""
             },
             section3: {
                 name: data?.content?.page1?.section3?.name || "",
@@ -357,8 +359,23 @@ export default function EnhancedTrifold({ data, loading }: any) {
                                     textAlign: 'center',
                                     marginBottom: '0.15in'
                                 }}>
-                                    The family wishes to express their heartfelt gratitude for the love, support, and kindness shown during this difficult time.
+                                    {content.page1.section2.acknowledgement}
                                 </p>
+
+                                {/* Tagline */}
+                                {content.page1.section2.tagline && (
+                                    <p style={{
+                                        fontSize: '10pt',
+                                        lineHeight: '1.3',
+                                        color: '#425586',
+                                        textAlign: 'center',
+                                        fontStyle: 'italic',
+                                        marginBottom: '0.15in',
+                                        fontWeight: '500'
+                                    }}>
+                                        "{content.page1.section2.tagline}"
+                                    </p>
+                                )}
 
                                 {/* Pallbearers */}
                                 {(data?.content?.page1?.section2?.pallbearers?.length > 0 && 
@@ -892,7 +909,8 @@ export default function EnhancedTrifold({ data, loading }: any) {
                                 fontStyle: 'italic',
                                 color: '#425586'
                             }}>
-                                "Her memory will forever be<br/>a blessing to all who knew her"
+                                {/* "Her memory will forever be<br/>a blessing to all who knew her" */}
+                                {`"${content.page1.section2.tagline}"`}
                             </p>
                         </div>
                     </div>

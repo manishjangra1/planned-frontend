@@ -35,6 +35,7 @@ const VoiceObituaryPage = () => {
 
   const [open, setOpen] = useState(false);
   const [selectedMedia, setSelectedMedia] = useState<any>(null);
+  const [bio, setBio] = useState<string>('');
   const [description, setDescription] = useState<string>('');
   const [profileImage, setProfileImage] = useState<string | null>(null);
   const [obituaryId, setObituaryId] = useState<string | null>(null);
@@ -75,6 +76,7 @@ const VoiceObituaryPage = () => {
         if (voiceObituaryData && voiceObituaryData[0]?.content) {
           const content = voiceObituaryData[0].content;
           setSelectedMedia(content.selectedMedia || null);
+          setBio(content.bio || '');
           setDescription(content.description || '');
           setProfileImage(content.profileImage || null);
           setObituaryId(voiceObituaryData[0]._id);
@@ -219,6 +221,7 @@ const VoiceObituaryPage = () => {
       type: 'audio',
       content: {
         selectedMedia,
+        bio,
         description,
         profileImage
       }
@@ -536,6 +539,24 @@ const VoiceObituaryPage = () => {
               </div>
             </div>
 
+            {/* Bio */}
+            <div className="space-y-3 sm:space-y-4">
+              <h2 className="text-lg sm:text-xl font-semibold text-gray-800 flex items-center gap-2">
+                <User className="w-4 h-4 sm:w-5 sm:h-5 text-[#425586]" />
+                Bio
+              </h2>
+              <textarea
+                rows={3}
+                value={bio}
+                onChange={(e) => setBio(e.target.value)}
+                placeholder="Write a brief biography about the person..."
+                className="w-full p-3 sm:p-4 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#425586] focus:border-transparent resize-none text-sm sm:text-base"
+              />
+              <p className="text-xs sm:text-sm text-gray-500">
+                {bio.length}/500 characters
+              </p>
+            </div>
+
             {/* Description */}
             <div className="space-y-3 sm:space-y-4">
               <h2 className="text-lg sm:text-xl font-semibold text-gray-800 flex items-center gap-2">
@@ -612,13 +633,19 @@ const VoiceObituaryPage = () => {
                 </div>
               )}
               
+              {bio && (
+                <div className="text-xs sm:text-sm text-gray-600 line-clamp-2 mb-2">
+                  <strong>Bio:</strong> {bio}
+                </div>
+              )}
+              
               {description && (
                 <div className="text-xs sm:text-sm text-gray-600 line-clamp-3">
                   {description}
                 </div>
               )}
               
-              {!selectedMedia && !recordedAudioUrl && !description && (
+              {!selectedMedia && !recordedAudioUrl && !bio && !description && (
                 <p className="text-center text-gray-400 text-xs sm:text-sm">
                   Your voice obituary preview will appear here
                 </p>
@@ -719,6 +746,19 @@ const VoiceObituaryPage = () => {
                   </div>
                 )}
                 
+                {/* Bio */}
+                {bio && (
+                  <div className="text-left bg-blue-50 rounded-xl sm:rounded-2xl p-4 sm:p-6 mb-4 sm:mb-6">
+                    <h3 className="font-semibold text-gray-800 mb-2 sm:mb-3 flex items-center gap-2 text-sm sm:text-base">
+                      <User className="w-4 h-4 sm:w-5 sm:h-5 text-[#425586]" />
+                      Biography
+                    </h3>
+                    <div className="text-gray-700 whitespace-pre-wrap leading-relaxed text-sm sm:text-base">
+                      {bio}
+                    </div>
+                  </div>
+                )}
+                
                 {/* Description */}
                 {description && (
                   <div className="text-left bg-gray-50 rounded-xl sm:rounded-2xl p-4 sm:p-6">
@@ -733,10 +773,10 @@ const VoiceObituaryPage = () => {
                 )}
                 
                 {/* No Content Message */}
-                {!profileImage && !selectedMedia && !recordedAudioUrl && !description && (
+                {!profileImage && !selectedMedia && !recordedAudioUrl && !bio && !description && (
                   <div className="py-8 sm:py-12">
                     <AlertCircle className="w-12 h-12 sm:w-16 sm:h-16 text-gray-300 mx-auto mb-3 sm:mb-4" />
-                    <p className="text-gray-500 text-sm sm:text-base">No content added yet. Add audio, image, and description to see preview.</p>
+                    <p className="text-gray-500 text-sm sm:text-base">No content added yet. Add audio, image, bio, and description to see preview.</p>
                   </div>
                 )}
               </div>

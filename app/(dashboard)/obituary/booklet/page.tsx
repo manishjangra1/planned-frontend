@@ -30,6 +30,7 @@ const BookletView = dynamic(() => import('./BookletView'), {
 interface BookletData {
     section1: {
         heading: string;
+        tagline: string;
         image: string;
         name: string;
         DOB: string;
@@ -108,6 +109,7 @@ const BookletObituaryPage = () => {
     const [bookletData, setBookletData] = useState<BookletData>({
         section1: {
             heading: '',
+            tagline: '',
             image: '',
             name: '',
             DOB: '',
@@ -214,6 +216,7 @@ const BookletObituaryPage = () => {
                     if (!loadedData.section1 || typeof loadedData.section1 !== 'object') {
                         loadedData.section1 = {
                             heading: '',
+                            tagline: '',
                             image: '',
                             name: '',
                             DOB: '',
@@ -222,6 +225,7 @@ const BookletObituaryPage = () => {
                     } else {
                         loadedData.section1 = {
                             heading: loadedData.section1.heading || '',
+                            tagline: loadedData.section1.tagline || '',
                             image: loadedData.section1.image || '',
                             name: loadedData.section1.name || '',
                             DOB: loadedData.section1.DOB || '',
@@ -480,6 +484,14 @@ const BookletObituaryPage = () => {
                         value={bookletData?.section1?.heading || ''}
                         onChange={(e) => handleInputChange(e, 'section1.heading')}
                         placeholder="Enter heading"
+                    />
+
+                    <InputWithLabel
+                        label="Tagline"
+                        type="text"
+                        value={bookletData?.section1?.tagline || ''}
+                        onChange={(e) => handleInputChange(e, 'section1.tagline')}
+                        placeholder="Enter tagline"
                     />
 
                     <div className="space-y-2">

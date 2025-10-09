@@ -9,10 +9,12 @@ import {
   AlertCircle,
   Copy,
   Loader2,
+  Edit,
 } from "lucide-react";
 import { toast } from "sonner";
 import AlertDialog from "../popups/AlertDialog";
 import { urlService } from "@/app/utils/urlService";
+import { useRouter } from "next/navigation";
 
 interface CreatorType {
   _id?: string;
@@ -34,6 +36,7 @@ const ProfilePublicationCard: React.FC<ProfilePublicationCardProps> = ({
   handlePublishProfile,
   isLoading = false,
 }) => {
+  const router = useRouter();
   const isPublished = creator?.isProfilePublished;
   const [open, setOpen] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
@@ -63,6 +66,23 @@ const handleCopy = async (slug?: string, type?: string) => {
     console.error("❌ Clipboard copy failed", error);
     toast.error("Copy failed. Please try manually.");
   }
+};
+
+const handleEditObituary = (type: string, userId: string) => {
+  // Map obituary types to their edit routes
+  const routeMap: Record<string, string> = {
+    'trifold': '/obituary/trifold',
+    'booklet': '/obituary/booklet',
+    'video': '/obituary/video',
+    'audio': '/obituary/voice',
+    'voice': '/obituary/voice',
+    'professional': '/obituary/booklet/page-professional'
+  };
+
+  const route = routeMap[type] || '/obituary/trifold';
+  
+  // Navigate to the edit page with userId query parameter for trustee editing
+  router.push(`${route}?userId=${userId}`);
 };
 
 
@@ -297,7 +317,7 @@ const handleCopy = async (slug?: string, type?: string) => {
             {(() => {
               // Group obituaries by type to avoid duplicates
               const uniqueObituaries = obituaries?.reduce((acc: any[], obituary: any) => {
-                if (!obituary?.type || !obituary?.publicSlug) return acc;
+                if (!obituary?.type) return acc;
                 
                 // Check if we already have an obituary with this type
                 const existingIndex = acc.findIndex(o => o.type === obituary.type);
@@ -318,38 +338,53 @@ const handleCopy = async (slug?: string, type?: string) => {
               return uniqueObituaries.map((obituary: any) => (
                 <div
                   key={`${obituary.type}-${obituary._id}`}
-                  className="bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5"
+                  className="bg-gray-50 border border-gray-200 rounded-xl px-4 py-3"
                 >
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center justify-between gap-2 mb-3">
                     <div className="flex items-center gap-2 text-sm text-gray-700">
                       <Globe className="w-4 h-4 text-gray-400 flex-shrink-0" />
                       <label className="block text-sm font-base text-gray-700">
-                        Your Public{" "}
                         <span className="capitalize font-bold ">
                           {obituary?.type}&nbsp;
                         </span>
-                        Obituary URL
+                        Obituary
                       </label>
                     </div>
                     <div className="flex gap-2">
-                      <button
-                        className="flex items-center justify-center w-[35px] h-[35px] text-xs bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-full transition-all duration-300 shadow-lg hover:-translate-y-0.5 focus:outline-none focus:ring-4 focus:ring-[#f5f5f5]"
-                        onClick={() =>
-                          handleCopy(obituary?.publicSlug, obituary?.type)
-                        }
-                      >
-                        <Copy className="w-4 h-4" />
-                      </button>
-                      <a
-                        href={urlService.getObituaryUrl(obituary?.publicSlug, obituary?.type)}
-                        className="flex items-center justify-center w-[35px] h-[35px] bg-gradient-to-r from-emerald-600 to-emerald-700 text-white rounded-full hover:from-emerald-700 hover:to-emerald-800 transition-all duration-300 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 focus:outline-none focus:ring-4 focus:ring-emerald-300"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        title="View Profile"
-                      >
-                        <Eye className="w-5 h-5" />
-                      </a>
+                      {obituary?.publicSlug && (
+                        <>
+                          <button
+                            className="flex items-center justify-center w-[35px] h-[35px] text-xs bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-full transition-all duration-300 shadow-lg hover:-translate-y-0.5 focus:outline-none focus:ring-4 focus:ring-[#f5f5f5]"
+                            onClick={() =>
+                              handleCopy(obituary?.publicSlug, obituary?.type)
+                            }
+                            title="Copy URL"
+                          >
+                            <Copy className="w-4 h-4" />
+                          </button>
+                          <a
+                            href={urlService.getObituaryUrl(obituary?.publicSlug, obituary?.type)}
+                            className="flex items-center justify-center w-[35px] h-[35px] bg-gradient-to-r from-emerald-600 to-emerald-700 text-white rounded-full hover:from-emerald-700 hover:to-emerald-800 transition-all duration-300 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 focus:outline-none focus:ring-4 focus:ring-emerald-300"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title="View Obituary"
+                          >
+                            <Eye className="w-5 h-5" />
+                          </a>
+                        </>
+                      )}
                     </div>
+                  </div>
+                  {/* Edit Button */}
+                  <div className="flex items-center justify-end">
+                    <button
+                      onClick={() => handleEditObituary(obituary?.type, creator?._id || creator?.id || '')}
+                      className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-lg hover:shadow-lg transition-all duration-300 transform hover:scale-105 text-sm font-semibold focus:outline-none focus:ring-4 focus:ring-[#425586]/30"
+                      title="Edit Obituary"
+                    >
+                      <Edit className="w-4 h-4" />
+                      <span>Edit</span>
+                    </button>
                   </div>
                 </div>
               ));

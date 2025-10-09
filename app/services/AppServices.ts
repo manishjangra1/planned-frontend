@@ -1001,6 +1001,30 @@ class AppService {
     }
   }
 
+  async createObituaryByTrustee(userId: string, payload: any) {
+    try {
+      const response = await instance.post(
+        `${ApiConfig.obituary}/trusted-contact/${userId}`,
+        payload
+      );
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async updateObituaryByTrustee(userId: string, obituaryId: string, payload: any) {
+    try {
+      const response = await instance.put(
+        `${ApiConfig.obituary}/trusted-contact/${userId}/${obituaryId}`,
+        payload
+      );
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
   async getObituaryContentByAdmin(userId: string) {
     try {
       const response = await instance.get(
@@ -1016,6 +1040,17 @@ class AppService {
     try {
       const response = await instance.get(
         `${ApiConfig.obituary}/public/${slug}`
+      );
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async getObituariesByProfileSlug(profileSlug: string) {
+    try {
+      const response = await instance.get(
+        `${ApiConfig.obituary}/profile/public/${profileSlug}`
       );
       return response;
     } catch (error: any) {

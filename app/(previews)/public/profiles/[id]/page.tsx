@@ -406,14 +406,14 @@ export default function MemorialPage() {
           });
         }
 
-        // Fetch obituaries for this user
+        // Fetch obituaries for this profile using the public slug
         try {
-          const obituariesResponse = await appServiceInstance.getObituaryContentByTrustee(profile?.userId || profile?._id);
+          const obituariesResponse = await appServiceInstance.getObituariesByProfileSlug(params.id as string);
           if (obituariesResponse?.status === 200) {
             setObituariesData(obituariesResponse.data?.data?.obituaries || []);
           }
         } catch (obituaryError) {
-          console.log("No obituaries found for this user:", obituaryError);
+          console.log("No obituaries found for this profile:", obituaryError);
           setObituariesData([]);
         }
       } else if (response?.status === 404) {

@@ -53,9 +53,19 @@ export const validateFile = (
   // Check file size
   const sizeLimit = customSizeLimit || FILE_SIZE_LIMITS[expectedType];
   const fileSizeMB = file.size / (1024 * 1024);
+  const fileSizeGB = fileSizeMB / 1024;
   
   if (fileSizeMB > sizeLimit) {
-    errors.push(`File size (${fileSizeMB.toFixed(1)}MB) exceeds the ${sizeLimit}MB limit`);
+    // Format file size for display
+    const actualSize = fileSizeGB >= 1 
+      ? `${fileSizeGB.toFixed(2)}GB` 
+      : `${fileSizeMB.toFixed(2)}MB`;
+    
+    const maxSizeDisplay = sizeLimit >= 1000 
+      ? `${(sizeLimit / 1024).toFixed(2)}GB` 
+      : `${sizeLimit}MB`;
+    
+    errors.push(`File size exceeds the ${maxSizeDisplay} limit. You are trying to upload ${actualSize}`);
   } else if (fileSizeMB > sizeLimit * 0.8) {
     warnings.push(`File size is close to the limit (${fileSizeMB.toFixed(1)}MB / ${sizeLimit}MB)`);
   }
@@ -67,7 +77,8 @@ export const validateFile = (
 
   // Check for suspiciously large files (over 1GB)
   if (file.size > 1024 * 1024 * 1024) {
-    errors.push('File is too large (over 1GB)');
+    const fileSizeGB = file.size / (1024 * 1024 * 1024);
+    errors.push(`File is too large. You are trying to upload ${fileSizeGB.toFixed(2)}GB which exceeds reasonable limits`);
   }
 
   return {

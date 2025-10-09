@@ -5,6 +5,7 @@ import AllMediaDialog from '@/app/components/obituary/AllMediaDialog';
 import appServiceInstance from '@/app/services/AppServices';
 import FeatureGate from '@/app/components/packages/FeatureGate';
 import { triggerDownload } from '@/app/utils/domUtils';
+import { useSearchParams } from 'next/navigation';
 import { 
   ExternalLink, 
   Mic, 
@@ -32,6 +33,8 @@ import { urlService } from '@/app/utils/urlService';
 
 const VoiceObituaryPage = () => {
   usePageAccess(); // This will handle the access check and redirect
+  const searchParams = useSearchParams();
+  const editingUserId = searchParams.get('userId'); // Get userId from query params for trustee editing
 
   const [open, setOpen] = useState(false);
   const [selectedMedia, setSelectedMedia] = useState<any>(null);
@@ -70,9 +73,19 @@ const VoiceObituaryPage = () => {
   const fetchVoiceObituaryData = async () => {
     try {
       setIsLoading(true);
-      const response = await appServiceInstance.getObituaryContent('audio');
+      let response;
+      // Check if editing as trustee
+      if (editingUserId) {
+        response = await appServiceInstance.getObituaryContentByTrustee(editingUserId);
+      } else {
+        response = await appServiceInstance.getObituaryContent('audio');
+      }
       if (response?.status === 200) {
-        const voiceObituaryData = response?.data?.data?.obituaries;
+        const obituaries = response?.data?.data?.obituaries;
+        // Filter for audio type if editing as trustee (since trustee API returns all types)
+        const voiceObituaryData = editingUserId 
+          ? obituaries?.filter((obit: any) => obit.type === 'audio')
+          : obituaries;
         if (voiceObituaryData && voiceObituaryData[0]?.content) {
           const content = voiceObituaryData[0].content;
           setSelectedMedia(content.selectedMedia || null);
@@ -231,10 +244,21 @@ const VoiceObituaryPage = () => {
       setIsLoading(true);
       let response;
 
-      if (obituaryId) {
-        response = await appServiceInstance.updateObituary(obituaryId, payload);
+      // Check if editing as trustee
+      if (editingUserId) {
+        // Trustee editing another user's obituary
+        if (obituaryId) {
+          response = await appServiceInstance.updateObituaryByTrustee(editingUserId, obituaryId, payload);
+        } else {
+          response = await appServiceInstance.createObituaryByTrustee(editingUserId, payload);
+        }
       } else {
-        response = await appServiceInstance.createObituary(payload);
+        // User editing their own obituary
+        if (obituaryId) {
+          response = await appServiceInstance.updateObituary(obituaryId, payload);
+        } else {
+          response = await appServiceInstance.createObituary(payload);
+        }
       }
 
       if (response?.status === 200 || response?.status === 201) {

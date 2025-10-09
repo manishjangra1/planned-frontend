@@ -74,7 +74,7 @@ const SelectContentDialogEnhanced = ({
     // File validation hook
     const { validateFiles, getFileSizeInfo, clearValidationResults } = useFileValidation({
         maxFiles: selectedContenetType === 'text' ? 1 : 20,
-        showToast: true,
+        showToast: false, // Disable automatic toasts - we handle custom error messages below
         onValidationChange: (result) => {
             setValidationResults(prev => [...prev, result]);
         }
@@ -112,6 +112,34 @@ const SelectContentDialogEnhanced = ({
             setCapturedFile(null);
             await handleFilesWithValidation(files);
         }
+        // Reset the input value so the same file can be selected again
+        // This ensures validation error messages show every time
+        if (e.target) {
+            e.target.value = '';
+        }
+        // Also reset the fileInputRef if it exists
+        if (fileInputRef?.current) {
+            fileInputRef.current.value = '';
+        }
+    };
+
+    // Helper function to check video duration
+    const checkVideoDuration = (file: File): Promise<number> => {
+        return new Promise((resolve, reject) => {
+            const video = document.createElement('video');
+            video.preload = 'metadata';
+            
+            video.onloadedmetadata = () => {
+                window.URL.revokeObjectURL(video.src);
+                resolve(video.duration);
+            };
+            
+            video.onerror = () => {
+                reject(new Error('Failed to load video metadata'));
+            };
+            
+            video.src = URL.createObjectURL(file);
+        });
     };
 
     const handleFilesWithValidation = async (files: File[]) => {
@@ -144,16 +172,54 @@ const SelectContentDialogEnhanced = ({
                                    selectedContenetType === 'audio' ? 'MP3, WAV, M4A, OGG' : 'Text files';
                 toast.error(`Please select valid ${selectedContenetType} files (${allowedTypes})`);
             } else if (validationResult.errors.some(error => error.includes('File size'))) {
-                const maxSize = selectedContenetType === 'image' ? '10MB' :
-                              selectedContenetType === 'video' ? '100MB' :
-                              selectedContenetType === 'audio' ? '50MB' : '5MB';
-                toast.error(`File is too large. Maximum size for ${selectedContenetType}s is ${maxSize}`);
+                const maxSizeMB = selectedContenetType === 'image' ? 10 :
+                              selectedContenetType === 'video' ? 500 :
+                              selectedContenetType === 'audio' ? 50 : 5;
+                
+                // Calculate the actual file size
+                const totalSizeBytes = files.reduce((sum, file) => sum + file.size, 0);
+                const totalSizeMB = totalSizeBytes / (1024 * 1024);
+                const totalSizeGB = totalSizeMB / 1024;
+                
+                // Format file size for display
+                const actualSize = totalSizeGB >= 1 
+                    ? `${totalSizeGB.toFixed(2)}GB` 
+                    : `${totalSizeMB.toFixed(2)}MB`;
+                
+                const maxSizeDisplay = maxSizeMB >= 1000 
+                    ? `${(maxSizeMB / 1024).toFixed(2)}GB` 
+                    : `${maxSizeMB}MB`;
+                
+                toast.error(`File is too large. Maximum size limit to upload ${selectedContenetType} is ${maxSizeDisplay} and you are trying to upload ${actualSize}`);
             } else if (validationResult.errors.some(error => error.includes('Too many files'))) {
                 toast.error('Too many files selected. Please select fewer files.');
             } else {
                 toast.error('Please check the file requirements and try again.');
             }
             return;
+        }
+
+        // Additional validation for video duration (10 minutes max)
+        if (selectedContenetType === 'video') {
+            for (const file of files) {
+                try {
+                    const duration = await checkVideoDuration(file);
+                    const maxDurationMinutes = 10;
+                    const maxDurationSeconds = maxDurationMinutes * 60;
+                    
+                    if (duration > maxDurationSeconds) {
+                        const actualMinutes = Math.floor(duration / 60);
+                        const actualSeconds = Math.floor(duration % 60);
+                        toast.error(
+                            `Video is too long. Maximum duration allowed is ${maxDurationMinutes} minutes. Your video is ${actualMinutes}:${actualSeconds.toString().padStart(2, '0')} minutes long.`
+                        );
+                        return;
+                    }
+                } catch (error) {
+                    console.error('Error checking video duration:', error);
+                    // Continue with upload if duration check fails (don't block upload)
+                }
+            }
         }
 
         // If validation passes, hide any previous error sections
@@ -231,7 +297,7 @@ const SelectContentDialogEnhanced = ({
             border: "border-green-300", 
             icon: "bg-green-500",
             hover: "hover:border-green-400 hover:shadow-green-200",
-            features: ["Upload multiple videos", "Record video"],
+            features: ["Upload multiple videos", "Record video", "Max 10 min duration"],
             formats: "MP4, MOV",
             maxSize: "500MB"
         },
@@ -707,7 +773,7 @@ const SelectContentDialogEnhanced = ({
 
                             {/* File Validation Errors - Only show if there are actual errors */}
                             {showValidationErrors && validationResults.length > 0 && validationResults.some(result => !result.isValid) && (
-                                <div className="mt-4">
+                                <div className="hidden mt-4">
                                     <div className="flex items-center gap-2 mb-3">
                                         <AlertTriangle className="w-5 h-5 text-red-600" />
                                         <h4 className="text-sm font-semibold text-red-800">

@@ -33,6 +33,11 @@ interface BookletData {
         image: string;
         label: string;
         description: string;
+        service?: {
+            churchName: string;
+            serviceDate: string;
+            serviceTime: string;
+        };
     };
     qrCodeUrl?: string;
     showPageNumbers?: boolean;
@@ -257,15 +262,15 @@ const ProfessionalBookletPage = () => {
                                 <div className="space-y-2 text-sm text-gray-600">
                                     <div className="flex items-center gap-2">
                                         <MapPin className="w-4 h-4" />
-                                        <span>Grace Community Church</span>
+                                        <span>{bookletData.section3.service.churchName}</span>
                                     </div>
                                     <div className="flex items-center gap-2">
                                         <Calendar className="w-4 h-4" />
-                                        <span>December 15, 2024</span>
+                                        <span>{bookletData.section3.service.serviceDate}</span>
                                     </div>
                                     <div className="flex items-center gap-2">
                                         <Clock className="w-4 h-4" />
-                                        <span>2:00 PM</span>
+                                        <span>{bookletData.section3.service.serviceTime}</span>
                                     </div>
                                 </div>
                             </div>

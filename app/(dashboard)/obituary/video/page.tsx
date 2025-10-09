@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import appServiceInstance from '@/app/services/AppServices';
 import AllMediaDialog from '@/app/components/obituary/AllMediaDialog';
 import QRCode from 'react-qr-code';
@@ -295,6 +295,8 @@ const VideoObituaryPage = () => {
     usePageAccess(); // This will handle the access check and redirect
 
     const router = useRouter();
+    const searchParams = useSearchParams();
+    const editingUserId = searchParams.get('userId'); // Get userId from query params for trustee editing
     const videoRef = useRef<HTMLVideoElement>(null);
     const mediaRecorderRef = useRef<MediaRecorder | null>(null);
     const streamRef = useRef<MediaStream | null>(null);
@@ -391,9 +393,19 @@ const VideoObituaryPage = () => {
     const fetchVideoObituaryData = async () => {
         try {
             setIsLoading(true);
-            const response = await appServiceInstance.getObituaryContent('video');
+            let response;
+            // Check if editing as trustee
+            if (editingUserId) {
+                response = await appServiceInstance.getObituaryContentByTrustee(editingUserId);
+            } else {
+                response = await appServiceInstance.getObituaryContent('video');
+            }
             if (response?.status === 200) {
-                const data = response?.data?.data?.obituaries;
+                const obituaries = response?.data?.data?.obituaries;
+                // Filter for video type if editing as trustee (since trustee API returns all types)
+                const data = editingUserId 
+                    ? obituaries?.filter((obit: any) => obit.type === 'video')
+                    : obituaries;
                 if (data && data[0]?.content) {
                     // Ensure the content has the correct structure
                     const content = data[0].content;
@@ -1037,10 +1049,21 @@ const VideoObituaryPage = () => {
             setIsSaving(true);
             let response;
 
-            if (obituaryId) {
-                response = await appServiceInstance.updateObituary(obituaryId, payload);
+            // Check if editing as trustee
+            if (editingUserId) {
+                // Trustee editing another user's obituary
+                if (obituaryId) {
+                    response = await appServiceInstance.updateObituaryByTrustee(editingUserId, obituaryId, payload);
+                } else {
+                    response = await appServiceInstance.createObituaryByTrustee(editingUserId, payload);
+                }
             } else {
-                response = await appServiceInstance.createObituary(payload);
+                // User editing their own obituary
+                if (obituaryId) {
+                    response = await appServiceInstance.updateObituary(obituaryId, payload);
+                } else {
+                    response = await appServiceInstance.createObituary(payload);
+                }
             }
 
             if (response?.status === 200 || response?.status === 201) {
@@ -1091,7 +1114,7 @@ const VideoObituaryPage = () => {
     }
 
     return (
-        <FeatureGate feature="videoRecording">
+        <FeatureGate feature="videoRecording" bypass={!!editingUserId}>
         <div className={`max-w-7xl mx-auto ${isMobile ? 'p-3' : isTablet ? 'p-4' : 'p-6'}`}>
             {/* Header */}
             <motion.div 

@@ -34,7 +34,7 @@ const FileUploadWithValidation: React.FC<FileUploadWithValidationProps> = ({
   const { validateFiles, getFileSizeInfo, clearValidationResults } = useFileValidation({
     maxFiles,
     customSizeLimit: maxSizeMB,
-    showToast: true,
+    showToast: false, // Disable automatic toasts - we show errors in FileErrorDisplay component
     onValidationChange: (result) => {
       setValidationResults(prev => [...prev, result]);
     }

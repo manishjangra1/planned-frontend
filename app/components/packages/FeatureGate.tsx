@@ -14,6 +14,7 @@ interface FeatureGateProps {
   showUpgradePrompt?: boolean;
   fallback?: React.ReactNode;
   requiredPackage?: string;
+  bypass?: boolean; // Bypass feature check (e.g., for trustee editing)
 }
 
 export default function FeatureGate({ 
@@ -21,7 +22,8 @@ export default function FeatureGate({
   children, 
   showUpgradePrompt = true,
   fallback,
-  requiredPackage
+  requiredPackage,
+  bypass = false
 }: FeatureGateProps) {
   const router = useRouter();
   const [hasAccess, setHasAccess] = useState<boolean | null>(null);
@@ -29,8 +31,14 @@ export default function FeatureGate({
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    // If bypass is true, grant access immediately
+    if (bypass) {
+      setHasAccess(true);
+      setLoading(false);
+      return;
+    }
     checkFeatureAccess();
-  }, [feature]);
+  }, [feature, bypass]);
 
   const checkFeatureAccess = async () => {
     try {

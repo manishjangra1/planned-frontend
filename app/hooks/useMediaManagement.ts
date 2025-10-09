@@ -26,7 +26,7 @@ const PLAN_LIMITS = {
     maxFileSize: 10, // 10MB for images and text
     maxVideoSize: 500, // 500MB for videos
     maxAudioSize: 50, // 50MB for audio
-    maxTotalStorage: 100, // 100MB
+    maxTotalStorage: 10000, // 100MB
     maxTotalUploadSize: 2 * 1024, // 2GB for multiple uploads
   },
   Basic: {
@@ -136,10 +136,13 @@ export const useMediaManagement = () => {
     }
 
     if (fileSizeMB > maxSizeMB) {
+      // Format max size for display
+      const maxSizeDisplay = maxSizeMB >= 1000 
+        ? `${(maxSizeMB / 1024).toFixed(2)}GB` 
+        : `${maxSizeMB}MB`;
+      
       toast.error(
-        `File size (${formatFileSize(file.size)}) exceeds your plan limit of ${
-          maxSizeMB
-        }MB for ${contentType || 'this file type'}. Please upgrade your plan or choose a smaller file.`
+        `File is too large. Maximum size limit to upload ${contentType || 'this file type'} is ${maxSizeDisplay} and you are trying to upload ${formatFileSize(file.size)}`
       );
       return false;
     }
@@ -187,6 +190,25 @@ export const useMediaManagement = () => {
     }
 
     return true;
+  };
+
+  // Helper function to check video duration
+  const checkVideoDuration = (file: File): Promise<number> => {
+    return new Promise((resolve, reject) => {
+      const video = document.createElement('video');
+      video.preload = 'metadata';
+      
+      video.onloadedmetadata = () => {
+        window.URL.revokeObjectURL(video.src);
+        resolve(video.duration);
+      };
+      
+      video.onerror = () => {
+        reject(new Error('Failed to load video metadata'));
+      };
+      
+      video.src = URL.createObjectURL(file);
+    });
   };
 
   const getAllMedia = async (dates?: { startDate?: string; endDate?: string; searchTerm?: string }) => {
@@ -332,6 +354,29 @@ export const useMediaManagement = () => {
 
         if (!validateTotalStorage((file as File).size)) {
           return false;
+        }
+      }
+    }
+
+    // Additional validation for video duration (10 minutes max)
+    if (selectedContentType === "video" && filesToUpload.length > 0) {
+      for (const file of filesToUpload) {
+        try {
+          const duration = await checkVideoDuration(file as File);
+          const maxDurationMinutes = 10;
+          const maxDurationSeconds = maxDurationMinutes * 60;
+          
+          if (duration > maxDurationSeconds) {
+            const actualMinutes = Math.floor(duration / 60);
+            const actualSeconds = Math.floor(duration % 60);
+            toast.error(
+              `Video is too long. Maximum duration allowed is ${maxDurationMinutes} minutes. Your video is ${actualMinutes}:${actualSeconds.toString().padStart(2, '0')} minutes long.`
+            );
+            return false;
+          }
+        } catch (error) {
+          console.error('Error checking video duration:', error);
+          // Continue with upload if duration check fails (don't block upload)
         }
       }
     }

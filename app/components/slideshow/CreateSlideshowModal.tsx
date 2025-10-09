@@ -72,7 +72,7 @@ const CreateSlideshowModal: React.FC<CreateSlideshowModalProps> = ({
   
   const { validateSingleFile, getFileSizeInfo } = useFileValidation({
     maxFiles: 20,
-    showToast: true,
+    showToast: false, // Disable automatic toasts - we handle custom error messages
     onValidationChange: (result) => {
       setValidationResults(prev => [...prev, result]);
     }

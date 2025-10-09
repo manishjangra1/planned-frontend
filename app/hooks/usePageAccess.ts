@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef } from 'react';
-import { useRouter, usePathname } from 'next/navigation';
+import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import { usePackageFeatures } from './usePackageFeatures';
 import { useAppSelector } from '../store/hooks';
 import { getUserInfoData, getUserPlan } from '../store/reducers/life.selector';
@@ -46,16 +46,26 @@ const alwaysAccessibleRoutes = [
 export function usePageAccess() {
   const router = useRouter();
   const pathname = usePathname();
+  const searchParams = useSearchParams();
   const { canUse, loading } = usePackageFeatures();
   const userInfo = useAppSelector(getUserInfoData);
   const userPlan = useAppSelector(getUserPlan);
   const hasShownToast = useRef(false);
   const lastCheckedPath = useRef<string>('');
 
+  // Check if editing as trustee (userId query parameter present)
+  const editingUserId = searchParams?.get('userId');
+  const isEditingAsTrustee = Boolean(editingUserId);
+
   // Check if user has an active subscription or plan
   const hasActivePlan = Boolean(userPlan?._id || userPlan?.activePlan?._id);
 
   useEffect(() => {
+    // Skip all checks if editing as a trustee
+    if (isEditingAsTrustee) {
+      return;
+    }
+
     // Don't check access while features are still loading
     if (loading) {
       return;
@@ -120,7 +130,7 @@ export function usePageAccess() {
       toast.error('This feature is not available in your current plan. Please upgrade to access it.');
       router.push('/plans');
     }
-  }, [pathname, canUse, router, userInfo, loading, hasActivePlan]);
+  }, [pathname, canUse, router, userInfo, loading, hasActivePlan, isEditingAsTrustee]);
 
   return {
     hasAccess: (feature?: string) => {

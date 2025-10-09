@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState, useMemo } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import InputWithLabel from '@/app/components/ui/InputWithLabel';
 import appServiceInstance from '@/app/services/AppServices';
@@ -62,6 +62,8 @@ const BookletObituaryPage = () => {
     usePageAccess(); // This will handle the access check and redirect
 
     const router = useRouter();
+    const searchParams = useSearchParams();
+    const editingUserId = searchParams.get('userId'); // Get userId from query params for trustee editing
     const [obituaryId, setObituaryId] = useState<string | null>(null);
     const [showPreview, setShowPreview] = useState(false);
     const [uploadingImages, setUploadingImages] = useState<{ [key: string]: boolean }>({});
@@ -174,10 +176,21 @@ const BookletObituaryPage = () => {
             setIsSaving(true);
             let response;
 
-            if (obituaryId) {
-                response = await appServiceInstance.updateObituary(obituaryId, payload);
+            // Check if editing as trustee
+            if (editingUserId) {
+                // Trustee editing another user's obituary
+                if (obituaryId) {
+                    response = await appServiceInstance.updateObituaryByTrustee(editingUserId, obituaryId, payload);
+                } else {
+                    response = await appServiceInstance.createObituaryByTrustee(editingUserId, payload);
+                }
             } else {
-                response = await appServiceInstance.createObituary(payload);
+                // User editing their own obituary
+                if (obituaryId) {
+                    response = await appServiceInstance.updateObituary(obituaryId, payload);
+                } else {
+                    response = await appServiceInstance.createObituary(payload);
+                }
             }
             
             if (response?.status === 200 || response?.status === 201) {
@@ -205,10 +218,20 @@ const BookletObituaryPage = () => {
                 return;
             }
             
-            const response = await appServiceInstance.getObituaryContent('booklet');
+            let response;
+            // Check if editing as trustee
+            if (editingUserId) {
+                response = await appServiceInstance.getObituaryContentByTrustee(editingUserId);
+            } else {
+                response = await appServiceInstance.getObituaryContent('booklet');
+            }
             
             if (response?.status === 200) {
-                const booklet = response?.data?.data?.obituaries;
+                const obituaries = response?.data?.data?.obituaries;
+                // Filter for booklet type if editing as trustee (since trustee API returns all types)
+                const booklet = editingUserId 
+                    ? obituaries?.filter((obit: any) => obit.type === 'booklet')
+                    : obituaries;
                 if (booklet && booklet.length > 0 && booklet[0]?.content) {
                     const loadedData = booklet[0].content;
                     

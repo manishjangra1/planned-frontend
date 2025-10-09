@@ -9,6 +9,7 @@ import Image from 'next/image';
 import React, { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import DebugHelper from './debug-helper';
+import { useSearchParams } from 'next/navigation';
 
 // Define the exact structure of your trifoldData for better type safety
 interface TrifoldData {
@@ -74,6 +75,8 @@ const getCounterColor = (count: number, maxLength: number) => {
 
 const TrifoldObituaryPage = () => {
     usePageAccess(); // This will handle the access check and redirect
+    const searchParams = useSearchParams();
+    const editingUserId = searchParams.get('userId'); // Get userId from query params for trustee editing
 
     const [openGalleryDialog, setOpenGalleryDialog] = useState(false);
     const [currentImageField, setCurrentImageField] = useState<string>('');
@@ -216,13 +219,21 @@ const TrifoldObituaryPage = () => {
             setIsSaving(true);
             let response;
 
-            // Check if we have existing data (obituaryId exists)
-            if (obituaryId) {
-                // Updating existing obituary
-                response = await appServiceInstance.updateObituary(obituaryId, payload);
+            // Check if editing as trustee
+            if (editingUserId) {
+                // Trustee editing another user's obituary
+                if (obituaryId) {
+                    response = await appServiceInstance.updateObituaryByTrustee(editingUserId, obituaryId, payload);
+                } else {
+                    response = await appServiceInstance.createObituaryByTrustee(editingUserId, payload);
+                }
             } else {
-                // Creating new obituary
-                response = await appServiceInstance.createObituary(payload);
+                // User editing their own obituary
+                if (obituaryId) {
+                    response = await appServiceInstance.updateObituary(obituaryId, payload);
+                } else {
+                    response = await appServiceInstance.createObituary(payload);
+                }
             }
 
             // Response received
@@ -276,11 +287,21 @@ const TrifoldObituaryPage = () => {
                 return;
             }
             
-            const response = await appServiceInstance.getObituaryContent('trifold');
+            let response;
+            // Check if editing as trustee
+            if (editingUserId) {
+                response = await appServiceInstance.getObituaryContentByTrustee(editingUserId);
+            } else {
+                response = await appServiceInstance.getObituaryContent('trifold');
+            }
             console.log('Fetched obituary data:', response?.data);
             
             if (response?.status === 200) {
-                const trifold = response?.data?.data?.obituaries;
+                const obituaries = response?.data?.data?.obituaries;
+                // Filter for trifold type if editing as trustee (since trustee API returns all types)
+                const trifold = editingUserId 
+                    ? obituaries?.filter((obit: any) => obit.type === 'trifold')
+                    : obituaries;
                 if (trifold && trifold.length > 0 && trifold[0]?.content) {
                     console.log('Loading existing obituary:', trifold[0]);
                     // Ensure pallbearers array exists when loading data

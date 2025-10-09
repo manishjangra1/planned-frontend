@@ -31,6 +31,9 @@ const BookletObituary: React.FC<BookletProps> = ({ data, loading, isPublic = fal
     const [touchStart, setTouchStart] = useState<number | null>(null);
     const [touchEnd, setTouchEnd] = useState<number | null>(null);
     const [pageSize, setPageSize] = useState<'A4' | 'A5'>('A4'); // Page size state
+    const [isScrolled, setIsScrolled] = useState(false);
+    const [headerHeight, setHeaderHeight] = useState(0);
+    const controlBarRef = useRef<HTMLDivElement>(null);
 
     // Detect screen size and update mobile state
     useEffect(() => {
@@ -48,6 +51,45 @@ const BookletObituary: React.FC<BookletProps> = ({ data, loading, isPublic = fal
         
         return () => window.removeEventListener('resize', checkScreenSize);
     }, [viewMode]);
+
+    // Calculate header height dynamically
+    useEffect(() => {
+        const calculateHeaderHeight = () => {
+            // Find the header element (it has z-50 class and is fixed/absolute)
+            const headerElement = document.querySelector('[class*="z-50"]');
+            if (headerElement) {
+                const height = headerElement.getBoundingClientRect().height;
+                setHeaderHeight(height);
+            }
+        };
+
+        // Calculate on mount and when screen size changes
+        calculateHeaderHeight();
+        window.addEventListener('resize', calculateHeaderHeight);
+        
+        // Recalculate after a short delay to ensure header is rendered
+        const timer = setTimeout(calculateHeaderHeight, 100);
+        
+        return () => {
+            window.removeEventListener('resize', calculateHeaderHeight);
+            clearTimeout(timer);
+        };
+    }, [isMobile, isPublic]);
+
+    // Handle scroll to make control bar sticky below header
+    useEffect(() => {
+        const handleScroll = () => {
+            if (controlBarRef.current && headerHeight > 0) {
+                const controlBarTop = controlBarRef.current.getBoundingClientRect().top;
+                setIsScrolled(controlBarTop <= headerHeight);
+            }
+        };
+
+        window.addEventListener('scroll', handleScroll);
+        handleScroll(); // Check initial state
+        
+        return () => window.removeEventListener('scroll', handleScroll);
+    }, [headerHeight]);
 
     // Touch gesture handling
     const minSwipeDistance = 50;
@@ -369,11 +411,11 @@ const BookletObituary: React.FC<BookletProps> = ({ data, loading, isPublic = fal
                             }`}>
                                 <div className="flex items-center gap-1">
                                     <MapPin className="w-2 h-2 sm:w-3 sm:h-3" />
-                                    <span>Grace Community Church</span>
+                                    <span>{bookletData.section3.service?.churchName}</span>
                                 </div>
                                 <div className="flex items-center gap-1">
                                     <Calendar className="w-2 h-2 sm:w-3 sm:h-3" />
-                                    <span>December 15, 2024, 2:00 PM</span>
+                                    <span>{bookletData.section3.service.serviceDate}, {bookletData.section3.service?.serviceTime}</span>
                                 </div>
                             </div>
                         </div>
@@ -653,8 +695,8 @@ const BookletObituary: React.FC<BookletProps> = ({ data, loading, isPublic = fal
                                         <div>
                                             <h4 style="font-size: ${pageSize === 'A5' ? '10px' : '12px'}; font-weight: bold; color: #1f2937; margin-bottom: 6px;">Memorial Service</h4>
                                             <div style="font-size: ${pageSize === 'A5' ? '8px' : '10px'}; color: #4b5563; line-height: 1.4;">
-                                                <div style="margin-bottom: 3px;">📍 Grace Community Church</div>
-                                                <div>📅 December 15, 2024, 2:00 PM</div>
+                                                <div style="margin-bottom: 3px;">📍 ${bookletData.section3.service?.churchName}</div>
+                                                <div>📅 ${bookletData.section3.service?.serviceDate}, ${bookletData.section3.service?.serviceTime}</div>
                                             </div>
                                         </div>
                                     </div>
@@ -782,14 +824,30 @@ const BookletObituary: React.FC<BookletProps> = ({ data, loading, isPublic = fal
 
     return (
         <div className="min-h-screen bg-gray-100">
+            {/* Top spacer for fixed header - only for public pages when not scrolled */}
+            {isPublic && !isScrolled && headerHeight > 0 && (
+                <div 
+                    style={{ height: `${headerHeight}px` }} 
+                    aria-hidden="true" 
+                />
+            )}
+            
             {/* Controls */}
-            <div className="bg-white shadow-lg sticky top-0 z-[60] border-b mt-23">
+            <div 
+                ref={controlBarRef}
+                className={`bg-white border-b transition-all duration-300 ease-in-out ${
+                    isScrolled 
+                        ? 'fixed left-0 right-0 z-40 shadow-md' 
+                        : 'relative z-10 shadow-sm'
+                }`}
+                style={isScrolled ? { top: `${headerHeight}px` } : undefined}
+            >
                 <div className="max-w-7xl mx-auto px-3 sm:px-4 py-2 sm:py-3">
-                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4">
-                        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-4 w-full sm:w-auto">
-                            <div className="flex items-center gap-2 sm:gap-4">
-                                <BookOpen className="w-5 h-5 sm:w-6 sm:h-6 text-blue-600" />
-                                <h1 className="text-base sm:text-lg font-bold text-gray-800">Memorial Booklet Preview</h1>
+                    <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-2 sm:gap-3 lg:gap-4">
+                        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-3 lg:gap-4 w-full lg:w-auto">
+                            <div className="flex items-center gap-2 sm:gap-3">
+                                <BookOpen className="w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 text-blue-600" />
+                                <h1 className="text-sm sm:text-base lg:text-lg font-bold text-gray-800">Memorial Booklet Preview</h1>
                             </div>
                             
                             {/* View Mode Toggle - Hide book view on mobile */}
@@ -857,17 +915,17 @@ const BookletObituary: React.FC<BookletProps> = ({ data, loading, isPublic = fal
                             )}
                         </div>
                         
-                        <div className="flex items-center gap-2 sm:gap-3 w-full sm:w-auto">
+                        <div className="flex items-center gap-2 sm:gap-3 w-full lg:w-auto justify-end">
                             <button
                                 onClick={exportToPDF}
                                 disabled={isExporting}
-                                className="flex items-center gap-1 sm:gap-2 px-3 sm:px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 text-xs sm:text-sm"
+                                className="flex items-center gap-1 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed text-xs sm:text-sm transition-all duration-200"
                             >
                                 <Download className="w-3 h-3 sm:w-4 sm:h-4" />
-                                <span className="hidden sm:inline">
+                                <span className="hidden md:inline">
                                     {isExporting ? 'Generating PDF...' : 'Download PDF'}
                                 </span>
-                                <span className="sm:hidden">
+                                <span className="md:hidden">
                                     {isExporting ? 'Generating...' : 'Download'}
                                 </span>
                             </button>
@@ -876,9 +934,21 @@ const BookletObituary: React.FC<BookletProps> = ({ data, loading, isPublic = fal
                 </div>
             </div>
 
+            {/* Spacer to prevent content jump when control bar becomes fixed */}
+            {isScrolled && controlBarRef.current && (
+                <div 
+                    style={{ height: `${controlBarRef.current.offsetHeight}px` }} 
+                    aria-hidden="true" 
+                />
+            )}
+
             {/* Book Display */}
-            <div className="py-4 sm:py-6 md:py-8 booklet-container">
-                <div className="max-w-6xl mx-auto px-3 sm:px-4">
+            <div className={`booklet-container ${
+                isScrolled 
+                    ? 'pt-3 sm:pt-4 md:pt-5 pb-4 sm:pb-6 md:pb-8' 
+                    : 'py-4 sm:py-6 md:py-8'
+            }`}>
+                <div className="max-w-6xl mt-20 mx-auto px-3 sm:px-4">
                     {viewMode === 'spread' && !isMobile ? (
                         <>
                             {/* Book Spread View - Desktop Only */}

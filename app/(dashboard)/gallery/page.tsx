@@ -94,14 +94,14 @@ const Page = () => {
 
 
   const handleAddMediaAndClose = async () => {
-    // Close the dialog immediately when upload starts
-    handleDialogClose();
-    
-    // Call the original handleAddMedia logic
+    // Call the original handleAddMedia logic first
     const success = await handleAddMedia(); // Assuming this is an async operation
 
-    // The dialog is already closed, so no need to close it again
-    // The uploading overlay will be shown automatically via allLoading.uploadLoading state
+    // Only close the dialog if upload was successful
+    if (success) {
+      handleDialogClose();
+    }
+    // If upload failed, dialog stays open so user can see the error and try again
   };
 
   const handleFilterChange = (params: {
@@ -351,7 +351,7 @@ const Page = () => {
                 </div>
                 <div className="flex items-center gap-2">
                   <Video className="w-4 h-4 text-green-600" />
-                  <span>Videos: Max 100MB</span>
+                  <span>Videos: Max 500MB</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Mic className="w-4 h-4 text-purple-600" />

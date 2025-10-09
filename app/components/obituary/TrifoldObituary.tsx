@@ -126,7 +126,7 @@ export default function TriFoldObituary({ data, loading, isPublic = false }: any
                   </div>
                   
                   <h1 className="text-xl sm:text-2xl md:text-3xl font-serif mb-3 sm:mb-4">
-                    {data?.content?.page1?.section3?.name || data?.user?.name || "Test Person Namervrvr"}
+                    {data?.content?.page1?.section3?.name || data?.user?.name || "Test Person Name"}
                   </h1>
                   
                   <div className="space-y-2">
@@ -140,7 +140,7 @@ export default function TriFoldObituary({ data, loading, isPublic = false }: any
                   </div>
                   
                   <p className="text-xs sm:text-sm italic mt-6 sm:mt-8 opacity-80 max-w-xs">
-                    {data?.content?.page1?.section1?.tagQuote || '"Test Quote from APlvrvr"'}
+                    {data?.content?.page1?.section1?.tagQuote || '"Test Quote from API"'}
                   </p>
                 </div>
               </div>
@@ -161,19 +161,19 @@ export default function TriFoldObituary({ data, loading, isPublic = false }: any
                 <div className="space-y-3 sm:space-y-4 mb-6 sm:mb-8">
                   <div>
                     <p className="font-semibold text-[#425586] text-sm sm:text-base">Date:</p>
-                    <p className="text-gray-600 text-xs sm:text-sm">{data?.content?.page1?.section2?.date || "January 15, 2025"}</p>
+                    <p className="text-gray-600 text-xs sm:text-sm">{data?.content?.page1?.section2?.date || ""}</p>
                   </div>
                   <div>
                     <p className="font-semibold text-[#425586] text-sm sm:text-base">Visitation:</p>
-                    <p className="text-gray-600 text-xs sm:text-sm">{data?.content?.page1?.section2?.visitation || "10:00 AM - 11:40 AM"}</p>
+                    <p className="text-gray-600 text-xs sm:text-sm">{data?.content?.page1?.section2?.visitation || ""}</p>
                   </div>
                   <div>
                     <p className="font-semibold text-[#425586] text-sm sm:text-base">Service:</p>
-                    <p className="text-gray-600 text-xs sm:text-sm">{data?.content?.page1?.section2?.service || "11:20 AM - 12:03 PM"}</p>
+                    <p className="text-gray-600 text-xs sm:text-sm">{data?.content?.page1?.section2?.service || ""}</p>
                   </div>
                   <div>
                     <p className="font-semibold text-[#425586] text-sm sm:text-base">Location:</p>
-                    <p className="text-gray-600 text-xs sm:text-sm">{data?.content?.page1?.section2?.location || "Test Chapel, 125 Test Street"}</p>
+                    <p className="text-gray-600 text-xs sm:text-sm">{data?.content?.page1?.section2?.location || ""}</p>
                   </div>
                 </div>
 

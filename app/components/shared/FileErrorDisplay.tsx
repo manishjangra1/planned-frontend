@@ -60,7 +60,7 @@ const FileErrorDisplay: React.FC<FileErrorDisplayProps> = ({
     <div className={`bg-white border rounded-lg shadow-sm ${className}`}>
       {/* Errors */}
       {validationResult.errors.length > 0 && (
-        <div className="p-4 border-b border-red-200 bg-red-50">
+        <div className="hidden p-4 border-b border-red-200 bg-red-50">
           <div className="flex items-start gap-3">
             <AlertTriangle className="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5" />
             <div className="flex-1">

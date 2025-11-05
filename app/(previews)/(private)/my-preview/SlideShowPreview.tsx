@@ -11,14 +11,28 @@ interface MediaItem {
   downloadUrl: string;
   title: string;
   textContent?: string;
+  slideText?: string; // Optional text for image slides
   fileType: 'image' | 'audio' | 'video' | 'text';
+}
+
+interface SlideshowMetaData {
+  duration: string;
+  transition: string;
+  backgroundMusic?: MediaItem[];
+  media?: Array<{
+    mediaId: string | { _id: string } | { $oid: string };
+    order?: number;
+    duration?: string;
+    transition?: string;
+    text?: string;
+  }>;
 }
 
 interface SlideshowData {
   title: string;
   description: string;
   mediaIds: MediaItem[];
-  slideshowMetaData: { duration: string; transition: string };
+  slideshowMetaData: SlideshowMetaData;
 }
 
 interface SimpleSlideshowProps {
@@ -27,18 +41,97 @@ interface SimpleSlideshowProps {
   backgroundMusic: MediaItem[];
 }
 
+// Utility function to map media with text from slideshowMetaData.media
+const mapMediaWithText = (
+  mediaIds: MediaItem[],
+  slideshowMetaData?: SlideshowMetaData
+): MediaItem[] => {
+  if (!slideshowMetaData?.media || !Array.isArray(slideshowMetaData.media)) {
+    return mediaIds;
+  }
+
+  return mediaIds.map((media: MediaItem) => {
+    // Find the corresponding media entry in slideshowMetaData.media
+    const mediaMeta = slideshowMetaData.media?.find((m: any) => {
+      const mediaIdValue = typeof m.mediaId === 'object' 
+        ? (m.mediaId?._id || m.mediaId?.$oid || m.mediaId)
+        : m.mediaId;
+      const mediaId = typeof mediaIdValue === 'object' 
+        ? mediaIdValue?.toString() 
+        : mediaIdValue?.toString();
+      const currentMediaId = media._id?.toString();
+      
+      return mediaId === currentMediaId;
+    });
+    
+    return {
+      ...media,
+      slideText: mediaMeta?.text || media.slideText || '',
+    };
+  });
+};
+
+// Single Responsibility Principle: Separate component for Image with Text
+interface ImageWithTextProps {
+  imageUrl: string;
+  alt: string;
+  text: string;
+}
+
+const ImageWithText: React.FC<ImageWithTextProps> = ({ imageUrl, alt, text }) => {
+  return (
+    <div className="w-full h-full flex">
+      <div className="w-[70%] h-full flex items-center justify-center bg-gray-900">
+        <img
+          src={imageUrl}
+          alt={alt}
+          className="max-w-full max-h-full object-contain"
+        />
+      </div>
+      <div className="w-[30%] h-full flex items-center justify-center p-6 bg-gradient-to-br from-white/95 to-gray-100/95 backdrop-blur-sm">
+        <div className="w-full max-h-full overflow-y-auto">
+          <p className="text-gray-800 text-base md:text-lg leading-relaxed whitespace-pre-wrap break-words">
+            {text}
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// Single Responsibility Principle: Separate component for Image without Text
+interface ImageOnlyProps {
+  imageUrl: string;
+  alt: string;
+}
+
+const ImageOnly: React.FC<ImageOnlyProps> = ({ imageUrl, alt }) => {
+  return (
+    <img
+      src={imageUrl}
+      alt={alt}
+      className="w-full h-full object-contain"
+    />
+  );
+};
+
 const SlideShowPreview: React.FC<SimpleSlideshowProps> = ({
   slideshowData,
   currentSlides,
   backgroundMusic,
 }) => {
+  // Map media with text from slideshowMetaData.media
+  const slidesWithText = React.useMemo(() => {
+    return mapMediaWithText(currentSlides, slideshowData.slideshowMetaData);
+  }, [currentSlides, slideshowData.slideshowMetaData]);
+
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);
   const swiperRef = useRef<any>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const isFirstSlide = currentSlide === 0;
-  const isLastSlide = currentSlide === currentSlides?.length - 1;
+  const isLastSlide = currentSlide === slidesWithText?.length - 1;
 
   console.log("ads", slideshowData);
   console.log("ads", currentSlides);
@@ -70,14 +163,25 @@ const SlideShowPreview: React.FC<SimpleSlideshowProps> = ({
     }
   }, [isPlaying, currentSlide]);
 
+  // Single Responsibility Principle: Separate rendering logic for each media type
   const renderMedia = (slide: MediaItem) => {
     switch (slide.fileType) {
       case 'image':
+        // When image has slideText, show unified 70/30 layout
+        if (slide.slideText) {
+          return (
+            <ImageWithText
+              imageUrl={slide.downloadUrl}
+              alt={slide.title || 'Slide'}
+              text={slide.slideText}
+            />
+          );
+        }
+        // When image has no text, show full image
         return (
-          <img
-            src={slide.downloadUrl}
+          <ImageOnly
+            imageUrl={slide.downloadUrl}
             alt={slide.title || 'Slide'}
-            className="w-full h-full object-contain"
           />
         );
       case 'video':
@@ -127,8 +231,8 @@ const SlideShowPreview: React.FC<SimpleSlideshowProps> = ({
           loop
           playsInline
           muted={
-            currentSlides[currentSlide]?.fileType === 'audio' ||
-            currentSlides[currentSlide]?.fileType === 'video'
+            slidesWithText[currentSlide]?.fileType === 'audio' ||
+            slidesWithText[currentSlide]?.fileType === 'video'
           }
         />
       )}
@@ -157,19 +261,17 @@ const SlideShowPreview: React.FC<SimpleSlideshowProps> = ({
               className="h-full md:rounded-2xl rounded-[12px]"
               onSwiper={(swiper) => (swiperRef.current = swiper)}
             >
-              {currentSlides.map((slide) => (
+              {slidesWithText.map((slide) => (
                 <SwiperSlide key={slide._id}>
                   <div className="w-full h-full bg-gradient-to-br from-blue-400 to-purple-600 md:rounded-2xl rounded-[12px] flex items-center justify-center">
                     {renderMedia(slide)}
-                    {slide.fileType === 'image' && (
+                    {slide.fileType === 'image' && slide.title && !slide.slideText && (
                       <div className="">
-                        {slide.title && (
-                          <div className="absolute bottom-[100px] w-fit left-1/2  -translate-x-1/2 bg-[#000]/50 rounded-[5px] right-0 flex items-center px-4 py-2">
-                            <h3 className="text-white text-[17px] leading-[24px] font-bold line-clamp-2 lg:max-w-[600px] max-w-[300px]">
-                              {slide.title}
-                            </h3>
-                          </div>
-                        )}
+                        <div className="absolute bottom-[100px] w-fit left-1/2  -translate-x-1/2 bg-[#000]/50 rounded-[5px] right-0 flex items-center px-4 py-2">
+                          <h3 className="text-white text-[17px] leading-[24px] font-bold line-clamp-2 lg:max-w-[600px] max-w-[300px]">
+                            {slide.title}
+                          </h3>
+                        </div>
                       </div>
                     )}
                   </div>
@@ -246,7 +348,7 @@ const SlideShowPreview: React.FC<SimpleSlideshowProps> = ({
 
           {/* Dots */}
           <div className="mt-6 flex items-center justify-center space-x-2">
-            {[...currentSlides, { _id: 'disclaimer' }].map((_, index) => (
+            {[...slidesWithText, { _id: 'disclaimer' }].map((_, index) => (
               <button
                 key={index}
                 onClick={() => swiperRef.current?.slideTo(index)}

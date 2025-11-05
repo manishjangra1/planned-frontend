@@ -10,6 +10,7 @@ interface MediaItem {
   title: string;
   fileType: 'image' | 'audio' | 'video' | 'text';
   fileSize?: number;
+  slideText?: string; // Optional text for image slides
 }
 
 interface GalleryDialogProps {

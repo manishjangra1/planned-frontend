@@ -979,13 +979,13 @@ export default function MemorialPage() {
       case "tab5":
         return (
           <div className="grid grid-cols-1 gap-4">
-            {slideshowData.length === 0 ? (
+            {!slideshowData || !slideshowData.mediaIds || slideshowData.mediaIds.length === 0 ? (
               <p>No slideshow data available.</p>
             ) : (
               <SlideShowPreview
                 slideshowData={slideshowData}
-                currentSlides={slideshowData?.mediaIds || []}
-                backgroundMusic={slideshowData?.slideshowMetaData?.backgroundMusic || []}
+                currentSlides={slideshowData.mediaIds || []}
+                backgroundMusic={slideshowData.slideshowMetaData?.backgroundMusic || []}
               />
             )}
           </div>

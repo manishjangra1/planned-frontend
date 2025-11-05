@@ -176,16 +176,40 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
                         <div className="animate-spin rounded-full h-12 w-12 border-4 border-white border-t-transparent"></div>
                       </div>
                     )}
-                    <img
-                      src={slides[currentSlide]?.downloadUrl}
-                      alt={slides[currentSlide]?.title || 'Slide'}
-                      className={`w-full h-full object-contain rounded-lg shadow-2xl ${imageLoading ? 'opacity-0' : 'opacity-100'}`}
-                      style={{
-                        transform: `scale(${zoom}) rotate(${rotation}deg)`,
-                        transition: 'transform 0.3s ease, opacity 0.5s ease'
-                      }}
-                      onLoad={() => setImageLoading(false)}
-                    />
+                    {slides[currentSlide]?.slideText ? (
+                      <div className="w-full h-full flex">
+                        <div className="w-[70%] h-full flex items-center justify-center bg-gray-900">
+                          <img
+                            src={slides[currentSlide]?.downloadUrl}
+                            alt={slides[currentSlide]?.title || 'Slide'}
+                            className={`max-w-full max-h-full object-contain ${imageLoading ? 'opacity-0' : 'opacity-100'}`}
+                            style={{
+                              transform: `scale(${zoom}) rotate(${rotation}deg)`,
+                              transition: 'transform 0.3s ease, opacity 0.5s ease'
+                            }}
+                            onLoad={() => setImageLoading(false)}
+                          />
+                        </div>
+                        <div className="w-[30%] h-full flex items-center justify-center p-6 bg-gradient-to-br from-white/95 to-gray-100/95 backdrop-blur-sm">
+                          <div className="w-full max-h-full overflow-y-auto">
+                            <p className="text-gray-800 text-base md:text-lg leading-relaxed whitespace-pre-wrap break-words">
+                              {slides[currentSlide]?.slideText}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    ) : (
+                      <img
+                        src={slides[currentSlide]?.downloadUrl}
+                        alt={slides[currentSlide]?.title || 'Slide'}
+                        className={`w-full h-full object-contain rounded-lg shadow-2xl ${imageLoading ? 'opacity-0' : 'opacity-100'}`}
+                        style={{
+                          transform: `scale(${zoom}) rotate(${rotation}deg)`,
+                          transition: 'transform 0.3s ease, opacity 0.5s ease'
+                        }}
+                        onLoad={() => setImageLoading(false)}
+                      />
+                    )}
                   </>
                 )}
 

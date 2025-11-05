@@ -14,6 +14,7 @@ interface MediaItem {
   fileType: 'image' | 'audio' | 'video' | 'text';
   fileSize?: number;
   fileName?: string;
+  slideText?: string; // Optional text for image slides
 }
 
 interface SlideshowMetaData {
@@ -69,6 +70,9 @@ const CreateSlideshowModal: React.FC<CreateSlideshowModalProps> = ({
 }) => {
   const [validationResults, setValidationResults] = useState<FileValidationResult[]>([]);
   const [showValidationErrors, setShowValidationErrors] = useState(false);
+  const [showTextInput, setShowTextInput] = useState(false);
+  const [selectedImageForText, setSelectedImageForText] = useState<MediaItem | null>(null);
+  const [slideText, setSlideText] = useState('');
   
   const { validateSingleFile, getFileSizeInfo } = useFileValidation({
     maxFiles: 20,
@@ -77,8 +81,6 @@ const CreateSlideshowModal: React.FC<CreateSlideshowModalProps> = ({
       setValidationResults(prev => [...prev, result]);
     }
   });
-
-  if (!isOpen) return null;
 
   const handleAddSlideWithValidation = (item: MediaItem) => {
     // Only allow image and text for slides
@@ -104,7 +106,34 @@ const CreateSlideshowModal: React.FC<CreateSlideshowModalProps> = ({
       }
     }
 
-    handleAddSlide(item);
+    // If it's an image and not already selected, show text input dialog
+    if (item.fileType === 'image' && !slideshowData.mediaIds.some((e) => e._id === item._id)) {
+      setSelectedImageForText(item);
+      setSlideText('');
+      setShowTextInput(true);
+    } else {
+      // For text items or if already selected, add directly
+      handleAddSlide(item);
+    }
+  };
+
+  const handleConfirmAddSlide = () => {
+    if (selectedImageForText) {
+      const imageWithText = {
+        ...selectedImageForText,
+        slideText: slideText.trim() || undefined,
+      };
+      handleAddSlide(imageWithText);
+      setShowTextInput(false);
+      setSelectedImageForText(null);
+      setSlideText('');
+    }
+  };
+
+  const handleCancelTextInput = () => {
+    setShowTextInput(false);
+    setSelectedImageForText(null);
+    setSlideText('');
   };
 
   const handleAddMusicWithValidation = (item: MediaItem) => {
@@ -120,11 +149,12 @@ const CreateSlideshowModal: React.FC<CreateSlideshowModalProps> = ({
     handleAddMusic(item);
   };
 
-  
-console.log(slideshowData)
+  if (!isOpen) return null;
+
   return (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 flex items-center justify-center p-4">
-      <div className="bg-white rounded-3xl shadow-2xl max-w-4xl w-full overflow-hidden">
+    <>
+      <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 flex items-center justify-center p-4">
+        <div className="bg-white rounded-3xl shadow-2xl max-w-4xl w-full overflow-hidden">
         <div className="p-6 border-b border-gray-200 flex items-center justify-between sticky top-0 bg-white">
           <h3 className="text-2xl font-bold text-gray-800">Create New Slideshow</h3>
           <button
@@ -451,8 +481,52 @@ console.log(slideshowData)
             Create Slideshow
           </button>
         </div>
+        </div>
       </div>
-    </div>
+
+      {/* Text Input Dialog */}
+      {showTextInput && selectedImageForText && (
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6">
+            <h3 className="text-xl font-bold text-gray-800 mb-4">Add Text to Image (Optional)</h3>
+            <div className="mb-4">
+              <img
+                src={selectedImageForText.downloadUrl}
+                alt={selectedImageForText.title}
+                className="w-full h-32 object-cover rounded-lg mb-4"
+              />
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Slide Text (Optional)
+              </label>
+              <textarea
+                value={slideText}
+                onChange={(e) => setSlideText(e.target.value)}
+                placeholder="Enter text to display with this image..."
+                rows={4}
+                className="w-full px-4 py-3 bg-blue-50/40 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all resize-none"
+              />
+              <p className="text-xs text-gray-500 mt-2">
+                If text is added, the image will be displayed at 70% width with text on the right side.
+              </p>
+            </div>
+            <div className="flex justify-end space-x-4">
+              <button
+                onClick={handleCancelTextInput}
+                className="px-6 py-2.5 text-gray-600 bg-gray-100 rounded-xl font-medium hover:bg-gray-200 transition-colors"
+              >
+                Skip
+              </button>
+              <button
+                onClick={handleConfirmAddSlide}
+                className="px-6 py-2.5 bg-blue-600 text-white rounded-xl font-medium hover:bg-blue-700 transition-all"
+              >
+                Add Slide
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
   );
 };
 

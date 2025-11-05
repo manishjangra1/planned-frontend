@@ -43,6 +43,7 @@ interface MediaItem {
   fileSize?: number;
   fileName?: string;
   textContent?: string;
+  slideText?: string; // Optional text for image slides
 }
 
 interface SlideshowMetaData {
@@ -229,7 +230,7 @@ const SlideshowPage: React.FC = () => {
     setSlideshowData((prev) => ({
       ...prev,
       mediaIds: prev.mediaIds.some((e) => e._id === item._id)
-        ? prev.mediaIds.filter((e) => e._id !== item._id)
+        ? prev.mediaIds.map((e) => e._id === item._id ? item : e) // Update existing item with new text
         : [...prev.mediaIds, item],
     }));
   };
@@ -270,7 +271,10 @@ const SlideshowPage: React.FC = () => {
     const payload = {
       title: slideshowData.title,
       description: slideshowData.description,
-      mediaIds: slideshowData.mediaIds.map((e) => e._id),
+      mediaIds: slideshowData.mediaIds.map((e) => ({
+        _id: e._id,
+        slideText: e.slideText || undefined,
+      })),
       type: 'slideshow',
       slideshowMetaData: slideshowData.slideShowMetaData,
     };
@@ -296,13 +300,27 @@ const SlideshowPage: React.FC = () => {
       if (response?.status === 200) {
         const slideshow = response?.data?.data?.content?.find((e: any) => e.type === 'slideshow');
         if (slideshow) {
-          setCurrentSlides(slideshow.mediaIds || []);
+          // Map mediaIds with their corresponding text from slideshowMetaData.media
+          const mediaWithText = (slideshow.mediaIds || []).map((media: MediaItem) => {
+            // Find the corresponding media entry in slideshowMetaData.media
+            const mediaMeta = slideshow.slideshowMetaData?.media?.find(
+              (m: any) => m.mediaId?.toString() === media._id?.toString() || 
+                         m.mediaId?._id?.toString() === media._id?.toString() ||
+                         (typeof m.mediaId === 'string' && m.mediaId === media._id?.toString())
+            );
+            return {
+              ...media,
+              slideText: mediaMeta?.text || media.slideText || '',
+            };
+          });
+          
+          setCurrentSlides(mediaWithText);
           setSlideshowId(slideshow._id || '');
           setSlideshowData((prev) => ({
             ...prev,
             title: slideshow.title || '',
             description: slideshow.description || '',
-            mediaIds: slideshow.mediaIds || [],
+            mediaIds: mediaWithText,
             slideShowMetaData: slideshow.slideshowMetaData || prev.slideShowMetaData,
           }));
         }
@@ -319,7 +337,10 @@ const SlideshowPage: React.FC = () => {
     if (!slideshowId) return;
     setLoading(true);
     const payload = {
-      mediaIds: editSlides.map((e) => e._id),
+      mediaIds: editSlides.map((e) => ({
+        _id: e._id,
+        slideText: e.slideText || undefined,
+      })),
       type: 'slideshow',
       slideshowMetaData: slideshowData.slideShowMetaData,
 

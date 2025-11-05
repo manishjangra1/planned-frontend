@@ -1,7 +1,7 @@
 "use client"
 
 import type React from "react"
-import { useEffect, useState, useRef, useCallback } from "react"
+import { useEffect, useState, useRef, useCallback, useMemo } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { ChevronLeft, ChevronRight, Pause, Play, X } from "lucide-react"
 import AudioPlayer from "./AudioPlayer"
@@ -12,15 +12,59 @@ interface MediaItem {
     downloadUrl: string
     title: string
     textContent?: string
+    slideText?: string // Optional text for image slides
     fileType: "image" | "audio" | "video" | "text"
     animation?: "zoom" | "rotate" | "flip" | "bounce"
+}
+
+interface SlideshowMetaData {
+    duration: string
+    transition: string
+    backgroundMusic?: MediaItem[]
+    media?: Array<{
+        mediaId: string | { _id: string } | { $oid: string }
+        order?: number
+        duration?: string
+        transition?: string
+        text?: string
+    }>
 }
 
 interface SlideshowData {
     title: string
     description: string
     mediaIds: MediaItem[]
-    slideShowMetaData: { duration: string; transition: string }
+    slideShowMetaData: SlideshowMetaData
+}
+
+// Utility function to map media with text from slideshowMetaData.media
+const mapMediaWithText = (
+    mediaIds: MediaItem[],
+    slideshowMetaData?: SlideshowMetaData
+): MediaItem[] => {
+    if (!slideshowMetaData?.media || !Array.isArray(slideshowMetaData.media)) {
+        return mediaIds
+    }
+
+    return mediaIds.map((media: MediaItem) => {
+        // Find the corresponding media entry in slideshowMetaData.media
+        const mediaMeta = slideshowMetaData.media?.find((m: any) => {
+            const mediaIdValue = typeof m.mediaId === 'object' 
+                ? (m.mediaId?._id || m.mediaId?.$oid || m.mediaId)
+                : m.mediaId
+            const mediaId = typeof mediaIdValue === 'object' 
+                ? mediaIdValue?.toString() 
+                : mediaIdValue?.toString()
+            const currentMediaId = media._id?.toString()
+            
+            return mediaId === currentMediaId
+        })
+        
+        return {
+            ...media,
+            slideText: mediaMeta?.text || media.slideText || '',
+        }
+    })
 }
 
 interface PreviewSlideshowModalProps {
@@ -93,8 +137,13 @@ const PreviewSlideshowModal: React.FC<PreviewSlideshowModalProps> = ({
         }
     };
 
+    // Map media with text from slideshowMetaData.media
+    const slidesWithText = useMemo(() => {
+        return mapMediaWithText(currentSlides, slideshowData.slideShowMetaData)
+    }, [currentSlides, slideshowData.slideShowMetaData])
+
     // Add slides without hardcoded animations - use API transition
-    const enhancedSlides = currentSlides.map((slide) => ({
+    const enhancedSlides = slidesWithText.map((slide) => ({
         ...slide,
         animation: slideshowData.slideShowMetaData.transition || 'zoom',
     }))
@@ -230,12 +279,28 @@ const PreviewSlideshowModal: React.FC<PreviewSlideshowModalProps> = ({
     const renderMedia = (slide: MediaItem) => {
         switch (slide.fileType) {
             case "image":
-                return (
+                return slide.slideText ? (
+                    <div className="w-full h-full flex">
+                        <div className="w-[70%] h-full flex items-center justify-center bg-gray-900">
+                            <img
+                                src={slide.downloadUrl || "/placeholder.svg"}
+                                alt={slide.title || "Slide"}
+                                className="max-w-full max-h-full object-contain"
+                            />
+                        </div>
+                        <div className="w-[30%] h-full flex items-center justify-center p-6 bg-gradient-to-br from-white/95 to-gray-100/95 backdrop-blur-sm">
+                            <div className="w-full max-h-full overflow-y-auto">
+                                <p className="text-gray-800 text-base md:text-lg leading-relaxed whitespace-pre-wrap break-words">
+                                    {slide.slideText}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                ) : (
                     <img
                         src={slide.downloadUrl || "/placeholder.svg"}
                         alt={slide.title || "Slide"}
                         className="w-full h-full object-contain"
-                    // onLoad={() => setImageLoaded(true)}
                     />
                 )
             case "video":
@@ -361,7 +426,7 @@ const PreviewSlideshowModal: React.FC<PreviewSlideshowModalProps> = ({
                                         {currentSlideData && renderMedia(currentSlideData as any)}
 
 
-                                        {currentSlideData?.fileType === "image" && currentSlideData.title && (
+                                        {currentSlideData?.fileType === "image" && currentSlideData.title && !currentSlideData.slideText && (
                                             <AnimatePresence mode="wait">
                                                 <motion.div
                                                     key={`title-${currentSlideData._id}-${direction}`}

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { DragDropContext, Draggable, Droppable } from '@hello-pangea/dnd';
-import { GripVertical, Trash2, X, Image, Play, FileText, Plus, Timer, Palette, Music } from 'lucide-react';
+import { GripVertical, Trash2, X, Image, Play, FileText, Plus, Timer, Palette, Music, Edit2 } from 'lucide-react';
 import AllMediaDialog from '../obituary/AllMediaDialog';
 import { toast } from 'sonner'
 
@@ -10,6 +10,7 @@ interface MediaItem {
     title: string;
     fileType: 'image' | 'audio' | 'video' | 'text';
     fileName?: string;
+    slideText?: string; // Optional text for image slides
 }
 
 interface DragEndResult {
@@ -48,6 +49,8 @@ const EditSlideshowModal: React.FC<EditSlideshowModalProps> = ({
     // All hooks must be called before any early returns
     const [open, setOpen] = useState(false);
     const [selectedBackground, setSelectedBackground] = useState('');
+    const [editingTextIndex, setEditingTextIndex] = useState<number | null>(null);
+    const [editTextValue, setEditTextValue] = useState('');
 
     useEffect(() => {
         if (selectedBackground) {
@@ -83,6 +86,33 @@ const EditSlideshowModal: React.FC<EditSlideshowModalProps> = ({
             },
         }));
         setSelectedBackground('');
+    };
+
+    // Function to handle text editing for images
+    const handleEditText = (index: number) => {
+        const slide = editSlides[index];
+        if (slide.fileType === 'image') {
+            setEditingTextIndex(index);
+            setEditTextValue(slide.slideText || '');
+        }
+    };
+
+    const handleSaveText = () => {
+        if (editingTextIndex !== null) {
+            const updatedSlides = [...editSlides];
+            updatedSlides[editingTextIndex] = {
+                ...updatedSlides[editingTextIndex],
+                slideText: editTextValue.trim() || undefined,
+            };
+            setEditSlides(updatedSlides);
+            setEditingTextIndex(null);
+            setEditTextValue('');
+        }
+    };
+
+    const handleCancelEditText = () => {
+        setEditingTextIndex(null);
+        setEditTextValue('');
     };
 
 
@@ -262,17 +292,61 @@ const EditSlideshowModal: React.FC<EditSlideshowModalProps> = ({
                                                                     <div className="flex-1 [overflow-wrap:anywhere]">
                                                                         <h5 className="font-medium text-gray-800">{slide.fileName || slide.title}</h5>
                                                                         <p className="text-sm text-gray-500">{slide.fileType}</p>
+                                                                        {slide.fileType === 'image' && slide.slideText && (
+                                                                            <p className="text-xs text-gray-600 mt-1 line-clamp-2">
+                                                                                Text: {slide.slideText}
+                                                                            </p>
+                                                                        )}
                                                                     </div>
-                                                                    <div className="flex flex-col space-y-1">
-                                                                        <GripVertical className="w-4 h-4 text-gray-600 cursor-pointer" />
+                                                                    <div className="flex items-center gap-2">
+                                                                        {slide.fileType === 'image' && editingTextIndex !== index && (
+                                                                            <button
+                                                                                onClick={() => handleEditText(index)}
+                                                                                className="w-8 h-8 bg-blue-50 rounded-lg flex items-center justify-center hover:bg-blue-100 transition-all"
+                                                                                aria-label="Edit text"
+                                                                            >
+                                                                                <Edit2 className="w-4 h-4 text-blue-600" />
+                                                                            </button>
+                                                                        )}
+                                                                        <div className="flex flex-col space-y-1">
+                                                                            <GripVertical className="w-4 h-4 text-gray-600 cursor-pointer" />
+                                                                        </div>
+                                                                        <button
+                                                                            onClick={() => deleteSlide(index)}
+                                                                            className="w-8 h-8 bg-red-50 rounded-lg flex items-center justify-center hover:bg-red-100 transition-all"
+                                                                            aria-label="Delete slide"
+                                                                        >
+                                                                            <Trash2 className="w-4 h-4 text-red-600" />
+                                                                        </button>
                                                                     </div>
-                                                                    <button
-                                                                        onClick={() => deleteSlide(index)}
-                                                                        className="w-8 h-8 bg-red-50 rounded-lg flex items-center justify-center hover:bg-red-100 transition-all"
-                                                                        aria-label="Delete slide"
-                                                                    >
-                                                                        <Trash2 className="w-4 h-4 text-red-600" />
-                                                                    </button>
+                                                                    {slide.fileType === 'image' && editingTextIndex === index && (
+                                                                        <div className="w-full mt-2 p-3 bg-blue-50 rounded-lg border border-blue-200">
+                                                                            <label className="block text-sm font-medium text-gray-700 mb-2">
+                                                                                Slide Text (Optional)
+                                                                            </label>
+                                                                            <textarea
+                                                                                value={editTextValue}
+                                                                                onChange={(e) => setEditTextValue(e.target.value)}
+                                                                                placeholder="Enter text to display with this image..."
+                                                                                rows={3}
+                                                                                className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all resize-none text-sm"
+                                                                            />
+                                                                            <div className="flex justify-end gap-2 mt-2">
+                                                                                <button
+                                                                                    onClick={handleCancelEditText}
+                                                                                    className="px-3 py-1.5 text-sm text-gray-600 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+                                                                                >
+                                                                                    Cancel
+                                                                                </button>
+                                                                                <button
+                                                                                    onClick={handleSaveText}
+                                                                                    className="px-3 py-1.5 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-all"
+                                                                                >
+                                                                                    Save
+                                                                                </button>
+                                                                            </div>
+                                                                        </div>
+                                                                    )}
                                                                 </div>
                                                             </div>
                                                         )}

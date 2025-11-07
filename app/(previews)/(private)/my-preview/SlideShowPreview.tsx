@@ -79,18 +79,68 @@ interface ImageWithTextProps {
 }
 
 const ImageWithText: React.FC<ImageWithTextProps> = ({ imageUrl, alt, text }) => {
+  const textRef = React.useRef<HTMLParagraphElement>(null);
+  const containerRef = React.useRef<HTMLDivElement>(null);
+
+  React.useEffect(() => {
+    const adjustFontSize = () => {
+      if (!textRef.current || !containerRef.current) return;
+      
+      const container = containerRef.current;
+      const textElement = textRef.current;
+      
+      // Reset to base size
+      textElement.style.fontSize = '';
+      
+      // Get container dimensions
+      const containerHeight = container.clientHeight;
+      const containerWidth = container.clientWidth;
+      
+      // Start with a reasonable font size
+      let fontSize = Math.min(containerWidth * 0.08, containerHeight * 0.1);
+      textElement.style.fontSize = `${fontSize}px`;
+      
+      // Check if text fits, if not, reduce font size
+      while (textElement.scrollHeight > containerHeight && fontSize > 10) {
+        fontSize -= 1;
+        textElement.style.fontSize = `${fontSize}px`;
+      }
+    };
+
+    adjustFontSize();
+    window.addEventListener('resize', adjustFontSize);
+    return () => window.removeEventListener('resize', adjustFontSize);
+  }, [text]);
+
   return (
-    <div className="w-full h-full flex">
-      <div className="w-[70%] h-full flex items-center justify-center bg-gray-900">
+    <div className="w-full h-full flex min-h-0">
+      <div className="w-[70%] h-full flex items-center justify-center bg-gray-900 min-h-0">
         <img
           src={imageUrl}
           alt={alt}
           className="max-w-full max-h-full object-contain"
         />
       </div>
-      <div className="w-[30%] h-full flex items-center justify-center p-6 bg-gradient-to-br from-white/95 to-gray-100/95 backdrop-blur-sm">
-        <div className="w-full max-h-full overflow-y-auto">
-          <p className="text-gray-800 text-base md:text-lg leading-relaxed whitespace-pre-wrap break-words">
+      <div 
+        ref={containerRef}
+        className="w-[30%] h-full flex items-stretch p-4 sm:p-6 md:p-8 lg:p-10 bg-gradient-to-br from-white/98 via-gray-50/95 to-gray-100/95 backdrop-blur-md shadow-inner min-h-0 overflow-hidden"
+      >
+        <div className="slideshow-text-container w-full h-full">
+          <p 
+            ref={textRef}
+            className="slideshow-text-content text-gray-900 leading-tight sm:leading-snug whitespace-pre-wrap break-words font-bold tracking-wide drop-shadow-md text-center m-0" 
+            style={{ 
+              fontFamily: 'var(--font-cormorant-garamond), "Cormorant Garamond", "Garamond", "Palatino Linotype", "Book Antiqua", Palatino, serif',
+              lineHeight: '1.4',
+              wordBreak: 'break-word',
+              overflowWrap: 'break-word',
+              hyphens: 'auto',
+              display: 'block',
+              width: '100%',
+              maxWidth: '100%',
+              overflow: 'hidden'
+            }}
+          >
             {text}
           </p>
         </div>
@@ -238,7 +288,7 @@ const SlideShowPreview: React.FC<SimpleSlideshowProps> = ({
       )}
 
       {/* Title and Description */}
-      <div className="bg-gradient-to-b from-black/80 to-transparent md:p-6 p-4 absolute w-full top-0 z-20">
+      <div className="md:p-6 p-4 absolute w-full top-0 z-20">
         <div className="text-white [overflow-wrap:anywhere]">
           <h3 className="text-2xl font-bold line-clamp-2">{slideshowData.title}</h3>
           <p className="text-white/80 mt-1 line-clamp-3">{slideshowData.description}</p>
@@ -262,8 +312,8 @@ const SlideShowPreview: React.FC<SimpleSlideshowProps> = ({
               onSwiper={(swiper) => (swiperRef.current = swiper)}
             >
               {slidesWithText.map((slide) => (
-                <SwiperSlide key={slide._id}>
-                  <div className="w-full h-full bg-gradient-to-br from-blue-400 to-purple-600 md:rounded-2xl rounded-[12px] flex items-center justify-center">
+                <SwiperSlide key={slide._id} className="!h-full">
+                  <div className="w-full h-full bg-gradient-to-br from-blue-400 to-purple-600 md:rounded-2xl rounded-[12px] flex items-center justify-center min-h-0">
                     {renderMedia(slide)}
                     {slide.fileType === 'image' && slide.title && !slide.slideText && (
                       <div className="">
@@ -317,7 +367,7 @@ const SlideShowPreview: React.FC<SimpleSlideshowProps> = ({
       </div>
 
       {/* Bottom controls */}
-      <div className="bg-gradient-to-t from-black/80 to-transparent p-6 absolute bottom-0 z-20 w-full">
+      <div className="p-6 absolute bottom-0 z-20 w-full">
         <div className="max-w-7xl mx-auto">
           {/* Play/Pause and navigation */}
           <div className="flex items-center justify-center space-x-6">

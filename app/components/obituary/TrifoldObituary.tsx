@@ -6,6 +6,8 @@ import { PDFWatermark, ContentDisclaimer } from '../shared/Watermark';
 import { useEffect, useState } from 'react';
 import packageServiceInstance, { SubscriptionAccess } from '@/app/services/packageService';
 import { urlService } from '@/app/utils/urlService';
+import TrifoldTemplateRenderer from './templates/TrifoldTemplateRenderer';
+import { TrifoldTemplateType, DEFAULT_TEMPLATE, TRIFOLD_TEMPLATES } from './templates/trifoldTemplates';
 
 export default function TriFoldObituary({ data, loading, isPublic = false }: any) {
   const [subscription, setSubscription] = useState<SubscriptionAccess | null>(null);
@@ -33,6 +35,60 @@ export default function TriFoldObituary({ data, loading, isPublic = false }: any
     }
   };
 
+  // Get template from data or use default
+  const template: TrifoldTemplateType = (data?.content?.template && 
+    Object.keys(TRIFOLD_TEMPLATES).includes(data.content.template)) 
+    ? data.content.template 
+    : DEFAULT_TEMPLATE;
+
+  // Prepare content structure
+  const content = {
+    page1: {
+      section1: {
+        bgImg: data?.content?.page1?.section1?.bgImg || "",
+        tagQuote: data?.content?.page1?.section1?.tagQuote || ""
+      },
+      section2: {
+        heading: data?.content?.page1?.section2?.heading || "",
+        date: data?.content?.page1?.section2?.date || "",
+        visitation: data?.content?.page1?.section2?.visitation || "",
+        service: data?.content?.page1?.section2?.service || "",
+        location: data?.content?.page1?.section2?.location || "",
+        eventList: data?.content?.page1?.section2?.eventList || [],
+        pallbearers: data?.content?.page1?.section2?.pallbearers || [],
+        survivedBy: data?.content?.page1?.section2?.survivedBy || "",
+        acknowledgement: data?.content?.page1?.section2?.acknowledgement || "",
+        tagline: data?.content?.page1?.section2?.tagline || ""
+      },
+      section3: {
+        name: data?.content?.page1?.section3?.name || "",
+        description: data?.content?.page1?.section3?.description || "",
+        bgImg: data?.content?.page1?.section3?.bgImg || "",
+        DOB: data?.content?.page1?.section3?.DOB || "",
+        DOD: data?.content?.page1?.section3?.DOD || ""
+      }
+    },
+    page2: {
+      section1: {
+        bgImg1: data?.content?.page2?.section1?.bgImg1 || "",
+        bgImg2: data?.content?.page2?.section1?.bgImg2 || "",
+        heading: data?.content?.page2?.section1?.heading || "",
+        description: data?.content?.page2?.section1?.description || ""
+      },
+      section2: {
+        heading: data?.content?.page2?.section2?.heading || "",
+        bgImg: data?.content?.page2?.section2?.bgImg || "",
+        description: data?.content?.page2?.section2?.description || ""
+      },
+      section3: {
+        heading: data?.content?.page2?.section3?.heading || "",
+        description: data?.content?.page2?.section3?.description || "",
+        bgImg1: data?.content?.page2?.section3?.bgImg1 || "",
+        bgImg2: data?.content?.page2?.section3?.bgImg2 || ""
+      }
+    }
+  };
+
   if (loading)
     return (
       <div className="flex justify-center items-center py-12">
@@ -45,9 +101,19 @@ export default function TriFoldObituary({ data, loading, isPublic = false }: any
 
   return (
     <>
-      <div className="bg-white relative z-1 min-h-[calc(100vh-444px)] py-4 sm:py-6 md:py-8">
+      <div className={`bg-white relative z-1 min-h-[calc(100vh-444px)] ${isPublic ? 'pt-8 sm:pt-12 md:pt-16' : 'py-4 sm:py-6 md:py-8'} pb-4 sm:pb-6 md:pb-8`}>
+        {/* Use Template Renderer */}
+        <div className="max-w-[1100px] mx-auto px-3 sm:px-4">
+          <TrifoldTemplateRenderer
+            template={template}
+            content={content}
+            publicSlug={data?.publicSlug}
+            type={data?.type}
+          />
+        </div>
 
-        {/* Page 1 - Outside (when folded) */}
+        {/* Legacy rendering - can be removed after testing */}
+        {false && (
         <div className="max-w-[1100px] mx-auto mb-8 sm:mb-10 md:mb-12 px-3 sm:px-4">
           <p className="text-center text-xs sm:text-sm text-gray-500 mb-3 sm:mb-4">OUTSIDE (when folded)</p>
           <p className="text-center text-xs text-gray-400 mb-4 sm:mb-6">Scroll down to see both sides of the trifold</p>
@@ -147,143 +213,15 @@ export default function TriFoldObituary({ data, loading, isPublic = false }: any
             </div>
           </div>
         </div>
+        )}
 
-        {/* Page 2 - Inside (when opened) */}
+        {/* Legacy inner pages rendering - DISABLED (template renderer handles this) */}
+        {false && (
         <div className="max-w-[1100px] mx-auto mb-8 sm:mb-10 md:mb-12 px-3 sm:px-4">
           <p className="text-center text-xs sm:text-sm text-gray-500 mb-4 sm:mb-6">INSIDE (when opened)</p>
-          
-          <div className="bg-white shadow-xl sm:shadow-2xl rounded-lg overflow-hidden">
-            <div className="grid grid-cols-1 sm:grid-cols-3 min-h-[400px] sm:min-h-[500px] md:min-h-[600px]">
-              {/* Left Panel - Order of Service */}
-              <div className="p-4 sm:p-6 md:p-8 order-1 sm:order-1">
-                <h2 className="text-[#425586] font-serif text-lg sm:text-xl md:text-2xl mb-4 sm:mb-6 text-center">Order of Service</h2>
-                
-                <div className="space-y-3 sm:space-y-4 mb-6 sm:mb-8">
-                  <div>
-                    <p className="font-semibold text-[#425586] text-sm sm:text-base">Date:</p>
-                    <p className="text-gray-600 text-xs sm:text-sm">{data?.content?.page1?.section2?.date || ""}</p>
-                  </div>
-                  <div>
-                    <p className="font-semibold text-[#425586] text-sm sm:text-base">Visitation:</p>
-                    <p className="text-gray-600 text-xs sm:text-sm">{data?.content?.page1?.section2?.visitation || ""}</p>
-                  </div>
-                  <div>
-                    <p className="font-semibold text-[#425586] text-sm sm:text-base">Service:</p>
-                    <p className="text-gray-600 text-xs sm:text-sm">{data?.content?.page1?.section2?.service || ""}</p>
-                  </div>
-                  <div>
-                    <p className="font-semibold text-[#425586] text-sm sm:text-base">Location:</p>
-                    <p className="text-gray-600 text-xs sm:text-sm">{data?.content?.page1?.section2?.location || ""}</p>
-                  </div>
-                </div>
-
-                <div className="border-t pt-4 sm:pt-6">
-                  <h3 className="font-semibold text-[#425586] mb-3 sm:mb-4 text-sm sm:text-base">Program</h3>
-                  <div className="space-y-2 sm:space-y-3">
-                    {data?.content?.page1?.section2?.eventList?.map((item: any, index: number) => (
-                      <div key={index}>
-                        <p className="font-medium text-gray-800 text-xs sm:text-sm">{item.label || `fw${index === 0 ? 'Opening Prayer' : 'ewfewfw'}`}</p>
-                        <p className="text-xs sm:text-sm text-gray-600 ml-2 sm:ml-4">{item.description || (index === 0 ? 'Reverend Smithfw' : 'eefwew')}</p>
-                      </div>
-                    )) || (
-                      <>
-                        <div>
-                          <p className="font-medium text-gray-800 text-xs sm:text-sm">fwOpening Prayer</p>
-                          <p className="text-xs sm:text-sm text-gray-600 ml-2 sm:ml-4">Reverend Smithfw</p>
-                        </div>
-                        <div>
-                          <p className="font-medium text-gray-800 text-xs sm:text-sm">Eulogy</p>
-                          <p className="text-xs sm:text-sm text-gray-600 ml-2 sm:ml-4">Family Members</p>
-                        </div>
-                        <div>
-                          <p className="font-medium text-gray-800 text-xs sm:text-sm">ewfewfw</p>
-                          <p className="text-xs sm:text-sm text-gray-600 ml-2 sm:ml-4">eefwew</p>
-                        </div>
-                      </>
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              {/* Center Panel - Early Life */}
-              <div className="p-4 sm:p-6 md:p-8 bg-gray-50/30 order-2 sm:order-2">
-                <h2 className="text-[#425586] font-serif text-lg sm:text-xl md:text-2xl mb-4 sm:mb-6 text-center">Early Life1</h2>
-                
-                <div className="grid grid-cols-2 gap-2 sm:gap-3 mb-4 sm:mb-6">
-                  <div className="aspect-square bg-gray-200 rounded overflow-hidden">
-                    <Image
-                      src={data?.content?.page2?.section1?.bgImg1 || ""}
-                      alt="Early life photo"
-                      width={150}
-                      height={150}
-                      className="object-cover w-full h-full"
-                    />
-                  </div>
-                  <div className="aspect-square bg-gray-200 rounded overflow-hidden">
-                    <Image
-                      src={data?.content?.page2?.section1?.bgImg2 || ""}
-                      alt="Early life photo"
-                      width={150}
-                      height={150}
-                      className="object-cover w-full h-full"
-                    />
-                  </div>
-                </div>
-                
-                <p className="text-xs sm:text-sm text-gray-700 leading-relaxed mb-4 sm:mb-6">
-                  {data?.content?.page2?.section1?.description || "Born and raised in Test City, they lived an exemplary life.1"}
-                </p>
-
-                <div className="border-t pt-4 sm:pt-6">
-                  <h3 className="text-[#425586] font-serif text-base sm:text-lg md:text-xl mb-3 sm:mb-4 text-center">1Career</h3>
-                  <p className="text-xs sm:text-sm text-gray-700 leading-relaxed">
-                    {data?.content?.page2?.section2?.description || "A distinguished career spanning many years.1"}
-                  </p>
-                </div>
-              </div>
-
-              {/* Right Panel - Celebrating Life */}
-              <div className="p-4 sm:p-6 md:p-8 order-3 sm:order-3">
-                <h2 className="text-[#425586] font-serif text-lg sm:text-xl md:text-2xl mb-3 sm:mb-4 text-center">Celebrating a Beautiful Life</h2>
-                
-                <p className="text-center text-gray-600 italic text-xs sm:text-sm mb-4 sm:mb-6">
-                  A beloved test person who lived a full life.fe
-                </p>
-                
-                <div className="w-full h-32 sm:h-40 md:h-48 bg-gray-200 rounded overflow-hidden mb-4 sm:mb-6">
-                  <Image
-                    src={data?.content?.page2?.section3?.bgImg1 || "/img/gallery-17.png"}
-                    alt="Family photo"
-                    width={300}
-                    height={200}
-                    className="object-cover w-full h-full"
-                  />
-                </div>
-                
-                <div>
-                  <h3 className="font-semibold text-[#425586] mb-2 sm:mb-3 text-sm sm:text-base">Survived By</h3>
-                  <div className="text-xs sm:text-sm text-gray-600 space-y-1">
-                    {/* <p>Her loving husband of 45 years,</p>
-                    <p className="ml-4">Robert Thompson</p>
-                    <p>Children: Michael (Lisa), Sarah</p>
-                    <p className="ml-4">(James), Emily (David)</p>
-                    <p>Five beloved grandchildren</p>
-                    <p>Sister: Margaret Anderson</p>
-                    <p>And many loving relatives and friends</p> */}
-                    {data?.content.page1.section2.survivedBy || "Details of surviving family will appear here."}
-                  </div>
-                </div>
-                
-                {/* <div className="mt-8 pt-6 border-t text-center">
-                  <p className="text-[#7B68EE] italic text-sm">
-                    "Her memory will forever be<br />
-                    a blessing to all who knew her"
-                  </p>
-                </div> */}
-              </div>
-            </div>
-          </div>
+          {/* Legacy content removed - handled by TrifoldTemplateRenderer */}
         </div>
+        )}
 
         {/* Printing Instructions */}
         <div className="max-w-[1100px] mx-auto mb-6 sm:mb-8 px-3 sm:px-4">

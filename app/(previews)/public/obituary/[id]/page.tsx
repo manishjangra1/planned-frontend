@@ -55,6 +55,9 @@ const Page = () => {
     <div className="">
       <HeaderEnhanced />
 
+      {/* Spacer for header height */}
+      <div className="h-[80px] sm:h-[100px] md:h-[120px]" />
+
       <div className="relative">
         {obituary?.type === 'trifold' && (
           <TriFoldObituary data={obituary} loading={loading} isPublic={true} />

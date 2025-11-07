@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Playpen_Sans, Playfair_Display } from "next/font/google";
+import { Geist, Geist_Mono, Playpen_Sans, Playfair_Display, Cormorant_Garamond } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "sonner";
 import { Suspense } from "react";
@@ -23,6 +23,12 @@ const playfairDisplay = Playfair_Display({
   weight: ["600", "700"],
 });
 
+const cormorantGaramond = Cormorant_Garamond({
+  variable: "--font-cormorant-garamond",
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+});
+
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
@@ -42,7 +48,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="scroll-smooth">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} ${playfairDisplay.variable} ${playpenSans.variable} antialiased overflow-x-hidden font-sans`}
+        className={`${geistSans.variable} ${geistMono.variable} ${playfairDisplay.variable} ${playpenSans.variable} ${cormorantGaramond.variable} antialiased overflow-x-hidden font-sans`}
         suppressHydrationWarning
       >
         <StoreProvider>

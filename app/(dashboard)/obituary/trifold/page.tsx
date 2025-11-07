@@ -4,15 +4,17 @@ import { usePageAccess } from '@/app/hooks/usePageAccess';
 import SimpleImageSelector from '@/app/components/obituary/SimpleImageSelector';
 import InputWithLabel from '@/app/components/ui/InputWithLabel';
 import appServiceInstance from '@/app/services/AppServices';
-import { ExternalLink, Tag, User, Calendar } from 'lucide-react';
+import { ExternalLink, Tag, User, Calendar, Palette } from 'lucide-react';
 import Image from 'next/image';
 import React, { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import DebugHelper from './debug-helper';
 import { useSearchParams } from 'next/navigation';
+import { TrifoldTemplateType, TRIFOLD_TEMPLATES, DEFAULT_TEMPLATE } from '@/app/components/obituary/templates/trifoldTemplates';
 
 // Define the exact structure of your trifoldData for better type safety
 interface TrifoldData {
+    template?: TrifoldTemplateType; // Template selection
     page1: {
         section1: {
             bgImg: string;
@@ -81,8 +83,10 @@ const TrifoldObituaryPage = () => {
     const [openGalleryDialog, setOpenGalleryDialog] = useState(false);
     const [currentImageField, setCurrentImageField] = useState<string>('');
     const [obituaryId, setObituaryId] = useState<string | null>(null);
+    const [selectedTemplate, setSelectedTemplate] = useState<TrifoldTemplateType>(DEFAULT_TEMPLATE);
     // Initialize with empty data for new users instead of demo data
     const [trifoldData, setTrifoldData] = useState<TrifoldData>({
+        template: DEFAULT_TEMPLATE,
         page1: {
             section1: { 
                 bgImg: '', 
@@ -192,7 +196,14 @@ const TrifoldObituaryPage = () => {
         }
         
         setIsSaving(true);
-        const payload = { type: 'trifold', content: trifoldData };
+        // Ensure template is included in the payload
+        const payload = { 
+            type: 'trifold', 
+            content: {
+                ...trifoldData,
+                template: selectedTemplate
+            }
+        };
         
         console.log('Submitting obituary data:', payload);
         console.log('Auth token present:', !!token);
@@ -317,6 +328,13 @@ const TrifoldObituaryPage = () => {
                     }
                     if (!loadedData.page1?.section2?.tagline) {
                         loadedData.page1.section2.tagline = '';
+                    }
+                    // Set template if it exists, otherwise use default
+                    if (loadedData.template && Object.keys(TRIFOLD_TEMPLATES).includes(loadedData.template)) {
+                        setSelectedTemplate(loadedData.template);
+                    } else {
+                        loadedData.template = DEFAULT_TEMPLATE;
+                        setSelectedTemplate(DEFAULT_TEMPLATE);
                     }
                     setTrifoldData(loadedData);
                     setObituaryId(trifold[0]._id); // Set the obituary ID for updates
@@ -564,6 +582,51 @@ const TrifoldObituaryPage = () => {
                         <ExternalLink className="w-3 h-3 sm:w-4 sm:h-4 flex-shrink-0" />
                     </div>
                 )}
+            </div>
+
+            {/* Template Selection Section */}
+            <div className="bg-gradient-to-r from-purple-50 to-blue-50 p-4 sm:p-6 rounded-lg shadow-md mb-4 sm:mb-6 border border-purple-100">
+                <div className="flex items-center gap-2 mb-4">
+                    <Palette className="w-5 h-5 text-purple-600" />
+                    <h2 className="text-lg sm:text-xl font-semibold text-gray-800">Choose Design Template</h2>
+                </div>
+                <p className="text-sm text-gray-600 mb-4">Select a design template for your trifold obituary. The content will remain the same, only the visual design will change.</p>
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
+                    {Object.values(TRIFOLD_TEMPLATES).map((template) => (
+                        <button
+                            key={template.id}
+                            onClick={() => {
+                                setSelectedTemplate(template.id);
+                                setTrifoldData(prev => ({ ...prev, template: template.id }));
+                            }}
+                            className={`p-3 sm:p-4 rounded-lg border-2 transition-all duration-200 ${
+                                selectedTemplate === template.id
+                                    ? 'border-purple-600 bg-white shadow-lg scale-105'
+                                    : 'border-gray-200 bg-white hover:border-purple-300 hover:shadow-md'
+                            }`}
+                        >
+                            <div
+                                className="w-full h-16 sm:h-20 rounded mb-2 flex items-center justify-center text-white font-semibold text-xs sm:text-sm"
+                                style={{
+                                    background: `linear-gradient(135deg, ${template.colorScheme.primary} 0%, ${template.colorScheme.secondary} 100%)`,
+                                }}
+                            >
+                                {template.name}
+                            </div>
+                            <p className="text-xs font-medium text-gray-800 mb-1">{template.name}</p>
+                            <p className="text-[10px] text-gray-500 line-clamp-2">{template.description}</p>
+                            {selectedTemplate === template.id && (
+                                <div className="mt-2 flex items-center justify-center">
+                                    <div className="w-5 h-5 rounded-full bg-purple-600 flex items-center justify-center">
+                                        <svg className="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
+                                        </svg>
+                                    </div>
+                                </div>
+                            )}
+                        </button>
+                    ))}
+                </div>
             </div>
 
 

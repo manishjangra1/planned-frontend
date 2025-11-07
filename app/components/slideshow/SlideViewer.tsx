@@ -28,6 +28,100 @@ interface SlideViewerProps {
   transition?: string;
 }
 
+interface ImageWithTextSlideProps {
+  imageUrl: string;
+  alt: string;
+  text: string;
+  imageLoading: boolean;
+  setImageLoading: (loading: boolean) => void;
+  zoom: number;
+  rotation: number;
+}
+
+const ImageWithTextSlide: React.FC<ImageWithTextSlideProps> = ({ 
+  imageUrl, 
+  alt, 
+  text, 
+  imageLoading, 
+  setImageLoading, 
+  zoom, 
+  rotation 
+}) => {
+  const textRef = React.useRef<HTMLParagraphElement>(null);
+  const containerRef = React.useRef<HTMLDivElement>(null);
+
+  React.useEffect(() => {
+    const adjustFontSize = () => {
+      if (!textRef.current || !containerRef.current) return;
+      
+      const container = containerRef.current;
+      const textElement = textRef.current;
+      
+      // Reset to base size
+      textElement.style.fontSize = '';
+      
+      // Get container dimensions
+      const containerHeight = container.clientHeight;
+      const containerWidth = container.clientWidth;
+      
+      // Start with a reasonable font size
+      let fontSize = Math.min(containerWidth * 0.08, containerHeight * 0.1);
+      textElement.style.fontSize = `${fontSize}px`;
+      
+      // Check if text fits, if not, reduce font size
+      while (textElement.scrollHeight > containerHeight && fontSize > 10) {
+        fontSize -= 1;
+        textElement.style.fontSize = `${fontSize}px`;
+      }
+    };
+
+    adjustFontSize();
+    window.addEventListener('resize', adjustFontSize);
+    return () => window.removeEventListener('resize', adjustFontSize);
+  }, [text]);
+
+  return (
+    <div className="w-full h-full flex min-h-0">
+      <div className="w-[70%] h-full flex items-center justify-center bg-gray-900 min-h-0">
+        <img
+          src={imageUrl}
+          alt={alt}
+          className={`max-w-full max-h-full object-contain ${imageLoading ? 'opacity-0' : 'opacity-100'}`}
+          style={{
+            transform: `scale(${zoom}) rotate(${rotation}deg)`,
+            transition: 'transform 0.3s ease, opacity 0.5s ease'
+          }}
+          onLoad={() => setImageLoading(false)}
+        />
+      </div>
+      <div 
+        ref={containerRef}
+        className="w-[30%] h-full flex items-stretch p-4 sm:p-6 md:p-8 lg:p-10 bg-gradient-to-br from-white/98 via-gray-50/95 to-gray-100/95 backdrop-blur-md shadow-inner min-h-0 overflow-hidden"
+      >
+        <div className="slideshow-text-container w-full h-full">
+          <p 
+            ref={textRef}
+            className="slideshow-text-content text-gray-900 leading-tight sm:leading-snug whitespace-pre-wrap break-words font-bold tracking-wide drop-shadow-md text-center m-0" 
+            style={{ 
+              fontFamily: 'var(--font-cormorant-garamond), "Cormorant Garamond", "Garamond", "Palatino Linotype", "Book Antiqua", Palatino, serif',
+              lineHeight: '1.4',
+              wordBreak: 'break-word',
+              overflowWrap: 'break-word',
+              hyphens: 'auto',
+              display: 'block',
+              width: '100%',
+              maxWidth: '100%',
+              overflow: 'hidden'
+            }}
+          >
+            {text}
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 const SlideViewer: React.FC<SlideViewerProps> = ({
   slides,
   currentSlide,
@@ -177,27 +271,15 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
                       </div>
                     )}
                     {slides[currentSlide]?.slideText ? (
-                      <div className="w-full h-full flex">
-                        <div className="w-[70%] h-full flex items-center justify-center bg-gray-900">
-                          <img
-                            src={slides[currentSlide]?.downloadUrl}
-                            alt={slides[currentSlide]?.title || 'Slide'}
-                            className={`max-w-full max-h-full object-contain ${imageLoading ? 'opacity-0' : 'opacity-100'}`}
-                            style={{
-                              transform: `scale(${zoom}) rotate(${rotation}deg)`,
-                              transition: 'transform 0.3s ease, opacity 0.5s ease'
-                            }}
-                            onLoad={() => setImageLoading(false)}
-                          />
-                        </div>
-                        <div className="w-[30%] h-full flex items-center justify-center p-6 bg-gradient-to-br from-white/95 to-gray-100/95 backdrop-blur-sm">
-                          <div className="w-full max-h-full overflow-y-auto">
-                            <p className="text-gray-800 text-base md:text-lg leading-relaxed whitespace-pre-wrap break-words">
-                              {slides[currentSlide]?.slideText}
-                            </p>
-                          </div>
-                        </div>
-                      </div>
+                      <ImageWithTextSlide
+                        imageUrl={slides[currentSlide]?.downloadUrl}
+                        alt={slides[currentSlide]?.title || 'Slide'}
+                        text={slides[currentSlide]?.slideText || ''}
+                        imageLoading={imageLoading}
+                        setImageLoading={setImageLoading}
+                        zoom={zoom}
+                        rotation={rotation}
+                      />
                     ) : (
                       <img
                         src={slides[currentSlide]?.downloadUrl}

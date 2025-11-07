@@ -8,6 +8,8 @@ import QRCode from 'react-qr-code';
 import TrifoldPDFGenerator from './TrifoldPDFGenerator';
 import TrackedPDFDownload from './TrackedPDFDownload';
 import { urlService } from '@/app/utils/urlService';
+import TrifoldTemplateRenderer from '@/app/components/obituary/templates/TrifoldTemplateRenderer';
+import { TrifoldTemplateType, DEFAULT_TEMPLATE, TRIFOLD_TEMPLATES } from '@/app/components/obituary/templates/trifoldTemplates';
 
 export default function EnhancedTrifold({ data, loading }: any) {
     const printRef = useRef<HTMLDivElement>(null);
@@ -73,6 +75,12 @@ export default function EnhancedTrifold({ data, loading }: any) {
             </div>
         );
 
+    // Get template from data or use default
+    const template: TrifoldTemplateType = (data?.content?.template && 
+        Object.keys(TRIFOLD_TEMPLATES).includes(data.content.template)) 
+        ? data.content.template 
+        : DEFAULT_TEMPLATE;
+
     // Use actual data without demo fallbacks for new users
     const defaultContent = {
         page1: {
@@ -87,6 +95,8 @@ export default function EnhancedTrifold({ data, loading }: any) {
                 service: data?.content?.page1?.section2?.service || "",
                 location: data?.content?.page1?.section2?.location || "",
                 eventList: data?.content?.page1?.section2?.eventList?.length > 0 ? data?.content?.page1?.section2?.eventList : [],
+                pallbearers: data?.content?.page1?.section2?.pallbearers || [],
+                survivedBy: data?.content?.page1?.section2?.survivedBy || "",
                 acknowledgement: data?.content?.page1?.section2?.acknowledgement || "",
                 tagline: data?.content?.page1?.section2?.tagline || ""
             },
@@ -304,7 +314,39 @@ export default function EnhancedTrifold({ data, loading }: any) {
 
             {/* Content wrapper for PDF generation */}
             <div ref={contentRef}>
-                {/* OUTSIDE PANELS (When Folded) */}
+                {/* Use Template Renderer - handle page navigation for mobile/tablet */}
+                {(isMobile || isTablet) ? (
+                    <>
+                        {currentPage === 0 && (
+                            <TrifoldTemplateRenderer
+                                template={template}
+                                content={content}
+                                publicSlug={data?.publicSlug}
+                                type={data?.type}
+                                showPage="outside"
+                            />
+                        )}
+                        {currentPage === 1 && (
+                            <TrifoldTemplateRenderer
+                                template={template}
+                                content={content}
+                                publicSlug={data?.publicSlug}
+                                type={data?.type}
+                                showPage="inside"
+                            />
+                        )}
+                    </>
+                ) : (
+                    <TrifoldTemplateRenderer
+                        template={template}
+                        content={content}
+                        publicSlug={data?.publicSlug}
+                        type={data?.type}
+                        showPage="both"
+                    />
+                )}
+                {/* Legacy rendering for reference - can be removed after testing */}
+                {false && (
                 <div 
                     ref={printRef}
                     className={`print-container trifold-outside-panel trifold-responsive bg-white mx-auto mb-8 shadow-xl ${(isMobile || isTablet) && currentPage !== 0 ? 'hidden' : ''}`}
@@ -619,303 +661,7 @@ export default function EnhancedTrifold({ data, loading }: any) {
                     </div>
                 </div>
             </div>
-
-            {/* INSIDE PANELS (When Opened) */}
-            <div 
-                className={`print-container trifold-inside-panel trifold-responsive bg-white mx-auto shadow-xl ${(isMobile || isTablet) && currentPage !== 1 ? 'hidden' : ''}`}
-                style={{
-                    width: '11in',
-                    height: '8.5in',
-                    position: 'relative',
-                    overflow: 'visible',
-                    pageBreakBefore: 'always'
-                }}
-            >
-                <div className="absolute top-2 left-2 text-xs text-gray-400 no-print">INSIDE (when opened)</div>
-                
-                {/* Three Panels Layout - INSIDE */}
-                <div 
-                    className="trifold-grid"
-                    style={{
-                        display: 'grid',
-                        gridTemplateColumns: '1fr 1fr 1fr',
-                        height: '100%',
-                        width: '100%'
-                    }}
-                >
-                    {/* Panel 1 - Left (Order of Service) */}
-                    <div 
-                        className="trifold-panel"
-                        style={{
-                            padding: '0.5in',
-                            backgroundColor: 'white',
-                            borderRight: '1px dashed #ddd'
-                        }}
-                    >
-                        <h2 style={{
-                            fontFamily: "'Playfair Display', serif",
-                            fontSize: '22pt',
-                            color: '#425586',
-                            marginBottom: '0.25in',
-                            textAlign: 'center',
-                            borderBottom: '2px solid #425586',
-                            paddingBottom: '0.125in'
-                        }}>
-                            Order of Service
-                        </h2>
-                        
-                        <div style={{
-                            backgroundColor: '#f8f9fa',
-                            padding: '0.25in',
-                            borderRadius: '8px',
-                            marginBottom: '0.25in'
-                        }}>
-                            <p style={{ fontSize: '10pt', marginBottom: '6pt' }}>
-                                <strong style={{ color: '#425586' }}>Date:</strong> {content.page1.section2.date}
-                            </p>
-                            <p style={{ fontSize: '10pt', marginBottom: '6pt' }}>
-                                <strong style={{ color: '#425586' }}>Visitation:</strong> {content.page1.section2.visitation}
-                            </p>
-                            <p style={{ fontSize: '10pt', marginBottom: '6pt' }}>
-                                <strong style={{ color: '#425586' }}>Service:</strong> {content.page1.section2.service}
-                            </p>
-                            <p style={{ fontSize: '10pt' }}>
-                                <strong style={{ color: '#425586' }}>Location:</strong><br/>{content.page1.section2.location}
-                            </p>
-                        </div>
-
-                        <div style={{ marginTop: '0.25in' }}>
-                            <h3 style={{
-                                fontSize: '14pt',
-                                color: '#425586',
-                                marginBottom: '0.125in',
-                                borderBottom: '1px solid #ddd',
-                                paddingBottom: '4pt'
-                            }}>
-                                Program
-                            </h3>
-                            {content.page1.section2.eventList.map((item: any, index: number) => (
-                                <div key={index} style={{ 
-                                    marginBottom: '0.125in',
-                                    padding: '8pt',
-                                    backgroundColor: index % 2 === 0 ? '#f8f9fa' : 'white',
-                                    borderRadius: '4px'
-                                }}>
-                                    <p style={{ 
-                                        fontSize: '11pt', 
-                                        fontWeight: 'bold', 
-                                        color: '#425586',
-                                        marginBottom: '2pt'
-                                    }}>
-                                        {item.label}
-                                    </p>
-                                    <p style={{ 
-                                        fontSize: '9pt', 
-                                        color: '#666',
-                                        paddingLeft: '0.125in'
-                                    }}>
-                                        {item.description}
-                                    </p>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-
-                    {/* Panel 2 - Center (Life Story) */}
-                    <div 
-                        className="trifold-panel"
-                        style={{
-                            padding: '0.5in',
-                            backgroundColor: '#fafafa',
-                            borderRight: '1px dashed #ddd'
-                        }}
-                    >
-                        <h2 style={{
-                            fontFamily: "'Playfair Display', serif",
-                            fontSize: '22pt',
-                            color: '#425586',
-                            marginBottom: '0.25in',
-                            textAlign: 'center'
-                        }}>
-                            {content.page2.section1.heading}
-                        </h2>
-
-                        {/* Photos */}
-                        <div style={{
-                            display: 'grid',
-                            gridTemplateColumns: '1fr 1fr',
-                            gap: '0.125in',
-                            marginBottom: '0.25in'
-                        }}>
-                            <div style={{
-                                border: '3px solid white',
-                                borderRadius: '4px',
-                                overflow: 'hidden',
-                                height: '1.25in',
-                                boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
-                            }}>
-                                <Image
-                                    src={content.page2.section1.bgImg1 || "https://placehold.co/150x150/png"}
-                                    alt="Memory"
-                                    width={150}
-                                    height={150}
-                                    style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                                />
-                            </div>
-                            <div style={{
-                                border: '3px solid white',
-                                borderRadius: '4px',
-                                overflow: 'hidden',
-                                height: '1.25in',
-                                boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
-                            }}>
-                                <Image
-                                    src={content.page2.section1.bgImg2 || "https://placehold.co/150x150/png"}
-                                    alt="Memory"
-                                    width={150}
-                                    height={150}
-                                    style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                                />
-                            </div>
-                        </div>
-
-                        <p style={{
-                            fontSize: '10pt',
-                            lineHeight: '1.5',
-                            textAlign: 'justify',
-                            color: '#333',
-                            marginBottom: '0.25in'
-                        }}>
-                            {content.page2.section1.description}
-                        </p>
-
-                        <div style={{
-                            borderTop: '1px solid #ddd',
-                            paddingTop: '0.125in'
-                        }}>
-                            <h3 style={{
-                                fontSize: '14pt',
-                                color: '#425586',
-                                marginBottom: '0.125in',
-                                textAlign: 'center'
-                            }}>
-                                {content.page2.section2.heading}
-                            </h3>
-                            <p style={{
-                                fontSize: '9pt',
-                                lineHeight: '1.4',
-                                color: '#333',
-                                textAlign: 'justify'
-                            }}>
-                                {content.page2.section2.description}
-                            </p>
-                        </div>
-                    </div>
-
-                    {/* Panel 3 - Right (Family & Photos) */}
-                    <div 
-                        className="trifold-panel"
-                        style={{
-                            padding: '0.5in',
-                            backgroundColor: 'white'
-                        }}
-                    >
-                        <h2 style={{
-                            fontFamily: "'Playfair Display', serif",
-                            fontSize: '22pt',
-                            color: '#425586',
-                            marginBottom: '0.25in',
-                            textAlign: 'center'
-                        }}>
-                            Celebrating a Beautiful Life
-                        </h2>
-
-                        {/* Description */}
-                        <p style={{
-                            fontSize: '10pt',
-                            fontStyle: 'italic',
-                            textAlign: 'center',
-                            color: '#666',
-                            marginBottom: '0.25in',
-                            padding: '0 0.25in'
-                        }}>
-                            {content.page1.section3.description}
-                        </p>
-
-                        {/* Photo Gallery */}
-                        <div style={{
-                            display: 'grid',
-                            gridTemplateColumns: '1fr',
-                            gap: '0.125in',
-                            marginBottom: '0.25in'
-                        }}>
-                            <div style={{
-                                width: '2.5in',
-                                height: '2in',
-                                margin: '0 auto',
-                                borderRadius: '8px',
-                                overflow: 'hidden',
-                                boxShadow: '0 4px 6px rgba(0,0,0,0.1)'
-                            }}>
-                                <Image
-                                    src={content.page2.section2.bgImg || "https://placehold.co/250x250/png"}
-                                    alt="Family"
-                                    width={250}
-                                    height={200}
-                                    style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                                />
-                            </div>
-                        </div>
-
-                        {/* Family Section */}
-                        <div style={{
-                            backgroundColor: '#f8f9fa',
-                            padding: '0.25in',
-                            borderRadius: '8px',
-                            marginTop: '0.25in'
-                        }}>
-                            <h3 style={{
-                                fontSize: '14pt',
-                                color: '#425586',
-                                marginBottom: '0.125in',
-                                textAlign: 'center'
-                            }}>
-                                Survived By
-                            </h3>
-                            <p style={{
-                                fontSize: '9pt',
-                                lineHeight: '1.4',
-                                color: '#333',
-                                textAlign: 'center'
-                            }}>
-                                {/* Her loving husband of 45 years, Robert Thompson<br/>
-                                Children: Michael (Lisa), Sarah (James), Emily (David)<br/>
-                                Five beloved grandchildren<br/>
-                                Sister: Margaret Anderson<br/>
-                                And many loving relatives and friends */}
-                                {content.page1.section2.survivedBy || "Details of surviving family will appear here."}
-                            </p>
-                        </div>
-
-                        {/* Final Message */}
-                        <div style={{
-                            marginTop: '0.25in',
-                            padding: '0.125in',
-                            borderTop: '1px solid #ddd',
-                            textAlign: 'center'
-                        }}>
-                            <p style={{
-                                fontSize: '10pt',
-                                fontStyle: 'italic',
-                                color: '#425586'
-                            }}>
-                                {/* "Her memory will forever be<br/>a blessing to all who knew her" */}
-                                {`"${content.page1.section2.tagline}"`}
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            )}
 
             {/* Instructions for Users */}
             <div className="no-print max-w-7xl mx-auto mt-4 sm:mt-6 bg-blue-50 rounded-lg p-3 sm:p-4 border border-blue-200">

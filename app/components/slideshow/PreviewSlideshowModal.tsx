@@ -276,26 +276,83 @@ const PreviewSlideshowModal: React.FC<PreviewSlideshowModalProps> = ({
     const currentSlideData = enhancedSlides[currentSlide]
     const variant = getTransitionVariant(slideshowData.slideShowMetaData.transition || 'zoom')
 
+    // Component for image with text that auto-adjusts font size
+    const ImageWithTextAutoSize: React.FC<{ slide: MediaItem }> = ({ slide }) => {
+        const textRef = useRef<HTMLParagraphElement>(null);
+        const containerRef = useRef<HTMLDivElement>(null);
+
+        useEffect(() => {
+            const adjustFontSize = () => {
+                if (!textRef.current || !containerRef.current) return;
+                
+                const container = containerRef.current;
+                const textElement = textRef.current;
+                
+                // Reset to base size
+                textElement.style.fontSize = '';
+                
+                // Get container dimensions
+                const containerHeight = container.clientHeight;
+                const containerWidth = container.clientWidth;
+                
+                // Start with a reasonable font size
+                let fontSize = Math.min(containerWidth * 0.08, containerHeight * 0.1);
+                textElement.style.fontSize = `${fontSize}px`;
+                
+                // Check if text fits, if not, reduce font size
+                while (textElement.scrollHeight > containerHeight && fontSize > 10) {
+                    fontSize -= 1;
+                    textElement.style.fontSize = `${fontSize}px`;
+                }
+            };
+
+            adjustFontSize();
+            window.addEventListener('resize', adjustFontSize);
+            return () => window.removeEventListener('resize', adjustFontSize);
+        }, [slide.slideText]);
+
+        return (
+            <div className="w-full h-full flex min-h-0">
+                <div className="w-[70%] h-full flex items-center justify-center bg-gray-900 min-h-0">
+                    <img
+                        src={slide.downloadUrl || "/placeholder.svg"}
+                        alt={slide.title || "Slide"}
+                        className="max-w-full max-h-full object-contain"
+                    />
+                </div>
+                <div 
+                    ref={containerRef}
+                    className="w-[30%] h-full flex items-stretch p-4 sm:p-6 md:p-8 lg:p-10 bg-gradient-to-br from-white/98 via-gray-50/95 to-gray-100/95 backdrop-blur-md shadow-inner min-h-0 overflow-hidden"
+                >
+                    <div className="slideshow-text-container w-full h-full">
+                        <p 
+                            ref={textRef}
+                            className="slideshow-text-content text-gray-900 leading-tight sm:leading-snug whitespace-pre-wrap break-words font-bold tracking-wide drop-shadow-md text-center m-0" 
+                            style={{ 
+                                fontFamily: 'var(--font-cormorant-garamond), "Cormorant Garamond", "Garamond", "Palatino Linotype", "Book Antiqua", Palatino, serif',
+                                lineHeight: '1.4',
+                                wordBreak: 'break-word',
+                                overflowWrap: 'break-word',
+                                hyphens: 'auto',
+                                display: 'block',
+                                width: '100%',
+                                maxWidth: '100%',
+                                overflow: 'hidden'
+                            }}
+                        >
+                            {slide.slideText}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        );
+    };
+
     const renderMedia = (slide: MediaItem) => {
         switch (slide.fileType) {
             case "image":
                 return slide.slideText ? (
-                    <div className="w-full h-full flex">
-                        <div className="w-[70%] h-full flex items-center justify-center bg-gray-900">
-                            <img
-                                src={slide.downloadUrl || "/placeholder.svg"}
-                                alt={slide.title || "Slide"}
-                                className="max-w-full max-h-full object-contain"
-                            />
-                        </div>
-                        <div className="w-[30%] h-full flex items-center justify-center p-6 bg-gradient-to-br from-white/95 to-gray-100/95 backdrop-blur-sm">
-                            <div className="w-full max-h-full overflow-y-auto">
-                                <p className="text-gray-800 text-base md:text-lg leading-relaxed whitespace-pre-wrap break-words">
-                                    {slide.slideText}
-                                </p>
-                            </div>
-                        </div>
-                    </div>
+                    <ImageWithTextAutoSize slide={slide} />
                 ) : (
                     <img
                         src={slide.downloadUrl || "/placeholder.svg"}

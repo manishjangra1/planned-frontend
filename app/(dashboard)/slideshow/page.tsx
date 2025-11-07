@@ -50,6 +50,7 @@ interface SlideshowMetaData {
   duration: string;
   transition: string;
   backgroundMusic: MediaItem[];
+  textBackgroundColor?: string;
 }
 
 interface SlideshowData {
@@ -80,6 +81,7 @@ const SlideshowPage: React.FC = () => {
       duration: '3',
       transition: 'fade',
       backgroundMusic: [],
+      textBackgroundColor: '#0d1324',
     },
   });
   const [slideshowId, setSlideshowId] = useState('');
@@ -321,7 +323,10 @@ const SlideshowPage: React.FC = () => {
             title: slideshow.title || '',
             description: slideshow.description || '',
             mediaIds: mediaWithText,
-            slideShowMetaData: slideshow.slideshowMetaData || prev.slideShowMetaData,
+            slideShowMetaData: {
+              ...(slideshow.slideshowMetaData || prev.slideShowMetaData),
+              textBackgroundColor: slideshow.slideshowMetaData?.textBackgroundColor || prev.slideShowMetaData?.textBackgroundColor || '#0d1324',
+            },
           }));
         }
       }
@@ -759,6 +764,7 @@ const SlideshowPage: React.FC = () => {
               viewMode={viewMode}
               isPlaying={isPlaying}
               transition={slideshowData.slideShowMetaData.transition}
+              textBackgroundColor={slideshowData.slideShowMetaData.textBackgroundColor}
             />
           </div>
 

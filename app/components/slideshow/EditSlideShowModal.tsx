@@ -190,7 +190,47 @@ const EditSlideshowModal: React.FC<EditSlideshowModalProps> = ({
                                         <option value="flip">Flip</option>
                                     </select>
                                 </div>
-
+                            </div>
+                            {/* Text Background Color */}
+                            <div className="mt-4">
+                                <label className="flex text-sm font-medium text-gray-700 mb-2 items-center">
+                                    <Palette className="w-4 h-4 mr-1 text-gray-500" />
+                                    Text Background Color
+                                </label>
+                                <div className="flex items-center gap-3">
+                                    <input
+                                        type="color"
+                                        value={allData?.slideShowMetaData?.textBackgroundColor || '#0d1324'}
+                                        onChange={(e) =>
+                                            setAllData((prev: any) => ({
+                                                ...prev,
+                                                slideShowMetaData: {
+                                                    ...prev.slideShowMetaData,
+                                                    textBackgroundColor: e.target.value
+                                                },
+                                            }))
+                                        }
+                                        className="w-16 h-12 rounded-lg border border-gray-300 cursor-pointer"
+                                    />
+                                    <input
+                                        type="text"
+                                        value={allData?.slideShowMetaData?.textBackgroundColor || '#0d1324'}
+                                        onChange={(e) =>
+                                            setAllData((prev: any) => ({
+                                                ...prev,
+                                                slideShowMetaData: {
+                                                    ...prev.slideShowMetaData,
+                                                    textBackgroundColor: e.target.value
+                                                },
+                                            }))
+                                        }
+                                        placeholder="#0d1324"
+                                        className="flex-1 px-4 py-3 bg-blue-50/40 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all"
+                                    />
+                                </div>
+                                <p className="text-xs text-gray-500 mt-2">
+                                    Choose the background color for text panels when images have text added.
+                                </p>
                             </div>
                             {/* Background Music */}
                             <div className="space-y-4 mt-4">

@@ -21,6 +21,7 @@ interface SlideshowMetaData {
     duration: string
     transition: string
     backgroundMusic?: MediaItem[]
+    textBackgroundColor?: string
     media?: Array<{
         mediaId: string | { _id: string } | { $oid: string }
         order?: number
@@ -277,7 +278,7 @@ const PreviewSlideshowModal: React.FC<PreviewSlideshowModalProps> = ({
     const variant = getTransitionVariant(slideshowData.slideShowMetaData.transition || 'zoom')
 
     // Component for image with text that auto-adjusts font size
-    const ImageWithTextAutoSize: React.FC<{ slide: MediaItem }> = ({ slide }) => {
+    const ImageWithTextAutoSize: React.FC<{ slide: MediaItem; textBackgroundColor?: string }> = ({ slide, textBackgroundColor = '#0d1324' }) => {
         const textRef = useRef<HTMLParagraphElement>(null);
         const containerRef = useRef<HTMLDivElement>(null);
 
@@ -296,11 +297,11 @@ const PreviewSlideshowModal: React.FC<PreviewSlideshowModalProps> = ({
                 const containerWidth = container.clientWidth;
                 
                 // Start with a reasonable font size
-                let fontSize = Math.min(containerWidth * 0.08, containerHeight * 0.1);
+                let fontSize = Math.min(containerWidth * 0.1, containerHeight * 0.5);
                 textElement.style.fontSize = `${fontSize}px`;
                 
                 // Check if text fits, if not, reduce font size
-                while (textElement.scrollHeight > containerHeight && fontSize > 10) {
+                while (textElement.scrollHeight > containerHeight && fontSize > 14) {
                     fontSize -= 1;
                     textElement.style.fontSize = `${fontSize}px`;
                 }
@@ -312,32 +313,31 @@ const PreviewSlideshowModal: React.FC<PreviewSlideshowModalProps> = ({
         }, [slide.slideText]);
 
         return (
-            <div className="w-full h-full flex min-h-0">
-                <div className="w-[70%] h-full flex items-center justify-center bg-gray-900 min-h-0">
+            <div className="w-full h-full flex min-h-0 rounded-2xl overflow-hidden bg-black">
+                <div className="relative flex-[0_0_70%] h-full">
                     <img
                         src={slide.downloadUrl || "/placeholder.svg"}
                         alt={slide.title || "Slide"}
-                        className="max-w-full max-h-full object-contain"
+                        className="absolute inset-0 w-full h-full object-cover"
                     />
+                    <div className="absolute inset-0 bg-gradient-to-tr from-black/30 via-transparent to-black/25" />
                 </div>
-                <div 
+
+                <div
                     ref={containerRef}
-                    className="w-[30%] h-full flex items-stretch p-4 sm:p-6 md:p-8 lg:p-10 bg-gradient-to-br from-white/98 via-gray-50/95 to-gray-100/95 backdrop-blur-md shadow-inner min-h-0 overflow-hidden"
+                    className="flex-[0_0_30%] h-full flex items-center justify-center p-4 sm:p-6 md:p-8"
+                    style={{ backgroundColor: textBackgroundColor }}
                 >
-                    <div className="slideshow-text-container w-full h-full">
-                        <p 
+                    <div className="w-full h-full rounded-2xl p-4 sm:p-6 md:p-8 overflow-hidden">
+                        <p
                             ref={textRef}
-                            className="slideshow-text-content text-gray-900 leading-tight sm:leading-snug whitespace-pre-wrap break-words font-bold tracking-wide drop-shadow-md text-center m-0" 
-                            style={{ 
-                                fontFamily: 'var(--font-cormorant-garamond), "Cormorant Garamond", "Garamond", "Palatino Linotype", "Book Antiqua", Palatino, serif',
-                                lineHeight: '1.4',
+                            className="text-white font-semibold leading-snug whitespace-pre-wrap break-words text-center tracking-wide drop-shadow-[0_6px_18px_rgba(0,0,0,0.55)]"
+                            style={{
+                                fontFamily: 'var(--font-custom-playfair), "Playfair Display", "Cormorant Garamond", serif',
+                                lineHeight: '1.3',
                                 wordBreak: 'break-word',
                                 overflowWrap: 'break-word',
-                                hyphens: 'auto',
-                                display: 'block',
-                                width: '100%',
-                                maxWidth: '100%',
-                                overflow: 'hidden'
+                                hyphens: 'auto'
                             }}
                         >
                             {slide.slideText}
@@ -352,7 +352,7 @@ const PreviewSlideshowModal: React.FC<PreviewSlideshowModalProps> = ({
         switch (slide.fileType) {
             case "image":
                 return slide.slideText ? (
-                    <ImageWithTextAutoSize slide={slide} />
+                    <ImageWithTextAutoSize slide={slide} textBackgroundColor={slideshowData.slideShowMetaData.textBackgroundColor} />
                 ) : (
                     <img
                         src={slide.downloadUrl || "/placeholder.svg"}

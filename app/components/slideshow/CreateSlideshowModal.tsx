@@ -20,7 +20,8 @@ interface MediaItem {
 interface SlideshowMetaData {
   duration: string;
   transition: string;
-  backgroundMusic: MediaItem[],
+  backgroundMusic: MediaItem[];
+  textBackgroundColor?: string;
 }
 
 interface SlideshowData {
@@ -244,6 +245,40 @@ const CreateSlideshowModal: React.FC<CreateSlideshowModalProps> = ({
                   className="w-full px-4 py-3 bg-blue-50/40 border border-gray-200 rounded-xl focus:outline-none transition-all"
                 />
               </div>
+            </div>
+            <div className="mt-4">
+              <label className="text-sm font-medium text-gray-700 mb-2 flex items-center">
+                <Palette className="w-4 h-4 mr-1 text-gray-500" />
+                Text Background Color
+              </label>
+              <div className="flex items-center gap-3">
+                <input
+                  type="color"
+                  value={slideshowData.slideShowMetaData.textBackgroundColor || '#0d1324'}
+                  onChange={(e) =>
+                    setSlideshowData((prev) => ({
+                      ...prev,
+                      slideShowMetaData: { ...prev.slideShowMetaData, textBackgroundColor: e.target.value },
+                    }))
+                  }
+                  className="w-16 h-12 rounded-lg border border-gray-300 cursor-pointer"
+                />
+                <input
+                  type="text"
+                  value={slideshowData.slideShowMetaData.textBackgroundColor || '#0d1324'}
+                  onChange={(e) =>
+                    setSlideshowData((prev) => ({
+                      ...prev,
+                      slideShowMetaData: { ...prev.slideShowMetaData, textBackgroundColor: e.target.value },
+                    }))
+                  }
+                  placeholder="#0d1324"
+                  className="flex-1 px-4 py-3 bg-blue-50/40 border border-gray-200 rounded-xl focus:outline-none transition-all"
+                />
+              </div>
+              <p className="text-xs text-gray-500 mt-2">
+                Choose the background color for text panels when images have text added.
+              </p>
             </div>
           </div>
 

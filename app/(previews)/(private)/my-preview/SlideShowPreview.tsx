@@ -19,6 +19,7 @@ interface SlideshowMetaData {
   duration: string;
   transition: string;
   backgroundMusic?: MediaItem[];
+  textBackgroundColor?: string;
   media?: Array<{
     mediaId: string | { _id: string } | { $oid: string };
     order?: number;
@@ -76,32 +77,29 @@ interface ImageWithTextProps {
   imageUrl: string;
   alt: string;
   text: string;
+  textBackgroundColor?: string;
 }
 
-const ImageWithText: React.FC<ImageWithTextProps> = ({ imageUrl, alt, text }) => {
+const ImageWithText: React.FC<ImageWithTextProps> = ({ imageUrl, alt, text, textBackgroundColor = '#0d1324' }) => {
   const textRef = React.useRef<HTMLParagraphElement>(null);
   const containerRef = React.useRef<HTMLDivElement>(null);
 
   React.useEffect(() => {
     const adjustFontSize = () => {
       if (!textRef.current || !containerRef.current) return;
-      
+
       const container = containerRef.current;
       const textElement = textRef.current;
-      
-      // Reset to base size
+
       textElement.style.fontSize = '';
-      
-      // Get container dimensions
+
       const containerHeight = container.clientHeight;
       const containerWidth = container.clientWidth;
-      
-      // Start with a reasonable font size
-      let fontSize = Math.min(containerWidth * 0.08, containerHeight * 0.1);
+
+      let fontSize = Math.min(containerWidth * 0.1, containerHeight * 0.5);
       textElement.style.fontSize = `${fontSize}px`;
-      
-      // Check if text fits, if not, reduce font size
-      while (textElement.scrollHeight > containerHeight && fontSize > 10) {
+
+      while (textElement.scrollHeight > containerHeight && fontSize > 14) {
         fontSize -= 1;
         textElement.style.fontSize = `${fontSize}px`;
       }
@@ -113,32 +111,31 @@ const ImageWithText: React.FC<ImageWithTextProps> = ({ imageUrl, alt, text }) =>
   }, [text]);
 
   return (
-    <div className="w-full h-full flex min-h-0">
-      <div className="w-[70%] h-full flex items-center justify-center bg-gray-900 min-h-0">
+    <div className="w-full h-full flex min-h-0 rounded-2xl overflow-hidden bg-black">
+      <div className="relative flex-[0_0_70%] h-full">
         <img
           src={imageUrl}
           alt={alt}
-          className="max-w-full max-h-full object-contain"
+          className="absolute inset-0 w-full h-full object-cover"
         />
+        <div className="absolute inset-0 bg-gradient-to-tr from-black/30 via-transparent to-black/25" />
       </div>
-      <div 
+
+      <div
         ref={containerRef}
-        className="w-[30%] h-full flex items-stretch p-4 sm:p-6 md:p-8 lg:p-10 bg-gradient-to-br from-white/98 via-gray-50/95 to-gray-100/95 backdrop-blur-md shadow-inner min-h-0 overflow-hidden"
+        className="flex-[0_0_30%] h-full flex items-center justify-center p-4 sm:p-6 md:p-8"
+        style={{ backgroundColor: textBackgroundColor }}
       >
-        <div className="slideshow-text-container w-full h-full">
-          <p 
+        <div className="w-full h-full rounded-2xl p-4 sm:p-6 md:p-8 overflow-hidden">
+          <p
             ref={textRef}
-            className="slideshow-text-content text-gray-900 leading-tight sm:leading-snug whitespace-pre-wrap break-words font-bold tracking-wide drop-shadow-md text-center m-0" 
-            style={{ 
-              fontFamily: 'var(--font-cormorant-garamond), "Cormorant Garamond", "Garamond", "Palatino Linotype", "Book Antiqua", Palatino, serif',
-              lineHeight: '1.4',
+            className="text-white font-semibold leading-snug whitespace-pre-wrap break-words text-center tracking-wide drop-shadow-[0_6px_18px_rgba(0,0,0,0.55)]"
+            style={{
+              fontFamily: 'var(--font-custom-playfair), "Playfair Display", "Cormorant Garamond", serif',
+              lineHeight: '1.3',
               wordBreak: 'break-word',
               overflowWrap: 'break-word',
-              hyphens: 'auto',
-              display: 'block',
-              width: '100%',
-              maxWidth: '100%',
-              overflow: 'hidden'
+              hyphens: 'auto'
             }}
           >
             {text}
@@ -224,6 +221,7 @@ const SlideShowPreview: React.FC<SimpleSlideshowProps> = ({
               imageUrl={slide.downloadUrl}
               alt={slide.title || 'Slide'}
               text={slide.slideText}
+              textBackgroundColor={slideshowData.slideshowMetaData.textBackgroundColor}
             />
           );
         }

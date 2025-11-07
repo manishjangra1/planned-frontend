@@ -85,8 +85,11 @@ export default function EnhancedTrifold({ data, loading }: any) {
     const defaultContent = {
         page1: {
             section1: {
-                bgImg: data?.content?.page1?.section1?.bgImg || "",
-                tagQuote: data?.content?.page1?.section1?.tagQuote || ""
+                intermentTitle: data?.content?.page1?.section1?.intermentTitle || "",
+                intermentLocationName: data?.content?.page1?.section1?.intermentLocationName || "",
+                intermentAddress: data?.content?.page1?.section1?.intermentAddress || "",
+                receptionDetails: data?.content?.page1?.section1?.receptionDetails || "",
+                finalMessage: data?.content?.page1?.section1?.finalMessage || ""
             },
             section2: {
                 heading: data?.content?.page1?.section2?.heading || "",
@@ -97,12 +100,13 @@ export default function EnhancedTrifold({ data, loading }: any) {
                 eventList: data?.content?.page1?.section2?.eventList?.length > 0 ? data?.content?.page1?.section2?.eventList : [],
                 pallbearers: data?.content?.page1?.section2?.pallbearers || [],
                 survivedBy: data?.content?.page1?.section2?.survivedBy || "",
-                acknowledgement: data?.content?.page1?.section2?.acknowledgement || "",
-                tagline: data?.content?.page1?.section2?.tagline || ""
+                precededBy: data?.content?.page1?.section2?.precededBy || "",
+                acknowledgement: data?.content?.page1?.section2?.acknowledgement || ""
             },
             section3: {
                 name: data?.content?.page1?.section3?.name || "",
-                description: data?.content?.page1?.section3?.description || "",
+                bibleVerse: data?.content?.page1?.section3?.bibleVerse || "",
+                bibleVerseReference: data?.content?.page1?.section3?.bibleVerseReference || "",
                 bgImg: data?.content?.page1?.section3?.bgImg || "",
                 DOB: data?.content?.page1?.section3?.DOB || "",
                 DOD: data?.content?.page1?.section3?.DOD || ""
@@ -121,10 +125,9 @@ export default function EnhancedTrifold({ data, loading }: any) {
                 description: data?.content?.page2?.section2?.description || ""
             },
             section3: {
-                heading: data?.content?.page2?.section3?.heading || "",
-                description: data?.content?.page2?.section3?.description || "",
-                bgImg1: data?.content?.page2?.section3?.bgImg1 || "",
-                bgImg2: data?.content?.page2?.section3?.bgImg2 || ""
+                title: data?.content?.page2?.section3?.title || "",
+                content: data?.content?.page2?.section3?.content || "",
+                author: data?.content?.page2?.section3?.author || ""
             }
         }
     };
@@ -164,141 +167,6 @@ export default function EnhancedTrifold({ data, loading }: any) {
                     </div>
                 </div>
             </div>
-
-            {/* Print Styles */}
-            <style jsx global>{`
-                @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Open+Sans:wght@300;400;600&display=swap');
-                
-                /* Responsive breakpoints */
-                @media (max-width: 767px) {
-                    .trifold-responsive {
-                        width: 100% !important;
-                        max-width: 100vw !important;
-                        height: auto !important;
-                        margin: 0 !important;
-                        padding: 0 !important;
-                    }
-                    
-                    .trifold-panel {
-                        width: 100% !important;
-                        height: auto !important;
-                        min-height: 60vh !important;
-                        margin-bottom: 1rem !important;
-                    }
-                    
-                    .trifold-grid {
-                        display: block !important;
-                        grid-template-columns: none !important;
-                    }
-                    
-                    .trifold-navigation {
-                        display: flex !important;
-                    }
-                }
-                
-                @media (min-width: 768px) and (max-width: 1023px) {
-                    .trifold-responsive {
-                        width: 90% !important;
-                        max-width: 800px !important;
-                        height: auto !important;
-                    }
-                    
-                    .trifold-panel {
-                        width: 100% !important;
-                        height: auto !important;
-                        min-height: 50vh !important;
-                        margin-bottom: 1.5rem !important;
-                    }
-                    
-                    .trifold-grid {
-                        display: block !important;
-                        grid-template-columns: none !important;
-                    }
-                    
-                    .trifold-navigation {
-                        display: flex !important;
-                    }
-                }
-                
-                @media (min-width: 1024px) {
-                    .trifold-responsive {
-                        width: 11in !important;
-                        height: 8.5in !important;
-                    }
-                    
-                    .trifold-panel {
-                        width: 100% !important;
-                        height: 100% !important;
-                    }
-                    
-                    .trifold-grid {
-                        display: grid !important;
-                        grid-template-columns: 1fr 1fr 1fr !important;
-                    }
-                    
-                    .trifold-navigation {
-                        display: none !important;
-                    }
-                }
-                
-                @media print {
-                    @page {
-                        size: 11in 8.5in landscape;
-                        margin: 0;
-                    }
-                    
-                    body {
-                        margin: 0;
-                        padding: 0;
-                        -webkit-print-color-adjust: exact;
-                        print-color-adjust: exact;
-                    }
-                    
-                    .no-print {
-                        display: none !important;
-                    }
-                    
-                    .print-container {
-                        width: 11in !important;
-                        height: 8.5in !important;
-                        margin: 0 !important;
-                        padding: 0 !important;
-                        overflow: hidden !important;
-                        page-break-inside: avoid !important;
-                        break-inside: avoid !important;
-                        transform: none !important;
-                    }
-                    
-                    .trifold-outside-panel,
-                    .trifold-inside-panel {
-                        page-break-inside: avoid !important;
-                        break-inside: avoid !important;
-                        width: 11in !important;
-                        height: 8.5in !important;
-                        overflow: hidden !important;
-                    }
-                    
-                    .trifold-grid {
-                        page-break-inside: avoid !important;
-                        break-inside: avoid !important;
-                    }
-                    
-                    .trifold-panel {
-                        page-break-inside: avoid !important;
-                        break-inside: avoid !important;
-                    }
-                    
-                    /* Prevent content from breaking */
-                    h1, h2, h3, h4, h5, h6, p, img {
-                        page-break-inside: avoid !important;
-                        break-inside: avoid !important;
-                    }
-                    
-                    .trifold-navigation {
-                        display: none !important;
-                    }
-                }
-            `}</style>
 
             {/* Navigation Controls - Moved to bottom */}
 

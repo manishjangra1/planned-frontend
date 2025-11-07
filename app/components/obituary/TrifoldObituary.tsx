@@ -45,8 +45,11 @@ export default function TriFoldObituary({ data, loading, isPublic = false }: any
   const content = {
     page1: {
       section1: {
-        bgImg: data?.content?.page1?.section1?.bgImg || "",
-        tagQuote: data?.content?.page1?.section1?.tagQuote || ""
+        intermentTitle: data?.content?.page1?.section1?.intermentTitle || "",
+        intermentLocationName: data?.content?.page1?.section1?.intermentLocationName || "",
+        intermentAddress: data?.content?.page1?.section1?.intermentAddress || "",
+        receptionDetails: data?.content?.page1?.section1?.receptionDetails || "",
+        finalMessage: data?.content?.page1?.section1?.finalMessage || ""
       },
       section2: {
         heading: data?.content?.page1?.section2?.heading || "",
@@ -57,12 +60,13 @@ export default function TriFoldObituary({ data, loading, isPublic = false }: any
         eventList: data?.content?.page1?.section2?.eventList || [],
         pallbearers: data?.content?.page1?.section2?.pallbearers || [],
         survivedBy: data?.content?.page1?.section2?.survivedBy || "",
-        acknowledgement: data?.content?.page1?.section2?.acknowledgement || "",
-        tagline: data?.content?.page1?.section2?.tagline || ""
+        precededBy: data?.content?.page1?.section2?.precededBy || "",
+        acknowledgement: data?.content?.page1?.section2?.acknowledgement || ""
       },
       section3: {
         name: data?.content?.page1?.section3?.name || "",
-        description: data?.content?.page1?.section3?.description || "",
+        bibleVerse: data?.content?.page1?.section3?.bibleVerse || "",
+        bibleVerseReference: data?.content?.page1?.section3?.bibleVerseReference || "",
         bgImg: data?.content?.page1?.section3?.bgImg || "",
         DOB: data?.content?.page1?.section3?.DOB || "",
         DOD: data?.content?.page1?.section3?.DOD || ""
@@ -81,10 +85,9 @@ export default function TriFoldObituary({ data, loading, isPublic = false }: any
         description: data?.content?.page2?.section2?.description || ""
       },
       section3: {
-        heading: data?.content?.page2?.section3?.heading || "",
-        description: data?.content?.page2?.section3?.description || "",
-        bgImg1: data?.content?.page2?.section3?.bgImg1 || "",
-        bgImg2: data?.content?.page2?.section3?.bgImg2 || ""
+        title: data?.content?.page2?.section3?.title || "",
+        content: data?.content?.page2?.section3?.content || "",
+        author: data?.content?.page2?.section3?.author || ""
       }
     }
   };

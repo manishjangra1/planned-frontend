@@ -26,6 +26,7 @@ interface SlideViewerProps {
   viewMode?: 'grid' | 'list' | 'filmstrip';
   isPlaying?: boolean;
   transition?: string;
+  textBackgroundColor?: string;
 }
 
 interface ImageWithTextSlideProps {
@@ -38,14 +39,15 @@ interface ImageWithTextSlideProps {
   rotation: number;
 }
 
-const ImageWithTextSlide: React.FC<ImageWithTextSlideProps> = ({ 
+const ImageWithTextSlide: React.FC<ImageWithTextSlideProps & { textBackgroundColor?: string }> = ({ 
   imageUrl, 
   alt, 
   text, 
   imageLoading, 
   setImageLoading, 
   zoom, 
-  rotation 
+  rotation,
+  textBackgroundColor = '#0d1324'
 }) => {
   const textRef = React.useRef<HTMLParagraphElement>(null);
   const containerRef = React.useRef<HTMLDivElement>(null);
@@ -53,23 +55,19 @@ const ImageWithTextSlide: React.FC<ImageWithTextSlideProps> = ({
   React.useEffect(() => {
     const adjustFontSize = () => {
       if (!textRef.current || !containerRef.current) return;
-      
+
       const container = containerRef.current;
       const textElement = textRef.current;
-      
-      // Reset to base size
+
       textElement.style.fontSize = '';
-      
-      // Get container dimensions
+
       const containerHeight = container.clientHeight;
       const containerWidth = container.clientWidth;
-      
-      // Start with a reasonable font size
-      let fontSize = Math.min(containerWidth * 0.08, containerHeight * 0.1);
+
+      let fontSize = Math.min(containerWidth * 0.1, containerHeight * 0.5);
       textElement.style.fontSize = `${fontSize}px`;
-      
-      // Check if text fits, if not, reduce font size
-      while (textElement.scrollHeight > containerHeight && fontSize > 10) {
+
+      while (textElement.scrollHeight > containerHeight && fontSize > 14) {
         fontSize -= 1;
         textElement.style.fontSize = `${fontSize}px`;
       }
@@ -80,38 +78,46 @@ const ImageWithTextSlide: React.FC<ImageWithTextSlideProps> = ({
     return () => window.removeEventListener('resize', adjustFontSize);
   }, [text]);
 
+  const displayZoom = imageLoading ? zoom * 1.05 : zoom;
+
   return (
-    <div className="w-full h-full flex min-h-0">
-      <div className="w-[70%] h-full flex items-center justify-center bg-gray-900 min-h-0">
+    <div className="w-full h-full flex min-h-0 rounded-2xl overflow-hidden bg-black">
+      <div className="relative flex-[0_0_70%] h-full">
+        {imageLoading && (
+          <div className="absolute inset-0 flex items-center justify-center z-10 bg-black/40">
+            <div className="animate-spin rounded-full h-12 w-12 border-4 border-white/30 border-t-transparent" />
+          </div>
+        )}
+
         <img
           src={imageUrl}
           alt={alt}
-          className={`max-w-full max-h-full object-contain ${imageLoading ? 'opacity-0' : 'opacity-100'}`}
+          className={`absolute inset-0 w-full h-full object-cover transition-all duration-700 ease-out ${imageLoading ? 'opacity-0' : 'opacity-100'}`}
           style={{
-            transform: `scale(${zoom}) rotate(${rotation}deg)`,
-            transition: 'transform 0.3s ease, opacity 0.5s ease'
+            transform: `scale(${displayZoom}) rotate(${rotation}deg)`,
+            transition: 'transform 0.3s ease, opacity 0.6s ease'
           }}
           onLoad={() => setImageLoading(false)}
         />
+
+        <div className="absolute inset-0 bg-gradient-to-tr from-black/35 via-transparent to-black/20 pointer-events-none" />
       </div>
+
       <div 
         ref={containerRef}
-        className="w-[30%] h-full flex items-stretch p-4 sm:p-6 md:p-8 lg:p-10 bg-gradient-to-br from-white/98 via-gray-50/95 to-gray-100/95 backdrop-blur-md shadow-inner min-h-0 overflow-hidden"
+        className="flex-[0_0_30%] h-full flex items-center justify-center p-4 sm:p-6 md:p-8"
+        style={{ backgroundColor: textBackgroundColor }}
       >
-        <div className="slideshow-text-container w-full h-full">
-          <p 
+        <div className="w-full h-full rounded-2xl p-4 sm:p-6 md:p-8 overflow-hidden">
+          <p
             ref={textRef}
-            className="slideshow-text-content text-gray-900 leading-tight sm:leading-snug whitespace-pre-wrap break-words font-bold tracking-wide drop-shadow-md text-center m-0" 
-            style={{ 
-              fontFamily: 'var(--font-cormorant-garamond), "Cormorant Garamond", "Garamond", "Palatino Linotype", "Book Antiqua", Palatino, serif',
-              lineHeight: '1.4',
+            className="text-white font-semibold leading-snug whitespace-pre-wrap break-words text-center tracking-wide drop-shadow-[0_6px_18px_rgba(0,0,0,0.55)]"
+            style={{
+              fontFamily: 'var(--font-custom-playfair), "Playfair Display", "Cormorant Garamond", serif',
+              lineHeight: '1.3',
               wordBreak: 'break-word',
               overflowWrap: 'break-word',
-              hyphens: 'auto',
-              display: 'block',
-              width: '100%',
-              maxWidth: '100%',
-              overflow: 'hidden'
+              hyphens: 'auto'
             }}
           >
             {text}
@@ -130,7 +136,8 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
   onSelectSlide,
   viewMode = 'filmstrip',
   isPlaying = false,
-  transition = 'fade'
+  transition = 'fade',
+  textBackgroundColor = '#0d1324'
 }) => {
   const [zoom, setZoom] = useState(1);
   const [rotation, setRotation] = useState(0);
@@ -279,6 +286,7 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
                         setImageLoading={setImageLoading}
                         zoom={zoom}
                         rotation={rotation}
+                        textBackgroundColor={textBackgroundColor}
                       />
                     ) : (
                       <img

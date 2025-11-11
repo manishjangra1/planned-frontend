@@ -518,7 +518,7 @@ const ClassicTemplate: React.FC<{
               </div>
             </div>
           </div>
-          {/* Panel 2 - Center (Poem / Scripture) */}
+          {/* Panel 2 - Center (Order of Service - Back Center Panel) */}
           <div 
             className="trifold-panel" 
             style={{ 
@@ -527,6 +527,125 @@ const ClassicTemplate: React.FC<{
               backgroundColor: elegantColors.creamOffWhite
             }}
           >
+            <div style={{ 
+              height: '100%',
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'flex-start'
+            }}>
+              <h3 style={{
+                fontSize: '20pt',
+                color: elegantColors.brownDark,
+                marginBottom: '0.2in',
+                fontFamily: headingFont,
+                fontWeight: '600',
+                letterSpacing: '0.5px',
+                textAlign: 'center'
+              }}>
+                {content.page1.section2.heading || 'Order of Service'}
+              </h3>
+
+              <div style={{ backgroundColor: elegantColors.cream, padding: '0.25in', borderRadius: '4px', border: `1px solid ${elegantColors.brownAccent}40`, marginBottom: '0.2in' }}>
+                <p style={{ fontSize: '10pt', marginBottom: '6pt', fontFamily: bodyFont }}>
+                  <strong style={{ color: elegantColors.brownDark, fontFamily: headingFont }}>Date:</strong> {content.page1.section2.date}
+                </p>
+                <p style={{ fontSize: '10pt', marginBottom: '6pt', fontFamily: bodyFont }}>
+                  <strong style={{ color: elegantColors.brownDark, fontFamily: headingFont }}>Visitation:</strong> {content.page1.section2.visitation}
+                </p>
+                <p style={{ fontSize: '10pt', marginBottom: '6pt', fontFamily: bodyFont }}>
+                  <strong style={{ color: elegantColors.brownDark, fontFamily: headingFont }}>Service:</strong> {content.page1.section2.service}
+                </p>
+                <p style={{ fontSize: '10pt', fontFamily: bodyFont }}>
+                  <strong style={{ color: elegantColors.brownDark, fontFamily: headingFont }}>Location:</strong><br />{content.page1.section2.location}
+                </p>
+              </div>
+
+              {content.page1.section2.eventList?.length > 0 && (
+                <div>
+                  <h4 style={{ fontSize: '14pt', color: elegantColors.brownDark, marginBottom: '0.125in', textAlign: 'center', fontFamily: headingFont, fontWeight: '600' }}>Program</h4>
+                  {content.page1.section2.eventList.map((item: any, index: number) => (
+                    <div key={index} style={{
+                      marginBottom: '0.125in',
+                      padding: '8pt',
+                      backgroundColor: index % 2 === 0 ? elegantColors.cream : elegantColors.creamOffWhite,
+                      borderRadius: '4px',
+                      borderLeft: `3px solid ${elegantColors.brownAccent}60`
+                    }}>
+                      <p style={{ fontSize: '11pt', fontWeight: '600', color: elegantColors.brownDark, marginBottom: '2pt', fontFamily: headingFont }}>{item.label}</p>
+                      <p style={{ fontSize: '9pt', color: elegantColors.textMedium, paddingLeft: '0.125in', fontFamily: bodyFont, lineHeight: '1.4' }}>{item.description}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {content.page1.section2.pallbearers && content.page1.section2.pallbearers.length > 0 && content.page1.section2.pallbearers.some(p => p.trim()) && (
+                <div style={{ marginTop: '0.2in', backgroundColor: elegantColors.cream, padding: '0.15in', borderRadius: '4px', border: `1px solid ${elegantColors.brownAccent}30` }}>
+                  <p style={{ fontSize: '10pt', fontWeight: '600', color: elegantColors.brownDark, marginBottom: '0.1in', textAlign: 'center', fontFamily: headingFont }}>Pallbearers</p>
+                  <p style={{ fontSize: '9pt', color: elegantColors.textMedium, textAlign: 'center', lineHeight: '1.5', fontFamily: bodyFont }}>
+                    {content.page1.section2.pallbearers.filter(p => p.trim()).join(', ')}
+                  </p>
+                </div>
+              )}
+            </div>
+          </div>
+          {/* Panel 3 - Right (Front Cover) */}
+          <div className="trifold-panel" style={{ padding: '0.5in 0.4in', background: `linear-gradient(180deg, ${elegantColors.brownMedium} 0%, ${elegantColors.brownDark} 100%)`, color: 'white', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', position: 'relative', overflow: 'hidden' }}>
+            <p style={{ fontSize: '10pt', letterSpacing: '3px', marginBottom: '0.15in', opacity: 0.95, fontFamily: headingFont, fontWeight: '300' }}>IN LOVING MEMORY OF</p>
+            <div style={{ width: '2.5in', height: '2.5in', borderRadius: '4px', overflow: 'hidden', border: `3px solid ${elegantColors.creamOffWhite}80`, marginBottom: '0.15in', boxShadow: '0 10px 30px rgba(0,0,0,0.4)' }}>
+              <Image src={content.page1.section3.bgImg || "https://placehold.co/250x250/png"} alt={content.page1.section3.name} width={250} height={250} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+            </div>
+            <h1 style={{ fontFamily: headingFont, fontSize: '24pt', marginBottom: '0.1in', textAlign: 'center', textShadow: '2px 2px 4px rgba(0,0,0,0.5)', fontWeight: '600', letterSpacing: '0.5px' }}>
+              {content.page1.section3.name}
+            </h1>
+            <div style={{ fontSize: '11pt', marginBottom: '0.15in', textAlign: 'center', letterSpacing: '1px', fontFamily: bodyFont }}>
+              <p style={{ margin: 0, opacity: 0.95 }}>Sunrise: {content.page1.section3.DOB}</p>
+              <p style={{ margin: '4pt 0', fontSize: '16pt', opacity: 0.9 }}>✦</p>
+              <p style={{ margin: 0, opacity: 0.95 }}>Sunset: {content.page1.section3.DOD}</p>
+            </div>
+            {content.page1.section3.bibleVerse && (
+              <div style={{ marginTop: '0.15in', padding: '0.15in', backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: '4px', border: `1px solid ${elegantColors.creamOffWhite}40` }}>
+                <p style={{ fontSize: '10pt', fontStyle: 'italic', lineHeight: '1.6', textAlign: 'center', fontFamily: headingFont, marginBottom: '4pt' }}>
+                  "{content.page1.section3.bibleVerse}"
+                </p>
+                {content.page1.section3.bibleVerseReference && (
+                  <p style={{ fontSize: '9pt', textAlign: 'center', fontFamily: bodyFont, opacity: 0.9 }}>
+                    — {content.page1.section3.bibleVerseReference}
+                  </p>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+      )}
+
+      {/* INSIDE PANELS */}
+      {showInside && (
+      <div className="print-container trifold-inside-panel trifold-responsive bg-white mx-auto shadow-xl" style={{ pageBreakBefore: 'always' }}>
+        <div className="trifold-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', height: '100%', width: '100%' }}>
+          {/* Panel 1 - Left (Obituary / Life Story) */}
+          <div className="trifold-panel" style={{ padding: '0.5in', backgroundColor: elegantColors.creamLight, borderRight: '1px solid #E0D5C0' }}>
+            <h2 style={{ fontFamily: headingFont, fontSize: '22pt', color: elegantColors.brownDark, marginBottom: '0.25in', textAlign: 'center', fontWeight: '600', letterSpacing: '0.5px' }}>
+              {content.page2.section1.heading || 'Obituary'}
+            </h2>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.125in', marginBottom: '0.25in' }}>
+              {content.page2.section1.bgImg1 && (
+                <div style={{ border: `3px solid ${elegantColors.creamLight}`, borderRadius: '0', overflow: 'hidden', height: '1.25in', boxShadow: '0 2px 4px rgba(62, 39, 35, 0.15)' }}>
+                  <Image src={content.page2.section1.bgImg1} alt="Memory" width={150} height={150} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                </div>
+              )}
+              {content.page2.section1.bgImg2 && (
+                <div style={{ border: `3px solid ${elegantColors.creamLight}`, borderRadius: '0', overflow: 'hidden', height: '1.25in', boxShadow: '0 2px 4px rgba(62, 39, 35, 0.15)' }}>
+                  <Image src={content.page2.section1.bgImg2} alt="Memory" width={150} height={150} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                </div>
+              )}
+            </div>
+            <p style={{ fontSize: '10pt', lineHeight: '1.6', textAlign: 'justify', color: elegantColors.textDark, marginBottom: '0.25in', fontFamily: bodyFont }}>
+              {content.page2.section1.description}
+            </p>
+          </div>
+          {/* Panel 2 - Center (Poem / Scripture) */}
+          <div className="trifold-panel" style={{ padding: '0.5in', backgroundColor: elegantColors.creamOffWhite, borderRight: '1px solid #E0D5C0' }}>
             <div style={{ 
               height: '100%', 
               display: 'flex', 
@@ -573,79 +692,6 @@ const ClassicTemplate: React.FC<{
                 </div>
               )}
             </div>
-          </div>
-          {/* Panel 3 - Right (Front Cover) */}
-          <div className="trifold-panel" style={{ padding: '0.5in 0.4in', background: `linear-gradient(180deg, ${elegantColors.brownMedium} 0%, ${elegantColors.brownDark} 100%)`, color: 'white', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', position: 'relative', overflow: 'hidden' }}>
-            <p style={{ fontSize: '10pt', letterSpacing: '3px', marginBottom: '0.15in', opacity: 0.95, fontFamily: headingFont, fontWeight: '300' }}>IN LOVING MEMORY OF</p>
-            <div style={{ width: '2.5in', height: '2.5in', borderRadius: '4px', overflow: 'hidden', border: `3px solid ${elegantColors.creamOffWhite}80`, marginBottom: '0.15in', boxShadow: '0 10px 30px rgba(0,0,0,0.4)' }}>
-              <Image src={content.page1.section3.bgImg || "https://placehold.co/250x250/png"} alt={content.page1.section3.name} width={250} height={250} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-            </div>
-            <h1 style={{ fontFamily: headingFont, fontSize: '24pt', marginBottom: '0.1in', textAlign: 'center', textShadow: '2px 2px 4px rgba(0,0,0,0.5)', fontWeight: '600', letterSpacing: '0.5px' }}>
-              {content.page1.section3.name}
-            </h1>
-            <div style={{ fontSize: '11pt', marginBottom: '0.15in', textAlign: 'center', letterSpacing: '1px', fontFamily: bodyFont }}>
-              <p style={{ margin: 0, opacity: 0.95 }}>Sunrise: {content.page1.section3.DOB}</p>
-              <p style={{ margin: '4pt 0', fontSize: '16pt', opacity: 0.9 }}>✦</p>
-              <p style={{ margin: 0, opacity: 0.95 }}>Sunset: {content.page1.section3.DOD}</p>
-            </div>
-            {content.page1.section3.bibleVerse && (
-              <div style={{ marginTop: '0.15in', padding: '0.15in', backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: '4px', border: `1px solid ${elegantColors.creamOffWhite}40` }}>
-                <p style={{ fontSize: '10pt', fontStyle: 'italic', lineHeight: '1.6', textAlign: 'center', fontFamily: headingFont, marginBottom: '4pt' }}>
-                  "{content.page1.section3.bibleVerse}"
-                </p>
-                {content.page1.section3.bibleVerseReference && (
-                  <p style={{ fontSize: '9pt', textAlign: 'center', fontFamily: bodyFont, opacity: 0.9 }}>
-                    — {content.page1.section3.bibleVerseReference}
-                  </p>
-                )}
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-      )}
-
-      {/* INSIDE PANELS */}
-      {showInside && (
-      <div className="print-container trifold-inside-panel trifold-responsive bg-white mx-auto shadow-xl" style={{ pageBreakBefore: 'always' }}>
-        <div className="trifold-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', height: '100%', width: '100%' }}>
-          {/* Panel 1 - Left (Order of Service) */}
-          <div className="trifold-panel" style={{ padding: '0.5in', backgroundColor: elegantColors.creamLight, borderRight: '1px solid #E0D5C0' }}>
-            <h2 style={{ fontFamily: headingFont, fontSize: '22pt', color: elegantColors.brownDark, marginBottom: '0.25in', textAlign: 'center', borderBottom: `2px solid ${elegantColors.brownMedium}`, paddingBottom: '0.125in', fontWeight: '600', letterSpacing: '0.5px' }}>
-              {content.page1.section2.heading || 'Order of Service'}
-            </h2>
-            <div style={{ backgroundColor: elegantColors.creamOffWhite, padding: '0.25in', borderRadius: '0', marginBottom: '0.25in', border: `1px solid ${elegantColors.brownAccent}40` }}>
-              <p style={{ fontSize: '10pt', marginBottom: '6pt', fontFamily: bodyFont }}><strong style={{ color: elegantColors.brownDark, fontFamily: headingFont }}>Date:</strong> {content.page1.section2.date}</p>
-              <p style={{ fontSize: '10pt', marginBottom: '6pt', fontFamily: bodyFont }}><strong style={{ color: elegantColors.brownDark, fontFamily: headingFont }}>Visitation:</strong> {content.page1.section2.visitation}</p>
-              <p style={{ fontSize: '10pt', marginBottom: '6pt', fontFamily: bodyFont }}><strong style={{ color: elegantColors.brownDark, fontFamily: headingFont }}>Service:</strong> {content.page1.section2.service}</p>
-              <p style={{ fontSize: '10pt', fontFamily: bodyFont }}><strong style={{ color: elegantColors.brownDark, fontFamily: headingFont }}>Location:</strong><br/>{content.page1.section2.location}</p>
-            </div>
-            <div style={{ marginTop: '0.25in' }}>
-              <h3 style={{ fontSize: '14pt', color: elegantColors.brownDark, marginBottom: '0.125in', borderBottom: `1px solid ${elegantColors.brownAccent}60`, paddingBottom: '4pt', fontFamily: headingFont, fontWeight: '600' }}>Program</h3>
-              {content.page1.section2.eventList.map((item: any, index: number) => (
-                <div key={index} style={{ marginBottom: '0.125in', padding: '8pt', backgroundColor: index % 2 === 0 ? elegantColors.creamOffWhite : elegantColors.creamLight, borderRadius: '0', borderLeft: `2px solid ${elegantColors.brownAccent}80` }}>
-                  <p style={{ fontSize: '11pt', fontWeight: '600', color: elegantColors.brownDark, marginBottom: '2pt', fontFamily: headingFont }}>{item.label}</p>
-                  <p style={{ fontSize: '9pt', color: elegantColors.textMedium, paddingLeft: '0.125in', fontFamily: bodyFont, lineHeight: '1.4' }}>{item.description}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-          {/* Panel 2 - Center (Life Story) */}
-          <div className="trifold-panel" style={{ padding: '0.5in', backgroundColor: elegantColors.creamOffWhite, borderRight: '1px solid #E0D5C0' }}>
-            <h2 style={{ fontFamily: headingFont, fontSize: '22pt', color: elegantColors.brownDark, marginBottom: '0.25in', textAlign: 'center', fontWeight: '600', letterSpacing: '0.5px' }}>
-              {content.page2.section1.heading}
-            </h2>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.125in', marginBottom: '0.25in' }}>
-              <div style={{ border: `3px solid ${elegantColors.creamLight}`, borderRadius: '0', overflow: 'hidden', height: '1.25in', boxShadow: '0 2px 4px rgba(62, 39, 35, 0.15)' }}>
-                <Image src={content.page2.section1.bgImg1 || "https://placehold.co/150x150/png"} alt="Memory" width={150} height={150} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-              </div>
-              <div style={{ border: `3px solid ${elegantColors.creamLight}`, borderRadius: '0', overflow: 'hidden', height: '1.25in', boxShadow: '0 2px 4px rgba(62, 39, 35, 0.15)' }}>
-                <Image src={content.page2.section1.bgImg2 || "https://placehold.co/150x150/png"} alt="Memory" width={150} height={150} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-              </div>
-            </div>
-            <p style={{ fontSize: '10pt', lineHeight: '1.6', textAlign: 'justify', color: elegantColors.textDark, marginBottom: '0.25in', fontFamily: bodyFont }}>
-              {content.page2.section1.description}
-            </p>
           </div>
           {/* Panel 3 - Right (Family Acknowledgments) */}
           <div className="trifold-panel" style={{ padding: '0.5in', backgroundColor: elegantColors.creamLight }}>
@@ -756,7 +802,7 @@ const ElegantTemplate: React.FC<{
               </div>
             </div>
           </div>
-          {/* Panel 2 - Center (Poem / Scripture) */}
+          {/* Panel 2 - Center (Order of Service - Back Center Panel) */}
           <div 
             className="trifold-panel" 
             style={{ 
@@ -766,48 +812,45 @@ const ElegantTemplate: React.FC<{
             }}
           >
             <div style={{ 
-              height: '100%', 
-              display: 'flex', 
-              flexDirection: 'column', 
-              justifyContent: 'center',
-              alignItems: 'center',
-              textAlign: 'center'
+              height: '100%',
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'flex-start'
             }}>
-              {content.page2.section3.title && (
-                <h3 style={{
-                  fontSize: '20pt',
-                  color: config.colorScheme.primary,
-                  marginBottom: '0.2in',
-                  fontFamily: headingFont,
-                  fontWeight: '300',
-                  letterSpacing: '1px'
-                }}>
-                  {content.page2.section3.title}
-                </h3>
+              <h3 style={{
+                fontSize: '20pt',
+                color: config.colorScheme.primary,
+                marginBottom: '0.2in',
+                fontFamily: headingFont,
+                fontWeight: '300',
+                letterSpacing: '1px',
+                textAlign: 'center'
+              }}>
+                {content.page1.section2.heading || 'Order of Service'}
+              </h3>
+              <div style={{ backgroundColor: '#FFFFFF', padding: '0.25in', borderRadius: '0', border: `1px solid ${config.colorScheme.accent}`, marginBottom: '0.2in' }}>
+                <p style={{ fontSize: '10pt', marginBottom: '6pt', fontFamily: bodyFont }}><strong style={{ color: config.colorScheme.primary, fontFamily: headingFont, fontWeight: '300' }}>Date:</strong> {content.page1.section2.date}</p>
+                <p style={{ fontSize: '10pt', marginBottom: '6pt', fontFamily: bodyFont }}><strong style={{ color: config.colorScheme.primary, fontFamily: headingFont, fontWeight: '300' }}>Visitation:</strong> {content.page1.section2.visitation}</p>
+                <p style={{ fontSize: '10pt', marginBottom: '6pt', fontFamily: bodyFont }}><strong style={{ color: config.colorScheme.primary, fontFamily: headingFont, fontWeight: '300' }}>Service:</strong> {content.page1.section2.service}</p>
+                <p style={{ fontSize: '10pt', fontFamily: bodyFont }}><strong style={{ color: config.colorScheme.primary, fontFamily: headingFont, fontWeight: '300' }}>Location:</strong><br />{content.page1.section2.location}</p>
+              </div>
+              {content.page1.section2.eventList?.length > 0 && (
+                <div>
+                  <h4 style={{ fontSize: '14pt', color: config.colorScheme.primary, marginBottom: '0.15in', textAlign: 'center', fontFamily: headingFont, fontWeight: '300', letterSpacing: '1px' }}>Program</h4>
+                  {content.page1.section2.eventList.map((item: any, index: number) => (
+                    <div key={index} style={{ marginBottom: '0.125in', padding: '8pt', backgroundColor: index % 2 === 0 ? 'white' : config.colorScheme.background, borderRadius: '0', borderLeft: `3px solid ${config.colorScheme.accent}` }}>
+                      <p style={{ fontSize: '11pt', fontWeight: '300', color: config.colorScheme.primary, marginBottom: '4pt', fontFamily: headingFont }}>{item.label}</p>
+                      <p style={{ fontSize: '9pt', color: config.colorScheme.text, paddingLeft: '0.125in', fontFamily: bodyFont, lineHeight: '1.4' }}>{item.description}</p>
+                    </div>
+                  ))}
+                </div>
               )}
-              {content.page2.section3.content && (
-                <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-                  <p style={{
-                    fontSize: '10pt',
-                    lineHeight: '1.8',
-                    color: config.colorScheme.text,
-                    fontFamily: bodyFont,
-                    whiteSpace: 'pre-line',
-                    marginBottom: '0.15in'
-                  }}>
-                    {content.page2.section3.content}
+              {content.page1.section2.pallbearers && content.page1.section2.pallbearers.length > 0 && content.page1.section2.pallbearers.some(p => p.trim()) && (
+                <div style={{ marginTop: '0.2in', backgroundColor: '#FFFFFF', padding: '0.15in', borderRadius: '0', border: `1px solid ${config.colorScheme.accent}` }}>
+                  <p style={{ fontSize: '10pt', fontWeight: '300', color: config.colorScheme.primary, marginBottom: '0.1in', textAlign: 'center', fontFamily: headingFont, letterSpacing: '1px' }}>Pallbearers</p>
+                  <p style={{ fontSize: '9pt', color: config.colorScheme.text, textAlign: 'center', fontFamily: bodyFont, lineHeight: '1.5' }}>
+                    {content.page1.section2.pallbearers.filter(p => p.trim()).join(', ')}
                   </p>
-                  {content.page2.section3.author && (
-                    <p style={{
-                      fontSize: '9pt',
-                      color: config.colorScheme.text,
-                      fontStyle: 'italic',
-                      fontFamily: headingFont,
-                      marginTop: '0.1in'
-                    }}>
-                      — {content.page2.section3.author}
-                    </p>
-                  )}
                 </div>
               )}
             </div>
@@ -850,39 +893,46 @@ const ElegantTemplate: React.FC<{
         <div className="trifold-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', height: '100%', width: '100%' }}>
           <div className="trifold-panel" style={{ padding: '0.5in', backgroundColor: 'white', borderRight: '1px solid #E0E0E0' }}>
             <h2 style={{ fontFamily: headingFont, fontSize: '24pt', color: config.colorScheme.primary, marginBottom: '0.3in', textAlign: 'center', fontWeight: '300', letterSpacing: '2px', borderBottom: `1px solid ${config.colorScheme.accent}`, paddingBottom: '0.15in' }}>
-              {content.page1.section2.heading || 'Order of Service'}
+              {content.page2.section1.heading || 'Obituary'}
             </h2>
-            <div style={{ backgroundColor: config.colorScheme.background, padding: '0.3in', borderRadius: '0', border: `1px solid ${config.colorScheme.accent}`, marginBottom: '0.3in' }}>
-              <p style={{ fontSize: '10pt', marginBottom: '8pt', fontFamily: bodyFont }}><strong style={{ color: config.colorScheme.primary, fontFamily: headingFont, fontWeight: '300' }}>Date:</strong> {content.page1.section2.date}</p>
-              <p style={{ fontSize: '10pt', marginBottom: '8pt', fontFamily: bodyFont }}><strong style={{ color: config.colorScheme.primary, fontFamily: headingFont, fontWeight: '300' }}>Visitation:</strong> {content.page1.section2.visitation}</p>
-              <p style={{ fontSize: '10pt', marginBottom: '8pt', fontFamily: bodyFont }}><strong style={{ color: config.colorScheme.primary, fontFamily: headingFont, fontWeight: '300' }}>Service:</strong> {content.page1.section2.service}</p>
-              <p style={{ fontSize: '10pt', fontFamily: bodyFont }}><strong style={{ color: config.colorScheme.primary, fontFamily: headingFont, fontWeight: '300' }}>Location:</strong><br/>{content.page1.section2.location}</p>
-            </div>
-            <div style={{ marginTop: '0.3in' }}>
-              <h3 style={{ fontSize: '14pt', color: config.colorScheme.primary, marginBottom: '0.15in', borderBottom: `1px solid ${config.colorScheme.accent}`, paddingBottom: '6pt', fontFamily: headingFont, fontWeight: '300', letterSpacing: '1px' }}>Program</h3>
-              {content.page1.section2.eventList.map((item: any, index: number) => (
-                <div key={index} style={{ marginBottom: '0.15in', padding: '10pt', backgroundColor: index % 2 === 0 ? config.colorScheme.background : 'white', borderRadius: '0', borderLeft: `3px solid ${config.colorScheme.accent}` }}>
-                  <p style={{ fontSize: '11pt', fontWeight: '300', color: config.colorScheme.primary, marginBottom: '4pt', fontFamily: headingFont }}>{item.label}</p>
-                  <p style={{ fontSize: '9pt', color: config.colorScheme.text, paddingLeft: '0.15in', fontFamily: bodyFont, lineHeight: '1.5' }}>{item.description}</p>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.2in', marginBottom: '0.3in' }}>
+              {content.page2.section1.bgImg1 && (
+                <div style={{ border: `2px solid ${config.colorScheme.accent}`, borderRadius: '0', overflow: 'hidden', height: '1.4in', boxShadow: '0 2px 4px rgba(0,0,0,0.1)' }}>
+                  <Image src={content.page2.section1.bgImg1} alt="Memory" width={150} height={150} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                 </div>
-              ))}
+              )}
+              {content.page2.section1.bgImg2 && (
+                <div style={{ border: `2px solid ${config.colorScheme.accent}`, borderRadius: '0', overflow: 'hidden', height: '1.4in', boxShadow: '0 2px 4px rgba(0,0,0,0.1)' }}>
+                  <Image src={content.page2.section1.bgImg2} alt="Memory" width={150} height={150} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                </div>
+              )}
             </div>
+            {content.page2.section1.description && (
+              <p style={{ fontSize: '10pt', lineHeight: '1.6', textAlign: 'justify', color: config.colorScheme.text, marginBottom: '0.3in', fontFamily: bodyFont }}>
+                {content.page2.section1.description}
+              </p>
+            )}
           </div>
           <div className="trifold-panel" style={{ padding: '0.5in', backgroundColor: config.colorScheme.background, borderRight: '1px solid #E0E0E0' }}>
-            <h2 style={{ fontFamily: headingFont, fontSize: '24pt', color: config.colorScheme.primary, marginBottom: '0.3in', textAlign: 'center', fontWeight: '300', letterSpacing: '1px' }}>
-              {content.page2.section1.heading}
-            </h2>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.15in', marginBottom: '0.3in' }}>
-              <div style={{ border: `2px solid ${config.colorScheme.accent}`, borderRadius: '0', overflow: 'hidden', height: '1.3in', boxShadow: '0 2px 4px rgba(0,0,0,0.1)' }}>
-                <Image src={content.page2.section1.bgImg1 || "https://placehold.co/150x150/png"} alt="Memory" width={150} height={150} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-              </div>
-              <div style={{ border: `2px solid ${config.colorScheme.accent}`, borderRadius: '0', overflow: 'hidden', height: '1.3in', boxShadow: '0 2px 4px rgba(0,0,0,0.1)' }}>
-                <Image src={content.page2.section1.bgImg2 || "https://placehold.co/150x150/png"} alt="Memory" width={150} height={150} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-              </div>
+            <div style={{ height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', textAlign: 'center' }}>
+              {content.page2.section3.title && (
+                <h2 style={{ fontFamily: headingFont, fontSize: '24pt', color: config.colorScheme.primary, marginBottom: '0.2in', fontWeight: '300', letterSpacing: '1px' }}>
+                  {content.page2.section3.title}
+                </h2>
+              )}
+              {content.page2.section3.content && (
+                <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+                  <p style={{ fontSize: '10pt', lineHeight: '1.8', color: config.colorScheme.text, fontFamily: bodyFont, whiteSpace: 'pre-line', marginBottom: '0.15in' }}>
+                    {content.page2.section3.content}
+                  </p>
+                  {content.page2.section3.author && (
+                    <p style={{ fontSize: '9pt', color: config.colorScheme.text, fontStyle: 'italic', fontFamily: headingFont }}>
+                      — {content.page2.section3.author}
+                    </p>
+                  )}
+                </div>
+              )}
             </div>
-            <p style={{ fontSize: '10pt', lineHeight: '1.6', textAlign: 'justify', color: config.colorScheme.text, marginBottom: '0.3in', fontFamily: bodyFont }}>
-              {content.page2.section1.description}
-            </p>
           </div>
           <div className="trifold-panel" style={{ padding: '0.5in', backgroundColor: 'white' }}>
             <h2 style={{ fontFamily: headingFont, fontSize: '24pt', color: config.colorScheme.primary, marginBottom: '0.3in', textAlign: 'center', fontWeight: '300', letterSpacing: '1px' }}>
@@ -1048,23 +1098,36 @@ const PatternTemplate: React.FC<{
               </div>
             </div>
 
-            {/* Panel 2 - Center (Back Middle) - Poem/Scripture */}
+            {/* Panel 2 - Center (Back Middle) - Order of Service */}
             <div className="trifold-panel" style={{ padding: '0.5in 0.4in', backgroundColor: elegantColors.cream, borderRight: '1px solid #E0D5C0' }}>
-              <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', height: '100%', textAlign: 'center' }}>
-                {content.page2.section3.title && (
-                  <h3 style={{ fontFamily: headingFont, fontSize: '16pt', color: elegantColors.brownDark, marginBottom: '0.2in', fontWeight: '600' }}>
-                    {content.page2.section3.title}
-                  </h3>
+              <div style={{ height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'flex-start' }}>
+                <h3 style={{ fontFamily: headingFont, fontSize: '18pt', color: elegantColors.brownDark, marginBottom: '0.2in', fontWeight: '600', textAlign: 'center' }}>
+                  {content.page1.section2.heading || 'Order of Service'}
+                </h3>
+                <div style={{ backgroundColor: elegantColors.creamLight, padding: '0.2in', borderRadius: '4px', border: `1px solid ${elegantColors.brownAccent}30`, marginBottom: '0.2in' }}>
+                  <p style={{ fontSize: '10pt', marginBottom: '6pt', fontFamily: bodyFont }}><strong style={{ color: elegantColors.brownDark, fontFamily: headingFont }}>Date:</strong> {content.page1.section2.date}</p>
+                  <p style={{ fontSize: '10pt', marginBottom: '6pt', fontFamily: bodyFont }}><strong style={{ color: elegantColors.brownDark, fontFamily: headingFont }}>Visitation:</strong> {content.page1.section2.visitation}</p>
+                  <p style={{ fontSize: '10pt', marginBottom: '6pt', fontFamily: bodyFont }}><strong style={{ color: elegantColors.brownDark, fontFamily: headingFont }}>Service:</strong> {content.page1.section2.service}</p>
+                  <p style={{ fontSize: '10pt', fontFamily: bodyFont }}><strong style={{ color: elegantColors.brownDark, fontFamily: headingFont }}>Location:</strong><br />{content.page1.section2.location}</p>
+                </div>
+                {content.page1.section2.eventList?.length > 0 && (
+                  <div>
+                    <h4 style={{ fontSize: '14pt', color: elegantColors.brownDark, marginBottom: '0.125in', textAlign: 'center', fontFamily: headingFont, fontWeight: '600' }}>Program</h4>
+                    {content.page1.section2.eventList.map((event, idx) => (
+                      <div key={idx} style={{ marginBottom: '0.125in', padding: '8pt', backgroundColor: idx % 2 === 0 ? elegantColors.cream : elegantColors.creamLight, borderRadius: '4px', borderLeft: `3px solid ${elegantColors.brownAccent}50` }}>
+                        <p style={{ fontSize: '11pt', fontWeight: '600', color: elegantColors.brownDark, marginBottom: '2pt', fontFamily: headingFont }}>{event.label}</p>
+                        <p style={{ fontSize: '9pt', color: elegantColors.textMedium, paddingLeft: '0.125in', fontFamily: bodyFont, lineHeight: '1.4' }}>{event.description}</p>
+                      </div>
+                    ))}
+                  </div>
                 )}
-                {content.page2.section3.content && (
-                  <p style={{ fontSize: '10pt', lineHeight: '1.8', color: elegantColors.textDark, fontStyle: 'italic', marginBottom: '0.2in', fontFamily: bodyFont }}>
-                    {content.page2.section3.content}
-                  </p>
-                )}
-                {content.page2.section3.author && (
-                  <p style={{ fontSize: '9pt', color: elegantColors.brownMedium, fontFamily: headingFont, fontWeight: '500' }}>
-                    — {content.page2.section3.author}
-                  </p>
+                {content.page1.section2.pallbearers && content.page1.section2.pallbearers.length > 0 && content.page1.section2.pallbearers.some(p => p.trim()) && (
+                  <div style={{ marginTop: '0.2in', backgroundColor: elegantColors.creamLight, padding: '0.15in', borderRadius: '4px', border: `1px solid ${elegantColors.brownAccent}20` }}>
+                    <p style={{ fontSize: '10pt', fontWeight: '600', color: elegantColors.brownDark, marginBottom: '0.1in', textAlign: 'center', fontFamily: headingFont }}>Pallbearers</p>
+                    <p style={{ fontSize: '9pt', color: elegantColors.textMedium, textAlign: 'center', lineHeight: '1.5', fontFamily: bodyFont }}>
+                      {content.page1.section2.pallbearers.filter(p => p.trim()).join(', ')}
+                    </p>
+                  </div>
                 )}
               </div>
             </div>
@@ -1108,89 +1171,52 @@ const PatternTemplate: React.FC<{
         <div className="print-container trifold-inside-panel trifold-responsive bg-white mx-auto mb-8 shadow-xl relative">
           <div style={patternStyle} />
           <div className="trifold-grid relative z-10" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', height: '100%', width: '100%' }}>
-            {/* Panel 1 - Left (Order of Service) */}
+            {/* Panel 1 - Left (Obituary / Life Story) */}
             <div className="trifold-panel" style={{ padding: '0.5in 0.4in', backgroundColor: elegantColors.cream, borderRight: '1px solid #E0D5C0' }}>
-              <div>
-                {content.page1.section2.heading && (
-                  <h2 style={{ fontFamily: headingFont, fontSize: '20pt', color: elegantColors.brownDark, marginBottom: '0.2in', textAlign: 'center', fontWeight: '600' }}>
-                    {content.page1.section2.heading}
-                  </h2>
-                )}
-                {content.page1.section2.date && (
-                  <p style={{ fontSize: '11pt', color: elegantColors.brownMedium, textAlign: 'center', marginBottom: '0.2in', fontFamily: headingFont, fontWeight: '500' }}>
-                    {content.page1.section2.date}
-                  </p>
-                )}
-                {content.page1.section2.visitation && (
-                  <div style={{ marginBottom: '0.15in', padding: '0.1in', backgroundColor: elegantColors.creamOffWhite, borderRadius: '4px' }}>
-                    <p style={{ fontSize: '10pt', fontWeight: '600', color: elegantColors.brownDark, marginBottom: '0.05in', fontFamily: headingFont }}>Visitation</p>
-                    <p style={{ fontSize: '9pt', color: elegantColors.textDark, lineHeight: '1.5', fontFamily: bodyFont }}>{content.page1.section2.visitation}</p>
-                  </div>
-                )}
-                {content.page1.section2.service && (
-                  <div style={{ marginBottom: '0.15in', padding: '0.1in', backgroundColor: elegantColors.creamOffWhite, borderRadius: '4px' }}>
-                    <p style={{ fontSize: '10pt', fontWeight: '600', color: elegantColors.brownDark, marginBottom: '0.05in', fontFamily: headingFont }}>Service</p>
-                    <p style={{ fontSize: '9pt', color: elegantColors.textDark, lineHeight: '1.5', fontFamily: bodyFont }}>{content.page1.section2.service}</p>
-                  </div>
-                )}
-                {content.page1.section2.location && (
-                  <div style={{ marginBottom: '0.15in', padding: '0.1in', backgroundColor: elegantColors.creamOffWhite, borderRadius: '4px' }}>
-                    <p style={{ fontSize: '10pt', fontWeight: '600', color: elegantColors.brownDark, marginBottom: '0.05in', fontFamily: headingFont }}>Location</p>
-                    <p style={{ fontSize: '9pt', color: elegantColors.textDark, lineHeight: '1.5', fontFamily: bodyFont }}>{content.page1.section2.location}</p>
-                  </div>
-                )}
-                {content.page1.section2.eventList && content.page1.section2.eventList.length > 0 && (
-                  <div style={{ marginTop: '0.2in' }}>
-                    {content.page1.section2.eventList.map((event, idx) => (
-                      event.label || event.description ? (
-                        <div key={idx} style={{ marginBottom: '0.1in', padding: '0.1in', backgroundColor: elegantColors.creamOffWhite, borderRadius: '4px' }}>
-                          {event.label && (
-                            <p style={{ fontSize: '10pt', fontWeight: '600', color: elegantColors.brownDark, marginBottom: '0.05in', fontFamily: headingFont }}>{event.label}</p>
-                          )}
-                          {event.description && (
-                            <p style={{ fontSize: '9pt', color: elegantColors.textDark, lineHeight: '1.5', fontFamily: bodyFont }}>{event.description}</p>
-                          )}
-                        </div>
-                      ) : null
-                    ))}
-                  </div>
-                )}
-                {content.page1.section2.pallbearers && content.page1.section2.pallbearers.length > 0 && content.page1.section2.pallbearers.some(p => p.trim()) && (
-                  <div style={{ marginTop: '0.2in', padding: '0.1in', backgroundColor: elegantColors.creamOffWhite, borderRadius: '4px' }}>
-                    <p style={{ fontSize: '10pt', fontWeight: '600', color: elegantColors.brownDark, marginBottom: '0.1in', fontFamily: headingFont }}>Pallbearers</p>
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.1in' }}>
-                      {content.page1.section2.pallbearers.filter(p => p.trim()).map((pallbearer, idx) => (
-                        <span key={idx} style={{ fontSize: '9pt', color: elegantColors.textDark, fontFamily: bodyFont }}>
-                          {pallbearer}{idx < content.page1.section2.pallbearers.filter(p => p.trim()).length - 1 ? ', ' : ''}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Panel 2 - Center (Life Story) */}
-            <div className="trifold-panel" style={{ padding: '0.5in 0.4in', backgroundColor: elegantColors.creamLight, borderRight: '1px solid #E0D5C0' }}>
               <div>
                 {content.page2.section1.heading && (
                   <h2 style={{ fontFamily: headingFont, fontSize: '20pt', color: elegantColors.brownDark, marginBottom: '0.2in', textAlign: 'center', fontWeight: '600' }}>
                     {content.page2.section1.heading}
                   </h2>
                 )}
-                {content.page2.section1.bgImg1 && (
-                  <div style={{ marginBottom: '0.15in', position: 'relative', height: '2in', borderRadius: '4px', overflow: 'hidden' }}>
-                    <Image src={content.page2.section1.bgImg1} alt="" fill style={{ objectFit: 'cover' }} />
-                  </div>
-                )}
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.15in', marginBottom: '0.2in' }}>
+                  {content.page2.section1.bgImg1 && (
+                    <div style={{ position: 'relative', height: '1.6in', borderRadius: '4px', overflow: 'hidden', border: `2px solid ${elegantColors.brownAccent}30` }}>
+                      <Image src={content.page2.section1.bgImg1} alt="" fill style={{ objectFit: 'cover' }} />
+                    </div>
+                  )}
+                  {content.page2.section1.bgImg2 && (
+                    <div style={{ position: 'relative', height: '1.6in', borderRadius: '4px', overflow: 'hidden', border: `2px solid ${elegantColors.brownAccent}30` }}>
+                      <Image src={content.page2.section1.bgImg2} alt="" fill style={{ objectFit: 'cover' }} />
+                    </div>
+                  )}
+                </div>
                 {content.page2.section1.description && (
-                  <p style={{ fontSize: '10pt', lineHeight: '1.7', color: elegantColors.textDark, textAlign: 'justify', fontFamily: bodyFont, marginBottom: '0.15in' }}>
+                  <p style={{ fontSize: '10pt', lineHeight: '1.7', color: elegantColors.textDark, textAlign: 'justify', fontFamily: bodyFont }}>
                     {content.page2.section1.description}
                   </p>
                 )}
-                {content.page2.section1.bgImg2 && (
-                  <div style={{ marginTop: '0.15in', position: 'relative', height: '2in', borderRadius: '4px', overflow: 'hidden' }}>
-                    <Image src={content.page2.section1.bgImg2} alt="" fill style={{ objectFit: 'cover' }} />
+              </div>
+            </div>
+
+            {/* Panel 2 - Center (Poem / Scripture) */}
+            <div className="trifold-panel" style={{ padding: '0.5in 0.4in', backgroundColor: elegantColors.creamLight, borderRight: '1px solid #E0D5C0' }}>
+              <div style={{ height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', textAlign: 'center' }}>
+                {content.page2.section3.title && (
+                  <h2 style={{ fontFamily: headingFont, fontSize: '20pt', color: elegantColors.brownDark, marginBottom: '0.2in', fontWeight: '600' }}>
+                    {content.page2.section3.title}
+                  </h2>
+                )}
+                {content.page2.section3.content && (
+                  <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+                    <p style={{ fontSize: '10pt', lineHeight: '1.8', color: elegantColors.textDark, fontFamily: bodyFont, whiteSpace: 'pre-line', marginBottom: '0.15in' }}>
+                      {content.page2.section3.content}
+                    </p>
+                    {content.page2.section3.author && (
+                      <p style={{ fontSize: '9pt', color: elegantColors.brownMedium, fontStyle: 'italic', fontFamily: headingFont }}>
+                        — {content.page2.section3.author}
+                      </p>
+                    )}
                   </div>
                 )}
               </div>

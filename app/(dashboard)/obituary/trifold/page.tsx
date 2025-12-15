@@ -4,12 +4,12 @@ import { usePageAccess } from '@/app/hooks/usePageAccess';
 import SimpleImageSelector from '@/app/components/obituary/SimpleImageSelector';
 import InputWithLabel from '@/app/components/ui/InputWithLabel';
 import appServiceInstance from '@/app/services/AppServices';
-import { ExternalLink, User, Calendar, Palette, Loader2, X } from 'lucide-react';
+import { ExternalLink, User, Calendar, Palette, Loader2, X, ArrowRight, Check } from 'lucide-react';
 import Image from 'next/image';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import DebugHelper from './debug-helper';
-import { useSearchParams } from 'next/navigation';
+import { useSearchParams, useRouter } from 'next/navigation';
 import { TrifoldTemplateType, TRIFOLD_TEMPLATES, DEFAULT_TEMPLATE, TrifoldTemplateCategory } from '@/app/components/obituary/templates/trifoldTemplates';
 import TrifoldTemplateRenderer, { getPatternBackground } from '@/app/components/obituary/templates/TrifoldTemplateRenderer';
 
@@ -99,6 +99,7 @@ const getCounterColor = (count: number, maxLength: number) => {
 
 const TrifoldObituaryPage = () => {
     usePageAccess(); // This will handle the access check and redirect
+    const router = useRouter();
     const searchParams = useSearchParams();
     const editingUserId = searchParams.get('userId'); // Get userId from query params for trustee editing
 
@@ -530,6 +531,27 @@ const TrifoldObituaryPage = () => {
             setIsLoading(false);
         }
     };
+
+    // Handle template from URL params (from selection page or edit page)
+    useEffect(() => {
+        const templateParam = searchParams.get('template');
+        if (templateParam && Object.keys(TRIFOLD_TEMPLATES).includes(templateParam)) {
+            const template = templateParam as TrifoldTemplateType;
+            setSelectedTemplate(template);
+            setTrifoldData(prev => ({
+                ...prev,
+                template: template
+            }));
+        } else if (!templateParam && !obituaryId) {
+            // If no template in URL and no existing obituary, use default template
+            // Don't redirect to template selection - allow direct access to trifold page
+            setSelectedTemplate(DEFAULT_TEMPLATE);
+            setTrifoldData(prev => ({
+                ...prev,
+                template: DEFAULT_TEMPLATE
+            }));
+        }
+    }, [searchParams, obituaryId]);
 
     useEffect(() => {
         fetchData();
@@ -1006,6 +1028,42 @@ const TrifoldObituaryPage = () => {
                                 </button>
                             ))}
                     </div>
+
+                    {/* Continue Editing Button - Appears after template selection */}
+                    {selectedTemplate && (
+                        <div className="mt-6 p-4 sm:p-6 bg-gradient-to-r from-blue-600 to-blue-700 rounded-lg sm:rounded-xl shadow-lg border border-blue-700">
+                            <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+                                <div className="flex items-center gap-3 text-white">
+                                    <div className="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center backdrop-blur-sm">
+                                        <Check className="w-6 h-6" />
+                                    </div>
+                                    <div>
+                                        <p className="font-bold text-base sm:text-lg">
+                                            Template Selected: {TRIFOLD_TEMPLATES[selectedTemplate]?.name || 'Template'}
+                                        </p>
+                                        <p className="text-sm text-blue-100">
+                                            Ready to start editing your obituary sections
+                                        </p>
+                                    </div>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        const params = new URLSearchParams();
+                                        if (editingUserId) {
+                                            params.set('userId', editingUserId);
+                                        }
+                                        params.set('template', selectedTemplate);
+                                        router.push(`/obituary/trifold/edit?${params.toString()}`);
+                                    }}
+                                    className="flex items-center gap-2 px-6 py-3 bg-white text-blue-600 rounded-lg font-bold hover:bg-blue-50 transition-all shadow-xl hover:shadow-2xl transform hover:scale-105 whitespace-nowrap w-full sm:w-auto justify-center"
+                                >
+                                    Continue Editing
+                                    <ArrowRight className="w-5 h-5" />
+                                </button>
+                            </div>
+                        </div>
+                    )}
                 </div>
                 <div className="mt-4 flex justify-center">
                     <div className="inline-flex bg-blue-50/60 border border-blue-100 rounded-full p-1">
@@ -1038,7 +1096,7 @@ const TrifoldObituaryPage = () => {
             </div>
 
             {activePanel === 'editor' && (
-                <div className="bg-white/90 backdrop-blur-sm rounded-lg sm:rounded-xl md:rounded-3xl p-3 sm:p-4 md:p-6 border border-blue-100 transition-all duration-200">
+                <div className="bg-white/90 backdrop-blur-sm rounded-lg sm:rounded-xl md:rounded-3xl p-3 sm:p-4 md:p-6 border border-blue-100 transition-all duration-200" data-editor-section>
                     <div className="bg-blue-50/40 p-3 sm:p-4 rounded-lg shadow-md mb-3 sm:mb-4 md:mb-6 border border-blue-100">
                         <h2 className="text-lg sm:text-xl font-semibold text-gray-700 mb-3 sm:mb-4">Page 1 - Section 1: Back Cover - Final Resting Place & Reception</h2>
                         <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4">

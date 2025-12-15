@@ -12,6 +12,15 @@ import Image from 'next/image';
 import QRCode from 'react-qr-code';
 import { TrifoldTemplateType, TRIFOLD_TEMPLATES } from './trifoldTemplates';
 import { urlService } from '@/app/utils/urlService';
+import {
+  ClassicLayout,
+  ElegantLayout,
+  ModernLayout,
+  TraditionalLayout,
+  MinimalistLayout,
+  FloralLayout,
+  PatternLayout
+} from './layouts';
 
 const sanitizeHex = (hex: string): string => {
   if (!hex) return '000000';
@@ -411,25 +420,25 @@ const TrifoldTemplateRenderer: React.FC<TrifoldTemplateRendererProps> = ({
 
   let templateComponent: React.ReactElement;
 
-  // Render based on template type
+  // Render based on template type using new layout components
   switch (template) {
     case 'classic':
-      templateComponent = <ClassicTemplate {...templateProps} />;
+      templateComponent = <ClassicLayout {...templateProps} />;
       break;
     case 'elegant':
-      templateComponent = <ElegantTemplate {...templateProps} />;
+      templateComponent = <ElegantLayout {...templateProps} />;
       break;
     case 'modern':
-      templateComponent = <ModernTemplate {...templateProps} />;
+      templateComponent = <ModernLayout {...templateProps} />;
       break;
     case 'traditional':
-      templateComponent = <TraditionalTemplate {...templateProps} />;
+      templateComponent = <TraditionalLayout {...templateProps} />;
       break;
     case 'minimalist':
-      templateComponent = <MinimalistTemplate {...templateProps} />;
+      templateComponent = <MinimalistLayout {...templateProps} />;
       break;
     case 'floral':
-      templateComponent = <FloralTemplate {...templateProps} />;
+      templateComponent = <FloralLayout {...templateProps} />;
       break;
     // Graphics templates with patterns
     case 'floral-roses':
@@ -438,10 +447,10 @@ const TrifoldTemplateRenderer: React.FC<TrifoldTemplateRendererProps> = ({
     case 'geometric-diamonds':
     case 'ornamental-scrolls':
     case 'ornamental-leaves':
-      templateComponent = <PatternTemplate {...templateProps} template={template} />;
+      templateComponent = <PatternLayout {...templateProps} template={template} />;
       break;
     default:
-      templateComponent = <ClassicTemplate {...templateProps} />;
+      templateComponent = <ClassicLayout {...templateProps} />;
       break;
   }
 

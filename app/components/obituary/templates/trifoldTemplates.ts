@@ -3,6 +3,8 @@
  * Following SOLID principles - Single Responsibility: Each template defines its own design
  */
 
+import { LayoutStructure } from './layouts/types';
+
 export type TrifoldTemplateType = 'classic' | 'elegant' | 'modern' | 'traditional' | 'minimalist' | 'floral' | 
   'floral-roses' | 'floral-vines' | 'geometric-circles' | 'geometric-diamonds' | 'ornamental-scrolls' | 'ornamental-leaves';
 
@@ -29,6 +31,7 @@ export interface TrifoldTemplateConfig {
     heading: string;
     body: string;
   };
+  layoutStructure: LayoutStructure;
 }
 
 export const TRIFOLD_TEMPLATES: Record<TrifoldTemplateType, TrifoldTemplateConfig> = {
@@ -48,6 +51,108 @@ export const TRIFOLD_TEMPLATES: Record<TrifoldTemplateType, TrifoldTemplateConfi
       heading: "'Playfair Display', serif",
       body: "'Open Sans', sans-serif",
     },
+    layoutStructure: {
+      page1: {
+        section1: {
+          fieldArrangement: 'centered',
+          visualHierarchy: {
+            primaryFields: ['intermentTitle', 'intermentLocationName'],
+            secondaryFields: ['intermentAddress', 'receptionDetails', 'finalMessage'],
+            decorativeElements: ['qrCode']
+          },
+          spacing: {
+            padding: '0.5in 0.4in',
+            margin: '0',
+            gap: '0.2in',
+            sectionGap: '0.3in'
+          },
+          borderStyle: 'solid',
+          alignment: 'center'
+        },
+        section2: {
+          fieldArrangement: 'centered',
+          visualHierarchy: {
+            primaryFields: ['heading', 'date', 'service'],
+            secondaryFields: ['visitation', 'location', 'eventList'],
+            decorativeElements: []
+          },
+          spacing: {
+            padding: '0.5in 0.4in',
+            margin: '0',
+            gap: '0.15in',
+            sectionGap: '0.25in'
+          },
+          borderStyle: 'solid',
+          alignment: 'center'
+        },
+        section3: {
+          fieldArrangement: 'centered',
+          visualHierarchy: {
+            primaryFields: ['name', 'DOB', 'DOD'],
+            secondaryFields: ['bibleVerse', 'bibleVerseReference'],
+            decorativeElements: ['bgImg']
+          },
+          spacing: {
+            padding: '0.5in 0.4in',
+            margin: '0',
+            gap: '0.2in',
+            sectionGap: '0.3in'
+          },
+          borderStyle: 'solid',
+          alignment: 'center'
+        }
+      },
+      page2: {
+        section1: {
+          fieldArrangement: 'centered',
+          visualHierarchy: {
+            primaryFields: ['heading'],
+            secondaryFields: ['description'],
+            decorativeElements: ['bgImg1', 'bgImg2']
+          },
+          spacing: {
+            padding: '0.5in 0.4in',
+            margin: '0',
+            gap: '0.2in',
+            sectionGap: '0.25in'
+          },
+          borderStyle: 'solid',
+          alignment: 'center'
+        },
+        section2: {
+          fieldArrangement: 'centered',
+          visualHierarchy: {
+            primaryFields: ['heading'],
+            secondaryFields: ['description'],
+            decorativeElements: ['bgImg']
+          },
+          spacing: {
+            padding: '0.5in 0.4in',
+            margin: '0',
+            gap: '0.15in',
+            sectionGap: '0.2in'
+          },
+          borderStyle: 'solid',
+          alignment: 'center'
+        },
+        section3: {
+          fieldArrangement: 'centered',
+          visualHierarchy: {
+            primaryFields: ['title', 'content'],
+            secondaryFields: ['author'],
+            decorativeElements: []
+          },
+          spacing: {
+            padding: '0.5in',
+            margin: '0',
+            gap: '0.2in',
+            sectionGap: '0.3in'
+          },
+          borderStyle: 'solid',
+          alignment: 'center'
+        }
+      }
+    }
   },
   elegant: {
     id: 'elegant',
@@ -65,6 +170,108 @@ export const TRIFOLD_TEMPLATES: Record<TrifoldTemplateType, TrifoldTemplateConfi
       heading: "'Cormorant Garamond', serif",
       body: "'Lato', sans-serif",
     },
+    layoutStructure: {
+      page1: {
+        section1: {
+          fieldArrangement: 'asymmetric',
+          visualHierarchy: {
+            primaryFields: ['intermentTitle'],
+            secondaryFields: ['intermentLocationName', 'intermentAddress', 'receptionDetails', 'finalMessage'],
+            decorativeElements: ['qrCode']
+          },
+          spacing: {
+            padding: '0.5in 0.4in',
+            margin: '0',
+            gap: '0.15in',
+            sectionGap: '0.2in'
+          },
+          borderStyle: 'none',
+          alignment: 'left'
+        },
+        section2: {
+          fieldArrangement: 'asymmetric',
+          visualHierarchy: {
+            primaryFields: ['heading'],
+            secondaryFields: ['date', 'visitation', 'service', 'location'],
+            decorativeElements: []
+          },
+          spacing: {
+            padding: '0.5in 0.4in',
+            margin: '0',
+            gap: '0.1in',
+            sectionGap: '0.2in'
+          },
+          borderStyle: 'none',
+          alignment: 'right'
+        },
+        section3: {
+          fieldArrangement: 'asymmetric',
+          visualHierarchy: {
+            primaryFields: ['name'],
+            secondaryFields: ['DOB', 'DOD', 'bibleVerse', 'bibleVerseReference'],
+            decorativeElements: ['bgImg']
+          },
+          spacing: {
+            padding: '0.5in 0.4in',
+            margin: '0',
+            gap: '0.2in',
+            sectionGap: '0.3in'
+          },
+          borderStyle: 'none',
+          alignment: 'center'
+        }
+      },
+      page2: {
+        section1: {
+          fieldArrangement: 'asymmetric',
+          visualHierarchy: {
+            primaryFields: ['heading'],
+            secondaryFields: ['description'],
+            decorativeElements: ['bgImg1', 'bgImg2']
+          },
+          spacing: {
+            padding: '0.5in 0.4in',
+            margin: '0',
+            gap: '0.2in',
+            sectionGap: '0.25in'
+          },
+          borderStyle: 'none',
+          alignment: 'center'
+        },
+        section2: {
+          fieldArrangement: 'asymmetric',
+          visualHierarchy: {
+            primaryFields: ['heading'],
+            secondaryFields: ['description'],
+            decorativeElements: ['bgImg']
+          },
+          spacing: {
+            padding: '0.5in 0.4in',
+            margin: '0',
+            gap: '0.15in',
+            sectionGap: '0.2in'
+          },
+          borderStyle: 'none',
+          alignment: 'right'
+        },
+        section3: {
+          fieldArrangement: 'asymmetric',
+          visualHierarchy: {
+            primaryFields: ['title', 'content'],
+            secondaryFields: ['author'],
+            decorativeElements: []
+          },
+          spacing: {
+            padding: '0.5in',
+            margin: '0',
+            gap: '0.2in',
+            sectionGap: '0.3in'
+          },
+          borderStyle: 'none',
+          alignment: 'left'
+        }
+      }
+    }
   },
   modern: {
     id: 'modern',
@@ -82,6 +289,108 @@ export const TRIFOLD_TEMPLATES: Record<TrifoldTemplateType, TrifoldTemplateConfi
       heading: "'Montserrat', sans-serif",
       body: "'Roboto', sans-serif",
     },
+    layoutStructure: {
+      page1: {
+        section1: {
+          fieldArrangement: 'grid',
+          visualHierarchy: {
+            primaryFields: ['intermentTitle'],
+            secondaryFields: ['intermentLocationName', 'intermentAddress', 'receptionDetails', 'finalMessage'],
+            decorativeElements: ['qrCode']
+          },
+          spacing: {
+            padding: '0.4in',
+            margin: '0',
+            gap: '0.2in',
+            sectionGap: '0.15in'
+          },
+          borderStyle: 'none',
+          alignment: 'left'
+        },
+        section2: {
+          fieldArrangement: 'grid',
+          visualHierarchy: {
+            primaryFields: ['heading'],
+            secondaryFields: ['date', 'service', 'location'],
+            decorativeElements: []
+          },
+          spacing: {
+            padding: '0.4in',
+            margin: '0',
+            gap: '0.1in',
+            sectionGap: '0.2in'
+          },
+          borderStyle: 'none',
+          alignment: 'left'
+        },
+        section3: {
+          fieldArrangement: 'grid',
+          visualHierarchy: {
+            primaryFields: ['name', 'DOB', 'DOD'],
+            secondaryFields: ['bibleVerse', 'bibleVerseReference'],
+            decorativeElements: ['bgImg']
+          },
+          spacing: {
+            padding: '0.4in',
+            margin: '0',
+            gap: '0.15in',
+            sectionGap: '0.2in'
+          },
+          borderStyle: 'none',
+          alignment: 'center'
+        }
+      },
+      page2: {
+        section1: {
+          fieldArrangement: 'grid',
+          visualHierarchy: {
+            primaryFields: ['heading'],
+            secondaryFields: ['description'],
+            decorativeElements: ['bgImg1', 'bgImg2']
+          },
+          spacing: {
+            padding: '0.4in',
+            margin: '0',
+            gap: '0.2in',
+            sectionGap: '0.25in'
+          },
+          borderStyle: 'none',
+          alignment: 'left'
+        },
+        section2: {
+          fieldArrangement: 'grid',
+          visualHierarchy: {
+            primaryFields: ['heading'],
+            secondaryFields: ['description'],
+            decorativeElements: ['bgImg']
+          },
+          spacing: {
+            padding: '0.4in',
+            margin: '0',
+            gap: '0.15in',
+            sectionGap: '0.2in'
+          },
+          borderStyle: 'none',
+          alignment: 'left'
+        },
+        section3: {
+          fieldArrangement: 'grid',
+          visualHierarchy: {
+            primaryFields: ['title', 'content'],
+            secondaryFields: ['author'],
+            decorativeElements: []
+          },
+          spacing: {
+            padding: '0.4in',
+            margin: '0',
+            gap: '0.2in',
+            sectionGap: '0.3in'
+          },
+          borderStyle: 'none',
+          alignment: 'left'
+        }
+      }
+    }
   },
   traditional: {
     id: 'traditional',
@@ -99,6 +408,108 @@ export const TRIFOLD_TEMPLATES: Record<TrifoldTemplateType, TrifoldTemplateConfi
       heading: "'Merriweather', serif",
       body: "'Source Sans Pro', sans-serif",
     },
+    layoutStructure: {
+      page1: {
+        section1: {
+          fieldArrangement: 'traditional',
+          visualHierarchy: {
+            primaryFields: ['intermentTitle'],
+            secondaryFields: ['intermentLocationName', 'intermentAddress', 'receptionDetails', 'finalMessage'],
+            decorativeElements: ['qrCode']
+          },
+          spacing: {
+            padding: '0.5in',
+            margin: '0',
+            gap: '0.2in',
+            sectionGap: '0.3in'
+          },
+          borderStyle: 'ornate',
+          alignment: 'center'
+        },
+        section2: {
+          fieldArrangement: 'traditional',
+          visualHierarchy: {
+            primaryFields: ['heading'],
+            secondaryFields: ['date', 'service', 'location'],
+            decorativeElements: []
+          },
+          spacing: {
+            padding: '0.5in',
+            margin: '0',
+            gap: '0.15in',
+            sectionGap: '0.25in'
+          },
+          borderStyle: 'ornate',
+          alignment: 'center'
+        },
+        section3: {
+          fieldArrangement: 'traditional',
+          visualHierarchy: {
+            primaryFields: ['name', 'DOB', 'DOD'],
+            secondaryFields: ['bibleVerse', 'bibleVerseReference'],
+            decorativeElements: ['bgImg']
+          },
+          spacing: {
+            padding: '0.5in',
+            margin: '0',
+            gap: '0.2in',
+            sectionGap: '0.3in'
+          },
+          borderStyle: 'ornate',
+          alignment: 'center'
+        }
+      },
+      page2: {
+        section1: {
+          fieldArrangement: 'traditional',
+          visualHierarchy: {
+            primaryFields: ['heading'],
+            secondaryFields: ['description'],
+            decorativeElements: ['bgImg1', 'bgImg2']
+          },
+          spacing: {
+            padding: '0.5in',
+            margin: '0',
+            gap: '0.2in',
+            sectionGap: '0.25in'
+          },
+          borderStyle: 'ornate',
+          alignment: 'center'
+        },
+        section2: {
+          fieldArrangement: 'traditional',
+          visualHierarchy: {
+            primaryFields: ['heading'],
+            secondaryFields: ['description'],
+            decorativeElements: ['bgImg']
+          },
+          spacing: {
+            padding: '0.5in',
+            margin: '0',
+            gap: '0.15in',
+            sectionGap: '0.2in'
+          },
+          borderStyle: 'ornate',
+          alignment: 'center'
+        },
+        section3: {
+          fieldArrangement: 'traditional',
+          visualHierarchy: {
+            primaryFields: ['title', 'content'],
+            secondaryFields: ['author'],
+            decorativeElements: []
+          },
+          spacing: {
+            padding: '0.5in',
+            margin: '0',
+            gap: '0.2in',
+            sectionGap: '0.3in'
+          },
+          borderStyle: 'ornate',
+          alignment: 'center'
+        }
+      }
+    }
   },
   minimalist: {
     id: 'minimalist',
@@ -116,6 +527,108 @@ export const TRIFOLD_TEMPLATES: Record<TrifoldTemplateType, TrifoldTemplateConfi
       heading: "'Inter', sans-serif",
       body: "'Inter', sans-serif",
     },
+    layoutStructure: {
+      page1: {
+        section1: {
+          fieldArrangement: 'minimal',
+          visualHierarchy: {
+            primaryFields: ['intermentTitle', 'intermentLocationName'],
+            secondaryFields: ['intermentAddress', 'receptionDetails', 'finalMessage'],
+            decorativeElements: ['qrCode']
+          },
+          spacing: {
+            padding: '0.6in',
+            margin: '0',
+            gap: '0.4in',
+            sectionGap: '0.3in'
+          },
+          borderStyle: 'none',
+          alignment: 'left'
+        },
+        section2: {
+          fieldArrangement: 'minimal',
+          visualHierarchy: {
+            primaryFields: ['heading'],
+            secondaryFields: ['date', 'service', 'location'],
+            decorativeElements: []
+          },
+          spacing: {
+            padding: '0.6in',
+            margin: '0',
+            gap: '0.3in',
+            sectionGap: '0.2in'
+          },
+          borderStyle: 'none',
+          alignment: 'left'
+        },
+        section3: {
+          fieldArrangement: 'minimal',
+          visualHierarchy: {
+            primaryFields: ['name'],
+            secondaryFields: ['DOB', 'DOD', 'bibleVerse', 'bibleVerseReference'],
+            decorativeElements: []
+          },
+          spacing: {
+            padding: '0.6in',
+            margin: '0',
+            gap: '0.4in',
+            sectionGap: '0.5in'
+          },
+          borderStyle: 'none',
+          alignment: 'center'
+        }
+      },
+      page2: {
+        section1: {
+          fieldArrangement: 'minimal',
+          visualHierarchy: {
+            primaryFields: ['heading'],
+            secondaryFields: ['description'],
+            decorativeElements: []
+          },
+          spacing: {
+            padding: '0.6in',
+            margin: '0',
+            gap: '0.4in',
+            sectionGap: '0.25in'
+          },
+          borderStyle: 'none',
+          alignment: 'left'
+        },
+        section2: {
+          fieldArrangement: 'minimal',
+          visualHierarchy: {
+            primaryFields: ['heading'],
+            secondaryFields: ['description'],
+            decorativeElements: []
+          },
+          spacing: {
+            padding: '0.6in',
+            margin: '0',
+            gap: '0.4in',
+            sectionGap: '0.2in'
+          },
+          borderStyle: 'none',
+          alignment: 'left'
+        },
+        section3: {
+          fieldArrangement: 'minimal',
+          visualHierarchy: {
+            primaryFields: ['title', 'content'],
+            secondaryFields: ['author'],
+            decorativeElements: []
+          },
+          spacing: {
+            padding: '0.6in',
+            margin: '0',
+            gap: '0.4in',
+            sectionGap: '0.3in'
+          },
+          borderStyle: 'none',
+          alignment: 'center'
+        }
+      }
+    }
   },
   floral: {
     id: 'floral',
@@ -133,6 +646,108 @@ export const TRIFOLD_TEMPLATES: Record<TrifoldTemplateType, TrifoldTemplateConfi
       heading: "'Dancing Script', cursive",
       body: "'Lora', serif",
     },
+    layoutStructure: {
+      page1: {
+        section1: {
+          fieldArrangement: 'decorative',
+          visualHierarchy: {
+            primaryFields: ['intermentTitle'],
+            secondaryFields: ['intermentLocationName', 'intermentAddress', 'receptionDetails', 'finalMessage'],
+            decorativeElements: ['qrCode', 'cornerDecorations']
+          },
+          spacing: {
+            padding: '0.5in',
+            margin: '0',
+            gap: '0.25in',
+            sectionGap: '0.2in'
+          },
+          borderStyle: 'decorative',
+          alignment: 'center'
+        },
+        section2: {
+          fieldArrangement: 'decorative',
+          visualHierarchy: {
+            primaryFields: ['heading'],
+            secondaryFields: ['date', 'service', 'location'],
+            decorativeElements: []
+          },
+          spacing: {
+            padding: '0.5in',
+            margin: '0',
+            gap: '0.2in',
+            sectionGap: '0.25in'
+          },
+          borderStyle: 'decorative',
+          alignment: 'center'
+        },
+        section3: {
+          fieldArrangement: 'decorative',
+          visualHierarchy: {
+            primaryFields: ['name', 'DOB', 'DOD'],
+            secondaryFields: ['bibleVerse', 'bibleVerseReference'],
+            decorativeElements: ['bgImg', 'cornerDecorations']
+          },
+          spacing: {
+            padding: '0.5in',
+            margin: '0',
+            gap: '0.2in',
+            sectionGap: '0.3in'
+          },
+          borderStyle: 'decorative',
+          alignment: 'center'
+        }
+      },
+      page2: {
+        section1: {
+          fieldArrangement: 'decorative',
+          visualHierarchy: {
+            primaryFields: ['heading'],
+            secondaryFields: ['description'],
+            decorativeElements: ['bgImg1', 'bgImg2']
+          },
+          spacing: {
+            padding: '0.5in',
+            margin: '0',
+            gap: '0.2in',
+            sectionGap: '0.25in'
+          },
+          borderStyle: 'decorative',
+          alignment: 'center'
+        },
+        section2: {
+          fieldArrangement: 'decorative',
+          visualHierarchy: {
+            primaryFields: ['heading'],
+            secondaryFields: ['description'],
+            decorativeElements: ['bgImg']
+          },
+          spacing: {
+            padding: '0.5in',
+            margin: '0',
+            gap: '0.15in',
+            sectionGap: '0.2in'
+          },
+          borderStyle: 'decorative',
+          alignment: 'center'
+        },
+        section3: {
+          fieldArrangement: 'decorative',
+          visualHierarchy: {
+            primaryFields: ['title', 'content'],
+            secondaryFields: ['author'],
+            decorativeElements: []
+          },
+          spacing: {
+            padding: '0.5in',
+            margin: '0',
+            gap: '0.2in',
+            sectionGap: '0.3in'
+          },
+          borderStyle: 'decorative',
+          alignment: 'center'
+        }
+      }
+    }
   },
   // Graphics Templates with Patterns
   'floral-roses': {
@@ -155,6 +770,108 @@ export const TRIFOLD_TEMPLATES: Record<TrifoldTemplateType, TrifoldTemplateConfi
       heading: "'Dancing Script', cursive",
       body: "'Lora', serif",
     },
+    layoutStructure: {
+      page1: {
+        section1: {
+          fieldArrangement: 'decorative',
+          visualHierarchy: {
+            primaryFields: ['intermentTitle'],
+            secondaryFields: ['intermentLocationName', 'intermentAddress', 'receptionDetails', 'finalMessage'],
+            decorativeElements: ['qrCode', 'patternBackground']
+          },
+          spacing: {
+            padding: '0.5in',
+            margin: '0',
+            gap: '0.2in',
+            sectionGap: '0.25in'
+          },
+          borderStyle: 'decorative',
+          alignment: 'center'
+        },
+        section2: {
+          fieldArrangement: 'decorative',
+          visualHierarchy: {
+            primaryFields: ['heading'],
+            secondaryFields: ['date', 'service', 'location'],
+            decorativeElements: ['patternBackground']
+          },
+          spacing: {
+            padding: '0.5in',
+            margin: '0',
+            gap: '0.15in',
+            sectionGap: '0.2in'
+          },
+          borderStyle: 'decorative',
+          alignment: 'center'
+        },
+        section3: {
+          fieldArrangement: 'decorative',
+          visualHierarchy: {
+            primaryFields: ['name', 'DOB', 'DOD'],
+            secondaryFields: ['bibleVerse', 'bibleVerseReference'],
+            decorativeElements: ['bgImg', 'patternBackground']
+          },
+          spacing: {
+            padding: '0.5in',
+            margin: '0',
+            gap: '0.2in',
+            sectionGap: '0.25in'
+          },
+          borderStyle: 'decorative',
+          alignment: 'center'
+        }
+      },
+      page2: {
+        section1: {
+          fieldArrangement: 'decorative',
+          visualHierarchy: {
+            primaryFields: ['heading'],
+            secondaryFields: ['description'],
+            decorativeElements: ['bgImg1', 'bgImg2', 'patternBackground']
+          },
+          spacing: {
+            padding: '0.5in',
+            margin: '0',
+            gap: '0.2in',
+            sectionGap: '0.25in'
+          },
+          borderStyle: 'decorative',
+          alignment: 'center'
+        },
+        section2: {
+          fieldArrangement: 'decorative',
+          visualHierarchy: {
+            primaryFields: ['heading'],
+            secondaryFields: ['description'],
+            decorativeElements: ['bgImg', 'patternBackground']
+          },
+          spacing: {
+            padding: '0.5in',
+            margin: '0',
+            gap: '0.15in',
+            sectionGap: '0.2in'
+          },
+          borderStyle: 'decorative',
+          alignment: 'center'
+        },
+        section3: {
+          fieldArrangement: 'decorative',
+          visualHierarchy: {
+            primaryFields: ['title', 'content'],
+            secondaryFields: ['author'],
+            decorativeElements: ['patternBackground']
+          },
+          spacing: {
+            padding: '0.5in',
+            margin: '0',
+            gap: '0.2in',
+            sectionGap: '0.3in'
+          },
+          borderStyle: 'decorative',
+          alignment: 'center'
+        }
+      }
+    }
   },
   'floral-vines': {
     id: 'floral-vines',
@@ -176,6 +893,108 @@ export const TRIFOLD_TEMPLATES: Record<TrifoldTemplateType, TrifoldTemplateConfi
       heading: "'Dancing Script', cursive",
       body: "'Lora', serif",
     },
+    layoutStructure: {
+      page1: {
+        section1: {
+          fieldArrangement: 'decorative',
+          visualHierarchy: {
+            primaryFields: ['intermentTitle'],
+            secondaryFields: ['intermentLocationName', 'intermentAddress', 'receptionDetails', 'finalMessage'],
+            decorativeElements: ['qrCode', 'patternBackground']
+          },
+          spacing: {
+            padding: '0.5in',
+            margin: '0',
+            gap: '0.2in',
+            sectionGap: '0.25in'
+          },
+          borderStyle: 'decorative',
+          alignment: 'center'
+        },
+        section2: {
+          fieldArrangement: 'decorative',
+          visualHierarchy: {
+            primaryFields: ['heading'],
+            secondaryFields: ['date', 'service', 'location'],
+            decorativeElements: ['patternBackground']
+          },
+          spacing: {
+            padding: '0.5in',
+            margin: '0',
+            gap: '0.15in',
+            sectionGap: '0.2in'
+          },
+          borderStyle: 'decorative',
+          alignment: 'center'
+        },
+        section3: {
+          fieldArrangement: 'decorative',
+          visualHierarchy: {
+            primaryFields: ['name', 'DOB', 'DOD'],
+            secondaryFields: ['bibleVerse', 'bibleVerseReference'],
+            decorativeElements: ['bgImg', 'patternBackground']
+          },
+          spacing: {
+            padding: '0.5in',
+            margin: '0',
+            gap: '0.2in',
+            sectionGap: '0.25in'
+          },
+          borderStyle: 'decorative',
+          alignment: 'center'
+        }
+      },
+      page2: {
+        section1: {
+          fieldArrangement: 'decorative',
+          visualHierarchy: {
+            primaryFields: ['heading'],
+            secondaryFields: ['description'],
+            decorativeElements: ['bgImg1', 'bgImg2', 'patternBackground']
+          },
+          spacing: {
+            padding: '0.5in',
+            margin: '0',
+            gap: '0.2in',
+            sectionGap: '0.25in'
+          },
+          borderStyle: 'decorative',
+          alignment: 'center'
+        },
+        section2: {
+          fieldArrangement: 'decorative',
+          visualHierarchy: {
+            primaryFields: ['heading'],
+            secondaryFields: ['description'],
+            decorativeElements: ['bgImg', 'patternBackground']
+          },
+          spacing: {
+            padding: '0.5in',
+            margin: '0',
+            gap: '0.15in',
+            sectionGap: '0.2in'
+          },
+          borderStyle: 'decorative',
+          alignment: 'center'
+        },
+        section3: {
+          fieldArrangement: 'decorative',
+          visualHierarchy: {
+            primaryFields: ['title', 'content'],
+            secondaryFields: ['author'],
+            decorativeElements: ['patternBackground']
+          },
+          spacing: {
+            padding: '0.5in',
+            margin: '0',
+            gap: '0.2in',
+            sectionGap: '0.3in'
+          },
+          borderStyle: 'decorative',
+          alignment: 'center'
+        }
+      }
+    }
   },
   'geometric-circles': {
     id: 'geometric-circles',
@@ -197,6 +1016,108 @@ export const TRIFOLD_TEMPLATES: Record<TrifoldTemplateType, TrifoldTemplateConfi
       heading: "'Montserrat', sans-serif",
       body: "'Roboto', sans-serif",
     },
+    layoutStructure: {
+      page1: {
+        section1: {
+          fieldArrangement: 'decorative',
+          visualHierarchy: {
+            primaryFields: ['intermentTitle'],
+            secondaryFields: ['intermentLocationName', 'intermentAddress', 'receptionDetails', 'finalMessage'],
+            decorativeElements: ['qrCode', 'patternBackground']
+          },
+          spacing: {
+            padding: '0.5in',
+            margin: '0',
+            gap: '0.2in',
+            sectionGap: '0.25in'
+          },
+          borderStyle: 'decorative',
+          alignment: 'center'
+        },
+        section2: {
+          fieldArrangement: 'decorative',
+          visualHierarchy: {
+            primaryFields: ['heading'],
+            secondaryFields: ['date', 'service', 'location'],
+            decorativeElements: ['patternBackground']
+          },
+          spacing: {
+            padding: '0.5in',
+            margin: '0',
+            gap: '0.15in',
+            sectionGap: '0.2in'
+          },
+          borderStyle: 'decorative',
+          alignment: 'center'
+        },
+        section3: {
+          fieldArrangement: 'decorative',
+          visualHierarchy: {
+            primaryFields: ['name', 'DOB', 'DOD'],
+            secondaryFields: ['bibleVerse', 'bibleVerseReference'],
+            decorativeElements: ['bgImg', 'patternBackground']
+          },
+          spacing: {
+            padding: '0.5in',
+            margin: '0',
+            gap: '0.2in',
+            sectionGap: '0.25in'
+          },
+          borderStyle: 'decorative',
+          alignment: 'center'
+        }
+      },
+      page2: {
+        section1: {
+          fieldArrangement: 'decorative',
+          visualHierarchy: {
+            primaryFields: ['heading'],
+            secondaryFields: ['description'],
+            decorativeElements: ['bgImg1', 'bgImg2', 'patternBackground']
+          },
+          spacing: {
+            padding: '0.5in',
+            margin: '0',
+            gap: '0.2in',
+            sectionGap: '0.25in'
+          },
+          borderStyle: 'decorative',
+          alignment: 'center'
+        },
+        section2: {
+          fieldArrangement: 'decorative',
+          visualHierarchy: {
+            primaryFields: ['heading'],
+            secondaryFields: ['description'],
+            decorativeElements: ['bgImg', 'patternBackground']
+          },
+          spacing: {
+            padding: '0.5in',
+            margin: '0',
+            gap: '0.15in',
+            sectionGap: '0.2in'
+          },
+          borderStyle: 'decorative',
+          alignment: 'center'
+        },
+        section3: {
+          fieldArrangement: 'decorative',
+          visualHierarchy: {
+            primaryFields: ['title', 'content'],
+            secondaryFields: ['author'],
+            decorativeElements: ['patternBackground']
+          },
+          spacing: {
+            padding: '0.5in',
+            margin: '0',
+            gap: '0.2in',
+            sectionGap: '0.3in'
+          },
+          borderStyle: 'decorative',
+          alignment: 'center'
+        }
+      }
+    }
   },
   'geometric-diamonds': {
     id: 'geometric-diamonds',
@@ -218,6 +1139,108 @@ export const TRIFOLD_TEMPLATES: Record<TrifoldTemplateType, TrifoldTemplateConfi
       heading: "'Playfair Display', serif",
       body: "'Open Sans', sans-serif",
     },
+    layoutStructure: {
+      page1: {
+        section1: {
+          fieldArrangement: 'decorative',
+          visualHierarchy: {
+            primaryFields: ['intermentTitle'],
+            secondaryFields: ['intermentLocationName', 'intermentAddress', 'receptionDetails', 'finalMessage'],
+            decorativeElements: ['qrCode', 'patternBackground']
+          },
+          spacing: {
+            padding: '0.5in',
+            margin: '0',
+            gap: '0.2in',
+            sectionGap: '0.25in'
+          },
+          borderStyle: 'decorative',
+          alignment: 'center'
+        },
+        section2: {
+          fieldArrangement: 'decorative',
+          visualHierarchy: {
+            primaryFields: ['heading'],
+            secondaryFields: ['date', 'service', 'location'],
+            decorativeElements: ['patternBackground']
+          },
+          spacing: {
+            padding: '0.5in',
+            margin: '0',
+            gap: '0.15in',
+            sectionGap: '0.2in'
+          },
+          borderStyle: 'decorative',
+          alignment: 'center'
+        },
+        section3: {
+          fieldArrangement: 'decorative',
+          visualHierarchy: {
+            primaryFields: ['name', 'DOB', 'DOD'],
+            secondaryFields: ['bibleVerse', 'bibleVerseReference'],
+            decorativeElements: ['bgImg', 'patternBackground']
+          },
+          spacing: {
+            padding: '0.5in',
+            margin: '0',
+            gap: '0.2in',
+            sectionGap: '0.25in'
+          },
+          borderStyle: 'decorative',
+          alignment: 'center'
+        }
+      },
+      page2: {
+        section1: {
+          fieldArrangement: 'decorative',
+          visualHierarchy: {
+            primaryFields: ['heading'],
+            secondaryFields: ['description'],
+            decorativeElements: ['bgImg1', 'bgImg2', 'patternBackground']
+          },
+          spacing: {
+            padding: '0.5in',
+            margin: '0',
+            gap: '0.2in',
+            sectionGap: '0.25in'
+          },
+          borderStyle: 'decorative',
+          alignment: 'center'
+        },
+        section2: {
+          fieldArrangement: 'decorative',
+          visualHierarchy: {
+            primaryFields: ['heading'],
+            secondaryFields: ['description'],
+            decorativeElements: ['bgImg', 'patternBackground']
+          },
+          spacing: {
+            padding: '0.5in',
+            margin: '0',
+            gap: '0.15in',
+            sectionGap: '0.2in'
+          },
+          borderStyle: 'decorative',
+          alignment: 'center'
+        },
+        section3: {
+          fieldArrangement: 'decorative',
+          visualHierarchy: {
+            primaryFields: ['title', 'content'],
+            secondaryFields: ['author'],
+            decorativeElements: ['patternBackground']
+          },
+          spacing: {
+            padding: '0.5in',
+            margin: '0',
+            gap: '0.2in',
+            sectionGap: '0.3in'
+          },
+          borderStyle: 'decorative',
+          alignment: 'center'
+        }
+      }
+    }
   },
   'ornamental-scrolls': {
     id: 'ornamental-scrolls',
@@ -239,6 +1262,108 @@ export const TRIFOLD_TEMPLATES: Record<TrifoldTemplateType, TrifoldTemplateConfi
       heading: "'Merriweather', serif",
       body: "'Source Sans Pro', sans-serif",
     },
+    layoutStructure: {
+      page1: {
+        section1: {
+          fieldArrangement: 'decorative',
+          visualHierarchy: {
+            primaryFields: ['intermentTitle'],
+            secondaryFields: ['intermentLocationName', 'intermentAddress', 'receptionDetails', 'finalMessage'],
+            decorativeElements: ['qrCode', 'patternBackground']
+          },
+          spacing: {
+            padding: '0.5in',
+            margin: '0',
+            gap: '0.2in',
+            sectionGap: '0.25in'
+          },
+          borderStyle: 'decorative',
+          alignment: 'center'
+        },
+        section2: {
+          fieldArrangement: 'decorative',
+          visualHierarchy: {
+            primaryFields: ['heading'],
+            secondaryFields: ['date', 'service', 'location'],
+            decorativeElements: ['patternBackground']
+          },
+          spacing: {
+            padding: '0.5in',
+            margin: '0',
+            gap: '0.15in',
+            sectionGap: '0.2in'
+          },
+          borderStyle: 'decorative',
+          alignment: 'center'
+        },
+        section3: {
+          fieldArrangement: 'decorative',
+          visualHierarchy: {
+            primaryFields: ['name', 'DOB', 'DOD'],
+            secondaryFields: ['bibleVerse', 'bibleVerseReference'],
+            decorativeElements: ['bgImg', 'patternBackground']
+          },
+          spacing: {
+            padding: '0.5in',
+            margin: '0',
+            gap: '0.2in',
+            sectionGap: '0.25in'
+          },
+          borderStyle: 'decorative',
+          alignment: 'center'
+        }
+      },
+      page2: {
+        section1: {
+          fieldArrangement: 'decorative',
+          visualHierarchy: {
+            primaryFields: ['heading'],
+            secondaryFields: ['description'],
+            decorativeElements: ['bgImg1', 'bgImg2', 'patternBackground']
+          },
+          spacing: {
+            padding: '0.5in',
+            margin: '0',
+            gap: '0.2in',
+            sectionGap: '0.25in'
+          },
+          borderStyle: 'decorative',
+          alignment: 'center'
+        },
+        section2: {
+          fieldArrangement: 'decorative',
+          visualHierarchy: {
+            primaryFields: ['heading'],
+            secondaryFields: ['description'],
+            decorativeElements: ['bgImg', 'patternBackground']
+          },
+          spacing: {
+            padding: '0.5in',
+            margin: '0',
+            gap: '0.15in',
+            sectionGap: '0.2in'
+          },
+          borderStyle: 'decorative',
+          alignment: 'center'
+        },
+        section3: {
+          fieldArrangement: 'decorative',
+          visualHierarchy: {
+            primaryFields: ['title', 'content'],
+            secondaryFields: ['author'],
+            decorativeElements: ['patternBackground']
+          },
+          spacing: {
+            padding: '0.5in',
+            margin: '0',
+            gap: '0.2in',
+            sectionGap: '0.3in'
+          },
+          borderStyle: 'decorative',
+          alignment: 'center'
+        }
+      }
+    }
   },
   'ornamental-leaves': {
     id: 'ornamental-leaves',
@@ -260,6 +1385,108 @@ export const TRIFOLD_TEMPLATES: Record<TrifoldTemplateType, TrifoldTemplateConfi
       heading: "'Cormorant Garamond', serif",
       body: "'Lato', sans-serif",
     },
+    layoutStructure: {
+      page1: {
+        section1: {
+          fieldArrangement: 'decorative',
+          visualHierarchy: {
+            primaryFields: ['intermentTitle'],
+            secondaryFields: ['intermentLocationName', 'intermentAddress', 'receptionDetails', 'finalMessage'],
+            decorativeElements: ['qrCode', 'patternBackground']
+          },
+          spacing: {
+            padding: '0.5in',
+            margin: '0',
+            gap: '0.2in',
+            sectionGap: '0.25in'
+          },
+          borderStyle: 'decorative',
+          alignment: 'center'
+        },
+        section2: {
+          fieldArrangement: 'decorative',
+          visualHierarchy: {
+            primaryFields: ['heading'],
+            secondaryFields: ['date', 'service', 'location'],
+            decorativeElements: ['patternBackground']
+          },
+          spacing: {
+            padding: '0.5in',
+            margin: '0',
+            gap: '0.15in',
+            sectionGap: '0.2in'
+          },
+          borderStyle: 'decorative',
+          alignment: 'center'
+        },
+        section3: {
+          fieldArrangement: 'decorative',
+          visualHierarchy: {
+            primaryFields: ['name', 'DOB', 'DOD'],
+            secondaryFields: ['bibleVerse', 'bibleVerseReference'],
+            decorativeElements: ['bgImg', 'patternBackground']
+          },
+          spacing: {
+            padding: '0.5in',
+            margin: '0',
+            gap: '0.2in',
+            sectionGap: '0.25in'
+          },
+          borderStyle: 'decorative',
+          alignment: 'center'
+        }
+      },
+      page2: {
+        section1: {
+          fieldArrangement: 'decorative',
+          visualHierarchy: {
+            primaryFields: ['heading'],
+            secondaryFields: ['description'],
+            decorativeElements: ['bgImg1', 'bgImg2', 'patternBackground']
+          },
+          spacing: {
+            padding: '0.5in',
+            margin: '0',
+            gap: '0.2in',
+            sectionGap: '0.25in'
+          },
+          borderStyle: 'decorative',
+          alignment: 'center'
+        },
+        section2: {
+          fieldArrangement: 'decorative',
+          visualHierarchy: {
+            primaryFields: ['heading'],
+            secondaryFields: ['description'],
+            decorativeElements: ['bgImg', 'patternBackground']
+          },
+          spacing: {
+            padding: '0.5in',
+            margin: '0',
+            gap: '0.15in',
+            sectionGap: '0.2in'
+          },
+          borderStyle: 'decorative',
+          alignment: 'center'
+        },
+        section3: {
+          fieldArrangement: 'decorative',
+          visualHierarchy: {
+            primaryFields: ['title', 'content'],
+            secondaryFields: ['author'],
+            decorativeElements: ['patternBackground']
+          },
+          spacing: {
+            padding: '0.5in',
+            margin: '0',
+            gap: '0.2in',
+            sectionGap: '0.3in'
+          },
+          borderStyle: 'decorative',
+          alignment: 'center'
+        }
+      }
+    }
   },
 };
 

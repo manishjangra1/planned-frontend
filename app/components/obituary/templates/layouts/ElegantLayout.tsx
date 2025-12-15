@@ -19,6 +19,14 @@ const ElegantLayout: React.FC<TrifoldLayoutProps> = ({ content, config, memorial
   const headingFont = config?.fonts?.heading || "'Cormorant Garamond', serif";
   const bodyFont = config?.fonts?.body || "'Lato', sans-serif";
 
+  // Get layout structure from config
+  const section1Config = config?.layoutStructure?.page1?.section1;
+  const section2Config = config?.layoutStructure?.page1?.section2;
+  const section3Config = config?.layoutStructure?.page1?.section3;
+  const page2Section1Config = config?.layoutStructure?.page2?.section1;
+  const page2Section2Config = config?.layoutStructure?.page2?.section2;
+  const page2Section3Config = config?.layoutStructure?.page2?.section3;
+
   return (
     <>
       {/* OUTSIDE PANELS - Asymmetric with decorative elements */}
@@ -29,7 +37,7 @@ const ElegantLayout: React.FC<TrifoldLayoutProps> = ({ content, config, memorial
             <div 
               className="trifold-panel" 
               style={{ 
-                padding: '0.5in 0.4in', 
+                padding: section1Config?.spacing?.padding || '0.5in 0.4in', 
                 backgroundColor: elegantColors.creamLight, 
                 borderRight: '1px solid #E0D5C0',
                 position: 'relative',
@@ -52,8 +60,8 @@ const ElegantLayout: React.FC<TrifoldLayoutProps> = ({ content, config, memorial
               <div style={{ 
                 position: 'relative', 
                 zIndex: 1,
-                textAlign: 'left',
-                paddingLeft: '0.2in'
+                textAlign: (section1Config?.alignment || 'left') as 'left' | 'center' | 'right',
+                paddingLeft: section1Config?.alignment === 'center' ? '0' : '0.2in'
               }}>
                 {content.page1.section1.intermentTitle && (
                   <h3 style={{ 
@@ -157,25 +165,28 @@ const ElegantLayout: React.FC<TrifoldLayoutProps> = ({ content, config, memorial
             <div 
               className="trifold-panel" 
               style={{ 
-                padding: '0.5in 0.4in', 
+                padding: section2Config?.spacing?.padding || '0.5in 0.4in', 
                 borderRight: '1px solid #E0D5C0',
                 backgroundColor: elegantColors.creamOffWhite,
                 position: 'relative'
               }}
             >
               <div style={{ 
-                textAlign: 'right',
-                paddingRight: '0.2in'
+                textAlign: (section2Config?.alignment || 'right') as 'left' | 'center' | 'right',
+                paddingRight: section2Config?.alignment === 'center' ? '0' : '0.2in',
+                paddingLeft: section2Config?.alignment === 'center' ? '0' : '0'
               }}>
                 <h3 style={{
                   fontSize: '20pt',
                   color: elegantColors.brownDark,
-                  marginBottom: '0.25in',
+                  marginBottom: section2Config?.spacing?.gap || '0.25in',
                   fontFamily: headingFont,
                   fontWeight: '600',
-                  textAlign: 'right',
-                  borderRight: `4px solid ${elegantColors.brownAccent}`,
-                  paddingRight: '0.15in'
+                  textAlign: (section2Config?.alignment || 'right') as 'left' | 'center' | 'right',
+                  borderRight: section2Config?.alignment === 'center' ? 'none' : `4px solid ${elegantColors.brownAccent}`,
+                  borderLeft: section2Config?.alignment === 'center' ? 'none' : 'none',
+                  paddingRight: section2Config?.alignment === 'center' ? '0' : '0.15in',
+                  paddingLeft: section2Config?.alignment === 'center' ? '0' : '0'
                 }}>
                   {content.page1.section2.heading || 'Order of Service'}
                 </h3>
@@ -218,7 +229,7 @@ const ElegantLayout: React.FC<TrifoldLayoutProps> = ({ content, config, memorial
             <div 
               className="trifold-panel" 
               style={{ 
-                padding: '0.5in 0.4in', 
+                padding: section3Config?.spacing?.padding || '0.5in', 
                 backgroundColor: elegantColors.creamLight,
                 position: 'relative',
                 overflow: 'hidden'
@@ -262,15 +273,20 @@ const ElegantLayout: React.FC<TrifoldLayoutProps> = ({ content, config, memorial
                   backgroundPosition: 'center'
                 }} />
               )}
-              <div style={{ position: 'relative', zIndex: 1, textAlign: 'center', padding: '0.2in' }}>
+              <div style={{ 
+                position: 'relative', 
+                zIndex: 1, 
+                textAlign: (section3Config?.alignment || 'center') as 'left' | 'center' | 'right', 
+                padding: '0.2in' 
+              }}>
                 {content.page1.section3.name && (
                   <h1 style={{ 
                     fontFamily: headingFont, 
                     fontSize: '30pt', 
                     color: elegantColors.brownDark, 
-                    marginBottom: '0.2in', 
+                    marginBottom: section3Config?.spacing?.gap || '0.2in', 
                     fontWeight: '600',
-                    textAlign: 'center',
+                    textAlign: (section3Config?.alignment || 'center') as 'left' | 'center' | 'right',
                     letterSpacing: '1px'
                   }}>
                     {content.page1.section3.name}
@@ -280,10 +296,10 @@ const ElegantLayout: React.FC<TrifoldLayoutProps> = ({ content, config, memorial
                   <p style={{ 
                     fontSize: '13pt', 
                     color: elegantColors.brownMedium, 
-                    marginBottom: '0.3in', 
+                    marginBottom: section3Config?.spacing?.gap || '0.3in', 
                     fontFamily: headingFont,
                     fontWeight: '500',
-                    textAlign: 'center',
+                    textAlign: (section3Config?.alignment || 'center') as 'left' | 'center' | 'right',
                     borderTop: `1px solid ${elegantColors.brownAccent}40`,
                     borderBottom: `1px solid ${elegantColors.brownAccent}40`,
                     padding: '0.15in 0',
@@ -293,12 +309,12 @@ const ElegantLayout: React.FC<TrifoldLayoutProps> = ({ content, config, memorial
                 )}
                 {content.page1.section3.bibleVerse && (
                   <div style={{ 
-                    marginTop: '0.3in', 
+                    marginTop: section3Config?.spacing?.sectionGap || '0.3in', 
                     padding: '0.2in', 
                     backgroundColor: elegantColors.creamOffWhite, 
                     borderRadius: '0',
-                    borderLeft: `4px solid ${elegantColors.brownAccent}`,
-                    textAlign: 'left'
+                    borderLeft: section3Config?.alignment === 'center' ? 'none' : `4px solid ${elegantColors.brownAccent}`,
+                    textAlign: (section3Config?.alignment || 'center') as 'left' | 'center' | 'right'
                   }}>
                     <p style={{ 
                       fontSize: '11pt', 

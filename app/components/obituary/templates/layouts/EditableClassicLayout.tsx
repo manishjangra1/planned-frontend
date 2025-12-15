@@ -18,6 +18,10 @@ interface EditableClassicLayoutProps extends TrifoldLayoutProps {
   onFieldFocus?: (path: string) => void;
   activeField?: string | null;
   onImageClick?: (fieldPath: string) => void;
+  onAddEvent?: () => void;
+  onRemoveEvent?: (index: number) => void;
+  onAddPallbearer?: () => void;
+  onRemovePallbearer?: (index: number) => void;
 }
 
 const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({ 
@@ -30,6 +34,10 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
   onFieldFocus,
   activeField,
   onImageClick,
+  onAddEvent,
+  onRemoveEvent,
+  onAddPallbearer,
+  onRemovePallbearer,
 }) => {
   const showOutside = showPage === 'both' || showPage === 'outside';
   const showInside = showPage === 'both' || showPage === 'inside';
@@ -274,7 +282,33 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
 
               {/* Event List */}
               {content.page1.section2.eventList?.map((event: any, index: number) => (
-                <div key={index} style={{ marginBottom: '0.15in', padding: '0.1in', backgroundColor: index % 2 === 0 ? elegantColors.cream : elegantColors.creamLight, borderRadius: '4px', borderLeft: `3px solid ${elegantColors.brownAccent}` }}>
+                <div key={index} style={{ marginBottom: '0.15in', padding: '0.1in', backgroundColor: index % 2 === 0 ? elegantColors.cream : elegantColors.creamLight, borderRadius: '4px', borderLeft: `3px solid ${elegantColors.brownAccent}`, position: 'relative' }}>
+                  {onRemoveEvent && (
+                    <button
+                      onClick={() => onRemoveEvent(index)}
+                      style={{
+                        position: 'absolute',
+                        top: '4px',
+                        right: '4px',
+                        width: '24px',
+                        height: '24px',
+                        borderRadius: '4px',
+                        backgroundColor: '#ef4444',
+                        color: 'white',
+                        border: 'none',
+                        cursor: 'pointer',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        fontSize: '12px',
+                        fontWeight: 'bold',
+                        zIndex: 10
+                      }}
+                      title="Remove event"
+                    >
+                      ×
+                    </button>
+                  )}
                   <EditableField
                     value={event.label || ''}
                     onChange={(value) => {
@@ -285,7 +319,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                     onFocus={() => onFieldFocus?.(`page1.section2.eventList.${index}.label`)}
                     formatting={getFieldFormatting(`page1.section2.eventList.${index}.label`)}
                     isEditing={activeField === `page1.section2.eventList.${index}.label`}
-                    style={{ fontFamily: headingFont, fontSize: '11pt', fontWeight: '600', color: elegantColors.brownDark, marginBottom: '0.05in', display: 'block' }}
+                    style={{ fontFamily: headingFont, fontSize: '11pt', fontWeight: '600', color: elegantColors.brownDark, marginBottom: '0.05in', display: 'block', paddingRight: onRemoveEvent ? '30px' : '0' }}
                     placeholder="Event Label"
                   />
                   <EditableField
@@ -303,16 +337,107 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                   />
                 </div>
               ))}
+              {onAddEvent && (
+                <button
+                  onClick={onAddEvent}
+                  style={{
+                    width: '100%',
+                    padding: '0.1in',
+                    marginTop: '0.1in',
+                    backgroundColor: '#10b981',
+                    color: 'white',
+                    border: 'none',
+                    borderRadius: '4px',
+                    cursor: 'pointer',
+                    fontSize: '10pt',
+                    fontWeight: '600',
+                    fontFamily: bodyFont
+                  }}
+                >
+                  + Add Event
+                </button>
+              )}
 
               {/* Pallbearers */}
-              {content.page1.section2.pallbearers && content.page1.section2.pallbearers.length > 0 && content.page1.section2.pallbearers.some((p: string) => p.trim()) && (
-                <div style={{ marginTop: '0.2in', backgroundColor: elegantColors.creamLight, padding: '0.15in', borderRadius: '4px', border: `1px solid ${elegantColors.brownAccent}30` }}>
-                  <p style={{ fontSize: '10pt', fontWeight: '600', color: elegantColors.brownDark, marginBottom: '0.1in', textAlign: 'center', fontFamily: headingFont }}>Pallbearers</p>
-                  <p style={{ fontSize: '9pt', color: elegantColors.textMedium, textAlign: 'center', lineHeight: '1.5', fontFamily: bodyFont }}>
-                    {content.page1.section2.pallbearers.filter((p: string) => p.trim()).join(', ')}
-                  </p>
-                </div>
-              )}
+              <div style={{ marginTop: '0.2in' }}>
+                {(content.page1.section2.pallbearers || ['']).map((pallbearer: string, index: number) => (
+                  <div key={index} style={{ 
+                    marginBottom: '0.1in', 
+                    padding: '0.1in', 
+                    backgroundColor: elegantColors.creamLight, 
+                    borderRadius: '4px', 
+                    border: `1px solid ${elegantColors.brownAccent}30`,
+                    position: 'relative',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '0.1in'
+                  }}>
+                    {onRemovePallbearer && (content.page1.section2.pallbearers?.length || 0) > 1 && (
+                      <button
+                        onClick={() => onRemovePallbearer(index)}
+                        style={{
+                          width: '24px',
+                          height: '24px',
+                          borderRadius: '4px',
+                          backgroundColor: '#ef4444',
+                          color: 'white',
+                          border: 'none',
+                          cursor: 'pointer',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          fontSize: '12px',
+                          fontWeight: 'bold',
+                          flexShrink: 0
+                        }}
+                        title="Remove pallbearer"
+                      >
+                        ×
+                      </button>
+                    )}
+                    <EditableField
+                      value={pallbearer || ''}
+                      onChange={(value) => {
+                        const newPallbearers = [...(content.page1.section2.pallbearers || [''])];
+                        newPallbearers[index] = value;
+                        onFieldChange('page1.section2.pallbearers', JSON.stringify(newPallbearers));
+                      }}
+                      onFocus={() => onFieldFocus?.(`page1.section2.pallbearers.${index}`)}
+                      formatting={getFieldFormatting(`page1.section2.pallbearers.${index}`)}
+                      isEditing={activeField === `page1.section2.pallbearers.${index}`}
+                      style={{ 
+                        fontSize: '9pt', 
+                        color: elegantColors.textMedium, 
+                        textAlign: 'left', 
+                        lineHeight: '1.5', 
+                        fontFamily: bodyFont,
+                        flex: 1
+                      }}
+                      placeholder={`Pallbearer ${index + 1}`}
+                    />
+                  </div>
+                ))}
+                {onAddPallbearer && (
+                  <button
+                    onClick={onAddPallbearer}
+                    style={{
+                      width: '100%',
+                      padding: '0.1in',
+                      marginTop: '0.1in',
+                      backgroundColor: '#10b981',
+                      color: 'white',
+                      border: 'none',
+                      borderRadius: '4px',
+                      cursor: 'pointer',
+                      fontSize: '10pt',
+                      fontWeight: '600',
+                      fontFamily: bodyFont
+                    }}
+                  >
+                    + Add Pallbearer
+                  </button>
+                )}
+              </div>
             </div>
 
             {/* Panel 3 - Right (Front Cover) */}

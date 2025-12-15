@@ -19,8 +19,6 @@ import {
   TraditionalLayout,
   MinimalistLayout,
   FloralLayout,
-  PhotoCentricLayout,
-  ReligiousLayout,
   PatternLayout
 } from './layouts';
 
@@ -370,7 +368,6 @@ interface TrifoldContent {
       description: string;
       bgImg1?: string;
       bgImg2?: string;
-      bgImg3?: string;  // Optional third photo for photo-centric templates
     };
     section2: {
       // Family Acknowledgments (Inside Right Panel)
@@ -443,12 +440,6 @@ const TrifoldTemplateRenderer: React.FC<TrifoldTemplateRendererProps> = ({
       break;
     case 'floral':
       templateComponent = <FloralLayout {...templateProps} />;
-      break;
-    case 'photo-centric':
-      templateComponent = <PhotoCentricLayout {...templateProps} />;
-      break;
-    case 'religious':
-      templateComponent = <ReligiousLayout {...templateProps} />;
       break;
     // Graphics templates with patterns
     case 'floral-roses':

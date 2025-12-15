@@ -22,6 +22,10 @@ interface EditableTrifoldTemplateProps {
   showPage?: 'outside' | 'inside' | 'both';
   onFieldFocus?: (fieldPath: string) => void;
   onImageClick?: (fieldPath: string) => void;
+  onAddEvent?: () => void;
+  onRemoveEvent?: (index: number) => void;
+  onAddPallbearer?: () => void;
+  onRemovePallbearer?: (index: number) => void;
 }
 
 // Wrapper that makes the template editable by intercepting text elements
@@ -36,6 +40,10 @@ const EditableTrifoldTemplate: React.FC<EditableTrifoldTemplateProps> = ({
   showPage = 'both',
   onFieldFocus,
   onImageClick,
+  onAddEvent,
+  onRemoveEvent,
+  onAddPallbearer,
+  onRemovePallbearer,
 }) => {
   const [activeField, setActiveField] = useState<string | null>(null);
   const config = TRIFOLD_TEMPLATES[template] || TRIFOLD_TEMPLATES.classic;
@@ -46,11 +54,11 @@ const EditableTrifoldTemplate: React.FC<EditableTrifoldTemplateProps> = ({
   }, [onFieldFocus]);
 
   const handleFieldChange = useCallback((path: string, value: string) => {
-    // Handle special cases like eventList
-    if (path === 'page1.section2.eventList') {
+    // Handle special cases like eventList and pallbearers
+    if (path === 'page1.section2.eventList' || path === 'page1.section2.pallbearers') {
       try {
-        const eventList = JSON.parse(value);
-        onContentChange(path, eventList);
+        const parsed = JSON.parse(value);
+        onContentChange(path, parsed);
       } catch {
         // If not JSON, ignore
       }
@@ -74,6 +82,10 @@ const EditableTrifoldTemplate: React.FC<EditableTrifoldTemplateProps> = ({
     onFieldFocus?: (path: string) => void;
     activeField?: string | null;
     onImageClick?: (fieldPath: string) => void;
+    onAddEvent?: () => void;
+    onRemoveEvent?: (index: number) => void;
+    onAddPallbearer?: () => void;
+    onRemovePallbearer?: (index: number) => void;
   } = {
     content,
     config,
@@ -84,6 +96,10 @@ const EditableTrifoldTemplate: React.FC<EditableTrifoldTemplateProps> = ({
     onFieldFocus: handleFieldFocus,
     activeField,
     onImageClick,
+    onAddEvent,
+    onRemoveEvent,
+    onAddPallbearer,
+    onRemovePallbearer,
   };
 
   // Render editable layout based on template

@@ -302,12 +302,13 @@ const TrifoldObituaryPage = () => {
         }
         
         setIsSaving(true);
-        // Ensure template is included in the payload
+        // Ensure template and formatting are included in the payload
         const payload = { 
             type: 'trifold', 
             content: {
                 ...trifoldData,
-                template: selectedTemplate
+                template: selectedTemplate,
+                formatting: formatting // Include formatting in the save payload
             }
         };
         
@@ -518,6 +519,10 @@ const TrifoldObituaryPage = () => {
                         loadedData.template = DEFAULT_TEMPLATE;
                         setSelectedTemplate(DEFAULT_TEMPLATE);
                     }
+                    // Load formatting if it exists (must be before setTrifoldData)
+                    if (loadedData.formatting) {
+                        setFormatting(loadedData.formatting);
+                    }
                     setTrifoldData(loadedData);
                     setObituaryId(trifold[0]._id); // Set the obituary ID for updates
                 } else {
@@ -571,6 +576,7 @@ const TrifoldObituaryPage = () => {
             content: {
                 ...updatedContent,
                 template: templateId,
+                formatting: formatting, // Include formatting when template is changed
             },
         };
 
@@ -1041,6 +1047,10 @@ const TrifoldObituaryPage = () => {
                                 template={selectedTemplate}
                                 content={previewContent}
                                 onImageClick={(fieldPath) => handleOpenGallery(fieldPath)}
+                                onAddEvent={addEventListItem}
+                                onRemoveEvent={removeEventListItem}
+                                onAddPallbearer={addPallbearer}
+                                onRemovePallbearer={removePallbearer}
                                 onContentChange={(path, value) => {
                                     const pathParts = path.split('.');
                                     setTrifoldData((prevData) => {

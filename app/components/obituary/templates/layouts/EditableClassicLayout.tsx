@@ -11,11 +11,13 @@ import QRCode from 'react-qr-code';
 import { TrifoldLayoutProps } from './types';
 import { createThemedColors } from './utils';
 import EditableField from '../EditableField';
+import EditableImage from '../EditableImage';
 
 interface EditableClassicLayoutProps extends TrifoldLayoutProps {
   onFieldChange: (path: string, value: string) => void;
   onFieldFocus?: (path: string) => void;
   activeField?: string | null;
+  onImageClick?: (fieldPath: string) => void;
 }
 
 const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({ 
@@ -27,6 +29,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
   onFieldChange,
   onFieldFocus,
   activeField,
+  onImageClick,
 }) => {
   const showOutside = showPage === 'both' || showPage === 'outside';
   const showInside = showPage === 'both' || showPage === 'inside';
@@ -328,11 +331,22 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
               }}
             >
               <p style={{ fontSize: '10pt', letterSpacing: '3px', marginBottom: '0.15in', opacity: 0.95, fontFamily: headingFont, fontWeight: '300' }}>IN LOVING MEMORY OF</p>
-              {content.page1.section3.bgImg && (
-                <div style={{ width: '2.5in', height: '2.5in', borderRadius: '4px', overflow: 'hidden', border: `3px solid ${elegantColors.creamOffWhite}80`, marginBottom: '0.15in', boxShadow: '0 10px 30px rgba(0,0,0,0.4)' }}>
-                  <Image src={content.page1.section3.bgImg || "https://placehold.co/250x250/png"} alt={content.page1.section3.name} width={250} height={250} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                </div>
-              )}
+              <EditableImage
+                src={content.page1.section3.bgImg || ''}
+                alt={content.page1.section3.name || 'Front Cover'}
+                width={250}
+                height={250}
+                onClick={() => onImageClick?.('page1.section3.bgImg')}
+                style={{
+                  width: '2.5in',
+                  height: '2.5in',
+                  borderRadius: '4px',
+                  border: `3px solid ${elegantColors.creamOffWhite}80`,
+                  marginBottom: '0.15in',
+                  boxShadow: '0 10px 30px rgba(0,0,0,0.4)',
+                }}
+                placeholder="Click to upload front cover image"
+              />
               <EditableField
                 value={content.page1.section3.name || ''}
                 onChange={(value) => onFieldChange('page1.section3.name', value)}
@@ -443,16 +457,35 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                 placeholder="Obituary"
               />
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.125in', marginBottom: '0.25in' }}>
-                {content.page2.section1.bgImg1 && (
-                  <div style={{ border: `3px solid ${elegantColors.creamLight}`, borderRadius: '0', overflow: 'hidden', height: '1.25in', boxShadow: '0 2px 4px rgba(62, 39, 35, 0.15)' }}>
-                    <Image src={content.page2.section1.bgImg1} alt="Memory" width={150} height={150} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                  </div>
-                )}
-                {content.page2.section1.bgImg2 && (
-                  <div style={{ border: `3px solid ${elegantColors.creamLight}`, borderRadius: '0', overflow: 'hidden', height: '1.25in', boxShadow: '0 2px 4px rgba(62, 39, 35, 0.15)' }}>
-                    <Image src={content.page2.section1.bgImg2} alt="Memory" width={150} height={150} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                  </div>
-                )}
+                <EditableImage
+                  src={content.page2.section1.bgImg1 || ''}
+                  alt="Memory"
+                  width={150}
+                  height={150}
+                  onClick={() => onImageClick?.('page2.section1.bgImg1')}
+                  style={{
+                    border: `3px solid ${elegantColors.creamLight}`,
+                    borderRadius: '0',
+                    height: '1.25in',
+                    boxShadow: '0 2px 4px rgba(62, 39, 35, 0.15)',
+                    marginBottom: content.page2.section1.bgImg2 ? '0.15in' : '0',
+                  }}
+                  placeholder="Click to upload image 1"
+                />
+                <EditableImage
+                  src={content.page2.section1.bgImg2 || ''}
+                  alt="Memory"
+                  width={150}
+                  height={150}
+                  onClick={() => onImageClick?.('page2.section1.bgImg2')}
+                  style={{
+                    border: `3px solid ${elegantColors.creamLight}`,
+                    borderRadius: '0',
+                    height: '1.25in',
+                    boxShadow: '0 2px 4px rgba(62, 39, 35, 0.15)',
+                  }}
+                  placeholder="Click to upload image 2"
+                />
               </div>
               <EditableField
                 value={content.page2.section1.description || ''}
@@ -586,13 +619,24 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                   placeholder="Description"
                 />
               )}
-              {content.page2.section2.bgImg && (
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '0.125in', marginBottom: '0.25in' }}>
-                  <div style={{ width: '2.5in', height: '2in', margin: '0 auto', borderRadius: '0', overflow: 'hidden', boxShadow: '0 4px 6px rgba(62, 39, 35, 0.2)', border: `2px solid ${elegantColors.brownAccent}60` }}>
-                    <Image src={content.page2.section2.bgImg} alt="Family" width={250} height={200} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                  </div>
-                </div>
-              )}
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '0.125in', marginBottom: '0.25in' }}>
+                <EditableImage
+                  src={content.page2.section2.bgImg || ''}
+                  alt="Family"
+                  width={250}
+                  height={200}
+                  onClick={() => onImageClick?.('page2.section2.bgImg')}
+                  style={{
+                    width: '2.5in',
+                    height: '2in',
+                    margin: '0 auto',
+                    borderRadius: '0',
+                    boxShadow: '0 4px 6px rgba(62, 39, 35, 0.2)',
+                    border: `2px solid ${elegantColors.brownAccent}60`,
+                  }}
+                  placeholder="Click to upload family image"
+                />
+              </div>
               {content.page1.section2.acknowledgement && (
                 <div style={{ backgroundColor: elegantColors.creamOffWhite, padding: '0.2in', borderRadius: '0', marginBottom: '0.2in', border: `1px solid ${elegantColors.brownAccent}40` }}>
                   <EditableField

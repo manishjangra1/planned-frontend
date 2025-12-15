@@ -13,7 +13,7 @@ import { useSearchParams, useRouter } from 'next/navigation';
 import { TrifoldTemplateType, TRIFOLD_TEMPLATES, DEFAULT_TEMPLATE, TrifoldTemplateCategory } from '@/app/components/obituary/templates/trifoldTemplates';
 import TrifoldTemplateRenderer, { getPatternBackground } from '@/app/components/obituary/templates/TrifoldTemplateRenderer';
 import EditableTrifoldTemplate from '@/app/components/obituary/templates/EditableTrifoldTemplate';
-import FormattingToolbar from '@/app/components/obituary/templates/FormattingToolbar';
+import EditToolsSidebar from '@/app/components/obituary/templates/EditToolsSidebar';
 
 type TrifoldRendererProps = React.ComponentProps<typeof TrifoldTemplateRenderer>;
 
@@ -172,9 +172,12 @@ const TrifoldObituaryPage = () => {
             fontFamily?: string;
             fontSize?: string;
             fontColor?: string;
+            lineHeight?: string;
+            letterSpacing?: string;
         };
     }>({});
     const [activeField, setActiveField] = useState<string | null>(null);
+    const [activeTool, setActiveTool] = useState<string>('text');
 
     const previewTemplate = useMemo<TrifoldTemplateType>(() => {
         return selectedTemplate || trifoldData.template || DEFAULT_TEMPLATE;
@@ -898,9 +901,118 @@ const TrifoldObituaryPage = () => {
     }
 
     return (
-        <div className="flex flex-col gap-6">
-            <div className="bg-white/90 backdrop-blur-sm rounded-lg sm:rounded-xl md:rounded-3xl p-3 sm:p-4 md:p-6 border border-blue-100">
-                <div className='flex flex-col sm:flex-row w-full justify-between gap-3 sm:gap-4 mb-4 sm:mb-6'>
+        <div className="flex h-screen overflow-hidden bg-gray-50">
+            {/* Edit Tools Sidebar - Left Side */}
+            <EditToolsSidebar
+                onSave={createObituary}
+                onPreview={() => {
+                    if (obituaryId && trifoldData.page1.section3.name.trim()) {
+                        window.open(`/my-preview/obituary?type=trifold`, '_blank');
+                    } else {
+                        toast.error('Please save your obituary first before previewing');
+                    }
+                }}
+                selectedTemplate={selectedTemplate}
+                onTemplateChange={handleTemplateSelection}
+                onImageSelect={(field) => handleOpenGallery(field)}
+                onColorChange={(field, color) => {
+                    // Handle color changes
+                    toast.info(`Color changed for ${field}`);
+                }}
+                onTypographyChange={(field, value) => {
+                    if (activeField) {
+                        setFormatting(prev => ({
+                            ...prev,
+                            [activeField]: {
+                                ...prev[activeField],
+                                ...(field === 'fontSize' && { fontSize: `${value}pt` }),
+                                ...(field === 'lineHeight' && { lineHeight: value.toString() }),
+                                ...(field === 'letterSpacing' && { letterSpacing: `${value}px` }),
+                                ...(field === 'fontFamily' && { fontFamily: value as string }),
+                            },
+                        }));
+                    }
+                }}
+                currentTypography={{
+                    fontSize: activeField && formatting[activeField]?.fontSize 
+                        ? parseInt(formatting[activeField].fontSize.replace('pt', '')) 
+                        : undefined,
+                    lineHeight: activeField && formatting[activeField]?.lineHeight
+                        ? parseFloat(formatting[activeField].lineHeight)
+                        : undefined,
+                    letterSpacing: activeField && formatting[activeField]?.letterSpacing
+                        ? parseFloat(formatting[activeField].letterSpacing.replace('px', ''))
+                        : undefined,
+                    fontFamily: activeField ? formatting[activeField]?.fontFamily : undefined,
+                }}
+                activeTool={activeTool}
+                onToolChange={setActiveTool}
+                isSaving={isSaving}
+                position="left"
+                activeField={activeField}
+                currentFormatting={activeField ? formatting[activeField] || {} : {}}
+                onFontFamilyChange={(fontFamily) => {
+                    if (activeField) {
+                        setFormatting(prev => ({
+                            ...prev,
+                            [activeField]: {
+                                ...prev[activeField],
+                                fontFamily,
+                            },
+                        }));
+                    }
+                }}
+                onFontSizeChange={(fontSize) => {
+                    if (activeField) {
+                        setFormatting(prev => ({
+                            ...prev,
+                            [activeField]: {
+                                ...prev[activeField],
+                                fontSize,
+                            },
+                        }));
+                    }
+                }}
+                onFontColorChange={(color) => {
+                    if (activeField) {
+                        setFormatting(prev => ({
+                            ...prev,
+                            [activeField]: {
+                                ...prev[activeField],
+                                fontColor: color,
+                            },
+                        }));
+                    }
+                }}
+                onLineHeightChange={(lineHeight) => {
+                    if (activeField) {
+                        setFormatting(prev => ({
+                            ...prev,
+                            [activeField]: {
+                                ...prev[activeField],
+                                lineHeight,
+                            },
+                        }));
+                    }
+                }}
+                onLetterSpacingChange={(letterSpacing) => {
+                    if (activeField) {
+                        setFormatting(prev => ({
+                            ...prev,
+                            [activeField]: {
+                                ...prev[activeField],
+                                letterSpacing,
+                            },
+                        }));
+                    }
+                }}
+                onCloseField={() => setActiveField(null)}
+            />
+
+            {/* Main Canvas Area */}
+            <div className="flex-1 flex flex-col overflow-hidden" style={{ marginLeft: '320px' }}>
+                {/* Top Header Bar */}
+                <div className="bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between z-10">
                     <div className="flex items-center gap-4">
                         <button
                             onClick={() => router.back()}
@@ -910,7 +1022,7 @@ const TrifoldObituaryPage = () => {
                             <span>Back</span>
                         </button>
                         <div>
-                            <h1 className="text-lg sm:text-xl md:text-[24px] lg:text-[28px] font-semibold text-gray-800">
+                            <h1 className="text-lg sm:text-xl md:text-[24px] font-semibold text-gray-800">
                                 TriFold Obituary Editor
                             </h1>
                             <p className="text-sm text-gray-600 mt-1">
@@ -918,120 +1030,63 @@ const TrifoldObituaryPage = () => {
                             </p>
                         </div>
                     </div>
+                </div>
 
-                    {/* Only show preview if obituaryId exists AND details are filled */}
-                    {obituaryId && trifoldData.page1.section3.name.trim() && (
-                        <div
-                            className='flex items-center gap-2 cursor-pointer bg-blue-200 rounded-lg sm:rounded-xl md:rounded-2xl text-blue-900 h-8 sm:h-10 px-3 sm:px-4 text-sm sm:text-base'
-                            onClick={() =>
-                                window.open(`/my-preview/obituary?type=trifold`, '_blank')
-                            }
-                        >
-                            <span className="hidden sm:inline">Preview This Page</span>
-                            <span className="sm:hidden">Preview</span>
-                            <ExternalLink className="w-3 h-3 sm:w-4 sm:h-4 flex-shrink-0" />
+                {/* Canvas Area */}
+                <div className="flex-1 overflow-auto bg-gray-100 p-6">
+                    <div className="bg-white rounded-lg shadow-lg p-6 max-w-5xl mx-auto" data-editor-section>
+                        {/* Editable Template */}
+                        <div className="bg-gray-50 p-4 rounded-lg">
+                            <EditableTrifoldTemplate
+                                template={selectedTemplate}
+                                content={previewContent}
+                                onImageClick={(fieldPath) => handleOpenGallery(fieldPath)}
+                                onContentChange={(path, value) => {
+                                    const pathParts = path.split('.');
+                                    setTrifoldData((prevData) => {
+                                        const newData = JSON.parse(JSON.stringify(prevData)); // Deep clone
+                                        let currentLevel: any = newData;
+                                        for (let i = 0; i < pathParts.length - 1; i++) {
+                                            if (!currentLevel[pathParts[i]]) {
+                                                currentLevel[pathParts[i]] = {};
+                                            }
+                                            currentLevel = currentLevel[pathParts[i]];
+                                        }
+                                        // Handle special cases
+                                        if (path === 'page1.section2.eventList' && Array.isArray(value)) {
+                                            currentLevel[pathParts[pathParts.length - 1]] = value;
+                                        } else {
+                                            currentLevel[pathParts[pathParts.length - 1]] = value;
+                                        }
+                                        return newData;
+                                    });
+                                }}
+                                onFormattingChange={(path, format) => {
+                                    setFormatting(prev => ({
+                                        ...prev,
+                                        [path]: format,
+                                    }));
+                                }}
+                                onFieldFocus={(fieldPath) => {
+                                    setActiveField(fieldPath);
+                                }}
+                                formatting={formatting}
+                                showPage={previewView}
+                            />
                         </div>
-                    )}
+                    </div>
                 </div>
             </div>
 
-            <div className="bg-white/90 backdrop-blur-sm rounded-lg sm:rounded-xl md:rounded-3xl p-3 sm:p-4 md:p-6 border border-blue-100 transition-all duration-200" data-editor-section>
-                    {/* Formatting Toolbar */}
-                    {activeField && (
-                        <FormattingToolbar
-                            currentFormatting={formatting[activeField] || {}}
-                            onFontFamilyChange={(fontFamily) => {
-                                setFormatting(prev => ({
-                                    ...prev,
-                                    [activeField]: {
-                                        ...prev[activeField],
-                                        fontFamily,
-                                    },
-                                }));
-                            }}
-                            onFontSizeChange={(fontSize) => {
-                                setFormatting(prev => ({
-                                    ...prev,
-                                    [activeField]: {
-                                        ...prev[activeField],
-                                        fontSize,
-                                    },
-                                }));
-                            }}
-                            onFontColorChange={(color) => {
-                                setFormatting(prev => ({
-                                    ...prev,
-                                    [activeField]: {
-                                        ...prev[activeField],
-                                        fontColor: color,
-                                    },
-                                }));
-                            }}
-                            onClose={() => setActiveField(null)}
-                        />
-                    )}
 
-                    {/* Editable Template */}
-                    <div className="bg-gray-50 p-4 rounded-lg overflow-auto max-h-[80vh]">
-                        <EditableTrifoldTemplate
-                            template={selectedTemplate}
-                            content={previewContent}
-                            onContentChange={(path, value) => {
-                                const pathParts = path.split('.');
-                                setTrifoldData((prevData) => {
-                                    const newData = JSON.parse(JSON.stringify(prevData)); // Deep clone
-                                    let currentLevel: any = newData;
-                                    for (let i = 0; i < pathParts.length - 1; i++) {
-                                        if (!currentLevel[pathParts[i]]) {
-                                            currentLevel[pathParts[i]] = {};
-                                        }
-                                        currentLevel = currentLevel[pathParts[i]];
-                                    }
-                                    // Handle special cases
-                                    if (path === 'page1.section2.eventList' && Array.isArray(value)) {
-                                        currentLevel[pathParts[pathParts.length - 1]] = value;
-                                    } else {
-                                        currentLevel[pathParts[pathParts.length - 1]] = value;
-                                    }
-                                    return newData;
-                                });
-                            }}
-                            onFormattingChange={(path, format) => {
-                                setFormatting(prev => ({
-                                    ...prev,
-                                    [path]: format,
-                                }));
-                            }}
-                            onFieldFocus={(fieldPath) => {
-                                setActiveField(fieldPath);
-                            }}
-                            formatting={formatting}
-                            showPage={previewView}
-                        />
-                    </div>
+            {/* Gallery Dialog */}
+            <SimpleImageSelector
+                open={openGalleryDialog}
+                onClose={() => setOpenGalleryDialog(false)}
+                onImageSelect={handleImageSelect}
+            />
 
-                    {/* Save Button */}
-                    <div className="flex flex-col sm:flex-row justify-end mt-6 gap-3 sm:gap-4">
-                        <button
-                            onClick={createObituary}
-                            className="px-4 sm:px-6 py-2 sm:py-3 bg-indigo-600 text-white font-semibold rounded-md hover:bg-indigo-700 transition-colors text-sm sm:text-base"
-                            disabled={isSaving}
-                        >
-                            {isSaving ? (obituaryId ? 'Updating...' : 'Creating...') : (
-                                obituaryId ? 'Update Trifold Data' : 'Save Trifold Data'
-                            )}
-                        </button>
-                    </div>
-
-                    {/* Gallery Dialog */}
-                    <SimpleImageSelector
-                        open={openGalleryDialog}
-                        onClose={() => setOpenGalleryDialog(false)}
-                        onImageSelect={handleImageSelect}
-                    />
-                </div>
-
-            {/* OLD FORM-BASED EDITOR - REMOVED */}
+            {/* OLD FORM-BASED EDITOR - REMOVED - Keeping for reference but disabled */}
             {false && (
                 <div className="bg-white/90 backdrop-blur-sm rounded-lg sm:rounded-xl md:rounded-3xl p-3 sm:p-4 md:p-6 border border-blue-100 transition-all duration-200" data-editor-section>
                     <div className="bg-blue-50/40 p-3 sm:p-4 rounded-lg shadow-md mb-3 sm:mb-4 md:mb-6 border border-blue-100">
@@ -1607,7 +1662,6 @@ const TrifoldObituaryPage = () => {
             />
         </div>
             )}
-
         </div>
     );
 };

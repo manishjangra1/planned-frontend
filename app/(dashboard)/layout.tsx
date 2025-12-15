@@ -27,6 +27,8 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
   // const userPlan = useAppSelector(getUserPlan);
   const [loading, setLoading] = useState(true);
 
+  // Check if we're on the edit page - hide sidebar for this route
+  const isEditPage = pathname?.includes('/obituary/trifold/edit');
 
   useEffect(() => {
     if (userData) {
@@ -35,6 +37,15 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
   }, [loading])
 
   if (loading) return <DashboardLoading />;
+
+  // For edit page, render without sidebar
+  if (isEditPage) {
+    return (
+      <div className="w-full min-h-screen">
+        {children}
+      </div>
+    );
+  }
 
   return (
     <div className={`${showLogoutDialog ? 'overflow-hidden h-screen' : ''} relative w-full flex gap-8`}>

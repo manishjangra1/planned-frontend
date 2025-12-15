@@ -4,7 +4,6 @@ import React, { useState, useCallback } from 'react';
 import { TrifoldTemplateType, TRIFOLD_TEMPLATES } from './trifoldTemplates';
 import EditableClassicLayout from './layouts/EditableClassicLayout';
 import { TrifoldLayoutProps } from './layouts/types';
-import FormattingToolbar from './FormattingToolbar';
 
 interface EditableTrifoldTemplateProps {
   template: TrifoldTemplateType;
@@ -22,6 +21,7 @@ interface EditableTrifoldTemplateProps {
   type?: string;
   showPage?: 'outside' | 'inside' | 'both';
   onFieldFocus?: (fieldPath: string) => void;
+  onImageClick?: (fieldPath: string) => void;
 }
 
 // Wrapper that makes the template editable by intercepting text elements
@@ -35,6 +35,7 @@ const EditableTrifoldTemplate: React.FC<EditableTrifoldTemplateProps> = ({
   type = 'trifold',
   showPage = 'both',
   onFieldFocus,
+  onImageClick,
 }) => {
   const [activeField, setActiveField] = useState<string | null>(null);
   const config = TRIFOLD_TEMPLATES[template] || TRIFOLD_TEMPLATES.classic;
@@ -72,6 +73,7 @@ const EditableTrifoldTemplate: React.FC<EditableTrifoldTemplateProps> = ({
     onFieldChange: (path: string, value: string) => void;
     onFieldFocus?: (path: string) => void;
     activeField?: string | null;
+    onImageClick?: (fieldPath: string) => void;
   } = {
     content,
     config,
@@ -81,6 +83,7 @@ const EditableTrifoldTemplate: React.FC<EditableTrifoldTemplateProps> = ({
     onFieldChange: handleFieldChange,
     onFieldFocus: handleFieldFocus,
     activeField,
+    onImageClick,
   };
 
   // Render editable layout based on template
@@ -103,17 +106,6 @@ const EditableTrifoldTemplate: React.FC<EditableTrifoldTemplateProps> = ({
 
   return (
     <div className="relative">
-      {activeField && (
-        <FormattingToolbar
-          currentFormatting={formatting[activeField] || {}}
-          onFontFamilyChange={(fontFamily) => handleFormattingChange('fontFamily', fontFamily)}
-          onFontSizeChange={(fontSize) => handleFormattingChange('fontSize', fontSize)}
-          onFontColorChange={(color) => handleFormattingChange('fontColor', color)}
-          onClose={() => {
-            setActiveField(null);
-          }}
-        />
-      )}
       <div className="editable-template-container">
         {editableLayout}
       </div>

@@ -19,6 +19,8 @@ import {
   TraditionalLayout,
   MinimalistLayout,
   FloralLayout,
+  PhotoCentricLayout,
+  ReligiousLayout,
   PatternLayout
 } from './layouts';
 
@@ -356,7 +358,7 @@ interface TrifoldContent {
       name: string;
       bibleVerse?: string;
       bibleVerseReference?: string;
-      bgImg: string;
+      bgImg?: string;
       DOB: string;
       DOD: string;
     };
@@ -366,14 +368,16 @@ interface TrifoldContent {
       // Life Story / Obituary (Inside Center Panel)
       heading: string;
       description: string;
-      bgImg1: string;
-      bgImg2: string;
+      bgImg1?: string;
+      bgImg2?: string;
+      bgImg3?: string;  // Optional third photo for photo-centric templates
     };
     section2: {
       // Family Acknowledgments (Inside Right Panel)
       heading: string;
       description: string;
-      bgImg: string;
+      bgImg?: string;
+      bgImg2?: string;  // Optional second photo
     };
     section3: {
       // Poem / Scripture (Outside Center Panel - Back Middle)
@@ -439,6 +443,12 @@ const TrifoldTemplateRenderer: React.FC<TrifoldTemplateRendererProps> = ({
       break;
     case 'floral':
       templateComponent = <FloralLayout {...templateProps} />;
+      break;
+    case 'photo-centric':
+      templateComponent = <PhotoCentricLayout {...templateProps} />;
+      break;
+    case 'religious':
+      templateComponent = <ReligiousLayout {...templateProps} />;
       break;
     // Graphics templates with patterns
     case 'floral-roses':

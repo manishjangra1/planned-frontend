@@ -63,6 +63,8 @@ export interface TrifoldLayoutProps {
       fontFamily?: string;
       fontSize?: string;
       fontColor?: string;
+      lineHeight?: string;
+      letterSpacing?: string;
     };
   };
 }

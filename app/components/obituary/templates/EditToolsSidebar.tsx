@@ -5,16 +5,13 @@ import {
   Type, 
   Image as ImageIcon, 
   Palette, 
-  Layers, 
-  Save, 
-  Eye,
-  Download,
   Settings,
   ChevronRight,
   ChevronLeft,
   X,
   Minus,
-  Plus
+  Plus,
+  Check
 } from 'lucide-react';
 import { TrifoldTemplateType, TRIFOLD_TEMPLATES } from './trifoldTemplates';
 
@@ -191,8 +188,7 @@ const EditToolsSidebar: React.FC<EditToolsSidebarProps> = ({
   const tools = [
     { id: 'text', label: 'Text', icon: Type, section: 'text' },
     { id: 'images', label: 'Images', icon: ImageIcon, section: 'media' },
-    { id: 'layers', label: 'Layers', icon: Layers, section: 'design' },
-    { id: 'settings', label: 'Settings', icon: Settings, section: 'design' },
+    { id: 'settings', label: 'Templates', icon: Settings, section: 'design' },
   ];
 
   const colorPresets = [
@@ -227,7 +223,7 @@ const EditToolsSidebar: React.FC<EditToolsSidebarProps> = ({
 
   if (isCollapsed) {
     return (
-      <div className={`fixed ${isLeft ? 'left-0 border-r' : 'right-0 border-l'} top-0 h-full w-12 bg-white border-gray-200 shadow-lg z-50 flex flex-col items-center py-4`}>
+      <div className={`${isLeft ? 'border-r' : 'border-l'} sticky top-0 self-start h-screen max-h-screen w-12 bg-white border-gray-200 shadow-lg flex flex-col items-center py-4 flex-shrink-0`}>
         <button
           onClick={() => setIsCollapsed(false)}
           className="p-2 hover:bg-gray-100 rounded-lg transition-colors mb-4"
@@ -256,7 +252,7 @@ const EditToolsSidebar: React.FC<EditToolsSidebarProps> = ({
   }
 
   return (
-    <div className={`fixed ${isLeft ? 'left-0 border-r' : 'right-0 border-l'} top-0 h-full w-80 bg-white border-gray-200 shadow-lg z-50 flex flex-col`}>
+    <div className={`${isLeft ? 'border-r' : 'border-l'} sticky top-0 self-start h-screen max-h-screen w-80 bg-white border-gray-200 shadow-lg flex flex-col flex-shrink-0 overflow-hidden`}>
       {/* Header */}
       <div className="flex items-center justify-between p-4 border-b border-gray-200">
         <h2 className="text-lg font-semibold text-gray-800">Edit Tools</h2>
@@ -681,64 +677,61 @@ const EditToolsSidebar: React.FC<EditToolsSidebarProps> = ({
           </div>
         )}
 
-        {(activeTool === 'layers' || activeTool === 'settings') && (
+        {activeTool === 'settings' && onTemplateChange && (
           <div className="space-y-4">
-            <h3 className="text-sm font-semibold text-gray-700">Design</h3>
-            {activeTool === 'layers' && (
-              <div className="space-y-2">
-                <p className="text-xs text-gray-600">Layer management coming soon</p>
-              </div>
-            )}
-            {activeTool === 'settings' && onTemplateChange && (
-              <div className="space-y-4">
-                <div className="space-y-2">
-                  <label className="text-xs text-gray-600">Template</label>
-                  <select
-                    value={selectedTemplate}
-                    onChange={(e) => onTemplateChange(e.target.value as TrifoldTemplateType)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
-                  >
-                    {Object.entries(TRIFOLD_TEMPLATES).map(([key, template]) => (
-                      <option key={key} value={key}>
-                        {template.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-            )}
+            <h3 className="text-sm font-semibold text-gray-700">Templates</h3>
+            <div className="grid grid-cols-1 gap-3 overflow-y-auto max-h-[calc(100vh-400px)] pr-2">
+              {Object.entries(TRIFOLD_TEMPLATES)
+                .filter(([key, template]) => template.category === 'design')
+                .map(([key, template]) => {
+                  const isSelected = selectedTemplate === key;
+                  return (
+                    <button
+                      key={key}
+                      onClick={() => onTemplateChange(key as TrifoldTemplateType)}
+                      className={`relative p-3 rounded-lg border-2 transition-all duration-200 text-left bg-white hover:shadow-md ${
+                        isSelected
+                          ? 'border-purple-600 shadow-lg scale-105'
+                          : 'border-gray-200 hover:border-purple-300'
+                      }`}
+                    >
+                      {/* Header with gradient background */}
+                      <div
+                        className="w-full h-16 rounded mb-2 flex items-center justify-center text-white font-semibold text-xs relative overflow-hidden"
+                        style={{
+                          background: template.pattern
+                            ? `linear-gradient(135deg, ${template.colorScheme.primary} 0%, ${template.colorScheme.secondary} 100%)`
+                            : `linear-gradient(135deg, ${template.colorScheme.primary} 0%, ${template.colorScheme.secondary} 100%)`,
+                        }}
+                      >
+                        {template.pattern && (
+                          <div 
+                            className="absolute inset-0 opacity-20"
+                            style={{
+                              backgroundImage: `url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.1'%3E%3Cpath d='M20 20.5V18H0v-2h20v-2H0v-2h20v-2H0V8h20V6H0V4h20V2H0V0h22v20h2V0h2v20h2V0h2v20h2V0h2v20h2V0h2v20h2v2H20v-1.5zM0 20h2v20H0V20zm4 0h2v20H4V20zm4 0h2v20H8V20zm4 0h2v20h-2V20zm4 0h2v20h-2V20zm4 4h20v2H20v-2zm0 4h20v2H20v-2zm0 4h20v2H20v-2zm0 4h20v2H20v-2z'/%3E%3C/g%3E%3C/svg%3E")`,
+                              backgroundSize: 'cover',
+                              backgroundPosition: 'center',
+                              backgroundRepeat: 'repeat',
+                            }}
+                          />
+                        )}
+                        <span className="relative z-10">{template.name}</span>
+                      </div>
+                      <p className="text-xs font-medium text-gray-800 mb-1">{template.name}</p>
+                      <p className="text-[10px] text-gray-500 line-clamp-2">{template.description}</p>
+                      {isSelected && (
+                        <div className="mt-2 flex items-center justify-center">
+                          <div className="w-5 h-5 rounded-full bg-purple-600 flex items-center justify-center">
+                            <Check className="w-3 h-3 text-white" />
+                          </div>
+                        </div>
+                      )}
+                    </button>
+                  );
+                })}
+            </div>
           </div>
         )}
-      </div>
-
-      {/* Actions Footer */}
-      <div className="border-t border-gray-200 p-4 space-y-2 bg-gray-50">
-        <button
-          onClick={onSave}
-          disabled={isSaving}
-          className="w-full px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-        >
-          <Save className="w-4 h-4" />
-          {isSaving ? 'Saving...' : 'Save'}
-        </button>
-        <div className="flex gap-2">
-          <button
-            onClick={onPreview}
-            className="flex-1 px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors text-sm font-medium flex items-center justify-center gap-2"
-          >
-            <Eye className="w-4 h-4" />
-            Preview
-          </button>
-          {onDownload && (
-            <button
-              onClick={onDownload}
-              className="flex-1 px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors text-sm font-medium flex items-center justify-center gap-2"
-            >
-              <Download className="w-4 h-4" />
-              Export
-            </button>
-          )}
-        </div>
       </div>
     </div>
   );

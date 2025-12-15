@@ -54,16 +54,16 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
     <>
       {/* OUTSIDE PANELS */}
       {showOutside && (
-        <div className="print-container trifold-outside-panel trifold-responsive bg-white mx-auto mb-8 shadow-xl">
+        <div className="print-container trifold-outside-panel trifold-responsive bg-white mx-auto mb-8" style={{ boxShadow: '0 20px 60px rgba(0,0,0,0.15), 0 0 1px rgba(0,0,0,0.1)' }}>
           <div className="trifold-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', height: '100%', width: '100%' }}>
             {/* Panel 1 - Left (Back Cover) */}
             <div 
               className="trifold-panel" 
               style={{ 
                 padding: '0.5in 0.4in', 
-                backgroundColor: elegantColors.creamLight, 
-                borderRight: '2px solid #E0D5C0',
-                border: '1px solid #D4C5A9',
+                background: `linear-gradient(135deg, ${elegantColors.creamLight} 0%, ${elegantColors.cream} 100%)`,
+                borderRight: '2px solid rgba(224, 213, 192, 0.6)',
+                boxShadow: 'inset 0 0 20px rgba(0,0,0,0.02)',
                 display: 'flex',
                 flexDirection: 'column',
                 justifyContent: 'center',
@@ -127,11 +127,12 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                   placeholder="Address"
                 />
                 <div style={{ 
-                  backgroundColor: elegantColors.creamOffWhite, 
-                  padding: '0.2in', 
-                  borderRadius: '6px', 
+                  background: `linear-gradient(135deg, ${elegantColors.creamOffWhite} 0%, ${elegantColors.creamLight} 100%)`,
+                  padding: '0.25in', 
+                  borderRadius: '8px', 
                   marginBottom: '0.2in', 
                   border: `2px solid ${elegantColors.brownAccent}`,
+                  boxShadow: '0 4px 12px rgba(0,0,0,0.08)',
                   textAlign: 'center'
                 }}>
                   <EditableField
@@ -228,7 +229,14 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                 placeholder="Order of Service"
               />
               
-              <div style={{ backgroundColor: elegantColors.creamLight, padding: '0.25in', borderRadius: '6px', border: `2px solid ${elegantColors.brownAccent}`, marginBottom: '0.2in' }}>
+              <div style={{ 
+                background: `linear-gradient(135deg, ${elegantColors.creamLight} 0%, ${elegantColors.cream} 100%)`,
+                padding: '0.3in', 
+                borderRadius: '8px', 
+                border: `2px solid ${elegantColors.brownAccent}`,
+                boxShadow: '0 4px 12px rgba(0,0,0,0.08)',
+                marginBottom: '0.2in' 
+              }}>
                 <div style={{ marginBottom: '0.15in' }}>
                   <span style={{ color: elegantColors.brownDark, fontFamily: headingFont, fontWeight: '600' }}>Date: </span>
                   <EditableField
@@ -282,7 +290,15 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
 
               {/* Event List */}
               {content.page1.section2.eventList?.map((event: any, index: number) => (
-                <div key={index} style={{ marginBottom: '0.15in', padding: '0.1in', backgroundColor: index % 2 === 0 ? elegantColors.cream : elegantColors.creamLight, borderRadius: '4px', borderLeft: `3px solid ${elegantColors.brownAccent}`, position: 'relative' }}>
+                <div key={index} style={{ 
+                  marginBottom: '0.15in', 
+                  padding: '0.15in', 
+                  background: `linear-gradient(90deg, ${index % 2 === 0 ? elegantColors.cream : elegantColors.creamLight} 0%, ${index % 2 === 0 ? elegantColors.creamLight : elegantColors.cream} 100%)`,
+                  borderRadius: '6px', 
+                  borderLeft: `4px solid ${elegantColors.brownAccent}`,
+                  boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
+                  position: 'relative' 
+                }}>
                   {onRemoveEvent && (
                     <button
                       onClick={() => onRemoveEvent(index)}
@@ -465,10 +481,11 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                 style={{
                   width: '2.5in',
                   height: '2.5in',
-                  borderRadius: '4px',
-                  border: `3px solid ${elegantColors.creamOffWhite}80`,
+                  borderRadius: '8px',
+                  border: `4px solid ${elegantColors.creamOffWhite}`,
                   marginBottom: '0.15in',
-                  boxShadow: '0 10px 30px rgba(0,0,0,0.4)',
+                  boxShadow: '0 15px 40px rgba(0,0,0,0.3), 0 5px 15px rgba(0,0,0,0.2)',
+                  transition: 'transform 0.3s ease',
                 }}
                 placeholder="Click to upload front cover image"
               />

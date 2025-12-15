@@ -2,15 +2,14 @@
 
 import { usePageAccess } from '@/app/hooks/usePageAccess';
 import SimpleImageSelector from '@/app/components/obituary/SimpleImageSelector';
-import InputWithLabel from '@/app/components/ui/InputWithLabel';
 import appServiceInstance from '@/app/services/AppServices';
-import { ExternalLink, User, Calendar, Palette, Loader2, X, ArrowRight, Check } from 'lucide-react';
-import Image from 'next/image';
+import { ExternalLink, Palette, Loader2, ArrowLeft, Check, X, User, Calendar, Save, Eye } from 'lucide-react';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
-import DebugHelper from './debug-helper';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { TrifoldTemplateType, TRIFOLD_TEMPLATES, DEFAULT_TEMPLATE, TrifoldTemplateCategory } from '@/app/components/obituary/templates/trifoldTemplates';
+import EditableTrifoldTemplate from '@/app/components/obituary/templates/EditableTrifoldTemplate';
+import EditToolsSidebar from '@/app/components/obituary/templates/EditToolsSidebar';
 import TrifoldTemplateRenderer, { getPatternBackground } from '@/app/components/obituary/templates/TrifoldTemplateRenderer';
 
 type TrifoldRendererProps = React.ComponentProps<typeof TrifoldTemplateRenderer>;
@@ -166,6 +165,17 @@ const TrifoldObituaryPage = () => {
     const [isTemplateSaving, setIsTemplateSaving] = useState(false);
     const [previewView, setPreviewView] = useState<'both' | 'outside' | 'inside'>('both');
     const [activePanel, setActivePanel] = useState<'editor' | 'preview'>('editor');
+    const [formatting, setFormatting] = useState<{
+        [fieldPath: string]: {
+            fontFamily?: string;
+            fontSize?: string;
+            fontColor?: string;
+            lineHeight?: string;
+            letterSpacing?: string;
+        };
+    }>({});
+    const [activeField, setActiveField] = useState<string | null>(null);
+    const [activeTool, setActiveTool] = useState<string>('text');
 
     const previewTemplate = useMemo<TrifoldTemplateType>(() => {
         return selectedTemplate || trifoldData.template || DEFAULT_TEMPLATE;
@@ -295,7 +305,8 @@ const TrifoldObituaryPage = () => {
             type: 'trifold', 
             content: {
                 ...trifoldData,
-                template: selectedTemplate
+                template: selectedTemplate,
+                formatting: formatting // Include formatting in the save payload
             }
         };
         
@@ -505,6 +516,10 @@ const TrifoldObituaryPage = () => {
                     } else {
                         loadedData.template = DEFAULT_TEMPLATE;
                         setSelectedTemplate(DEFAULT_TEMPLATE);
+                    }
+                    // Load formatting if it exists (must be before setTrifoldData)
+                    if (loadedData.formatting) {
+                        setFormatting(loadedData.formatting);
                     }
                     setTrifoldData(loadedData);
                     setObituaryId(trifold[0]._id); // Set the obituary ID for updates
@@ -917,758 +932,176 @@ const TrifoldObituaryPage = () => {
     }
 
     return (
-        <div className="flex flex-col gap-6">
-            <div className="bg-white/90 backdrop-blur-sm rounded-lg sm:rounded-xl md:rounded-3xl p-3 sm:p-4 md:p-6 border border-blue-100">
-                <div className='flex flex-col sm:flex-row w-full justify-between gap-3 sm:gap-4 mb-4 sm:mb-6'>
-                    <h1 className="text-lg sm:text-xl md:text-[24px] lg:text-[28px] font-semibold text-gray-800">
-                        TriFold Obituary Editor
-                    </h1>
-
-                    {/* Only show preview if obituaryId exists AND details are filled */}
-                    {obituaryId && trifoldData.page1.section3.name.trim() && (
-                        <div
-                            className='flex items-center gap-2 cursor-pointer bg-blue-200 rounded-lg sm:rounded-xl md:rounded-2xl text-blue-900 h-8 sm:h-10 px-3 sm:px-4 text-sm sm:text-base'
-                            onClick={() =>
-                                window.open(`/my-preview/obituary?type=trifold`, '_blank')
-                            }
-                        >
-                            <span className="hidden sm:inline">Preview This Page</span>
-                            <span className="sm:hidden">Preview</span>
-                            <ExternalLink className="w-3 h-3 sm:w-4 sm:h-4 flex-shrink-0" />
-                        </div>
-                    )}
-                </div>
-
-                <div className="bg-gradient-to-r from-purple-50 to-blue-50 p-4 sm:p-6 rounded-lg shadow-md border border-purple-100">
-                    <div className="flex items-center gap-2 mb-4">
-                        <Palette className="w-5 h-5 text-purple-600" />
-                        <h2 className="text-lg sm:text-xl font-semibold text-gray-800">Choose Template</h2>
-                    </div>
-                    <p className="text-sm text-gray-600 mb-4">Select a template for your trifold obituary. The content will remain the same, only the visual design will change.</p>
-                    
-                    {/* Template Category Tabs */}
-                    <div className="mb-4 flex justify-center">
-                        <div className="inline-flex bg-white/80 border border-purple-200 rounded-full p-1 shadow-sm">
-                            <button
-                                type="button"
-                                onClick={() => setTemplateCategory('design')}
-                                className={`px-4 py-2 text-sm font-medium rounded-full transition-all duration-200 ${
-                                    templateCategory === 'design'
-                                        ? 'bg-purple-600 text-white shadow-md'
-                                        : 'text-gray-600 hover:text-purple-700 hover:bg-purple-50'
-                                }`}
-                            >
-                                Design Templates
-                            </button>
-                            <button
-                                type="button"
-                                onClick={() => setTemplateCategory('graphics')}
-                                className={`px-4 py-2 text-sm font-medium rounded-full transition-all duration-200 ${
-                                    templateCategory === 'graphics'
-                                        ? 'bg-purple-600 text-white shadow-md'
-                                        : 'text-gray-600 hover:text-purple-700 hover:bg-purple-50'
-                                }`}
-                            >
-                                Graphics Templates
-                            </button>
-                        </div>
-                    </div>
-
-                    {/* Template Grid */}
-                    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
-                        {Object.values(TRIFOLD_TEMPLATES)
-                            .filter((template) => template.category === templateCategory)
-                            .map((template) => (
-                                <button
-                                    key={template.id}
-                                    type="button"
-                                    onClick={() => handleTemplateSelection(template.id)}
-                                    disabled={isTemplateSaving}
-                                    className={`relative p-3 sm:p-4 rounded-lg border-2 transition-all duration-200 ${
-                                        selectedTemplate === template.id
-                                            ? 'border-purple-600 bg-white shadow-lg scale-105'
-                                            : 'border-gray-200 bg-white hover:border-purple-300 hover:shadow-md'
-                                    }`}
-                                >
-                                    {isTemplateSaving && selectedTemplate === template.id && (
-                                        <span className="absolute top-2 right-2 text-purple-600">
-                                            <Loader2 className="w-4 h-4 animate-spin" />
-                                        </span>
-                                    )}
-                                    <div
-                                        className="w-full h-16 sm:h-20 rounded mb-2 flex items-center justify-center text-white font-semibold text-xs sm:text-sm relative overflow-hidden"
-                                        style={{
-                                            background: `linear-gradient(135deg, ${template.colorScheme.primary} 0%, ${template.colorScheme.secondary} 100%)`,
-                                        }}
-                                    >
-                                        {template.pattern && (
-                                            <div 
-                                                className="absolute inset-0 opacity-20"
-                                                style={{
-                                                    backgroundImage: getPatternBackground(template.pattern.type, template.pattern.style),
-                                                    backgroundSize: 'cover',
-                                                    backgroundPosition: 'center',
-                                                    backgroundRepeat: 'repeat',
-                                                }}
-                                            />
-                                        )}
-                                        <span className="relative z-10">{template.name}</span>
-                                    </div>
-                                    <p className="text-xs font-medium text-gray-800 mb-1">{template.name}</p>
-                                    <p className="text-[10px] text-gray-500 line-clamp-2">{template.description}</p>
-                                    {selectedTemplate === template.id && (
-                                        <div className="mt-2 flex items-center justify-center">
-                                            <div className="w-5 h-5 rounded-full bg-purple-600 flex items-center justify-center">
-                                                <svg className="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
-                                                </svg>
-                                            </div>
-                                        </div>
-                                    )}
-                                </button>
-                            ))}
-                    </div>
-
-                    {/* Continue Editing Button - Appears after template selection */}
-                    {selectedTemplate && (
-                        <div className="mt-6 p-4 sm:p-6 bg-gradient-to-r from-blue-600 to-blue-700 rounded-lg sm:rounded-xl shadow-lg border border-blue-700">
-                            <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-                                <div className="flex items-center gap-3 text-white">
-                                    <div className="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center backdrop-blur-sm">
-                                        <Check className="w-6 h-6" />
-                                    </div>
-                                    <div>
-                                        <p className="font-bold text-base sm:text-lg">
-                                            Template Selected: {TRIFOLD_TEMPLATES[selectedTemplate]?.name || 'Template'}
-                                        </p>
-                                        <p className="text-sm text-blue-100">
-                                            Ready to start editing your obituary sections
-                                        </p>
-                                    </div>
-                                </div>
-                                <button
-                                    type="button"
-                                    onClick={() => {
-                                        const params = new URLSearchParams();
-                                        if (editingUserId) {
-                                            params.set('userId', editingUserId);
-                                        }
-                                        params.set('template', selectedTemplate);
-                                        router.push(`/obituary/trifold/edit?${params.toString()}`);
-                                    }}
-                                    className="flex items-center gap-2 px-6 py-3 bg-white text-blue-600 rounded-lg font-bold hover:bg-blue-50 transition-all shadow-xl hover:shadow-2xl transform hover:scale-105 whitespace-nowrap w-full sm:w-auto justify-center"
-                                >
-                                    Continue Editing
-                                    <ArrowRight className="w-5 h-5" />
-                                </button>
-                            </div>
-                        </div>
-                    )}
-                </div>
-                <div className="mt-4 flex justify-center">
-                    <div className="inline-flex bg-blue-50/60 border border-blue-100 rounded-full p-1">
-                        <button
-                            type="button"
-                            onClick={closePreview}
-                            className={`px-4 py-1.5 text-sm font-medium rounded-full transition-all duration-200 ${
-                                activePanel === 'editor'
-                                    ? 'bg-white shadow-md text-blue-700'
-                                    : 'text-gray-600 hover:text-blue-700'
-                            }`}
-                        >
-                            Editor
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => {
-                                setActivePanel('preview');
-                            }}
-                            className={`px-4 py-1.5 text-sm font-medium rounded-full transition-all duration-200 ${
-                                activePanel === 'preview'
-                                    ? 'bg-white shadow-md text-blue-700'
-                                    : 'text-gray-600 hover:text-blue-700'
-                            }`}
-                        >
-                            Preview
-                        </button>
-                    </div>
-                </div>
-            </div>
-
+        <>
             {activePanel === 'editor' && (
-                <div className="bg-white/90 backdrop-blur-sm rounded-lg sm:rounded-xl md:rounded-3xl p-3 sm:p-4 md:p-6 border border-blue-100 transition-all duration-200" data-editor-section>
-                    <div className="bg-blue-50/40 p-3 sm:p-4 rounded-lg shadow-md mb-3 sm:mb-4 md:mb-6 border border-blue-100">
-                        <h2 className="text-lg sm:text-xl font-semibold text-gray-700 mb-3 sm:mb-4">Page 1 - Section 1: Back Cover - Final Resting Place & Reception</h2>
-                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4">
-                            <div className="space-y-2">
-                                <InputWithLabel
-                                    label="Title"
-                                    type="text"
-                                    value={trifoldData.page1?.section1?.intermentTitle || ''}
-                                    onChange={(e) => handleInputChange(e, 'page1.section1.intermentTitle')}
-                                    placeholder="Final Resting Place"
-                                />
-                                <p className={`text-right text-xs ${getCounterColor((trifoldData.page1?.section1?.intermentTitle || '').length, MAX_INTERMENT_TITLE_LENGTH)}`}>
-                                    {(trifoldData.page1?.section1?.intermentTitle || '').length}/{MAX_INTERMENT_TITLE_LENGTH} characters
-                                </p>
-                            </div>
-                            <div className="space-y-2">
-                                <InputWithLabel
-                                    label="Location Name"
-                                    type="text"
-                                    value={trifoldData.page1?.section1?.intermentLocationName || ''}
-                                    onChange={(e) => handleInputChange(e, 'page1.section1.intermentLocationName')}
-                                    placeholder="e.g., Greenwood Memorial Park"
-                                />
-                                <p className={`text-right text-xs ${getCounterColor((trifoldData.page1?.section1?.intermentLocationName || '').length, MAX_INTERMENT_LOCATION_LENGTH)}`}>
-                                    {(trifoldData.page1?.section1?.intermentLocationName || '').length}/{MAX_INTERMENT_LOCATION_LENGTH} characters
-                                </p>
-                            </div>
-                            <div className="space-y-2 col-span-full">
-                                <InputWithLabel
-                                    label="Full Address"
-                                    type="text"
-                                    value={trifoldData.page1?.section1?.intermentAddress || ''}
-                                    onChange={(e) => handleInputChange(e, 'page1.section1.intermentAddress')}
-                                    placeholder="e.g., Dallas, Texas"
-                                />
-                                <p className={`text-right text-xs ${getCounterColor((trifoldData.page1?.section1?.intermentAddress || '').length, MAX_INTERMENT_ADDRESS_LENGTH)}`}>
-                                    {(trifoldData.page1?.section1?.intermentAddress || '').length}/{MAX_INTERMENT_ADDRESS_LENGTH} characters
-                                </p>
-                            </div>
-                            <div className="space-y-2 col-span-full">
-                                <label className="text-sm font-semibold text-gray-700">Reception Details</label>
-                                <textarea
-                                    value={trifoldData.page1?.section1?.receptionDetails || ''}
-                                    onChange={(e) => handleInputChange(e, 'page1.section1.receptionDetails')}
-                                    placeholder="e.g., Repast: Immediately following the service at Grace Fellowship Hall"
-                                    className="w-full px-3 sm:px-4 py-2 sm:py-3 bg-blue-50/40 border border-gray-300 rounded-lg sm:rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm sm:text-base"
-                                    rows={3}
-                                />
-                                <p className={`text-right text-xs ${getCounterColor((trifoldData.page1?.section1?.receptionDetails || '').length, MAX_RECEPTION_DETAILS_LENGTH)}`}>
-                                    {(trifoldData.page1?.section1?.receptionDetails || '').length}/{MAX_RECEPTION_DETAILS_LENGTH} characters
-                                </p>
-                            </div>
-                            <div className="space-y-2 col-span-full">
-                                <label className="text-sm font-semibold text-gray-700">Final Message or Prayer</label>
-                                <textarea
-                                    value={trifoldData.page1?.section1?.finalMessage || ''}
-                                    onChange={(e) => handleInputChange(e, 'page1.section1.finalMessage')}
-                                    placeholder='e.g., "Well done, good and faithful servant." — Matthew 25:23'
-                                    className="w-full px-3 sm:px-4 py-2 sm:py-3 bg-blue-50/40 border border-gray-300 rounded-lg sm:rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm sm:text-base"
-                                    rows={3}
-                                />
-                                <p className={`text-right text-xs ${getCounterColor((trifoldData.page1?.section1?.finalMessage || '').length, MAX_FINAL_MESSAGE_LENGTH)}`}>
-                                    {(trifoldData.page1?.section1?.finalMessage || '').length}/{MAX_FINAL_MESSAGE_LENGTH} characters
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className="bg-blue-50/40 p-3 sm:p-4 rounded-lg shadow-md mb-3 sm:mb-4 md:mb-6 border border-blue-100">
-                <h2 className="text-lg sm:text-xl font-semibold text-gray-700 mb-3 sm:mb-4">Page 1 - Section 2: Order of Service (Inside Left Panel)</h2>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-                    <div>
-                        <InputWithLabel
-                            label="Heading"
-                            type="text"
-                            value={trifoldData.page1?.section2?.heading || ''}
-                            onChange={(e) => handleInputChange(e, 'page1.section2.heading')}
-                            placeholder="Order of Service Heading"
-                        />
-                        <p className={`text-right text-xs ${getCounterColor(trifoldData.page1.section2.heading.length, MAX_HEADING_LENGTH)}`}>
-                            {trifoldData.page1.section2.heading.length}/{MAX_HEADING_LENGTH} characters
-                        </p>
-                    </div>
-                    <InputWithLabel
-                        label="Date"
-                        type="date"
-                        value={trifoldData.page1?.section2?.date || ''}
-                        onChange={(e) => handleInputChange(e, 'page1.section2.date')}
-                        placeholder="Date of Service"
+                <div className="flex h-screen min-h-screen bg-gray-50">
+                    {/* Edit Tools Sidebar - Left Side */}
+                    <EditToolsSidebar
+                        onSave={createObituary}
+                        onPreview={() => {
+                            if (obituaryId && trifoldData.page1.section3.name.trim()) {
+                                window.open(`/my-preview/obituary?type=trifold`, '_blank');
+                            } else {
+                                toast.error('Please save your obituary first before previewing');
+                            }
+                        }}
+                        selectedTemplate={selectedTemplate}
+                        onTemplateChange={handleTemplateSelection}
+                        onImageSelect={(field) => handleOpenGallery(field)}
+                        activeTool={activeTool}
+                        onToolChange={setActiveTool}
+                        isSaving={isSaving}
+                        position="left"
+                        activeField={activeField}
+                        currentFormatting={activeField ? formatting[activeField] : {}}
+                        onFontFamilyChange={(fontFamily) => {
+                            if (activeField) {
+                                setFormatting(prev => ({
+                                    ...prev,
+                                    [activeField]: { ...prev[activeField], fontFamily },
+                                }));
+                            }
+                        }}
+                        onFontSizeChange={(fontSize) => {
+                            if (activeField) {
+                                setFormatting(prev => ({
+                                    ...prev,
+                                    [activeField]: { ...prev[activeField], fontSize },
+                                }));
+                            }
+                        }}
+                        onFontColorChange={(color) => {
+                            if (activeField) {
+                                setFormatting(prev => ({
+                                    ...prev,
+                                    [activeField]: { ...prev[activeField], fontColor: color },
+                                }));
+                            }
+                        }}
+                        onLineHeightChange={(lineHeight) => {
+                            if (activeField) {
+                                setFormatting(prev => ({
+                                    ...prev,
+                                    [activeField]: { ...prev[activeField], lineHeight },
+                                }));
+                            }
+                        }}
+                        onLetterSpacingChange={(letterSpacing) => {
+                            if (activeField) {
+                                setFormatting(prev => ({
+                                    ...prev,
+                                    [activeField]: { ...prev[activeField], letterSpacing },
+                                }));
+                            }
+                        }}
+                        onCloseField={() => setActiveField(null)}
                     />
-                    <InputWithLabel
-                        label="Visitation Time"
-                        type="time"
-                        value={trifoldData.page1?.section2?.visitation || ''}
-                        onChange={(e) => handleInputChange(e, 'page1.section2.visitation')}
-                        placeholder="Visitation Time"
-                    />
-                    <InputWithLabel
-                        label="Service Time"
-                        type="time"
-                        value={trifoldData.page1?.section2?.service || ''}
-                        onChange={(e) => handleInputChange(e, 'page1.section2.service')}
-                        placeholder="Service Time"
-                    />
-                    <InputWithLabel
-                        label="Location"
-                        type="text"
-                        value={trifoldData.page1?.section2?.location || ''}
-                        onChange={(e) => handleInputChange(e, 'page1.section2.location')}
-                        placeholder="Service Location"
-                        className="col-span-full"
-                    />
-                </div>
-                <h3 className="text-base sm:text-lg font-semibold text-gray-700 mt-4 sm:mt-6 mb-3">Event List</h3>
-                {(trifoldData.page1?.section2?.eventList || []).map((event, index) => (
-                    <div key={index} className="space-y-3 sm:space-y-4 md:space-y-0 mb-3 sm:mb-4">
-                        <div className="grid grid-cols-1 md:grid-cols-[1fr_1fr_auto] gap-3 sm:gap-4 items-end">
-                            <div className="space-y-2">
-                                <InputWithLabel
-                                    label={`Event ${index + 1} Label`}
-                                    type="text"
-                                    value={event.label}
-                                    onChange={(e) => handleEventListItemChange(index, 'label', e.target.value)}
-                                    placeholder="Event Label"
-                                />
-                            </div>
-                            <div className="space-y-2">
-                                <InputWithLabel
-                                    label={`Event ${index + 1} Description`}
-                                    type="text"
-                                    value={event.description}
-                                    onChange={(e) => handleEventListItemChange(index, 'description', e.target.value)}
-                                    placeholder="Event Description"
-                                />
-                            </div>
-                            <button
-                                onClick={() => removeEventListItem(index)}
-                                className="w-[35px] h-[35px] sm:w-[40px] sm:h-[40px] rounded-full overflow-hidden flex justify-center items-center bg-red-500 text-white hover:bg-red-600 transition-colors flex-shrink-0"
-                            >
-                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
-                            </button>
-                        </div>
-                    </div>
-                ))}
-                <button
-                    onClick={addEventListItem}
-                    className="px-3 sm:px-4 py-2 bg-green-500 text-white rounded-md hover:bg-green-600 transition-colors mt-3 sm:mt-4 text-sm sm:text-base"
-                >
-                    Add Event
-                </button>
 
-                {/* Pallbearers Section */}
-                <h3 className="text-base sm:text-lg font-semibold text-gray-700 mt-4 sm:mt-6 mb-3">Pallbearers</h3>
-                {(trifoldData.page1?.section2?.pallbearers || ['']).map((pallbearer, index) => (
-                    <div key={index} className="flex gap-3 sm:gap-4 mb-3">
-                        <InputWithLabel
-                            label={`Pallbearer ${index + 1}`}
-                            type="text"
-                            value={pallbearer}
-                            onChange={(e) => handlePallbearerChange(index, e.target.value)}
-                            placeholder="Enter pallbearer name"
-                            className="flex-1"
-                        />
-                        {(trifoldData.page1?.section2?.pallbearers?.length || 0) > 1 && (
-                            <button
-                                onClick={() => removePallbearer(index)}
-                                className="self-end w-[35px] h-[35px] sm:w-[40px] sm:h-[40px] rounded-full overflow-hidden flex justify-center items-center mb-1 bg-red-500 text-white hover:bg-red-600 transition-colors flex-shrink-0"
-                            >
-                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
-                            </button>
-                        )}
-                    </div>
-                ))}
-                <button
-                    onClick={addPallbearer}
-                    className="px-3 sm:px-4 py-2 bg-green-500 text-white rounded-md hover:bg-green-600 transition-colors mt-2 text-sm sm:text-base"
-                >
-                    Add Pallbearer
-                </button>
-
-                <div className="mt-4 sm:mt-6">
-                    <h3 className="text-base sm:text-lg font-semibold text-gray-700 mb-3">Family Information (for Inside Right Panel)</h3>
-                    <div className="space-y-3 sm:space-y-4">
-                        <div>
-                            <label className="text-sm font-semibold text-gray-700 mb-2 block">Survived By</label>
-                            <textarea
-                                value={trifoldData.page1.section2.survivedBy || ''}
-                                onChange={(e) => handleInputChange(e, 'page1.section2.survivedBy')}
-                                placeholder="e.g., Her husband James Johnson, children Rebecca, David, and Paul, and six beloved grandchildren."
-                                className="w-full px-3 sm:px-4 py-2 sm:py-3 bg-blue-50/40 border border-gray-300 rounded-lg sm:rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm sm:text-base"
-                                rows={3}
-                            />
-                        </div>
-                        <div>
-                            <label className="text-sm font-semibold text-gray-700 mb-2 block">Preceded in Death By</label>
-                            <textarea
-                                value={trifoldData.page1.section2.precededBy || ''}
-                                onChange={(e) => handleInputChange(e, 'page1.section2.precededBy')}
-                                placeholder="Enter names of those who preceded in death"
-                                className="w-full px-3 sm:px-4 py-2 sm:py-3 bg-blue-50/40 border border-gray-300 rounded-lg sm:rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm sm:text-base"
-                                rows={2}
-                            />
-                        </div>
-                        <div>
-                            <label className="text-sm font-semibold text-gray-700 mb-2 block">Acknowledgments</label>
-                            <textarea
-                                value={trifoldData.page1?.section2?.acknowledgement || ''}
-                                onChange={(e) => handleInputChange(e, 'page1.section2.acknowledgement')}
-                                placeholder="e.g., The family of Mary Elizabeth Johnson wishes to express our sincere appreciation for your prayers, comforting words, and presence during this time."
-                                className="w-full px-3 sm:px-4 py-2 sm:py-3 bg-blue-50/40 border border-gray-300 rounded-lg sm:rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm sm:text-base"
-                                rows={3}
-                            />
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div className="bg-blue-50/40 p-3 sm:p-4 rounded-lg shadow-md mb-3 sm:mb-4 md:mb-6 border border-blue-100">
-                <h2 className="text-lg sm:text-xl font-semibold text-gray-700 mb-3 sm:mb-4">Page 1 - Section 3: Front Cover</h2>
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4">
-                    <div className="space-y-2">
-                        <label className="text-sm font-semibold text-gray-700 flex items-center space-x-2">
-                            <User className="w-4 h-4 text-blue-500 flex-shrink-0" />
-                            <span className='text-sm sm:text-base'>Deceased&apos;s Name</span>
-                        </label>
-                        <div className='w-full'>
-                            <InputWithLabel
-                                type="text"
-                                value={trifoldData.page1?.section3?.name || ''}
-                                onChange={(e) => handleInputChange(e, 'page1.section3.name')}
-                                placeholder="Enter Deceased's Name"
-                                className="w-full px-3 sm:px-4 py-2 sm:py-3 bg-blue-50/40 border border-blue-200 rounded-lg sm:rounded-xl focus:outline-none transition-all duration-200 placeholder-gray-400 text-sm sm:text-base"
-                            />
-                            <p className={`text-right text-xs ${getCounterColor(trifoldData.page1.section3.name.length, MAX_NAME_LENGTH)}`}>
-                                {trifoldData.page1.section3.name.length}/{MAX_NAME_LENGTH} characters
-                            </p>
-                        </div>
-                    </div>
-                    <div className='w-full space-y-2'>
-                        <label className="text-sm font-semibold text-gray-700">Bible Verse or Quote</label>
-                        <textarea
-                            value={trifoldData.page1?.section3?.bibleVerse || ''}
-                            onChange={(e) => handleInputChange(e, 'page1.section3.bibleVerse')}
-                            placeholder='e.g., "I am the resurrection and the life. He who believes in Me, though he may die, he shall live."'
-                            className="w-full px-3 sm:px-4 py-2 sm:py-3 bg-blue-50/40 border border-gray-300 rounded-lg sm:rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm sm:text-base"
-                            rows={3}
-                        />
-                        <p className={`text-right text-xs ${getCounterColor((trifoldData.page1?.section3?.bibleVerse || '').length, MAX_BIBLE_VERSE_LENGTH)}`}>
-                            {(trifoldData.page1?.section3?.bibleVerse || '').length}/{MAX_BIBLE_VERSE_LENGTH} characters
-                        </p>
-                    </div>
-                    <div className='w-full space-y-2'>
-                        <InputWithLabel
-                            label="Bible Verse Reference"
-                            type="text"
-                            value={trifoldData.page1?.section3?.bibleVerseReference || ''}
-                            onChange={(e) => handleInputChange(e, 'page1.section3.bibleVerseReference')}
-                            placeholder="e.g., John 11:25"
-                        />
-                        <p className={`text-right text-xs ${getCounterColor((trifoldData.page1?.section3?.bibleVerseReference || '').length, MAX_BIBLE_REFERENCE_LENGTH)}`}>
-                            {(trifoldData.page1?.section3?.bibleVerseReference || '').length}/{MAX_BIBLE_REFERENCE_LENGTH} characters
-                        </p>
-                    </div>
-                    <div className="space-y-2">
-                        <label className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-                            <Calendar className="w-4 h-4 text-blue-500 flex-shrink-0" />
-                            Date of Birth (DOB)
-                        </label>
-                        <input
-                            type="date"
-                            value={parseDateForPicker(trifoldData.page1?.section3?.DOB || '')}
-                            onChange={(e) => {
-                                const selectedDate = e.target.value;
-                                const formattedDate = formatDateForDisplay(selectedDate);
-                                handleInputChange({ target: { value: formattedDate } } as any, 'page1.section3.DOB');
-                                
-                                // If DOD is set and is before the new DOB, clear it
-                                const dodDatePicker = parseDateForPicker(trifoldData.page1?.section3?.DOD || '');
-                                if (dodDatePicker && selectedDate && dodDatePicker < selectedDate) {
-                                    handleInputChange({ target: { value: '' } } as any, 'page1.section3.DOD');
-                                    toast.warning('Date of Death has been cleared as it cannot be before Date of Birth');
-                                }
-                            }}
-                            className="w-full px-3 sm:px-4 py-2 sm:py-3 bg-gray-50 border border-gray-300 rounded-lg sm:rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 text-sm sm:text-base"
-                            max={new Date().toISOString().split('T')[0]}
-                        />
-                        {trifoldData.page1?.section3?.DOB && (
-                            <p className="text-xs text-gray-600 mt-1">Display format: {trifoldData.page1.section3.DOB}</p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <label className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-                            <Calendar className="w-4 h-4 text-blue-500 flex-shrink-0" />
-                            Date of Death (DOD)
-                        </label>
-                        <input
-                            type="date"
-                            value={parseDateForPicker(trifoldData.page1?.section3?.DOD || '')}
-                            onChange={(e) => {
-                                const selectedDate = e.target.value;
-                                const dobDate = parseDateForPicker(trifoldData.page1?.section3?.DOB || '');
-                                
-                                // Check if DOD is after DOB
-                                if (dobDate && selectedDate && selectedDate < dobDate) {
-                                    toast.error('Date of Death must be after Date of Birth');
-                                    return;
-                                }
-                                
-                                const formattedDate = formatDateForDisplay(selectedDate);
-                                handleInputChange({ target: { value: formattedDate } } as any, 'page1.section3.DOD');
-                            }}
-                            className="w-full px-3 sm:px-4 py-2 sm:py-3 bg-gray-50 border border-gray-300 rounded-lg sm:rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 text-sm sm:text-base"
-                            min={parseDateForPicker(trifoldData.page1?.section3?.DOB || '') || undefined}
-                            max={new Date().toISOString().split('T')[0]}
-                        />
-                        {trifoldData.page1?.section3?.DOD && (
-                            <p className="text-xs text-gray-600 mt-1">Display format: {trifoldData.page1.section3.DOD}</p>
-                        )}
-                        {parseDateForPicker(trifoldData.page1?.section3?.DOB || '') && !trifoldData.page1?.section3?.DOD && (
-                            <p className="text-xs text-blue-600 mt-1">Must be after {trifoldData.page1.section3.DOB}</p>
-                        )}
-                    </div>
-                    <div className="space-y-2 col-span-full">
-                        <label className="text-sm font-semibold text-gray-700 flex items-center space-x-2">
-                            <span className='text-sm sm:text-base'>Deceased&apos;s Profile Image (Page 1 - Section 3)</span>
-                        </label>
-                        <div className="flex items-start gap-3 sm:gap-4 flex-col">
-                            <button
-                                onClick={() => handleOpenGallery('page1.section3.bgImg')}
-                                className="px-3 sm:px-4 py-2 bg-gradient-to-r from-blue-500 to-indigo-600 text-white rounded-md hover:bg-blue-600 transition-colors text-sm sm:text-base"
-                            >
-                                Select Image
-                            </button>
-                            {trifoldData.page1.section3.bgImg && (
-                                <div className="w-full max-w-[280px] sm:max-w-[350px] h-[150px] sm:h-[200px] bg-blue-50 rounded-md border border-blue-100">
-                                    {/* Selected: {trifoldData.page1.section3.bgImg.substring(0, 30)}... */}
-                                    <Image
-                                        src={trifoldData.page1.section3.bgImg}
-                                        alt="Selected Profile"
-                                        width={50}
-                                        height={50}
-                                        className="inline-block w-full h-full object-contain rounded"
-                                    />
+                    {/* Main Canvas Area */}
+                    <div className="flex-1 flex flex-col overflow-hidden">
+                        {/* Top Header Bar */}
+                        <div className="bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between z-10">
+                            <div className="flex items-center gap-4">
+                                <button
+                                    onClick={() => router.back()}
+                                    className="flex items-center gap-2 px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors text-gray-700 font-medium"
+                                >
+                                    <ArrowLeft className="w-4 h-4" />
+                                    <span>Back</span>
+                                </button>
+                                <div>
+                                    <h1 className="text-lg sm:text-xl md:text-[24px] font-semibold text-gray-800">
+                                        TriFold Obituary Editor
+                                    </h1>
+                                    <p className="text-sm text-gray-600 mt-1">
+                                        Template: {TRIFOLD_TEMPLATES[selectedTemplate]?.name || 'Template'}
+                                    </p>
                                 </div>
-                            )}
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            {/* Page 2 Sections - Inside Panels */}
-            <div className="bg-blue-50/40 p-3 sm:p-4 rounded-lg shadow-md mb-3 sm:mb-4 md:mb-6 border border-blue-100">
-                <h2 className="text-lg sm:text-xl font-semibold text-gray-700 mb-3 sm:mb-4">Page 2 - Section 1: Obituary / Life Story (Inside Center Panel)</h2>
-                <div className='!space-y-3'>
-                    <div className='w-full'>
-                        <InputWithLabel
-                            label="Heading"
-                            type="text"
-                            value={trifoldData.page2?.section1?.heading || ''}
-                            onChange={(e) => handleInputChange(e, 'page2.section1.heading')}
-                            placeholder="Heading for Section 1"
-                        />
-                        <p className={`text-right text-xs ${getCounterColor(trifoldData.page2.section1.heading.length, MAX_HEADING_LENGTH)}`}>
-                            {trifoldData.page2.section1.heading.length}/{MAX_HEADING_LENGTH} characters
-                        </p>
-                    </div>
-
-                    <div className='w-full'>
-                        <InputWithLabel
-                            label="Description"
-                            type="textarea"
-                            value={trifoldData.page2?.section1?.description || ''}
-                            onChange={(e) => handleInputChange(e, 'page2.section1.description')}
-                            placeholder="Description for Section 1"
-                            className="col-span-full"
-                        />
-                        <p className={`text-right text-xs ${getCounterColor(trifoldData.page2.section1.description.length, MAX_DESCRIPTION_LENGTH)}`}>
-                            {trifoldData.page2.section1.description.length}/{MAX_DESCRIPTION_LENGTH} characters
-                        </p>
-                    </div>
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 mb-4 mt-3">
-                    <div className="space-y-2">
-                        <label className="text-sm font-semibold text-gray-700 flex items-center space-x-2">
-                            <span className='text-sm sm:text-base'>Background Image 1 (Page 2 - Section 1)</span>
-                        </label>
-                        <div className="flex flex-col items-start gap-3 sm:gap-4">
-                            <button
-                                onClick={() => handleOpenGallery('page2.section1.bgImg1')}
-                                className="px-3 sm:px-4 py-2 bg-gradient-to-r from-blue-500 to-indigo-600 text-white rounded-md hover:bg-blue-600 transition-colors text-sm sm:text-base"
-                            >
-                                Select Image 1
-                            </button>
-                            {trifoldData.page2.section1.bgImg1 && (
-                                <div className="w-full max-w-[280px] sm:max-w-[350px] h-[150px] sm:h-[200px] bg-blue-50 rounded-md border border-blue-100">
-                                    {/* Selected: {trifoldData.page2.section1.bgImg1.substring(0, 30)}... */}
-                                    <Image
-                                        src={trifoldData.page2.section1.bgImg1}
-                                        alt="Selected Background 1"
-                                        width={50}
-                                        height={50}
-                                        className="inline-block w-full h-full object-contain rounded"
-                                    />
-                                </div>
-                            )}
-                        </div>
-                    </div>
-                    <div className="space-y-2">
-                        <label className="text-sm font-semibold text-gray-700 flex items-center space-x-2">
-                            <span className='text-sm sm:text-base'>Background Image 2 (Page 2 - Section 1)</span>
-                        </label>
-                        <div className="flex flex-col items-start gap-3 sm:gap-4 mt-2">
-                            <button
-                                onClick={() => handleOpenGallery('page2.section1.bgImg2')}
-                                className="px-3 sm:px-4 py-2 bg-gradient-to-r from-blue-500 to-indigo-600 text-white rounded-md hover:bg-blue-600 transition-colors text-sm sm:text-base"
-                            >
-                                Select Image 2
-                            </button>
-                            {trifoldData.page2.section1.bgImg2 && (
-                                <div className="w-full max-w-[280px] sm:max-w-[350px] h-[150px] sm:h-[200px] bg-blue-50 rounded-md border border-blue-100">
-                                    {/* Selected: {trifoldData.page2.section1.bgImg2.substring(0, 30)}... */}
-                                    <Image
-                                        src={trifoldData.page2.section1.bgImg2}
-                                        alt="Selected Background 2"
-                                        width={50}
-                                        height={50}
-                                        className="inline-block object-contain w-full h-full rounded"
-                                    />
-                                </div>
-                            )}
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div className="bg-blue-50/40 p-3 sm:p-4 rounded-lg shadow-md mb-3 sm:mb-4 md:mb-6 border border-blue-100">
-                <h2 className="text-lg sm:text-xl font-semibold text-gray-700 mb-3 sm:mb-4">Page 2 - Section 2: Family Acknowledgments (Inside Right Panel)</h2>
-                <div className='!space-y-3'>
-                    <div className='w-full'>
-                        <InputWithLabel
-                            label="Heading"
-                            type="text"
-                            value={trifoldData.page2?.section2?.heading || ''}
-                            onChange={(e) => handleInputChange(e, 'page2.section2.heading')}
-                            placeholder="Celebrating a Beautiful Life"
-                        />
-                        <p className={`text-right text-xs ${getCounterColor(trifoldData.page2.section2.heading.length, MAX_HEADING_LENGTH)}`}>
-                            {trifoldData.page2.section2.heading.length}/{MAX_HEADING_LENGTH} characters
-                        </p>
-                    </div>
-                    <div className='w-full'>
-                        <label className="text-sm font-semibold text-gray-700 mb-2 block">Description</label>
-                        <textarea
-                            value={trifoldData.page2?.section2?.description || ''}
-                            onChange={(e) => handleInputChange(e, 'page2.section2.description')}
-                            placeholder="Enter a beautiful description about the deceased's life"
-                            className="w-full px-3 sm:px-4 py-2 sm:py-3 bg-blue-50/40 border border-gray-300 rounded-lg sm:rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm sm:text-base"
-                            rows={4}
-                        />
-                        <p className={`text-right text-xs mt-1 ${getCounterColor((trifoldData.page2?.section2?.description || '').length, MAX_DESCRIPTION_LENGTH)}`}>
-                            {(trifoldData.page2?.section2?.description || '').length}/{MAX_DESCRIPTION_LENGTH} characters
-                        </p>
-                    </div>
-                </div>
-                <div className="space-y-2 col-span-full mb-4 mt-3">
-                    <label className="text-sm font-semibold text-gray-700 flex items-center space-x-2">
-                        <span className='text-sm sm:text-base'>Photo (Page 2 - Section 2)</span>
-                    </label>
-                    <div className="flex flex-col items-start gap-3 sm:gap-4">
-                        <button
-                            onClick={() => handleOpenGallery('page2.section2.bgImg')}
-                            className="px-3 sm:px-4 py-2 bg-gradient-to-r from-blue-500 to-indigo-600 text-white rounded-md hover:bg-blue-600 transition-colors text-sm sm:text-base"
-                        >
-                            Select Image
-                        </button>
-                        {trifoldData.page2.section2.bgImg && (
-                            <div className="w-full max-w-[280px] sm:max-w-[350px] h-[150px] sm:h-[200px] bg-blue-50 rounded-md border border-blue-100">
-                                <Image
-                                    src={trifoldData.page2.section2.bgImg}
-                                    alt="Selected Photo"
-                                    width={50}
-                                    height={50}
-                                    className="inline-block w-full h-full object-contain rounded"
-                                />
                             </div>
-                        )}
+                            <div className="flex items-center gap-2">
+                                <button
+                                    onClick={createObituary}
+                                    disabled={isSaving}
+                                    className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+                                >
+                                    <Save className="w-4 h-4" />
+                                    {isSaving ? 'Saving...' : 'Save'}
+                                </button>
+                                <button
+                                    onClick={() => {
+                                        if (obituaryId && trifoldData.page1.section3.name.trim()) {
+                                            window.open(`/my-preview/obituary?type=trifold`, '_blank');
+                                        } else {
+                                            toast.error('Please save your obituary first before previewing');
+                                        }
+                                    }}
+                                    className="flex items-center gap-2 px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors text-sm font-medium"
+                                >
+                                    <Eye className="w-4 h-4" />
+                                    Preview
+                                </button>
+                            </div>
+                        </div>
+
+                        {/* Canvas Area */}
+                        <div className="flex-1 overflow-auto bg-gray-100 px-2 py-6">
+                            <div className="bg-white rounded-lg shadow-lg p-2 max-w-full mx-auto" data-editor-section>
+                                {/* Editable Template */}
+                                <div className="bg-gray-50 p-2 rounded-lg">
+                                    <EditableTrifoldTemplate
+                                        template={selectedTemplate}
+                                        content={previewContent}
+                                        onImageClick={(fieldPath) => handleOpenGallery(fieldPath)}
+                                        onAddEvent={addEventListItem}
+                                        onRemoveEvent={removeEventListItem}
+                                        onAddPallbearer={addPallbearer}
+                                        onRemovePallbearer={removePallbearer}
+                                        onContentChange={(path, value) => {
+                                            const pathParts = path.split('.');
+                                            setTrifoldData((prevData) => {
+                                                const newData = JSON.parse(JSON.stringify(prevData)); // Deep clone
+                                                let currentLevel: any = newData;
+                                                for (let i = 0; i < pathParts.length - 1; i++) {
+                                                    if (!currentLevel[pathParts[i]]) {
+                                                        currentLevel[pathParts[i]] = {};
+                                                    }
+                                                    currentLevel = currentLevel[pathParts[i]];
+                                                }
+                                                // Handle special cases
+                                                if (path === 'page1.section2.eventList' && Array.isArray(value)) {
+                                                    currentLevel[pathParts[pathParts.length - 1]] = value;
+                                                } else if (path === 'page1.section2.pallbearers' && Array.isArray(value)) {
+                                                    currentLevel[pathParts[pathParts.length - 1]] = value;
+                                                } else {
+                                                    currentLevel[pathParts[pathParts.length - 1]] = value;
+                                                }
+                                                return newData;
+                                            });
+                                        }}
+                                        onFormattingChange={(path, format) => {
+                                            setFormatting(prev => ({
+                                                ...prev,
+                                                [path]: format,
+                                            }));
+                                        }}
+                                        onFieldFocus={(fieldPath) => {
+                                            setActiveField(fieldPath);
+                                        }}
+                                        formatting={formatting}
+                                        showPage={previewView}
+                                    />
+                    </div>
                     </div>
                 </div>
             </div>
 
-            <div className="bg-blue-50/40 p-3 sm:p-4 rounded-lg shadow-md mb-3 sm:mb-4 md:mb-6 border border-blue-100">
-                <h2 className="text-lg sm:text-xl font-semibold text-gray-700 mb-3 sm:mb-4">Page 2 - Section 3: Poem / Scripture (Outside Center Panel - Back Middle)</h2>
-                <div className='space-y-3 sm:space-y-4'>
-                    <div className='w-full'>
-                        <InputWithLabel
-                            label="Title"
-                            type="text"
-                            value={trifoldData.page2?.section3?.title || ''}
-                            onChange={(e) => handleInputChange(e, 'page2.section3.title')}
-                            placeholder="e.g., A Life Well Lived"
-                        />
-                        <p className={`text-right text-xs ${getCounterColor((trifoldData.page2?.section3?.title || '').length, MAX_POEM_TITLE_LENGTH)}`}>
-                            {(trifoldData.page2?.section3?.title || '').length}/{MAX_POEM_TITLE_LENGTH} characters
-                        </p>
+                    {/* Gallery Dialog */}
+                    <SimpleImageSelector
+                        open={openGalleryDialog}
+                        onClose={() => setOpenGalleryDialog(false)}
+                        onImageSelect={handleImageSelect}
+                    />
                     </div>
-                    <div className='w-full'>
-                        <label className="text-sm font-semibold text-gray-700 mb-2 block">Poem or Scripture Content</label>
-                        <textarea
-                            value={trifoldData.page2?.section3?.content || ''}
-                            onChange={(e) => handleInputChange(e, 'page2.section3.content')}
-                            placeholder="Enter the full poem, scripture passage, or hymn lyrics"
-                            className="w-full px-3 sm:px-4 py-2 sm:py-3 bg-blue-50/40 border border-gray-300 rounded-lg sm:rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm sm:text-base"
-                            rows={8}
-                        />
-                        <p className={`text-right text-xs mt-1 ${getCounterColor((trifoldData.page2?.section3?.content || '').length, MAX_POEM_CONTENT_LENGTH)}`}>
-                            {(trifoldData.page2?.section3?.content || '').length}/{MAX_POEM_CONTENT_LENGTH} characters
-                        </p>
-                    </div>
-                    <div className='w-full'>
-                        <InputWithLabel
-                            label="Author (Optional)"
-                            type="text"
-                            value={trifoldData.page2?.section3?.author || ''}
-                            onChange={(e) => handleInputChange(e, 'page2.section3.author')}
-                            placeholder="e.g., Author name or Bible reference"
-                        />
-                        <p className={`text-right text-xs ${getCounterColor((trifoldData.page2?.section3?.author || '').length, MAX_POEM_AUTHOR_LENGTH)}`}>
-                            {(trifoldData.page2?.section3?.author || '').length}/{MAX_POEM_AUTHOR_LENGTH} characters
-                        </p>
-                    </div>
-                </div>
-            </div>
-
-
-            {/* Save Button */}
-            <div className="flex flex-col sm:flex-row justify-end mb-4 gap-3 sm:gap-4">
-                {/* Test Button - Temporary for debugging */}
-                {/* <button
-                    onClick={async () => {
-                        console.log('Testing API connection...');
-                        try {
-                            const res = await appServiceInstance.getObituaryContent('trifold');
-                            console.log('API Test Success:', res);
-                            toast.success('API connection working!');
-                        } catch (err: any) {
-                            console.error('API Test Failed:', err);
-                            toast.error('API connection failed!');
-                        }
-                    }}
-                    className="px-3 sm:px-4 py-2 bg-gray-500 text-white rounded-md hover:bg-gray-600 text-sm sm:text-base order-2 sm:order-1"
-                >
-                    Test API
-                </button> */}
-                
-                <button
-                    onClick={createObituary}
-                    className="px-4 sm:px-6 py-2 sm:py-3 bg-indigo-600 text-white font-semibold rounded-md hover:bg-indigo-700 transition-colors text-sm sm:text-base order-1 sm:order-2"
-                    disabled={isSaving}
-                >       {
-                        isSaving ? (obituaryId ? 'Updating...' : 'Creating...') : (
-                            obituaryId ? 'Update Trifold Data' : 'Save Trifold Data'
-                        )}
-                </button>
-            </div>
-
-            {/* Gallery Dialog */}
-            <SimpleImageSelector
-                open={openGalleryDialog}
-                onClose={() => setOpenGalleryDialog(false)}
-                onImageSelect={handleImageSelect}
-            />
-        </div>
             )}
 
             {activePanel === 'preview' && (
@@ -1682,73 +1115,91 @@ const TrifoldObituaryPage = () => {
                             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between p-4 border-b border-blue-100">
                                 <div>
                                     <h3 className="text-lg font-semibold text-gray-800">Live Preview</h3>
-                                    <p className="text-sm text-gray-500">Template: {activeTemplateDetails?.name}</p>
-                                </div>
-                                <div className="flex items-center gap-3">
-                                    <div className="flex flex-wrap items-center gap-2 bg-blue-50/80 p-1 rounded-full">
-                                        {previewOptions.map((option) => (
-                                            <button
-                                                key={option.id}
-                                                type="button"
-                                                onClick={() => setPreviewView(option.id)}
-                                                className={`px-3 py-1 text-xs sm:text-sm rounded-full transition-all duration-200 ${
-                                                    previewView === option.id
-                                                        ? 'bg-white shadow-md border border-purple-200 text-purple-700'
-                                                        : 'text-gray-600 hover:text-purple-600'
-                                                }`}
-                                            >
-                                                {option.label}
-                                            </button>
-                                        ))}
-                                    </div>
-                                    <button
-                                        type="button"
+                                    <p className="text-sm text-gray-500">Template: {TRIFOLD_TEMPLATES[previewTemplate]?.name}</p>
+                    </div>
+                                <div className="flex items-center gap-2">
+                            <button
                                         onClick={closePreview}
-                                        className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-blue-100 bg-white text-gray-600 hover:text-blue-700 hover:border-blue-200 transition-colors"
-                                    >
-                                        <X className="w-4 h-4" />
-                                    </button>
-                                </div>
-                            </div>
-                            {isTemplateSaving && (
-                                <div className="px-4 py-2 text-xs font-medium text-purple-600 bg-purple-50/60 border-b border-purple-100 flex items-center gap-2">
-                                    <Loader2 className="w-4 h-4 animate-spin" />
-                                    <span>Saving template...</span>
-                                </div>
+                                        className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors text-sm font-medium flex items-center justify-center gap-2"
+                            >
+                                        <ArrowLeft className="w-4 h-4" />
+                                        Back to Editor
+                            </button>
+                                    {obituaryId && trifoldData.page1.section3.name.trim() && (
+                            <button
+                                            onClick={() => window.open(`/my-preview/obituary?type=trifold`, '_blank')}
+                                            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium flex items-center justify-center gap-2"
+                            >
+                                            <ExternalLink className="w-4 h-4" />
+                                            Open in New Tab
+                            </button>
                             )}
-                            <div className="bg-blue-50/60 p-3 sm:p-4 max-h-[70vh] overflow-y-auto overflow-x-auto">
-                                {isLoading ? (
-                                    <div className="flex flex-col items-center justify-center py-12 text-blue-600">
-                                        <Loader2 className="w-8 h-8 animate-spin" />
-                                        <p className="mt-3 text-sm font-medium">Loading preview...</p>
+                        </div>
+                    </div>
+                            <div className="p-4 sm:p-6 lg:p-8 overflow-auto max-h-[calc(100vh-150px)]">
+                                <div className="bg-gray-50 p-4 rounded-lg">
+                                    <TrifoldTemplateRenderer
+                                        template={previewTemplate}
+                                        content={previewContent}
+                                        publicSlug={obituaryId || 'preview'}
+                                        type="trifold"
+                                        showPage={previewView}
+                                    />
+                    </div>
+                    </div>
+                </div>
+                            </div>
+                    </div>
+            )}
+
+            {activePanel === 'preview' && (
+                <div className="fixed inset-0 z-[60] flex items-center justify-center px-4 py-6">
+                    <div
+                        className="absolute inset-0 bg-slate-900/70 backdrop-blur-sm"
+                        onClick={closePreview}
+                    />
+                    <div className="relative w-full max-w-7xl">
+                        <div className="bg-white rounded-2xl shadow-2xl border border-blue-100 overflow-hidden">
+                            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between p-4 border-b border-blue-100">
+                                <div>
+                                    <h3 className="text-lg font-semibold text-gray-800">Live Preview</h3>
+                                    <p className="text-sm text-gray-500">Template: {TRIFOLD_TEMPLATES[previewTemplate]?.name}</p>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                            <button
+                                        onClick={closePreview}
+                                        className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors text-sm font-medium flex items-center justify-center gap-2"
+                                    >
+                                        <ArrowLeft className="w-4 h-4" />
+                                        Back to Editor
+                                            </button>
+                                    {obituaryId && trifoldData.page1.section3.name.trim() && (
+                                    <button
+                                            onClick={() => window.open(`/my-preview/obituary?type=trifold`, '_blank')}
+                                            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium flex items-center justify-center gap-2"
+                                    >
+                                            <ExternalLink className="w-4 h-4" />
+                                            Open in New Tab
+                                    </button>
+                                    )}
                                     </div>
-                                ) : (
-                                    <div className="flex justify-center items-start w-full">
-                                        <div style={previewScaleStyle} className="flex-shrink-0 scale-95 -ml-[150px]">
+                            </div>
+                            <div className="p-4 sm:p-6 lg:p-8 overflow-auto max-h-[calc(100vh-150px)]">
+                                <div className="bg-gray-50 p-4 rounded-lg">
                                             <TrifoldTemplateRenderer
                                                 template={previewTemplate}
                                                 content={previewContent}
+                                        publicSlug={obituaryId || 'preview'}
                                                 type="trifold"
                                                 showPage={previewView}
                                             />
                                         </div>
                                     </div>
-                                )}
-                            </div>
-                            <div className="flex justify-end gap-2 p-4 border-t border-blue-100 bg-white">
-                                <button
-                                    type="button"
-                                    onClick={closePreview}
-                                    className="inline-flex items-center rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 transition-colors"
-                                >
-                                    Back to Editor
-                                </button>
-                            </div>
                         </div>
                     </div>
                 </div>
             )}
-        </div>
+        </>
     );
 };
 

@@ -50,21 +50,21 @@ export const TRIFOLD_TEMPLATES: Record<TrifoldTemplateType, TrifoldTemplateConfi
   classic: {
     id: 'classic',
     name: 'Classic',
-    description: 'Timeless design with traditional colors and elegant typography',
+    description: 'Timeless elegance with soft white and gold accents - perfect for traditional memorials',
     category: 'design',
     colorScheme: {
-      primary: '#1E3A5F',  // Navy - research standard
-      secondary: '#2C3E50', // Dark blue-gray
-      accent: '#C0C0C0',    // Silver accent
-      background: '#FFFFFF', // White
-      text: '#2C2C2C',     // Dark text
+      primary: '#1F2937',  // Charcoal (Primary Text)
+      secondary: '#B89B5E', // Soft Gold (Headings)
+      accent: '#D4AF37',    // Metallic Gold (Accent)
+      background: '#FFFFFF', // Pure White
+      text: '#1F2937',     // Charcoal (Primary Text)
     },
     fonts: {
       heading: "'Playfair Display', serif",
-      body: "'Open Sans', sans-serif",
+      body: "'Lato', sans-serif",
     },
     typography: {
-      primary: '34pt',
+      primary: '36pt',
       secondary: '18pt',
       body: '11pt',
       caption: '9pt',
@@ -181,22 +181,22 @@ export const TRIFOLD_TEMPLATES: Record<TrifoldTemplateType, TrifoldTemplateConfi
   elegant: {
     id: 'elegant',
     name: 'Elegant',
-    description: 'Sophisticated design with refined colors and graceful layouts',
+    description: 'Premium elegance with charcoal and rose gold - sophisticated and emotional',
     category: 'design',
     colorScheme: {
-      primary: '#2C3E50',
-      secondary: '#34495E',
-      accent: '#E8D5B7',
-      background: '#FDFCFB',
-      text: '#2C2C2C',
+      primary: '#1F2937',  // Charcoal (Background)
+      secondary: '#E6B8A2', // Rose Gold (Headings)
+      accent: '#F3C5B3',    // Soft Rose (Accent)
+      background: '#1F2937', // Charcoal
+      text: '#F9FAFB',     // Off White (Primary Text)
     },
     fonts: {
       heading: "'Cormorant Garamond', serif",
-      body: "'Lato', sans-serif",
+      body: "'Lora', serif",
     },
     typography: {
-      primary: '32pt',
-      secondary: '16pt',
+      primary: '36pt',
+      secondary: '18pt',
       body: '11pt',
       caption: '9pt',
       lineHeight: {
@@ -312,22 +312,22 @@ export const TRIFOLD_TEMPLATES: Record<TrifoldTemplateType, TrifoldTemplateConfi
   modern: {
     id: 'modern',
     name: 'Modern',
-    description: 'Contemporary design with clean lines and bold colors',
+    description: 'Professional and peaceful with soft gray and navy - contemporary and calm',
     category: 'design',
     colorScheme: {
-      primary: '#4A5568',  // Gray - research standard
-      secondary: '#2D3748', // Darker gray
-      accent: '#4299E1',    // Blue accent
-      background: '#FFFFFF', // White
-      text: '#1A1A1A',     // Dark text
+      primary: '#1E3A8A',  // Navy Blue (Headings)
+      secondary: '#4B5563', // Muted Gray (Secondary Text)
+      accent: '#93C5FD',    // Soft Blue (Accent)
+      background: '#F3F4F6', // Light Gray
+      text: '#111827',     // Near Black (Primary Text)
     },
     fonts: {
       heading: "'Montserrat', sans-serif",
-      body: "'Roboto', sans-serif",
+      body: "'Inter', sans-serif",
     },
     typography: {
-      primary: '30pt',
-      secondary: '16pt',
+      primary: '34pt',
+      secondary: '18pt',
       body: '11pt',
       caption: '9pt',
       lineHeight: {
@@ -443,21 +443,21 @@ export const TRIFOLD_TEMPLATES: Record<TrifoldTemplateType, TrifoldTemplateConfi
   traditional: {
     id: 'traditional',
     name: 'Traditional',
-    description: 'Classic memorial design with warm, comforting colors',
+    description: 'Natural and peaceful with beige and forest green - earthy and grounded',
     category: 'design',
     colorScheme: {
-      primary: '#3E2723',  // Brown - research standard
-      secondary: '#654321', // Medium brown
-      accent: '#D4AF37',    // Gold accent
-      background: '#FAF0E6', // Cream - research standard
-      text: '#3E2723',     // Brown text
+      primary: '#1F7A63',  // Forest Green (Headings)
+      secondary: '#6B7280', // Gray (Secondary Text)
+      accent: '#A7C7B7',    // Muted Green (Accent)
+      background: '#F5F1EB', // Warm Beige
+      text: '#2F2F2F',     // Dark Charcoal (Primary Text)
     },
     fonts: {
       heading: "'Merriweather', serif",
-      body: "'Source Sans Pro', sans-serif",
+      body: "'Lora', serif",
     },
     typography: {
-      primary: '34pt',
+      primary: '36pt',
       secondary: '18pt',
       body: '11pt',
       caption: '9pt',
@@ -574,14 +574,14 @@ export const TRIFOLD_TEMPLATES: Record<TrifoldTemplateType, TrifoldTemplateConfi
   minimalist: {
     id: 'minimalist',
     name: 'Minimalist',
-    description: 'Clean and simple design focusing on content',
+    description: 'Serene and hopeful with light blue and silver - peaceful and uplifting',
     category: 'design',
     colorScheme: {
-      primary: '#000000',
-      secondary: '#333333',
-      accent: '#666666',
-      background: '#FFFFFF',
-      text: '#1A1A1A',
+      primary: '#2563EB',  // Royal Blue (Headings)
+      secondary: '#CBD5E1', // Silver Gray (Dividers)
+      accent: '#94A3B8',    // Cool Gray (Accent)
+      background: '#F0F8FF', // Light Blue
+      text: '#1F2937',     // Dark Gray (Primary Text)
     },
     fonts: {
       heading: "'Inter', sans-serif",
@@ -705,22 +705,22 @@ export const TRIFOLD_TEMPLATES: Record<TrifoldTemplateType, TrifoldTemplateConfi
   floral: {
     id: 'floral',
     name: 'Floral',
-    description: 'Gentle design with soft colors and decorative elements',
+    description: 'Gentle and emotional with ivory and lavender - soft, comforting, and spiritual',
     category: 'design',
     colorScheme: {
-      primary: '#9CAF88',  // Sage green - research standard
-      secondary: '#C8A2C8', // Lavender
-      accent: '#F8D7DA',   // Soft pink
-      background: '#FFF8F0', // Ivory/cream
-      text: '#4A4A4A',     // Soft dark text
+      primary: '#7C6EA6',  // Lavender Purple (Headings)
+      secondary: '#6B7280', // Gray (Secondary Text)
+      accent: '#C4B5FD',    // Light Lavender (Accent)
+      background: '#FFFDF8', // Ivory
+      text: '#374151',     // Dark Gray (Primary Text)
     },
     fonts: {
       heading: "'Dancing Script', cursive",
-      body: "'Lora', serif",
+      body: "'Crimson Text', serif",
     },
     typography: {
-      primary: '32pt',
-      secondary: '16pt',
+      primary: '34pt',
+      secondary: '18pt',
       body: '11pt',
       caption: '9pt',
       lineHeight: {
@@ -837,18 +837,18 @@ export const TRIFOLD_TEMPLATES: Record<TrifoldTemplateType, TrifoldTemplateConfi
   'floral-roses': {
     id: 'floral-roses',
     name: 'Roses Pattern',
-    description: 'Elegant rose pattern with soft pastel colors',
+    description: 'Elegant and premium with charcoal and rose gold - sophisticated rose motifs',
     category: 'graphics',
     pattern: {
       type: 'floral',
       style: 'roses',
     },
     colorScheme: {
-      primary: '#C85C8E',
-      secondary: '#B8860B',
-      accent: '#FFB6C1',
-      background: '#FFF8F0',
-      text: '#4A4A4A',
+      primary: '#E6B8A2',  // Rose Gold (Headings)
+      secondary: '#D1D5DB', // Light Gray (Secondary Text)
+      accent: '#F3C5B3',    // Soft Rose (Accent)
+      background: '#1F2937', // Charcoal
+      text: '#F9FAFB',     // Off White (Primary Text)
     },
     fonts: {
       heading: "'Dancing Script', cursive",
@@ -972,18 +972,18 @@ export const TRIFOLD_TEMPLATES: Record<TrifoldTemplateType, TrifoldTemplateConfi
   'floral-vines': {
     id: 'floral-vines',
     name: 'Vine Pattern',
-    description: 'Delicate vine pattern with natural green tones',
+    description: 'Natural and peaceful with beige and forest green - earthy vine motifs',
     category: 'graphics',
     pattern: {
       type: 'floral',
       style: 'vines',
     },
     colorScheme: {
-      primary: '#6B8E6B',
-      secondary: '#8B7A6B',
-      accent: '#90EE90',
-      background: '#F5F5DC',
-      text: '#3E4A3E',
+      primary: '#1F7A63',  // Forest Green (Headings)
+      secondary: '#6B7280', // Gray (Secondary Text)
+      accent: '#A7C7B7',    // Muted Green (Accent)
+      background: '#F5F1EB', // Warm Beige
+      text: '#2F2F2F',     // Dark Charcoal (Primary Text)
     },
     fonts: {
       heading: "'Dancing Script', cursive",
@@ -1107,18 +1107,18 @@ export const TRIFOLD_TEMPLATES: Record<TrifoldTemplateType, TrifoldTemplateConfi
   'geometric-circles': {
     id: 'geometric-circles',
     name: 'Circle Pattern',
-    description: 'Modern geometric circles with contemporary styling',
+    description: 'Serene and hopeful with light blue and silver - peaceful geometric circles',
     category: 'graphics',
     pattern: {
       type: 'geometric',
       style: 'circles',
     },
     colorScheme: {
-      primary: '#2C3E50',
-      secondary: '#34495E',
-      accent: '#3498DB',
-      background: '#FFFFFF',
-      text: '#2C2C2C',
+      primary: '#2563EB',  // Royal Blue (Headings)
+      secondary: '#CBD5E1', // Silver Gray (Dividers)
+      accent: '#94A3B8',    // Cool Gray (Accent)
+      background: '#F0F8FF', // Light Blue
+      text: '#1F2937',     // Dark Gray (Primary Text)
     },
     fonts: {
       heading: "'Montserrat', sans-serif",
@@ -1230,18 +1230,18 @@ export const TRIFOLD_TEMPLATES: Record<TrifoldTemplateType, TrifoldTemplateConfi
   'geometric-diamonds': {
     id: 'geometric-diamonds',
     name: 'Diamond Pattern',
-    description: 'Sophisticated diamond pattern with elegant lines',
+    description: 'Elegant and premium with charcoal and rose gold - sophisticated diamond motifs',
     category: 'graphics',
     pattern: {
       type: 'geometric',
       style: 'diamonds',
     },
     colorScheme: {
-      primary: '#1A1A2E',
-      secondary: '#16213E',
-      accent: '#7B68EE',
-      background: '#F8F9FA',
-      text: '#1A1A2E',
+      primary: '#E6B8A2',  // Rose Gold (Headings)
+      secondary: '#D1D5DB', // Light Gray (Secondary Text)
+      accent: '#F3C5B3',    // Soft Rose (Accent)
+      background: '#1F2937', // Charcoal
+      text: '#F9FAFB',     // Off White (Primary Text)
     },
     fonts: {
       heading: "'Playfair Display', serif",
@@ -1353,18 +1353,18 @@ export const TRIFOLD_TEMPLATES: Record<TrifoldTemplateType, TrifoldTemplateConfi
   'ornamental-scrolls': {
     id: 'ornamental-scrolls',
     name: 'Scroll Pattern',
-    description: 'Classic ornamental scrolls with traditional elegance',
+    description: 'Timeless elegance with soft white and gold - classic ornamental scrolls',
     category: 'graphics',
     pattern: {
       type: 'ornamental',
       style: 'scrolls',
     },
     colorScheme: {
-      primary: '#8B4513',
-      secondary: '#654321',
-      accent: '#D2691E',
-      background: '#FFF8DC',
-      text: '#3E2723',
+      primary: '#1F2937',  // Charcoal (Primary Text)
+      secondary: '#B89B5E', // Soft Gold (Headings)
+      accent: '#D4AF37',    // Metallic Gold (Accent)
+      background: '#FFFFFF', // Pure White
+      text: '#1F2937',     // Charcoal (Primary Text)
     },
     fonts: {
       heading: "'Merriweather', serif",
@@ -1476,18 +1476,18 @@ export const TRIFOLD_TEMPLATES: Record<TrifoldTemplateType, TrifoldTemplateConfi
   'ornamental-leaves': {
     id: 'ornamental-leaves',
     name: 'Leaf Pattern',
-    description: 'Decorative leaf pattern with natural beauty',
+    description: 'Natural and peaceful with beige and forest green - earthy leaf motifs',
     category: 'graphics',
     pattern: {
       type: 'ornamental',
       style: 'leaves',
     },
     colorScheme: {
-      primary: '#556B2F',
-      secondary: '#6B8E23',
-      accent: '#9ACD32',
-      background: '#F5F5DC',
-      text: '#3E4A3E',
+      primary: '#1F7A63',  // Forest Green (Headings)
+      secondary: '#6B7280', // Gray (Secondary Text)
+      accent: '#A7C7B7',    // Muted Green (Accent)
+      background: '#F5F1EB', // Warm Beige
+      text: '#2F2F2F',     // Dark Charcoal (Primary Text)
     },
     fonts: {
       heading: "'Cormorant Garamond', serif",

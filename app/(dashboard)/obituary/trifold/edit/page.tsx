@@ -4,7 +4,7 @@ import { usePageAccess } from '@/app/hooks/usePageAccess';
 import SimpleImageSelector from '@/app/components/obituary/SimpleImageSelector';
 import InputWithLabel from '@/app/components/ui/InputWithLabel';
 import appServiceInstance from '@/app/services/AppServices';
-import { ExternalLink, User, Calendar, Palette, Loader2, X, ArrowRight, Check, ArrowLeft } from 'lucide-react';
+import { ExternalLink, User, Calendar, Palette, Loader2, X, ArrowRight, Check, ArrowLeft, Save, Eye } from 'lucide-react';
 import Image from 'next/image';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
@@ -907,7 +907,7 @@ const TrifoldObituaryPage = () => {
     }
 
     return (
-        <div className="flex h-screen overflow-hidden bg-gray-50">
+        <div className="flex h-screen min-h-screen bg-gray-50">
             {/* Edit Tools Sidebar - Left Side */}
             <EditToolsSidebar
                 onSave={createObituary}
@@ -1036,13 +1036,36 @@ const TrifoldObituaryPage = () => {
                             </p>
                         </div>
                     </div>
+                    <div className="flex items-center gap-2">
+                        <button
+                            onClick={createObituary}
+                            disabled={isSaving}
+                            className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                            <Save className="w-4 h-4" />
+                            {isSaving ? 'Saving...' : 'Save'}
+                        </button>
+                        <button
+                            onClick={() => {
+                                if (obituaryId && trifoldData.page1.section3.name.trim()) {
+                                    window.open(`/my-preview/obituary?type=trifold`, '_blank');
+                                } else {
+                                    toast.error('Please save your obituary first before previewing');
+                                }
+                            }}
+                            className="flex items-center gap-2 px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors text-sm font-medium"
+                        >
+                            <Eye className="w-4 h-4" />
+                            Preview
+                        </button>
+                    </div>
                 </div>
 
                 {/* Canvas Area */}
-                <div className="flex-1 overflow-auto bg-gray-100 p-6">
-                    <div className="bg-white rounded-lg shadow-lg p-6 max-w-5xl mx-auto" data-editor-section>
+                <div className="flex-1 overflow-auto bg-gray-100 px-2 py-6">
+                    <div className="bg-white rounded-lg shadow-lg p-2 max-w-full mx-auto" data-editor-section>
                         {/* Editable Template */}
-                        <div className="bg-gray-50 p-4 rounded-lg">
+                        <div className="bg-gray-50 p-2 rounded-lg">
                             <EditableTrifoldTemplate
                                 template={selectedTemplate}
                                 content={previewContent}

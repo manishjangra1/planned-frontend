@@ -38,6 +38,8 @@ const EditableField: React.FC<EditableFieldProps> = ({
   const [isHovered, setIsHovered] = useState(false);
   const [localValue, setLocalValue] = useState(value);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const containerRef = useRef<HTMLElement>(null);
+  const originalDimensionsRef = useRef<{ width: number; height: number } | null>(null);
 
   useEffect(() => {
     setLocalValue(value);
@@ -71,22 +73,27 @@ const EditableField: React.FC<EditableFieldProps> = ({
       const timer = setTimeout(() => {
         if (inputRef.current) {
           inputRef.current.focus();
-          // Auto-resize textarea on focus
-          if (inputRef.current instanceof HTMLTextAreaElement) {
+          // Set textarea to match original dimensions - no auto-resize
+          if (inputRef.current instanceof HTMLTextAreaElement && originalDimensionsRef.current) {
+            inputRef.current.style.height = `${originalDimensionsRef.current.height}px`;
+            inputRef.current.style.minHeight = `${originalDimensionsRef.current.height}px`;
+            inputRef.current.style.maxHeight = `${originalDimensionsRef.current.height}px`;
+          } else if (inputRef.current instanceof HTMLTextAreaElement) {
+            // Fallback: auto-resize if no original dimensions
             inputRef.current.style.height = 'auto';
             inputRef.current.style.height = `${inputRef.current.scrollHeight}px`;
-            
-            if (!multiline) {
-              // For single-line, select all for immediate replacement
-              const length = inputRef.current.value.length;
-              if (length > 0) {
-                inputRef.current.select();
-              }
-            } else {
-              // For multiline textarea, place cursor at end
-              const length = inputRef.current.value.length;
-              inputRef.current.setSelectionRange(length, length);
+          }
+          
+          if (!multiline) {
+            // For single-line, select all for immediate replacement
+            const length = inputRef.current.value.length;
+            if (length > 0) {
+              inputRef.current.select();
             }
+          } else {
+            // For multiline textarea, place cursor at end
+            const length = inputRef.current.value.length;
+            inputRef.current.setSelectionRange(length, length);
           }
         }
       }, 10);
@@ -94,20 +101,72 @@ const EditableField: React.FC<EditableFieldProps> = ({
     }
   }, [isFocused, multiline]);
 
+  // Clear dimensions ref when a different field is focused (not this one)
+  // We keep it when this field is not focused so it can restore its original size
+  useEffect(() => {
+    // Only clear if we're focused (meaning we're switching to edit mode)
+    // This ensures the ref persists when we blur, allowing the span to use it
+    if (isFocused) {
+      // When focusing, clear any previous dimensions after a delay
+      // This allows the blur transition to complete first
+      return () => {
+        // Keep dimensions during focus for proper restoration
+      };
+    }
+  }, [isFocused]);
+
+  // Handle click outside to blur the field
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (isFocused && containerRef.current && inputRef.current) {
+        const target = event.target as Node;
+        // Check if click is outside the container
+        if (!containerRef.current.contains(target)) {
+          // Reset all height-related styles and blur the input
+          if (inputRef.current) {
+            inputRef.current.style.height = '';
+            inputRef.current.style.minHeight = '';
+            inputRef.current.style.maxHeight = '';
+          }
+          // Blur the input
+          inputRef.current.blur();
+        }
+      }
+    };
+
+    if (isFocused) {
+      // Add event listener with a small delay to avoid immediate blur on the same click
+      const timer = setTimeout(() => {
+        document.addEventListener('mousedown', handleClickOutside);
+      }, 100);
+      
+      return () => {
+        clearTimeout(timer);
+        document.removeEventListener('mousedown', handleClickOutside);
+      };
+    }
+  }, [isFocused]);
+
   const handleClick = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
+    
+    // Store original dimensions before switching to textarea
+    if (containerRef.current && !isFocused) {
+      const rect = containerRef.current.getBoundingClientRect();
+      originalDimensionsRef.current = {
+        width: rect.width,
+        height: rect.height,
+      };
+    }
+    
     setIsFocused(true);
     onFocus?.();
+    
     // Place cursor for immediate typing
     setTimeout(() => {
       if (inputRef.current) {
         inputRef.current.focus();
-        // Auto-resize textarea
-        if (inputRef.current instanceof HTMLTextAreaElement) {
-          inputRef.current.style.height = 'auto';
-          inputRef.current.style.height = `${inputRef.current.scrollHeight}px`;
-        }
         
         // For single-line, select all so user can immediately type to replace
         if (!multiline && inputRef.current instanceof HTMLTextAreaElement) {
@@ -122,18 +181,29 @@ const EditableField: React.FC<EditableFieldProps> = ({
   };
 
   const handleBlur = () => {
+    // Reset all height-related styles and blur the input
+    if (inputRef.current) {
+      inputRef.current.style.height = '';
+      inputRef.current.style.minHeight = '';
+      inputRef.current.style.maxHeight = '';
+    }
+    
     setIsFocused(false);
     onChange(localValue);
     onBlur?.();
+    
+    // Keep dimensions ref so span can restore original size
+    // Only clear it after component has fully re-rendered
+    setTimeout(() => {
+      // Don't clear immediately - keep it for the span to use
+      // It will be cleared when a new field is focused
+    }, 0);
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setLocalValue(e.target.value);
-    // Auto-resize textarea as user types
-    if (e.target instanceof HTMLTextAreaElement) {
-      e.target.style.height = 'auto';
-      e.target.style.height = `${e.target.scrollHeight}px`;
-    }
+    // Keep size fixed - no auto-resize to preserve original dimensions
+    // The textarea will maintain the original height
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -178,9 +248,18 @@ const EditableField: React.FC<EditableFieldProps> = ({
     }
   }
 
+  // Apply original dimensions when not focused to preserve original shape
+  const dimensionStyle: React.CSSProperties = {};
+  if (!isFocused && originalDimensionsRef.current) {
+    dimensionStyle.height = `${originalDimensionsRef.current.height}px`;
+    dimensionStyle.minHeight = `${originalDimensionsRef.current.height}px`;
+    dimensionStyle.maxHeight = `${originalDimensionsRef.current.height}px`;
+  }
+
   const mergedStyle: React.CSSProperties = {
     ...styleWithoutBorders,
     ...borderStyle,
+    ...dimensionStyle,
     fontFamily: formatting.fontFamily || style.fontFamily,
     fontSize: formatting.fontSize || style.fontSize,
     color: formatting.fontColor || style.color,
@@ -197,7 +276,7 @@ const EditableField: React.FC<EditableFieldProps> = ({
         : (style.backgroundColor || 'transparent')),
     transition: 'all 0.15s cubic-bezier(0.4, 0, 0.2, 1)',
     padding: isFocused ? '2px 6px' : (style.padding || '0'),
-    minHeight: multiline ? '60px' : (style.minHeight || 'auto'),
+    minHeight: isFocused ? (multiline ? '60px' : 'auto') : (originalDimensionsRef.current ? `${originalDimensionsRef.current.height}px` : (style.minHeight || 'auto')),
     position: 'relative',
     display: 'inline-block',
     width: '100%',
@@ -211,7 +290,10 @@ const EditableField: React.FC<EditableFieldProps> = ({
     if (multiline) {
       return (
         <textarea
-          ref={inputRef as React.RefObject<HTMLTextAreaElement>}
+          ref={(node) => {
+            inputRef.current = node;
+            containerRef.current = node;
+          }}
           value={localValue}
           onChange={handleChange}
           onBlur={handleBlur}
@@ -233,29 +315,22 @@ const EditableField: React.FC<EditableFieldProps> = ({
       // Use textarea for single-line inputs too, but with auto-height to allow wrapping
       return (
         <textarea
-          ref={inputRef as React.RefObject<HTMLTextAreaElement>}
-          value={localValue}
-          onChange={(e) => {
-            handleChange(e);
-            // Auto-resize textarea
-            if (inputRef.current) {
-              inputRef.current.style.height = 'auto';
-              inputRef.current.style.height = `${inputRef.current.scrollHeight}px`;
-            }
+          ref={(node) => {
+            inputRef.current = node;
+            containerRef.current = node;
           }}
+          value={localValue}
+          onChange={handleChange}
           onBlur={handleBlur}
           onKeyDown={handleKeyDown}
           style={{
             ...mergedStyle,
             resize: 'none',
-            overflow: 'hidden',
+            overflow: originalDimensionsRef.current ? 'auto' : 'hidden',
             whiteSpace: 'pre-wrap',
             wordWrap: 'break-word',
             wordBreak: 'break-word',
             overflowWrap: 'break-word',
-            minHeight: 'auto',
-            height: 'auto',
-            maxHeight: '200px',
             lineHeight: formatting.lineHeight || style.lineHeight || '1.5',
           }}
           className={className}
@@ -268,6 +343,7 @@ const EditableField: React.FC<EditableFieldProps> = ({
 
   return (
     <span
+      ref={containerRef}
       onClick={handleClick}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
@@ -278,8 +354,6 @@ const EditableField: React.FC<EditableFieldProps> = ({
       <span style={{ 
         display: 'block', 
         width: '100%', 
-        paddingRight: isHovered && !isFocused ? '28px' : '0', 
-        transition: 'padding-right 0.15s cubic-bezier(0.4, 0, 0.2, 1)',
         wordWrap: 'break-word',
         wordBreak: 'break-word',
         whiteSpace: 'pre-wrap',
@@ -291,8 +365,8 @@ const EditableField: React.FC<EditableFieldProps> = ({
         <span
           style={{
             position: 'absolute',
-            top: '4px',
-            right: '4px',
+            top: '2px',
+            right: '2px',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',

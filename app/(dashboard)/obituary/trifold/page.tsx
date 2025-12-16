@@ -1016,19 +1016,19 @@ const TrifoldObituaryPage = () => {
                                     <p className="text-sm text-gray-600 mt-1">
                                         Template: {TRIFOLD_TEMPLATES[selectedTemplate]?.name || 'Template'}
                                     </p>
-                                </div>
                             </div>
+                        </div>
                             <div className="flex items-center gap-2">
-                                <button
+                        <button
                                     onClick={createObituary}
                                     disabled={isSaving}
                                     className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed"
                                 >
                                     <Save className="w-4 h-4" />
                                     {isSaving ? 'Saving...' : 'Save'}
-                                </button>
-                                <button
-                                    onClick={() => {
+                        </button>
+                        <button
+                            onClick={() => {
                                         if (obituaryId && trifoldData.page1.section3.name.trim()) {
                                             window.open(`/my-preview/obituary?type=trifold`, '_blank');
                                         } else {
@@ -1038,10 +1038,10 @@ const TrifoldObituaryPage = () => {
                                     className="flex items-center gap-2 px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors text-sm font-medium"
                                 >
                                     <Eye className="w-4 h-4" />
-                                    Preview
-                                </button>
-                            </div>
-                        </div>
+                            Preview
+                        </button>
+                </div>
+            </div>
 
                         {/* Canvas Area */}
                         <div className="flex-1 overflow-auto bg-gray-100 px-2 py-6">
@@ -1089,7 +1089,7 @@ const TrifoldObituaryPage = () => {
                                         }}
                                         formatting={formatting}
                                         showPage={previewView}
-                                    />
+                        />
                     </div>
                     </div>
                 </div>

@@ -1015,24 +1015,24 @@ const TrifoldObituaryPage = () => {
                         <div className="bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between z-10">
                             <div className="flex items-center gap-4">
                               
-                                <div>
+                                    <div>
                                     <h1 className="text-lg sm:text-xl md:text-[24px] font-semibold text-gray-800">
                                         TriFold Obituary Editor
                                     </h1>
                                     <p className="text-sm text-gray-600 mt-1">
                                         Template: {TRIFOLD_TEMPLATES[selectedTemplate]?.name || 'Template'}
-                                    </p>
-                            </div>
-                        </div>
+                                        </p>
+                                    </div>
+                                </div>
                             <div className="flex items-center gap-2">
-                        <button
+                                <button
                                     onClick={createObituary}
                                     disabled={isSaving}
                                     className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed"
                                 >
                                     <Save className="w-4 h-4" />
                                     {isSaving ? 'Saving...' : 'Save'}
-                        </button>
+                                </button>
                         <button
                             onClick={() => {
                                         if (obituaryId && trifoldData.page1.section3.name.trim()) {

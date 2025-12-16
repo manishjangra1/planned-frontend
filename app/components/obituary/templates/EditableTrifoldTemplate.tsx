@@ -4,6 +4,7 @@ import React, { useState, useCallback } from 'react';
 import { TrifoldTemplateType, TRIFOLD_TEMPLATES } from './trifoldTemplates';
 import EditableClassicLayout from './layouts/EditableClassicLayout';
 import { TrifoldLayoutProps } from './layouts/types';
+import { urlService } from '@/app/utils/urlService';
 
 interface EditableTrifoldTemplateProps {
   template: TrifoldTemplateType;
@@ -83,6 +84,16 @@ const EditableTrifoldTemplate: React.FC<EditableTrifoldTemplateProps> = ({
     });
   }, [activeField, formatting, onFormattingChange, readOnly]);
 
+  const generateMemorialUrl = () => {
+    if (publicSlug && type) {
+      return urlService.getObituaryUrl(publicSlug, type);
+    }
+    const baseUrl = typeof window !== 'undefined' ? window.location.origin : 'https://mylifemystory.com';
+    return `${baseUrl}/public/obituary/${publicSlug || 'sample-slug'}`;
+  };
+
+  const memorialUrl = generateMemorialUrl();
+
   const templateProps: TrifoldLayoutProps & {
     onFieldChange: (path: string, value: string) => void;
     onFieldFocus?: (path: string) => void;
@@ -96,7 +107,7 @@ const EditableTrifoldTemplate: React.FC<EditableTrifoldTemplateProps> = ({
   } = {
     content,
     config,
-    memorialUrl: publicSlug ? `${typeof window !== 'undefined' ? window.location.origin : 'https://mylifemystory.com'}/public/obituary/${publicSlug}` : '',
+    memorialUrl,
     showPage,
     formatting,
     onFieldChange: handleFieldChange,

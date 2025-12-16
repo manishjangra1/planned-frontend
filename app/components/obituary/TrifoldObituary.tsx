@@ -6,7 +6,7 @@ import { PDFWatermark, ContentDisclaimer } from '../shared/Watermark';
 import { useEffect, useState } from 'react';
 import packageServiceInstance, { SubscriptionAccess } from '@/app/services/packageService';
 import { urlService } from '@/app/utils/urlService';
-import TrifoldTemplateRenderer from './templates/TrifoldTemplateRenderer';
+import EditableTrifoldTemplate from './templates/EditableTrifoldTemplate';
 import { TrifoldTemplateType, DEFAULT_TEMPLATE, TRIFOLD_TEMPLATES } from './templates/trifoldTemplates';
 
 export default function TriFoldObituary({ data, loading, isPublic = false }: any) {
@@ -41,6 +41,9 @@ export default function TriFoldObituary({ data, loading, isPublic = false }: any
     ? data.content.template 
     : DEFAULT_TEMPLATE;
 
+  // Extract formatting from saved data
+  const formatting = data?.content?.formatting || {};
+
   // Prepare content structure
   const content = {
     page1: {
@@ -57,7 +60,9 @@ export default function TriFoldObituary({ data, loading, isPublic = false }: any
         visitation: data?.content?.page1?.section2?.visitation || "",
         service: data?.content?.page1?.section2?.service || "",
         location: data?.content?.page1?.section2?.location || "",
-        eventList: data?.content?.page1?.section2?.eventList || [],
+        eventList: (data?.content?.page1?.section2?.eventList && data.content.page1.section2.eventList.length > 0)
+          ? data.content.page1.section2.eventList
+          : [{ label: '', description: '' }],
         pallbearers: data?.content?.page1?.section2?.pallbearers || [],
         survivedBy: data?.content?.page1?.section2?.survivedBy || "",
         precededBy: data?.content?.page1?.section2?.precededBy || "",
@@ -105,13 +110,16 @@ export default function TriFoldObituary({ data, loading, isPublic = false }: any
   return (
     <>
       <div className={`bg-white relative z-1 min-h-[calc(100vh-444px)] ${isPublic ? 'pt-8 sm:pt-12 md:pt-16' : 'py-4 sm:py-6 md:py-8'} pb-4 sm:pb-6 md:pb-8`}>
-        {/* Use Template Renderer */}
+        {/* Use Editable Template in read-only mode */}
         <div className="max-w-[1100px] mx-auto px-3 sm:px-4">
-          <TrifoldTemplateRenderer
+          <EditableTrifoldTemplate
             template={template}
             content={content}
+            formatting={formatting}
             publicSlug={data?.publicSlug}
-            type={data?.type}
+            type={data?.type || 'trifold'}
+            showPage="both"
+            readOnly={true}
           />
         </div>
 

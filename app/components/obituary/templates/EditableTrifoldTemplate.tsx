@@ -8,8 +8,8 @@ import { TrifoldLayoutProps } from './layouts/types';
 interface EditableTrifoldTemplateProps {
   template: TrifoldTemplateType;
   content: any;
-  onContentChange: (path: string, value: string) => void;
-  onFormattingChange: (path: string, formatting: { fontFamily?: string; fontSize?: string; fontColor?: string }) => void;
+  onContentChange?: (path: string, value: string) => void;
+  onFormattingChange?: (path: string, formatting: { fontFamily?: string; fontSize?: string; fontColor?: string }) => void;
   formatting?: {
     [fieldPath: string]: {
       fontFamily?: string;
@@ -26,6 +26,7 @@ interface EditableTrifoldTemplateProps {
   onRemoveEvent?: (index: number) => void;
   onAddPallbearer?: () => void;
   onRemovePallbearer?: (index: number) => void;
+  readOnly?: boolean;
 }
 
 // Wrapper that makes the template editable by intercepting text elements
@@ -44,6 +45,7 @@ const EditableTrifoldTemplate: React.FC<EditableTrifoldTemplateProps> = ({
   onRemoveEvent,
   onAddPallbearer,
   onRemovePallbearer,
+  readOnly = false,
 }) => {
   const [activeField, setActiveField] = useState<string | null>(null);
   const config = TRIFOLD_TEMPLATES[template] || TRIFOLD_TEMPLATES.classic;
@@ -54,6 +56,9 @@ const EditableTrifoldTemplate: React.FC<EditableTrifoldTemplateProps> = ({
   }, [onFieldFocus]);
 
   const handleFieldChange = useCallback((path: string, value: string) => {
+    if (readOnly || !onContentChange) {
+      return; // Don't allow changes in read-only mode
+    }
     // Handle special cases like eventList and pallbearers
     if (path === 'page1.section2.eventList' || path === 'page1.section2.pallbearers') {
       try {
@@ -65,17 +70,18 @@ const EditableTrifoldTemplate: React.FC<EditableTrifoldTemplateProps> = ({
     } else {
       onContentChange(path, value);
     }
-  }, [onContentChange]);
+  }, [onContentChange, readOnly]);
 
   const handleFormattingChange = useCallback((property: 'fontFamily' | 'fontSize' | 'fontColor', value: string) => {
-    if (activeField) {
-      const currentFormatting = formatting[activeField] || {};
-      onFormattingChange(activeField, {
-        ...currentFormatting,
-        [property]: value,
-      });
+    if (readOnly || !onFormattingChange || !activeField) {
+      return; // Don't allow formatting changes in read-only mode
     }
-  }, [activeField, formatting, onFormattingChange]);
+    const currentFormatting = formatting[activeField] || {};
+    onFormattingChange(activeField, {
+      ...currentFormatting,
+      [property]: value,
+    });
+  }, [activeField, formatting, onFormattingChange, readOnly]);
 
   const templateProps: TrifoldLayoutProps & {
     onFieldChange: (path: string, value: string) => void;
@@ -86,6 +92,7 @@ const EditableTrifoldTemplate: React.FC<EditableTrifoldTemplateProps> = ({
     onRemoveEvent?: (index: number) => void;
     onAddPallbearer?: () => void;
     onRemovePallbearer?: (index: number) => void;
+    readOnly?: boolean;
   } = {
     content,
     config,
@@ -100,6 +107,7 @@ const EditableTrifoldTemplate: React.FC<EditableTrifoldTemplateProps> = ({
     onRemoveEvent,
     onAddPallbearer,
     onRemovePallbearer,
+    readOnly,
   };
 
   // Render editable layout based on template

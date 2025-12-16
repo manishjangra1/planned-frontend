@@ -20,6 +20,7 @@ interface EditableFieldProps {
   };
   isEditing?: boolean;
   multiline?: boolean;
+  readOnly?: boolean;
 }
 
 const EditableField: React.FC<EditableFieldProps> = ({
@@ -33,6 +34,7 @@ const EditableField: React.FC<EditableFieldProps> = ({
   formatting = {},
   isEditing = false,
   multiline = false,
+  readOnly = false,
 }) => {
   const [isFocused, setIsFocused] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
@@ -148,6 +150,10 @@ const EditableField: React.FC<EditableFieldProps> = ({
   }, [isFocused]);
 
   const handleClick = (e: React.MouseEvent) => {
+    if (readOnly) {
+      return; // Don't allow editing in read-only mode
+    }
+    
     e.preventDefault();
     e.stopPropagation();
     
@@ -345,11 +351,11 @@ const EditableField: React.FC<EditableFieldProps> = ({
     <span
       ref={containerRef}
       onClick={handleClick}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
+      onMouseEnter={() => !readOnly && setIsHovered(true)}
+      onMouseLeave={() => !readOnly && setIsHovered(false)}
       style={mergedStyle}
       className={`${className} relative group`}
-      title="Click to edit"
+      title={readOnly ? undefined : "Click to edit"}
     >
       <span style={{ 
         display: 'block', 

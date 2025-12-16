@@ -22,6 +22,7 @@ interface EditableClassicLayoutProps extends TrifoldLayoutProps {
   onRemoveEvent?: (index: number) => void;
   onAddPallbearer?: () => void;
   onRemovePallbearer?: (index: number) => void;
+  readOnly?: boolean;
 }
 
 const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({ 
@@ -38,6 +39,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
   onRemoveEvent,
   onAddPallbearer,
   onRemovePallbearer,
+  readOnly = false,
 }) => {
   const showOutside = showPage === 'both' || showPage === 'outside';
   const showInside = showPage === 'both' || showPage === 'inside';
@@ -90,6 +92,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                     display: 'block'
                   }}
                   placeholder="Final Resting Place"
+                  readOnly={readOnly}
                 />
                 <EditableField
                   value={content.page1.section1.intermentLocationName || ''}
@@ -108,6 +111,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                     display: 'block'
                   }}
                   placeholder="Location Name"
+                  readOnly={readOnly}
                 />
                 <EditableField
                   value={content.page1.section1.intermentAddress || ''}
@@ -125,6 +129,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                     display: 'block'
                   }}
                   placeholder="Address"
+                  readOnly={readOnly}
                 />
                 <div style={{ 
                   background: `linear-gradient(135deg, ${elegantColors.creamOffWhite} 0%, ${elegantColors.creamLight} 100%)`,
@@ -152,6 +157,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                       width: '100%'
                     }}
                     placeholder="Reception Details"
+                    readOnly={readOnly}
                   />
                 </div>
                 <EditableField
@@ -174,6 +180,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                     display: 'block'
                   }}
                   placeholder="Final Message or Prayer"
+                  readOnly={readOnly}
                 />
               </div>
               {/* QR Code section - not editable */}
@@ -227,6 +234,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                   display: 'block'
                 }}
                 placeholder="Order of Service"
+                readOnly={readOnly}
               />
               
               <div style={{ 
@@ -247,6 +255,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                     isEditing={activeField === 'page1.section2.date'}
                     style={{ fontFamily: bodyFont, fontSize: '10pt', color: elegantColors.textDark, display: 'inline' }}
                     placeholder="Date"
+                    readOnly={readOnly}
                   />
                 </div>
                 <div style={{ marginBottom: '0.15in' }}>
@@ -259,6 +268,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                     isEditing={activeField === 'page1.section2.visitation'}
                     style={{ fontFamily: bodyFont, fontSize: '10pt', color: elegantColors.textDark, display: 'inline' }}
                     placeholder="Time"
+                    readOnly={readOnly}
                   />
                 </div>
                 <div style={{ marginBottom: '0.15in' }}>
@@ -271,6 +281,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                     isEditing={activeField === 'page1.section2.service'}
                     style={{ fontFamily: bodyFont, fontSize: '10pt', color: elegantColors.textDark, display: 'inline' }}
                     placeholder="Time"
+                    readOnly={readOnly}
                   />
                 </div>
                 <div>
@@ -284,6 +295,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                     multiline
                     style={{ fontFamily: bodyFont, fontSize: '10pt', color: elegantColors.textDark, display: 'block', marginTop: '0.05in' }}
                     placeholder="Location"
+                    readOnly={readOnly}
                   />
                 </div>
               </div>
@@ -299,7 +311,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                   boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
                   position: 'relative' 
                 }}>
-                  {onRemoveEvent && (
+                  {onRemoveEvent && !readOnly && (
                     <button
                       onClick={() => onRemoveEvent(index)}
                       style={{
@@ -337,6 +349,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                     isEditing={activeField === `page1.section2.eventList.${index}.label`}
                     style={{ fontFamily: headingFont, fontSize: '11pt', fontWeight: '600', color: elegantColors.brownDark, marginBottom: '0.05in', display: 'block', paddingRight: onRemoveEvent ? '30px' : '0' }}
                     placeholder="Event Label"
+                    readOnly={readOnly}
                   />
                   <EditableField
                     value={event.description || ''}
@@ -350,10 +363,11 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                     isEditing={activeField === `page1.section2.eventList.${index}.description`}
                     style={{ fontFamily: bodyFont, fontSize: '9pt', color: elegantColors.textMedium, paddingLeft: '0.125in', display: 'block' }}
                     placeholder="Event Description"
+                    readOnly={readOnly}
                   />
                 </div>
               ))}
-              {onAddEvent && (
+              {onAddEvent && !readOnly && (
                 <button
                   onClick={onAddEvent}
                   style={{
@@ -388,7 +402,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                     alignItems: 'center',
                     gap: '0.1in'
                   }}>
-                    {onRemovePallbearer && (content.page1.section2.pallbearers?.length || 0) > 1 && (
+                    {onRemovePallbearer && !readOnly && (content.page1.section2.pallbearers?.length || 0) > 1 && (
                       <button
                         onClick={() => onRemovePallbearer(index)}
                         style={{
@@ -430,10 +444,11 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                         flex: 1
                       }}
                       placeholder={`Pallbearer ${index + 1}`}
+                      readOnly={readOnly}
                     />
                   </div>
                 ))}
-                {onAddPallbearer && (
+                {onAddPallbearer && !readOnly && (
                   <button
                     onClick={onAddPallbearer}
                     style={{
@@ -488,6 +503,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                   transition: 'transform 0.3s ease',
                 }}
                 placeholder="Click to upload front cover image"
+                readOnly={readOnly}
               />
               <EditableField
                 value={content.page1.section3.name || ''}
@@ -506,6 +522,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                   display: 'block'
                 }}
                 placeholder="Name"
+                readOnly={readOnly}
               />
               <div style={{ fontSize: '14pt', marginBottom: '0.3in', fontFamily: headingFont, fontWeight: '600', borderTop: '1px solid ' + elegantColors.brownAccent, borderBottom: '1px solid ' + elegantColors.brownAccent, padding: '0.15in 0', textAlign: 'center' }}>
                 <EditableField
@@ -516,6 +533,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                   isEditing={activeField === 'page1.section3.DOB'}
                   style={{ color: 'white', display: 'inline' }}
                   placeholder="DOB"
+                  readOnly={readOnly}
                 />
                 <span style={{ margin: '0 0.1in' }}> - </span>
                 <EditableField
@@ -526,6 +544,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                   isEditing={activeField === 'page1.section3.DOD'}
                   style={{ color: 'white', display: 'inline' }}
                   placeholder="DOD"
+                  readOnly={readOnly}
                 />
               </div>
               {content.page1.section3.bibleVerse && (
@@ -548,6 +567,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                       display: 'block'
                     }}
                     placeholder="Bible Verse"
+                    readOnly={readOnly}
                   />
                   {content.page1.section3.bibleVerseReference && (
                     <EditableField
@@ -565,6 +585,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                         display: 'block'
                       }}
                       placeholder="Reference"
+                      readOnly={readOnly}
                     />
                   )}
                 </div>
@@ -597,6 +618,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                   display: 'block'
                 }}
                 placeholder="Obituary"
+                readOnly={readOnly}
               />
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.125in', marginBottom: '0.25in' }}>
                 <EditableImage
@@ -613,6 +635,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                     marginBottom: content.page2.section1.bgImg2 ? '0.15in' : '0',
                   }}
                   placeholder="Click to upload image 1"
+                  readOnly={readOnly}
                 />
                 <EditableImage
                   src={content.page2.section1.bgImg2 || ''}
@@ -627,6 +650,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                     boxShadow: '0 2px 4px rgba(62, 39, 35, 0.15)',
                   }}
                   placeholder="Click to upload image 2"
+                  readOnly={readOnly}
                 />
               </div>
               <EditableField
@@ -646,6 +670,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                   display: 'block'
                 }}
                 placeholder="Life Story Description"
+                readOnly={readOnly}
               />
             </div>
 
@@ -675,6 +700,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                     display: 'block'
                   }}
                   placeholder="Poem Title"
+                  readOnly={readOnly}
                 />
                 <EditableField
                   value={content.page2.section3.content || ''}
@@ -694,6 +720,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                     width: '100%'
                   }}
                   placeholder="Poem or Scripture Content"
+                  readOnly={readOnly}
                 />
                 {content.page2.section3.author && (
                   <EditableField
@@ -714,6 +741,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                       display: 'block'
                     }}
                     placeholder="Author"
+                    readOnly={readOnly}
                   />
                 )}
               </div>
@@ -738,6 +766,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                   display: 'block'
                 }}
                 placeholder="Acknowledgments"
+                readOnly={readOnly}
               />
               {content.page2.section2.description && (
                 <EditableField
@@ -759,6 +788,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                     display: 'block'
                   }}
                   placeholder="Description"
+                  readOnly={readOnly}
                 />
               )}
               <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '0.125in', marginBottom: '0.25in' }}>
@@ -777,6 +807,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                     border: `2px solid ${elegantColors.brownAccent}60`,
                   }}
                   placeholder="Click to upload family image"
+                  readOnly={readOnly}
                 />
               </div>
               {content.page1.section2.acknowledgement && (
@@ -819,6 +850,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                       display: 'block'
                     }}
                     placeholder="Survived By"
+                    readOnly={readOnly}
                   />
                 </div>
               )}
@@ -841,6 +873,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                       display: 'block'
                     }}
                     placeholder="Preceded By"
+                    readOnly={readOnly}
                   />
                 </div>
               )}

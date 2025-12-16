@@ -13,6 +13,7 @@ interface EditableImageProps {
   className?: string;
   onClick?: () => void;
   placeholder?: string;
+  readOnly?: boolean;
 }
 
 const EditableImage: React.FC<EditableImageProps> = ({
@@ -24,6 +25,7 @@ const EditableImage: React.FC<EditableImageProps> = ({
   className = '',
   onClick,
   placeholder = 'Click to upload image',
+  readOnly = false,
 }) => {
   const [isHovered, setIsHovered] = useState(false);
 
@@ -52,9 +54,9 @@ const EditableImage: React.FC<EditableImageProps> = ({
   if (!src || src.trim() === '') {
     return (
       <div
-        onClick={onClick}
-        onMouseEnter={() => setIsHovered(true)}
-        onMouseLeave={() => setIsHovered(false)}
+        onClick={readOnly ? undefined : onClick}
+        onMouseEnter={() => !readOnly && setIsHovered(true)}
+        onMouseLeave={() => !readOnly && setIsHovered(false)}
         style={{
           width: style.width || `${width}px`,
           height: style.height || `${height}px`,
@@ -65,7 +67,7 @@ const EditableImage: React.FC<EditableImageProps> = ({
           alignItems: 'center',
           justifyContent: 'center',
           backgroundColor: '#f8fafc',
-          cursor: 'pointer',
+          cursor: readOnly ? 'default' : 'pointer',
           transition: 'all 0.2s ease',
           position: 'relative',
           ...style,
@@ -89,7 +91,7 @@ const EditableImage: React.FC<EditableImageProps> = ({
         }}>
           {placeholder}
         </span>
-        {isHovered && (
+        {isHovered && !readOnly && (
           <div
             style={{
               position: 'absolute',
@@ -116,16 +118,16 @@ const EditableImage: React.FC<EditableImageProps> = ({
 
   return (
     <div
-      onClick={onClick}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
+      onClick={readOnly ? undefined : onClick}
+      onMouseEnter={() => !readOnly && setIsHovered(true)}
+      onMouseLeave={() => !readOnly && setIsHovered(false)}
       style={{
         position: 'relative',
         width: style.width || `${width}px`,
         height: style.height || `${height}px`,
         borderRadius: style.borderRadius || '8px',
         overflow: 'hidden',
-        cursor: 'pointer',
+        cursor: readOnly ? 'default' : 'pointer',
         transition: 'all 0.2s ease',
         ...style,
       }}
@@ -149,7 +151,7 @@ const EditableImage: React.FC<EditableImageProps> = ({
       </div>
       
       {/* Overlay on hover */}
-      {isHovered && (
+      {isHovered && !readOnly && (
         <>
           <div
             style={{

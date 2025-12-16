@@ -181,14 +181,14 @@ export const TRIFOLD_TEMPLATES: Record<TrifoldTemplateType, TrifoldTemplateConfi
   elegant: {
     id: 'elegant',
     name: 'Elegant',
-    description: 'Premium elegance with charcoal and rose gold - sophisticated and emotional',
+    description: 'Soft and reverent with gentle lavender and cream - peaceful and dignified memorial design',
     category: 'design',
     colorScheme: {
-      primary: '#1F2937',  // Charcoal (Background)
-      secondary: '#E6B8A2', // Rose Gold (Headings)
-      accent: '#F3C5B3',    // Soft Rose (Accent)
-      background: '#1F2937', // Charcoal
-      text: '#F9FAFB',     // Off White (Primary Text)
+      primary: '#6B7280',  // Soft Gray (Headings)
+      secondary: '#9CA3AF', // Muted Gray (Secondary Text)
+      accent: '#C4B5FD',    // Soft Lavender (Accent)
+      background: '#FEFBF7', // Warm Cream
+      text: '#374151',     // Soft Charcoal (Primary Text)
     },
     fonts: {
       heading: "'Cormorant Garamond', serif",

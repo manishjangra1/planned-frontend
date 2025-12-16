@@ -310,8 +310,10 @@ const TrifoldObituaryPage = () => {
             }
         };
         
-        console.log('Submitting obituary data:', payload);
-        console.log('Auth token present:', !!token);
+        console.log('🔵 [EDITOR] Submitting obituary data:', payload);
+        console.log('🔵 [EDITOR] Selected template:', selectedTemplate);
+        console.log('🔵 [EDITOR] Template in payload:', payload.content.template);
+        console.log('🔵 [EDITOR] Auth token present:', !!token);
         
             // Log image URLs to check their length
             const images = [
@@ -511,9 +513,12 @@ const TrifoldObituaryPage = () => {
                     // Remove old description field
                     delete loadedData.page1.section3.description;
                     // Set template if it exists, otherwise use default
+                    console.log('🔵 [EDITOR] Loading template from data:', loadedData.template);
                     if (loadedData.template && Object.keys(TRIFOLD_TEMPLATES).includes(loadedData.template)) {
+                        console.log('🔵 [EDITOR] Valid template found, setting to:', loadedData.template);
                         setSelectedTemplate(loadedData.template);
                     } else {
+                        console.log('🔵 [EDITOR] No valid template found, using default:', DEFAULT_TEMPLATE);
                         loadedData.template = DEFAULT_TEMPLATE;
                         setSelectedTemplate(DEFAULT_TEMPLATE);
                     }
@@ -573,6 +578,7 @@ const TrifoldObituaryPage = () => {
     }, []);
 
     const persistTemplateSelection = useCallback(async (updatedContent: TrifoldData, templateId: TrifoldTemplateType) => {
+        console.log('🔵 [EDITOR] persistTemplateSelection called with template:', templateId);
         setIsTemplateSaving(true);
         const payload = {
             type: 'trifold',
@@ -581,6 +587,7 @@ const TrifoldObituaryPage = () => {
                 template: templateId,
             },
         };
+        console.log('🔵 [EDITOR] Template save payload:', payload.content.template);
 
         try {
             let response;
@@ -623,7 +630,10 @@ const TrifoldObituaryPage = () => {
     }, [editingUserId, obituaryId, getObituaryIdFromResponse]);
 
     const handleTemplateSelection = useCallback(async (templateId: TrifoldTemplateType) => {
+        console.log('🔵 [EDITOR] handleTemplateSelection called with:', templateId);
+        console.log('🔵 [EDITOR] Current selectedTemplate:', selectedTemplate);
         if (isTemplateSaving) {
+            console.log('🔵 [EDITOR] Template save already in progress, skipping');
             return;
         }
 
@@ -633,10 +643,12 @@ const TrifoldObituaryPage = () => {
             template: templateId,
         };
 
+        console.log('🔵 [EDITOR] Setting selectedTemplate to:', templateId);
         setSelectedTemplate(templateId);
         setTrifoldData(updatedContent);
 
         const success = await persistTemplateSelection(updatedContent, templateId);
+        console.log('🔵 [EDITOR] Template save result:', success);
 
         if (!success && obituaryId && previousTemplateId !== templateId) {
             setSelectedTemplate(previousTemplateId);
@@ -1002,13 +1014,7 @@ const TrifoldObituaryPage = () => {
                         {/* Top Header Bar */}
                         <div className="bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between z-10">
                             <div className="flex items-center gap-4">
-                                <button
-                                    onClick={() => router.back()}
-                                    className="flex items-center gap-2 px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors text-gray-700 font-medium"
-                                >
-                                    <ArrowLeft className="w-4 h-4" />
-                                    <span>Back</span>
-                                </button>
+                              
                                 <div>
                                     <h1 className="text-lg sm:text-xl md:text-[24px] font-semibold text-gray-800">
                                         TriFold Obituary Editor

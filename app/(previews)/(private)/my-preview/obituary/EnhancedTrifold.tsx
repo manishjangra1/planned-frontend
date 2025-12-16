@@ -8,7 +8,7 @@ import QRCode from 'react-qr-code';
 import TrifoldPDFGenerator from './TrifoldPDFGenerator';
 import TrackedPDFDownload from './TrackedPDFDownload';
 import { urlService } from '@/app/utils/urlService';
-import TrifoldTemplateRenderer from '@/app/components/obituary/templates/TrifoldTemplateRenderer';
+import EditableTrifoldTemplate from '@/app/components/obituary/templates/EditableTrifoldTemplate';
 import { TrifoldTemplateType, DEFAULT_TEMPLATE, TRIFOLD_TEMPLATES } from '@/app/components/obituary/templates/trifoldTemplates';
 
 export default function EnhancedTrifold({ data, loading }: any) {
@@ -76,10 +76,18 @@ export default function EnhancedTrifold({ data, loading }: any) {
         );
 
     // Get template from data or use default
+    console.log('🟢 [PREVIEW] Raw data received:', data);
+    console.log('🟢 [PREVIEW] Template from data.content.template:', data?.content?.template);
     const template: TrifoldTemplateType = (data?.content?.template && 
         Object.keys(TRIFOLD_TEMPLATES).includes(data.content.template)) 
         ? data.content.template 
         : DEFAULT_TEMPLATE;
+    console.log('🟢 [PREVIEW] Final template selected:', template);
+    console.log('🟢 [PREVIEW] Template config:', TRIFOLD_TEMPLATES[template]);
+
+    // Extract formatting from saved data
+    const formatting = data?.content?.formatting || {};
+    console.log('🟢 [PREVIEW] Formatting loaded:', formatting);
 
     // Use actual data without demo fallbacks for new users
     const defaultContent = {
@@ -97,7 +105,9 @@ export default function EnhancedTrifold({ data, loading }: any) {
                 visitation: data?.content?.page1?.section2?.visitation || "",
                 service: data?.content?.page1?.section2?.service || "",
                 location: data?.content?.page1?.section2?.location || "",
-                eventList: data?.content?.page1?.section2?.eventList?.length > 0 ? data?.content?.page1?.section2?.eventList : [],
+                eventList: (data?.content?.page1?.section2?.eventList && data.content.page1.section2.eventList.length > 0)
+                    ? data.content.page1.section2.eventList
+                    : [{ label: '', description: '' }],
                 pallbearers: data?.content?.page1?.section2?.pallbearers || [],
                 survivedBy: data?.content?.page1?.section2?.survivedBy || "",
                 precededBy: data?.content?.page1?.section2?.precededBy || "",
@@ -145,6 +155,17 @@ export default function EnhancedTrifold({ data, loading }: any) {
             section3: data?.content?.page2?.section3 || defaultContent.page2.section3
         }
     };
+    
+    console.log('🟢 [PREVIEW] Content structure prepared:', content);
+    console.log('🟢 [PREVIEW] Passing to EditableTrifoldTemplate:', {
+        template,
+        content,
+        formatting,
+        publicSlug: data?.publicSlug,
+        type: data?.type || 'trifold',
+        showPage: (isMobile || isTablet) ? (currentPage === 0 ? 'outside' : 'inside') : 'both',
+        readOnly: true
+    });
 
     return (
         <>
@@ -182,35 +203,41 @@ export default function EnhancedTrifold({ data, loading }: any) {
 
             {/* Content wrapper for PDF generation */}
             <div ref={contentRef}>
-                {/* Use Template Renderer - handle page navigation for mobile/tablet */}
+                {/* Use Editable Template in read-only mode - handle page navigation for mobile/tablet */}
                 {(isMobile || isTablet) ? (
                     <>
                         {currentPage === 0 && (
-                            <TrifoldTemplateRenderer
+                            <EditableTrifoldTemplate
                                 template={template}
                                 content={content}
+                                formatting={formatting}
                                 publicSlug={data?.publicSlug}
-                                type={data?.type}
+                                type={data?.type || 'trifold'}
                                 showPage="outside"
+                                readOnly={true}
                             />
                         )}
                         {currentPage === 1 && (
-                            <TrifoldTemplateRenderer
+                            <EditableTrifoldTemplate
                                 template={template}
                                 content={content}
+                                formatting={formatting}
                                 publicSlug={data?.publicSlug}
-                                type={data?.type}
+                                type={data?.type || 'trifold'}
                                 showPage="inside"
+                                readOnly={true}
                             />
                         )}
                     </>
                 ) : (
-                    <TrifoldTemplateRenderer
+                    <EditableTrifoldTemplate
                         template={template}
                         content={content}
+                        formatting={formatting}
                         publicSlug={data?.publicSlug}
-                        type={data?.type}
+                        type={data?.type || 'trifold'}
                         showPage="both"
+                        readOnly={true}
                     />
                 )}
                 {/* Legacy rendering for reference - can be removed after testing */}

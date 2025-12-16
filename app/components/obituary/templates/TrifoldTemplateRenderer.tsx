@@ -400,7 +400,16 @@ const TrifoldTemplateRenderer: React.FC<TrifoldTemplateRendererProps> = ({
   type = 'trifold',
   showPage = 'both',
 }) => {
+  console.log('🔵 [RENDERER] TrifoldTemplateRenderer called with:', {
+    template,
+    type,
+    showPage,
+    hasContent: !!content,
+    publicSlug
+  });
+  
   const config = TRIFOLD_TEMPLATES[template] || TRIFOLD_TEMPLATES.classic;
+  console.log('🔵 [RENDERER] Template config:', config?.name, config?.id);
 
   const generateMemorialUrl = () => {
     if (publicSlug && type) {
@@ -422,14 +431,17 @@ const TrifoldTemplateRenderer: React.FC<TrifoldTemplateRendererProps> = ({
   let templateComponent: React.ReactElement;
 
   // Render based on template type using new layout components
+  console.log('🔵 [RENDERER] Selecting template component for:', template);
   switch (template) {
     case 'classic':
       templateComponent = <ClassicLayout {...templateProps} />;
       break;
     case 'elegant':
+      console.log('🔵 [RENDERER] Rendering ElegantLayout');
       templateComponent = <ElegantLayout {...templateProps} />;
       break;
     case 'modern':
+      console.log('🔵 [RENDERER] Rendering ModernLayout');
       templateComponent = <ModernLayout {...templateProps} />;
       break;
     case 'traditional':
@@ -451,9 +463,17 @@ const TrifoldTemplateRenderer: React.FC<TrifoldTemplateRendererProps> = ({
       templateComponent = <PatternLayout {...templateProps} template={template} />;
       break;
     default:
+      console.log('🔵 [RENDERER] Using default ClassicLayout for template:', template);
       templateComponent = <ClassicLayout {...templateProps} />;
       break;
   }
+
+  const componentName = templateComponent?.type && typeof templateComponent.type !== 'string' && 'name' in templateComponent.type 
+    ? (templateComponent.type as { name?: string }).name 
+    : typeof templateComponent?.type === 'string' 
+      ? templateComponent.type 
+      : 'Unknown';
+  console.log('🔵 [RENDERER] Returning template component:', componentName);
 
   return (
     <>

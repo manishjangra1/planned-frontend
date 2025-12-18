@@ -8,6 +8,7 @@
 import React from 'react';
 import Image from 'next/image';
 import QRCode from 'react-qr-code';
+import { X, Plus } from 'lucide-react';
 import { TrifoldLayoutProps } from './types';
 import { createThemedColors } from './utils';
 import EditableField from '../EditableField';
@@ -302,7 +303,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
 
               {/* Event List */}
               {content.page1.section2.eventList?.map((event: any, index: number) => (
-                <div key={index} style={{ 
+                <div key={index} className="group" style={{ 
                   marginBottom: '0.15in', 
                   padding: '0.15in', 
                   background: `linear-gradient(90deg, ${index % 2 === 0 ? elegantColors.cream : elegantColors.creamLight} 0%, ${index % 2 === 0 ? elegantColors.creamLight : elegantColors.cream} 100%)`,
@@ -314,27 +315,16 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                   {onRemoveEvent && !readOnly && (
                     <button
                       onClick={() => onRemoveEvent(index)}
+                      className="absolute top-1 right-1 w-6 h-6 flex items-center justify-center text-red-500 hover:text-red-700 hover:bg-red-50 rounded transition-all duration-200 z-10 opacity-0 group-hover:opacity-100"
                       style={{
-                        position: 'absolute',
-                        top: '4px',
-                        right: '4px',
-                        width: '24px',
-                        height: '24px',
-                        borderRadius: '4px',
-                        backgroundColor: '#ef4444',
-                        color: 'white',
+                        backgroundColor: 'transparent',
                         border: 'none',
                         cursor: 'pointer',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        fontSize: '12px',
-                        fontWeight: 'bold',
-                        zIndex: 10
+                        padding: 0
                       }}
                       title="Remove event"
                     >
-                      ×
+                      <X className="w-4 h-4" />
                     </button>
                   )}
                   <EditableField
@@ -370,59 +360,50 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
               {onAddEvent && !readOnly && (
                 <button
                   onClick={onAddEvent}
+                  className="mt-2 flex items-center justify-center gap-1.5 text-green-600 hover:text-green-700 hover:bg-green-50 rounded transition-all duration-200 w-full py-1"
                   style={{
-                    width: '100%',
-                    padding: '0.1in',
-                    marginTop: '0.1in',
-                    backgroundColor: '#10b981',
-                    color: 'white',
+                    backgroundColor: 'transparent',
                     border: 'none',
-                    borderRadius: '4px',
                     cursor: 'pointer',
+                    padding: '6px',
                     fontSize: '10pt',
                     fontWeight: '600',
                     fontFamily: bodyFont
                   }}
+                  title="Add event"
                 >
-                  + Add Event
+                  <Plus className="w-4 h-4" />
+                  <span>Add Event</span>
                 </button>
               )}
 
               {/* Pallbearers */}
               <div style={{ marginTop: '0.2in' }}>
                 {(content.page1.section2.pallbearers || ['']).map((pallbearer: string, index: number) => (
-                  <div key={index} style={{ 
-                    marginBottom: '0.1in', 
-                    padding: '0.1in', 
+                  <div key={index} className="group" style={{ 
+                    marginBottom: '0.05in', 
+                    padding: '0.05in 0.08in', 
                     backgroundColor: elegantColors.creamLight, 
                     borderRadius: '4px', 
                     border: `1px solid ${elegantColors.brownAccent}30`,
                     position: 'relative',
                     display: 'flex',
                     alignItems: 'center',
-                    gap: '0.1in'
+                    gap: '0.05in'
                   }}>
                     {onRemovePallbearer && !readOnly && (content.page1.section2.pallbearers?.length || 0) > 1 && (
                       <button
                         onClick={() => onRemovePallbearer(index)}
+                        className="w-6 h-6 flex items-center justify-center text-red-500 hover:text-red-700 hover:bg-red-50 rounded transition-all duration-200 flex-shrink-0 opacity-0 group-hover:opacity-100"
                         style={{
-                          width: '24px',
-                          height: '24px',
-                          borderRadius: '4px',
-                          backgroundColor: '#ef4444',
-                          color: 'white',
+                          backgroundColor: 'transparent',
                           border: 'none',
                           cursor: 'pointer',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          fontSize: '12px',
-                          fontWeight: 'bold',
-                          flexShrink: 0
+                          padding: 0
                         }}
                         title="Remove pallbearer"
                       >
-                        ×
+                        <X className="w-4 h-4" />
                       </button>
                     )}
                     <EditableField
@@ -439,9 +420,11 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                         fontSize: '9pt', 
                         color: elegantColors.textMedium, 
                         textAlign: 'left', 
-                        lineHeight: '1.5', 
+                        lineHeight: '1.2', 
                         fontFamily: bodyFont,
-                        flex: 1
+                        flex: 1,
+                        margin: 0,
+                        padding: 0
                       }}
                       placeholder={`Pallbearer ${index + 1}`}
                       readOnly={readOnly}
@@ -451,21 +434,20 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                 {onAddPallbearer && !readOnly && (
                   <button
                     onClick={onAddPallbearer}
+                    className="mt-2 flex items-center justify-center gap-1.5 text-green-600 hover:text-green-700 hover:bg-green-50 rounded transition-all duration-200 w-full py-1"
                     style={{
-                      width: '100%',
-                      padding: '0.1in',
-                      marginTop: '0.1in',
-                      backgroundColor: '#10b981',
-                      color: 'white',
+                      backgroundColor: 'transparent',
                       border: 'none',
-                      borderRadius: '4px',
                       cursor: 'pointer',
+                      padding: '6px',
                       fontSize: '10pt',
                       fontWeight: '600',
                       fontFamily: bodyFont
                     }}
+                    title="Add pallbearer"
                   >
-                    + Add Pallbearer
+                    <Plus className="w-4 h-4" />
+                    <span>Add Pallbearer</span>
                   </button>
                 )}
               </div>

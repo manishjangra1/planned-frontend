@@ -51,63 +51,22 @@ interface EditToolsSidebarProps {
 }
 
 const FONT_FAMILIES = [
-  // Serif Fonts
-  { value: "'Playfair Display', serif", label: 'Playfair Display' },
-  { value: "'Merriweather', serif", label: 'Merriweather' },
-  { value: "'Lora', serif", label: 'Lora' },
-  { value: "'Cormorant Garamond', serif", label: 'Cormorant Garamond' },
-  { value: "'Libre Baskerville', serif", label: 'Libre Baskerville' },
-  { value: "'Crimson Text', serif", label: 'Crimson Text' },
-  { value: "'PT Serif', serif", label: 'PT Serif' },
-  { value: "'EB Garamond', serif", label: 'EB Garamond' },
-  { value: "'Bitter', serif", label: 'Bitter' },
-  { value: "'Vollkorn', serif", label: 'Vollkorn' },
-  { value: "'Crimson Pro', serif", label: 'Crimson Pro' },
-  { value: "'Bodoni Moda', serif", label: 'Bodoni Moda' },
-  { value: "'Alegreya', serif", label: 'Alegreya' },
+  { value: "'Banquet Script', cursive", label: 'Banquet Script' },
+  { value: "'Calibri', sans-serif", label: 'Calibri' },
   { value: "'Times New Roman', serif", label: 'Times New Roman' },
-  { value: "'Georgia', serif", label: 'Georgia' },
-  
-  // Sans-Serif Fonts
-  { value: "'Inter', sans-serif", label: 'Inter' },
-  { value: "'Open Sans', sans-serif", label: 'Open Sans' },
-  { value: "'Roboto', sans-serif", label: 'Roboto' },
-  { value: "'Montserrat', sans-serif", label: 'Montserrat' },
-  { value: "'Source Sans Pro', sans-serif", label: 'Source Sans Pro' },
-  { value: "'Lato', sans-serif", label: 'Lato' },
-  { value: "'Poppins', sans-serif", label: 'Poppins' },
-  { value: "'Nunito', sans-serif", label: 'Nunito' },
-  { value: "'Raleway', sans-serif", label: 'Raleway' },
-  { value: "'Work Sans', sans-serif", label: 'Work Sans' },
-  { value: "'DM Sans', sans-serif", label: 'DM Sans' },
-  { value: "'Manrope', sans-serif", label: 'Manrope' },
-  { value: "'Plus Jakarta Sans', sans-serif", label: 'Plus Jakarta Sans' },
-  { value: "'Outfit', sans-serif", label: 'Outfit' },
-  { value: "'Arial', sans-serif", label: 'Arial' },
-  { value: "'Helvetica', sans-serif", label: 'Helvetica' },
-  
-  // Script & Display Fonts
-  { value: "'Dancing Script', cursive", label: 'Dancing Script' },
-  { value: "'Great Vibes', cursive", label: 'Great Vibes' },
-  { value: "'Pacifico', cursive", label: 'Pacifico' },
-  { value: "'Satisfy', cursive", label: 'Satisfy' },
-  { value: "'Allura', cursive", label: 'Allura' },
-  { value: "'Parisienne', cursive", label: 'Parisienne' },
-  { value: "'Tangerine', cursive", label: 'Tangerine' },
-  { value: "'Caveat', cursive", label: 'Caveat' },
-  
-  // Monospace
-  { value: "'Courier New', monospace", label: 'Courier New' },
-  { value: "'Roboto Mono', monospace", label: 'Roboto Mono' },
+  { value: "'Blackadder ITC', cursive", label: 'Blackadder' },
+  { value: "'Comic Sans MS', cursive", label: 'Comic Sans' },
+  { value: "'Edwardian Script ITC', cursive", label: 'Edwardian Script' },
 ];
 
 const FONT_SIZES = ['8pt', '10pt', '12pt', '14pt', '16pt', '18pt', '20pt', '24pt', '28pt', '32pt', '36pt', '40pt'];
 
 const COLORS = [
-  '#000000', '#3E2723', '#654321', '#8B4513', '#A0522D',
-  '#D2691E', '#CD853F', '#DAA520', '#B8860B', '#808080',
-  '#696969', '#2F4F4F', '#708090', '#778899', '#4682B4',
-  '#4169E1', '#0000CD', '#191970', '#800080', '#4B0082',
+  '#B8860B', // Gold
+  '#1F2937', // Black - Charcoal, softer than pure black for respectful appearance
+  '#1E3A5F', // Navy blue - Muted navy that's dignified and readable
+  '#FFFFFF', // White - Pure white for contrast
+  '#666666', // Gray - Medium gray, professional and readable
 ];
 
 const EditToolsSidebar: React.FC<EditToolsSidebarProps> = ({
@@ -192,10 +151,11 @@ const EditToolsSidebar: React.FC<EditToolsSidebarProps> = ({
   ];
 
   const colorPresets = [
-    '#3E2723', '#654321', '#D2691E', '#FAF0E6',
-    '#8B4513', '#A0522D', '#CD853F', '#DEB887',
-    '#000000', '#333333', '#666666', '#999999',
-    '#1E3A5F', '#2C3E50', '#C0C0C0', '#FFFFFF',
+    '#B8860B', // Gold
+    '#1F2937', // Black - Charcoal, softer than pure black for respectful appearance
+    '#1E3A5F', // Navy blue - Muted navy that's dignified and readable
+    '#FFFFFF', // White - Pure white for contrast
+    '#666666', // Gray - Medium gray, professional and readable
   ];
 
   const adjustFontSize = (direction: 'increase' | 'decrease') => {

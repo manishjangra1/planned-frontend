@@ -11,6 +11,9 @@ import { setUserPlan } from '@/app/store/reducers/life.reducer';
 import { useSubscriptionStatus } from '@/app/hooks/useSubscriptionStatus';
 import { loadStripe } from "@stripe/stripe-js";
 
+// Create the Stripe instance once (avoid re-running loadStripe on each render)
+const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY);
+
 const FEATURES_CONFIG: {
   key: string;
   label: string | ((pkg: any) => string);
@@ -63,7 +66,6 @@ const PricingPlans: React.FC = () => {
   const [userPlanDetails, setUserPlanDetails] = useState<any>(null);
   const [loading, setLoading] = useState(false);
   const subscriptionStatus = useSubscriptionStatus();
-  const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY);
 
   console.log(`Packages data:`, packagesData);
   

@@ -43,7 +43,8 @@ const Page = () => {
     setSelectedContentType,
     getAllMedia,
     handleAddMedia,
-    handleDeleteMedia
+    handleDeleteMedia,
+    // uploadingItems,
   } = useMediaManagement();
 
   const fileInputRef = React.useRef<HTMLInputElement>(null);
@@ -105,12 +106,12 @@ const Page = () => {
   };
 
   const handleFilterChange = (params: {
-  searchTerm: string;
-  startDate: string;
-  endDate: string;
-}) => {
-  setFilters(params);
-};
+    searchTerm: string;
+    startDate: string;
+    endDate: string;
+  }) => {
+    setFilters(params);
+  };
 
   useEffect(() => {
     getAllMedia(filters);
@@ -177,11 +178,10 @@ const Page = () => {
           <button
             onClick={handleAddNew}
             disabled={allLoading.uploadLoading}
-            className={`w-full sm:w-auto px-4 py-2 rounded-lg font-medium flex items-center justify-center gap-2 transition-all duration-300 ${
-              allLoading.uploadLoading
-                ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                : 'bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white hover:shadow-lg'
-            }`}
+            className={`w-full sm:w-auto px-4 py-2 rounded-lg font-medium flex items-center justify-center gap-2 transition-all duration-300 ${allLoading.uploadLoading
+              ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
+              : 'bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white hover:shadow-lg'
+              }`}
           >
             {allLoading.uploadLoading ? (
               <>
@@ -198,7 +198,7 @@ const Page = () => {
             )}
           </button>
         </div>
-        
+
         {/* Quick Add Options - Make all 4 options prominent */}
         <div className={`grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-4 sm:mb-6 ${allLoading.uploadLoading ? 'opacity-50 pointer-events-none' : ''}`}>
           <button
@@ -218,7 +218,7 @@ const Page = () => {
               </div>
             </div>
           </button>
-          
+
           <button
             onClick={() => {
               setSelectedContentType('video');
@@ -236,7 +236,7 @@ const Page = () => {
               </div>
             </div>
           </button>
-          
+
           <button
             onClick={() => {
               setSelectedContentType('audio');
@@ -254,7 +254,7 @@ const Page = () => {
               </div>
             </div>
           </button>
-          
+
           <button
             onClick={() => {
               setSelectedContentType('text');
@@ -273,16 +273,15 @@ const Page = () => {
             </div>
           </button>
         </div>
-        
+
         {/* Media Type Filter Tabs */}
         <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 mb-4 sm:mb-6">
           <button
             onClick={() => setActiveTab('')}
-            className={`px-3 sm:px-4 py-2 rounded-lg font-medium transition-all duration-200 text-sm sm:text-base flex items-center justify-center gap-1 sm:gap-2 ${
-              activeTab === ''
-                ? 'bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white shadow-md'
-                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-            }`}
+            className={`px-3 sm:px-4 py-2 rounded-lg font-medium transition-all duration-200 text-sm sm:text-base flex items-center justify-center gap-1 sm:gap-2 ${activeTab === ''
+              ? 'bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white shadow-md'
+              : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+              }`}
           >
             <Grid3x3 className="w-3 h-3 sm:w-4 sm:h-4 flex-shrink-0" />
             <span className="hidden xs:inline">All Media</span>
@@ -290,11 +289,10 @@ const Page = () => {
           </button>
           <button
             onClick={() => setActiveTab('image')}
-            className={`px-3 sm:px-4 py-2 rounded-lg font-medium transition-all duration-200 text-sm sm:text-base flex items-center justify-center gap-1 sm:gap-2 ${
-              activeTab === 'image'
-                ? 'bg-gradient-to-r from-blue-500 to-blue-600 text-white shadow-md'
-                : 'bg-blue-50 text-blue-700 hover:bg-blue-100'
-            }`}
+            className={`px-3 sm:px-4 py-2 rounded-lg font-medium transition-all duration-200 text-sm sm:text-base flex items-center justify-center gap-1 sm:gap-2 ${activeTab === 'image'
+              ? 'bg-gradient-to-r from-blue-500 to-blue-600 text-white shadow-md'
+              : 'bg-blue-50 text-blue-700 hover:bg-blue-100'
+              }`}
           >
             <Image className="w-3 h-3 sm:w-4 sm:h-4 flex-shrink-0" />
             <span className="hidden xs:inline">Images ({getCountByType("image")})</span>
@@ -302,11 +300,10 @@ const Page = () => {
           </button>
           <button
             onClick={() => setActiveTab('video')}
-            className={`px-3 sm:px-4 py-2 rounded-lg font-medium transition-all duration-200 text-sm sm:text-base flex items-center justify-center gap-1 sm:gap-2 ${
-              activeTab === 'video'
-                ? 'bg-gradient-to-r from-green-500 to-green-600 text-white shadow-md'
-                : 'bg-green-50 text-green-700 hover:bg-green-100'
-            }`}
+            className={`px-3 sm:px-4 py-2 rounded-lg font-medium transition-all duration-200 text-sm sm:text-base flex items-center justify-center gap-1 sm:gap-2 ${activeTab === 'video'
+              ? 'bg-gradient-to-r from-green-500 to-green-600 text-white shadow-md'
+              : 'bg-green-50 text-green-700 hover:bg-green-100'
+              }`}
           >
             <Video className="w-3 h-3 sm:w-4 sm:h-4 flex-shrink-0" />
             <span className="hidden xs:inline">Videos ({getCountByType("video")})</span>
@@ -314,11 +311,10 @@ const Page = () => {
           </button>
           <button
             onClick={() => setActiveTab('audio')}
-            className={`px-3 sm:px-4 py-2 rounded-lg font-medium transition-all duration-200 text-sm sm:text-base flex items-center justify-center gap-1 sm:gap-2 ${
-              activeTab === 'audio'
-                ? 'bg-gradient-to-r from-purple-500 to-purple-600 text-white shadow-md'
-                : 'bg-purple-50 text-purple-700 hover:bg-purple-100'
-            }`}
+            className={`px-3 sm:px-4 py-2 rounded-lg font-medium transition-all duration-200 text-sm sm:text-base flex items-center justify-center gap-1 sm:gap-2 ${activeTab === 'audio'
+              ? 'bg-gradient-to-r from-purple-500 to-purple-600 text-white shadow-md'
+              : 'bg-purple-50 text-purple-700 hover:bg-purple-100'
+              }`}
           >
             <Mic className="w-3 h-3 sm:w-4 sm:h-4 flex-shrink-0" />
             <span className="hidden xs:inline">Audio ({getCountByType("audio")})</span>
@@ -326,18 +322,17 @@ const Page = () => {
           </button>
           <button
             onClick={() => setActiveTab('text')}
-            className={`px-3 sm:px-4 py-2 rounded-lg font-medium transition-all duration-200 text-sm sm:text-base flex items-center justify-center gap-1 sm:gap-2 ${
-              activeTab === 'text'
-                ? 'bg-gradient-to-r from-amber-500 to-amber-600 text-white shadow-md'
-                : 'bg-amber-50 text-amber-700 hover:bg-amber-100'
-            }`}
+            className={`px-3 sm:px-4 py-2 rounded-lg font-medium transition-all duration-200 text-sm sm:text-base flex items-center justify-center gap-1 sm:gap-2 ${activeTab === 'text'
+              ? 'bg-gradient-to-r from-amber-500 to-amber-600 text-white shadow-md'
+              : 'bg-amber-50 text-amber-700 hover:bg-amber-100'
+              }`}
           >
             <FileText className="w-3 h-3 sm:w-4 sm:h-4 flex-shrink-0" />
             <span className="hidden xs:inline">Text ({getCountByType("text")})</span>
             <span className="xs:hidden">Text ({getCountByType("text")})</span>
           </button>
         </div>
-        
+
         {/* File Size Guidelines */}
         <div className="hidden bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4 sm:mb-6">
           <div className="flex items-start gap-3">
@@ -379,7 +374,7 @@ const Page = () => {
               </div>
             </div>
           </div>
-          
+
           <div className="bg-white rounded-lg sm:rounded-xl border border-gray-200 p-3 sm:p-4 hover:shadow-md transition-all">
             <div className="flex items-center justify-between">
               <div>
@@ -391,7 +386,7 @@ const Page = () => {
               </div>
             </div>
           </div>
-          
+
           <div className="bg-white rounded-lg sm:rounded-xl border border-gray-200 p-3 sm:p-4 hover:shadow-md transition-all">
             <div className="flex items-center justify-between">
               <div>
@@ -403,7 +398,7 @@ const Page = () => {
               </div>
             </div>
           </div>
-          
+
           <div className="bg-white rounded-lg sm:rounded-xl border border-gray-200 p-3 sm:p-4 hover:shadow-md transition-all">
             <div className="flex items-center justify-between">
               <div>
@@ -429,86 +424,87 @@ const Page = () => {
           </div>
         </div>
 
-          {allLoading.fetchLoading ? (
-            <div className="flex justify-center items-center h-64">
-              <div className="relative">
-                <div className="w-16 h-16 border-4 border-gray-200 rounded-full"></div>
-                <div className="w-16 h-16 border-4 border-[#425586] border-t-transparent rounded-full animate-spin absolute top-0 left-0"></div>
-              </div>
+        {allLoading.fetchLoading ? (
+          <div className="flex justify-center items-center h-64">
+            <div className="relative">
+              <div className="w-16 h-16 border-4 border-gray-200 rounded-full"></div>
+              <div className="w-16 h-16 border-4 border-[#425586] border-t-transparent rounded-full animate-spin absolute top-0 left-0"></div>
             </div>
-          ) : isMounted && allMedia?.length === 0 ? (
-            <div className="w-full flex justify-center py-8 sm:py-16">
-              <div className="text-center max-w-lg px-4">
-                <div className="mb-4 sm:mb-6">
-                  <div className="w-16 h-16 sm:w-24 sm:h-24 bg-gradient-to-r from-[#425586] to-[#4A90E2] rounded-full flex items-center justify-center mx-auto shadow-lg">
-                    <Folder className="w-8 h-8 sm:w-12 sm:h-12 text-white" />
-                  </div>
-                </div>
-                <h3 className="text-xl sm:text-2xl font-bold text-gray-800 mb-2">No Media Yet</h3>
-                <p className="text-sm sm:text-base text-gray-600 mb-6 sm:mb-8">Start building your collection by adding your first media</p>
-                
-                {/* Quick Add Buttons for Empty State */}
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 max-w-md mx-auto">
-                  <button
-                    onClick={() => {
-                      setSelectedContentType('image');
-                      setIsSelectContentDialogOpen(true);
-                    }}
-                    className="flex flex-col items-center gap-2 p-3 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100 transition-all">
-                    <Image className="w-5 h-5 sm:w-6 sm:h-6 text-[#4A90E2]" />
-                    <span className="text-xs font-medium text-gray-700">Add Photo</span>
-                  </button>
-                  
-                  <button
-                    onClick={() => {
-                      setSelectedContentType('video');
-                      setIsSelectContentDialogOpen(true);
-                    }}
-                    className="flex flex-col items-center gap-2 p-3 bg-green-50 border border-green-200 rounded-lg hover:bg-green-100 transition-all">
-                    <Video className="w-5 h-5 sm:w-6 sm:h-6 text-green-500" />
-                    <span className="text-xs font-medium text-gray-700">Add Video</span>
-                  </button>
-                  
-                  <button
-                    onClick={() => {
-                      setSelectedContentType('audio');
-                      setIsSelectContentDialogOpen(true);
-                    }}
-                    className="flex flex-col items-center gap-2 p-3 bg-purple-50 border border-purple-200 rounded-lg hover:bg-purple-100 transition-all">
-                    <Mic className="w-5 h-5 sm:w-6 sm:h-6 text-purple-500" />
-                    <span className="text-xs font-medium text-gray-700">Add Audio</span>
-                  </button>
-                  
-                  <button
-                    onClick={() => {
-                      setSelectedContentType('text');
-                      setIsSelectContentDialogOpen(true);
-                    }}
-                    className="flex flex-col items-center gap-2 p-3 bg-amber-50 border border-amber-200 rounded-lg hover:bg-amber-100 transition-all">
-                    <FileText className="w-5 h-5 sm:w-6 sm:h-6 text-amber-500" />
-                    <span className="text-xs font-medium text-gray-700">Add Text</span>
-                  </button>
+          </div>
+        ) : isMounted && allMedia?.length === 0 ? (
+          <div className="w-full flex justify-center py-8 sm:py-16">
+            <div className="text-center max-w-lg px-4">
+              <div className="mb-4 sm:mb-6">
+                <div className="w-16 h-16 sm:w-24 sm:h-24 bg-gradient-to-r from-[#425586] to-[#4A90E2] rounded-full flex items-center justify-center mx-auto shadow-lg">
+                  <Folder className="w-8 h-8 sm:w-12 sm:h-12 text-white" />
                 </div>
               </div>
-            </div>
-          ) : (
-            <>
-              <MediaGallery
-                allMedia={filteredMedia}
-                activeTab={activeTab}
-                // setOpenSelectedMedia={setOpenSelectedMedia}
-                // setUpdateData={setUpdateData}
-                setSelectedMediaId={setSelectedMediaId}
-                setOpenDeleteDialog={setOpenDeleteDialog}
-              />
+              <h3 className="text-xl sm:text-2xl font-bold text-gray-800 mb-2">No Media Yet</h3>
+              <p className="text-sm sm:text-base text-gray-600 mb-6 sm:mb-8">Start building your collection by adding your first media</p>
 
-              <Pagination
-                page={page}
-                setPage={setPage}
-                hasMore={filteredMedia.length >= 6}
-              />
-            </>
-          )}
+              {/* Quick Add Buttons for Empty State */}
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 max-w-md mx-auto">
+                <button
+                  onClick={() => {
+                    setSelectedContentType('image');
+                    setIsSelectContentDialogOpen(true);
+                  }}
+                  className="flex flex-col items-center gap-2 p-3 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100 transition-all">
+                  <Image className="w-5 h-5 sm:w-6 sm:h-6 text-[#4A90E2]" />
+                  <span className="text-xs font-medium text-gray-700">Add Photo</span>
+                </button>
+
+                <button
+                  onClick={() => {
+                    setSelectedContentType('video');
+                    setIsSelectContentDialogOpen(true);
+                  }}
+                  className="flex flex-col items-center gap-2 p-3 bg-green-50 border border-green-200 rounded-lg hover:bg-green-100 transition-all">
+                  <Video className="w-5 h-5 sm:w-6 sm:h-6 text-green-500" />
+                  <span className="text-xs font-medium text-gray-700">Add Video</span>
+                </button>
+
+                <button
+                  onClick={() => {
+                    setSelectedContentType('audio');
+                    setIsSelectContentDialogOpen(true);
+                  }}
+                  className="flex flex-col items-center gap-2 p-3 bg-purple-50 border border-purple-200 rounded-lg hover:bg-purple-100 transition-all">
+                  <Mic className="w-5 h-5 sm:w-6 sm:h-6 text-purple-500" />
+                  <span className="text-xs font-medium text-gray-700">Add Audio</span>
+                </button>
+
+                <button
+                  onClick={() => {
+                    setSelectedContentType('text');
+                    setIsSelectContentDialogOpen(true);
+                  }}
+                  className="flex flex-col items-center gap-2 p-3 bg-amber-50 border border-amber-200 rounded-lg hover:bg-amber-100 transition-all">
+                  <FileText className="w-5 h-5 sm:w-6 sm:h-6 text-amber-500" />
+                  <span className="text-xs font-medium text-gray-700">Add Text</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <>
+            <MediaGallery
+              allMedia={filteredMedia}
+              activeTab={activeTab}
+              // setOpenSelectedMedia={setOpenSelectedMedia}
+              // setUpdateData={setUpdateData}
+              setSelectedMediaId={setSelectedMediaId}
+              setOpenDeleteDialog={setOpenDeleteDialog}
+              // uploadingItems={uploadingItems}
+            />
+
+            <Pagination
+              page={page}
+              setPage={setPage}
+              hasMore={filteredMedia.length >= 6}
+            />
+          </>
+        )}
       </div>
 
       <SelectContentDialogEnhanced

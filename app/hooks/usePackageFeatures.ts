@@ -20,21 +20,52 @@ const featureMapping: FeatureMapping = {
   'memorial_page': 'memorialPageYears'
 };
 
+// Simple in-memory cache to avoid duplicate API calls across multiple hook users
+let cachedFeatures: any | null = null;
+let cachedPackageName = '';
+let cachedPromise: Promise<void> | null = null;
+
 export function usePackageFeatures() {
-  const [features, setFeatures] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
-  const [packageName, setPackageName] = useState<string>('');
+  const [features, setFeatures] = useState<any>(cachedFeatures);
+  const [loading, setLoading] = useState(!cachedFeatures);
+  const [packageName, setPackageName] = useState<string>(cachedPackageName);
 
   useEffect(() => {
-    fetchSubscriptionFeatures();
+    const load = async () => {
+      // If another component already started the request, reuse it
+      if (cachedPromise) {
+        await cachedPromise;
+        setFeatures(cachedFeatures);
+        setPackageName(cachedPackageName);
+        setLoading(false);
+        return;
+      }
+
+      // If we already have data, just hydrate state
+      if (cachedFeatures) {
+        setLoading(false);
+        return;
+      }
+
+      cachedPromise = fetchSubscriptionFeatures();
+      await cachedPromise;
+      cachedPromise = null;
+      setFeatures(cachedFeatures);
+      setPackageName(cachedPackageName);
+      setLoading(false);
+    };
+
+    load();
   }, []);
 
   const fetchSubscriptionFeatures = async () => {
     try {
       const subscription = await packageServiceInstance.getCurrentSubscription();
       if (subscription?.subscription?.package?.features) {
-        setFeatures(subscription.subscription.package.features);
-        setPackageName(subscription.subscription.packageName || '');
+        cachedFeatures = subscription.subscription.package.features;
+        cachedPackageName = subscription.subscription.packageName || '';
+        setFeatures(cachedFeatures);
+        setPackageName(cachedPackageName);
       }
     } catch (error) {
       console.error('Error fetching subscription features:', error);
@@ -61,6 +92,10 @@ export function usePackageFeatures() {
 
   // Force refresh features (useful after package updates)
   const refreshFeatures = async () => {
+    cachedFeatures = null;
+    cachedPackageName = '';
+    cachedPromise = null;
+    setLoading(true);
     await fetchSubscriptionFeatures();
   };
 

@@ -28,13 +28,18 @@ const VideoCard: React.FC<VideoCardProps> = ({ item, onClick, onDelete }) => {
     >
       <div className="h-32 sm:h-40 lg:h-48 xl:h-64 bg-gradient-to-br from-red-200 to-pink-200 flex items-center justify-center relative">
         {item?.downloadUrl ? (
-          <video 
-            src={item.downloadUrl} 
-            loop 
-            autoPlay 
-            muted 
-            className="w-full h-full object-cover" 
-          />
+          <div className="relative w-full h-full group-hover:scale-105 transition-transform duration-500">
+            <video
+              src={item.downloadUrl}
+              preload="metadata"
+              className="w-full h-full object-cover"
+            />
+            <div className="absolute inset-0 flex items-center justify-center bg-black/10 group-hover:bg-black/20 transition-colors">
+              <div className="p-3 bg-white/30 backdrop-blur-md rounded-full shadow-lg">
+                <VideoIcon className="w-6 h-6 text-white fill-white" />
+              </div>
+            </div>
+          </div>
         ) : (
           <VideoIcon className="w-12 h-12 sm:w-16 sm:h-16 text-white/80" />
         )}
@@ -45,12 +50,12 @@ const VideoCard: React.FC<VideoCardProps> = ({ item, onClick, onDelete }) => {
           </span>
         )}
       </div>
-      
+
       <div className="p-3 sm:p-4 bg-white">
         <h3 className="font-semibold text-sm sm:text-base text-gray-800 mb-2 line-clamp-1 [overflow-wrap:anywhere]">
           {item.title}
         </h3>
-        
+
         <div className="flex items-center justify-between text-xs sm:text-sm text-gray-500">
           <span className="truncate flex-1 mr-2">{formatFileSize(item.fileSize)}</span>
           <div className="flex items-center bg-red-100 p-1.5 sm:p-2 rounded-full flex-shrink-0">

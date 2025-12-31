@@ -361,6 +361,7 @@ const Login = () => {
               onBlur={handleBlur}
               disabled={!!blockedUntil}
               placeholder="you@example.com"
+              suppressHydrationWarning
               className={`block w-full pl-10 pr-3 py-3 border rounded-lg transition-all duration-200 text-gray-900 placeholder-gray-400 ${loginError.email
                 ? 'border-red-300 focus:border-red-500 focus:ring-2 focus:ring-red-500/20'
                 : blockedUntil
@@ -402,6 +403,7 @@ const Login = () => {
               onBlur={handleBlur}
               disabled={!!blockedUntil}
               placeholder="Enter your password"
+              suppressHydrationWarning
               className={`block w-full pl-10 pr-12 py-3 border rounded-lg transition-all duration-200 text-gray-900 placeholder-gray-400 ${loginError.password
                 ? 'border-red-300 focus:border-red-500 focus:ring-2 focus:ring-red-500/20'
                 : blockedUntil
@@ -413,6 +415,7 @@ const Login = () => {
               type="button"
               onClick={() => setShowPassword(!showPassword)}
               disabled={!!blockedUntil}
+              suppressHydrationWarning
               className="absolute inset-y-0 right-0 pr-3 flex items-center"
             >
               {showPassword ? (
@@ -495,6 +498,7 @@ const Login = () => {
         <button
           type="submit"
           disabled={loading || !!successMessage || !!blockedUntil}
+          suppressHydrationWarning
           className={`w-full flex items-center justify-center gap-2 py-3 px-4 rounded-lg font-medium text-white transition-all duration-200 transform ${loading || successMessage || blockedUntil
             ? 'bg-gray-400 cursor-not-allowed'
             : 'bg-gradient-to-r from-[#425586] to-[#7B68EE] hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0'

@@ -313,6 +313,7 @@ export default function LoginSignupLayout({ children }: { children: React.ReactN
                                                 <button
                                                     onClick={() => login()}
                                                     disabled={socialLoading}
+                                                    suppressHydrationWarning
                                                     className="w-full flex items-center justify-center gap-3 py-3 px-4 bg-white border border-gray-300 rounded-lg text-gray-700 font-medium hover:bg-gray-50 hover:border-gray-400 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#425586] disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 shadow-sm"
                                                 >
                                                     <FcGoogle size={20} />

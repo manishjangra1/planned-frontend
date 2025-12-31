@@ -3,7 +3,9 @@
 import { toast } from "sonner"
 import { useEffect, useState } from "react"
 import appServiceInstance from "@/app/services/AppServices"
-import { Editor } from "primereact/editor"
+import { useEditor, EditorContent } from '@tiptap/react'
+import StarterKit from '@tiptap/starter-kit'
+
 import { Scale, FileText, Mail, Calendar, Globe, Building } from 'lucide-react'
 import { 
   EnhancedSection, 
@@ -46,6 +48,21 @@ const TermAndConditionsContent = () => {
       policyUrl: '/terms-and-conditions',
       contactEmail: '',
       companyName: '',
+    },
+  })
+   //  TipTap editor instance
+   const editor = useEditor({
+    extensions: [StarterKit],
+    content: formData.section2.content || '',
+    onUpdate: ({ editor }) => {
+      const html = editor.getHTML()
+      setFormData((prev) => ({
+        ...prev,
+        section2: {
+          ...prev.section2,
+          content: html,
+        },
+      }))
     },
   })
 
@@ -155,9 +172,9 @@ const TermAndConditionsContent = () => {
               ...(fetchedContent.section2 || {}) 
             },
           };
-          
-          if (fetchedContent.section2?.content && fetchedContent.section2.content !== prev.section2.content) {
-            setTimeout(() => setEditorKey(prev => prev + 1), 100);
+      
+          if (editor && fetchedContent.section2?.content) {
+            editor.commands.setContent(fetchedContent.section2.content)
           }
           
           return newFormData;
@@ -321,27 +338,10 @@ const TermAndConditionsContent = () => {
             />
           </div>
 
-          {/* Rich Text Editor */}
-          <div className="mt-3">
-            <label className="text-xs font-medium text-gray-700 mb-1.5 flex items-center gap-1.5">
-              <FileText className="w-3.5 h-3.5" />
-              Terms and Conditions Content <span className="text-red-500">*</span>
-            </label>
-            <div className="border border-gray-200 rounded-lg overflow-hidden bg-white">
-              <Editor
-                key={editorKey}
-                id="2-content"
-                value={formData.section2.content || ''}
-                onTextChange={handleContentChange}
-                style={{ height: "320px" }}
-                placeholder="Enter your terms and conditions content here..."
-              />
-            </div>
-            <div className="mt-1.5 text-xs text-gray-500 space-y-0.5">
-              <p>• Include sections: Acceptance, Use License, Disclaimer, Limitations, Termination</p>
-              <p>• Use formatting tools to structure your content properly</p>
-            </div>
-          </div>
+          {/* // TipTap IS USED HERE */}
+           <div className="mt-3 border border-gray-200 rounded-lg bg-white p-3 min-h-[320px]">
+          {editor && <EditorContent editor={editor} />}
+        </div>
         </EnhancedSection>
       </div>
     </>

@@ -16,6 +16,7 @@ import appServiceInstance from '@/app/services/AppServices';
 import AlertDialog from '@/app/components/popups/AlertDialog';
 import { motion, AnimatePresence, useAnimation } from 'framer-motion';
 import { usePageAccess } from '@/app/hooks/usePageAccess';
+import { useDebounce } from '@/app/hooks/useDebounce';
 
 interface TimelineItem {
   _id: string;
@@ -62,6 +63,7 @@ const Page = () => {
   });
   const [loading, setLoading] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
+  const debouncedSearchTerm = useDebounce(searchTerm, 300);
   const [filterCategory, setFilterCategory] = useState('all');
   const [viewMode, setViewMode] = useState<'timeline' | 'grid' | 'list'>('timeline');
   const [showForm, setShowForm] = useState(false);
@@ -213,12 +215,12 @@ const Page = () => {
   const filteredAndSortedData = useMemo(() => {
     let filtered = [...timelineData];
     
-    // Search filter
-    if (searchTerm) {
+    // Search filter (using debounced search term)
+    if (debouncedSearchTerm) {
       filtered = filtered.filter(item =>
-        item.heading.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        item.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        item.description.toLowerCase().includes(searchTerm.toLowerCase())
+        item.heading.toLowerCase().includes(debouncedSearchTerm.toLowerCase()) ||
+        item.title.toLowerCase().includes(debouncedSearchTerm.toLowerCase()) ||
+        item.description.toLowerCase().includes(debouncedSearchTerm.toLowerCase())
       );
     }
     
@@ -237,7 +239,7 @@ const Page = () => {
     });
     
     return filtered;
-  }, [timelineData, searchTerm, filterCategory, sortOrder]);
+  }, [timelineData, debouncedSearchTerm, filterCategory, sortOrder]);
 
   const stats = useMemo(() => {
     const yearSpan = filteredAndSortedData.length > 0 
@@ -1099,11 +1101,11 @@ const Page = () => {
             </motion.div>
             <h3 className="text-lg sm:text-xl md:text-2xl font-bold text-gray-800 mb-2 sm:mb-3">Start Your Timeline</h3>
             <p className="text-sm sm:text-base text-gray-600 mb-4 sm:mb-6">
-              {searchTerm || filterCategory !== 'all' 
+              {debouncedSearchTerm || filterCategory !== 'all' 
                 ? 'No milestones found matching your criteria' 
                 : 'Add your first milestone to begin documenting your journey'}
             </p>
-            {(searchTerm || filterCategory !== 'all') && (
+            {(debouncedSearchTerm || filterCategory !== 'all') && (
               <motion.button
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}

@@ -64,7 +64,9 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
               className="trifold-panel" 
               style={{ 
                 padding: '0.5in 0.4in', 
-                background: `linear-gradient(135deg, ${elegantColors.creamLight} 0%, ${elegantColors.cream} 100%)`,
+                background: (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender')
+                  ? config.colorScheme.background
+                  : `linear-gradient(135deg, ${elegantColors.creamLight} 0%, ${elegantColors.cream} 100%)`,
                 borderRight: '2px solid rgba(224, 213, 192, 0.6)',
                 boxShadow: 'inset 0 0 20px rgba(0,0,0,0.02)',
                 display: 'flex',
@@ -210,7 +212,9 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
               className="trifold-panel" 
               style={{ 
                 padding: '0.5in 0.4in', 
-                backgroundColor: elegantColors.cream, 
+                backgroundColor: (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender')
+                  ? config.colorScheme.background
+                  : elegantColors.cream, 
                 borderRight: '2px solid #E0D5C0',
                 display: 'flex',
                 flexDirection: 'column',
@@ -458,7 +462,9 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
               className="trifold-panel" 
               style={{ 
                 padding: '0.5in 0.4in', 
-                background: `linear-gradient(180deg, ${elegantColors.brownMedium} 0%, ${elegantColors.brownDark} 100%)`, 
+                background: (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender')
+                  ? `linear-gradient(180deg, #FFFFFF 0%, ${config.colorScheme.primary} 100%)`
+                  : `linear-gradient(180deg, ${elegantColors.brownMedium} 0%, ${elegantColors.brownDark} 100%)`, 
                 color: 'white', 
                 display: 'flex', 
                 flexDirection: 'column', 
@@ -468,7 +474,17 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                 overflow: 'hidden' 
               }}
             >
-              <p style={{ fontSize: '10pt', letterSpacing: '3px', marginBottom: '0.15in', opacity: 0.95, fontFamily: headingFont, fontWeight: '300' }}>IN LOVING MEMORY OF</p>
+              <p style={{ 
+                fontSize: '10pt', 
+                letterSpacing: '3px', 
+                marginBottom: '0.15in', 
+                opacity: 0.95, 
+                fontFamily: headingFont, 
+                fontWeight: '300',
+                color: (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender')
+                  ? config.colorScheme.text
+                  : 'white'
+              }}>IN LOVING MEMORY OF</p>
               <EditableImage
                 src={content.page1.section3.bgImg || ''}
                 alt={content.page1.section3.name || 'Front Cover'}
@@ -479,7 +495,9 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                   width: '2.5in',
                   height: '2.5in',
                   borderRadius: '8px',
-                  border: `4px solid ${elegantColors.creamOffWhite}`,
+                  border: (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender')
+                    ? `4px solid ${config.colorScheme.accent}`
+                    : `4px solid ${elegantColors.creamOffWhite}`,
                   marginBottom: '0.15in',
                   boxShadow: '0 15px 40px rgba(0,0,0,0.3), 0 5px 15px rgba(0,0,0,0.2)',
                   transition: 'transform 0.3s ease',
@@ -496,41 +514,81 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                 style={{ 
                   fontFamily: headingFont, 
                   fontSize: '32pt', 
-                  color: 'white', 
+                  color: (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender')
+                    ? config.colorScheme.text
+                    : 'white', 
                   marginBottom: '0.2in', 
                   fontWeight: '700',
                   textAlign: 'center',
-                  textShadow: '1px 1px 2px rgba(0,0,0,0.1)',
+                  textShadow: (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender')
+                    ? '0 1px 3px rgba(255,255,255,0.5)'
+                    : '1px 1px 2px rgba(0,0,0,0.1)',
                   display: 'block'
                 }}
                 placeholder="Name"
                 readOnly={readOnly}
               />
-              <div style={{ fontSize: '14pt', marginBottom: '0.3in', fontFamily: headingFont, fontWeight: '600', borderTop: '1px solid ' + elegantColors.brownAccent, borderBottom: '1px solid ' + elegantColors.brownAccent, padding: '0.15in 0', textAlign: 'center' }}>
+              <div style={{ 
+                fontSize: '14pt', 
+                marginBottom: '0.3in', 
+                fontFamily: headingFont, 
+                fontWeight: '600', 
+                borderTop: (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender')
+                  ? `1px solid ${config.colorScheme.primary}40`
+                  : '1px solid ' + elegantColors.brownAccent, 
+                borderBottom: (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender')
+                  ? `1px solid ${config.colorScheme.primary}40`
+                  : '1px solid ' + elegantColors.brownAccent, 
+                padding: '0.15in 0', 
+                textAlign: 'center' 
+              }}>
                 <EditableField
                   value={content.page1.section3.DOB || ''}
                   onChange={(value) => onFieldChange('page1.section3.DOB', value)}
                   onFocus={() => onFieldFocus?.('page1.section3.DOB')}
                   formatting={getFieldFormatting('page1.section3.DOB')}
                   isEditing={activeField === 'page1.section3.DOB'}
-                  style={{ color: 'white', display: 'inline' }}
+                  style={{ 
+                    color: (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender')
+                      ? config.colorScheme.text
+                      : 'white', 
+                    display: 'inline' 
+                  }}
                   placeholder="DOB"
                   readOnly={readOnly}
                 />
-                <span style={{ margin: '0 0.1in' }}> - </span>
+                <span style={{ 
+                  margin: '0 0.1in',
+                  color: (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender')
+                    ? config.colorScheme.text
+                    : 'white'
+                }}> - </span>
                 <EditableField
                   value={content.page1.section3.DOD || ''}
                   onChange={(value) => onFieldChange('page1.section3.DOD', value)}
                   onFocus={() => onFieldFocus?.('page1.section3.DOD')}
                   formatting={getFieldFormatting('page1.section3.DOD')}
                   isEditing={activeField === 'page1.section3.DOD'}
-                  style={{ color: 'white', display: 'inline' }}
+                  style={{ 
+                    color: (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender')
+                      ? config.colorScheme.text
+                      : 'white', 
+                    display: 'inline' 
+                  }}
                   placeholder="DOD"
                   readOnly={readOnly}
                 />
               </div>
               {content.page1.section3.bibleVerse && (
-                <div style={{ marginTop: '0.3in', padding: '0.15in', backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: '4px', border: `1px solid ${elegantColors.creamOffWhite}40` }}>
+                <div style={{ 
+                  marginTop: '0.3in', 
+                  padding: '0.15in', 
+                  backgroundColor: 'rgba(255,255,255,0.1)', 
+                  borderRadius: '4px', 
+                  border: (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender')
+                    ? `1px solid ${config.colorScheme.primary}60`
+                    : `1px solid ${elegantColors.creamOffWhite}40` 
+                }}>
                   <EditableField
                     value={content.page1.section3.bibleVerse || ''}
                     onChange={(value) => onFieldChange('page1.section3.bibleVerse', value)}
@@ -545,7 +603,9 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                       textAlign: 'center', 
                       fontFamily: headingFont, 
                       marginBottom: '4pt',
-                      color: 'white',
+                      color: (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender')
+                        ? config.colorScheme.text
+                        : 'white',
                       display: 'block'
                     }}
                     placeholder="Bible Verse"
@@ -563,7 +623,9 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                         textAlign: 'center', 
                         fontFamily: bodyFont, 
                         opacity: 0.9,
-                        color: 'white',
+                        color: (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender')
+                          ? config.colorScheme.text
+                          : 'white',
                         display: 'block'
                       }}
                       placeholder="Reference"

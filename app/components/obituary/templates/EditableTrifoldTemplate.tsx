@@ -131,6 +131,9 @@ const EditableTrifoldTemplate: React.FC<EditableTrifoldTemplateProps> = ({
     case 'traditional':
     case 'minimalist':
     case 'floral':
+    case 'red':
+    case 'pink':
+    case 'lavender':
       // Use editable classic layout for now (can create more later)
       editableLayout = <EditableClassicLayout {...templateProps} />;
       break;

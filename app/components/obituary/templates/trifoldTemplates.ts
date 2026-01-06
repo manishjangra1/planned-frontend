@@ -6,6 +6,7 @@
 import { LayoutStructure } from './layouts/types';
 
 export type TrifoldTemplateType = 'classic' | 'elegant' | 'modern' | 'traditional' | 'minimalist' | 'floral' | 
+  'red' | 'pink' | 'lavender' | 'light-gold' |
   'floral-roses' | 'floral-vines' | 'geometric-circles' | 'geometric-diamonds' | 'ornamental-scrolls' | 'ornamental-leaves';
 
 export type TrifoldTemplateCategory = 'design' | 'graphics';
@@ -440,6 +441,268 @@ export const TRIFOLD_TEMPLATES: Record<TrifoldTemplateType, TrifoldTemplateConfi
       }
     }
   },
+  red: {
+    id: 'red',
+    name: 'Aurora Bloom',
+    description: 'Warm and passionate with rose red fading from white - heartfelt and meaningful memorial design',
+    category: 'design',
+    colorScheme: {
+      primary: '#E8A4A4',  // Rose Red (Headings)
+      secondary: '#F0B8B8', // Light Rose Red (Secondary Text)
+      accent: '#F8D4D4',    // Very Light Rose Red (Accent)
+      background: '#FEF9F6', // Soft Warm Beige Background
+      text: '#2F1F1F',     // Dark Charcoal (Primary Text)
+    },
+    fonts: {
+      heading: "'Playfair Display', serif",
+      body: "'Lato', sans-serif",
+    },
+    typography: {
+      primary: '36pt',
+      secondary: '18pt',
+      body: '11pt',
+      caption: '9pt',
+      lineHeight: {
+        primary: '1.2',
+        secondary: '1.4',
+        body: '1.7',
+        caption: '1.5',
+      },
+    },
+    layoutStructure: {
+      page1: {
+        section1: {
+          fieldArrangement: 'centered',
+          visualHierarchy: {
+            primaryFields: ['intermentTitle', 'intermentLocationName'],
+            secondaryFields: ['intermentAddress', 'receptionDetails', 'finalMessage'],
+            decorativeElements: ['qrCode']
+          },
+          spacing: {
+            padding: '0.5in',
+            margin: '0',
+            gap: '0.18in',
+            sectionGap: '0.4in'
+          },
+          borderStyle: 'solid',
+          alignment: 'center'
+        },
+        section2: {
+          fieldArrangement: 'centered',
+          visualHierarchy: {
+            primaryFields: ['heading', 'date', 'service'],
+            secondaryFields: ['visitation', 'location', 'eventList'],
+            decorativeElements: []
+          },
+          spacing: {
+            padding: '0.5in',
+            margin: '0',
+            gap: '0.18in',
+            sectionGap: '0.4in'
+          },
+          borderStyle: 'solid',
+          alignment: 'center'
+        },
+        section3: {
+          fieldArrangement: 'centered',
+          visualHierarchy: {
+            primaryFields: ['name', 'DOB', 'DOD'],
+            secondaryFields: ['bibleVerse', 'bibleVerseReference'],
+            decorativeElements: ['bgImg']
+          },
+          spacing: {
+            padding: '0.5in',
+            margin: '0',
+            gap: '0.18in',
+            sectionGap: '0.4in'
+          },
+          borderStyle: 'solid',
+          alignment: 'center'
+        }
+      },
+      page2: {
+        section1: {
+          fieldArrangement: 'centered',
+          visualHierarchy: {
+            primaryFields: ['heading'],
+            secondaryFields: ['description'],
+            decorativeElements: ['bgImg1', 'bgImg2']
+          },
+          spacing: {
+            padding: '0.5in 0.4in',
+            margin: '0',
+            gap: '0.2in',
+            sectionGap: '0.25in'
+          },
+          borderStyle: 'solid',
+          alignment: 'center'
+        },
+        section2: {
+          fieldArrangement: 'centered',
+          visualHierarchy: {
+            primaryFields: ['heading'],
+            secondaryFields: ['description'],
+            decorativeElements: ['bgImg']
+          },
+          spacing: {
+            padding: '0.5in 0.4in',
+            margin: '0',
+            gap: '0.15in',
+            sectionGap: '0.2in'
+          },
+          borderStyle: 'solid',
+          alignment: 'center'
+        },
+        section3: {
+          fieldArrangement: 'centered',
+          visualHierarchy: {
+            primaryFields: ['title', 'content'],
+            secondaryFields: ['author'],
+            decorativeElements: []
+          },
+          spacing: {
+            padding: '0.5in',
+            margin: '0',
+            gap: '0.2in',
+            sectionGap: '0.3in'
+          },
+          borderStyle: 'solid',
+          alignment: 'center'
+        }
+      }
+    }
+  },
+  lavender: {
+    id: 'lavender',
+    name: 'Lavender Luxe',
+    description: 'Serene and peaceful with soft lavender fading from white - calming and spiritual memorial design',
+    category: 'design',
+    colorScheme: {
+      primary: '#D8B4E2',  // Very Soft Lavender (Headings)
+      secondary: '#E6D3ED', // Very Light Lavender (Secondary Text)
+      accent: '#F0E6F5',    // Extremely Light Lavender (Accent)
+      background: '#FBF9FF', // Soft Lavender Tinted Background
+      text: '#2F1F1F',     // Dark Charcoal (Primary Text)
+    },
+    fonts: {
+      heading: "'Dancing Script', cursive",
+      body: "'Crimson Text', serif",
+    },
+    typography: {
+      primary: '34pt',
+      secondary: '18pt',
+      body: '11pt',
+      caption: '9pt',
+      lineHeight: {
+        primary: '1.2',
+        secondary: '1.4',
+        body: '1.7',
+        caption: '1.5',
+      },
+    },
+    layoutStructure: {
+      page1: {
+        section1: {
+          fieldArrangement: 'decorative',
+          visualHierarchy: {
+            primaryFields: ['intermentTitle'],
+            secondaryFields: ['intermentLocationName', 'intermentAddress', 'receptionDetails', 'finalMessage'],
+            decorativeElements: ['qrCode', 'cornerDecorations']
+          },
+          spacing: {
+            padding: '0.5in',
+            margin: '0',
+            gap: '0.18in',
+            sectionGap: '0.4in'
+          },
+          borderStyle: 'decorative',
+          alignment: 'center'
+        },
+        section2: {
+          fieldArrangement: 'decorative',
+          visualHierarchy: {
+            primaryFields: ['heading'],
+            secondaryFields: ['date', 'service', 'location'],
+            decorativeElements: []
+          },
+          spacing: {
+            padding: '0.5in',
+            margin: '0',
+            gap: '0.18in',
+            sectionGap: '0.4in'
+          },
+          borderStyle: 'decorative',
+          alignment: 'center'
+        },
+        section3: {
+          fieldArrangement: 'decorative',
+          visualHierarchy: {
+            primaryFields: ['name', 'DOB', 'DOD'],
+            secondaryFields: ['bibleVerse', 'bibleVerseReference'],
+            decorativeElements: ['bgImg', 'cornerDecorations']
+          },
+          spacing: {
+            padding: '0.5in',
+            margin: '0',
+            gap: '0.2in',
+            sectionGap: '0.3in'
+          },
+          borderStyle: 'decorative',
+          alignment: 'center'
+        }
+      },
+      page2: {
+        section1: {
+          fieldArrangement: 'decorative',
+          visualHierarchy: {
+            primaryFields: ['heading'],
+            secondaryFields: ['description'],
+            decorativeElements: ['bgImg1', 'bgImg2']
+          },
+          spacing: {
+            padding: '0.5in',
+            margin: '0',
+            gap: '0.18in',
+            sectionGap: '0.4in'
+          },
+          borderStyle: 'decorative',
+          alignment: 'center'
+        },
+        section2: {
+          fieldArrangement: 'decorative',
+          visualHierarchy: {
+            primaryFields: ['heading'],
+            secondaryFields: ['description'],
+            decorativeElements: ['bgImg']
+          },
+          spacing: {
+            padding: '0.5in',
+            margin: '0',
+            gap: '0.15in',
+            sectionGap: '0.2in'
+          },
+          borderStyle: 'decorative',
+          alignment: 'center'
+        },
+        section3: {
+          fieldArrangement: 'decorative',
+          visualHierarchy: {
+            primaryFields: ['title', 'content'],
+            secondaryFields: ['author'],
+            decorativeElements: []
+          },
+          spacing: {
+            padding: '0.5in',
+            margin: '0',
+            gap: '0.2in',
+            sectionGap: '0.3in'
+          },
+          borderStyle: 'decorative',
+          alignment: 'center'
+        }
+      }
+    }
+  },
   traditional: {
     id: 'traditional',
     name: 'Traditional',
@@ -828,6 +1091,268 @@ export const TRIFOLD_TEMPLATES: Record<TrifoldTemplateType, TrifoldTemplateConfi
             sectionGap: '0.3in'
           },
           borderStyle: 'decorative',
+          alignment: 'center'
+        }
+      }
+    }
+  },
+  pink: {
+    id: 'pink',
+    name: 'Amara Glow',
+    description: 'Gentle and compassionate with soft pink fading from white - tender and loving memorial design',
+    category: 'design',
+    colorScheme: {
+      primary: '#FFB6C1',  // Very Soft Pink (Headings)
+      secondary: '#FFC0CB', // Very Light Pink (Secondary Text)
+      accent: '#FFE4E6',    // Extremely Light Pink (Accent)
+      background: '#FFF9FA', // Soft Pink Tinted Background
+      text: '#2F1F1F',     // Dark Charcoal (Primary Text)
+    },
+    fonts: {
+      heading: "'Cormorant Garamond', serif",
+      body: "'Lora', serif",
+    },
+    typography: {
+      primary: '36pt',
+      secondary: '18pt',
+      body: '11pt',
+      caption: '9pt',
+      lineHeight: {
+        primary: '1.2',
+        secondary: '1.4',
+        body: '1.7',
+        caption: '1.5',
+      },
+    },
+    layoutStructure: {
+      page1: {
+        section1: {
+          fieldArrangement: 'asymmetric',
+          visualHierarchy: {
+            primaryFields: ['intermentTitle'],
+            secondaryFields: ['intermentLocationName', 'intermentAddress', 'receptionDetails', 'finalMessage'],
+            decorativeElements: ['qrCode']
+          },
+          spacing: {
+            padding: '0.5in 0.4in',
+            margin: '0',
+            gap: '0.15in',
+            sectionGap: '0.2in'
+          },
+          borderStyle: 'none',
+          alignment: 'left'
+        },
+        section2: {
+          fieldArrangement: 'asymmetric',
+          visualHierarchy: {
+            primaryFields: ['heading'],
+            secondaryFields: ['date', 'visitation', 'service', 'location'],
+            decorativeElements: []
+          },
+          spacing: {
+            padding: '0.5in 0.4in',
+            margin: '0',
+            gap: '0.1in',
+            sectionGap: '0.2in'
+          },
+          borderStyle: 'none',
+          alignment: 'right'
+        },
+        section3: {
+          fieldArrangement: 'asymmetric',
+          visualHierarchy: {
+            primaryFields: ['name'],
+            secondaryFields: ['DOB', 'DOD', 'bibleVerse', 'bibleVerseReference'],
+            decorativeElements: ['bgImg']
+          },
+          spacing: {
+            padding: '0.5in',
+            margin: '0',
+            gap: '0.18in',
+            sectionGap: '0.4in'
+          },
+          borderStyle: 'none',
+          alignment: 'center'
+        }
+      },
+      page2: {
+        section1: {
+          fieldArrangement: 'asymmetric',
+          visualHierarchy: {
+            primaryFields: ['heading'],
+            secondaryFields: ['description'],
+            decorativeElements: ['bgImg1', 'bgImg2']
+          },
+          spacing: {
+            padding: '0.5in 0.4in',
+            margin: '0',
+            gap: '0.2in',
+            sectionGap: '0.25in'
+          },
+          borderStyle: 'none',
+          alignment: 'center'
+        },
+        section2: {
+          fieldArrangement: 'asymmetric',
+          visualHierarchy: {
+            primaryFields: ['heading'],
+            secondaryFields: ['description'],
+            decorativeElements: ['bgImg']
+          },
+          spacing: {
+            padding: '0.5in 0.4in',
+            margin: '0',
+            gap: '0.15in',
+            sectionGap: '0.2in'
+          },
+          borderStyle: 'none',
+          alignment: 'right'
+        },
+        section3: {
+          fieldArrangement: 'asymmetric',
+          visualHierarchy: {
+            primaryFields: ['title', 'content'],
+            secondaryFields: ['author'],
+            decorativeElements: []
+          },
+          spacing: {
+            padding: '0.5in',
+            margin: '0',
+            gap: '0.2in',
+            sectionGap: '0.3in'
+          },
+          borderStyle: 'none',
+          alignment: 'left'
+        }
+      }
+    }
+  },
+  'light-gold': {
+    id: 'light-gold',
+    name: 'Sentinel Gold',
+    description: 'Elegant and refined with light gold accents on warm cream - sophisticated and timeless memorial design',
+    category: 'design',
+    colorScheme: {
+      primary: '#8B7355',  // Warm Brown (Headings)
+      secondary: '#A68B5B', // Medium Gold (Secondary Text)
+      accent: '#E6C866',    // Light Gold (Accent)
+      background: '#FFFBF0', // Warm Cream
+      text: '#2F2F2F',     // Dark Charcoal (Primary Text)
+    },
+    fonts: {
+      heading: "'Playfair Display', serif",
+      body: "'Lato', sans-serif",
+    },
+    typography: {
+      primary: '36pt',
+      secondary: '18pt',
+      body: '11pt',
+      caption: '9pt',
+      lineHeight: {
+        primary: '1.2',
+        secondary: '1.4',
+        body: '1.7',
+        caption: '1.5',
+      },
+    },
+    layoutStructure: {
+      page1: {
+        section1: {
+          fieldArrangement: 'centered',
+          visualHierarchy: {
+            primaryFields: ['intermentTitle', 'intermentLocationName'],
+            secondaryFields: ['intermentAddress', 'receptionDetails', 'finalMessage'],
+            decorativeElements: ['qrCode']
+          },
+          spacing: {
+            padding: '0.5in',
+            margin: '0',
+            gap: '0.18in',      // Paragraph spacing: 0.15-0.2in
+            sectionGap: '0.4in' // Between sections: 0.3-0.5in
+          },
+          borderStyle: 'solid',
+          alignment: 'center'
+        },
+        section2: {
+          fieldArrangement: 'centered',
+          visualHierarchy: {
+            primaryFields: ['heading', 'date', 'service'],
+            secondaryFields: ['visitation', 'location', 'eventList'],
+            decorativeElements: []
+          },
+          spacing: {
+            padding: '0.5in',
+            margin: '0',
+            gap: '0.18in',      // Paragraph spacing: 0.15-0.2in
+            sectionGap: '0.4in' // Between sections: 0.3-0.5in
+          },
+          borderStyle: 'solid',
+          alignment: 'center'
+        },
+        section3: {
+          fieldArrangement: 'centered',
+          visualHierarchy: {
+            primaryFields: ['name', 'DOB', 'DOD'],
+            secondaryFields: ['bibleVerse', 'bibleVerseReference'],
+            decorativeElements: ['bgImg']
+          },
+          spacing: {
+            padding: '0.5in',
+            margin: '0',
+            gap: '0.18in',      // Paragraph spacing: 0.15-0.2in
+            sectionGap: '0.4in' // Between sections: 0.3-0.5in
+          },
+          borderStyle: 'solid',
+          alignment: 'center'
+        }
+      },
+      page2: {
+        section1: {
+          fieldArrangement: 'centered',
+          visualHierarchy: {
+            primaryFields: ['heading'],
+            secondaryFields: ['description'],
+            decorativeElements: ['bgImg1', 'bgImg2']
+          },
+          spacing: {
+            padding: '0.5in 0.4in',
+            margin: '0',
+            gap: '0.2in',
+            sectionGap: '0.25in'
+          },
+          borderStyle: 'solid',
+          alignment: 'center'
+        },
+        section2: {
+          fieldArrangement: 'centered',
+          visualHierarchy: {
+            primaryFields: ['heading'],
+            secondaryFields: ['description'],
+            decorativeElements: ['bgImg']
+          },
+          spacing: {
+            padding: '0.5in 0.4in',
+            margin: '0',
+            gap: '0.15in',
+            sectionGap: '0.2in'
+          },
+          borderStyle: 'solid',
+          alignment: 'center'
+        },
+        section3: {
+          fieldArrangement: 'centered',
+          visualHierarchy: {
+            primaryFields: ['title', 'content'],
+            secondaryFields: ['author'],
+            decorativeElements: []
+          },
+          spacing: {
+            padding: '0.5in',
+            margin: '0',
+            gap: '0.2in',
+            sectionGap: '0.3in'
+          },
+          borderStyle: 'solid',
           alignment: 'center'
         }
       }

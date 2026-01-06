@@ -753,7 +753,9 @@ const EditToolsSidebar: React.FC<EditToolsSidebarProps> = ({
                         <div
                           className="h-28 flex-1 flex flex-col items-center justify-center text-center p-1.5 relative overflow-hidden"
                           style={{
-                            background: `linear-gradient(180deg, ${template.colorScheme.primary} 0%, ${template.colorScheme.text} 100%)`,
+                            background: (template.id === 'red' || template.id === 'pink' || template.id === 'lavender')
+                              ? `linear-gradient(180deg, #FFFFFF 0%, ${template.colorScheme.primary} 100%)`
+                              : `linear-gradient(180deg, ${template.colorScheme.primary} 0%, ${template.colorScheme.text} 100%)`,
                           }}
                         >
                           <div className="relative z-10 w-full space-y-1">

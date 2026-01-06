@@ -453,6 +453,11 @@ const TrifoldTemplateRenderer: React.FC<TrifoldTemplateRendererProps> = ({
     case 'floral':
       templateComponent = <FloralLayout {...templateProps} />;
       break;
+    case 'red':
+    case 'pink':
+    case 'lavender':
+      templateComponent = <ElegantLayout {...templateProps} />;
+      break;
     // Graphics templates with patterns
     case 'floral-roses':
     case 'floral-vines':

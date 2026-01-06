@@ -129,12 +129,14 @@ const DashboardPage = () => {
         mediaResult,
         contactsResult,
         contentResult,
+        obituariesResult,
         timelineResult,
       ] = await Promise.allSettled([
         appServiceInstance.getUserPlanDetails(),
         appServiceInstance.getMediaStats(),
         appServiceInstance.getTrustedContacts(),
         appServiceInstance.getContent(),
+        appServiceInstance.getUserAllObituaries(),
         appServiceInstance.getTimeline(),
       ]);
 
@@ -169,17 +171,38 @@ const DashboardPage = () => {
           contactsResult.value?.data?.data?.trustedContacts?.length || 0;
       }
 
-      // Content / Obituaries
-      if (contentResult.status === "fulfilled") {
-        const content = contentResult.value?.data?.data?.content;
-
-        if (content) {
-          totalContent =
-            content.length +
-            (content.bookletObituary ? 1 : 0) +
-            (content.trifoldObituary ? 1 : 0) +
-            (content.voiceObituary ? 1 : 0) +
-            (content.videoObituary ? 1 : 0);
+      // Obituaries - Count only booklet obituaries from database
+      if (obituariesResult.status === "fulfilled" && obituariesResult.value) {
+        const httpStatus = obituariesResult.value.status;
+        const obituaryResponse = obituariesResult.value.data;
+        
+        if (httpStatus >= 200 && httpStatus < 300 && obituaryResponse) {
+          let obituaryList: any[] = [];
+          
+          // Handle different response structures
+          if (obituaryResponse.success && obituaryResponse.data) {
+            obituaryList = Array.isArray(obituaryResponse.data.obituaries) 
+              ? obituaryResponse.data.obituaries 
+              : [];
+          } else if (obituaryResponse.obituaries) {
+            obituaryList = Array.isArray(obituaryResponse.obituaries) 
+              ? obituaryResponse.obituaries 
+              : [];
+          } else if (Array.isArray(obituaryResponse)) {
+            obituaryList = obituaryResponse;
+          } else if (obituaryResponse.data?.obituaries) {
+            obituaryList = Array.isArray(obituaryResponse.data.obituaries) 
+              ? obituaryResponse.data.obituaries 
+              : [];
+          } else if (obituaryResponse.data && Array.isArray(obituaryResponse.data)) {
+            obituaryList = obituaryResponse.data;
+          }
+          
+          // Filter only booklet obituaries
+          const bookletObituaries = obituaryList.filter((obit: any) => obit.type === 'booklet');
+          
+          // If there's at least one booklet obituary, show 1, otherwise show 0
+          totalContent = bookletObituaries.length > 0 ? 1 : 0;
         }
       }
 

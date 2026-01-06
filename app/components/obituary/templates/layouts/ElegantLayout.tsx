@@ -44,7 +44,9 @@ const ElegantLayout: React.FC<TrifoldLayoutProps> = ({ content, config, memorial
               className="trifold-panel" 
               style={{ 
                 padding: section1Config?.spacing?.padding || '0.5in 0.4in', 
-                backgroundColor: elegantColors.creamLight, 
+                backgroundColor: (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender')
+                  ? config.colorScheme.background
+                  : elegantColors.creamLight, 
                 borderRight: '1px solid #E0D5C0',
                 position: 'relative',
                 overflow: 'hidden'
@@ -173,7 +175,9 @@ const ElegantLayout: React.FC<TrifoldLayoutProps> = ({ content, config, memorial
               style={{ 
                 padding: section2Config?.spacing?.padding || '0.5in 0.4in', 
                 borderRight: '1px solid #E0D5C0',
-                backgroundColor: elegantColors.creamOffWhite,
+                backgroundColor: (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender')
+                  ? config.colorScheme.background
+                  : elegantColors.creamOffWhite,
                 position: 'relative'
               }}
             >
@@ -236,7 +240,13 @@ const ElegantLayout: React.FC<TrifoldLayoutProps> = ({ content, config, memorial
               className="trifold-panel" 
               style={{ 
                 padding: section3Config?.spacing?.padding || '0.5in', 
-                backgroundColor: elegantColors.creamLight,
+                background: (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender')
+                  ? `linear-gradient(180deg, #FFFFFF 0%, ${config.colorScheme.primary} 100%)`
+                  : elegantColors.creamLight,
+                backgroundColor: (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender')
+                  ? undefined
+                  : elegantColors.creamLight,
+                color: (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender') ? 'white' : 'inherit',
                 position: 'relative',
                 overflow: 'hidden'
               }}
@@ -285,15 +295,55 @@ const ElegantLayout: React.FC<TrifoldLayoutProps> = ({ content, config, memorial
                 textAlign: (section3Config?.alignment || 'center') as 'left' | 'center' | 'right', 
                 padding: '0.2in' 
               }}>
+                {(config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender') && (
+                  <p style={{ 
+                    fontSize: '9pt', 
+                    letterSpacing: '4px', 
+                    marginBottom: '0.2in', 
+                    opacity: 0.9, 
+                    fontFamily: headingFont, 
+                    fontWeight: '300',
+                    color: config.colorScheme.text,
+                    textAlign: 'center'
+                  }}>
+                    IN LOVING MEMORY OF
+                  </p>
+                )}
+                {content.page1.section3.bgImg && (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender') && (
+                  <div style={{ 
+                    width: '2.5in', 
+                    height: '2.5in', 
+                    borderRadius: '0', 
+                    overflow: 'hidden', 
+                    border: `4px solid ${config.colorScheme.accent}`, 
+                    marginBottom: '0.2in', 
+                    marginLeft: 'auto',
+                    marginRight: 'auto',
+                    boxShadow: '0 10px 30px rgba(0,0,0,0.3)' 
+                  }}>
+                    <Image 
+                      src={content.page1.section3.bgImg} 
+                      alt={content.page1.section3.name || 'Memorial photo'} 
+                      width={250} 
+                      height={250} 
+                      style={{ width: '100%', height: '100%', objectFit: 'cover' }} 
+                    />
+                  </div>
+                )}
                 {content.page1.section3.name && (
                   <h1 style={{ 
                     fontFamily: headingFont, 
                     fontSize: '30pt', 
-                    color: elegantColors.brownDark, 
+                    color: (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender') 
+                      ? config.colorScheme.text 
+                      : elegantColors.brownDark, 
                     marginBottom: section3Config?.spacing?.gap || '0.2in', 
                     fontWeight: '600',
                     textAlign: (section3Config?.alignment || 'center') as 'left' | 'center' | 'right',
-                    letterSpacing: '1px'
+                    letterSpacing: '1px',
+                    textShadow: (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender') 
+                      ? '0 1px 3px rgba(255,255,255,0.5)' 
+                      : 'none'
                   }}>
                     {content.page1.section3.name}
                   </h1>
@@ -301,13 +351,19 @@ const ElegantLayout: React.FC<TrifoldLayoutProps> = ({ content, config, memorial
                 {content.page1.section3.DOB && content.page1.section3.DOD && (
                   <p style={{ 
                     fontSize: '13pt', 
-                    color: elegantColors.brownMedium, 
+                    color: (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender') 
+                      ? config.colorScheme.text 
+                      : elegantColors.brownMedium, 
                     marginBottom: section3Config?.spacing?.gap || '0.3in', 
                     fontFamily: headingFont,
                     fontWeight: '500',
                     textAlign: (section3Config?.alignment || 'center') as 'left' | 'center' | 'right',
-                    borderTop: `1px solid ${elegantColors.brownAccent}40`,
-                    borderBottom: `1px solid ${elegantColors.brownAccent}40`,
+                    borderTop: (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender') 
+                      ? `1px solid ${config.colorScheme.primary}40` 
+                      : `1px solid ${elegantColors.brownAccent}40`,
+                    borderBottom: (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender') 
+                      ? `1px solid ${config.colorScheme.primary}40` 
+                      : `1px solid ${elegantColors.brownAccent}40`,
                     padding: '0.15in 0',
                   }}>
                     {content.page1.section3.DOB} - {content.page1.section3.DOD}
@@ -317,15 +373,21 @@ const ElegantLayout: React.FC<TrifoldLayoutProps> = ({ content, config, memorial
                   <div style={{ 
                     marginTop: section3Config?.spacing?.sectionGap || '0.3in', 
                     padding: '0.2in', 
-                    backgroundColor: elegantColors.creamOffWhite, 
+                    backgroundColor: (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender') 
+                      ? 'rgba(255,255,255,0.1)' 
+                      : elegantColors.creamOffWhite, 
                     borderRadius: '0',
-                    borderLeft: section3Config?.alignment === 'center' ? 'none' : `4px solid ${elegantColors.brownAccent}`,
+                    borderLeft: section3Config?.alignment === 'center' ? 'none' : ((config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender') 
+                      ? `4px solid ${config.colorScheme.primary}60` 
+                      : `4px solid ${elegantColors.brownAccent}`),
                     textAlign: (section3Config?.alignment || 'center') as 'left' | 'center' | 'right'
                   }}>
                     <p style={{ 
                       fontSize: '11pt', 
                       fontStyle: 'italic', 
-                      color: elegantColors.brownDark, 
+                      color: (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender') 
+                        ? config.colorScheme.text 
+                        : elegantColors.brownDark, 
                       lineHeight: '1.8', 
                       fontFamily: headingFont,
                       marginBottom: '0.1in'
@@ -335,7 +397,9 @@ const ElegantLayout: React.FC<TrifoldLayoutProps> = ({ content, config, memorial
                     {content.page1.section3.bibleVerseReference && (
                       <p style={{ 
                         fontSize: '9pt', 
-                        color: elegantColors.brownMedium, 
+                        color: (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender') 
+                          ? config.colorScheme.text 
+                          : elegantColors.brownMedium, 
                         textAlign: 'right', 
                         fontFamily: bodyFont,
                         fontStyle: 'italic'

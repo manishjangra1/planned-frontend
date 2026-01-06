@@ -15,6 +15,7 @@ const protectedPaths = [
   "/user-transactions",
   "/legacy-creators",
   "/request",
+  "/vault",
 ];
 
 // Routes that require a plan to be purchased (locked when no active plan)
@@ -38,7 +39,8 @@ const alwaysAccessibleRoutes = [
   "/user-transactions",
   "/support-tickets",
   "/legacy-creators",
-  "/request"
+  "/request",
+  "/vault"
 ];
 
 const adminPaths = [

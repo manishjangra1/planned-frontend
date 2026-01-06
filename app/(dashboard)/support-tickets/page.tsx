@@ -24,6 +24,7 @@ import SupportTicketDialog from '@/app/components/popups/SupportTicketDialog';
 // import { usePageAccess } from '@/app/hooks/usePageAccess'; // Removed - no longer needed
 import { useAppSelector } from '@/app/store/hooks';
 import { getUserInfoData } from '@/app/store/reducers/life.selector';
+import { useDebounce } from '@/app/hooks/useDebounce';
 
 interface Ticket {
   _id: string;
@@ -63,6 +64,7 @@ const SupportTicketsPage: React.FC = () => {
   
   // Filter states
   const [searchTerm, setSearchTerm] = useState('');
+  const debouncedSearchTerm = useDebounce(searchTerm, 500);
   const [fromDate, setFromDate] = useState('');
   const [toDate, setToDate] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
@@ -192,12 +194,12 @@ const SupportTicketsPage: React.FC = () => {
     
     let filtered = [...allTickets];
 
-    // Search filter
-    if (searchTerm) {
+    // Search filter (using debounced value)
+    if (debouncedSearchTerm) {
       filtered = filtered.filter(ticket => 
-        ticket.relationship?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        ticket.description?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        ticket._id?.toLowerCase().includes(searchTerm.toLowerCase())
+        ticket.relationship?.toLowerCase().includes(debouncedSearchTerm.toLowerCase()) ||
+        ticket.description?.toLowerCase().includes(debouncedSearchTerm.toLowerCase()) ||
+        ticket._id?.toLowerCase().includes(debouncedSearchTerm.toLowerCase())
       );
     }
 
@@ -235,7 +237,7 @@ const SupportTicketsPage: React.FC = () => {
     });
 
     return filtered;
-  }, [tickets, localTickets, searchTerm, statusFilter, fromDate, toDate, sortBy]);
+  }, [tickets, localTickets, debouncedSearchTerm, statusFilter, fromDate, toDate, sortBy]);
 
   // Format date
   const formatDate = (dateString: string) => {

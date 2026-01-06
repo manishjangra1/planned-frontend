@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState, useMemo } from 'react';
 // import { usePageAccess } from '@/app/hooks/usePageAccess'; // Removed - no longer needed
+import { useDebounce } from '@/app/hooks/useDebounce';
 import {
     Box,
     Typography,
@@ -126,6 +127,7 @@ const Page = () => {
 
     // Filters and Search
     const [searchTerm, setSearchTerm] = useState('');
+    const debouncedSearchTerm = useDebounce(searchTerm, 500);
     const [statusFilter, setStatusFilter] = useState('all');
     const [typeFilter, setTypeFilter] = useState('all');
     const [dateRange, setDateRange] = useState('all');
@@ -276,14 +278,14 @@ const Page = () => {
     const filteredAndSortedTransactions = useMemo(() => {
         let filtered = [...transactions];
 
-        // Search filter
-        if (searchTerm) {
+        // Search filter (using debounced value)
+        if (debouncedSearchTerm) {
             filtered = filtered.filter(t => 
-                t.user?.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                t.user?.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                t.plan?.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                t._id?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                t.description?.toLowerCase().includes(searchTerm.toLowerCase())
+                t.user?.name?.toLowerCase().includes(debouncedSearchTerm.toLowerCase()) ||
+                t.user?.email?.toLowerCase().includes(debouncedSearchTerm.toLowerCase()) ||
+                t.plan?.name?.toLowerCase().includes(debouncedSearchTerm.toLowerCase()) ||
+                t._id?.toLowerCase().includes(debouncedSearchTerm.toLowerCase()) ||
+                t.description?.toLowerCase().includes(debouncedSearchTerm.toLowerCase())
             );
         }
 
@@ -339,7 +341,7 @@ const Page = () => {
         });
 
         return filtered;
-    }, [transactions, searchTerm, statusFilter, typeFilter, dateRange, sortBy]);
+    }, [transactions, debouncedSearchTerm, statusFilter, typeFilter, dateRange, sortBy]);
 
     // Calculate analytics
     const analytics = useMemo(() => {

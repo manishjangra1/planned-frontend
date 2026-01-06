@@ -40,7 +40,8 @@ const alwaysAccessibleRoutes = [
   '/user-transactions',
   '/support-tickets',
   '/legacy-creators',
-  '/request'
+  '/request',
+  '/vault'
 ];
 
 export function usePageAccess() {

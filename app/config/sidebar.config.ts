@@ -20,6 +20,7 @@ import {
   HelpCircle,
   ToggleLeft,
   LayoutDashboard,
+  Archive,
 } from "lucide-react";
 
 // Route roles configuration
@@ -39,6 +40,7 @@ export const clientRouteRoles: Record<string, string[]> = {
   "/request": ["trusted_contact", "legacy_creator"],
   "/content-manage": ["admin"],
   "/support-tickets": ["admin", "trusted_contact", "legacy_creator"],
+  "/vault": ["legacy_creator"],
 };
 
 // Legacy Creator sidebar items
@@ -61,6 +63,12 @@ export const legacyCreatorItems: SidebarItem[] = [
     label: "Gallery",
     icon: Images,
     url: "/gallery",
+  },
+  {
+    id: "vault",
+    label: "Vault",
+    icon: Archive,
+    url: "/vault",
   },
   {
     id: "slideshow",

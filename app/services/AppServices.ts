@@ -460,7 +460,15 @@ class AppService {
   // timeline
   async createTimeline(payload: any) {
     try {
-      const response = await instance.post(`${ApiConfig.timeline}`, payload);
+      // If payload is FormData, axios will automatically set Content-Type to multipart/form-data
+      // Otherwise, it will send as JSON
+      const response = await instance.post(`${ApiConfig.timeline}`, payload, 
+        payload instanceof FormData ? {
+          headers: {
+            'Content-Type': 'multipart/form-data',
+          },
+        } : {}
+      );
       return response;
     } catch (error: any) {
       return error.response;
@@ -486,9 +494,16 @@ class AppService {
   }
   async updateTimeline(id: string, payload: any) {
     try {
+      // If payload is FormData, axios will automatically set Content-Type to multipart/form-data
+      // Otherwise, it will send as JSON
       const response = await instance.patch(
         `${ApiConfig.timeline}/${id}`,
-        payload
+        payload,
+        payload instanceof FormData ? {
+          headers: {
+            'Content-Type': 'multipart/form-data',
+          },
+        } : {}
       );
       return response;
     } catch (error: any) {

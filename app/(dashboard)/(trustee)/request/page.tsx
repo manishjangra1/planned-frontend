@@ -13,6 +13,7 @@ import relativeTime from 'dayjs/plugin/relativeTime';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAppSelector } from '@/app/store/hooks';
 import { getUserInfoData } from '@/app/store/reducers/life.selector';
+import { useDebounce } from '@/app/hooks/useDebounce';
 
 dayjs.extend(relativeTime);
 
@@ -34,6 +35,7 @@ const RequestPage: React.FC = () => {
   const [actionLoading, setActionLoading] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState<'all' | 'pending' | 'accepted' | 'rejected' | 'expired'>('all');
+  const debouncedSearchTerm = useDebounce(searchTerm, 500);
 
   // Helper function to determine the display status of an invitation
   const getDisplayStatus = (user: LegacyCreator) => {
@@ -152,8 +154,8 @@ const RequestPage: React.FC = () => {
   // Filter and search functionality
   const filteredUsers = usersData.filter(user => {
     const displayStatus = getDisplayStatus(user);
-    const matchesSearch = user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          user.email.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesSearch = user.name.toLowerCase().includes(debouncedSearchTerm.toLowerCase()) ||
+                          user.email.toLowerCase().includes(debouncedSearchTerm.toLowerCase());
     const matchesFilter = filterStatus === 'all' || displayStatus === filterStatus;
     return matchesSearch && matchesFilter;
   });

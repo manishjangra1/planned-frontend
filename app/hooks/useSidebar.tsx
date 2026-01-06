@@ -48,6 +48,7 @@ export const useSidebar = (setShowLogoutDialog: (show: boolean) => void) => {
       '/plans': { section: 'plans' },
       '/user-transactions': { section: 'trancations' },
       '/support-tickets': { section: 'support-tickets' },
+      '/vault': { section: 'vault' },
       '/obituary/trifold': { section: 'obituary', subSection: 'trifold-obituary' },
       '/obituary/booklet': { section: 'obituary', subSection: 'booklet' },
       '/obituary/voice': { section: 'obituary', subSection: 'voice-obituary' },
@@ -166,7 +167,7 @@ export const useSidebar = (setShowLogoutDialog: (show: boolean) => void) => {
     if (!state.isHydrated) return;
 
     // Pages that are always accessible even without a plan
-    const alwaysAccessiblePages = ['/dashboard', '/request', '/legacy-creators', '/profile-settings', '/plans', '/trusted-contacts', '/update-password', '/user-transactions', '/support-tickets'];
+    const alwaysAccessiblePages = ['/dashboard', '/request', '/legacy-creators', '/profile-settings', '/plans', '/trusted-contacts', '/update-password', '/user-transactions', '/support-tickets', '/vault'];
     
     // Check if the current pathname matches any always accessible route (including dynamic routes)
     const isAlwaysAccessible = alwaysAccessiblePages.some(route => 

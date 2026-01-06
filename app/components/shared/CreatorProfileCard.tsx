@@ -1,8 +1,18 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { User, Mail, Phone, Calendar, Quote, Info, ShieldX } from 'lucide-react';
 import dayjs from 'dayjs';
 
 const CreatorProfileCard = ({ creator, allLoading }:any) => {
+  // State to track image load errors (React-based, no DOM manipulation)
+  const [profileImageError, setProfileImageError] = useState(false);
+  const [bannerImageError, setBannerImageError] = useState(false);
+
+  // Reset error states when creator data changes
+  useEffect(() => {
+    setProfileImageError(false);
+    setBannerImageError(false);
+  }, [creator?._id, creator?.profileImage, creator?.backgroundDisplayImageMediaIds]);
+
   console.log("CreatorProfileCard received:", creator);
   console.log("Profile image data:", {
     profileImage: creator?.profileImage,
@@ -115,21 +125,22 @@ const CreatorProfileCard = ({ creator, allLoading }:any) => {
           
           console.log("Banner URL resolved to:", bannerUrl);
           
-          if (bannerUrl) {
+          // Show banner image only if URL exists and no error occurred
+          if (bannerUrl && !bannerImageError) {
             return (
               <img
                 src={bannerUrl}
                 alt="Background"
                 className="w-full h-full object-cover"
-                onError={(e) => {
-                  console.log("Banner image failed to load:", e.currentTarget.src);
-                  e.currentTarget.style.display = 'none';
+                onError={() => {
+                  console.log("Banner image failed to load:", bannerUrl);
+                  setBannerImageError(true);
                 }}
               />
             );
           }
           
-          // Default gradient background
+          // Default gradient background (shown when no banner URL or error occurred)
           return (
             <div className="absolute inset-0 bg-gradient-to-br from-[#425586] via-[#7B68EE] to-[#425586]">
               <div className="absolute inset-0 opacity-10">
@@ -170,24 +181,22 @@ const CreatorProfileCard = ({ creator, allLoading }:any) => {
               
               console.log("Profile URL resolved to:", profileUrl);
               
-              if (profileUrl) {
+              // Show profile image only if URL exists and no error occurred
+              if (profileUrl && !profileImageError) {
                 return (
                   <img
                     src={profileUrl}
                     alt={creator.name}
                     className="w-32 h-32 rounded-full border-4 border-white shadow-xl object-cover group-hover/avatar:scale-105 transition-transform duration-300"
-                    onError={(e) => {
-                      console.log("Profile image failed to load:", e.currentTarget.src);
-                      const parent = e.currentTarget.parentElement;
-                      if (parent) {
-                        parent.innerHTML = '<div class="w-32 h-32 rounded-full border-4 border-white shadow-xl bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center"><svg class="w-16 h-16 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg></div>';
-                      }
+                    onError={() => {
+                      console.log("Profile image failed to load:", profileUrl);
+                      setProfileImageError(true);
                     }}
                   />
                 );
               }
               
-              // Default user icon
+              // Default user icon (shown when no profile URL or error occurred)
               return (
                 <div className="w-32 h-32 rounded-full border-4 border-white shadow-xl bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center">
                   <User className="w-16 h-16 text-gray-400" />

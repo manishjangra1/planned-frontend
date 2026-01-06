@@ -6,6 +6,7 @@ import appServiceInstance from '@/app/services/AppServices';
 import { Users, UserCheck, Calendar, TrendingUp, Search, Filter, BarChart3, Mail } from 'lucide-react';
 import { useAppSelector } from '@/app/store/hooks';
 import { getUserInfoData } from '@/app/store/reducers/life.selector';
+import { useDebounce } from '@/app/hooks/useDebounce';
 import Link from 'next/link';
 
 const Page = () => {
@@ -14,6 +15,7 @@ const Page = () => {
     const [usersData, setUsersData] = useState([]);
     const [searchTerm, setSearchTerm] = useState('');
     const [filterStatus, setFilterStatus] = useState('all');
+    const debouncedSearchTerm = useDebounce(searchTerm, 300);
 
     const getAllLeagcyUsers = async () => {
         setLoading(true);
@@ -150,7 +152,12 @@ const Page = () => {
             </div>
 
             {/* Legacy Listing Component */}
-            <LeagcyListing userData={usersData} loading={loading} />
+            <LeagcyListing 
+                userData={usersData} 
+                loading={loading} 
+                searchTerm={debouncedSearchTerm}
+                filterStatus={filterStatus}
+            />
 
             {/* Compact Insights Section */}
             <div className="mt-6 sm:mt-8">

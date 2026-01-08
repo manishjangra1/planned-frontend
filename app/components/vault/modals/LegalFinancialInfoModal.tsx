@@ -1,0 +1,314 @@
+"use client";
+
+import React, { useState, useEffect } from "react";
+import { Dialog } from "@mui/material";
+import { X, AlertCircle } from "lucide-react";
+import Button from "@/app/components/ui/Button";
+import InputWithLabel from "@/app/components/ui/InputWithLabel";
+import FileUpload from "../FileUpload";
+import { safeVaultField } from "@/app/utils/vaultDisplayHelper";
+
+interface LegalFinancialInfoModalProps {
+  open: boolean;
+  onClose: () => void;
+  onSubmit: (formData: FormData) => Promise<boolean>;
+  editingItem?: any;
+}
+
+const LegalFinancialInfoModal: React.FC<LegalFinancialInfoModalProps> = ({
+  open,
+  onClose,
+  onSubmit,
+  editingItem,
+}) => {
+  const [formData, setFormData] = useState({
+    category: "",
+    title: "",
+    documentDate: "",
+    effectiveDate: "",
+    expirationDate: "",
+    attorneyName: "",
+    attorneyContact: "",
+    description: "",
+  });
+
+  const [file, setFile] = useState<File | null>(null);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (editingItem) {
+      setFormData({
+        category: safeVaultField(editingItem.category) || "",
+        title: safeVaultField(editingItem.title) || "",
+        documentDate: editingItem.documentDate
+          ? editingItem.documentDate.split("T")[0]
+          : "",
+        effectiveDate: editingItem.effectiveDate
+          ? editingItem.effectiveDate.split("T")[0]
+          : "",
+        expirationDate: editingItem.expirationDate
+          ? editingItem.expirationDate.split("T")[0]
+          : "",
+        attorneyName: safeVaultField(editingItem.attorneyName) || "",
+        attorneyContact: safeVaultField(editingItem.attorneyContact) || "",
+        description: safeVaultField(editingItem.description) || "",
+      });
+    } else {
+      setFormData({
+        category: "",
+        title: "",
+        documentDate: "",
+        effectiveDate: "",
+        expirationDate: "",
+        attorneyName: "",
+        attorneyContact: "",
+        description: "",
+      });
+      setFile(null);
+    }
+    setErrors({});
+  }, [editingItem, open]);
+
+  const validateForm = () => {
+    const newErrors: Record<string, string> = {};
+
+    if (!formData.category.trim()) {
+      newErrors.category = "Category is required";
+    }
+    if (!formData.title.trim()) {
+      newErrors.title = "Title is required";
+    }
+    if (!editingItem && !file) {
+      newErrors.file = "File is required";
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const handleSubmit = async () => {
+    if (!validateForm()) {
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const formDataToSend = new FormData();
+
+      if (file) {
+        formDataToSend.append("file", file);
+      }
+
+      formDataToSend.append("category", formData.category);
+      formDataToSend.append("title", formData.title);
+
+      if (formData.documentDate) {
+        formDataToSend.append("documentDate", formData.documentDate);
+      }
+      if (formData.effectiveDate) {
+        formDataToSend.append("effectiveDate", formData.effectiveDate);
+      }
+      if (formData.expirationDate) {
+        formDataToSend.append("expirationDate", formData.expirationDate);
+      }
+
+      if (formData.attorneyName) {
+        formDataToSend.append("attorneyName", formData.attorneyName);
+      }
+      if (formData.attorneyContact) {
+        formDataToSend.append("attorneyContact", formData.attorneyContact);
+      }
+
+      if (formData.description) {
+        formDataToSend.append("description", formData.description);
+      }
+
+      const success = await onSubmit(formDataToSend);
+      if (success) {
+        onClose();
+      }
+    } catch (error) {
+      console.error("Error submitting legal/financial info:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleInputChange = (field: string, value: string) => {
+    setFormData((prev) => ({ ...prev, [field]: value }));
+    if (errors[field]) {
+      setErrors((prev) => ({ ...prev, [field]: "" }));
+    }
+  };
+
+  return (
+    <Dialog
+      open={open}
+      onClose={onClose}
+      maxWidth="md"
+      fullWidth
+      PaperProps={{
+        sx: {
+          borderRadius: { xs: "0px", sm: "20px" },
+        },
+      }}
+    >
+      <div className="p-4 sm:p-6 md:p-8 max-h-[90vh] overflow-y-auto">
+        <div className="flex items-center justify-between mb-6">
+          <h3 className="text-xl sm:text-2xl font-bold text-gray-800">
+            {editingItem
+              ? "Edit Legal/Financial Information"
+              : "Upload Legal/Financial Information"}
+          </h3>
+          <button
+            onClick={onClose}
+            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+          >
+            <X className="w-5 h-5 text-gray-600" />
+          </button>
+        </div>
+
+        <div className="space-y-4 sm:space-y-6">
+          {!editingItem && (
+            <div>
+              <FileUpload
+                onFileSelect={(selectedFile) => setFile(selectedFile)}
+                onRemove={() => setFile(null)}
+                accept="application/pdf,image/*"
+                maxSizeMB={10}
+                label="Upload Document *"
+                error={errors.file}
+                value={file}
+              />
+            </div>
+          )}
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Category *
+            </label>
+            <select
+              value={formData.category}
+              onChange={(e) => handleInputChange("category", e.target.value)}
+              className={`w-full px-4 py-3 bg-blue-50/40 border ${
+                errors.category ? "border-red-400" : "border-gray-200"
+              } rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500`}
+            >
+              <option value="">Select category</option>
+              <option value="will">Will</option>
+              <option value="trust">Trust</option>
+              <option value="power_of_attorney">Power of Attorney</option>
+              <option value="tax_document">Tax Document</option>
+              <option value="investment">Investment</option>
+              <option value="loan">Loan</option>
+              <option value="contract">Contract</option>
+              <option value="other">Other</option>
+            </select>
+            {errors.category && (
+              <p className="mt-1 text-sm text-red-600 flex items-center gap-1">
+                <AlertCircle className="w-4 h-4" />
+                {errors.category}
+              </p>
+            )}
+          </div>
+
+          <div>
+            <InputWithLabel
+              label="Title *"
+              placeholder="Enter document title"
+              value={formData.title}
+              onChange={(e) => handleInputChange("title", e.target.value)}
+              error={errors.title}
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <InputWithLabel
+                label="Document Date"
+                type="date"
+                value={formData.documentDate}
+                onChange={(e) =>
+                  handleInputChange("documentDate", e.target.value)
+                }
+              />
+            </div>
+
+            <div>
+              <InputWithLabel
+                label="Effective Date"
+                type="date"
+                value={formData.effectiveDate}
+                onChange={(e) =>
+                  handleInputChange("effectiveDate", e.target.value)
+                }
+              />
+            </div>
+
+            <div>
+              <InputWithLabel
+                label="Expiration Date"
+                type="date"
+                value={formData.expirationDate}
+                onChange={(e) =>
+                  handleInputChange("expirationDate", e.target.value)
+                }
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <InputWithLabel
+                label="Attorney Name"
+                placeholder="Enter attorney name"
+                value={formData.attorneyName}
+                onChange={(e) =>
+                  handleInputChange("attorneyName", e.target.value)
+                }
+              />
+            </div>
+
+            <div>
+              <InputWithLabel
+                label="Attorney Contact"
+                placeholder="Enter attorney contact"
+                value={formData.attorneyContact}
+                onChange={(e) =>
+                  handleInputChange("attorneyContact", e.target.value)
+                }
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Description (Optional)
+            </label>
+            <textarea
+              placeholder="Add description..."
+              value={formData.description}
+              onChange={(e) =>
+                handleInputChange("description", e.target.value)
+              }
+              className="w-full px-4 py-3 bg-blue-50/40 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+              rows={3}
+            />
+          </div>
+
+          <div className="flex gap-3 justify-end pt-4 border-t border-gray-200">
+            <Button variant="outline" onClick={onClose} disabled={loading}>
+              Cancel
+            </Button>
+            <Button onClick={handleSubmit} isLoading={loading}>
+              {editingItem ? "Update" : "Upload"} Document
+            </Button>
+          </div>
+        </div>
+      </div>
+    </Dialog>
+  );
+};
+
+export default LegalFinancialInfoModal;

@@ -10,10 +10,11 @@ import Image from 'next/image';
 import QRCode from 'react-qr-code';
 import { X, Plus } from 'lucide-react';
 import { TrifoldLayoutProps } from './types';
-import { createThemedColors } from './utils';
+import { createThemedColors, lightenColor } from './utils';
 import EditableField from '../EditableField';
 import EditableImage from '../EditableImage';
 import { isDarkBackground } from '../backgroundColors';
+import { getAdaptiveColorScheme } from './colorAdaptation';
 
 interface EditableClassicLayoutProps extends TrifoldLayoutProps {
   onFieldChange: (path: string, value: string) => void;
@@ -51,6 +52,12 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
   const headingFont = config?.fonts?.heading || "'Playfair Display', serif";
   const bodyFont = config?.fonts?.body || "'Open Sans', sans-serif";
 
+  // Create adaptive color scheme based on background color
+  const adaptiveColors = React.useMemo(() => {
+    const bgColor = backgroundColor || config?.colorScheme?.background || '#FAFAF7';
+    return getAdaptiveColorScheme(bgColor);
+  }, [backgroundColor, config]);
+
   const getFieldFormatting = (path: string) => {
     return formatting[path] || {};
   };
@@ -71,12 +78,14 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
             <div 
               className="trifold-panel" 
               style={{ 
-                padding: '0.5in 0.4in', 
-                background: (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender')
-                  ? config.colorScheme.background
-                  : `linear-gradient(135deg, ${elegantColors.creamLight} 0%, ${elegantColors.cream} 100%)`,
-                borderRight: '2px solid rgba(224, 213, 192, 0.6)',
-                boxShadow: 'inset 0 0 20px rgba(0,0,0,0.02)',
+                padding: '0.58in 0.48in', 
+                background: backgroundColor 
+                  ? adaptiveColors.cardBg
+                  : (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender')
+                    ? config.colorScheme.background
+                    : adaptiveColors.cardBg,
+                borderRight: `1px solid ${adaptiveColors.border}`,
+                boxShadow: adaptiveColors.shadow,
                 display: 'flex',
                 flexDirection: 'column',
                 justifyContent: 'center',
@@ -94,12 +103,13 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                   style={{ 
                     fontFamily: headingFont, 
                     fontSize: '20pt', 
-                    color: elegantColors.brownDark, 
-                    marginBottom: '0.3in', 
-                    fontWeight: '700',
+                    color: adaptiveColors.text.heading, 
+                    marginBottom: '0.38in', 
+                    fontWeight: '600',
                     textAlign: 'center',
-                    borderBottom: '2px solid ' + elegantColors.brownAccent,
+                    borderBottom: `1px solid ${adaptiveColors.border}`,
                     paddingBottom: '0.15in',
+                    letterSpacing: '0.4px',
                     display: 'block'
                   }}
                   placeholder="Final Resting Place"
@@ -114,9 +124,9 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                   style={{ 
                     fontSize: '12pt', 
                     lineHeight: '1.8', 
-                    color: elegantColors.textDark, 
+                    color: adaptiveColors.text.label, 
                     textAlign: 'center', 
-                    marginBottom: '0.2in', 
+                    marginBottom: '0.28in', 
                     fontFamily: headingFont, 
                     fontWeight: '600',
                     display: 'block'
@@ -133,9 +143,9 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                   style={{ 
                     fontSize: '10pt', 
                     lineHeight: '1.6', 
-                    color: elegantColors.textMedium, 
+                    color: adaptiveColors.text.label, 
                     textAlign: 'center', 
-                    marginBottom: '0.25in', 
+                    marginBottom: '0.33in', 
                     fontFamily: bodyFont,
                     display: 'block'
                   }}
@@ -143,12 +153,12 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                   readOnly={readOnly}
                 />
                 <div style={{ 
-                  background: `linear-gradient(135deg, ${elegantColors.creamOffWhite} 0%, ${elegantColors.creamLight} 100%)`,
-                  padding: '0.25in', 
-                  borderRadius: '8px', 
-                  marginBottom: '0.2in', 
-                  border: `2px solid ${elegantColors.brownAccent}`,
-                  boxShadow: '0 4px 12px rgba(0,0,0,0.08)',
+                  background: adaptiveColors.cardBg,
+                  padding: '0.33in', 
+                  borderRadius: '10px', 
+                  marginBottom: '0.28in', 
+                  border: `1px solid ${adaptiveColors.border}`,
+                  boxShadow: adaptiveColors.shadow,
                   textAlign: 'center'
                 }}>
                   <EditableField
@@ -160,7 +170,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                     multiline
                     style={{ 
                       fontSize: '10pt', 
-                      color: elegantColors.textDark, 
+                      color: adaptiveColors.text.body, 
                       textAlign: 'center', 
                       lineHeight: '1.6', 
                       fontFamily: bodyFont,
@@ -181,12 +191,12 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                   style={{ 
                     fontSize: '11pt', 
                     fontStyle: 'italic', 
-                    color: elegantColors.brownMedium, 
+                    color: adaptiveColors.text.body, 
                     textAlign: 'center', 
-                    marginBottom: '0.2in', 
+                    marginBottom: '0.28in', 
                     fontFamily: headingFont, 
                     lineHeight: '1.8',
-                    borderTop: '1px solid ' + elegantColors.brownAccent,
+                    borderTop: `1px solid ${adaptiveColors.border}`,
                     paddingTop: '0.15in',
                     display: 'block'
                   }}
@@ -196,20 +206,21 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
               </div>
               {/* QR Code section - not editable */}
               <div style={{ 
-                backgroundColor: elegantColors.creamOffWhite, 
-                padding: '0.2in', 
-                borderRadius: '6px', 
+                backgroundColor: adaptiveColors.cardBg, 
+                padding: '0.28in', 
+                borderRadius: '8px', 
                 marginTop: 'auto',
-                border: `2px solid ${elegantColors.brownAccent}`, 
-                textAlign: 'center' 
+                border: `1px dashed ${adaptiveColors.border}`, 
+                textAlign: 'center',
+                boxShadow: adaptiveColors.shadow
               }}>
-                <p style={{ fontSize: '9pt', color: elegantColors.brownDark, fontWeight: '600', marginBottom: '0.1in', fontFamily: headingFont }}>View Online Memorial</p>
-                <div style={{ width: '1.2in', height: '1.2in', margin: '0 auto', display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'white', padding: '0.1in', borderRadius: '6px', border: `2px solid ${elegantColors.brownAccent}` }}>
+                <p style={{ fontSize: '9pt', color: adaptiveColors.text.heading, fontWeight: '600', marginBottom: '0.1in', fontFamily: headingFont, letterSpacing: '0.3px' }}>View Online Memorial</p>
+                <div style={{ width: '1.2in', height: '1.2in', margin: '0 auto', display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'white', padding: '0.1in', borderRadius: '6px', border: '1px solid rgba(214, 180, 106, 0.5)', boxShadow: '0 2px 8px rgba(0,0,0,0.06)' }}>
                   <QRCode value={memorialUrl} size={96} style={{ height: "auto", maxWidth: "100%", width: "100%" }} viewBox={`0 0 256 256`} fgColor={elegantColors.brownDark} bgColor="#FFFFFF" />
                 </div>
                 <p style={{ fontSize: '7pt', color: elegantColors.textMedium, marginTop: '0.05in', fontFamily: bodyFont }}>Scan to view online</p>
               </div>
-              <div style={{ textAlign: 'center', paddingTop: '0.15in', marginTop: '0.2in', borderTop: `1px solid ${elegantColors.brownAccent}` }}>
+              <div style={{ textAlign: 'center', paddingTop: '0.15in', marginTop: '0.28in', borderTop: '1px solid rgba(214, 180, 106, 0.5)' }}>
                 <Image src="/img/logo-new.png" alt="My Life, My Story" width={50} height={25} style={{ objectFit: 'contain', margin: '0 auto' }} />
                 <p style={{ fontSize: '6pt', color: elegantColors.textMedium, marginTop: '2pt', fontFamily: bodyFont }}>Created with My Life, My Story</p>
               </div>
@@ -219,11 +230,13 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
             <div 
               className="trifold-panel" 
               style={{ 
-                padding: '0.5in 0.4in', 
-                backgroundColor: (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender')
-                  ? config.colorScheme.background
-                  : elegantColors.cream, 
-                borderRight: '2px solid #E0D5C0',
+                padding: '0.58in 0.48in', 
+                backgroundColor: backgroundColor 
+                  ? adaptiveColors.cardBg
+                  : (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender')
+                    ? config.colorScheme.background
+                    : adaptiveColors.cardBg, 
+                borderRight: `1px solid ${adaptiveColors.border}`,
                 display: 'flex',
                 flexDirection: 'column',
                 justifyContent: 'flex-start'
@@ -238,12 +251,13 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                 style={{
                   fontFamily: headingFont,
                   fontSize: '22pt',
-                  color: elegantColors.brownDark,
-                  marginBottom: '0.3in',
+                  color: adaptiveColors.text.heading,
+                  marginBottom: '0.38in',
                   textAlign: 'center',
-                  fontWeight: '700',
-                  borderBottom: '2px solid ' + elegantColors.brownAccent,
+                  fontWeight: '600',
+                  borderBottom: `1px solid ${adaptiveColors.border}`,
                   paddingBottom: '0.15in',
+                  letterSpacing: '0.5px',
                   display: 'block'
                 }}
                 placeholder="Order of Service"
@@ -251,15 +265,15 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
               />
               
               <div style={{ 
-                background: `linear-gradient(135deg, ${elegantColors.creamLight} 0%, ${elegantColors.cream} 100%)`,
-                padding: '0.3in', 
-                borderRadius: '8px', 
-                border: `2px solid ${elegantColors.brownAccent}`,
-                boxShadow: '0 4px 12px rgba(0,0,0,0.08)',
-                marginBottom: '0.2in' 
+                background: adaptiveColors.cardBg,
+                padding: '0.38in', 
+                borderRadius: '10px', 
+                border: `1px solid ${adaptiveColors.border}`,
+                boxShadow: adaptiveColors.shadow,
+                marginBottom: '0.28in' 
               }}>
                 <div style={{ marginBottom: '0.15in' }}>
-                  <span style={{ color: elegantColors.brownDark, fontFamily: headingFont, fontWeight: '600' }}>Date: </span>
+                  <span style={{ color: adaptiveColors.text.label, fontFamily: headingFont, fontWeight: '600' }}>Date: </span>
                   <EditableField
                     value={content.page1.section2.date || ''}
                     onChange={(value) => onFieldChange('page1.section2.date', value)}
@@ -272,7 +286,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                   />
                 </div>
                 <div style={{ marginBottom: '0.15in' }}>
-                  <span style={{ color: elegantColors.brownDark, fontFamily: headingFont, fontWeight: '600' }}>Visitation: </span>
+                  <span style={{ color: '#6B7280', fontFamily: headingFont, fontWeight: '600' }}>Visitation: </span>
                   <EditableField
                     value={content.page1.section2.visitation || ''}
                     onChange={(value) => onFieldChange('page1.section2.visitation', value)}
@@ -285,7 +299,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                   />
                 </div>
                 <div style={{ marginBottom: '0.15in' }}>
-                  <span style={{ color: elegantColors.brownDark, fontFamily: headingFont, fontWeight: '600' }}>Service: </span>
+                  <span style={{ color: '#6B7280', fontFamily: headingFont, fontWeight: '600' }}>Service: </span>
                   <EditableField
                     value={content.page1.section2.service || ''}
                     onChange={(value) => onFieldChange('page1.section2.service', value)}
@@ -298,7 +312,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                   />
                 </div>
                 <div>
-                  <span style={{ color: elegantColors.brownDark, fontFamily: headingFont, fontWeight: '600' }}>Location: </span>
+                  <span style={{ color: '#6B7280', fontFamily: headingFont, fontWeight: '600' }}>Location: </span>
                   <EditableField
                     value={content.page1.section2.location || ''}
                     onChange={(value) => onFieldChange('page1.section2.location', value)}
@@ -306,7 +320,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                     formatting={getFieldFormatting('page1.section2.location')}
                     isEditing={activeField === 'page1.section2.location'}
                     multiline
-                    style={{ fontFamily: bodyFont, fontSize: '10pt', color: elegantColors.textDark, display: 'block', marginTop: '0.05in' }}
+                    style={{ fontFamily: bodyFont, fontSize: '10pt', color: adaptiveColors.text.body, display: 'block', marginTop: '0.05in' }}
                     placeholder="Location"
                     readOnly={readOnly}
                   />
@@ -316,18 +330,18 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
               {/* Event List */}
               {content.page1.section2.eventList?.map((event: any, index: number) => (
                 <div key={index} className="group" style={{ 
-                  marginBottom: '0.15in', 
-                  padding: '0.15in', 
-                  background: `linear-gradient(90deg, ${index % 2 === 0 ? elegantColors.cream : elegantColors.creamLight} 0%, ${index % 2 === 0 ? elegantColors.creamLight : elegantColors.cream} 100%)`,
-                  borderRadius: '6px', 
-                  borderLeft: `4px solid ${elegantColors.brownAccent}`,
-                  boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
+                  marginBottom: '0.23in', 
+                  padding: '0.23in', 
+                  background: adaptiveColors.cardBg,
+                  borderRadius: '8px', 
+                  borderLeft: `3px solid ${adaptiveColors.border}`,
+                  boxShadow: adaptiveColors.shadow,
                   position: 'relative' 
                 }}>
                   {onRemoveEvent && !readOnly && (
                     <button
                       onClick={() => onRemoveEvent(index)}
-                      className="absolute top-1 right-1 w-6 h-6 flex items-center justify-center text-red-500 hover:text-red-700 hover:bg-red-50 rounded transition-all duration-200 z-10 opacity-0 group-hover:opacity-100"
+                      className="absolute top-1 right-1 w-6 h-6 flex items-center justify-center text-red-400 hover:text-red-600 rounded transition-all duration-200 z-10 opacity-0 group-hover:opacity-100"
                       style={{
                         backgroundColor: 'transparent',
                         border: 'none',
@@ -349,7 +363,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                     onFocus={() => onFieldFocus?.(`page1.section2.eventList.${index}.label`)}
                     formatting={getFieldFormatting(`page1.section2.eventList.${index}.label`)}
                     isEditing={activeField === `page1.section2.eventList.${index}.label`}
-                    style={{ fontFamily: headingFont, fontSize: '11pt', fontWeight: '600', color: elegantColors.brownDark, marginBottom: '0.05in', display: 'block', paddingRight: onRemoveEvent ? '30px' : '0' }}
+                    style={{ fontFamily: headingFont, fontSize: '11pt', fontWeight: '600', color: adaptiveColors.text.heading, marginBottom: '0.05in', display: 'block', paddingRight: onRemoveEvent ? '30px' : '0', letterSpacing: '0.3px' }}
                     placeholder="Event Label"
                     readOnly={readOnly}
                   />
@@ -363,7 +377,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                     onFocus={() => onFieldFocus?.(`page1.section2.eventList.${index}.description`)}
                     formatting={getFieldFormatting(`page1.section2.eventList.${index}.description`)}
                     isEditing={activeField === `page1.section2.eventList.${index}.description`}
-                    style={{ fontFamily: bodyFont, fontSize: '9pt', color: elegantColors.textMedium, paddingLeft: '0.125in', display: 'block' }}
+                    style={{ fontFamily: bodyFont, fontSize: '9pt', color: adaptiveColors.text.body, paddingLeft: '0.125in', display: 'block' }}
                     placeholder="Event Description"
                     readOnly={readOnly}
                   />
@@ -372,7 +386,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
               {onAddEvent && !readOnly && (
                 <button
                   onClick={onAddEvent}
-                  className="mt-2 flex items-center justify-center gap-1.5 text-green-600 hover:text-green-700 hover:bg-green-50 rounded transition-all duration-200 w-full py-1"
+                  className="mt-2 flex items-center justify-center gap-1.5 rounded transition-all duration-200 w-full py-1"
                   style={{
                     backgroundColor: 'transparent',
                     border: 'none',
@@ -380,7 +394,8 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                     padding: '6px',
                     fontSize: '10pt',
                     fontWeight: '600',
-                    fontFamily: bodyFont
+                    fontFamily: bodyFont,
+                    color: '#059669'
                   }}
                   title="Add event"
                 >
@@ -395,9 +410,9 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                   <div key={index} className="group" style={{ 
                     marginBottom: '0.05in', 
                     padding: '0.05in 0.08in', 
-                    backgroundColor: elegantColors.creamLight, 
+                    backgroundColor: adaptiveColors.cardBg, 
                     borderRadius: '4px', 
-                    border: `1px solid ${elegantColors.brownAccent}30`,
+                    border: `1px solid ${adaptiveColors.borderSubtle}`,
                     position: 'relative',
                     display: 'flex',
                     alignItems: 'center',
@@ -406,7 +421,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                     {onRemovePallbearer && !readOnly && (content.page1.section2.pallbearers?.length || 0) > 1 && (
                       <button
                         onClick={() => onRemovePallbearer(index)}
-                        className="w-6 h-6 flex items-center justify-center text-red-500 hover:text-red-700 hover:bg-red-50 rounded transition-all duration-200 flex-shrink-0 opacity-0 group-hover:opacity-100"
+                        className="w-6 h-6 flex items-center justify-center text-red-400 hover:text-red-600 rounded transition-all duration-200 flex-shrink-0 opacity-0 group-hover:opacity-100"
                         style={{
                           backgroundColor: 'transparent',
                           border: 'none',
@@ -430,7 +445,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                       isEditing={activeField === `page1.section2.pallbearers.${index}`}
                       style={{ 
                         fontSize: '9pt', 
-                        color: elegantColors.textMedium, 
+                        color: adaptiveColors.text.body, 
                         textAlign: 'left', 
                         lineHeight: '1.2', 
                         fontFamily: bodyFont,
@@ -446,7 +461,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                 {onAddPallbearer && !readOnly && (
                   <button
                     onClick={onAddPallbearer}
-                    className="mt-2 flex items-center justify-center gap-1.5 text-green-600 hover:text-green-700 hover:bg-green-50 rounded transition-all duration-200 w-full py-1"
+                    className="mt-2 flex items-center justify-center gap-1.5 rounded transition-all duration-200 w-full py-1"
                     style={{
                       backgroundColor: 'transparent',
                       border: 'none',
@@ -454,7 +469,8 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                       padding: '6px',
                       fontSize: '10pt',
                       fontWeight: '600',
-                      fontFamily: bodyFont
+                      fontFamily: bodyFont,
+                      color: '#059669'
                     }}
                     title="Add pallbearer"
                   >
@@ -469,9 +485,9 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
             <div 
               className="trifold-panel" 
               style={{ 
-                padding: '0.5in 0.4in', 
+                padding: '0.58in 0.48in', 
                 background: backgroundColor 
-                  ? backgroundColor 
+                  ? `linear-gradient(180deg, ${adaptiveColors.cardBg} 0%, ${adaptiveColors.mainBg} 100%)`
                   : (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender')
                     ? `linear-gradient(180deg, #FFFFFF 0%, ${config.colorScheme.primary} 100%)`
                     : `linear-gradient(180deg, ${elegantColors.brownMedium} 0%, ${elegantColors.brownDark} 100%)`, 
@@ -507,9 +523,9 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                   borderRadius: '8px',
                   border: (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender')
                     ? `4px solid ${config.colorScheme.accent}`
-                    : `4px solid ${elegantColors.creamOffWhite}`,
+                    : '2px solid rgba(255, 255, 255, 0.3)',
                   marginBottom: '0.15in',
-                  boxShadow: '0 15px 40px rgba(0,0,0,0.3), 0 5px 15px rgba(0,0,0,0.2)',
+                  boxShadow: '0 4px 12px rgba(0,0,0,0.25)',
                   transition: 'transform 0.3s ease',
                 }}
                 placeholder="Click to upload front cover image"
@@ -533,6 +549,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                   textShadow: (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender')
                     ? '0 1px 3px rgba(255,255,255,0.5)'
                     : '1px 1px 2px rgba(0,0,0,0.1)',
+                  letterSpacing: '0.6px',
                   display: 'block'
                 }}
                 placeholder="Name"
@@ -660,7 +677,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
         >
           <div className="trifold-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', height: '100%', width: '100%' }}>
             {/* Panel 1 - Left (Obituary / Life Story) */}
-            <div className="trifold-panel" style={{ padding: '0.5in', backgroundColor: elegantColors.creamLight, borderRight: '1px solid #E0D5C0' }}>
+            <div className="trifold-panel" style={{ padding: '0.58in 0.48in', backgroundColor: adaptiveColors.cardBg, borderRight: `1px solid ${adaptiveColors.border}` }}>
               <EditableField
                 value={content.page2.section1.heading || ''}
                 onChange={(value) => onFieldChange('page2.section1.heading', value)}
@@ -688,10 +705,10 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                   height={150}
                   onClick={() => onImageClick?.('page2.section1.bgImg1')}
                   style={{
-                    border: `3px solid ${elegantColors.creamLight}`,
+                    border: '2px solid rgba(214, 180, 106, 0.4)',
                     borderRadius: '0',
                     height: '1.25in',
-                    boxShadow: '0 2px 4px rgba(62, 39, 35, 0.15)',
+                    boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
                     marginBottom: content.page2.section1.bgImg2 ? '0.15in' : '0',
                   }}
                   placeholder="Click to upload image 1"
@@ -704,10 +721,10 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                   height={150}
                   onClick={() => onImageClick?.('page2.section1.bgImg2')}
                   style={{
-                    border: `3px solid ${elegantColors.creamLight}`,
+                    border: '2px solid rgba(214, 180, 106, 0.4)',
                     borderRadius: '0',
                     height: '1.25in',
-                    boxShadow: '0 2px 4px rgba(62, 39, 35, 0.15)',
+                    boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
                   }}
                   placeholder="Click to upload image 2"
                   readOnly={readOnly}
@@ -724,8 +741,8 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                   fontSize: '10pt', 
                   lineHeight: '1.6', 
                   textAlign: 'justify', 
-                  color: elegantColors.textDark, 
-                  marginBottom: '0.25in', 
+                  color: adaptiveColors.text.body, 
+                  marginBottom: '0.33in', 
                   fontFamily: bodyFont,
                   display: 'block'
                 }}
@@ -735,7 +752,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
             </div>
 
             {/* Panel 2 - Center (Poem / Scripture) */}
-            <div className="trifold-panel" style={{ padding: '0.5in', backgroundColor: elegantColors.creamOffWhite, borderRight: '1px solid #E0D5C0' }}>
+            <div className="trifold-panel" style={{ padding: '0.58in 0.48in', backgroundColor: adaptiveColors.cardBg, borderRight: `1px solid ${adaptiveColors.border}` }}>
               <div style={{ 
                 height: '100%', 
                 display: 'flex', 
@@ -752,8 +769,8 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                   isEditing={activeField === 'page2.section3.title'}
                   style={{
                     fontSize: '20pt',
-                    color: elegantColors.brownDark,
-                    marginBottom: '0.2in',
+                    color: adaptiveColors.text.heading,
+                    marginBottom: '0.28in',
                     fontFamily: headingFont,
                     fontWeight: '600',
                     letterSpacing: '0.5px',
@@ -772,10 +789,10 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                   style={{
                     fontSize: '10pt',
                     lineHeight: '1.8',
-                    color: elegantColors.textDark,
+                    color: adaptiveColors.text.body,
                     fontFamily: bodyFont,
                     whiteSpace: 'pre-line',
-                    marginBottom: '0.15in',
+                    marginBottom: '0.23in',
                     display: 'block',
                     width: '100%'
                   }}
@@ -808,7 +825,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
             </div>
 
             {/* Panel 3 - Right (Family Acknowledgments) */}
-            <div className="trifold-panel" style={{ padding: '0.5in', backgroundColor: elegantColors.creamLight }}>
+            <div className="trifold-panel" style={{ padding: '0.58in 0.48in', backgroundColor: adaptiveColors.cardBg }}>
               <EditableField
                 value={content.page2.section2.heading || ''}
                 onChange={(value) => onFieldChange('page2.section2.heading', value)}
@@ -840,8 +857,8 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                     fontSize: '10pt', 
                     fontStyle: 'italic', 
                     textAlign: 'center', 
-                    color: elegantColors.textMedium, 
-                    marginBottom: '0.25in', 
+                    color: adaptiveColors.text.label, 
+                    marginBottom: '0.33in', 
                     padding: '0 0.25in', 
                     fontFamily: headingFont, 
                     lineHeight: '1.6',
@@ -863,15 +880,15 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                     height: '2in',
                     margin: '0 auto',
                     borderRadius: '0',
-                    boxShadow: '0 4px 6px rgba(62, 39, 35, 0.2)',
-                    border: `2px solid ${elegantColors.brownAccent}60`,
+                    boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
+                    border: '2px solid rgba(214, 180, 106, 0.5)',
                   }}
                   placeholder="Click to upload family image"
                   readOnly={readOnly}
                 />
               </div>
               {content.page1.section2.acknowledgement && (
-                <div style={{ backgroundColor: elegantColors.creamOffWhite, padding: '0.2in', borderRadius: '0', marginBottom: '0.2in', border: `1px solid ${elegantColors.brownAccent}40` }}>
+                <div style={{ backgroundColor: '#FAFAF7', padding: '0.28in', borderRadius: '0', marginBottom: '0.28in', border: '1px solid rgba(214, 180, 106, 0.4)' }}>
                   <EditableField
                     value={content.page1.section2.acknowledgement || ''}
                     onChange={(value) => onFieldChange('page1.section2.acknowledgement', value)}
@@ -882,7 +899,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                     style={{ 
                       fontSize: '9pt', 
                       lineHeight: '1.6', 
-                      color: elegantColors.textDark, 
+                      color: adaptiveColors.text.body, 
                       textAlign: 'center', 
                       fontFamily: bodyFont,
                       display: 'block'
@@ -892,8 +909,8 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                 </div>
               )}
               {content.page1.section2.survivedBy && (
-                <div style={{ backgroundColor: elegantColors.creamOffWhite, padding: '0.2in', borderRadius: '0', marginBottom: '0.2in', border: `1px solid ${elegantColors.brownAccent}40` }}>
-                  <h3 style={{ fontSize: '14pt', color: elegantColors.brownDark, marginBottom: '0.125in', textAlign: 'center', fontFamily: headingFont, fontWeight: '600' }}>Survived By</h3>
+                <div style={{ backgroundColor: '#FAFAF7', padding: '0.28in', borderRadius: '0', marginBottom: '0.28in', border: '1px solid rgba(214, 180, 106, 0.4)' }}>
+                  <h3 style={{ fontSize: '14pt', color: '#1F2937', marginBottom: '0.125in', textAlign: 'center', fontFamily: headingFont, fontWeight: '600', letterSpacing: '0.3px' }}>Survived By</h3>
                   <EditableField
                     value={content.page1.section2.survivedBy || ''}
                     onChange={(value) => onFieldChange('page1.section2.survivedBy', value)}
@@ -915,8 +932,8 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                 </div>
               )}
               {content.page1.section2.precededBy && (
-                <div style={{ backgroundColor: elegantColors.creamOffWhite, padding: '0.2in', borderRadius: '0', marginTop: '0.2in', border: `1px solid ${elegantColors.brownAccent}40` }}>
-                  <h3 style={{ fontSize: '14pt', color: elegantColors.brownDark, marginBottom: '0.125in', textAlign: 'center', fontFamily: headingFont, fontWeight: '600' }}>Preceded in Death By</h3>
+                <div style={{ backgroundColor: '#FAFAF7', padding: '0.28in', borderRadius: '0', marginTop: '0.28in', border: '1px solid rgba(214, 180, 106, 0.4)' }}>
+                  <h3 style={{ fontSize: '14pt', color: '#1F2937', marginBottom: '0.125in', textAlign: 'center', fontFamily: headingFont, fontWeight: '600', letterSpacing: '0.3px' }}>Preceded in Death By</h3>
                   <EditableField
                     value={content.page1.section2.precededBy || ''}
                     onChange={(value) => onFieldChange('page1.section2.precededBy', value)}

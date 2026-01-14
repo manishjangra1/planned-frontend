@@ -705,211 +705,258 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                     field: 'location',
                     render: (useDragDrop: boolean) => null, // Handled inside date box
                   },
+                  {
+                    field: 'eventList',
+                    render: (useDragDrop: boolean) => {
+                      const eventListContent = (
+                        <>
+                          {content.page1.section2.eventList && content.page1.section2.eventList.length > 0 && (
+                            <DndContext
+                              sensors={sensors}
+                              collisionDetection={closestCenter}
+                              onDragEnd={(e) => handleArrayDragEnd(e, 'page1.section2.eventList', content.page1.section2.eventList || [])}
+                            >
+                              <SortableContext
+                                items={(content.page1.section2.eventList || []).map((_, idx) => `eventList.${idx}`)}
+                                strategy={verticalListSortingStrategy}
+                              >
+                                {(content.page1.section2.eventList || []).map((event: any, index: number) => {
+                                  const eventId = `eventList.${index}`;
+                                  return (
+                                    <DraggableField
+                                      key={eventId}
+                                      id={eventId}
+                                      value=""
+                                      onChange={() => {}}
+                                      readOnly={readOnly}
+                                      style={{ marginBottom: '0.23in' }}
+                                    >
+                                      <div className="group" style={{ 
+                                        padding: '0.23in', 
+                                        background: adaptiveColors.cardBg,
+                                        borderRadius: '8px', 
+                                        borderLeft: `3px solid ${adaptiveColors.border}`,
+                                        boxShadow: adaptiveColors.shadow,
+                                        position: 'relative' 
+                                      }}>
+                                        {onRemoveEvent && !readOnly && (
+                                          <button
+                                            onClick={() => onRemoveEvent(index)}
+                                            className="absolute top-1 right-1 w-6 h-6 flex items-center justify-center text-red-400 hover:text-red-600 rounded transition-all duration-200 z-10 opacity-0 group-hover:opacity-100"
+                                            style={{
+                                              backgroundColor: 'transparent',
+                                              border: 'none',
+                                              cursor: 'pointer',
+                                              padding: 0
+                                            }}
+                                            title="Remove event"
+                                          >
+                                            <X className="w-4 h-4" />
+                                          </button>
+                                        )}
+                                        <EditableField
+                                          value={event.label || ''}
+                                          onChange={(value) => {
+                                            const newEventList = [...(content.page1.section2.eventList || [])];
+                                            newEventList[index] = { ...newEventList[index], label: value };
+                                            onFieldChange('page1.section2.eventList', JSON.stringify(newEventList));
+                                          }}
+                                          onFocus={() => onFieldFocus?.(`page1.section2.eventList.${index}.label`)}
+                                          formatting={getFieldFormatting(`page1.section2.eventList.${index}.label`)}
+                                          isEditing={activeField === `page1.section2.eventList.${index}.label`}
+                                          style={{ fontFamily: headingFont, fontSize: '11pt', fontWeight: '600', color: adaptiveColors.text.heading, marginBottom: '0.05in', display: 'block', paddingRight: onRemoveEvent ? '30px' : '0', letterSpacing: '0.3px' }}
+                                          placeholder="Event Label"
+                                          readOnly={readOnly}
+                                        />
+                                        <EditableField
+                                          value={event.description || ''}
+                                          onChange={(value) => {
+                                            const newEventList = [...(content.page1.section2.eventList || [])];
+                                            newEventList[index] = { ...newEventList[index], description: value };
+                                            onFieldChange('page1.section2.eventList', JSON.stringify(newEventList));
+                                          }}
+                                          onFocus={() => onFieldFocus?.(`page1.section2.eventList.${index}.description`)}
+                                          formatting={getFieldFormatting(`page1.section2.eventList.${index}.description`)}
+                                          isEditing={activeField === `page1.section2.eventList.${index}.description`}
+                                          style={{ fontFamily: bodyFont, fontSize: '9pt', color: adaptiveColors.text.body, paddingLeft: '0.125in', display: 'block' }}
+                                          placeholder="Event Description"
+                                          readOnly={readOnly}
+                                        />
+                                      </div>
+                                    </DraggableField>
+                                  );
+                                })}
+                              </SortableContext>
+                            </DndContext>
+                          )}
+                          {onAddEvent && !readOnly && (
+                            <button
+                              onClick={onAddEvent}
+                              className="mt-2 flex items-center justify-center gap-1.5 rounded transition-all duration-200 w-full py-1"
+                              style={{
+                                backgroundColor: 'transparent',
+                                border: 'none',
+                                cursor: 'pointer',
+                                padding: '6px',
+                                fontSize: '10pt',
+                                fontWeight: '600',
+                                fontFamily: bodyFont,
+                                color: '#059669'
+                              }}
+                              title="Add event"
+                            >
+                              <Plus className="w-4 h-4" />
+                              <span>Add Event</span>
+                            </button>
+                          )}
+                        </>
+                      );
+
+                      if (useDragDrop) {
+                        const fieldId = createFieldId('page1', 'section2', 'eventList');
+                        return (
+                          <DraggableField
+                            id={fieldId}
+                            value=""
+                            onChange={() => {}}
+                            readOnly={readOnly}
+                            style={{ marginBottom: '0.2in' }}
+                          >
+                            {eventListContent}
+                          </DraggableField>
+                        );
+                      }
+
+                      return eventListContent;
+                    },
+                  },
+                  {
+                    field: 'pallbearers',
+                    render: (useDragDrop: boolean) => {
+                      const pallbearersContent = (
+                        <>
+                          {(content.page1.section2.pallbearers || ['']).length > 0 && (
+                            <DndContext
+                              sensors={sensors}
+                              collisionDetection={closestCenter}
+                              onDragEnd={(e) => handleArrayDragEnd(e, 'page1.section2.pallbearers', content.page1.section2.pallbearers || [''])}
+                            >
+                              <SortableContext
+                                items={(content.page1.section2.pallbearers || ['']).map((_, idx) => `pallbearers.${idx}`)}
+                                strategy={verticalListSortingStrategy}
+                              >
+                                {(content.page1.section2.pallbearers || ['']).map((pallbearer: string, index: number) => {
+                                  const pallbearerId = `pallbearers.${index}`;
+                                  return (
+                                    <DraggableField
+                                      key={pallbearerId}
+                                      id={pallbearerId}
+                                      value=""
+                                      onChange={() => {}}
+                                      readOnly={readOnly}
+                                      style={{ marginBottom: '0.05in' }}
+                                    >
+                                      <div className="group" style={{ 
+                                        padding: '0.05in 0.08in', 
+                                        backgroundColor: adaptiveColors.cardBg, 
+                                        borderRadius: '4px', 
+                                        border: `1px solid ${adaptiveColors.borderSubtle}`,
+                                        position: 'relative',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        gap: '0.05in'
+                                      }}>
+                                        {onRemovePallbearer && !readOnly && (content.page1.section2.pallbearers?.length || 0) > 1 && (
+                                          <button
+                                            onClick={() => onRemovePallbearer(index)}
+                                            className="w-6 h-6 flex items-center justify-center text-red-400 hover:text-red-600 rounded transition-all duration-200 flex-shrink-0 opacity-0 group-hover:opacity-100"
+                                            style={{
+                                              backgroundColor: 'transparent',
+                                              border: 'none',
+                                              cursor: 'pointer',
+                                              padding: 0
+                                            }}
+                                            title="Remove pallbearer"
+                                          >
+                                            <X className="w-4 h-4" />
+                                          </button>
+                                        )}
+                                        <EditableField
+                                          value={pallbearer || ''}
+                                          onChange={(value) => {
+                                            const newPallbearers = [...(content.page1.section2.pallbearers || [''])];
+                                            newPallbearers[index] = value;
+                                            onFieldChange('page1.section2.pallbearers', JSON.stringify(newPallbearers));
+                                          }}
+                                          onFocus={() => onFieldFocus?.(`page1.section2.pallbearers.${index}`)}
+                                          formatting={getFieldFormatting(`page1.section2.pallbearers.${index}`)}
+                                          isEditing={activeField === `page1.section2.pallbearers.${index}`}
+                                          style={{ 
+                                            fontSize: '9pt', 
+                                            color: adaptiveColors.text.body, 
+                                            textAlign: 'left', 
+                                            lineHeight: '1.2', 
+                                            fontFamily: bodyFont,
+                                            flex: 1,
+                                            margin: 0,
+                                            padding: 0
+                                          }}
+                                          placeholder={`Pallbearer ${index + 1}`}
+                                          readOnly={readOnly}
+                                        />
+                                      </div>
+                                    </DraggableField>
+                                  );
+                                })}
+                              </SortableContext>
+                            </DndContext>
+                          )}
+                          {onAddPallbearer && !readOnly && (
+                            <button
+                              onClick={onAddPallbearer}
+                              className="mt-2 flex items-center justify-center gap-1.5 rounded transition-all duration-200 w-full py-1"
+                              style={{
+                                backgroundColor: 'transparent',
+                                border: 'none',
+                                cursor: 'pointer',
+                                padding: '6px',
+                                fontSize: '10pt',
+                                fontWeight: '600',
+                                fontFamily: bodyFont,
+                                color: '#059669'
+                              }}
+                              title="Add pallbearer"
+                            >
+                              <Plus className="w-4 h-4" />
+                              <span>Add Pallbearer</span>
+                            </button>
+                          )}
+                        </>
+                      );
+
+                      if (useDragDrop) {
+                        const fieldId = createFieldId('page1', 'section2', 'pallbearers');
+                        return (
+                          <DraggableField
+                            id={fieldId}
+                            value=""
+                            onChange={() => {}}
+                            readOnly={readOnly}
+                            style={{ marginTop: '0.2in', marginBottom: '0.2in' }}
+                          >
+                            {pallbearersContent}
+                          </DraggableField>
+                        );
+                      }
+
+                      return <div style={{ marginTop: '0.2in' }}>{pallbearersContent}</div>;
+                    },
+                  },
                 ];
 
                 return renderDraggableSection('page1', 'section2', section2Fields);
               })()}
 
-              {/* Event List */}
-              {content.page1.section2.eventList && content.page1.section2.eventList.length > 0 && (
-                <DndContext
-                  sensors={sensors}
-                  collisionDetection={closestCenter}
-                  onDragEnd={(e) => handleArrayDragEnd(e, 'page1.section2.eventList', content.page1.section2.eventList || [])}
-                >
-                  <SortableContext
-                    items={(content.page1.section2.eventList || []).map((_, idx) => `eventList.${idx}`)}
-                    strategy={verticalListSortingStrategy}
-                  >
-                    {(content.page1.section2.eventList || []).map((event: any, index: number) => {
-                      const eventId = `eventList.${index}`;
-                      return (
-                        <DraggableField
-                          key={eventId}
-                          id={eventId}
-                          value=""
-                          onChange={() => {}}
-                          readOnly={readOnly}
-                          style={{ marginBottom: '0.23in' }}
-                        >
-                          <div className="group" style={{ 
-                            padding: '0.23in', 
-                            background: adaptiveColors.cardBg,
-                            borderRadius: '8px', 
-                            borderLeft: `3px solid ${adaptiveColors.border}`,
-                            boxShadow: adaptiveColors.shadow,
-                            position: 'relative' 
-                          }}>
-                            {onRemoveEvent && !readOnly && (
-                              <button
-                                onClick={() => onRemoveEvent(index)}
-                                className="absolute top-1 right-1 w-6 h-6 flex items-center justify-center text-red-400 hover:text-red-600 rounded transition-all duration-200 z-10 opacity-0 group-hover:opacity-100"
-                                style={{
-                                  backgroundColor: 'transparent',
-                                  border: 'none',
-                                  cursor: 'pointer',
-                                  padding: 0
-                                }}
-                                title="Remove event"
-                              >
-                                <X className="w-4 h-4" />
-                              </button>
-                            )}
-                            <EditableField
-                              value={event.label || ''}
-                              onChange={(value) => {
-                                const newEventList = [...(content.page1.section2.eventList || [])];
-                                newEventList[index] = { ...newEventList[index], label: value };
-                                onFieldChange('page1.section2.eventList', JSON.stringify(newEventList));
-                              }}
-                              onFocus={() => onFieldFocus?.(`page1.section2.eventList.${index}.label`)}
-                              formatting={getFieldFormatting(`page1.section2.eventList.${index}.label`)}
-                              isEditing={activeField === `page1.section2.eventList.${index}.label`}
-                              style={{ fontFamily: headingFont, fontSize: '11pt', fontWeight: '600', color: adaptiveColors.text.heading, marginBottom: '0.05in', display: 'block', paddingRight: onRemoveEvent ? '30px' : '0', letterSpacing: '0.3px' }}
-                              placeholder="Event Label"
-                              readOnly={readOnly}
-                            />
-                            <EditableField
-                              value={event.description || ''}
-                              onChange={(value) => {
-                                const newEventList = [...(content.page1.section2.eventList || [])];
-                                newEventList[index] = { ...newEventList[index], description: value };
-                                onFieldChange('page1.section2.eventList', JSON.stringify(newEventList));
-                              }}
-                              onFocus={() => onFieldFocus?.(`page1.section2.eventList.${index}.description`)}
-                              formatting={getFieldFormatting(`page1.section2.eventList.${index}.description`)}
-                              isEditing={activeField === `page1.section2.eventList.${index}.description`}
-                              style={{ fontFamily: bodyFont, fontSize: '9pt', color: adaptiveColors.text.body, paddingLeft: '0.125in', display: 'block' }}
-                              placeholder="Event Description"
-                              readOnly={readOnly}
-                            />
-                          </div>
-                        </DraggableField>
-                      );
-                    })}
-                  </SortableContext>
-                </DndContext>
-              )}
-              {onAddEvent && !readOnly && (
-                <button
-                  onClick={onAddEvent}
-                  className="mt-2 flex items-center justify-center gap-1.5 rounded transition-all duration-200 w-full py-1"
-                  style={{
-                    backgroundColor: 'transparent',
-                    border: 'none',
-                    cursor: 'pointer',
-                    padding: '6px',
-                    fontSize: '10pt',
-                    fontWeight: '600',
-                    fontFamily: bodyFont,
-                    color: '#059669'
-                  }}
-                  title="Add event"
-                >
-                  <Plus className="w-4 h-4" />
-                  <span>Add Event</span>
-                </button>
-              )}
-
-              {/* Pallbearers */}
-              <div style={{ marginTop: '0.2in' }}>
-                {(content.page1.section2.pallbearers || ['']).length > 0 && (
-                  <DndContext
-                    sensors={sensors}
-                    collisionDetection={closestCenter}
-                    onDragEnd={(e) => handleArrayDragEnd(e, 'page1.section2.pallbearers', content.page1.section2.pallbearers || [''])}
-                  >
-                    <SortableContext
-                      items={(content.page1.section2.pallbearers || ['']).map((_, idx) => `pallbearers.${idx}`)}
-                      strategy={verticalListSortingStrategy}
-                    >
-                      {(content.page1.section2.pallbearers || ['']).map((pallbearer: string, index: number) => {
-                        const pallbearerId = `pallbearers.${index}`;
-                        return (
-                          <DraggableField
-                            key={pallbearerId}
-                            id={pallbearerId}
-                            value=""
-                            onChange={() => {}}
-                            readOnly={readOnly}
-                            style={{ marginBottom: '0.05in' }}
-                          >
-                            <div className="group" style={{ 
-                              padding: '0.05in 0.08in', 
-                              backgroundColor: adaptiveColors.cardBg, 
-                              borderRadius: '4px', 
-                              border: `1px solid ${adaptiveColors.borderSubtle}`,
-                              position: 'relative',
-                              display: 'flex',
-                              alignItems: 'center',
-                              gap: '0.05in'
-                            }}>
-                              {onRemovePallbearer && !readOnly && (content.page1.section2.pallbearers?.length || 0) > 1 && (
-                                <button
-                                  onClick={() => onRemovePallbearer(index)}
-                                  className="w-6 h-6 flex items-center justify-center text-red-400 hover:text-red-600 rounded transition-all duration-200 flex-shrink-0 opacity-0 group-hover:opacity-100"
-                                  style={{
-                                    backgroundColor: 'transparent',
-                                    border: 'none',
-                                    cursor: 'pointer',
-                                    padding: 0
-                                  }}
-                                  title="Remove pallbearer"
-                                >
-                                  <X className="w-4 h-4" />
-                                </button>
-                              )}
-                              <EditableField
-                                value={pallbearer || ''}
-                                onChange={(value) => {
-                                  const newPallbearers = [...(content.page1.section2.pallbearers || [''])];
-                                  newPallbearers[index] = value;
-                                  onFieldChange('page1.section2.pallbearers', JSON.stringify(newPallbearers));
-                                }}
-                                onFocus={() => onFieldFocus?.(`page1.section2.pallbearers.${index}`)}
-                                formatting={getFieldFormatting(`page1.section2.pallbearers.${index}`)}
-                                isEditing={activeField === `page1.section2.pallbearers.${index}`}
-                                style={{ 
-                                  fontSize: '9pt', 
-                                  color: adaptiveColors.text.body, 
-                                  textAlign: 'left', 
-                                  lineHeight: '1.2', 
-                                  fontFamily: bodyFont,
-                                  flex: 1,
-                                  margin: 0,
-                                  padding: 0
-                                }}
-                                placeholder={`Pallbearer ${index + 1}`}
-                                readOnly={readOnly}
-                              />
-                            </div>
-                          </DraggableField>
-                        );
-                      })}
-                    </SortableContext>
-                  </DndContext>
-                )}
-                {onAddPallbearer && !readOnly && (
-                  <button
-                    onClick={onAddPallbearer}
-                    className="mt-2 flex items-center justify-center gap-1.5 rounded transition-all duration-200 w-full py-1"
-                    style={{
-                      backgroundColor: 'transparent',
-                      border: 'none',
-                      cursor: 'pointer',
-                      padding: '6px',
-                      fontSize: '10pt',
-                      fontWeight: '600',
-                      fontFamily: bodyFont,
-                      color: '#059669'
-                    }}
-                    title="Add pallbearer"
-                  >
-                    <Plus className="w-4 h-4" />
-                    <span>Add Pallbearer</span>
-                  </button>
-                )}
-              </div>
             </div>
 
             {/* Panel 3 - Right (Front Cover) */}
@@ -942,30 +989,53 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                   ? config.colorScheme.text
                   : 'white'
               }}>IN LOVING MEMORY OF</p>
-              <EditableImage
-                src={content.page1.section3.bgImg || ''}
-                alt={content.page1.section3.name || 'Front Cover'}
-                width={250}
-                height={250}
-                onClick={() => onImageClick?.('page1.section3.bgImg')}
-                style={{
-                  width: '2.5in',
-                  height: '2.5in',
-                  borderRadius: '8px',
-                  border: (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender')
-                    ? `4px solid ${config.colorScheme.accent}`
-                    : '2px solid rgba(255, 255, 255, 0.3)',
-                  marginBottom: '0.15in',
-                  boxShadow: '0 4px 12px rgba(0,0,0,0.25)',
-                  transition: 'transform 0.3s ease',
-                }}
-                placeholder="Click to upload front cover image"
-                readOnly={readOnly}
-              />
               {(() => {
                 // Define field configurations for section3
-                // Note: DOB and DOD are included in fieldPositions but rendered as a combined non-draggable element
                 const section3Fields = [
+                  {
+                    field: 'bgImg',
+                    render: (useDragDrop: boolean) => {
+                      const imageContent = (
+                        <EditableImage
+                          src={content.page1.section3.bgImg || ''}
+                          alt={content.page1.section3.name || 'Front Cover'}
+                          width={250}
+                          height={250}
+                          onClick={() => onImageClick?.('page1.section3.bgImg')}
+                          style={{
+                            width: '2.5in',
+                            height: '2.5in',
+                            borderRadius: '8px',
+                            border: (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender')
+                              ? `4px solid ${config.colorScheme.accent}`
+                              : '2px solid rgba(255, 255, 255, 0.3)',
+                            marginBottom: '0.15in',
+                            boxShadow: '0 4px 12px rgba(0,0,0,0.25)',
+                            transition: 'transform 0.3s ease',
+                          }}
+                          placeholder="Click to upload front cover image"
+                          readOnly={readOnly}
+                        />
+                      );
+
+                      if (useDragDrop) {
+                        const fieldId = createFieldId('page1', 'section3', 'bgImg');
+                        return (
+                          <DraggableField
+                            id={fieldId}
+                            value=""
+                            onChange={() => {}}
+                            readOnly={readOnly}
+                            style={{ marginBottom: '0.15in' }}
+                          >
+                            {imageContent}
+                          </DraggableField>
+                        );
+                      }
+
+                      return imageContent;
+                    },
+                  },
                   {
                     field: 'name',
                     render: (useDragDrop: boolean) => createFieldComponent('page1', 'section3', 'name', {
@@ -995,60 +1065,78 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                   },
                   {
                     field: 'DOB',
-                    render: (useDragDrop: boolean) => (
-                      // DOB/DOD container - not draggable, always appears between name and bibleVerse
-                      <div style={{ 
-                        fontSize: '14pt', 
-                        marginBottom: '0.3in', 
-                        fontFamily: headingFont, 
-                        fontWeight: '600', 
-                        borderTop: (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender')
-                          ? `1px solid ${config.colorScheme.primary}40`
-                          : '1px solid ' + elegantColors.brownAccent, 
-                        borderBottom: (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender')
-                          ? `1px solid ${config.colorScheme.primary}40`
-                          : '1px solid ' + elegantColors.brownAccent, 
-                        padding: '0.15in 0', 
-                        textAlign: 'center' 
-                      }}>
-                        <EditableField
-                          value={content.page1.section3.DOB || ''}
-                          onChange={(value) => onFieldChange('page1.section3.DOB', value)}
-                          onFocus={() => onFieldFocus?.('page1.section3.DOB')}
-                          formatting={getFieldFormatting('page1.section3.DOB')}
-                          isEditing={activeField === 'page1.section3.DOB'}
-                          style={{ 
+                    render: (useDragDrop: boolean) => {
+                      const dobContent = (
+                        <div style={{ 
+                          fontSize: '14pt', 
+                          marginBottom: '0.3in', 
+                          fontFamily: headingFont, 
+                          fontWeight: '600', 
+                          borderTop: (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender')
+                            ? `1px solid ${config.colorScheme.primary}40`
+                            : '1px solid ' + elegantColors.brownAccent, 
+                          borderBottom: (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender')
+                            ? `1px solid ${config.colorScheme.primary}40`
+                            : '1px solid ' + elegantColors.brownAccent, 
+                          padding: '0.15in 0', 
+                          textAlign: 'center' 
+                        }}>
+                          <EditableField
+                            value={content.page1.section3.DOB || ''}
+                            onChange={(value) => onFieldChange('page1.section3.DOB', value)}
+                            onFocus={() => onFieldFocus?.('page1.section3.DOB')}
+                            formatting={getFieldFormatting('page1.section3.DOB')}
+                            isEditing={activeField === 'page1.section3.DOB'}
+                            style={{ 
+                              color: (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender')
+                                ? config.colorScheme.text
+                                : 'white', 
+                              display: 'inline' 
+                            }}
+                            placeholder="DOB"
+                            readOnly={readOnly}
+                          />
+                          <span style={{ 
+                            margin: '0 0.1in',
                             color: (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender')
                               ? config.colorScheme.text
-                              : 'white', 
-                            display: 'inline' 
-                          }}
-                          placeholder="DOB"
-                          readOnly={readOnly}
-                        />
-                        <span style={{ 
-                          margin: '0 0.1in',
-                          color: (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender')
-                            ? config.colorScheme.text
-                            : 'white'
-                        }}> - </span>
-                        <EditableField
-                          value={content.page1.section3.DOD || ''}
-                          onChange={(value) => onFieldChange('page1.section3.DOD', value)}
-                          onFocus={() => onFieldFocus?.('page1.section3.DOD')}
-                          formatting={getFieldFormatting('page1.section3.DOD')}
-                          isEditing={activeField === 'page1.section3.DOD'}
-                          style={{ 
-                            color: (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender')
-                              ? config.colorScheme.text
-                              : 'white', 
-                            display: 'inline' 
-                          }}
-                          placeholder="DOD"
-                          readOnly={readOnly}
-                        />
-                      </div>
-                    ),
+                              : 'white'
+                          }}> - </span>
+                          <EditableField
+                            value={content.page1.section3.DOD || ''}
+                            onChange={(value) => onFieldChange('page1.section3.DOD', value)}
+                            onFocus={() => onFieldFocus?.('page1.section3.DOD')}
+                            formatting={getFieldFormatting('page1.section3.DOD')}
+                            isEditing={activeField === 'page1.section3.DOD'}
+                            style={{ 
+                              color: (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender')
+                                ? config.colorScheme.text
+                                : 'white', 
+                              display: 'inline' 
+                            }}
+                            placeholder="DOD"
+                            readOnly={readOnly}
+                          />
+                        </div>
+                      );
+
+                      if (useDragDrop) {
+                        const fieldId = createFieldId('page1', 'section3', 'DOB');
+                        return (
+                          <DraggableField
+                            id={fieldId}
+                            value=""
+                            onChange={() => {}}
+                            readOnly={readOnly}
+                            style={{ marginBottom: '0.3in' }}
+                          >
+                            {dobContent}
+                          </DraggableField>
+                        );
+                      }
+
+                      return dobContent;
+                    },
                   },
                   {
                     field: 'bibleVerse',

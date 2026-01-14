@@ -10,6 +10,7 @@ import TrackedPDFDownload from './TrackedPDFDownload';
 import { urlService } from '@/app/utils/urlService';
 import EditableTrifoldTemplate from '@/app/components/obituary/templates/EditableTrifoldTemplate';
 import { TrifoldTemplateType, DEFAULT_TEMPLATE, TRIFOLD_TEMPLATES } from '@/app/components/obituary/templates/trifoldTemplates';
+import { FieldOrder, getDefaultFieldOrder, validateFieldOrder } from '@/app/utils/trifoldFieldOrder';
 
 export default function EnhancedTrifold({ data, loading }: any) {
     const printRef = useRef<HTMLDivElement>(null);
@@ -89,6 +90,19 @@ export default function EnhancedTrifold({ data, loading }: any) {
     const formatting = data?.content?.formatting || {};
     console.log('🟢 [PREVIEW] Formatting loaded:', formatting);
 
+    // Extract fieldOrder from saved data
+    const savedFieldOrder = data?.content?.fieldOrder || data?.fieldOrder;
+    const defaultFieldOrder = getDefaultFieldOrder(template);
+    const fieldOrder: FieldOrder = savedFieldOrder 
+        ? validateFieldOrder(savedFieldOrder, defaultFieldOrder)
+        : defaultFieldOrder;
+    console.log('🟢 [PREVIEW] FieldOrder loaded:', fieldOrder);
+    console.log('🟢 [PREVIEW] Saved fieldOrder:', savedFieldOrder);
+
+    // Extract backgroundColor from saved data
+    const backgroundColor = data?.content?.backgroundColor;
+    console.log('🟢 [PREVIEW] BackgroundColor loaded:', backgroundColor);
+
     // Use actual data without demo fallbacks for new users
     const defaultContent = {
         page1: {
@@ -161,6 +175,7 @@ export default function EnhancedTrifold({ data, loading }: any) {
         template,
         content,
         formatting,
+        fieldOrder,
         publicSlug: data?.publicSlug,
         type: data?.type || 'trifold',
         showPage: (isMobile || isTablet) ? (currentPage === 0 ? 'outside' : 'inside') : 'both',
@@ -211,6 +226,8 @@ export default function EnhancedTrifold({ data, loading }: any) {
                                 template={template}
                                 content={content}
                                 formatting={formatting}
+                                fieldOrder={fieldOrder}
+                                backgroundColor={backgroundColor}
                                 publicSlug={data?.publicSlug}
                                 type={data?.type || 'trifold'}
                                 showPage="outside"
@@ -222,6 +239,8 @@ export default function EnhancedTrifold({ data, loading }: any) {
                                 template={template}
                                 content={content}
                                 formatting={formatting}
+                                fieldOrder={fieldOrder}
+                                backgroundColor={backgroundColor}
                                 publicSlug={data?.publicSlug}
                                 type={data?.type || 'trifold'}
                                 showPage="inside"
@@ -234,6 +253,8 @@ export default function EnhancedTrifold({ data, loading }: any) {
                         template={template}
                         content={content}
                         formatting={formatting}
+                        fieldOrder={fieldOrder}
+                        backgroundColor={backgroundColor}
                         publicSlug={data?.publicSlug}
                         type={data?.type || 'trifold'}
                         showPage="both"

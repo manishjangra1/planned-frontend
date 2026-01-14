@@ -1,8 +1,9 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
+import { GripVertical } from 'lucide-react';
 import EditableField from './EditableField';
 
 interface DraggableFieldProps {
@@ -42,6 +43,8 @@ const DraggableField: React.FC<DraggableFieldProps> = ({
   multiline = false,
   children,
 }) => {
+  const [isHovered, setIsHovered] = useState(false);
+  
   const {
     attributes,
     listeners,
@@ -75,6 +78,10 @@ const DraggableField: React.FC<DraggableFieldProps> = ({
     gap: '8px',
     marginBottom: style.marginBottom || '0',
     userSelect: readOnly ? 'auto' : 'none',
+    backgroundColor: !readOnly && (isHovered || isDragging) ? 'rgba(59, 130, 246, 0.05)' : 'transparent',
+    borderRadius: !readOnly && (isHovered || isDragging) ? '4px' : '0',
+    padding: !readOnly && (isHovered || isDragging) ? '4px' : '0',
+    transition: 'background-color 0.2s ease, padding 0.2s ease, border-radius 0.2s ease',
   };
 
   // If children are provided, use them instead of EditableField
@@ -85,22 +92,34 @@ const DraggableField: React.FC<DraggableFieldProps> = ({
         {...(!readOnly ? { ...attributes, ...listeners } : {})}
         style={containerStyle}
         className={`draggable-field ${className} ${isDragging ? 'dragging' : ''}`}
-        onMouseEnter={(e) => {
+        onMouseEnter={() => {
           if (!readOnly && !isDragging) {
-            e.currentTarget.style.cursor = 'grab';
+            setIsHovered(true);
           }
         }}
-        onMouseLeave={(e) => {
+        onMouseLeave={() => {
           if (!readOnly && !isDragging) {
-            e.currentTarget.style.cursor = 'default';
+            setIsHovered(false);
           }
         }}
-        onMouseDown={(e) => {
-          if (!readOnly) {
-            e.currentTarget.style.cursor = 'grabbing';
-          }
-        }}
+        title={!readOnly ? 'Drag to reorder' : undefined}
       >
+        {!readOnly && (isHovered || isDragging) && (
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: '4px',
+              cursor: isDragging ? 'grabbing' : 'grab',
+              color: '#6B7280',
+              flexShrink: 0,
+            }}
+            title="Drag to reorder"
+          >
+            <GripVertical size={16} />
+          </div>
+        )}
         <div style={{ flex: 1, minWidth: 0, width: '100%' }}>
           {children}
         </div>
@@ -114,22 +133,34 @@ const DraggableField: React.FC<DraggableFieldProps> = ({
       {...(!readOnly ? { ...attributes, ...listeners } : {})}
       style={containerStyle}
       className={`draggable-field group ${className} ${isDragging ? 'dragging' : ''}`}
-      onMouseEnter={(e) => {
+      onMouseEnter={() => {
         if (!readOnly && !isDragging) {
-          e.currentTarget.style.cursor = 'grab';
+          setIsHovered(true);
         }
       }}
-      onMouseLeave={(e) => {
+      onMouseLeave={() => {
         if (!readOnly && !isDragging) {
-          e.currentTarget.style.cursor = 'default';
+          setIsHovered(false);
         }
       }}
-      onMouseDown={(e) => {
-        if (!readOnly) {
-          e.currentTarget.style.cursor = 'grabbing';
-        }
-      }}
+      title={!readOnly ? 'Drag to reorder' : undefined}
     >
+      {!readOnly && (isHovered || isDragging) && (
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '4px',
+            cursor: isDragging ? 'grabbing' : 'grab',
+            color: '#6B7280',
+            flexShrink: 0,
+          }}
+          title="Drag to reorder"
+        >
+          <GripVertical size={16} />
+        </div>
+      )}
       <div style={{ flex: 1, minWidth: 0, width: '100%' }}>
         <EditableField
           value={value}

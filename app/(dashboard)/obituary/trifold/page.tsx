@@ -3,7 +3,7 @@
 import { usePageAccess } from '@/app/hooks/usePageAccess';
 import SimpleImageSelector from '@/app/components/obituary/SimpleImageSelector';
 import appServiceInstance from '@/app/services/AppServices';
-import { ExternalLink, Palette, Loader2, ArrowLeft, Check, X, User, Calendar, Save, Eye } from 'lucide-react';
+import { ExternalLink, Palette, Loader2, ArrowLeft, Check, X, User, Calendar, Save, Eye, GripVertical, Info } from 'lucide-react';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { useSearchParams, useRouter } from 'next/navigation';
@@ -168,6 +168,12 @@ const TrifoldObituaryPage = () => {
     const [isTemplateSaving, setIsTemplateSaving] = useState(false);
     const [previewView, setPreviewView] = useState<'both' | 'outside' | 'inside'>('both');
     const [activePanel, setActivePanel] = useState<'editor' | 'preview'>('editor');
+    const [showDragInstruction, setShowDragInstruction] = useState(() => {
+        if (typeof window !== 'undefined') {
+            return localStorage.getItem('trifold-drag-instruction-dismissed') !== 'true';
+        }
+        return true;
+    });
     const [formatting, setFormatting] = useState<{
         [fieldPath: string]: {
             fontFamily?: string;
@@ -1134,6 +1140,34 @@ const TrifoldObituaryPage = () => {
                         </button>
                 </div>
             </div>
+
+            {/* Drag and Drop Instruction Banner */}
+            {showDragInstruction && (
+                <div className="mx-4 mt-4 mb-2 bg-blue-50 border border-blue-200 rounded-lg p-3 flex items-start gap-3 shadow-sm">
+                    <Info className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
+                    <div className="flex-1">
+                        <p className="text-sm text-blue-900 font-medium mb-1">
+                            Drag & Drop to Reorder Fields
+                        </p>
+                        <p className="text-xs text-blue-700">
+                            Hover over any text field to see the drag handle icon (<GripVertical className="w-3 h-3 inline mx-1" />). 
+                            Click and drag to reorder fields within each section.
+                        </p>
+                    </div>
+                    <button
+                        onClick={() => {
+                            setShowDragInstruction(false);
+                            if (typeof window !== 'undefined') {
+                                localStorage.setItem('trifold-drag-instruction-dismissed', 'true');
+                            }
+                        }}
+                        className="text-blue-600 hover:text-blue-800 transition-colors flex-shrink-0"
+                        aria-label="Dismiss instruction"
+                    >
+                        <X className="w-4 h-4" />
+                    </button>
+                </div>
+            )}
 
                         {/* Canvas Area */}
                         <div className="flex-1 overflow-auto bg-gray-100 px-2 py-6">

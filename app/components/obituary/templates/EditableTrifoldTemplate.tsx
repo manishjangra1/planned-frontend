@@ -5,6 +5,7 @@ import { TrifoldTemplateType, TRIFOLD_TEMPLATES } from './trifoldTemplates';
 import EditableClassicLayout from './layouts/EditableClassicLayout';
 import { TrifoldLayoutProps } from './layouts/types';
 import { urlService } from '@/app/utils/urlService';
+import { FieldOrder } from '@/app/utils/trifoldFieldOrder';
 
 interface EditableTrifoldTemplateProps {
   template: TrifoldTemplateType;
@@ -29,6 +30,8 @@ interface EditableTrifoldTemplateProps {
   onRemovePallbearer?: (index: number) => void;
   readOnly?: boolean;
   backgroundColor?: string; // Background color override
+  fieldOrder?: FieldOrder; // Custom field order
+  onFieldOrderChange?: (page: 'page1' | 'page2', section: 'section1' | 'section2' | 'section3', newOrder: string[]) => void; // Handler for field order changes
 }
 
 // Wrapper that makes the template editable by intercepting text elements
@@ -49,6 +52,8 @@ const EditableTrifoldTemplate: React.FC<EditableTrifoldTemplateProps> = ({
   onRemovePallbearer,
   readOnly = false,
   backgroundColor,
+  fieldOrder,
+  onFieldOrderChange,
 }) => {
   const [activeField, setActiveField] = useState<string | null>(null);
   const config = TRIFOLD_TEMPLATES[template] || TRIFOLD_TEMPLATES.classic;
@@ -106,6 +111,8 @@ const EditableTrifoldTemplate: React.FC<EditableTrifoldTemplateProps> = ({
     onAddPallbearer?: () => void;
     onRemovePallbearer?: (index: number) => void;
     readOnly?: boolean;
+    fieldOrder?: FieldOrder;
+    onFieldOrderChange?: (page: 'page1' | 'page2', section: 'section1' | 'section2' | 'section3', newOrder: string[]) => void;
   } = {
     content,
     config,
@@ -122,6 +129,8 @@ const EditableTrifoldTemplate: React.FC<EditableTrifoldTemplateProps> = ({
     onAddPallbearer,
     onRemovePallbearer,
     readOnly,
+    fieldOrder,
+    onFieldOrderChange,
   };
 
   // Render editable layout based on template

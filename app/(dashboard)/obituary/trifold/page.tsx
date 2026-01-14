@@ -11,6 +11,7 @@ import { TrifoldTemplateType, TRIFOLD_TEMPLATES, DEFAULT_TEMPLATE, TrifoldTempla
 import EditableTrifoldTemplate from '@/app/components/obituary/templates/EditableTrifoldTemplate';
 import EditToolsSidebar from '@/app/components/obituary/templates/EditToolsSidebar';
 import TrifoldTemplateRenderer, { getPatternBackground } from '@/app/components/obituary/templates/TrifoldTemplateRenderer';
+import { FieldOrder, getDefaultFieldOrder, mergeFieldOrder, validateFieldOrder, createFieldId, parseFieldId } from '@/app/utils/trifoldFieldOrder';
 
 type TrifoldRendererProps = React.ComponentProps<typeof TrifoldTemplateRenderer>;
 
@@ -178,6 +179,21 @@ const TrifoldObituaryPage = () => {
     }>({});
     const [activeField, setActiveField] = useState<string | null>(null);
     const [activeTool, setActiveTool] = useState<string>('text');
+    // Initialize fieldOrder with default value immediately to avoid timing issues
+    const [fieldOrder, setFieldOrder] = useState<FieldOrder>(() => getDefaultFieldOrder(selectedTemplate || DEFAULT_TEMPLATE));
+    const [hasUnsavedFieldOrder, setHasUnsavedFieldOrder] = useState(false);
+
+    // Update field order when template changes
+    useEffect(() => {
+        const defaultOrder = getDefaultFieldOrder(selectedTemplate || DEFAULT_TEMPLATE);
+        setFieldOrder(prev => {
+            // Only update if the structure is different or if prev is empty
+            if (!prev || Object.keys(prev).length === 0) {
+                return defaultOrder;
+            }
+            return prev;
+        });
+    }, [selectedTemplate]);
 
     const previewTemplate = useMemo<TrifoldTemplateType>(() => {
         return selectedTemplate || trifoldData.template || DEFAULT_TEMPLATE;
@@ -242,6 +258,27 @@ const TrifoldObituaryPage = () => {
             || response?.data?._id
             || null;
     }, []);
+
+    // Handle field order changes from drag and drop
+    const handleFieldOrderChange = useCallback((
+        page: 'page1' | 'page2',
+        section: 'section1' | 'section2' | 'section3',
+        newOrder: string[]
+    ) => {
+        setFieldOrder(prev => {
+            // Ensure prev exists, if not use default
+            const currentOrder = prev || getDefaultFieldOrder(selectedTemplate || DEFAULT_TEMPLATE);
+            const updated = {
+                ...currentOrder,
+                [page]: {
+                    ...currentOrder[page],
+                    [section]: newOrder,
+                },
+            };
+            return updated;
+        });
+        setHasUnsavedFieldOrder(true);
+    }, [selectedTemplate]);
     
     // Format date from YYYY-MM-DD to readable format
     const formatDateForDisplay = (dateString: string) => {
@@ -302,14 +339,15 @@ const TrifoldObituaryPage = () => {
         }
         
         setIsSaving(true);
-        // Ensure template is included in the payload
+            // Ensure template is included in the payload
             const payload = { 
                 type: 'trifold', 
                 content: {
                     ...trifoldData,
                     template: selectedTemplate,
                     backgroundColor: trifoldData.backgroundColor, // Include background color in the save payload
-                    formatting: formatting // Include formatting in the save payload
+                    formatting: formatting, // Include formatting in the save payload
+                    fieldOrder: fieldOrder || getDefaultFieldOrder(selectedTemplate) // Include field order in the save payload
                 }
             };
         
@@ -359,6 +397,7 @@ const TrifoldObituaryPage = () => {
             
             if (response?.status === 200 || response?.status === 201) {
                 setIsSaving(false);
+                setHasUnsavedFieldOrder(false); // Clear unsaved indicator after successful save
                 toast.success(obituaryId ? 'Obituary updated successfully!' : 'Obituary created successfully!');
                 // Set obituaryId if it was a create operation
                 if (!obituaryId) {
@@ -369,8 +408,9 @@ const TrifoldObituaryPage = () => {
                         setObituaryId(newId);
                     }
                 }
-                // Refresh the data after save
-                setTimeout(() => fetchData(), 500);
+                // Don't refresh data after save - it will reset fieldOrder
+                // The data is already updated in the state, no need to refetch
+                // setTimeout(() => fetchData(), 500);
             } else {
                 setIsSaving(false);
                 // Failed response
@@ -421,7 +461,12 @@ const TrifoldObituaryPage = () => {
                 if (trifold && trifold.length > 0 && trifold[0]?.content) {
                     console.log('Loading existing obituary:', trifold[0]);
                     // Ensure pallbearers array exists when loading data
+                    // fieldOrder might be at the root level or in content
                     const loadedData = trifold[0].content;
+                    // Check if fieldOrder is at the root level of the obituary object
+                    if (trifold[0].fieldOrder && !loadedData.fieldOrder) {
+                        loadedData.fieldOrder = trifold[0].fieldOrder;
+                    }
                     if (!loadedData.page1?.section2?.pallbearers) {
                         loadedData.page1 = loadedData.page1 || {};
                         loadedData.page1.section2 = loadedData.page1.section2 || {};
@@ -533,6 +578,29 @@ const TrifoldObituaryPage = () => {
                     // Load backgroundColor if it exists
                     if (loadedData.backgroundColor) {
                         console.log('🔵 [EDITOR] Loading backgroundColor:', loadedData.backgroundColor);
+                    }
+                    // Load fieldOrder if it exists
+                    console.log('🔵 [EDITOR] Checking for fieldOrder in loadedData:', loadedData.fieldOrder);
+                    if (loadedData.fieldOrder) {
+                        const defaultOrder = getDefaultFieldOrder(loadedData.template || DEFAULT_TEMPLATE);
+                        const validatedOrder = validateFieldOrder(loadedData.fieldOrder, defaultOrder);
+                        console.log('🔵 [EDITOR] Loaded fieldOrder:', validatedOrder);
+                        setFieldOrder(validatedOrder);
+                        setHasUnsavedFieldOrder(false);
+                    } else {
+                        // If no fieldOrder in saved data, preserve current fieldOrder if it exists
+                        // This prevents resetting the order after a save if the server doesn't return it
+                        const currentFieldOrder = fieldOrder;
+                        if (currentFieldOrder && Object.keys(currentFieldOrder).length > 0) {
+                            console.log('🔵 [EDITOR] No fieldOrder in loaded data, preserving current order:', currentFieldOrder);
+                            // Keep the current fieldOrder, don't reset it
+                        } else {
+                            // Initialize with default order only if we don't have a current order
+                            const defaultOrder = getDefaultFieldOrder(loadedData.template || DEFAULT_TEMPLATE);
+                            console.log('🔵 [EDITOR] Initializing with default order:', defaultOrder);
+                            setFieldOrder(defaultOrder);
+                        }
+                        setHasUnsavedFieldOrder(false);
                     }
                     setTrifoldData(loadedData);
                     setObituaryId(trifold[0]._id); // Set the obituary ID for updates
@@ -1047,6 +1115,9 @@ const TrifoldObituaryPage = () => {
                                 >
                                     <Save className="w-4 h-4" />
                                     {isSaving ? 'Saving...' : 'Save'}
+                                    {hasUnsavedFieldOrder && !isSaving && (
+                                        <span className="ml-2 w-2 h-2 bg-orange-500 rounded-full animate-pulse" title="Field order has unsaved changes" />
+                                    )}
                                 </button>
                         <button
                             onClick={() => {
@@ -1073,6 +1144,8 @@ const TrifoldObituaryPage = () => {
                                         template={selectedTemplate}
                                         content={previewContent}
                                         backgroundColor={trifoldData.backgroundColor}
+                                        fieldOrder={fieldOrder}
+                                        onFieldOrderChange={handleFieldOrderChange}
                                         onImageClick={(fieldPath) => handleOpenGallery(fieldPath)}
                                         onAddEvent={addEventListItem}
                                         onRemoveEvent={removeEventListItem}

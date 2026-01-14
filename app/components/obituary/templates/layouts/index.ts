@@ -11,6 +11,10 @@ export { default as MinimalistLayout } from './MinimalistLayout';
 export { default as FloralLayout } from './FloralLayout';
 export { default as PhotoGrid } from './PhotoGrid';
 export { default as PatternLayout } from './PatternLayout';
+export { default as RedLayout } from './RedLayout';
+export { default as PinkLayout } from './PinkLayout';
+// export { default as LavenderLayout } from './LavenderLayout';
+export { default as LightGoldLayout } from './LightGoldLayout';
 
 export * from './types';
 export * from './utils';

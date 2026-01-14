@@ -14,6 +14,7 @@ import {
   Check
 } from 'lucide-react';
 import { TrifoldTemplateType, TRIFOLD_TEMPLATES } from './trifoldTemplates';
+import { BACKGROUND_COLOR_LIST, BackgroundColorType, isDarkBackground } from './backgroundColors';
 
 interface EditToolsSidebarProps {
   onSave: () => void;
@@ -48,6 +49,8 @@ interface EditToolsSidebarProps {
   onLineHeightChange?: (lineHeight: string) => void;
   onLetterSpacingChange?: (letterSpacing: string) => void;
   onCloseField?: () => void;
+  selectedBackgroundColor?: string;
+  onBackgroundColorChange?: (color: string) => void;
 }
 
 const FONT_FAMILIES = [
@@ -91,6 +94,8 @@ const EditToolsSidebar: React.FC<EditToolsSidebarProps> = ({
   onLineHeightChange,
   onLetterSpacingChange,
   onCloseField,
+  selectedBackgroundColor,
+  onBackgroundColorChange,
 }) => {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [activeSection, setActiveSection] = useState<string | null>('text');
@@ -602,6 +607,53 @@ const EditToolsSidebar: React.FC<EditToolsSidebarProps> = ({
                 <span>+5px</span>
               </div>
             </div>
+            
+            {/* Background Color Selector in Text Tab */}
+            {onBackgroundColorChange && (
+              <div className="pt-4 mt-4 border-t border-gray-200">
+                <h3 className="text-xs font-semibold text-gray-700 mb-3 flex items-center gap-2">
+                  <Palette className="w-4 h-4 text-purple-600" />
+                  Paper Background Color
+                </h3>
+                <div className="grid grid-cols-2 gap-2 max-h-[280px] overflow-y-auto pr-1">
+                  {BACKGROUND_COLOR_LIST.map((bgColor) => {
+                    const isSelected = selectedBackgroundColor === bgColor.color;
+                    return (
+                      <button
+                        key={bgColor.id}
+                        onClick={() => onBackgroundColorChange(bgColor.color)}
+                        className={`relative p-2.5 rounded-lg border-2 transition-all duration-200 hover:shadow-md ${
+                          isSelected
+                            ? 'border-purple-600 shadow-lg ring-2 ring-purple-200'
+                            : 'border-gray-200 hover:border-purple-300'
+                        }`}
+                        style={{
+                          backgroundColor: bgColor.color,
+                          color: bgColor.textColor
+                        }}
+                        title={bgColor.description}
+                      >
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-medium">{bgColor.name}</span>
+                          {isSelected && (
+                            <Check className="w-3.5 h-3.5" style={{ color: bgColor.textColor }} />
+                          )}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+                {selectedBackgroundColor && (
+                  <button
+                    onClick={() => onBackgroundColorChange('')}
+                    className="mt-3 w-full px-3 py-2 text-xs text-gray-600 hover:text-gray-800 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors flex items-center justify-center gap-2"
+                  >
+                    <X className="w-3 h-3" />
+                    Reset to Template Default
+                  </button>
+                )}
+              </div>
+            )}
           </div>
         )}
 
@@ -637,188 +689,193 @@ const EditToolsSidebar: React.FC<EditToolsSidebarProps> = ({
           </div>
         )}
 
-        {activeTool === 'settings' && onTemplateChange && (
-          <div className="space-y-3">
-            <h3 className="text-xs font-semibold text-gray-700">Templates</h3>
-            <div className="grid grid-cols-1 gap-3 overflow-y-auto max-h-[calc(100vh-400px)] pr-1">
-              {Object.entries(TRIFOLD_TEMPLATES)
-                .filter(([key, template]) => template.category === 'design')
-                .map(([key, template]) => {
-                  const isSelected = selectedTemplate === key;
-                  return (
-                    <button
-                      key={key}
-                      onClick={() => onTemplateChange(key as TrifoldTemplateType)}
-                      className={`relative p-3 rounded-lg border-2 transition-all duration-200 text-left bg-white hover:shadow-md ${
-                        isSelected
-                          ? 'border-purple-600 shadow-lg ring-2 ring-purple-200'
-                          : 'border-gray-200 hover:border-purple-300'
-                      }`}
-                    >
-                      {/* Mini Trifold Preview - Realistic Layout Preview */}
-                      <div className="flex gap-1 mb-3 rounded-lg overflow-hidden shadow-lg border-2 border-gray-200 bg-white">
-                        {/* Panel 1 - Left (Back Cover) */}
-                        <div
-                          className="h-28 flex-1 flex flex-col items-center justify-center text-center p-1.5 relative overflow-hidden"
-                          style={{
-                            background: template.colorScheme.background || '#FEFBF7',
-                            borderRight: `2px solid ${template.colorScheme.accent}60`,
-                          }}
+        {activeTool === 'settings' && (
+          <div className="space-y-4">
+            {/* Templates Section */}
+            {onTemplateChange && (
+              <>
+                <h3 className="text-xs font-semibold text-gray-700">Templates</h3>
+                <div className="grid grid-cols-1 gap-3 overflow-y-auto max-h-[calc(100vh-500px)] pr-1">
+                  {Object.entries(TRIFOLD_TEMPLATES)
+                    .filter(([key, template]) => template.category === 'design')
+                    .map(([key, template]) => {
+                      const isSelected = selectedTemplate === key;
+                      return (
+                        <button
+                          key={key}
+                          onClick={() => onTemplateChange(key as TrifoldTemplateType)}
+                          className={`relative p-3 rounded-lg border-2 transition-all duration-200 text-left bg-white hover:shadow-md ${
+                            isSelected
+                              ? 'border-purple-600 shadow-lg ring-2 ring-purple-200'
+                              : 'border-gray-200 hover:border-purple-300'
+                          }`}
                         >
-                          {template.pattern && (
-                            <div 
-                              className="absolute inset-0 opacity-8"
+                          {/* Mini Trifold Preview - Realistic Layout Preview */}
+                          <div className="flex gap-1 mb-3 rounded-lg overflow-hidden shadow-lg border-2 border-gray-200 bg-white">
+                            {/* Panel 1 - Left (Back Cover) */}
+                            <div
+                              className="h-28 flex-1 flex flex-col items-center justify-center text-center p-1.5 relative overflow-hidden"
                               style={{
-                                backgroundImage: `url("data:image/svg+xml,%3Csvg width='20' height='20' viewBox='0 0 20 20' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.1'%3E%3Cpath d='M10 10.5V9H0v-1h10v-1H0v-1h10v-1H0V4h10V3H0V2h10V1H0V0h11v10h1V0h1v10h1V0h1v10h1V0h1v10h1V0h1v10h1V0h1v10h1v1H10v-0.5zM0 10h1v10H0V10zm2 0h1v10H2V10zm2 0h1v10H4V10zm2 0h1v10H6V10zm2 0h1v10H8V10zm2 2h10v1H10v-1zm0 2h10v1H10v-1zm0 2h10v1H10v-1zm0 2h10v1H10v-1z'/%3E%3C/g%3E%3C/svg%3E")`,
-                                backgroundSize: 'cover',
-                                backgroundPosition: 'center',
-                                backgroundRepeat: 'repeat',
-                              }}
-                            />
-                          )}
-                          <div className="relative z-10 w-full space-y-1">
-                            <div 
-                              className="h-1 w-10 mx-auto rounded"
-                              style={{ backgroundColor: template.colorScheme.primary }}
-                            />
-                            <div 
-                              className="text-[7px] font-bold leading-tight"
-                              style={{ 
-                                color: template.colorScheme.text,
-                                fontFamily: template.fonts.heading
+                                background: template.colorScheme.background || '#FEFBF7',
+                                borderRight: `2px solid ${template.colorScheme.accent}60`,
                               }}
                             >
-                              Title
+                              {template.pattern && (
+                                <div 
+                                  className="absolute inset-0 opacity-8"
+                                  style={{
+                                    backgroundImage: `url("data:image/svg+xml,%3Csvg width='20' height='20' viewBox='0 0 20 20' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.1'%3E%3Cpath d='M10 10.5V9H0v-1h10v-1H0v-1h10v-1H0V4h10V3H0V2h10V1H0V0h11v10h1V0h1v10h1V0h1v10h1V0h1v10h1V0h1v10h1V0h1v10h1v1H10v-0.5zM0 10h1v10H0V10zm2 0h1v10H2V10zm2 0h1v10H4V10zm2 0h1v10H6V10zm2 0h1v10H8V10zm2 2h10v1H10v-1zm0 2h10v1H10v-1zm0 2h10v1H10v-1zm0 2h10v1H10v-1z'/%3E%3C/g%3E%3C/svg%3E")`,
+                                    backgroundSize: 'cover',
+                                    backgroundPosition: 'center',
+                                    backgroundRepeat: 'repeat',
+                                  }}
+                                />
+                              )}
+                              <div className="relative z-10 w-full space-y-1">
+                                <div 
+                                  className="h-1 w-10 mx-auto rounded"
+                                  style={{ backgroundColor: template.colorScheme.primary }}
+                                />
+                                <div 
+                                  className="text-[7px] font-bold leading-tight"
+                                  style={{ 
+                                    color: template.colorScheme.text,
+                                    fontFamily: template.fonts.heading
+                                  }}
+                                >
+                                  Title
+                                </div>
+                                <div 
+                                  className="text-[6px] leading-tight"
+                                  style={{ 
+                                    color: template.colorScheme.secondary,
+                                    fontFamily: template.fonts.body
+                                  }}
+                                >
+                                  Location
+                                </div>
+                                <div 
+                                  className="h-4 w-8 mx-auto rounded border-2 mt-1"
+                                  style={{ 
+                                    backgroundColor: template.colorScheme.background,
+                                    borderColor: template.colorScheme.accent
+                                  }}
+                                />
+                              </div>
                             </div>
-                            <div 
-                              className="text-[6px] leading-tight"
-                              style={{ 
-                                color: template.colorScheme.secondary,
-                                fontFamily: template.fonts.body
+                            {/* Panel 2 - Center (Order of Service) */}
+                            <div
+                              className="h-28 flex-1 flex flex-col items-center justify-center text-center p-1.5 relative overflow-hidden"
+                              style={{
+                                background: template.colorScheme.background || '#FEFBF7',
+                                borderRight: `2px solid ${template.colorScheme.accent}60`,
                               }}
                             >
-                              Location
+                              <div className="relative z-10 w-full space-y-1">
+                                <div 
+                                  className="text-[7px] font-bold mb-0.5 leading-tight"
+                                  style={{ 
+                                    color: template.colorScheme.primary,
+                                    fontFamily: template.fonts.heading
+                                  }}
+                                >
+                                  Service
+                                </div>
+                                <div 
+                                  className="h-1 w-8 mx-auto rounded mb-1"
+                                  style={{ backgroundColor: template.colorScheme.accent }}
+                                />
+                                <div 
+                                  className="text-[6px] space-y-0.5 leading-tight"
+                                  style={{ 
+                                    color: template.colorScheme.text,
+                                    fontFamily: template.fonts.body
+                                  }}
+                                >
+                                  <div>Date</div>
+                                  <div>Time</div>
+                                </div>
+                                <div 
+                                  className="h-3 w-7 mx-auto rounded mt-1 border-2"
+                                  style={{ 
+                                    backgroundColor: template.colorScheme.accent + '40',
+                                    borderColor: template.colorScheme.accent
+                                  }}
+                                />
+                              </div>
                             </div>
-                            <div 
-                              className="h-4 w-8 mx-auto rounded border-2 mt-1"
-                              style={{ 
-                                backgroundColor: template.colorScheme.background,
-                                borderColor: template.colorScheme.accent
-                              }}
-                            />
-                          </div>
-                        </div>
-                        {/* Panel 2 - Center (Order of Service) */}
-                        <div
-                          className="h-28 flex-1 flex flex-col items-center justify-center text-center p-1.5 relative overflow-hidden"
-                          style={{
-                            background: template.colorScheme.background || '#FEFBF7',
-                            borderRight: `2px solid ${template.colorScheme.accent}60`,
-                          }}
-                        >
-                          <div className="relative z-10 w-full space-y-1">
-                            <div 
-                              className="text-[7px] font-bold mb-0.5 leading-tight"
-                              style={{ 
-                                color: template.colorScheme.primary,
-                                fontFamily: template.fonts.heading
+                            {/* Panel 3 - Right (Front Cover) */}
+                            <div
+                              className="h-28 flex-1 flex flex-col items-center justify-center text-center p-1.5 relative overflow-hidden"
+                              style={{
+                                background: (template.id === 'red' || template.id === 'pink' || template.id === 'lavender')
+                                  ? `linear-gradient(180deg, #FFFFFF 0%, ${template.colorScheme.primary} 100%)`
+                                  : `linear-gradient(180deg, ${template.colorScheme.primary} 0%, ${template.colorScheme.text} 100%)`,
                               }}
                             >
-                              Service
-                            </div>
-                            <div 
-                              className="h-1 w-8 mx-auto rounded mb-1"
-                              style={{ backgroundColor: template.colorScheme.accent }}
-                            />
-                            <div 
-                              className="text-[6px] space-y-0.5 leading-tight"
-                              style={{ 
-                                color: template.colorScheme.text,
-                                fontFamily: template.fonts.body
-                              }}
-                            >
-                              <div>Date</div>
-                              <div>Time</div>
-                            </div>
-                            <div 
-                              className="h-3 w-7 mx-auto rounded mt-1 border-2"
-                              style={{ 
-                                backgroundColor: template.colorScheme.accent + '40',
-                                borderColor: template.colorScheme.accent
-                              }}
-                            />
-                          </div>
-                        </div>
-                        {/* Panel 3 - Right (Front Cover) */}
-                        <div
-                          className="h-28 flex-1 flex flex-col items-center justify-center text-center p-1.5 relative overflow-hidden"
-                          style={{
-                            background: (template.id === 'red' || template.id === 'pink' || template.id === 'lavender')
-                              ? `linear-gradient(180deg, #FFFFFF 0%, ${template.colorScheme.primary} 100%)`
-                              : `linear-gradient(180deg, ${template.colorScheme.primary} 0%, ${template.colorScheme.text} 100%)`,
-                          }}
-                        >
-                          <div className="relative z-10 w-full space-y-1">
-                            <div 
-                              className="text-[6px] mb-0.5 leading-tight font-semibold"
-                              style={{ 
-                                color: 'rgba(255,255,255,0.95)',
-                                fontFamily: template.fonts.heading
-                              }}
-                            >
-                              IN MEMORY
-                            </div>
-                            <div 
-                              className="h-5 w-7 mx-auto rounded border-2 mb-1"
-                              style={{ 
-                                backgroundColor: template.colorScheme.background,
-                                borderColor: 'rgba(255,255,255,0.8)'
-                              }}
-                            />
-                            <div 
-                              className="text-[7px] font-bold leading-tight"
-                              style={{ 
-                                color: 'white',
-                                fontFamily: template.fonts.heading
-                              }}
-                            >
-                              Name
-                            </div>
-                            <div 
-                              className="h-0.5 w-5 mx-auto rounded mt-0.5"
-                              style={{ backgroundColor: 'rgba(255,255,255,0.6)' }}
-                            />
-                            <div 
-                              className="text-[6px] leading-tight"
-                              style={{ 
-                                color: 'rgba(255,255,255,0.9)',
-                                fontFamily: template.fonts.body
-                              }}
-                            >
-                              Dates
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                      
-                      {/* Template Info */}
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="flex-1 min-w-0">
-                          <p className="text-xs font-semibold text-gray-800 truncate mb-1">{template.name}</p>
-                          <p className="text-[10px] text-gray-500 line-clamp-2 leading-tight">{template.description}</p>
-                        </div>
-                        {isSelected && (
-                          <div className="flex-shrink-0 mt-0.5">
-                            <div className="w-5 h-5 rounded-full bg-purple-600 flex items-center justify-center shadow-md">
-                              <Check className="w-3 h-3 text-white" />
+                              <div className="relative z-10 w-full space-y-1">
+                                <div 
+                                  className="text-[6px] mb-0.5 leading-tight font-semibold"
+                                  style={{ 
+                                    color: 'rgba(255,255,255,0.95)',
+                                    fontFamily: template.fonts.heading
+                                  }}
+                                >
+                                  IN MEMORY
+                                </div>
+                                <div 
+                                  className="h-5 w-7 mx-auto rounded border-2 mb-1"
+                                  style={{ 
+                                    backgroundColor: template.colorScheme.background,
+                                    borderColor: 'rgba(255,255,255,0.8)'
+                                  }}
+                                />
+                                <div 
+                                  className="text-[7px] font-bold leading-tight"
+                                  style={{ 
+                                    color: 'white',
+                                    fontFamily: template.fonts.heading
+                                  }}
+                                >
+                                  Name
+                                </div>
+                                <div 
+                                  className="h-0.5 w-5 mx-auto rounded mt-0.5"
+                                  style={{ backgroundColor: 'rgba(255,255,255,0.6)' }}
+                                />
+                                <div 
+                                  className="text-[6px] leading-tight"
+                                  style={{ 
+                                    color: 'rgba(255,255,255,0.9)',
+                                    fontFamily: template.fonts.body
+                                  }}
+                                >
+                                  Dates
+                                </div>
+                              </div>
                             </div>
                           </div>
-                        )}
-                      </div>
-                    </button>
-                  );
-                })}
-            </div>
+                          
+                          {/* Template Info */}
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="flex-1 min-w-0">
+                              <p className="text-xs font-semibold text-gray-800 truncate mb-1">{template.name}</p>
+                              <p className="text-[10px] text-gray-500 line-clamp-2 leading-tight">{template.description}</p>
+                            </div>
+                            {isSelected && (
+                              <div className="flex-shrink-0 mt-0.5">
+                                <div className="w-5 h-5 rounded-full bg-purple-600 flex items-center justify-center shadow-md">
+                                  <Check className="w-3 h-3 text-white" />
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        </button>
+                      );
+                    })}
+                </div>
+              </>
+            )}
           </div>
         )}
       </div>

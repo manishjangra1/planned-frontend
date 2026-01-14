@@ -16,6 +16,27 @@ export interface FieldPosition {
   height?: string;
   gridColumn?: string;
   gridRow?: string;
+  opacity?: string;
+  textAlign?: 'left' | 'center' | 'right' | 'justify';
+  borderRadius?: string;
+  fontWeight?: string;
+  fontStyle?: 'normal' | 'italic';
+  borderLeft?: string;
+  borderRight?: string;
+  borderTop?: string;
+  borderBottom?: string;
+  border?: string;
+  padding?: string;
+  paddingLeft?: string;
+  paddingRight?: string;
+  paddingTop?: string;
+  paddingBottom?: string;
+  zIndex?: string;
+  justifySelf?: 'start' | 'end' | 'center' | 'stretch';
+  fontSize?: string;
+  transform?: string;
+  letterSpacing?: string;
+  lineHeight?: string;
 }
 
 export interface SpacingConfig {
@@ -58,6 +79,7 @@ export interface TrifoldLayoutProps {
   config: TrifoldTemplateConfig;
   memorialUrl: string;
   showPage?: 'outside' | 'inside' | 'both';
+  backgroundColor?: string; // Optional background color override
   formatting?: {
     [fieldPath: string]: {
       fontFamily?: string;

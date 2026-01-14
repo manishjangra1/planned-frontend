@@ -28,6 +28,7 @@ interface EditableTrifoldTemplateProps {
   onAddPallbearer?: () => void;
   onRemovePallbearer?: (index: number) => void;
   readOnly?: boolean;
+  backgroundColor?: string; // Background color override
 }
 
 // Wrapper that makes the template editable by intercepting text elements
@@ -47,6 +48,7 @@ const EditableTrifoldTemplate: React.FC<EditableTrifoldTemplateProps> = ({
   onAddPallbearer,
   onRemovePallbearer,
   readOnly = false,
+  backgroundColor,
 }) => {
   const [activeField, setActiveField] = useState<string | null>(null);
   const config = TRIFOLD_TEMPLATES[template] || TRIFOLD_TEMPLATES.classic;
@@ -110,6 +112,7 @@ const EditableTrifoldTemplate: React.FC<EditableTrifoldTemplateProps> = ({
     memorialUrl,
     showPage,
     formatting,
+    backgroundColor, // Pass backgroundColor to layout
     onFieldChange: handleFieldChange,
     onFieldFocus: handleFieldFocus,
     activeField,

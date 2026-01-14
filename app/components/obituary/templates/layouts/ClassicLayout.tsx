@@ -11,7 +11,7 @@ import QRCode from 'react-qr-code';
 import { TrifoldLayoutProps } from './types';
 import { createThemedColors } from './utils';
 
-const ClassicLayout: React.FC<TrifoldLayoutProps> = ({ content, config, memorialUrl, showPage = 'both' }) => {
+const ClassicLayout: React.FC<TrifoldLayoutProps> = ({ content, config, memorialUrl, showPage = 'both', backgroundColor }) => {
   const showOutside = showPage === 'both' || showPage === 'outside';
   const showInside = showPage === 'both' || showPage === 'inside';
 
@@ -23,7 +23,10 @@ const ClassicLayout: React.FC<TrifoldLayoutProps> = ({ content, config, memorial
     <>
       {/* OUTSIDE PANELS - Traditional centered layout with borders */}
       {showOutside && (
-        <div className="print-container trifold-outside-panel trifold-responsive bg-white mx-auto mb-8 shadow-xl">
+        <div 
+          className="print-container trifold-outside-panel trifold-responsive mx-auto mb-8 shadow-xl"
+          style={{ backgroundColor: backgroundColor || config?.colorScheme?.background || '#ffffff' }}
+        >
           <div className="trifold-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', height: '100%', width: '100%' }}>
             {/* Panel 1 - Left (Back Cover) - Centered with border */}
             <div 
@@ -297,7 +300,10 @@ const ClassicLayout: React.FC<TrifoldLayoutProps> = ({ content, config, memorial
 
       {/* INSIDE PANELS - Similar centered layout */}
       {showInside && (
-        <div className="print-container trifold-inside-panel trifold-responsive bg-white mx-auto mb-8 shadow-xl">
+        <div 
+          className="print-container trifold-inside-panel trifold-responsive mx-auto mb-8 shadow-xl"
+          style={{ backgroundColor: backgroundColor || config?.colorScheme?.background || '#ffffff' }}
+        >
           <div className="trifold-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', height: '100%', width: '100%' }}>
             {/* Inside Left - Order of Service details (centered) */}
             <div 

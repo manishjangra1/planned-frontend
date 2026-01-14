@@ -19,7 +19,10 @@ import {
   TraditionalLayout,
   MinimalistLayout,
   FloralLayout,
-  PatternLayout
+  PatternLayout,
+  RedLayout,
+  PinkLayout,
+  LightGoldLayout
 } from './layouts';
 
 const sanitizeHex = (hex: string): string => {
@@ -197,7 +200,6 @@ const TRIFOLD_GLOBAL_STYLES = `
     max-width: 11in;
     aspect-ratio: 11 / 8.5;
     margin: 0 auto 2rem;
-    background-color: #ffffff;
     box-sizing: border-box;
     position: relative;
   }
@@ -391,6 +393,7 @@ interface TrifoldTemplateRendererProps {
   publicSlug?: string;
   type?: string;
   showPage?: 'outside' | 'inside' | 'both'; // For mobile/tablet navigation
+  backgroundColor?: string; // Optional background color override
 }
 
 const TrifoldTemplateRenderer: React.FC<TrifoldTemplateRendererProps> = ({
@@ -399,17 +402,29 @@ const TrifoldTemplateRenderer: React.FC<TrifoldTemplateRendererProps> = ({
   publicSlug,
   type = 'trifold',
   showPage = 'both',
+  backgroundColor,
 }) => {
   console.log('🔵 [RENDERER] TrifoldTemplateRenderer called with:', {
     template,
     type,
     showPage,
     hasContent: !!content,
-    publicSlug
+    publicSlug,
+    backgroundColor: backgroundColor,
+    backgroundColorType: typeof backgroundColor
   });
   
   const config = TRIFOLD_TEMPLATES[template] || TRIFOLD_TEMPLATES.classic;
   console.log('🔵 [RENDERER] Template config:', config?.name, config?.id);
+
+  // Override background color if provided
+  const finalConfig = backgroundColor ? {
+    ...config,
+    colorScheme: {
+      ...config.colorScheme,
+      background: backgroundColor,
+    }
+  } : config;
 
   const generateMemorialUrl = () => {
     if (publicSlug && type) {
@@ -423,9 +438,10 @@ const TrifoldTemplateRenderer: React.FC<TrifoldTemplateRendererProps> = ({
 
   const templateProps = {
     content,
-    config,
+    config: finalConfig,
     memorialUrl,
     showPage,
+    backgroundColor,
   };
 
   let templateComponent: React.ReactElement;
@@ -454,9 +470,16 @@ const TrifoldTemplateRenderer: React.FC<TrifoldTemplateRendererProps> = ({
       templateComponent = <FloralLayout {...templateProps} />;
       break;
     case 'red':
+      templateComponent = <RedLayout {...templateProps} />;
+      break;
     case 'pink':
+      templateComponent = <PinkLayout {...templateProps} />;
+      break;
     case 'lavender':
       templateComponent = <ElegantLayout {...templateProps} />;
+      break;
+    case 'light-gold':
+      templateComponent = <LightGoldLayout {...templateProps} />;
       break;
     // Graphics templates with patterns
     case 'floral-roses':
@@ -480,10 +503,15 @@ const TrifoldTemplateRenderer: React.FC<TrifoldTemplateRendererProps> = ({
       : 'Unknown';
   console.log('🔵 [RENDERER] Returning template component:', componentName);
 
+  // Apply background color to the main container if provided
+  const containerStyle = backgroundColor ? { backgroundColor } : {};
+
   return (
     <>
       <TrifoldGlobalStyles />
-      {templateComponent}
+      <div style={containerStyle}>
+        {templateComponent}
+      </div>
     </>
   );
 };

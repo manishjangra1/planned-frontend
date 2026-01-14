@@ -11,11 +11,13 @@ import QRCode from 'react-qr-code';
 import { TrifoldLayoutProps } from './types';
 import { createThemedColors } from './utils';
 
-const ElegantLayout: React.FC<TrifoldLayoutProps> = ({ content, config, memorialUrl, showPage = 'both' }) => {
+const ElegantLayout: React.FC<TrifoldLayoutProps> = ({ content, config, memorialUrl, showPage = 'both', backgroundColor }) => {
   console.log('🟣 [ELEGANT LAYOUT] Rendering ElegantLayout with:', {
     showPage,
     configName: config?.name,
-    hasContent: !!content
+    hasContent: !!content,
+    backgroundColor: backgroundColor,
+    configBackground: config?.colorScheme?.background
   });
   
   const showOutside = showPage === 'both' || showPage === 'outside';
@@ -37,7 +39,10 @@ const ElegantLayout: React.FC<TrifoldLayoutProps> = ({ content, config, memorial
     <>
       {/* OUTSIDE PANELS - Asymmetric with decorative elements */}
       {showOutside && (
-        <div className="print-container trifold-outside-panel trifold-responsive bg-white mx-auto mb-8 shadow-xl">
+        <div 
+          className="print-container trifold-outside-panel trifold-responsive mx-auto mb-8 shadow-xl"
+          style={{ backgroundColor: backgroundColor || config?.colorScheme?.background || '#ffffff' }}
+        >
           <div className="trifold-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', height: '100%', width: '100%' }}>
             {/* Panel 1 - Left (Back Cover) - Asymmetric left-aligned */}
             <div 
@@ -417,7 +422,10 @@ const ElegantLayout: React.FC<TrifoldLayoutProps> = ({ content, config, memorial
 
       {/* INSIDE PANELS - Asymmetric layout */}
       {showInside && (
-        <div className="print-container trifold-inside-panel trifold-responsive bg-white mx-auto mb-8 shadow-xl">
+        <div 
+          className="print-container trifold-inside-panel trifold-responsive mx-auto mb-8 shadow-xl"
+          style={{ backgroundColor: backgroundColor || config?.colorScheme?.background || '#ffffff' }}
+        >
           <div className="trifold-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', height: '100%', width: '100%' }}>
             {/* Inside Left - Left-aligned */}
             <div 

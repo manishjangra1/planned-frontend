@@ -17,6 +17,7 @@ type TrifoldRendererProps = React.ComponentProps<typeof TrifoldTemplateRenderer>
 // Define the exact structure of your trifoldData matching the template
 interface TrifoldData {
     template?: TrifoldTemplateType; // Template selection
+    backgroundColor?: string; // Optional background color override
     page1: {
         section1: {
             // Back Cover (Outside Left Panel) - Final Resting Place & Reception Details
@@ -110,6 +111,7 @@ const TrifoldObituaryPage = () => {
     // Initialize with empty data for new users instead of demo data
     const [trifoldData, setTrifoldData] = useState<TrifoldData>({
         template: DEFAULT_TEMPLATE,
+        backgroundColor: undefined, // No background override by default
         page1: {
             section1: { 
                 intermentTitle: 'Final Resting Place',
@@ -301,18 +303,20 @@ const TrifoldObituaryPage = () => {
         
         setIsSaving(true);
         // Ensure template is included in the payload
-        const payload = { 
-            type: 'trifold', 
-            content: {
-                ...trifoldData,
-                template: selectedTemplate,
-                formatting: formatting // Include formatting in the save payload
-            }
-        };
+            const payload = { 
+                type: 'trifold', 
+                content: {
+                    ...trifoldData,
+                    template: selectedTemplate,
+                    backgroundColor: trifoldData.backgroundColor, // Include background color in the save payload
+                    formatting: formatting // Include formatting in the save payload
+                }
+            };
         
         console.log('🔵 [EDITOR] Submitting obituary data:', payload);
         console.log('🔵 [EDITOR] Selected template:', selectedTemplate);
         console.log('🔵 [EDITOR] Template in payload:', payload.content.template);
+        console.log('🔵 [EDITOR] Background color in payload:', payload.content.backgroundColor);
         console.log('🔵 [EDITOR] Auth token present:', !!token);
         
             // Log image URLs to check their length
@@ -525,6 +529,10 @@ const TrifoldObituaryPage = () => {
                     // Load formatting if it exists (must be before setTrifoldData)
                     if (loadedData.formatting) {
                         setFormatting(loadedData.formatting);
+                    }
+                    // Load backgroundColor if it exists
+                    if (loadedData.backgroundColor) {
+                        console.log('🔵 [EDITOR] Loading backgroundColor:', loadedData.backgroundColor);
                     }
                     setTrifoldData(loadedData);
                     setObituaryId(trifold[0]._id); // Set the obituary ID for updates
@@ -1007,6 +1015,13 @@ const TrifoldObituaryPage = () => {
                             }
                         }}
                         onCloseField={() => setActiveField(null)}
+                        selectedBackgroundColor={trifoldData.backgroundColor}
+                        onBackgroundColorChange={(color) => {
+                            setTrifoldData(prev => ({
+                                ...prev,
+                                backgroundColor: color || undefined
+                            }));
+                        }}
                     />
 
                     {/* Main Canvas Area */}
@@ -1057,6 +1072,7 @@ const TrifoldObituaryPage = () => {
                                     <EditableTrifoldTemplate
                                         template={selectedTemplate}
                                         content={previewContent}
+                                        backgroundColor={trifoldData.backgroundColor}
                                         onImageClick={(fieldPath) => handleOpenGallery(fieldPath)}
                                         onAddEvent={addEventListItem}
                                         onRemoveEvent={removeEventListItem}
@@ -1150,6 +1166,7 @@ const TrifoldObituaryPage = () => {
                                         publicSlug={obituaryId || 'preview'}
                                         type="trifold"
                                         showPage={previewView}
+                                        backgroundColor={trifoldData.backgroundColor || undefined}
                                     />
                     </div>
                     </div>

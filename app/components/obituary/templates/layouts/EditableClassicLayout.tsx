@@ -13,6 +13,7 @@ import { TrifoldLayoutProps } from './types';
 import { createThemedColors } from './utils';
 import EditableField from '../EditableField';
 import EditableImage from '../EditableImage';
+import { isDarkBackground } from '../backgroundColors';
 
 interface EditableClassicLayoutProps extends TrifoldLayoutProps {
   onFieldChange: (path: string, value: string) => void;
@@ -32,6 +33,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
   memorialUrl, 
   showPage = 'both',
   formatting = {},
+  backgroundColor,
   onFieldChange,
   onFieldFocus,
   activeField,
@@ -57,7 +59,13 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
     <>
       {/* OUTSIDE PANELS */}
       {showOutside && (
-        <div className="print-container trifold-outside-panel trifold-responsive bg-white mx-auto mb-8" style={{ boxShadow: '0 20px 60px rgba(0,0,0,0.15), 0 0 1px rgba(0,0,0,0.1)' }}>
+        <div 
+          className="print-container trifold-outside-panel trifold-responsive mx-auto mb-8" 
+          style={{ 
+            backgroundColor: backgroundColor || config?.colorScheme?.background || '#ffffff',
+            boxShadow: '0 20px 60px rgba(0,0,0,0.15), 0 0 1px rgba(0,0,0,0.1)' 
+          }}
+        >
           <div className="trifold-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', height: '100%', width: '100%' }}>
             {/* Panel 1 - Left (Back Cover) */}
             <div 
@@ -462,10 +470,12 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
               className="trifold-panel" 
               style={{ 
                 padding: '0.5in 0.4in', 
-                background: (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender')
-                  ? `linear-gradient(180deg, #FFFFFF 0%, ${config.colorScheme.primary} 100%)`
-                  : `linear-gradient(180deg, ${elegantColors.brownMedium} 0%, ${elegantColors.brownDark} 100%)`, 
-                color: 'white', 
+                background: backgroundColor 
+                  ? backgroundColor 
+                  : (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender')
+                    ? `linear-gradient(180deg, #FFFFFF 0%, ${config.colorScheme.primary} 100%)`
+                    : `linear-gradient(180deg, ${elegantColors.brownMedium} 0%, ${elegantColors.brownDark} 100%)`, 
+                color: backgroundColor ? (isDarkBackground(backgroundColor) ? 'white' : elegantColors.brownDark) : 'white', 
                 display: 'flex', 
                 flexDirection: 'column', 
                 alignItems: 'center', 
@@ -641,7 +651,13 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
 
       {/* INSIDE PANELS */}
       {showInside && (
-        <div className="print-container trifold-inside-panel trifold-responsive bg-white mx-auto shadow-xl" style={{ pageBreakBefore: 'always' }}>
+        <div 
+          className="print-container trifold-inside-panel trifold-responsive mx-auto shadow-xl" 
+          style={{ 
+            backgroundColor: backgroundColor || config?.colorScheme?.background || '#ffffff',
+            pageBreakBefore: 'always' 
+          }}
+        >
           <div className="trifold-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', height: '100%', width: '100%' }}>
             {/* Panel 1 - Left (Obituary / Life Story) */}
             <div className="trifold-panel" style={{ padding: '0.5in', backgroundColor: elegantColors.creamLight, borderRight: '1px solid #E0D5C0' }}>

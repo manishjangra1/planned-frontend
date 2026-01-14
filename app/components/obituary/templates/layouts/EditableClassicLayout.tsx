@@ -209,18 +209,6 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
     section: 'section1' | 'section2' | 'section3',
     fields: Array<{ field: string; render: (useDragDrop: boolean) => React.ReactNode }>
   ) => {
-    // If read-only, render fields in original order without drag and drop
-    if (readOnly) {
-      return <>{fields.map((f, idx) => <React.Fragment key={`field-${idx}`}>{f.render(false)}</React.Fragment>)}</>;
-    }
-
-    // Always use drag and drop if we have a handler, even if fieldOrder is not yet set
-    const shouldUseDragDrop = !!onFieldOrderChange;
-    
-    if (!shouldUseDragDrop) {
-      return <>{fields.map((f, idx) => <React.Fragment key={`field-${idx}`}>{f.render(false)}</React.Fragment>)}</>;
-    }
-
     // Get field order for this section, or use default order from fields array
     const sectionFieldOrder = fieldOrder ? getSectionFieldOrder(fieldOrder, page, section) : [];
     const fieldMap = new Map(fields.map(f => [f.field, f.render]));
@@ -244,6 +232,47 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
         orderedFields.push(field);
       }
     });
+
+    // If read-only mode, render fields in the correct order without drag-and-drop
+    if (readOnly) {
+      return (
+        <>
+          {orderedFields
+            .filter(field => fieldMap.has(field))
+            .map(field => {
+              const fieldId = createFieldId(page, section, field);
+              const renderFn = fieldMap.get(field)!;
+              return (
+                <React.Fragment key={fieldId}>
+                  {renderFn(false)} {/* Pass false since we're not using drag-and-drop */}
+                </React.Fragment>
+              );
+            })}
+        </>
+      );
+    }
+
+    // Always use drag and drop if we have a handler, even if fieldOrder is not yet set
+    const shouldUseDragDrop = !!onFieldOrderChange;
+    
+    if (!shouldUseDragDrop) {
+      // No drag-and-drop handler, but still respect fieldOrder if it exists
+      return (
+        <>
+          {orderedFields
+            .filter(field => fieldMap.has(field))
+            .map(field => {
+              const fieldId = createFieldId(page, section, field);
+              const renderFn = fieldMap.get(field)!;
+              return (
+                <React.Fragment key={fieldId}>
+                  {renderFn(false)} {/* Pass false since we're not using drag-and-drop */}
+                </React.Fragment>
+              );
+            })}
+        </>
+      );
+    }
     
     // Get field IDs for SortableContext (only for fields that exist)
     const fieldIds = orderedFields
@@ -255,6 +284,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
       return <>{fields.map((f, idx) => <React.Fragment key={`field-${idx}`}>{f.render(false)}</React.Fragment>)}</>;
     }
 
+    // Render with drag-and-drop functionality
     return (
       <DndContext
         sensors={sensors}
@@ -554,10 +584,41 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                                   const [removed] = newOrder.splice(oldIndex, 1);
                                   newOrder.splice(newIndex, 0, removed);
                                   
-                                  // Update the section field order, preserving other fields
+                                  // Update the section field order, preserving the position of the "date" field
                                   const sectionOrder = getSectionFieldOrder(fieldOrder || {}, 'page1', 'section2');
-                                  const otherFields = sectionOrder.filter(f => !innerFields.includes(f));
-                                  const finalOrder = [...otherFields, ...newOrder];
+                                  
+                                  // Find the position of "date" in the section order
+                                  const dateIndex = sectionOrder.indexOf('date');
+                                  
+                                  // Build the final order preserving all field positions
+                                  const finalOrder: string[] = [];
+                                  
+                                  // Add all fields up to and including "date" (if it exists)
+                                  if (dateIndex >= 0) {
+                                    // Add fields before "date"
+                                    finalOrder.push(...sectionOrder.slice(0, dateIndex));
+                                    // Add "date" in its original position
+                                    finalOrder.push('date');
+                                    // Add the reordered inner fields (excluding "date" since it's already added)
+                                    finalOrder.push(...newOrder.filter(f => f !== 'date'));
+                                    // Add remaining fields after "date" (excluding inner fields)
+                                    const fieldsAfterDate = sectionOrder.slice(dateIndex + 1).filter(f => !innerFields.includes(f));
+                                    finalOrder.push(...fieldsAfterDate);
+                                  } else {
+                                    // If "date" is not in the order, preserve existing order and add inner fields
+                                    const otherFields = sectionOrder.filter(f => !innerFields.includes(f));
+                                    finalOrder.push(...otherFields);
+                                    // Find where "date" should be inserted (after heading typically)
+                                    const headingIndex = otherFields.indexOf('heading');
+                                    if (headingIndex >= 0) {
+                                      // Insert date and inner fields after heading
+                                      finalOrder.splice(headingIndex + 1, 0, 'date', ...newOrder.filter(f => f !== 'date'));
+                                    } else {
+                                      // If no heading, just prepend
+                                      finalOrder.unshift('date', ...newOrder.filter(f => f !== 'date'));
+                                    }
+                                  }
+                                  
                                   onFieldOrderChange('page1', 'section2', finalOrder);
                                 }
                               }}

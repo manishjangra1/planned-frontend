@@ -1,0 +1,1103 @@
+'use client';
+
+import React, { useState, useEffect, useRef } from 'react';
+import { 
+  Type, 
+  Image as ImageIcon, 
+  Palette, 
+  Grid3x3,
+  Save,
+  Eye,
+  X,
+  Minus,
+  Plus,
+  Check
+} from 'lucide-react';
+import { TrifoldTemplateType, TRIFOLD_TEMPLATES } from './trifoldTemplates';
+import { BACKGROUND_COLOR_LIST, BackgroundColorType, isDarkBackground } from './backgroundColors';
+
+interface FloatingToolbarProps {
+  onSave: () => void;
+  onPreview: () => void;
+  onDownload?: () => void;
+  selectedTemplate: TrifoldTemplateType;
+  onTemplateChange?: (template: TrifoldTemplateType) => void;
+  onImageSelect?: (field: string) => void;
+  onColorChange?: (field: string, color: string) => void;
+  onTypographyChange?: (field: 'fontSize' | 'lineHeight' | 'letterSpacing' | 'fontFamily', value: string | number) => void;
+  activeTool?: string;
+  onToolChange?: (tool: string) => void;
+  isSaving?: boolean;
+  currentTypography?: {
+    fontSize?: number;
+    lineHeight?: number;
+    letterSpacing?: number;
+    fontFamily?: string;
+  };
+  activeField?: string | null;
+  currentFormatting?: {
+    fontFamily?: string;
+    fontSize?: string;
+    fontColor?: string;
+    lineHeight?: string;
+    letterSpacing?: string;
+  };
+  onFontFamilyChange?: (fontFamily: string) => void;
+  onFontSizeChange?: (fontSize: string) => void;
+  onFontColorChange?: (color: string) => void;
+  onLineHeightChange?: (lineHeight: string) => void;
+  onLetterSpacingChange?: (letterSpacing: string) => void;
+  onCloseField?: () => void;
+  selectedBackgroundColor?: string;
+  onBackgroundColorChange?: (color: string) => void;
+}
+
+const FONT_FAMILIES = [
+  { value: "'Banquet Script', cursive", label: 'Banquet Script' },
+  { value: "'Calibri', sans-serif", label: 'Calibri' },
+  { value: "'Times New Roman', serif", label: 'Times New Roman' },
+  { value: "'Blackadder ITC', cursive", label: 'Blackadder' },
+  { value: "'Comic Sans MS', cursive", label: 'Comic Sans' },
+  { value: "'Edwardian Script ITC', cursive", label: 'Edwardian Script' },
+];
+
+const FONT_SIZES = ['8pt', '10pt', '12pt', '14pt', '16pt', '18pt', '20pt', '24pt', '28pt', '32pt', '36pt', '40pt'];
+
+const COLORS = [
+  '#B8860B', // Gold
+  '#1F2937', // Black - Charcoal, softer than pure black for respectful appearance
+  '#1E3A5F', // Navy blue - Muted navy that's dignified and readable
+  '#FFFFFF', // White - Pure white for contrast
+  '#666666', // Gray - Medium gray, professional and readable
+];
+
+/**
+ * Validate if a color string is valid CSS color
+ */
+const isValidColor = (color: string): boolean => {
+  if (!color || color.trim() === '' || typeof document === 'undefined') return false;
+  
+  try {
+    const tempElement = document.createElement('div');
+    tempElement.style.color = '';
+    tempElement.style.color = color;
+    return tempElement.style.color !== '';
+  } catch {
+    return false;
+  }
+};
+
+/**
+ * Convert any valid CSS color to hex format
+ */
+const colorToHex = (color: string): string => {
+  if (!color || color.trim() === '' || typeof document === 'undefined' || typeof window === 'undefined') {
+    return '#FAFAF7';
+  }
+  
+  if (/^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/.test(color)) {
+    if (color.length === 4) {
+      return `#${color[1]}${color[1]}${color[2]}${color[2]}${color[3]}${color[3]}`.toUpperCase();
+    }
+    return color.toUpperCase();
+  }
+  
+  try {
+    const tempElement = document.createElement('div');
+    tempElement.style.color = color;
+    document.body.appendChild(tempElement);
+    const computedColor = window.getComputedStyle(tempElement).color;
+    document.body.removeChild(tempElement);
+    const rgbMatch = computedColor.match(/^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/);
+    if (rgbMatch) {
+      const r = parseInt(rgbMatch[1], 10);
+      const g = parseInt(rgbMatch[2], 10);
+      const b = parseInt(rgbMatch[3], 10);
+      return `#${((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1).toUpperCase()}`;
+    }
+  } catch {
+    // If conversion failed, return default
+  }
+  
+  return '#FAFAF7';
+};
+
+const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
+  onSave,
+  onPreview,
+  onDownload,
+  selectedTemplate,
+  onTemplateChange,
+  onImageSelect,
+  onColorChange,
+  onTypographyChange,
+  activeTool,
+  onToolChange,
+  isSaving = false,
+  currentTypography = {},
+  activeField,
+  currentFormatting = {},
+  onFontFamilyChange,
+  onFontSizeChange,
+  onFontColorChange,
+  onLineHeightChange,
+  onLetterSpacingChange,
+  onCloseField,
+  selectedBackgroundColor,
+  onBackgroundColorChange,
+}) => {
+  const [activePanel, setActivePanel] = useState<'text' | 'images' | 'colors' | 'templates' | null>(null);
+  const [isUserInteraction, setIsUserInteraction] = useState(false);
+  const [fontSize, setFontSize] = useState(currentTypography.fontSize || 16);
+  const [lineHeight, setLineHeight] = useState(currentTypography.lineHeight || 1.7);
+  const [letterSpacing, setLetterSpacing] = useState(currentTypography.letterSpacing || 0);
+  const [showFontFamily, setShowFontFamily] = useState(false);
+  const [showFontSize, setShowFontSize] = useState(false);
+  const [showColorPicker, setShowColorPicker] = useState(false);
+  const [customColor, setCustomColor] = useState(currentFormatting.fontColor || '#000000');
+  const [customBackgroundColor, setCustomBackgroundColor] = useState(
+    selectedBackgroundColor && !BACKGROUND_COLOR_LIST.find(bg => bg.color === selectedBackgroundColor) 
+      ? selectedBackgroundColor 
+      : '#FAFAF7'
+  );
+  
+  const toolbarRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  const templateConfig = TRIFOLD_TEMPLATES[selectedTemplate];
+
+  // Update custom background color when selectedBackgroundColor changes
+  useEffect(() => {
+    if (selectedBackgroundColor) {
+      const isPredefined = BACKGROUND_COLOR_LIST.find(bg => bg.color === selectedBackgroundColor);
+      if (!isPredefined) {
+        setCustomBackgroundColor(selectedBackgroundColor);
+      } else {
+        setCustomBackgroundColor('#FAFAF7');
+      }
+    } else {
+      setCustomBackgroundColor('#FAFAF7');
+    }
+  }, [selectedBackgroundColor]);
+
+  // Update custom color when formatting changes
+  useEffect(() => {
+    if (currentFormatting.fontColor) {
+      setCustomColor(currentFormatting.fontColor);
+    }
+  }, [currentFormatting.fontColor]);
+
+  // Sync activePanel with activeTool (only if not from user interaction)
+  useEffect(() => {
+    if (isUserInteraction) {
+      // Skip sync if user just clicked a button - let handleToolClick manage state
+      // Reset flag after a brief delay to allow state to settle
+      const timer = setTimeout(() => setIsUserInteraction(false), 0);
+      return () => clearTimeout(timer);
+    }
+    
+    if (activeTool === 'text') {
+      setActivePanel('text');
+    } else if (activeTool === 'images') {
+      setActivePanel('images');
+    } else if (activeTool === 'settings') {
+      setActivePanel('templates');
+    } else if (activeTool === 'colors') {
+      setActivePanel('colors');
+    } else if (activeTool === '' || activeTool === undefined) {
+      setActivePanel(null);
+    }
+  }, [activeTool, isUserInteraction]);
+
+  // Close panels when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as HTMLElement;
+      
+      // Don't close if clicking inside toolbar or panel
+      if (toolbarRef.current?.contains(target) || panelRef.current?.contains(target)) {
+        return;
+      }
+      
+      // Don't close if clicking inside formatting dropdowns
+      if (target.closest('.formatting-dropdown')) {
+        return;
+      }
+      
+      setActivePanel(null);
+      setShowFontFamily(false);
+      setShowFontSize(false);
+      setShowColorPicker(false);
+    };
+
+    if (activePanel) {
+      document.addEventListener('mousedown', handleClickOutside);
+      return () => document.removeEventListener('mousedown', handleClickOutside);
+    }
+  }, [activePanel]);
+
+  const handleToolClick = (panel: 'text' | 'images' | 'colors' | 'templates') => {
+    // Mark as user interaction to prevent sync effect from interfering
+    setIsUserInteraction(true);
+    
+    // Always set the panel state immediately for responsive UI
+    if (activePanel === panel) {
+      // Toggle off if clicking the same panel
+      setActivePanel(null);
+      if (onToolChange) {
+        onToolChange('');
+      }
+    } else {
+      // Switch to the clicked panel immediately
+      setActivePanel(panel);
+      if (onToolChange) {
+        if (panel === 'templates') {
+          onToolChange('settings');
+        } else if (panel === 'colors') {
+          onToolChange('colors');
+        } else {
+          onToolChange(panel);
+        }
+      }
+    }
+  };
+
+  const handleSaveClick = () => {
+    setActivePanel(null);
+    onSave();
+  };
+
+  const handlePreviewClick = () => {
+    setActivePanel(null);
+    onPreview();
+  };
+
+  const adjustFontSize = (direction: 'increase' | 'decrease') => {
+    if (!onFontSizeChange) return;
+    const currentSize = currentFormatting.fontSize || '12pt';
+    const sizeMatch = currentSize.match(/(\d+)(pt|px|em)/);
+    if (sizeMatch) {
+      const value = parseInt(sizeMatch[1]);
+      const unit = sizeMatch[2];
+      const newValue = direction === 'increase' ? value + 2 : Math.max(8, value - 2);
+      onFontSizeChange(`${newValue}${unit}`);
+    }
+  };
+
+  // Render Text Panel
+  const renderTextPanel = () => (
+    <div className="space-y-4 p-4">
+      <div className="flex items-center justify-between">
+        <h3 className="text-sm font-semibold text-gray-700">Text Formatting</h3>
+        {activeField && onCloseField && (
+          <button
+            onClick={onCloseField}
+            className="p-1 hover:bg-gray-100 rounded transition-colors"
+            title="Close field editing"
+          >
+            <X className="w-4 h-4 text-gray-600" />
+          </button>
+        )}
+      </div>
+
+      {activeField && (
+        <div className="mb-2 p-2 bg-blue-50 border border-blue-200 rounded text-xs text-blue-700 truncate" title={activeField}>
+          Editing: {activeField.split('.').pop()}
+        </div>
+      )}
+
+      {/* Font Family */}
+      <div className="relative formatting-dropdown">
+        <label className="text-xs text-gray-600 mb-2 block">Font Family</label>
+        <button
+          onClick={() => {
+            setShowFontFamily(!showFontFamily);
+            setShowFontSize(false);
+            setShowColorPicker(false);
+          }}
+          className="w-full flex items-center gap-2 px-3 py-2 bg-gray-50 hover:bg-gray-100 rounded-lg border border-gray-300 transition-colors text-sm text-left"
+        >
+          <Type className="w-4 h-4 shrink-0" />
+          <span className="flex-1 truncate">
+            {activeField 
+              ? (FONT_FAMILIES.find(f => f.value === currentFormatting.fontFamily)?.label || 'Font Family')
+              : (currentTypography.fontFamily ? FONT_FAMILIES.find(f => f.value === currentTypography.fontFamily)?.label || 'Font Family' : 'Font Family')
+            }
+          </span>
+        </button>
+        {showFontFamily && (
+          <div className="absolute top-full left-0 right-0 mt-2 bg-white border border-gray-300 rounded-lg shadow-lg z-[60] max-h-80 overflow-y-auto">
+            <div className="px-3 py-2 bg-gray-50 border-b border-gray-200 sticky top-0">
+              <span className="text-xs font-semibold text-gray-600 uppercase">Serif Fonts</span>
+            </div>
+            {FONT_FAMILIES.filter(f => f.value.includes('serif') && !f.value.includes('monospace')).map((font) => (
+              <button
+                key={font.value}
+                onClick={() => {
+                  if (activeField) {
+                    onFontFamilyChange?.(font.value);
+                  } else {
+                    onTypographyChange?.('fontFamily', font.value);
+                  }
+                  setShowFontFamily(false);
+                }}
+                className="w-full text-left px-4 py-2 hover:bg-blue-50 transition-colors text-sm"
+                style={{ fontFamily: font.value }}
+              >
+                {font.label}
+              </button>
+            ))}
+            <div className="px-3 py-2 bg-gray-50 border-b border-t border-gray-200 sticky top-0">
+              <span className="text-xs font-semibold text-gray-600 uppercase">Sans-Serif Fonts</span>
+            </div>
+            {FONT_FAMILIES.filter(f => f.value.includes('sans-serif')).map((font) => (
+              <button
+                key={font.value}
+                onClick={() => {
+                  if (activeField) {
+                    onFontFamilyChange?.(font.value);
+                  } else {
+                    onTypographyChange?.('fontFamily', font.value);
+                  }
+                  setShowFontFamily(false);
+                }}
+                className="w-full text-left px-4 py-2 hover:bg-blue-50 transition-colors text-sm"
+                style={{ fontFamily: font.value }}
+              >
+                {font.label}
+              </button>
+            ))}
+            <div className="px-3 py-2 bg-gray-50 border-b border-t border-gray-200 sticky top-0">
+              <span className="text-xs font-semibold text-gray-600 uppercase">Script & Display</span>
+            </div>
+            {FONT_FAMILIES.filter(f => f.value.includes('cursive')).map((font) => (
+              <button
+                key={font.value}
+                onClick={() => {
+                  if (activeField) {
+                    onFontFamilyChange?.(font.value);
+                  } else {
+                    onTypographyChange?.('fontFamily', font.value);
+                  }
+                  setShowFontFamily(false);
+                }}
+                className="w-full text-left px-4 py-2 hover:bg-blue-50 transition-colors text-sm"
+                style={{ fontFamily: font.value }}
+              >
+                {font.label}
+              </button>
+            ))}
+            <div className="px-3 py-2 bg-gray-50 border-b border-t border-gray-200 sticky top-0">
+              <span className="text-xs font-semibold text-gray-600 uppercase">Monospace</span>
+            </div>
+            {FONT_FAMILIES.filter(f => f.value.includes('monospace')).map((font) => (
+              <button
+                key={font.value}
+                onClick={() => {
+                  if (activeField) {
+                    onFontFamilyChange?.(font.value);
+                  } else {
+                    onTypographyChange?.('fontFamily', font.value);
+                  }
+                  setShowFontFamily(false);
+                }}
+                className="w-full text-left px-4 py-2 hover:bg-blue-50 transition-colors text-sm"
+                style={{ fontFamily: font.value }}
+              >
+                {font.label}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Font Size */}
+      <div className="relative formatting-dropdown">
+        <label className="text-xs text-gray-600 mb-2 block">Font Size</label>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => {
+              if (activeField) {
+                adjustFontSize('decrease');
+              } else {
+                const newSize = Math.max(8, (currentTypography.fontSize || 16) - 2);
+                setFontSize(newSize);
+                onTypographyChange?.('fontSize', newSize);
+              }
+            }}
+            className="p-2 bg-gray-50 hover:bg-gray-100 rounded-lg border border-gray-300 transition-colors"
+          >
+            <Minus className="w-4 h-4" />
+          </button>
+          <button
+            onClick={() => {
+              setShowFontSize(!showFontSize);
+              setShowFontFamily(false);
+              setShowColorPicker(false);
+            }}
+            className="flex-1 px-3 py-2 bg-gray-50 hover:bg-gray-100 rounded-lg border border-gray-300 transition-colors text-sm min-w-[80px]"
+          >
+            {activeField 
+              ? (currentFormatting.fontSize || '12pt')
+              : `${currentTypography.fontSize || 16}pt`
+            }
+          </button>
+          <button
+            onClick={() => {
+              if (activeField) {
+                adjustFontSize('increase');
+              } else {
+                const newSize = Math.min(72, (currentTypography.fontSize || 16) + 2);
+                setFontSize(newSize);
+                onTypographyChange?.('fontSize', newSize);
+              }
+            }}
+            className="p-2 bg-gray-50 hover:bg-gray-100 rounded-lg border border-gray-300 transition-colors"
+          >
+            <Plus className="w-4 h-4" />
+          </button>
+        </div>
+        {showFontSize && (
+          <div className="absolute top-full left-0 right-0 mt-2 bg-white border border-gray-300 rounded-lg shadow-lg z-[60] max-h-60 overflow-y-auto">
+            {FONT_SIZES.map((size) => (
+              <button
+                key={size}
+                onClick={() => {
+                  if (activeField) {
+                    onFontSizeChange?.(size);
+                  } else {
+                    const sizeNum = parseInt(size.replace('pt', ''));
+                    setFontSize(sizeNum);
+                    onTypographyChange?.('fontSize', sizeNum);
+                  }
+                  setShowFontSize(false);
+                }}
+                className="w-full text-left px-4 py-2 hover:bg-blue-50 transition-colors text-sm"
+                style={{ fontSize: size }}
+              >
+                {size}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Font Color */}
+      <div className="relative formatting-dropdown">
+        <label className="text-xs text-gray-600 mb-2 block">Text Color</label>
+        <button
+          onClick={() => {
+            setShowColorPicker(!showColorPicker);
+            setShowFontFamily(false);
+            setShowFontSize(false);
+          }}
+          className="w-full flex items-center gap-2 px-3 py-2 bg-gray-50 hover:bg-gray-100 rounded-lg border border-gray-300 transition-colors"
+        >
+          <Palette className="w-4 h-4 shrink-0" />
+          <div
+            className="w-6 h-6 rounded border-2 border-gray-300 shrink-0"
+            style={{ backgroundColor: activeField ? (currentFormatting.fontColor || '#000000') : '#000000' }}
+          />
+          <span className="flex-1 text-sm text-left">
+            {activeField 
+              ? (currentFormatting.fontColor || '#000000')
+              : '#000000'
+            }
+          </span>
+        </button>
+        {showColorPicker && (
+          <div className="absolute top-full left-0 right-0 mt-2 bg-white border border-gray-300 rounded-lg shadow-lg z-[60] p-4">
+            <div className="grid grid-cols-5 gap-2 mb-3">
+              {COLORS.map((color) => (
+                <button
+                  key={color}
+                  onClick={() => {
+                    if (activeField) {
+                      onFontColorChange?.(color);
+                    } else {
+                      onColorChange?.('text', color);
+                    }
+                    setShowColorPicker(false);
+                  }}
+                  className="w-10 h-10 rounded border-2 border-gray-300 hover:border-blue-500 transition-colors"
+                  style={{ backgroundColor: color }}
+                  title={color}
+                />
+              ))}
+            </div>
+            <div className="flex items-center gap-2">
+              <input
+                type="color"
+                value={customColor}
+                onChange={(e) => {
+                  setCustomColor(e.target.value);
+                  if (activeField) {
+                    onFontColorChange?.(e.target.value);
+                  } else {
+                    onColorChange?.('text', e.target.value);
+                  }
+                }}
+                className="w-12 h-10 rounded border border-gray-300 cursor-pointer"
+              />
+              <input
+                type="text"
+                value={customColor}
+                onChange={(e) => {
+                  setCustomColor(e.target.value);
+                  if (activeField) {
+                    onFontColorChange?.(e.target.value);
+                  } else {
+                    onColorChange?.('text', e.target.value);
+                  }
+                }}
+                placeholder="#000000"
+                className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm"
+              />
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Line Height */}
+      <div className="space-y-2">
+        <div className="flex justify-between items-center">
+          <label className="text-xs text-gray-600">Line Height</label>
+          <span className="text-xs font-medium text-gray-700">
+            {activeField && currentFormatting.lineHeight 
+              ? currentFormatting.lineHeight 
+              : lineHeight.toFixed(1)
+            }
+          </span>
+        </div>
+        <input
+          type="range"
+          min="1"
+          max="3"
+          step="0.1"
+          value={activeField && currentFormatting.lineHeight 
+            ? parseFloat(currentFormatting.lineHeight) 
+            : lineHeight
+          }
+          onChange={(e) => {
+            const newHeight = parseFloat(e.target.value);
+            if (activeField) {
+              onLineHeightChange?.(newHeight.toString());
+            } else {
+              setLineHeight(newHeight);
+              onTypographyChange?.('lineHeight', newHeight);
+            }
+          }}
+          className="w-full"
+        />
+        <div className="flex justify-between text-xs text-gray-400">
+          <span>1.0</span>
+          <span>2.0</span>
+          <span>3.0</span>
+        </div>
+      </div>
+      
+      {/* Letter Spacing */}
+      <div className="space-y-2">
+        <div className="flex justify-between items-center">
+          <label className="text-xs text-gray-600">Letter Spacing</label>
+          <span className="text-xs font-medium text-gray-700">
+            {activeField && currentFormatting.letterSpacing 
+              ? currentFormatting.letterSpacing 
+              : (letterSpacing > 0 ? `+${letterSpacing}` : letterSpacing) + 'px'
+            }
+          </span>
+        </div>
+        <input
+          type="range"
+          min="-2"
+          max="5"
+          step="0.1"
+          value={activeField && currentFormatting.letterSpacing 
+            ? parseFloat(currentFormatting.letterSpacing.replace('px', '')) 
+            : letterSpacing
+          }
+          onChange={(e) => {
+            const newSpacing = parseFloat(e.target.value);
+            if (activeField) {
+              onLetterSpacingChange?.(`${newSpacing}px`);
+            } else {
+              setLetterSpacing(newSpacing);
+              onTypographyChange?.('letterSpacing', newSpacing);
+            }
+          }}
+          className="w-full"
+        />
+        <div className="flex justify-between text-xs text-gray-400">
+          <span>-2px</span>
+          <span>0px</span>
+          <span>+5px</span>
+        </div>
+      </div>
+    </div>
+  );
+
+  // Render Images Panel
+  const renderImagesPanel = () => (
+    <div className="space-y-4 p-4">
+      <h3 className="text-sm font-semibold text-gray-700">Images</h3>
+      <div className="space-y-2">
+        <button
+          onClick={() => onImageSelect?.('page1.section3.bgImg')}
+          className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium"
+        >
+          Front Cover Image
+        </button>
+        <button
+          onClick={() => onImageSelect?.('page2.section1.bgImg1')}
+          className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium"
+        >
+          Life Story Image 1
+        </button>
+        <button
+          onClick={() => onImageSelect?.('page2.section1.bgImg2')}
+          className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium"
+        >
+          Life Story Image 2
+        </button>
+        <button
+          onClick={() => onImageSelect?.('page2.section2.bgImg')}
+          className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium"
+        >
+          Acknowledgments Image
+        </button>
+      </div>
+    </div>
+  );
+
+  // Render Colors Panel
+  const renderColorsPanel = () => (
+    <div className="space-y-4 p-4">
+      <h3 className="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
+        <Palette className="w-4 h-4 text-purple-600" />
+        Paper Background Color
+      </h3>
+      
+      {onBackgroundColorChange && (
+        <>
+          {/* Custom Color Picker */}
+          <div className="mb-4 pb-4 border-b border-gray-200">
+            <h4 className="text-xs font-semibold text-gray-700 mb-2 flex items-center gap-2">
+              Custom Color
+              {selectedBackgroundColor && !BACKGROUND_COLOR_LIST.find(bg => bg.color === selectedBackgroundColor) && (
+                <Check className="w-3.5 h-3.5 text-purple-600" />
+              )}
+            </h4>
+            <div className="flex items-center gap-2">
+              <div className="relative">
+                <input
+                  type="color"
+                  value={customBackgroundColor && isValidColor(customBackgroundColor) ? colorToHex(customBackgroundColor) : '#FAFAF7'}
+                  onChange={(e) => {
+                    const newColor = e.target.value;
+                    setCustomBackgroundColor(newColor);
+                    onBackgroundColorChange(newColor);
+                  }}
+                  className="w-12 h-10 rounded-lg border-2 border-gray-300 cursor-pointer hover:border-purple-400 transition-colors"
+                  style={{
+                    borderColor: selectedBackgroundColor && !BACKGROUND_COLOR_LIST.find(bg => bg.color === selectedBackgroundColor)
+                      ? '#9333EA'
+                      : undefined
+                  }}
+                  title="Pick a custom background color"
+                />
+              </div>
+              <input
+                type="text"
+                value={customBackgroundColor}
+                onChange={(e) => {
+                  const newColor = e.target.value;
+                  setCustomBackgroundColor(newColor);
+                  
+                  if (newColor.trim() && isValidColor(newColor.trim())) {
+                    const hexColor = colorToHex(newColor.trim());
+                    const colorInput = e.target.parentElement?.querySelector('input[type="color"]') as HTMLInputElement;
+                    if (colorInput) {
+                      colorInput.value = hexColor;
+                    }
+                    onBackgroundColorChange(newColor.trim());
+                  } else if (newColor.trim() === '') {
+                    onBackgroundColorChange('');
+                  }
+                }}
+                onBlur={(e) => {
+                  const newColor = e.target.value.trim();
+                  if (newColor && !isValidColor(newColor)) {
+                    const lastValid = selectedBackgroundColor && !BACKGROUND_COLOR_LIST.find(bg => bg.color === selectedBackgroundColor)
+                      ? selectedBackgroundColor
+                      : '#FAFAF7';
+                    setCustomBackgroundColor(lastValid);
+                    if (lastValid !== '#FAFAF7') {
+                      onBackgroundColorChange(lastValid);
+                    }
+                  } else if (newColor && isValidColor(newColor)) {
+                    const hexColor = colorToHex(newColor);
+                    const colorInput = e.target.parentElement?.querySelector('input[type="color"]') as HTMLInputElement;
+                    if (colorInput) {
+                      colorInput.value = hexColor;
+                    }
+                    onBackgroundColorChange(newColor);
+                  } else if (!newColor) {
+                    onBackgroundColorChange('');
+                  }
+                }}
+                placeholder="#FAFAF7, rgb(250,250,247), hsl(60,50%,97%)"
+                className={`flex-1 px-3 py-2 text-xs bg-gray-50 border-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-colors ${
+                  selectedBackgroundColor && !BACKGROUND_COLOR_LIST.find(bg => bg.color === selectedBackgroundColor)
+                    ? 'border-purple-500'
+                    : 'border-gray-300'
+                }`}
+                title="Enter color in any format: hex (#FAFAF7), rgb(250,250,247), rgba(250,250,247,1), hsl(60,50%,97%), or named color (white, blue, etc.)"
+              />
+            </div>
+            <p className="text-xs text-gray-500 mt-2">
+              Enter color in hex (#FAFAF7), rgb/rgba, hsl/hsla, or named colors
+            </p>
+          </div>
+          
+          {/* Predefined Colors */}
+          <div className="grid grid-cols-2 gap-2 max-h-[280px] overflow-y-auto pr-1">
+            {BACKGROUND_COLOR_LIST.map((bgColor) => {
+              const isSelected = selectedBackgroundColor === bgColor.color;
+              return (
+                <button
+                  key={bgColor.id}
+                  onClick={() => onBackgroundColorChange(bgColor.color)}
+                  className={`relative p-2.5 rounded-lg border-2 transition-all duration-200 hover:shadow-md ${
+                    isSelected
+                      ? 'border-purple-600 shadow-lg ring-2 ring-purple-200'
+                      : 'border-gray-200 hover:border-purple-300'
+                  }`}
+                  style={{
+                    backgroundColor: bgColor.color,
+                    color: bgColor.textColor
+                  }}
+                  title={bgColor.description}
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-medium">{bgColor.name}</span>
+                    {isSelected && (
+                      <Check className="w-3.5 h-3.5" style={{ color: bgColor.textColor }} />
+                    )}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+          
+          {selectedBackgroundColor && (
+            <button
+              onClick={() => {
+                onBackgroundColorChange('');
+                setCustomBackgroundColor('#FAFAF7');
+              }}
+              className="mt-3 w-full px-3 py-2 text-xs text-gray-600 hover:text-gray-800 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors flex items-center justify-center gap-2"
+            >
+              <X className="w-3 h-3" />
+              Reset to Template Default
+            </button>
+          )}
+        </>
+      )}
+    </div>
+  );
+
+  // Render Templates Panel
+  const renderTemplatesPanel = () => (
+    <div className="space-y-4 p-4">
+      {onTemplateChange && (
+        <>
+          <h3 className="text-xs font-semibold text-gray-700">Templates</h3>
+          <div className="grid grid-cols-1 gap-3 overflow-y-auto max-h-[calc(80vh-200px)] pr-1">
+            {Object.entries(TRIFOLD_TEMPLATES)
+              .filter(([key, template]) => template.category === 'design')
+              .map(([key, template]) => {
+                const isSelected = selectedTemplate === key;
+                return (
+                  <button
+                    key={key}
+                    onClick={() => onTemplateChange(key as TrifoldTemplateType)}
+                    className={`relative p-3 rounded-lg border-2 transition-all duration-200 text-left bg-white hover:shadow-md ${
+                      isSelected
+                        ? 'border-purple-600 shadow-lg ring-2 ring-purple-200'
+                        : 'border-gray-200 hover:border-purple-300'
+                    }`}
+                  >
+                    {/* Mini Trifold Preview */}
+                    <div className="flex gap-1 mb-3 rounded-lg overflow-hidden shadow-lg border-2 border-gray-200 bg-white">
+                      {/* Panel 1 - Left (Back Cover) */}
+                      <div
+                        className="h-28 flex-1 flex flex-col items-center justify-center text-center p-1.5 relative overflow-hidden"
+                        style={{
+                          background: template.colorScheme.background || '#FEFBF7',
+                          borderRight: `2px solid ${template.colorScheme.accent}60`,
+                        }}
+                      >
+                        {template.pattern && (
+                          <div 
+                            className="absolute inset-0 opacity-8"
+                            style={{
+                              backgroundImage: `url("data:image/svg+xml,%3Csvg width='20' height='20' viewBox='0 0 20 20' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.1'%3E%3Cpath d='M10 10.5V9H0v-1h10v-1H0v-1h10v-1H0V4h10V3H0V2h10V1H0V0h11v10h1V0h1v10h1V0h1v10h1V0h1v10h1V0h1v10h1V0h1v10h1V0h1v10h1v1H10v-0.5zM0 10h1v10H0V10zm2 0h1v10H2V10zm2 0h1v10H4V10zm2 0h1v10H6V10zm2 0h1v10H8V10zm2 2h10v1H10v-1zm0 2h10v1H10v-1zm0 2h10v1H10v-1zm0 2h10v1H10v-1z'/%3E%3C/g%3E%3C/svg%3E")`,
+                              backgroundSize: 'cover',
+                              backgroundPosition: 'center',
+                              backgroundRepeat: 'repeat',
+                            }}
+                          />
+                        )}
+                        <div className="relative z-10 w-full space-y-1">
+                          <div 
+                            className="h-1 w-10 mx-auto rounded"
+                            style={{ backgroundColor: template.colorScheme.primary }}
+                          />
+                          <div 
+                            className="text-[7px] font-bold leading-tight"
+                            style={{ 
+                              color: template.colorScheme.text,
+                              fontFamily: template.fonts.heading
+                            }}
+                          >
+                            Title
+                          </div>
+                          <div 
+                            className="text-[6px] leading-tight"
+                            style={{ 
+                              color: template.colorScheme.secondary,
+                              fontFamily: template.fonts.body
+                            }}
+                          >
+                            Location
+                          </div>
+                          <div 
+                            className="h-4 w-8 mx-auto rounded border-2 mt-1"
+                            style={{ 
+                              backgroundColor: template.colorScheme.background,
+                              borderColor: template.colorScheme.accent
+                            }}
+                          />
+                        </div>
+                      </div>
+                      {/* Panel 2 - Center */}
+                      <div
+                        className="h-28 flex-1 flex flex-col items-center justify-center text-center p-1.5 relative overflow-hidden"
+                        style={{
+                          background: template.colorScheme.background || '#FEFBF7',
+                          borderRight: `2px solid ${template.colorScheme.accent}60`,
+                        }}
+                      >
+                        <div className="relative z-10 w-full space-y-1">
+                          <div 
+                            className="text-[7px] font-bold mb-0.5 leading-tight"
+                            style={{ 
+                              color: template.colorScheme.primary,
+                              fontFamily: template.fonts.heading
+                            }}
+                          >
+                            Service
+                          </div>
+                          <div 
+                            className="h-1 w-8 mx-auto rounded mb-1"
+                            style={{ backgroundColor: template.colorScheme.accent }}
+                          />
+                          <div 
+                            className="text-[6px] space-y-0.5 leading-tight"
+                            style={{ 
+                              color: template.colorScheme.text,
+                              fontFamily: template.fonts.body
+                            }}
+                          >
+                            <div>Date</div>
+                            <div>Time</div>
+                          </div>
+                          <div 
+                            className="h-3 w-7 mx-auto rounded mt-1 border-2"
+                            style={{ 
+                              backgroundColor: template.colorScheme.accent + '40',
+                              borderColor: template.colorScheme.accent
+                            }}
+                          />
+                        </div>
+                      </div>
+                      {/* Panel 3 - Right */}
+                      <div
+                        className="h-28 flex-1 flex flex-col items-center justify-center text-center p-1.5 relative overflow-hidden"
+                        style={{
+                          background: (template.id === 'red' || template.id === 'pink' || template.id === 'lavender')
+                            ? `linear-gradient(180deg, #FFFFFF 0%, ${template.colorScheme.primary} 100%)`
+                            : `linear-gradient(180deg, ${template.colorScheme.primary} 0%, ${template.colorScheme.text} 100%)`,
+                        }}
+                      >
+                        <div className="relative z-10 w-full space-y-1">
+                          <div 
+                            className="text-[6px] mb-0.5 leading-tight font-semibold"
+                            style={{ 
+                              color: 'rgba(255,255,255,0.95)',
+                              fontFamily: template.fonts.heading
+                            }}
+                          >
+                            IN MEMORY
+                          </div>
+                          <div 
+                            className="h-5 w-7 mx-auto rounded border-2 mb-1"
+                            style={{ 
+                              backgroundColor: template.colorScheme.background,
+                              borderColor: 'rgba(255,255,255,0.8)'
+                            }}
+                          />
+                          <div 
+                            className="text-[7px] font-bold leading-tight"
+                            style={{ 
+                              color: 'white',
+                              fontFamily: template.fonts.heading
+                            }}
+                          >
+                            Name
+                          </div>
+                          <div 
+                            className="h-0.5 w-5 mx-auto rounded mt-0.5"
+                            style={{ backgroundColor: 'rgba(255,255,255,0.6)' }}
+                          />
+                          <div 
+                            className="text-[6px] leading-tight"
+                            style={{ 
+                              color: 'rgba(255,255,255,0.9)',
+                              fontFamily: template.fonts.body
+                            }}
+                          >
+                            Dates
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    
+                    {/* Template Info */}
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex-1 min-w-0">
+                        <p className="text-xs font-semibold text-gray-800 truncate mb-1">{template.name}</p>
+                        <p className="text-[10px] text-gray-500 line-clamp-2 leading-tight">{template.description}</p>
+                      </div>
+                      {isSelected && (
+                        <div className="shrink-0 mt-0.5">
+                          <div className="w-5 h-5 rounded-full bg-purple-600 flex items-center justify-center shadow-md">
+                            <Check className="w-3 h-3 text-white" />
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </button>
+                );
+              })}
+          </div>
+        </>
+      )}
+    </div>
+  );
+
+  return (
+    <div className="sticky top-0 flex justify-center py-2 z-50" ref={toolbarRef}>
+      {/* Toolbar */}
+      <div className="flex items-center gap-2 bg-gray-900 rounded-full px-6 py-2.5 shadow-2xl border border-gray-800">
+        {/* Text Button */}
+        <button
+          onClick={() => handleToolClick('text')}
+          className={`p-2.5 rounded-lg transition-all duration-200 ${
+            activePanel === 'text'
+              ? 'bg-gray-800 text-white'
+              : 'text-gray-300 hover:text-white hover:bg-gray-800'
+          }`}
+          title="Text Formatting"
+        >
+          <Type className="w-5 h-5" />
+        </button>
+
+        {/* Images Button */}
+        <button
+          onClick={() => handleToolClick('images')}
+          className={`p-2.5 rounded-lg transition-all duration-200 ${
+            activePanel === 'images'
+              ? 'bg-gray-800 text-white'
+              : 'text-gray-300 hover:text-white hover:bg-gray-800'
+          }`}
+          title="Images"
+        >
+          <ImageIcon className="w-5 h-5" />
+        </button>
+
+        {/* Colors Button */}
+        <button
+          onClick={() => handleToolClick('colors')}
+          className={`p-2.5 rounded-lg transition-all duration-200 ${
+            activePanel === 'colors'
+              ? 'bg-gray-800 text-white'
+              : 'text-gray-300 hover:text-white hover:bg-gray-800'
+          }`}
+          title="Background Colors"
+        >
+          <Palette className="w-5 h-5" />
+        </button>
+
+        {/* Templates Button */}
+        <button
+          onClick={() => handleToolClick('templates')}
+          className={`p-2.5 rounded-lg transition-all duration-200 ${
+            activePanel === 'templates'
+              ? 'bg-gray-800 text-white'
+              : 'text-gray-300 hover:text-white hover:bg-gray-800'
+          }`}
+          title="Templates"
+        >
+          <Grid3x3 className="w-5 h-5" />
+        </button>
+
+        {/* Divider */}
+        <div className="w-px h-7 bg-gray-700 mx-2" />
+
+        {/* Save Button */}
+        <button
+          onClick={handleSaveClick}
+          disabled={isSaving}
+          className={`p-2.5 rounded-lg transition-all duration-200 ${
+            isSaving
+              ? 'text-gray-500 cursor-not-allowed'
+              : 'text-gray-300 hover:text-white hover:bg-gray-800'
+          }`}
+          title="Save"
+        >
+          <Save className="w-5 h-5" />
+        </button>
+
+        {/* Preview Button */}
+        <button
+          onClick={handlePreviewClick}
+          className="p-2.5 rounded-lg transition-all duration-200 text-gray-300 hover:text-white hover:bg-gray-800"
+          title="Preview"
+        >
+          <Eye className="w-5 h-5" />
+        </button>
+      </div>
+
+      {/* Popover Panel */}
+      {activePanel && (
+        <div
+          ref={panelRef}
+          className="absolute top-full left-1/2 -translate-x-1/2 mt-2 bg-white rounded-lg shadow-2xl border border-gray-200 min-w-[320px] max-w-md max-h-[80vh] overflow-y-auto z-[60]"
+          style={{ width: activePanel === 'templates' ? '420px' : 'auto' }}
+        >
+          {/* Arrow pointing up */}
+          <div className="absolute -top-2 left-1/2 -translate-x-1/2 w-4 h-4 bg-white border-l border-t border-gray-200 transform rotate-45" />
+          
+          {activePanel === 'text' && renderTextPanel()}
+          {activePanel === 'images' && renderImagesPanel()}
+          {activePanel === 'colors' && renderColorsPanel()}
+          {activePanel === 'templates' && renderTemplatesPanel()}
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default FloatingToolbar;
+

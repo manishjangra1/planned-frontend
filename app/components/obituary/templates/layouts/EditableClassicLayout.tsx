@@ -547,8 +547,10 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                       const innerFields = ['date', 'visitation', 'service', 'location'];
                       const innerFieldOrder = getSectionFieldOrder(fieldOrder || {}, 'page1', 'section2')
                         .filter(f => innerFields.includes(f));
-                      const orderedInnerFields = innerFieldOrder.length > 0 
-                        ? innerFieldOrder 
+                      // Remove duplicates and ensure all inner fields are present
+                      const uniqueInnerOrder = Array.from(new Set(innerFieldOrder));
+                      const orderedInnerFields = uniqueInnerOrder.length > 0 
+                        ? uniqueInnerOrder 
                         : innerFields;
                       
                       if (useDragDrop) {
@@ -634,13 +636,13 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                                   border: `1px solid ${adaptiveColors.border}`,
                                   boxShadow: adaptiveColors.shadow,
                                 }}>
-                                  {orderedInnerFields.map((fieldName) => {
+                                  {orderedInnerFields.map((fieldName, index) => {
                                     const innerFieldId = `inner.${fieldName}`;
                                     const isLast = fieldName === orderedInnerFields[orderedInnerFields.length - 1];
                                     
                                     return (
                                       <DraggableField
-                                        key={innerFieldId}
+                                        key={`${innerFieldId}-${index}`}
                                         id={innerFieldId}
                                         value=""
                                         onChange={() => {}}

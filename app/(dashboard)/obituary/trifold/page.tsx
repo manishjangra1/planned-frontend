@@ -9,7 +9,7 @@ import { toast } from 'sonner';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { TrifoldTemplateType, TRIFOLD_TEMPLATES, DEFAULT_TEMPLATE, TrifoldTemplateCategory } from '@/app/components/obituary/templates/trifoldTemplates';
 import EditableTrifoldTemplate from '@/app/components/obituary/templates/EditableTrifoldTemplate';
-import EditToolsSidebar from '@/app/components/obituary/templates/EditToolsSidebar';
+import FloatingToolbar from '@/app/components/obituary/templates/FloatingToolbar';
 import TrifoldTemplateRenderer, { getPatternBackground } from '@/app/components/obituary/templates/TrifoldTemplateRenderer';
 import { FieldOrder, getDefaultFieldOrder, mergeFieldOrder, validateFieldOrder, createFieldId, parseFieldId } from '@/app/utils/trifoldFieldOrder';
 
@@ -1028,80 +1028,12 @@ const TrifoldObituaryPage = () => {
     return (
         <>
             {activePanel === 'editor' && (
-                <div className="flex h-screen min-h-screen bg-gray-50">
-                    {/* Edit Tools Sidebar - Left Side */}
-                    <EditToolsSidebar
-                        onSave={createObituary}
-                        onPreview={() => {
-                            if (obituaryId && trifoldData.page1.section3.name.trim()) {
-                                window.open(`/my-preview/obituary?type=trifold`, '_blank');
-                            } else {
-                                toast.error('Please save your obituary first before previewing');
-                            }
-                        }}
-                        selectedTemplate={selectedTemplate}
-                        onTemplateChange={handleTemplateSelection}
-                        onImageSelect={(field) => handleOpenGallery(field)}
-                        activeTool={activeTool}
-                        onToolChange={setActiveTool}
-                        isSaving={isSaving}
-                        position="left"
-                        activeField={activeField}
-                        currentFormatting={activeField ? formatting[activeField] : {}}
-                        onFontFamilyChange={(fontFamily) => {
-                            if (activeField) {
-                                setFormatting(prev => ({
-                                    ...prev,
-                                    [activeField]: { ...prev[activeField], fontFamily },
-                                }));
-                            }
-                        }}
-                        onFontSizeChange={(fontSize) => {
-                            if (activeField) {
-                                setFormatting(prev => ({
-                                    ...prev,
-                                    [activeField]: { ...prev[activeField], fontSize },
-                                }));
-                            }
-                        }}
-                        onFontColorChange={(color) => {
-                            if (activeField) {
-                                setFormatting(prev => ({
-                                    ...prev,
-                                    [activeField]: { ...prev[activeField], fontColor: color },
-                                }));
-                            }
-                        }}
-                        onLineHeightChange={(lineHeight) => {
-                            if (activeField) {
-                                setFormatting(prev => ({
-                                    ...prev,
-                                    [activeField]: { ...prev[activeField], lineHeight },
-                                }));
-                            }
-                        }}
-                        onLetterSpacingChange={(letterSpacing) => {
-                            if (activeField) {
-                                setFormatting(prev => ({
-                                    ...prev,
-                                    [activeField]: { ...prev[activeField], letterSpacing },
-                                }));
-                            }
-                        }}
-                        onCloseField={() => setActiveField(null)}
-                        selectedBackgroundColor={trifoldData.backgroundColor}
-                        onBackgroundColorChange={(color) => {
-                            setTrifoldData(prev => ({
-                                ...prev,
-                                backgroundColor: color || undefined
-                            }));
-                        }}
-                    />
+                <div className="h-screen min-h-screen bg-gray-50 relative">
 
                     {/* Main Canvas Area */}
-                    <div className="flex-1 flex flex-col overflow-hidden">
+                    <div className="flex flex-col overflow-hidden h-full relative">
                         {/* Top Header Bar */}
-                        <div className="bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between z-10">
+                        <div className="bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between z-10 relative">
                             <div className="flex items-center gap-4">
                               
                                     <div>
@@ -1140,11 +1072,81 @@ const TrifoldObituaryPage = () => {
                         </button>
                 </div>
             </div>
+            
+            {/* Floating Toolbar - Positioned just below header */}
+            <div className="relative w-full flex justify-center py-2 z-40">
+                <FloatingToolbar
+                    onSave={createObituary}
+                    onPreview={() => {
+                        if (obituaryId && trifoldData.page1.section3.name.trim()) {
+                            window.open(`/my-preview/obituary?type=trifold`, '_blank');
+                        } else {
+                            toast.error('Please save your obituary first before previewing');
+                        }
+                    }}
+                    selectedTemplate={selectedTemplate}
+                    onTemplateChange={handleTemplateSelection}
+                    onImageSelect={(field) => handleOpenGallery(field)}
+                    activeTool={activeTool}
+                    onToolChange={setActiveTool}
+                    isSaving={isSaving}
+                    activeField={activeField}
+                    currentFormatting={activeField ? formatting[activeField] : {}}
+                    onFontFamilyChange={(fontFamily) => {
+                        if (activeField) {
+                            setFormatting(prev => ({
+                                ...prev,
+                                [activeField]: { ...prev[activeField], fontFamily },
+                            }));
+                        }
+                    }}
+                    onFontSizeChange={(fontSize) => {
+                        if (activeField) {
+                            setFormatting(prev => ({
+                                ...prev,
+                                [activeField]: { ...prev[activeField], fontSize },
+                            }));
+                        }
+                    }}
+                    onFontColorChange={(color) => {
+                        if (activeField) {
+                            setFormatting(prev => ({
+                                ...prev,
+                                [activeField]: { ...prev[activeField], fontColor: color },
+                            }));
+                        }
+                    }}
+                    onLineHeightChange={(lineHeight) => {
+                        if (activeField) {
+                            setFormatting(prev => ({
+                                ...prev,
+                                [activeField]: { ...prev[activeField], lineHeight },
+                            }));
+                        }
+                    }}
+                    onLetterSpacingChange={(letterSpacing) => {
+                        if (activeField) {
+                            setFormatting(prev => ({
+                                ...prev,
+                                [activeField]: { ...prev[activeField], letterSpacing },
+                            }));
+                        }
+                    }}
+                    onCloseField={() => setActiveField(null)}
+                    selectedBackgroundColor={trifoldData.backgroundColor}
+                    onBackgroundColorChange={(color) => {
+                        setTrifoldData(prev => ({
+                            ...prev,
+                            backgroundColor: color || undefined
+                        }));
+                    }}
+                />
+            </div>
 
             {/* Drag and Drop Instruction Banner */}
             {showDragInstruction && (
                 <div className="mx-4 mt-4 mb-2 bg-blue-50 border border-blue-200 rounded-lg p-3 flex items-start gap-3 shadow-sm">
-                    <Info className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
+                    <Info className="w-5 h-5 text-blue-600 shrink-0 mt-0.5" />
                     <div className="flex-1">
                         <p className="text-sm text-blue-900 font-medium mb-1">
                             Drag & Drop to Reorder Fields

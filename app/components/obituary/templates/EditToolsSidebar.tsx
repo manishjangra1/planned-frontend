@@ -72,6 +72,68 @@ const COLORS = [
   '#666666', // Gray - Medium gray, professional and readable
 ];
 
+/**
+ * Validate if a color string is valid CSS color
+ */
+const isValidColor = (color: string): boolean => {
+  if (!color || color.trim() === '' || typeof document === 'undefined') return false;
+  
+  try {
+    // Create a temporary element to test the color
+    const tempElement = document.createElement('div');
+    tempElement.style.color = '';
+    tempElement.style.color = color;
+    
+    // If the color was applied, it's valid
+    return tempElement.style.color !== '';
+  } catch {
+    return false;
+  }
+};
+
+/**
+ * Convert any valid CSS color to hex format
+ */
+const colorToHex = (color: string): string => {
+  if (!color || color.trim() === '' || typeof document === 'undefined' || typeof window === 'undefined') {
+    return '#FAFAF7';
+  }
+  
+  // If already hex, return it
+  if (/^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/.test(color)) {
+    // Expand short hex to full hex
+    if (color.length === 4) {
+      return `#${color[1]}${color[1]}${color[2]}${color[2]}${color[3]}${color[3]}`.toUpperCase();
+    }
+    return color.toUpperCase();
+  }
+  
+  try {
+    // Create a temporary element to convert color
+    const tempElement = document.createElement('div');
+    tempElement.style.color = color;
+    document.body.appendChild(tempElement);
+    
+    // Get computed color
+    const computedColor = window.getComputedStyle(tempElement).color;
+    document.body.removeChild(tempElement);
+    
+    // Parse rgb/rgba to hex
+    const rgbMatch = computedColor.match(/^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/);
+    if (rgbMatch) {
+      const r = parseInt(rgbMatch[1], 10);
+      const g = parseInt(rgbMatch[2], 10);
+      const b = parseInt(rgbMatch[3], 10);
+      return `#${((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1).toUpperCase()}`;
+    }
+  } catch {
+    // If conversion failed, return default
+  }
+  
+  // If conversion failed, return default
+  return '#FAFAF7';
+};
+
 const EditToolsSidebar: React.FC<EditToolsSidebarProps> = ({
   onSave,
   onPreview,
@@ -106,6 +168,11 @@ const EditToolsSidebar: React.FC<EditToolsSidebarProps> = ({
   const [showFontSize, setShowFontSize] = useState(false);
   const [showColorPicker, setShowColorPicker] = useState(false);
   const [customColor, setCustomColor] = useState(currentFormatting.fontColor || '#000000');
+  const [customBackgroundColor, setCustomBackgroundColor] = useState(
+    selectedBackgroundColor && !BACKGROUND_COLOR_LIST.find(bg => bg.color === selectedBackgroundColor) 
+      ? selectedBackgroundColor 
+      : '#FAFAF7'
+  );
   
   const isLeft = position === 'left';
   
@@ -114,6 +181,23 @@ const EditToolsSidebar: React.FC<EditToolsSidebarProps> = ({
     { label: 'Heading Font', value: templateConfig.fonts.heading },
     { label: 'Body Font', value: templateConfig.fonts.body },
   ] : [];
+
+  // Update custom background color when selectedBackgroundColor changes
+  useEffect(() => {
+    if (selectedBackgroundColor) {
+      const isPredefined = BACKGROUND_COLOR_LIST.find(bg => bg.color === selectedBackgroundColor);
+      if (!isPredefined) {
+        // Custom color selected - update the text input
+        setCustomBackgroundColor(selectedBackgroundColor);
+      } else {
+        // Predefined color selected - clear custom color input
+        setCustomBackgroundColor('#FAFAF7');
+      }
+    } else {
+      // No color selected - reset to default
+      setCustomBackgroundColor('#FAFAF7');
+    }
+  }, [selectedBackgroundColor]);
 
   // Update custom color when formatting changes
   useEffect(() => {
@@ -615,6 +699,97 @@ const EditToolsSidebar: React.FC<EditToolsSidebarProps> = ({
                   <Palette className="w-4 h-4 text-purple-600" />
                   Paper Background Color
                 </h3>
+                
+                {/* Custom Color Picker - At the top */}
+                <div className="mb-4 pb-4 border-b border-gray-200">
+                  <h4 className="text-xs font-semibold text-gray-700 mb-2 flex items-center gap-2">
+                    Custom Color
+                    {selectedBackgroundColor && !BACKGROUND_COLOR_LIST.find(bg => bg.color === selectedBackgroundColor) && (
+                      <Check className="w-3.5 h-3.5 text-purple-600" />
+                    )}
+                  </h4>
+                  <div className="flex items-center gap-2">
+                    <div className="relative">
+                      <input
+                        type="color"
+                        value={customBackgroundColor && isValidColor(customBackgroundColor) ? colorToHex(customBackgroundColor) : '#FAFAF7'}
+                        onChange={(e) => {
+                          const newColor = e.target.value; // Color picker always returns hex
+                          setCustomBackgroundColor(newColor);
+                          onBackgroundColorChange(newColor);
+                        }}
+                        className="w-12 h-10 rounded-lg border-2 border-gray-300 cursor-pointer hover:border-purple-400 transition-colors"
+                        style={{
+                          borderColor: selectedBackgroundColor && !BACKGROUND_COLOR_LIST.find(bg => bg.color === selectedBackgroundColor)
+                            ? '#9333EA'
+                            : undefined
+                        }}
+                        title="Pick a custom background color"
+                      />
+                    </div>
+                    <input
+                      type="text"
+                      value={customBackgroundColor}
+                      onChange={(e) => {
+                        // Allow any input while typing - don't validate on every keystroke
+                        const newColor = e.target.value;
+                        setCustomBackgroundColor(newColor);
+                        
+                        // Only apply if it's a valid color (but allow typing partial colors)
+                        if (newColor.trim() && isValidColor(newColor.trim())) {
+                          // Convert to hex for the color picker
+                          const hexColor = colorToHex(newColor.trim());
+                          // Update color picker to match
+                          const colorInput = e.target.parentElement?.querySelector('input[type="color"]') as HTMLInputElement;
+                          if (colorInput) {
+                            colorInput.value = hexColor;
+                          }
+                          // Apply the color
+                          onBackgroundColorChange(newColor.trim());
+                        } else if (newColor.trim() === '') {
+                          onBackgroundColorChange('');
+                        }
+                      }}
+                      onBlur={(e) => {
+                        const newColor = e.target.value.trim();
+                        // On blur, validate and fix if needed
+                        if (newColor && !isValidColor(newColor)) {
+                          // Invalid color - reset to last valid color or default
+                          const lastValid = selectedBackgroundColor && !BACKGROUND_COLOR_LIST.find(bg => bg.color === selectedBackgroundColor)
+                            ? selectedBackgroundColor
+                            : '#FAFAF7';
+                          setCustomBackgroundColor(lastValid);
+                          if (lastValid !== '#FAFAF7') {
+                            onBackgroundColorChange(lastValid);
+                          }
+                        } else if (newColor && isValidColor(newColor)) {
+                          // Valid color - ensure color picker is synced and apply
+                          const hexColor = colorToHex(newColor);
+                          const colorInput = e.target.parentElement?.querySelector('input[type="color"]') as HTMLInputElement;
+                          if (colorInput) {
+                            colorInput.value = hexColor;
+                          }
+                          onBackgroundColorChange(newColor);
+                        } else if (!newColor) {
+                          // Empty - clear selection
+                          onBackgroundColorChange('');
+                        }
+                      }}
+                      placeholder="#FAFAF7, rgb(250,250,247), hsl(60,50%,97%)"
+                      className={`flex-1 px-3 py-2 text-xs bg-gray-50 border-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-colors ${
+                        selectedBackgroundColor && !BACKGROUND_COLOR_LIST.find(bg => bg.color === selectedBackgroundColor)
+                          ? 'border-purple-500'
+                          : 'border-gray-300'
+                      }`}
+                      title="Enter color in any format: hex (#FAFAF7), rgb(250,250,247), rgba(250,250,247,1), hsl(60,50%,97%), or named color (white, blue, etc.)"
+                    />
+                  </div>
+                  <p className="text-xs text-gray-500 mt-2">
+                    Enter color in hex (#FAFAF7), rgb/rgba, hsl/hsla, or named colors
+                  </p>
+                </div>
+                
+                {/* Predefined Colors */}
                 <div className="grid grid-cols-2 gap-2 max-h-[280px] overflow-y-auto pr-1">
                   {BACKGROUND_COLOR_LIST.map((bgColor) => {
                     const isSelected = selectedBackgroundColor === bgColor.color;
@@ -643,9 +818,13 @@ const EditToolsSidebar: React.FC<EditToolsSidebarProps> = ({
                     );
                   })}
                 </div>
+                
                 {selectedBackgroundColor && (
                   <button
-                    onClick={() => onBackgroundColorChange('')}
+                    onClick={() => {
+                      onBackgroundColorChange('');
+                      setCustomBackgroundColor('#FAFAF7');
+                    }}
                     className="mt-3 w-full px-3 py-2 text-xs text-gray-600 hover:text-gray-800 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors flex items-center justify-center gap-2"
                   >
                     <X className="w-3 h-3" />

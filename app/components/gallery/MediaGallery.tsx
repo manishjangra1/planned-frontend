@@ -119,11 +119,17 @@ const MediaGallery: React.FC<MediaGalleryProps> = ({
 
           {selectedItem && (
             <div className="w-full h-full flex items-center justify-center p-2 sm:p-4">
-              {selectedItem.fileType === "image" && (
+              {selectedItem.fileType === "image" && selectedItem.downloadUrl && (
                 <img
                   src={selectedItem.downloadUrl}
                   alt={selectedItem.title || "Selected Image"}
                   className="max-w-full max-h-[75vh] sm:max-h-[85vh] object-contain rounded-lg sm:rounded-xl shadow-2xl border border-white/10"
+                  onError={(e) => {
+                    // Prevent infinite retry loop
+                    const img = e.currentTarget;
+                    img.onerror = null;
+                    img.style.display = 'none';
+                  }}
                 />
               )}
 

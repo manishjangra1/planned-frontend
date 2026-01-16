@@ -49,17 +49,20 @@ const RequestPage: React.FC = () => {
   };
 
   // Function to fetch data based on user role
+  // NOTE: This page shows TRUSTED CONTACT invitations for legacy creators
   const fetchData = async () => {
     setLoading(true);
     try {
       let response;
       
       if (userInfo?.role === 'legacy_creator') {
-        // For legacy creators, fetch received invitations
+        // For legacy creators, fetch TRUSTED CONTACT received invitations
+        // IMPORTANT: Using getReceivedInvitations to get TRUSTED CONTACT invitations
+        // This calls /trusted-contacts/received-invitations endpoint
         response = await appServiceInstance.getReceivedInvitations();
-        console.log('Received invitations:', response);
+        console.log('Received trusted contact invitations:', response);
         if (response?.status === 200) {
-          console.log('Received invitations:', response.data.data.receivedInvitations);
+          console.log('Received trusted contact invitations:', response.data.data.receivedInvitations);
           const receivedInvitations = response.data.data.receivedInvitations || [];
           // Transform received invitations to match the interface
           const transformedData = receivedInvitations.map((invitation: any) => ({

@@ -41,6 +41,8 @@ export const clientRouteRoles: Record<string, string[]> = {
   "/content-manage": ["admin"],
   "/support-tickets": ["admin", "trusted_contact", "legacy_creator"],
   "/vault": ["legacy_creator"],
+  "/financial-advisors": ["legacy_creator"],
+  "/financial-advisor-requests": ["legacy_creator"],
 };
 
 // Legacy Creator sidebar items
@@ -134,6 +136,25 @@ export const legacyCreatorItems: SidebarItem[] = [
         icon: VideoIcon,
         url: "/obituary/video",
         requiredFeature: "video_obituary",
+      },
+    ],
+  },
+  {
+    id: "financial-advisors",
+    label: "Financial Advisors",
+    icon: BadgeDollarSign,
+    subItems: [
+      {
+        id: "financial-advisors-list",
+        label: "legacy Advisors",
+        icon: Users,
+        url: "/financial-advisors",
+      },
+      {
+        id: "financial-advisor-requests",
+        label: "My Invitations",
+        icon: Timer,
+        url: "/financial-advisor-requests",
       },
     ],
   },

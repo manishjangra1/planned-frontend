@@ -40,7 +40,9 @@ const alwaysAccessibleRoutes = [
   "/support-tickets",
   "/legacy-creators",
   "/request",
-  "/vault"
+  "/vault",
+  "/financial-advisors",
+  "/financial-advisor-requests"
 ];
 
 const adminPaths = [
@@ -70,7 +72,9 @@ const legacyCreatorOnlyPaths = [
   // "/gallery",
   "/user-transactions",
   "/payment-settings",
-  "/trusted-contacts"
+  "/trusted-contacts",
+  "/financial-advisors",
+  "/financial-advisor-requests"
 ];
 
 // Cache for user plan status to avoid repeated API calls

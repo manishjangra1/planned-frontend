@@ -289,9 +289,9 @@ const AccessControlPage = () => {
         resetForm();
         setShowAddDialog(true);
       });
-      setShowUnlockDialog(true);
-      setUnlockCode("");
-      setUnlockError("");
+      // setShowUnlockDialog(true);
+      // setUnlockCode("");
+      // setUnlockError("");
     } else {
       resetForm();
       setShowAddDialog(true);

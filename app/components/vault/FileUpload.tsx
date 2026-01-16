@@ -2,6 +2,7 @@
 
 import React, { useRef, useState } from "react";
 import { Upload, X, FileText, Image, File } from "lucide-react";
+import { toast } from "sonner";
 
 interface FileUploadProps {
   onFileSelect: (file: File) => void;
@@ -12,6 +13,7 @@ interface FileUploadProps {
   error?: string;
   value?: File | null;
   disabled?: boolean;
+  isVaultUpload?: boolean; // Flag to enable strict vault validation
 }
 
 const FileUpload: React.FC<FileUploadProps> = ({
@@ -23,6 +25,7 @@ const FileUpload: React.FC<FileUploadProps> = ({
   error,
   value,
   disabled = false,
+  isVaultUpload = false,
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [dragActive, setDragActive] = useState(false);
@@ -51,25 +54,59 @@ const FileUpload: React.FC<FileUploadProps> = ({
     }
   };
 
+  const validateVaultFile = (file: File): { isValid: boolean; error?: string } => {
+    // Get file extension (case-insensitive)
+    const fileName = file.name.toLowerCase();
+    const extension = fileName.substring(fileName.lastIndexOf('.') + 1);
+    
+    // Allowed image formats: jpg, jpeg, png, webp, heic
+    const allowedImageExtensions = ['jpg', 'jpeg', 'png', 'webp', 'heic'];
+    // Allowed document formats: pdf, doc, docx
+    const allowedDocExtensions = ['pdf', 'doc', 'docx'];
+    
+    const allAllowedExtensions = [...allowedImageExtensions, ...allowedDocExtensions];
+    
+    // Check if extension is allowed
+    if (!allAllowedExtensions.includes(extension)) {
+      return {
+        isValid: false,
+        error: `File format not allowed. Please upload only: Images (${allowedImageExtensions.join(', ').toUpperCase()}) or Documents (${allowedDocExtensions.join(', ').toUpperCase()})`
+      };
+    }
+    
+    return { isValid: true };
+  };
+
   const handleFileSelection = (file: File) => {
     // Validate file size
     const fileSizeMB = file.size / (1024 * 1024);
     if (fileSizeMB > maxSizeMB) {
+      toast.error(`File size exceeds the maximum limit of ${maxSizeMB}MB`);
       return;
     }
 
-    // Validate file type
-    const acceptedTypes = accept.split(",").map((type) => type.trim());
-    const isAccepted = acceptedTypes.some((type) => {
-      if (type.endsWith("/*")) {
-        const baseType = type.split("/")[0];
-        return file.type.startsWith(baseType + "/");
+    // If this is a vault upload, apply strict validation
+    if (isVaultUpload) {
+      const vaultValidation = validateVaultFile(file);
+      if (!vaultValidation.isValid) {
+        toast.error(vaultValidation.error || "Invalid file format");
+        return;
       }
-      return file.type === type;
-    });
+    } else {
+      // Standard validation for non-vault uploads
+      const acceptedTypes = accept.split(",").map((type) => type.trim());
+      const isAccepted = acceptedTypes.some((type) => {
+        if (type.endsWith("/*")) {
+          const baseType = type.split("/")[0];
+          return file.type.startsWith(baseType + "/");
+        }
+        return file.type === type;
+      });
 
-    if (!isAccepted && accept !== "*") {
-      return;
+      if (!isAccepted && accept !== "*") {
+        toast.error("File type not accepted");
+        return;
+      }
     }
 
     // Create preview for images
@@ -188,9 +225,15 @@ const FileUpload: React.FC<FileUploadProps> = ({
               <span className="text-blue-600 font-medium">Click to upload</span> or drag and drop
             </div>
             <div className="text-xs text-gray-500">
-              {accept.includes("pdf") && "PDF, "}
-              {accept.includes("image") && "Images "}
-              (Max {maxSizeMB}MB)
+              {isVaultUpload ? (
+                <>Images (JPG, JPEG, PNG, WEBP, HEIC) or Documents (PDF, DOC, DOCX) (Max {maxSizeMB}MB)</>
+              ) : (
+                <>
+                  {accept.includes("pdf") && "PDF, "}
+                  {accept.includes("image") && "Images "}
+                  (Max {maxSizeMB}MB)
+                </>
+              )}
             </div>
           </div>
         )}

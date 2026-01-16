@@ -160,11 +160,12 @@ const PropertyDocumentModal: React.FC<PropertyDocumentModalProps> = ({
               <FileUpload
                 onFileSelect={(selectedFile) => setFile(selectedFile)}
                 onRemove={() => setFile(null)}
-                accept="application/pdf,image/*"
+                accept=".jpg,.jpeg,.png,.webp,.heic,.pdf,.doc,.docx"
                 maxSizeMB={10}
                 label="Upload Document *"
                 error={errors.file}
                 value={file}
+                isVaultUpload={true}
               />
             </div>
           )}

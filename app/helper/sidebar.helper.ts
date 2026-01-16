@@ -37,7 +37,7 @@ export const getSidebarItemsByRole = (
       if (!hasActivePlan) {
         return legacyCreatorItems.map(item => {
           // Items that should always be accessible (not locked)
-          const alwaysAccessible = ["dashboard", "plans", "profile", "settings", "support-tickets", "trancations", "trustee"];
+          const alwaysAccessible = ["dashboard", "plans", "profile", "settings", "support-tickets", "trancations", "trustee", "vault", "financial-advisors"];
           
           if (alwaysAccessible.includes(item.id)) {
             return item;

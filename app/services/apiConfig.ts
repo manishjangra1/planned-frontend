@@ -89,7 +89,10 @@ const ApiConfig = {
   // transaction
   adminTransaction: `${apiURL}/admin/transactions`,
 
-  usreTransaction:  `${apiURL}/transactions`
+  usreTransaction:  `${apiURL}/transactions`,
+
+  // Financial Advisor
+  financialAdvisor: `${apiURL}/invite-financial-advisor`,
 };
 
 export default ApiConfig;

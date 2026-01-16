@@ -433,8 +433,8 @@ const ProfileSettings: React.FC = () => {
                       whileTap={{ scale: 0.95 }}
                       className="flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 text-gray-600 bg-white/60 border border-white/30 rounded-xl font-medium hover:bg-white/80 transition-all duration-300 text-sm sm:text-base min-h-[44px] touch-manipulation"
                     >
-                      <X size={16} className="sm:w-[18px] sm:h-[18px]" />
-                      Cancel
+                      {/* <X size={16} className="sm:w-[18px] sm:h-[18px]" />
+                      Cancel */}
                     </motion.button>
                     <motion.button
                       whileHover={{ 

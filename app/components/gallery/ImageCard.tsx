@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Image, Trash2 } from "lucide-react";
 import { formatFileSize } from "@/app/utils/helpers";
 import { MediaItem } from "@/app/types/media.types";
@@ -10,10 +10,40 @@ interface ImageCardProps {
 }
 
 const ImageCard: React.FC<ImageCardProps> = ({ item, onClick, onDelete }) => {
+  const [imageError, setImageError] = useState(false);
+  const errorHandledRef = useRef(false);
+  const currentUrlRef = useRef<string | undefined>(item?.downloadUrl);
+
+  // Reset error state when downloadUrl changes
+  useEffect(() => {
+    if (currentUrlRef.current !== item?.downloadUrl) {
+      currentUrlRef.current = item?.downloadUrl;
+      setImageError(false);
+      errorHandledRef.current = false;
+    }
+  }, [item?.downloadUrl]);
+
   const handleDeleteClick = (e: React.MouseEvent) => {
     e.stopPropagation();
     onDelete();
   };
+
+  const handleImageError = (e: React.SyntheticEvent<HTMLImageElement, Event>) => {
+    // Prevent infinite retry loop - only handle error once per URL
+    if (!errorHandledRef.current) {
+      errorHandledRef.current = true;
+      setImageError(true);
+      // Remove the onerror handler immediately to prevent further attempts
+      const img = e.currentTarget;
+      img.onerror = null;
+      // Stop the image from loading
+      img.src = '';
+    }
+  };
+
+  // Don't render image if we've already had an error or if downloadUrl is invalid
+  const hasValidUrl = item?.downloadUrl && typeof item.downloadUrl === 'string' && item.downloadUrl.trim() !== '';
+  const shouldRenderImage = hasValidUrl && !imageError;
 
   return (
     <div
@@ -21,15 +51,20 @@ const ImageCard: React.FC<ImageCardProps> = ({ item, onClick, onDelete }) => {
       onClick={onClick}
     >
       <div className="h-32 sm:h-40 lg:h-48 bg-gradient-to-br from-blue-200 to-indigo-200 flex justify-center items-center overflow-hidden">
-        {item?.downloadUrl ? (
+        {shouldRenderImage ? (
           <img
             src={item.downloadUrl}
-            alt={item.title}
+            alt={item.title || 'Image'}
             className="w-full h-full object-cover"
-            onError={(e) => {
-              (e.target as HTMLImageElement).src = "/placeholder-image.png"; // or hide it
-              (e.target as HTMLImageElement).onerror = null;
+            onError={handleImageError}
+            onLoad={() => {
+              // Reset error state on successful load
+              if (imageError) {
+                setImageError(false);
+                errorHandledRef.current = false;
+              }
             }}
+            key={`img-${item.downloadUrl}`} // Key ensures React treats it as new when URL changes
           />
         ) : (
           <Image className="w-12 h-12 sm:w-16 sm:h-16 text-white/80" />

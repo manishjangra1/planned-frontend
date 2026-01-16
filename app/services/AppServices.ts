@@ -1219,6 +1219,80 @@ class AppService {
       return error.response;
     }
   }
+
+  // Financial Advisor methods
+  async inviteFinancialAdvisor(payload: any) {
+    try {
+      const response = await instance.post(`${ApiConfig.financialAdvisor}`, payload);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async getFinancialAdvisors() {
+    try {
+      const response = await instance.get(`${ApiConfig.financialAdvisor}`);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async deleteFinancialAdvisor(id: string) {
+    try {
+      const response = await instance.delete(`${ApiConfig.financialAdvisor}/${id}`);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async updateFinancialAdvisor(id: string, payload: any) {
+    try {
+      const response = await instance.put(`${ApiConfig.financialAdvisor}/${id}`, payload);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  // Financial Advisor Received Invitations
+  async getFinancialAdvisorReceivedInvitations() {
+    try {
+      const response = await instance.get(`${ApiConfig.financialAdvisor}/received-invitations`);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async acceptFinancialAdvisorInvitation(payload: { legacyCreatorId: string; invitationToken: string }) {
+    try {
+      const response = await instance.post(`${ApiConfig.financialAdvisor}/invitations/accept`, payload);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async rejectFinancialAdvisorInvitation(payload: { legacyCreatorId: string; invitationToken: string }) {
+    try {
+      const response = await instance.post(`${ApiConfig.financialAdvisor}/invitations/reject`, payload);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async getFinancialAdvisorPermissions() {
+    try {
+      const response = await instance.get(`${ApiConfig.financialAdvisor}/permissions`);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
 }
 
 const appServiceInstance = new AppService();

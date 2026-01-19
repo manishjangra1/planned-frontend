@@ -1,9 +1,8 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { GripVertical } from 'lucide-react';
 import EditableField from './EditableField';
 
 interface DraggableFieldProps {
@@ -44,6 +43,8 @@ const DraggableField: React.FC<DraggableFieldProps> = ({
   children,
 }) => {
   const [isHovered, setIsHovered] = useState(false);
+  const [isFieldFocused, setIsFieldFocused] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
   
   const {
     attributes,
@@ -54,14 +55,66 @@ const DraggableField: React.FC<DraggableFieldProps> = ({
     isDragging,
   } = useSortable({ 
     id,
-    disabled: readOnly,
+    disabled: readOnly || isFieldFocused, // Disable dragging when field is focused
   });
+
+  // Use a combined ref that sets both the sortable ref and our container ref
+  const combinedRef = (node: HTMLDivElement | null) => {
+    setNodeRef(node);
+    containerRef.current = node;
+  };
+
+  // Detect when any input/textarea inside the container is focused (for children case)
+  useEffect(() => {
+    if (!containerRef.current) return;
+
+    const checkFocus = () => {
+      const activeElement = document.activeElement;
+      if (containerRef.current && activeElement) {
+        const isInputFocused = containerRef.current.contains(activeElement) && 
+          (activeElement.tagName === 'INPUT' || activeElement.tagName === 'TEXTAREA');
+        setIsFieldFocused(isInputFocused);
+      }
+    };
+
+    // Check on focus events
+    const handleFocusIn = (e: FocusEvent) => {
+      if (containerRef.current && containerRef.current.contains(e.target as Node)) {
+        setIsFieldFocused(true);
+      }
+    };
+
+    const handleFocusOut = (e: FocusEvent) => {
+      // Use setTimeout to check if focus moved outside after event completes
+      setTimeout(() => {
+        if (containerRef.current) {
+          const activeElement = document.activeElement;
+          const isStillFocused = containerRef.current.contains(activeElement) && 
+            (activeElement?.tagName === 'INPUT' || activeElement?.tagName === 'TEXTAREA');
+          setIsFieldFocused(isStillFocused);
+        }
+      }, 0);
+    };
+
+    containerRef.current.addEventListener('focusin', handleFocusIn);
+    containerRef.current.addEventListener('focusout', handleFocusOut);
+    
+    // Initial check
+    checkFocus();
+
+    return () => {
+      if (containerRef.current) {
+        containerRef.current.removeEventListener('focusin', handleFocusIn);
+        containerRef.current.removeEventListener('focusout', handleFocusOut);
+      }
+    };
+  }, []);
 
   const dragStyle: React.CSSProperties = {
     transform: CSS.Transform.toString(transform),
     transition,
     opacity: isDragging ? 0.5 : 1,
-    cursor: readOnly ? 'default' : isDragging ? 'grabbing' : 'grab',
+    cursor: readOnly || isFieldFocused ? 'default' : isDragging ? 'grabbing' : 'grab',
   };
 
   // Separate style for the field content (without drag-related styles)
@@ -70,30 +123,54 @@ const DraggableField: React.FC<DraggableFieldProps> = ({
     marginBottom: 0, // Remove marginBottom from field style since container handles it
   };
 
+  // Determine if this is a container with children (needs padding to separate borders)
+  const hasChildren = !!children;
+  
   const containerStyle: React.CSSProperties = {
     ...dragStyle,
     position: 'relative',
     display: 'flex',
     alignItems: 'flex-start',
-    gap: '8px',
     marginBottom: style.marginBottom || '0',
-    userSelect: readOnly ? 'auto' : 'none',
-    backgroundColor: !readOnly && (isHovered || isDragging) ? 'rgba(59, 130, 246, 0.05)' : 'transparent',
-    borderRadius: !readOnly && (isHovered || isDragging) ? '4px' : '0',
-    padding: !readOnly && (isHovered || isDragging) ? '4px' : '0',
-    transition: 'background-color 0.2s ease, padding 0.2s ease, border-radius 0.2s ease',
+    userSelect: readOnly || isFieldFocused ? 'auto' : 'none', // Allow text selection when field is focused
+    backgroundColor: !readOnly && (isHovered || isDragging) && !isFieldFocused ? 'rgba(59, 130, 246, 0.05)' : 'transparent',
+    borderRadius: !readOnly && (isHovered || isDragging) && !isFieldFocused ? '4px' : '0',
+    // Add border box on hover for better drag-and-drop UX
+    border: !readOnly && (isHovered || isDragging) && !isFieldFocused 
+      ? '2px dashed rgba(59, 130, 246, 0.6)' 
+      : '2px solid transparent',
+    boxSizing: 'border-box', // Ensure border doesn't shift content
+    // Add padding when hovered and has children to separate outer border from inner borders
+    padding: !readOnly && (isHovered || isDragging) && !isFieldFocused && hasChildren
+      ? '8px' 
+      : '0',
+    // Add subtle shadow when hovering
+    boxShadow: !readOnly && (isHovered || isDragging) && !isFieldFocused 
+      ? '0 2px 8px rgba(59, 130, 246, 0.15)' 
+      : 'none',
+    transition: 'background-color 0.2s ease, border-radius 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, padding 0.2s ease',
+  };
+
+  const handleFieldFocus = () => {
+    setIsFieldFocused(true);
+    onFocus?.();
+  };
+
+  const handleFieldBlur = () => {
+    setIsFieldFocused(false);
+    onBlur?.();
   };
 
   // If children are provided, use them instead of EditableField
   if (children) {
     return (
       <div
-        ref={setNodeRef}
-        {...(!readOnly ? { ...attributes, ...listeners } : {})}
+        ref={combinedRef}
+        {...(!readOnly && !isFieldFocused ? { ...attributes, ...listeners } : {})}
         style={containerStyle}
         className={`draggable-field ${className} ${isDragging ? 'dragging' : ''}`}
         onMouseEnter={() => {
-          if (!readOnly && !isDragging) {
+          if (!readOnly && !isDragging && !isFieldFocused) {
             setIsHovered(true);
           }
         }}
@@ -102,24 +179,14 @@ const DraggableField: React.FC<DraggableFieldProps> = ({
             setIsHovered(false);
           }
         }}
-        title={!readOnly ? 'Drag to reorder' : undefined}
+        title={!readOnly && !isFieldFocused ? 'Drag to reorder' : undefined}
+        onKeyDown={(e) => {
+          // Prevent drag handlers from interfering with text input
+          if (isFieldFocused && e.key !== 'Escape') {
+            e.stopPropagation();
+          }
+        }}
       >
-        {!readOnly && (isHovered || isDragging) && (
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              padding: '4px',
-              cursor: isDragging ? 'grabbing' : 'grab',
-              color: '#6B7280',
-              flexShrink: 0,
-            }}
-            title="Drag to reorder"
-          >
-            <GripVertical size={16} />
-          </div>
-        )}
         <div style={{ flex: 1, minWidth: 0, width: '100%' }}>
           {children}
         </div>
@@ -129,12 +196,12 @@ const DraggableField: React.FC<DraggableFieldProps> = ({
 
   return (
     <div
-      ref={setNodeRef}
-      {...(!readOnly ? { ...attributes, ...listeners } : {})}
+      ref={combinedRef}
+      {...(!readOnly && !isFieldFocused ? { ...attributes, ...listeners } : {})}
       style={containerStyle}
       className={`draggable-field group ${className} ${isDragging ? 'dragging' : ''}`}
       onMouseEnter={() => {
-        if (!readOnly && !isDragging) {
+        if (!readOnly && !isDragging && !isFieldFocused) {
           setIsHovered(true);
         }
       }}
@@ -143,30 +210,20 @@ const DraggableField: React.FC<DraggableFieldProps> = ({
           setIsHovered(false);
         }
       }}
-      title={!readOnly ? 'Drag to reorder' : undefined}
+      title={!readOnly && !isFieldFocused ? 'Drag to reorder' : undefined}
+      onKeyDown={(e) => {
+        // Prevent drag handlers from interfering with text input
+        if (isFieldFocused && e.key !== 'Escape') {
+          e.stopPropagation();
+        }
+      }}
     >
-      {!readOnly && (isHovered || isDragging) && (
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: '4px',
-            cursor: isDragging ? 'grabbing' : 'grab',
-            color: '#6B7280',
-            flexShrink: 0,
-          }}
-          title="Drag to reorder"
-        >
-          <GripVertical size={16} />
-        </div>
-      )}
       <div style={{ flex: 1, minWidth: 0, width: '100%' }}>
         <EditableField
           value={value}
           onChange={onChange}
-          onFocus={onFocus}
-          onBlur={onBlur}
+          onFocus={handleFieldFocus}
+          onBlur={handleFieldBlur}
           style={fieldStyle}
           className={className}
           placeholder={placeholder}

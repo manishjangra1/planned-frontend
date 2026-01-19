@@ -3,7 +3,7 @@
 import { usePageAccess } from '@/app/hooks/usePageAccess';
 import SimpleImageSelector from '@/app/components/obituary/SimpleImageSelector';
 import appServiceInstance from '@/app/services/AppServices';
-import { ExternalLink, Palette, Loader2, ArrowLeft, Check, X, User, Calendar, Save, Eye, GripVertical, Info } from 'lucide-react';
+import { ExternalLink, Palette, Loader2, ArrowLeft, Check, X, User, Calendar, Save, Eye, GripVertical, Info, RotateCcw, AlertTriangle } from 'lucide-react';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { useSearchParams, useRouter } from 'next/navigation';
@@ -188,6 +188,7 @@ const TrifoldObituaryPage = () => {
     // Initialize fieldOrder with default value immediately to avoid timing issues
     const [fieldOrder, setFieldOrder] = useState<FieldOrder>(() => getDefaultFieldOrder(selectedTemplate || DEFAULT_TEMPLATE));
     const [hasUnsavedFieldOrder, setHasUnsavedFieldOrder] = useState(false);
+    const [showResetConfirm, setShowResetConfirm] = useState(false);
 
     // Update field order when template changes
     useEffect(() => {
@@ -1010,6 +1011,29 @@ const TrifoldObituaryPage = () => {
         setOpenGalleryDialog(true);
     };
 
+    // Reset to default functionality
+    const handleResetToDefault = () => {
+        // Reset field order to default
+        const defaultOrder = getDefaultFieldOrder(selectedTemplate || DEFAULT_TEMPLATE);
+        setFieldOrder(defaultOrder);
+        setHasUnsavedFieldOrder(false);
+        
+        // Reset formatting
+        setFormatting({});
+        
+        // Reset background color
+        setTrifoldData(prev => ({
+            ...prev,
+            backgroundColor: undefined
+        }));
+        
+        // Clear active field
+        setActiveField(null);
+        
+        toast.success('Reset to default settings successfully!');
+        setShowResetConfirm(false);
+    };
+
 
 
 
@@ -1046,6 +1070,14 @@ const TrifoldObituaryPage = () => {
                                     </div>
                                 </div>
                             <div className="flex items-center gap-2">
+                                <button
+                                    onClick={() => setShowResetConfirm(true)}
+                                    className="flex items-center gap-2 px-4 py-2 bg-orange-100 text-orange-700 rounded-lg hover:bg-orange-200 transition-colors text-sm font-medium border border-orange-300"
+                                    title="Reset field order, formatting, and background color to default"
+                                >
+                                    <RotateCcw className="w-4 h-4" />
+                                    Reset
+                                </button>
                                 <button
                                     onClick={createObituary}
                                     disabled={isSaving}
@@ -1232,6 +1264,50 @@ const TrifoldObituaryPage = () => {
                         onClose={() => setOpenGalleryDialog(false)}
                         onImageSelect={handleImageSelect}
                     />
+
+                    {/* Reset Confirmation Dialog */}
+                    {showResetConfirm && (
+                        <div className="fixed inset-0 z-100 flex items-center justify-center  bg-opacity-30 backdrop-blur-sm">
+                            <div className="bg-white rounded-lg shadow-xl max-w-md w-full mx-4 p-6">
+                                <div className="flex items-start gap-4 mb-4">
+                                    <div className="shrink-0 w-10 h-10 rounded-full bg-orange-100 flex items-center justify-center">
+                                        <AlertTriangle className="w-5 h-5 text-orange-600" />
+                                    </div>
+                                    <div className="flex-1">
+                                        <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                                            Reset to Default?
+                                        </h3>
+                                        <p className="text-sm text-gray-600">
+                                            This will reset the following to their default values:
+                                        </p>
+                                        <ul className="text-sm text-gray-600 mt-2 ml-4 list-disc space-y-1">
+                                            <li>Field order (drag & drop positions)</li>
+                                            <li>All text formatting (fonts, colors, sizes)</li>
+                                            <li>Background color</li>
+                                        </ul>
+                                        <p className="text-sm text-gray-600 mt-3 font-medium">
+                                            Your content and images will not be affected.
+                                        </p>
+                                    </div>
+                                </div>
+                                <div className="flex items-center justify-end gap-3 mt-6">
+                                    <button
+                                        onClick={() => setShowResetConfirm(false)}
+                                        className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors"
+                                    >
+                                        Cancel
+                                    </button>
+                                    <button
+                                        onClick={handleResetToDefault}
+                                        className="px-4 py-2 text-sm font-medium text-white bg-orange-600 rounded-lg hover:bg-orange-700 transition-colors flex items-center gap-2"
+                                    >
+                                        <RotateCcw className="w-4 h-4" />
+                                        Reset to Default
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
                     </div>
             )}
 

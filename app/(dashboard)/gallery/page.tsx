@@ -501,7 +501,7 @@ const Page = () => {
             <Pagination
               page={page}
               setPage={setPage}
-              hasMore={filteredMedia.length >= 6}
+              hasMore={allMedia.length >= 8}
             />
           </>
         )}

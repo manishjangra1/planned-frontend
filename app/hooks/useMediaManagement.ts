@@ -79,7 +79,7 @@ export const useMediaManagement = () => {
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [capturedFile, setCapturedFile] = useState(null);
   const [page, setPage] = useState<number>(1);
-  const limit = 6;
+  const limit = 8; // Set to 8 items per page to better fill the grid (4 columns x 2 rows on xl screens)
 
   const [allLoading, setAllLoading] = useState<LoadingState>({
     uploadLoading: false,

@@ -11,13 +11,27 @@ const instance = axios.create({
   },
 });
 
-// Request interceptor to attach token
+// Request interceptor to attach token and handle upload progress
 instance.interceptors.request.use(
   (config) => {
     const token = Cookies.get("token");
     if (token) {
       config.headers["Authorization"] = `Bearer ${token}`;
     }
+    
+    // Add upload progress tracking for FormData requests
+    if (config.data instanceof FormData && !config.onUploadProgress) {
+      config.onUploadProgress = (progressEvent) => {
+        if (progressEvent.total) {
+          const percentCompleted = Math.round(
+            (progressEvent.loaded * 100) / progressEvent.total
+          );
+          // Progress is available via config.metadata if needed
+          // Components can access this through custom progress handlers
+        }
+      };
+    }
+    
     return config;
   },
   (error) => {

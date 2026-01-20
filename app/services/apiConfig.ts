@@ -93,6 +93,10 @@ const ApiConfig = {
 
   // Financial Advisor
   financialAdvisor: `${apiURL}/invite-financial-advisor`,
+
+  // Mass Mail
+  massMail: `${apiURL}/mass-mail`,
+  massMailStats: `${apiURL}/mass-mail/stats`,
 };
 
 export default ApiConfig;

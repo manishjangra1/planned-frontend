@@ -21,6 +21,7 @@ import {
   ToggleLeft,
   LayoutDashboard,
   Archive,
+  Mail,
 } from "lucide-react";
 
 // Route roles configuration
@@ -39,6 +40,7 @@ export const clientRouteRoles: Record<string, string[]> = {
   "/legacy-creators": ["trusted_contact", "legacy_creator"],
   "/request": ["trusted_contact", "legacy_creator"],
   "/content-manage": ["admin"],
+  "/mass-mail": ["admin"],
   "/support-tickets": ["admin", "trusted_contact", "legacy_creator"],
   "/vault": ["legacy_creator"],
   "/financial-advisors": ["legacy_creator"],
@@ -242,6 +244,12 @@ export const adminItems: SidebarItem[] = [
     label: "All Reports",
     icon: MessageSquareWarning,
     url: "/reports",
+  },
+  {
+    id: "mass-mail",
+    label: "Campaigns",
+    icon: Mail,
+    url: "/mass-mail",
   },
   {
     id: "support-tickets",

@@ -233,7 +233,7 @@ class AppService {
   }
 
   // media
-  async addMedia(payload: any) {
+  async addMedia(payload: any, onUploadProgress?: (progress: number) => void) {
     try {
       // Validate file before upload
       if (payload instanceof FormData) {
@@ -265,7 +265,18 @@ class AppService {
         }
       }
 
-      const response = await instance.post(`${ApiConfig.media}`, payload);
+      const config = {
+        onUploadProgress: (progressEvent: any) => {
+          if (progressEvent.total && onUploadProgress) {
+            const percentCompleted = Math.round(
+              (progressEvent.loaded * 100) / progressEvent.total
+            );
+            onUploadProgress(percentCompleted);
+          }
+        },
+      };
+
+      const response = await instance.post(`${ApiConfig.media}`, payload, config);
       return response;
     } catch (error: any) {
       // Enhanced error handling
@@ -286,7 +297,7 @@ class AppService {
   }
 
   // multiple media upload
-  async addMultipleMedia(payload: any) {
+  async addMultipleMedia(payload: any, onUploadProgress?: (progress: number) => void) {
     try {
       // Validate multiple files before upload
       if (payload instanceof FormData) {
@@ -332,7 +343,18 @@ class AppService {
         }
       }
 
-      const response = await instance.post(`${ApiConfig.media}/multiple`, payload);
+      const config = {
+        onUploadProgress: (progressEvent: any) => {
+          if (progressEvent.total && onUploadProgress) {
+            const percentCompleted = Math.round(
+              (progressEvent.loaded * 100) / progressEvent.total
+            );
+            onUploadProgress(percentCompleted);
+          }
+        },
+      };
+
+      const response = await instance.post(`${ApiConfig.media}/multiple`, payload, config);
       return response;
     } catch (error: any) {
       // Enhanced error handling for multiple files
@@ -1288,6 +1310,77 @@ class AppService {
   async getFinancialAdvisorPermissions() {
     try {
       const response = await instance.get(`${ApiConfig.financialAdvisor}/permissions`);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  // Mass Mail methods
+  async getAllMassMails({ page, limit, status, search }: any) {
+    try {
+      const response = await instance.get(`${ApiConfig.massMail}`, {
+        params: {
+          page,
+          limit,
+          status,
+          search,
+        },
+      });
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async getMassMailStats() {
+    try {
+      const response = await instance.get(`${ApiConfig.massMailStats}`);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async getMassMailById(id: string) {
+    try {
+      const response = await instance.get(`${ApiConfig.massMail}/${id}`);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async createMassMail(payload: any) {
+    try {
+      const response = await instance.post(`${ApiConfig.massMail}`, payload);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async updateMassMail(id: string, payload: any) {
+    try {
+      const response = await instance.patch(`${ApiConfig.massMail}/${id}`, payload);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async deleteMassMail(id: string) {
+    try {
+      const response = await instance.delete(`${ApiConfig.massMail}/${id}`);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async sendMassMail(id: string) {
+    try {
+      const response = await instance.post(`${ApiConfig.massMail}/${id}/send`);
       return response;
     } catch (error: any) {
       return error.response;

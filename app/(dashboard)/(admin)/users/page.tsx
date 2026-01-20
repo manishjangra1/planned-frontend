@@ -403,6 +403,7 @@ const UserManagementPage = () => {
                                     label="Plan Type"
                                 >
                                     <MenuItem value="">All Plans</MenuItem>
+                                    <MenuItem value="No Plan">No Plan</MenuItem>
                                     <MenuItem value="Basic">Basic</MenuItem>
                                     <MenuItem value="Tier One">Tier One</MenuItem>
                                     <MenuItem value="Tier Two">Tier Two</MenuItem>

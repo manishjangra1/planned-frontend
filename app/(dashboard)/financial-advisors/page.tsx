@@ -1,15 +1,15 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { BadgeDollarSign, Users, UserCheck, Calendar, X, UserPlus, Mail, Settings, Shield, CreditCard, Home, FileText, Heart, Scale, ChevronDown, ChevronUp, Send, AlertCircle, Trash2, Clock, Search, Check, Eye, Edit } from 'lucide-react';
 import { Dialog } from '@mui/material';
 import { toast } from 'sonner';
 import appServiceInstance from '@/app/services/AppServices';
 import Button from '@/app/components/ui/Button';
 import AlertDialog from '@/app/components/popups/AlertDialog';
-import Datetime from 'react-datetime';
-import 'react-datetime/css/react-datetime.css';
-import moment from 'moment';
+import { DatePicker } from 'antd';
+import type { Dayjs } from 'dayjs';
+import dayjs from 'dayjs';
 import { z } from 'zod';
 import InputWithLabel from '@/app/components/ui/InputWithLabel';
 import { useAppSelector } from '@/app/store/hooks';
@@ -106,6 +106,9 @@ const FinancialAdvisorsPage = () => {
   const [showViewModal, setShowViewModal] = useState(false);
   const [viewingAdvisor, setViewingAdvisor] = useState<FinancialAdvisor | null>(null);
   const [viewLoading, setViewLoading] = useState(false);
+
+  // Ref for date picker container
+  const datePickerContainerRef = useRef<HTMLDivElement>(null);
 
   // Delete advisor state
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -446,15 +449,17 @@ const FinancialAdvisorsPage = () => {
     }
   };
 
-  const handleInviteDateChange = (val: moment.Moment | string) => {
-    if (typeof val !== 'string' && val.toISOString) {
+  const handleInviteDateChange = (val: Dayjs | null) => {
+    if (val) {
       const selectedDate = val;
-      const now = moment();
+      const now = dayjs();
+      const tomorrow = dayjs().add(1, 'day').startOf('day');
       
-      if (selectedDate.isBefore(now)) {
+      // Reject if date is today or in the past
+      if (selectedDate.isBefore(tomorrow)) {
         setInviteErrors((prev) => ({
           ...prev,
-          datetime: 'Please select a future date and time',
+          datetime: 'Please select a future date (tomorrow or later)',
         }));
         return;
       }
@@ -470,6 +475,11 @@ const FinancialAdvisorsPage = () => {
           datetime: '',
         }));
       }
+    } else {
+      setLegacyAdvisor((prev) => ({
+        ...prev,
+        datetime: '',
+      }));
     }
   };
 
@@ -487,13 +497,14 @@ const FinancialAdvisorsPage = () => {
     }
 
     if (legacyAdvisor.datetime) {
-      const selectedDate = moment(legacyAdvisor.datetime);
-      const now = moment();
+      const selectedDate = dayjs(legacyAdvisor.datetime);
+      const tomorrow = dayjs().add(1, 'day').startOf('day');
       
-      if (selectedDate.isBefore(now)) {
+      // Reject if date is today or in the past
+      if (selectedDate.isBefore(tomorrow)) {
         setInviteErrors((prev) => ({
           ...prev,
-          datetime: 'Please select a future date and time',
+          datetime: 'Please select a future date (tomorrow or later)',
         }));
         return;
       }
@@ -1180,8 +1191,8 @@ const FinancialAdvisorsPage = () => {
           </div>
         </div>
 
-        <form onSubmit={handleInviteSubmit} className="p-6 sm:p-8 bg-white max-h-[calc(90vh-200px)] overflow-y-auto">
-          <div className="space-y-5">
+        <form onSubmit={handleInviteSubmit} className="p-6 sm:p-8 bg-white max-h-[calc(90vh-200px)] overflow-y-auto" style={{ position: 'relative' }}>
+          <div ref={datePickerContainerRef} className="space-y-5" style={{ position: 'relative' }}>
             {/* Name Field */}
             <div className="space-y-2">
               <label htmlFor="name" className="flex items-center gap-2 text-sm font-semibold text-gray-700">
@@ -1228,15 +1239,36 @@ const FinancialAdvisorsPage = () => {
                 <span className="text-red-500">*</span>
               </label>
               <div className="relative">
-                <Datetime
-                  value={legacyAdvisor.datetime ? moment(legacyAdvisor.datetime) : null}
-                  onChange={handleInviteDateChange}
-                  inputProps={{
-                    placeholder: "Select date and time",
-                    className: `w-full px-4 py-3.5 border rounded-xl focus:ring-2 focus:ring-[#425586] focus:border-[#425586] transition-all duration-200 font-medium ${
-                      inviteErrors.datetime ? 'border-red-500 bg-red-50/50 focus:ring-red-500' : 'border-gray-300 bg-gray-50 hover:border-gray-400 focus:bg-white'
-                    }`
+                <DatePicker
+                  showTime={{
+                    format: 'hh:mm A',
+                    defaultValue: dayjs().add(1, 'hour'),
                   }}
+                  format="MM/DD/YYYY hh:mm A"
+                  value={legacyAdvisor.datetime ? dayjs(legacyAdvisor.datetime) : null}
+                  onChange={handleInviteDateChange}
+                  placeholder="Select date and time"
+                  className={`w-full ${inviteErrors.datetime ? 'ant-picker-error' : ''}`}
+                  style={{
+                    width: '100%',
+                    height: '48px',
+                    borderRadius: '12px',
+                    borderColor: inviteErrors.datetime ? '#ef4444' : undefined,
+                    backgroundColor: inviteErrors.datetime ? 'rgba(239, 68, 68, 0.05)' : undefined,
+                  }}
+                  disabledDate={(current) => {
+                    // Only allow future dates (disable today and past dates)
+                    if (!current) return true;
+                    const tomorrow = dayjs().add(1, 'day').startOf('day');
+                    return current.isBefore(tomorrow);
+                  }}
+                  getPopupContainer={(trigger) => {
+                    return datePickerContainerRef.current || trigger.parentElement || document.body;
+                  }}
+                  popupStyle={{
+                    zIndex: 1300,
+                  }}
+                  placement="bottomLeft"
                 />
                 {inviteErrors.datetime && (
                   <p className="mt-2 text-sm text-red-600 font-medium flex items-center gap-1.5">
@@ -1246,7 +1278,7 @@ const FinancialAdvisorsPage = () => {
                 )}
               </div>
               <p className="text-xs text-gray-500 mt-1.5">
-                Select a future date and time for when the advisor should receive access
+                Select a future date and time (tomorrow or later) for when the advisor should receive access
               </p>
             </div>
 

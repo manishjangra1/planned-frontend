@@ -965,15 +965,9 @@ const BookletObituary: React.FC<BookletProps> = ({ data, loading, isPublic = fal
                                         background: isMobile ? 'white' : 'linear-gradient(to right, #f8f8f8 50%, white 50%)'
                                     }}
                                 >
-                                    {/* Center binding - only show on desktop */}
-                                    {!isMobile && (
-                                        <div className="absolute inset-x-1/2 top-0 bottom-0 w-px bg-gray-400 opacity-30 z-10" 
-                                             style={{ boxShadow: '0 0 20px rgba(0,0,0,0.2)' }} />
-                                    )}
-                                    
                                     {/* Pages */}
                                     {getCurrentSpreadPages().map((page, idx) => page && (
-                                        <div key={idx} className={!isMobile && idx === 0 ? 'border-r border-gray-300' : ''}>
+                                        <div key={idx}>
                                             {page}
                                         </div>
                                     ))}

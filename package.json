@@ -40,6 +40,7 @@
     "@tiptap/react": "^3.14.0",
     "@tiptap/starter-kit": "^3.14.0",
     "@wavesurfer/react": "^1.0.11",
+    "antd": "^6.2.1",
     "axios": "^1.9.0",
     "browser-image-compression": "^2.0.2",
     "clsx": "^2.1.1",

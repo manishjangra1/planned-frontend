@@ -69,6 +69,7 @@ const Page = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const debouncedSearchTerm = useDebounce(searchTerm, 300);
   const [filterCategory, setFilterCategory] = useState('all');
+  const [filterYear, setFilterYear] = useState<string>('all');
   const [viewMode, setViewMode] = useState<'timeline' | 'grid' | 'list'>('timeline');
   const [showForm, setShowForm] = useState(false);
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
@@ -627,6 +628,11 @@ const Page = () => {
       filtered = filtered.filter(item => item.category === filterCategory);
     }
 
+    // Year filter
+    if (filterYear !== 'all') {
+      filtered = filtered.filter(item => item.year.toString() === filterYear);
+    }
+
     // Sorting
     filtered.sort((a, b) => {
       if (sortOrder === 'asc') {
@@ -637,7 +643,13 @@ const Page = () => {
     });
 
     return filtered;
-  }, [timelineData, debouncedSearchTerm, filterCategory, sortOrder]);
+  }, [timelineData, debouncedSearchTerm, filterCategory, filterYear, sortOrder]);
+
+  // Get available years from timeline data
+  const availableYears = useMemo(() => {
+    const years = new Set(timelineData.map(item => item.year));
+    return Array.from(years).sort((a, b) => b - a); // Sort descending (newest first)
+  }, [timelineData]);
 
   const stats = useMemo(() => {
     const yearSpan = filteredAndSortedData.length > 0
@@ -804,18 +816,18 @@ const Page = () => {
                 ))}
               </select>
 
-              <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                onClick={() => setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')}
+              <select
+                value={filterYear}
+                onChange={(e) => setFilterYear(e.target.value)}
                 className="flex-1 min-w-0 px-3 sm:px-4 py-2.5 sm:py-3 rounded-lg sm:rounded-xl border border-gray-200 
-                     hover:shadow-md transition-all duration-300 flex items-center 
-                     justify-center gap-2 bg-white text-sm sm:text-base"
+                     focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 
+                     focus:outline-none transition-all duration-300 text-sm sm:text-base"
               >
-                {sortOrder === 'asc' ? <ChevronUp className="w-4 h-4 sm:w-5 sm:h-5" /> : <ChevronDown className="w-4 h-4 sm:w-5 sm:h-5" />}
-                <span className="hidden sm:inline">Year</span>
-                <span className="sm:hidden">Sort</span>
-              </motion.button>
+                <option value="all">Year</option>
+                {availableYears.map(year => (
+                  <option key={year} value={year.toString()}>{year}</option>
+                ))}
+              </select>
 
               <div className="flex-1 min-w-0 hidden sm:flex gap-1 bg-gray-100 rounded-lg sm:rounded-xl p-1">
                 {['timeline'].map((mode) => (

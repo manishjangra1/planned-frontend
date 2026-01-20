@@ -1,7 +1,7 @@
 // app/components/pages/ProfileSettings.tsx
 'use client';
 import React, { useEffect, useState } from 'react';
-import { Sparkles, Save, X, User, Camera, Image, Calendar, Phone, Quote, Info, Upload, Eye } from 'lucide-react';
+import { Sparkles, Save, X, User, Camera, Image, Calendar, Phone, Quote, Info, Upload } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { usePageAccess } from '@/app/hooks/usePageAccess';
 import OnboardingSkeleton from '@/app/components/ui/OnboardingSkeleton';
@@ -326,16 +326,6 @@ const ProfileSettings: React.FC = () => {
                     <p className="text-xs sm:text-sm text-gray-600">
                       Manage your personal information and profile appearance
                     </p>
-                  </div>
-                  
-                  <div className="flex items-center gap-3 sm:gap-4">
-                    <button 
-                      onClick={() => window.open('/my-preview', '_blank')}
-                      className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-white border border-gray-200 rounded-lg text-gray-700 font-medium hover:shadow-md transition-all duration-300 text-sm sm:text-base min-h-[44px] touch-manipulation">
-                      <Eye size={14} className="sm:w-4 sm:h-4" />
-                      <span className="hidden sm:inline">Preview</span>
-                      <span className="sm:hidden">View</span>
-                    </button>
                   </div>
                 </div>
               </div>

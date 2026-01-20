@@ -817,6 +817,7 @@ const SlideshowPage: React.FC = () => {
         handleAddMusic={handleAddMusic}
         handleSubmit={handleSubmitSlideshow}
         loading={loading}
+        onRefreshMedia={getAllMedia}
       />
 
       <EditSlideshowModal

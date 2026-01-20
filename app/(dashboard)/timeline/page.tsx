@@ -1533,11 +1533,11 @@ const Page = () => {
                                   type: "spring",
                                   stiffness: 200
                                 }}
-                                className="w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 bg-white rounded-full shadow-xl border-2 sm:border-4 border-gray-100 flex items-center justify-center relative overflow-hidden group cursor-pointer"
+                                className="w-16 h-16 sm:w-20 sm:h-20 md:w-24 md:h-24 bg-white rounded-full shadow-xl border-2 sm:border-4 border-gray-100 flex items-center justify-center relative overflow-visible group cursor-pointer"
                                 style={{ zIndex: 2 }}
                               >
                                 {/* Background gradient on hover */}
-                                <div className={`absolute inset-0 bg-gradient-to-br ${eventColor} opacity-0 group-hover:opacity-10 transition-opacity duration-300`} />
+                                <div className={`absolute inset-0 bg-gradient-to-br ${eventColor} opacity-0 group-hover:opacity-10 transition-opacity duration-300 rounded-full`} />
 
                                 {/* Icon */}
                                 <motion.div
@@ -1555,9 +1555,9 @@ const Page = () => {
                                   <motion.div
                                     animate={{ scale: [1, 1.2, 1] }}
                                     transition={{ duration: 2, repeat: Infinity }}
-                                    className="absolute -top-0.5 -right-0.5 sm:-top-1 sm:-right-1 bg-yellow-400 rounded-full p-0.5 sm:p-1 shadow-lg"
+                                    className="absolute -top-0.5 -right-0.5 sm:-top-1 sm:-right-1 bg-yellow-400 rounded-full p-0.5 sm:p-1 shadow-lg z-20"
                                   >
-                                    <Star className="w-3 h-3 sm:w-4 sm:h-4 text-white fill-white" />
+                                    <Star className="w-2.5 h-2.5 sm:w-3 sm:h-3 md:w-3.5 md:h-3.5 text-white fill-white" />
                                   </motion.div>
                                 )}
                               </motion.div>

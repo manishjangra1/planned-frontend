@@ -95,6 +95,8 @@ const AllMediaDialog = ({
             if (forSlideshow) {
                 // For slideshow, pass the full media object
                 setSelectedMediaId(selectedMedia);
+                // Close dialog after selection
+                setOpen(false);
             } else {
                 // For other components, check if they expect a string (URL) or object
                 if (selectedMedia?.downloadUrl) {
@@ -239,7 +241,7 @@ const AllMediaDialog = ({
                             disabled={!selectedMedia}
                             className={!selectedMedia ? 'opacity-50 cursor-not-allowed' : ''}
                         >
-                            Add Selected Image
+                            Add Selected {activeTab === 'image' ? 'Image' : activeTab === 'video' ? 'Video' : activeTab === 'audio' ? 'Audio' : 'Media'}
                         </Button>
                         </div>
                     </div>

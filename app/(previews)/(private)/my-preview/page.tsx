@@ -846,10 +846,10 @@ export default function EnhancedMemorialPage() {
                                     type: "spring",
                                     stiffness: 200
                                   }}
-                                  className="w-12 h-12 sm:w-16 sm:h-16 bg-white rounded-full shadow-lg border-2 border-gray-100 flex items-center justify-center relative overflow-hidden group cursor-pointer"
+                                  className="w-12 h-12 sm:w-16 sm:h-16 bg-white rounded-full shadow-lg border-2 border-gray-100 flex items-center justify-center relative overflow-visible group cursor-pointer"
                                 >
                                   {/* Background gradient on hover */}
-                                  <div className={`absolute inset-0 bg-gradient-to-br ${eventColor} opacity-0 group-hover:opacity-10 transition-opacity duration-300`} />
+                                  <div className={`absolute inset-0 bg-gradient-to-br ${eventColor} opacity-0 group-hover:opacity-10 transition-opacity duration-300 rounded-full`} />
                                   
                                   {/* Icon */}
                                   <motion.div
@@ -861,6 +861,17 @@ export default function EnhancedMemorialPage() {
                                       {eventIcon}
                                     </div>
                                   </motion.div>
+
+                                  {/* Highlight Star */}
+                                  {item.isHighlight && (
+                                    <motion.div
+                                      animate={{ scale: [1, 1.2, 1] }}
+                                      transition={{ duration: 2, repeat: Infinity }}
+                                      className="absolute -top-0.5 -right-0.5 sm:-top-1 sm:-right-1 bg-yellow-400 rounded-full p-0.5 sm:p-1 shadow-lg z-20"
+                                    >
+                                      <Star className="w-2.5 h-2.5 sm:w-3 sm:h-3 md:w-3.5 md:h-3.5 text-white fill-white" />
+                                    </motion.div>
+                                  )}
                                 </motion.div>
                               </motion.div>
                             </div>

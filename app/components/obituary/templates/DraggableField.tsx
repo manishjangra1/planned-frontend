@@ -112,9 +112,14 @@ const DraggableField: React.FC<DraggableFieldProps> = ({
 
   const dragStyle: React.CSSProperties = {
     transform: CSS.Transform.toString(transform),
-    transition,
-    opacity: isDragging ? 0.5 : 1,
+    // Only apply transition when not dragging to prevent layout shifts
+    transition: isDragging ? 'none' : transition,
+    // Keep opacity at 1 during drag to prevent image shrinking appearance
+    opacity: 1,
     cursor: readOnly || isFieldFocused ? 'default' : isDragging ? 'grabbing' : 'grab',
+    // Ensure images and content maintain size during drag
+    willChange: isDragging ? 'transform' : 'auto',
+    transformOrigin: 'center center',
   };
 
   // Separate style for the field content (without drag-related styles)
@@ -140,15 +145,19 @@ const DraggableField: React.FC<DraggableFieldProps> = ({
       ? '2px dashed rgba(59, 130, 246, 0.6)' 
       : '2px solid transparent',
     boxSizing: 'border-box', // Ensure border doesn't shift content
-    // Add padding when hovered and has children to separate outer border from inner borders
-    padding: !readOnly && (isHovered || isDragging) && !isFieldFocused && hasChildren
+    // Add padding when hovered (but not during drag) and has children to separate outer border from inner borders
+    // During drag, keep padding stable to prevent image/content shrinking
+    padding: !readOnly && isHovered && !isDragging && !isFieldFocused && hasChildren
       ? '8px' 
-      : '0',
-    // Add subtle shadow when hovering
-    boxShadow: !readOnly && (isHovered || isDragging) && !isFieldFocused 
+      : (!readOnly && isDragging && hasChildren ? '8px' : '0'), // Maintain padding during drag if it was set
+    // Add subtle shadow when hovering (but not during drag to prevent layout shifts)
+    boxShadow: !readOnly && isHovered && !isDragging && !isFieldFocused 
       ? '0 2px 8px rgba(59, 130, 246, 0.15)' 
       : 'none',
-    transition: 'background-color 0.2s ease, border-radius 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, padding 0.2s ease',
+    // Disable transitions during drag to prevent image/content shrinking
+    transition: isDragging 
+      ? 'none' 
+      : 'background-color 0.2s ease, border-radius 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, padding 0.2s ease',
   };
 
   const handleFieldFocus = () => {
@@ -187,7 +196,15 @@ const DraggableField: React.FC<DraggableFieldProps> = ({
           }
         }}
       >
-        <div style={{ flex: 1, minWidth: 0, width: '100%' }}>
+        <div style={{ 
+          flex: 1, 
+          minWidth: 0, 
+          width: '100%',
+          // Prevent content from shrinking during drag
+          minHeight: isDragging ? 'auto' : undefined,
+          // Ensure images maintain their aspect ratio and size
+          position: 'relative',
+        }}>
           {children}
         </div>
       </div>
@@ -218,7 +235,13 @@ const DraggableField: React.FC<DraggableFieldProps> = ({
         }
       }}
     >
-      <div style={{ flex: 1, minWidth: 0, width: '100%' }}>
+      <div style={{ 
+        flex: 1, 
+        minWidth: 0, 
+        width: '100%',
+        // Prevent content from shrinking during drag
+        minHeight: isDragging ? 'auto' : undefined,
+      }}>
         <EditableField
           value={value}
           onChange={onChange}

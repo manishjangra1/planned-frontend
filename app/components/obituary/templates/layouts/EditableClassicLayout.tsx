@@ -412,37 +412,56 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                     },
                     {
                       field: 'receptionDetails',
-                      render: (useDragDrop: boolean) => (
-                        <div style={{ 
-                          background: adaptiveColors.cardBg,
-                          padding: '0.33in', 
-                          borderRadius: '10px', 
-                          marginBottom: '0.28in', 
-                          border: `1px solid ${adaptiveColors.border}`,
-                          boxShadow: adaptiveColors.shadow,
-                          textAlign: 'center'
-                        }}>
-                          {createFieldComponent('page1', 'section1', 'receptionDetails', {
-                            value: content.page1.section1.receptionDetails || '',
-                            onChange: (value) => onFieldChange('page1.section1.receptionDetails', value),
-                            onFocus: () => onFieldFocus?.('page1.section1.receptionDetails'),
-                            formatting: getFieldFormatting('page1.section1.receptionDetails'),
-                            isEditing: activeField === 'page1.section1.receptionDetails',
-                            multiline: true,
-                            style: { 
-                              fontSize: '10pt', 
-                              color: adaptiveColors.text.body, 
-                              textAlign: 'center', 
-                              lineHeight: '1.6', 
-                              fontFamily: bodyFont,
-                              display: 'block',
-                              width: '100%'
-                            },
-                            placeholder: "Reception Details",
-                            readOnly: readOnly,
-                          }, useDragDrop)}
-                        </div>
-                      ),
+                      render: (useDragDrop: boolean) => {
+                        const fieldId = createFieldId('page1', 'section1', 'receptionDetails');
+                        const cardContent = (
+                          <div style={{ 
+                            background: adaptiveColors.cardBg,
+                            padding: '0.33in', 
+                            borderRadius: '10px', 
+                            marginBottom: '0.28in', 
+                            border: `1px solid ${adaptiveColors.border}`,
+                            boxShadow: adaptiveColors.shadow,
+                            textAlign: 'center'
+                          }}>
+                            <EditableField
+                              value={content.page1.section1.receptionDetails || ''}
+                              onChange={(value) => onFieldChange('page1.section1.receptionDetails', value)}
+                              onFocus={() => onFieldFocus?.('page1.section1.receptionDetails')}
+                              formatting={getFieldFormatting('page1.section1.receptionDetails')}
+                              isEditing={activeField === 'page1.section1.receptionDetails'}
+                              multiline={true}
+                              style={{ 
+                                fontSize: '10pt', 
+                                color: adaptiveColors.text.body, 
+                                textAlign: 'center', 
+                                lineHeight: '1.6', 
+                                fontFamily: bodyFont,
+                                display: 'block',
+                                width: '100%'
+                              }}
+                              placeholder="Reception Details"
+                              readOnly={readOnly}
+                            />
+                          </div>
+                        );
+
+                        if (useDragDrop) {
+                          return (
+                            <DraggableField
+                              id={fieldId}
+                              value=""
+                              onChange={() => {}}
+                              readOnly={readOnly}
+                              style={{ marginBottom: '0.28in' }}
+                            >
+                              {cardContent}
+                            </DraggableField>
+                          );
+                        }
+
+                        return cardContent;
+                      },
                     },
                     {
                       field: 'finalMessage',

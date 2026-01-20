@@ -386,8 +386,15 @@ const Page = () => {
   };
 
   const handleDeleteTimeline = async () => {
+    // Prevent multiple clicks - if already loading, return early
+    if (loading) return;
+    
+    if (!selectedId) {
+      setOpenDeleteDialog(false);
+      return;
+    }
+    
     setLoading(true);
-    if (!selectedId) return;
     try {
       const response = await appServiceInstance.deleteTimeline(selectedId);
       if (response?.status === 200) {
@@ -1962,6 +1969,7 @@ const Page = () => {
         confirmText="Delete"
         cancelText="Cancel"
         description="Are you sure you want to delete this milestone? This action cannot be undone."
+        isLoading={loading}
       />
 
       {/* Enhanced Update Modal */}

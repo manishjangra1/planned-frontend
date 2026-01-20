@@ -526,7 +526,7 @@ const DashboardPage = () => {
                 >
                   <Link href={stat.link}>
                     <div
-                      className={`bg-gradient-to-br ${stat.bgGradient} backdrop-blur-xl rounded-2xl sm:rounded-3xl p-4 sm:p-5 md:p-6 shadow-xl hover:shadow-3xl transition-all duration-300 border border-white/50 relative overflow-hidden`}
+                      className={`bg-gradient-to-br ${stat.bgGradient} backdrop-blur-xl rounded-xl sm:rounded-2xl p-3 sm:p-4 shadow-xl hover:shadow-3xl transition-all duration-300 border border-white/50 relative overflow-hidden`}
                     >
                       {/* Hover Glow Effect */}
                       <div
@@ -534,24 +534,24 @@ const DashboardPage = () => {
                       />
 
                       {/* CONTENT */}
-                      <div className="relative z-10 flex items-center gap-4">
+                      <div className="relative z-10 flex items-center gap-3">
                         {/* Icon */}
                         <div
-                          className={`flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 rounded-xl sm:rounded-2xl bg-gradient-to-br ${stat.gradient} shadow-lg`}
+                          className={`flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-lg sm:rounded-xl bg-gradient-to-br ${stat.gradient} shadow-lg flex-shrink-0`}
                         >
-                          <IconComponent className="w-7 h-7 sm:w-8 sm:h-8 text-white" />
+                          <IconComponent className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
                         </div>
 
                         {/* Title + Value */}
-                        <div className="flex flex-col">
-                          <span className="text-[#425586] font-medium text-sm sm:text-base">
+                        <div className="flex flex-col flex-1 min-w-0">
+                          <span className="text-[#425586] font-medium text-xs sm:text-sm">
                             {stat.title}
                           </span>
-                          <span className="text-2xl sm:text-3xl font-bold text-gray-800 leading-tight">
+                          <span className="text-xl sm:text-2xl font-bold text-gray-800 leading-tight">
                             {stat.value}
                           </span>
                           {stat.title === "Total Media" && stats.mediaBreakdown && (
-                            <div className="flex gap-2 mt-1 text-xs text-gray-500">
+                            <div className="flex gap-2 mt-0.5 text-xs text-gray-500">
                               {stats.mediaBreakdown.image?.count > 0 && (
                                 <span title="Images">{} </span>
                               )}
@@ -609,65 +609,69 @@ const DashboardPage = () => {
                     {!isLocked ? (
                       <Link href={action.link}>
                         <div
-                          className={`bg-gradient-to-br ${action.bgGradient} backdrop-blur-xl rounded-xl sm:rounded-2xl p-4 sm:p-5 md:p-6 shadow-lg hover:shadow-xl hover:scale-105 hover:[box-shadow:-1px_-1px_0_#000,0px_1px_0_#000,1px_0px_0_#000,-1px_3px_0_#000,0px_5px_0_#000] transition-all duration-300 border border-white/50 relative overflow-hidden h-full`}
+                          className={`bg-gradient-to-br ${action.bgGradient} backdrop-blur-xl rounded-xl sm:rounded-2xl p-3 sm:p-4 shadow-lg hover:shadow-xl hover:scale-105 hover:[box-shadow:-1px_-1px_0_#000,0px_1px_0_#000,1px_0px_0_#000,-1px_3px_0_#000,0px_5px_0_#000] transition-all duration-300 border border-white/50 relative overflow-hidden h-full`}
                         >
                           {/* Hover Background Effect */}
                           <div
                             className={`absolute inset-0 bg-gradient-to-br ${action.gradient} opacity-0 group-hover:opacity-5 transition-opacity duration-300`}
                           />
 
-                          <div className="relative z-10">
+                          <div className="relative z-10 flex items-center gap-3">
                             <div
-                              className={`p-3 sm:p-4 rounded-xl sm:rounded-2xl bg-gradient-to-br ${action.gradient} inline-block mb-3 sm:mb-4 shadow-lg group-hover:scale-110 transition-transform duration-300`}
+                              className={`p-2 sm:p-3 rounded-lg sm:rounded-xl bg-gradient-to-br ${action.gradient} shadow-lg group-hover:scale-110 transition-transform duration-300 flex-shrink-0`}
                             >
                               <IconComponent className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
                             </div>
 
-                            <h3 className="font-bold text-lg sm:text-xl text-gray-800 mb-2 group-hover:text-gray-900 transition-colors">
-                              {action.title}
-                            </h3>
+                            <div className="flex-1 min-w-0">
+                              <h3 className="font-bold text-sm sm:text-base text-gray-800 mb-0.5 group-hover:text-gray-900 transition-colors">
+                                {action.title}
+                              </h3>
 
-                            <p className="text-[#425586] text-xs sm:text-sm leading-relaxed mb-3 sm:mb-4">
-                              {action.description}
-                            </p>
+                              <p className="text-[#425586] text-xs leading-tight mb-1.5 hidden sm:block">
+                                {action.description}
+                              </p>
 
-                            <div className="flex items-center text-xs sm:text-sm font-medium text-gray-500 group-hover:text-gray-700 transition-colors">
-                              <span>Get started</span>
-                              <ArrowRight className="w-3 h-3 sm:w-4 sm:h-4 ml-1 sm:ml-2 group-hover:translate-x-1 transition-transform" />
+                              <div className="flex items-center text-xs font-medium text-gray-500 group-hover:text-gray-700 transition-colors">
+                                <span>Get started</span>
+                                <ArrowRight className="w-3 h-3 ml-1 group-hover:translate-x-1 transition-transform" />
+                              </div>
                             </div>
                           </div>
                         </div>
                       </Link>
                     ) : (
                       <div
-                        className={`bg-gradient-to-br from-gray-100 to-gray-200 backdrop-blur-xl rounded-xl sm:rounded-2xl p-4 sm:p-5 md:p-6 shadow-lg border border-gray-300 relative overflow-hidden h-full opacity-70`}
+                        className={`bg-gradient-to-br from-gray-100 to-gray-200 backdrop-blur-xl rounded-xl sm:rounded-2xl p-3 sm:p-4 shadow-lg border border-gray-300 relative overflow-hidden h-full opacity-70`}
                       >
                         {/* Locked Background Effect */}
                         <div className="absolute inset-0 bg-gradient-to-br from-red-500 to-red-600 opacity-5" />
 
-                        <div className="relative z-10">
-                          <div className="p-3 sm:p-4 rounded-xl sm:rounded-2xl bg-gradient-to-br from-gray-400 to-gray-500 inline-block mb-3 sm:mb-4 shadow-lg">
+                        <div className="relative z-10 flex items-center gap-3">
+                          <div className="p-2 sm:p-3 rounded-lg sm:rounded-xl bg-gradient-to-br from-gray-400 to-gray-500 shadow-lg flex-shrink-0">
                             <IconComponent className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
                           </div>
 
-                          <h3 className="font-bold text-lg sm:text-xl text-gray-600 mb-2">
-                            {action.title}
-                          </h3>
+                          <div className="flex-1 min-w-0">
+                            <h3 className="font-bold text-sm sm:text-base text-gray-600 mb-0.5">
+                              {action.title}
+                            </h3>
 
-                          <p className="text-gray-500 text-xs sm:text-sm leading-relaxed mb-3 sm:mb-4">
-                            {action.description}
-                          </p>
+                            <p className="text-gray-500 text-xs leading-tight mb-1.5 hidden sm:block">
+                              {action.description}
+                            </p>
 
-                          <div className="flex items-center justify-between">
-                            <div className="flex items-center text-xs sm:text-sm font-medium text-gray-500">
-                              <Lock className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
-                              <span className="hidden sm:inline">
-                                Upgrade required
-                              </span>
-                              <span className="sm:hidden">Upgrade</span>
-                            </div>
-                            <div className="p-1 bg-red-100 rounded-full">
-                              <Lock className="w-2 h-2 sm:w-3 sm:h-3 text-red-600" />
+                            <div className="flex items-center justify-between">
+                              <div className="flex items-center text-xs font-medium text-gray-500">
+                                <Lock className="w-3 h-3 mr-1" />
+                                <span className="hidden sm:inline">
+                                  Upgrade required
+                                </span>
+                                <span className="sm:hidden">Upgrade</span>
+                              </div>
+                              <div className="p-1 bg-red-100 rounded-full">
+                                <Lock className="w-2 h-2 sm:w-3 sm:h-3 text-red-600" />
+                              </div>
                             </div>
                           </div>
                         </div>

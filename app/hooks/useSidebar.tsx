@@ -53,7 +53,9 @@ export const useSidebar = (setShowLogoutDialog: (show: boolean) => void) => {
       '/obituary/booklet': { section: 'obituary', subSection: 'booklet' },
       '/obituary/voice': { section: 'obituary', subSection: 'voice-obituary' },
       '/obituary/video': { section: 'obituary', subSection: 'video-obituary' },
-      '/trusted-contacts': { section: 'settings', subSection: 'contacts' },
+      '/trusted-contacts': { section: 'trustee', subSection: 'trusted_contacts' },
+      '/legacy-creators': { section: 'trustee', subSection: 'legacy_creators' },
+      '/request': { section: 'trustee', subSection: 'requests' },
       '/update-password': { section: 'settings', subSection: 'password' },
       // Admin routes
       '/content-manage': { section: 'content' },
@@ -62,9 +64,9 @@ export const useSidebar = (setShowLogoutDialog: (show: boolean) => void) => {
       '/manage-plan': { section: 'mangae-plan' },
       '/all-transactions': { section: 'allTransaction' },
       '/reports': { section: 'reports' },
-      // Trusted contact routes
-      '/legacy-creators': { section: 'legacy_creator' },
-      '/request': { section: 'request' },
+      // Financial advisors routes
+      '/financial-advisors': { section: 'financial-advisors', subSection: 'financial-advisors-list' },
+      '/financial-advisor-requests': { section: 'financial-advisors', subSection: 'financial-advisor-requests' },
     };
     
     const mapping = pathToSection[pathname];

@@ -199,7 +199,7 @@ const Page = () => {
           </button>
         </div>
 
-        {/* Quick Add Options - Make all 4 options prominent */}
+        {/* Quick Add Options - Horizontal layout */}
         <div className={`grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-4 sm:mb-6 ${allLoading.uploadLoading ? 'opacity-50 pointer-events-none' : ''}`}>
           <button
             onClick={() => {
@@ -207,14 +207,14 @@ const Page = () => {
               setIsSelectContentDialogOpen(true);
             }}
             disabled={allLoading.uploadLoading}
-            className="group bg-gradient-to-br from-blue-50 to-blue-100 border-2 border-blue-200 rounded-lg sm:rounded-xl p-3 sm:p-5 hover:shadow-lg transition-all duration-300 hover:scale-105 hover:border-[#4A90E2] disabled:cursor-not-allowed">
-            <div className="flex flex-col items-center gap-2 sm:gap-3">
-              <div className="p-2 sm:p-3 bg-white rounded-lg sm:rounded-xl group-hover:bg-[#4A90E2] transition-all duration-300">
-                <Image className="w-6 h-6 sm:w-8 sm:h-8 text-[#4A90E2] group-hover:text-white" />
+            className="group bg-gradient-to-br from-blue-50 to-blue-100 border-2 border-blue-200 rounded-lg sm:rounded-xl p-3 sm:p-4 hover:shadow-lg transition-all duration-300 hover:scale-105 hover:border-[#4A90E2] disabled:cursor-not-allowed">
+            <div className="flex items-center gap-3">
+              <div className="p-2 bg-white rounded-lg group-hover:bg-[#4A90E2] transition-all duration-300 flex-shrink-0">
+                <Image className="w-5 h-5 sm:w-6 sm:h-6 text-[#4A90E2] group-hover:text-white" />
               </div>
-              <div className="text-center">
+              <div className="text-left flex-1 min-w-0">
                 <p className="font-semibold text-gray-800 text-sm sm:text-base">Add Photos</p>
-                <p className="text-xs text-gray-600 mt-1 hidden sm:block">Upload or capture images</p>
+                <p className="text-xs text-gray-600 mt-0.5 hidden sm:block">Upload or capture images</p>
               </div>
             </div>
           </button>
@@ -225,14 +225,14 @@ const Page = () => {
               setIsSelectContentDialogOpen(true);
             }}
             disabled={allLoading.uploadLoading}
-            className="group bg-gradient-to-br from-green-50 to-green-100 border-2 border-green-200 rounded-lg sm:rounded-xl p-3 sm:p-5 hover:shadow-lg transition-all duration-300 hover:scale-105 hover:border-green-500 disabled:cursor-not-allowed">
-            <div className="flex flex-col items-center gap-2 sm:gap-3">
-              <div className="p-2 sm:p-3 bg-white rounded-lg sm:rounded-xl group-hover:bg-green-500 transition-all duration-300">
-                <Video className="w-6 h-6 sm:w-8 sm:h-8 text-green-500 group-hover:text-white" />
+            className="group bg-gradient-to-br from-green-50 to-green-100 border-2 border-green-200 rounded-lg sm:rounded-xl p-3 sm:p-4 hover:shadow-lg transition-all duration-300 hover:scale-105 hover:border-green-500 disabled:cursor-not-allowed">
+            <div className="flex items-center gap-3">
+              <div className="p-2 bg-white rounded-lg group-hover:bg-green-500 transition-all duration-300 flex-shrink-0">
+                <Video className="w-5 h-5 sm:w-6 sm:h-6 text-green-500 group-hover:text-white" />
               </div>
-              <div className="text-center">
+              <div className="text-left flex-1 min-w-0">
                 <p className="font-semibold text-gray-800 text-sm sm:text-base">Add Videos</p>
-                <p className="text-xs text-gray-600 mt-1 hidden sm:block">Record or upload videos</p>
+                <p className="text-xs text-gray-600 mt-0.5 hidden sm:block">Record or upload videos</p>
               </div>
             </div>
           </button>
@@ -243,14 +243,14 @@ const Page = () => {
               setIsSelectContentDialogOpen(true);
             }}
             disabled={allLoading.uploadLoading}
-            className="group bg-gradient-to-br from-purple-50 to-purple-100 border-2 border-purple-200 rounded-lg sm:rounded-xl p-3 sm:p-5 hover:shadow-lg transition-all duration-300 hover:scale-105 hover:border-purple-500 disabled:cursor-not-allowed">
-            <div className="flex flex-col items-center gap-2 sm:gap-3">
-              <div className="p-2 sm:p-3 bg-white rounded-lg sm:rounded-xl group-hover:bg-purple-500 transition-all duration-300">
-                <Mic className="w-6 h-6 sm:w-8 sm:h-8 text-purple-500 group-hover:text-white" />
+            className="group bg-gradient-to-br from-purple-50 to-purple-100 border-2 border-purple-200 rounded-lg sm:rounded-xl p-3 sm:p-4 hover:shadow-lg transition-all duration-300 hover:scale-105 hover:border-purple-500 disabled:cursor-not-allowed">
+            <div className="flex items-center gap-3">
+              <div className="p-2 bg-white rounded-lg group-hover:bg-purple-500 transition-all duration-300 flex-shrink-0">
+                <Mic className="w-5 h-5 sm:w-6 sm:h-6 text-purple-500 group-hover:text-white" />
               </div>
-              <div className="text-center">
+              <div className="text-left flex-1 min-w-0">
                 <p className="font-semibold text-gray-800 text-sm sm:text-base">Add Audio</p>
-                <p className="text-xs text-gray-600 mt-1 hidden sm:block">Record voice or sounds</p>
+                <p className="text-xs text-gray-600 mt-0.5 hidden sm:block">Record voice or sounds</p>
               </div>
             </div>
           </button>
@@ -261,14 +261,14 @@ const Page = () => {
               setIsSelectContentDialogOpen(true);
             }}
             disabled={allLoading.uploadLoading}
-            className="group bg-gradient-to-br from-amber-50 to-amber-100 border-2 border-amber-200 rounded-lg sm:rounded-xl p-3 sm:p-5 hover:shadow-lg transition-all duration-300 hover:scale-105 hover:border-amber-500 disabled:cursor-not-allowed">
-            <div className="flex flex-col items-center gap-2 sm:gap-3">
-              <div className="p-2 sm:p-3 bg-white rounded-lg sm:rounded-xl group-hover:bg-amber-500 transition-all duration-300">
-                <FileText className="w-6 h-6 sm:w-8 sm:h-8 text-amber-500 group-hover:text-white" />
+            className="group bg-gradient-to-br from-amber-50 to-amber-100 border-2 border-amber-200 rounded-lg sm:rounded-xl p-3 sm:p-4 hover:shadow-lg transition-all duration-300 hover:scale-105 hover:border-amber-500 disabled:cursor-not-allowed">
+            <div className="flex items-center gap-3">
+              <div className="p-2 bg-white rounded-lg group-hover:bg-amber-500 transition-all duration-300 flex-shrink-0">
+                <FileText className="w-5 h-5 sm:w-6 sm:h-6 text-amber-500 group-hover:text-white" />
               </div>
-              <div className="text-center">
+              <div className="text-left flex-1 min-w-0">
                 <p className="font-semibold text-gray-800 text-sm sm:text-base">Add Text</p>
-                <p className="text-xs text-gray-600 mt-1 hidden sm:block">Write notes or stories</p>
+                <p className="text-xs text-gray-600 mt-0.5 hidden sm:block">Write notes or stories</p>
               </div>
             </div>
           </button>
@@ -356,57 +356,6 @@ const Page = () => {
                   <FileText className="w-4 h-4 text-amber-600" />
                   <span>Text: Max 5MB</span>
                 </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Stats Cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-          <div className="bg-white rounded-lg sm:rounded-xl border border-gray-200 p-3 sm:p-4 hover:shadow-md transition-all">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-xs text-gray-500 uppercase tracking-wider font-medium">Photos</p>
-                <p className="text-lg sm:text-2xl font-bold text-gray-900 mt-1">{allMedia.filter((m: any) => m.fileType === 'image').length}</p>
-              </div>
-              <div className="p-2 rounded-lg bg-blue-50">
-                <Image className="w-4 h-4 sm:w-5 sm:h-5 text-[#4A90E2]" />
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-white rounded-lg sm:rounded-xl border border-gray-200 p-3 sm:p-4 hover:shadow-md transition-all">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-xs text-gray-500 uppercase tracking-wider font-medium">Videos</p>
-                <p className="text-lg sm:text-2xl font-bold text-gray-900 mt-1">{allMedia.filter((m: any) => m.fileType === 'video').length}</p>
-              </div>
-              <div className="p-2 rounded-lg bg-green-50">
-                <Video className="w-4 h-4 sm:w-5 sm:h-5 text-green-500" />
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-white rounded-lg sm:rounded-xl border border-gray-200 p-3 sm:p-4 hover:shadow-md transition-all">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-xs text-gray-500 uppercase tracking-wider font-medium">Audio</p>
-                <p className="text-lg sm:text-2xl font-bold text-gray-900 mt-1">{allMedia.filter((m: any) => m.fileType === 'audio').length}</p>
-              </div>
-              <div className="p-2 rounded-lg bg-purple-50">
-                <Mic className="w-4 h-4 sm:w-5 sm:h-5 text-purple-500" />
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-white rounded-lg sm:rounded-xl border border-gray-200 p-3 sm:p-4 hover:shadow-md transition-all">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-xs text-gray-500 uppercase tracking-wider font-medium">Text</p>
-                <p className="text-lg sm:text-2xl font-bold text-gray-900 mt-1">{allMedia.filter((m: any) => m.fileType === 'text').length}</p>
-              </div>
-              <div className="p-2 rounded-lg bg-amber-50">
-                <FileText className="w-4 h-4 sm:w-5 sm:h-5 text-amber-500" />
               </div>
             </div>
           </div>

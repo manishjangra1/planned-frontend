@@ -74,8 +74,7 @@ const InputWithLabel = forwardRef<HTMLInputElement, InputProps>(
               ref={ref}
               required={required}
               suppressHydrationWarning
-              // readOnly={readOnly}
-              disabled={readOnly}
+              readOnly={readOnly}
             />
             {type === "password" && (
               <span

@@ -350,12 +350,12 @@ const ProfileSettings: React.FC = () => {
                 transition={{ delay: 0.1 }}
                 className="xl:col-span-1 order-1"
               >
-                <div className="bg-white rounded-xl p-4 sm:p-6 shadow-sm border border-gray-200 h-fit xl:sticky xl:top-6">
-                  <div className="flex items-center gap-2 sm:gap-3 mb-4 sm:mb-6">
-                    <div className="p-1.5 sm:p-2 bg-blue-50 rounded-lg">
-                      <Camera className="w-4 h-4 sm:w-5 sm:h-5 text-[#425586]" />
+                <div className="bg-white rounded-xl p-4 sm:p-5 shadow-sm border border-gray-200 h-fit xl:sticky xl:top-6">
+                  <div className="flex items-center gap-2 mb-3">
+                    <div className="p-1.5 bg-blue-50 rounded-lg">
+                      <Camera className="w-4 h-4 text-[#425586]" />
                     </div>
-                    <h3 className="text-base sm:text-lg font-semibold text-gray-800">Profile Media</h3>
+                    <h3 className="text-base font-semibold text-gray-800">Profile Media</h3>
                   </div>
 
                   {/* Enhanced Profile Picture Section */}
@@ -363,7 +363,7 @@ const ProfileSettings: React.FC = () => {
                     initial={{ opacity: 0, scale: 0.9 }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ delay: 0.2 }}
-                    className="mb-8"
+                    className="mb-4"
                   >
                     <ProfilePictureSection
                       profileImage={profileImage}

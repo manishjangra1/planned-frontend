@@ -719,7 +719,8 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
                     if (colorInput) {
                       colorInput.value = hexColor;
                     }
-                    onBackgroundColorChange(newColor.trim());
+                    // Use the normalized hex color to ensure exact color match
+                    onBackgroundColorChange(hexColor);
                   } else if (newColor.trim() === '') {
                     onBackgroundColorChange('');
                   }
@@ -740,7 +741,8 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
                     if (colorInput) {
                       colorInput.value = hexColor;
                     }
-                    onBackgroundColorChange(newColor);
+                    // Use the normalized hex color to ensure exact color match
+                    onBackgroundColorChange(hexColor);
                   } else if (!newColor) {
                     onBackgroundColorChange('');
                   }
@@ -762,11 +764,13 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
           {/* Predefined Colors */}
           <div className="grid grid-cols-2 gap-2 max-h-[280px] overflow-y-auto pr-1">
             {BACKGROUND_COLOR_LIST.map((bgColor) => {
-              const isSelected = selectedBackgroundColor === bgColor.color;
+              // Normalize predefined color to uppercase hex for exact match
+              const normalizedColor = colorToHex(bgColor.color);
+              const isSelected = selectedBackgroundColor === bgColor.color || selectedBackgroundColor === normalizedColor;
               return (
                 <button
                   key={bgColor.id}
-                  onClick={() => onBackgroundColorChange(bgColor.color)}
+                  onClick={() => onBackgroundColorChange(normalizedColor)}
                   className={`relative p-2.5 rounded-lg border-2 transition-all duration-200 hover:shadow-md ${
                     isSelected
                       ? 'border-purple-600 shadow-lg ring-2 ring-purple-200'

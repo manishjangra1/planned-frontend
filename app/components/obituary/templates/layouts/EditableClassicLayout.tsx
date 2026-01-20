@@ -141,11 +141,12 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
   const headingFont = config?.fonts?.heading || "'Playfair Display', serif";
   const bodyFont = config?.fonts?.body || "'Open Sans', sans-serif";
 
-  // Create adaptive color scheme based on background color
+  // Create adaptive color scheme based on template config only (not user backgroundColor)
+  // backgroundColor should only affect Panel 3 (page1.section3), not other panels
   const adaptiveColors = React.useMemo(() => {
-    const bgColor = backgroundColor || config?.colorScheme?.background || '#FAFAF7';
+    const bgColor = config?.colorScheme?.background || '#FAFAF7';
     return getAdaptiveColorScheme(bgColor);
-  }, [backgroundColor, config]);
+  }, [config]);
 
   const getFieldFormatting = (path: string) => {
     return formatting[path] || {};
@@ -315,7 +316,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
         <div 
           className="print-container trifold-outside-panel trifold-responsive mx-auto mb-8" 
           style={{ 
-            backgroundColor: backgroundColor || config?.colorScheme?.background || '#ffffff',
+            backgroundColor: config?.colorScheme?.background || '#ffffff',
             boxShadow: '0 20px 60px rgba(0,0,0,0.15), 0 0 1px rgba(0,0,0,0.1)' 
           }}
         >
@@ -325,11 +326,9 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
               className="trifold-panel" 
               style={{ 
                 padding: '0.58in 0.48in', 
-                background: backgroundColor 
-                  ? adaptiveColors.cardBg
-                  : (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender')
-                    ? config.colorScheme.background
-                    : adaptiveColors.cardBg,
+                background: (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender')
+                  ? config.colorScheme.background
+                  : adaptiveColors.cardBg,
                 borderRight: `1px solid ${adaptiveColors.border}`,
                 boxShadow: adaptiveColors.shadow,
                 display: 'flex',
@@ -520,11 +519,9 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
               className="trifold-panel" 
               style={{ 
                 padding: '0.58in 0.48in', 
-                backgroundColor: backgroundColor 
-                  ? adaptiveColors.cardBg
-                  : (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender')
-                    ? config.colorScheme.background
-                    : adaptiveColors.cardBg, 
+                backgroundColor: (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender')
+                  ? config.colorScheme.background
+                  : adaptiveColors.cardBg, 
                 borderRight: `1px solid ${adaptiveColors.border}`,
                 display: 'flex',
                 flexDirection: 'column',
@@ -1041,13 +1038,13 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
 
             </div>
 
-            {/* Panel 3 - Right (Front Cover) */}
+            {/* Panel 3 - Right (Front Cover) - Only panel that uses exact backgroundColor */}
             <div 
               className="trifold-panel" 
               style={{ 
                 padding: '0.58in 0.48in', 
                 background: backgroundColor 
-                  ? `linear-gradient(180deg, ${adaptiveColors.cardBg} 0%, ${adaptiveColors.mainBg} 100%)`
+                  ? backgroundColor  // Use exact color as entered
                   : (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender')
                     ? `linear-gradient(180deg, #FFFFFF 0%, ${config.colorScheme.primary} 100%)`
                     : `linear-gradient(180deg, ${elegantColors.brownMedium} 0%, ${elegantColors.brownDark} 100%)`, 
@@ -1294,7 +1291,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
         <div 
           className="print-container trifold-inside-panel trifold-responsive mx-auto shadow-xl" 
           style={{ 
-            backgroundColor: backgroundColor || config?.colorScheme?.background || '#ffffff',
+            backgroundColor: config?.colorScheme?.background || '#ffffff',
             pageBreakBefore: 'always' 
           }}
         >

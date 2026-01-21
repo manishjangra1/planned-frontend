@@ -1,6 +1,6 @@
 'use client';
 import appServiceInstance from '@/app/services/AppServices';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import {
   Table,
   TableBody,
@@ -51,6 +51,7 @@ import {
   ArrowUpRight
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { useDebounce } from '@/app/hooks/useDebounce';
 
 interface Report {
   _id: string;
@@ -78,6 +79,8 @@ const ReportsPage = () => {
     total: 0,
     limit: 10
   });
+  const [searchTerm, setSearchTerm] = useState('');
+  const debouncedSearchTerm = useDebounce(searchTerm, 500);
   const [params, setParams] = useState({
     page: 1,
     limit: 10,
@@ -90,7 +93,7 @@ const ReportsPage = () => {
   const [detailsDialogOpen, setDetailsDialogOpen] = useState(false);
   const [selectedReport, setSelectedReport] = useState<Report | null>(null);
 
-  const fetchAllData = async () => {
+  const fetchAllData = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
@@ -115,14 +118,14 @@ const ReportsPage = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [params]);
 
   const handlePageChange = (event: React.ChangeEvent<unknown>, value: number) => {
     setParams(prev => ({ ...prev, page: value }));
   };
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setParams(prev => ({ ...prev, search: e.target.value, page: 1 }));
+    setSearchTerm(e.target.value);
   };
 
   const formatDate = (dateString: string) => {
@@ -200,9 +203,15 @@ const ReportsPage = () => {
       .slice(0, 2);
   };
 
+  // Update params when debounced search term changes
+  useEffect(() => {
+    setParams(prev => ({ ...prev, search: debouncedSearchTerm, page: 1 }));
+  }, [debouncedSearchTerm]);
+
+  // Fetch data when params change
   useEffect(() => {
     fetchAllData();
-  }, [params]);
+  }, [fetchAllData]);
 
   const openCount = allData.filter(r => r.status === 'open').length;
   const resolvedCount = allData.filter(r => r.status !== 'open').length;
@@ -288,7 +297,7 @@ const ReportsPage = () => {
         <div className="flex flex-wrap gap-3 items-center">
           <TextField
             placeholder="Search tickets..."
-            value={params.search}
+            value={searchTerm}
             onChange={handleSearchChange}
             size="small"
             InputProps={{

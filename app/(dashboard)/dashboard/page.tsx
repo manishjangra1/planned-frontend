@@ -706,27 +706,27 @@ const DashboardPage = () => {
 
               {/* Content */}
               {stats.recentActivity.length > 0 ? (
-                <div className="space-y-2 sm:space-y-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                   {stats.recentActivity.map((activity, index) => (
                     <motion.div
                       key={index}
-                      initial={{ opacity: 0, x: -20 }}
-                      animate={{ opacity: 1, x: 0 }}
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: 0.5 + index * 0.1 }}
-                      className="flex items-center gap-3 p-2.5 sm:p-3 bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl border border-green-100 hover:from-green-100 hover:to-emerald-100 transition-all duration-300"
+                      className="flex flex-col items-start gap-2 p-3 bg-gradient-to-r from-green-50 to-emerald-50 rounded-lg border border-green-100 hover:from-green-100 hover:to-emerald-100 transition-all duration-300 hover:shadow-md"
                     >
-                      <div className="p-2 bg-gradient-to-br from-green-500 to-green-600 rounded-full flex-shrink-0">
-                        <CheckCircle className="w-3 h-3 sm:w-4 sm:h-4 text-white" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="font-medium text-gray-800 text-sm break-words">
+                      <div className="flex items-center gap-2 w-full">
+                        <div className="p-1.5 bg-gradient-to-br from-green-500 to-green-600 rounded-full flex-shrink-0">
+                          <CheckCircle className="w-4 h-4 text-white" />
+                        </div>
+                        <p className="font-medium text-gray-800 text-sm break-words leading-snug flex-1">
                           {activity.message}
                         </p>
-                        <p className="text-xs text-gray-500 flex items-center gap-1 mt-0.5">
-                          <Clock className="w-3 h-3 flex-shrink-0" />
-                          <span className="truncate">{activity.date}</span>
-                        </p>
                       </div>
+                      <p className="text-xs text-gray-500 flex items-center gap-1.5 leading-snug w-full pl-8">
+                        <Clock className="w-3 h-3 flex-shrink-0" />
+                        <span className="truncate">{activity.date}</span>
+                      </p>
                     </motion.div>
                   ))}
                 </div>

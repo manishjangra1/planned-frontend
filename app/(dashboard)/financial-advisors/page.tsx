@@ -1265,8 +1265,12 @@ const FinancialAdvisorsPage = () => {
                   getPopupContainer={(trigger) => {
                     return datePickerContainerRef.current || trigger.parentElement || document.body;
                   }}
-                  popupStyle={{
-                    zIndex: 1300,
+                  styles={{
+                    popup: {
+                      root: {
+                        zIndex: 1300,
+                      },
+                    },
                   }}
                   placement="bottomLeft"
                 />

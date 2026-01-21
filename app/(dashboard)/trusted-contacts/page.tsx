@@ -249,6 +249,32 @@ const Page = () => {
     }
   };
 
+  // Normalize status values from API to match filter options
+  const normalizeStatus = (status: string | undefined): string => {
+    if (!status) return 'pending';
+    
+    const normalized = status.toLowerCase().trim();
+    
+    // Map various status values to standard ones
+    switch (normalized) {
+      case 'active':
+      case 'accepted':
+      case 'approved':
+        return 'active';
+      case 'pending':
+      case 'invited':
+      case 'sent':
+        return 'pending';
+      case 'inactive':
+      case 'rejected':
+      case 'declined':
+      case 'cancelled':
+        return 'inactive';
+      default:
+        return 'pending';
+    }
+  };
+
   const getTrustedContacts = async () => {
     try {
       const response = await appServiceInstance.getTrustedContacts();
@@ -267,8 +293,8 @@ const Page = () => {
         const enhancedContacts = validContacts.map((contact: any) => ({
           ...contact,
           id: contact._id || contact.id,
-          status: contact.status || 'pending',
-          addedDate: contact.createdAt || new Date().toISOString(),
+          status: normalizeStatus(contact.status), // Normalize status to match filter options
+          addedDate: contact.createdAt || contact.addedDate || new Date().toISOString(),
           role: contact.role || 'Trusted Contact'
         }));
 
@@ -324,17 +350,16 @@ const Page = () => {
   }
 
   const getStatusStyle = (status: string) => {
-    switch (status) {
+    const normalized = normalizeStatus(status);
+    switch (normalized) {
       case 'active':
-        return 'bg-green-100 text-green-700';
+        return 'bg-green-100 text-green-700 border border-green-200';
       case 'pending':
-        return 'bg-yellow-100 text-yellow-700';
+        return 'bg-yellow-100 text-yellow-700 border border-yellow-200';
       case 'inactive':
-        return 'bg-gray-100 text-gray-700';
-      case 'rejected':
-        return 'bg-red-100 text-red-700';
+        return 'bg-gray-100 text-gray-700 border border-gray-200';
       default:
-        return 'bg-gray-100 text-gray-700';
+        return 'bg-gray-100 text-gray-700 border border-gray-200';
     }
   };
 
@@ -394,7 +419,9 @@ const Page = () => {
   const filteredContacts = trustedContacts.filter((contact: any) => {
     const matchesSearch = contact.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
       contact.email?.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesFilter = selectedFilter === 'all' || contact.status === selectedFilter;
+    // Normalize contact status for comparison
+    const normalizedStatus = normalizeStatus(contact.status);
+    const matchesFilter = selectedFilter === 'all' || normalizedStatus === selectedFilter;
     return matchesSearch && matchesFilter;
   });
 
@@ -444,84 +471,80 @@ const Page = () => {
         </div>
 
         {/* Contacts Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
-          {filteredContacts.map((contact: any) => (
-            <div key={contact.id} className="bg-gradient-to-br from-white to-gray-50 border border-[#425586]/10 rounded-2xl p-4 sm:p-6 hover:shadow-xl hover:scale-105 transition-all duration-300 group hover:border-[#4A90E2]/30">
-              <div className="flex items-start justify-between mb-3 sm:mb-4">
-                <div className="flex items-center gap-3 sm:gap-4 flex-1 min-w-0">
-                  <div className="w-12 h-12 sm:w-16 sm:h-16 bg-[#F8FAFC] rounded-full flex items-center justify-center flex-shrink-0">
-                    {contact.avatar ? (
-                      <img src={contact.avatar} alt={contact.name} className="w-full h-full rounded-full object-cover" />
-                    ) : (
-                      <User className="w-6 h-6 sm:w-8 sm:h-8 text-[#425586]" />
-                    )}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <h3 className="font-semibold text-gray-800 text-base sm:text-lg truncate">{contact.name}</h3>
-                    <p className="text-xs sm:text-sm text-gray-500 truncate">{contact.role}</p>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {filteredContacts.map((contact: any) => {
+            const normalizedStatus = normalizeStatus(contact.status);
+            return (
+              <div key={contact.id} className="bg-gradient-to-br from-white to-gray-50 border border-[#425586]/10 rounded-xl p-4 hover:shadow-lg hover:scale-[1.02] transition-all duration-300 group hover:border-[#4A90E2]/30">
+                <div className="flex items-start justify-between mb-3">
+                  <div className="flex items-center gap-3 flex-1 min-w-0">
+                    <div className="w-12 h-12 bg-[#F8FAFC] rounded-full flex items-center justify-center flex-shrink-0">
+                      {contact.avatar ? (
+                        <img src={contact.avatar} alt={contact.name} className="w-full h-full rounded-full object-cover" />
+                      ) : (
+                        <User className="w-6 h-6 text-[#425586]" />
+                      )}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <h3 className="font-semibold text-gray-800 text-base truncate">{contact.name}</h3>
+                      <p className="text-xs text-gray-500 truncate">{contact.role}</p>
+                    </div>
                   </div>
                 </div>
-                <button className="opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer flex-shrink-0 ml-2">
-                  <MoreVertical className="w-4 h-4 sm:w-5 sm:h-5 text-gray-400 hover:text-gray-600" />
-                </button>
-              </div>
 
-              <div className="space-y-2 sm:space-y-3">
-                <div className="flex items-center gap-2 text-xs sm:text-sm">
-                  <Mail className="w-3 h-3 sm:w-4 sm:h-4 text-gray-400 flex-shrink-0" />
-                  <button
-                    onClick={() => handleEmailClick(contact.email)}
-                    disabled={emailCheckLoading === contact.email}
-                    className={`text-gray-600 hover:text-[#425586] hover:underline transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed truncate ${
-                      emailCheckLoading === contact.email ? 'animate-pulse' : ''
-                    }`}
-                    title="Click to check registration status and redirect to login/signup"
-                  >
-                    {emailCheckLoading === contact.email ? 'Checking...' : contact.email}
-                  </button>
-                </div>
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2 text-sm">
+                    <Mail className="w-4 h-4 text-gray-400 flex-shrink-0" />
+                    <button
+                      onClick={() => handleEmailClick(contact.email)}
+                      disabled={emailCheckLoading === contact.email}
+                      className={`text-gray-600 hover:text-[#425586] hover:underline transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed truncate flex-1 text-left ${
+                        emailCheckLoading === contact.email ? 'animate-pulse' : ''
+                      }`}
+                      title="Click to check registration status and redirect to login/signup"
+                    >
+                      {emailCheckLoading === contact.email ? 'Checking...' : contact.email}
+                    </button>
+                  </div>
 
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-1 sm:gap-2 min-w-0">
-                    <span className="text-xs sm:text-sm font-medium text-gray-700 flex-shrink-0">Status:</span>
-                    <span className={`flex items-center gap-1 px-2 sm:px-3 py-1 rounded-full text-xs font-medium ${getStatusStyle(contact.status)}`}>
-                      {contact.status === 'active' && <CheckCircle className="w-3 h-3 sm:w-4 sm:h-4" />}
-                      {contact.status === 'pending' && <AlertCircle className="w-3 h-3 sm:w-4 sm:h-4" />}
-                      {contact.status === 'inactive' && <X className="w-3 h-3 sm:w-4 sm:h-4" />}
-                      <span className="hidden sm:inline">{contact.status.toUpperCase()}</span>
-                      <span className="sm:hidden">{contact.status.charAt(0).toUpperCase() + contact.status.slice(1)}</span>
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-medium text-gray-700 flex-shrink-0">Status:</span>
+                    <span className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium ${getStatusStyle(normalizedStatus)}`}>
+                      {normalizedStatus === 'active' && <CheckCircle className="w-3.5 h-3.5" />}
+                      {normalizedStatus === 'pending' && <AlertCircle className="w-3.5 h-3.5" />}
+                      {normalizedStatus === 'inactive' && <X className="w-3.5 h-3.5" />}
+                      <span>{normalizedStatus.toUpperCase()}</span>
                     </span>
                   </div>
+
+                  <div className="text-xs text-gray-400">
+                    Added on {new Date(contact.addedDate).toLocaleDateString()}
+                  </div>
                 </div>
 
-                <div className="text-xs text-gray-400">
-                  Added on {new Date(contact.addedDate).toLocaleDateString()}
-                </div>
-              </div>
-
-              <div className="flex flex-col sm:flex-row gap-2 mt-4 sm:mt-6">
-                {(contact.status === 'pending' || contact.status === 'rejected') && (
+                <div className="flex flex-col sm:flex-row gap-2 mt-4">
+                  {(normalizedStatus === 'pending' || normalizedStatus === 'inactive') && (
+                    <button
+                      className={`flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-[#F8FAFC]/50 ${resentLoading ? 'opacity-50 cursor-not-allowed' : ''} text-[#425586] rounded-lg font-medium hover:bg-[#F1F5F9] transition-colors text-xs cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed`}
+                      onClick={() => handleResendInvite(contact)}
+                      disabled={loading || resentLoading}
+                    >
+                      <Send className="w-3.5 h-3.5" />
+                      <span>{resentLoading ? 'Resending...' : 'Resend Invite'}</span>
+                    </button>
+                  )}
                   <button
-                    className={`flex-1 flex items-center justify-center gap-1 sm:gap-2 px-3 sm:px-4 py-2 bg-[#F8FAFC]/50 ${resentLoading ? 'opacity-50 cursor-not-allowed' : ''} text-[#425586] rounded-lg font-medium hover:bg-[#F1F5F9] transition-colors text-xs sm:text-sm cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed`}
-                    onClick={() => handleResendInvite(contact)}
+                    onClick={() => handleDeleteContact(contact.id, contact.name)}
+                    className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-red-50 text-red-600 rounded-lg font-medium hover:bg-red-100 hover:shadow-md transition-all duration-300 text-xs cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                     disabled={loading}
                   >
-                    <Send className="w-3 h-3 sm:w-4 sm:h-4" />
-                    <span className="hidden sm:inline">{resentLoading ? 'Resend Invite...' : 'Resend Invite'}</span>
-                    <span className="sm:hidden">{resentLoading ? 'Resend...' : 'Resend'}</span>
+                    <Trash2 className="w-3.5 h-3.5" />
+                    Delete
                   </button>
-                )}
-                <button
-                  onClick={() => handleDeleteContact(contact.id, contact.name)}
-                  className="flex-1 flex items-center justify-center gap-1 sm:gap-2 px-3 sm:px-4 py-2 bg-red-50 text-red-600 rounded-lg font-medium hover:bg-red-100 hover:scale-105 hover:shadow-md transition-all duration-300 text-xs sm:text-sm cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-                  disabled={loading}
-                >
-                  <Trash2 className="w-3 h-3 sm:w-4 sm:h-4" />
-                  Delete
-                </button>
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
 
         {/* Empty State */}

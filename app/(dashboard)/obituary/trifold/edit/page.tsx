@@ -14,6 +14,7 @@ import { TrifoldTemplateType, TRIFOLD_TEMPLATES, DEFAULT_TEMPLATE, TrifoldTempla
 import TrifoldTemplateRenderer, { getPatternBackground } from '@/app/components/obituary/templates/TrifoldTemplateRenderer';
 import EditableTrifoldTemplate from '@/app/components/obituary/templates/EditableTrifoldTemplate';
 import FloatingToolbar from '@/app/components/obituary/templates/FloatingToolbar';
+import { FieldOrder, getDefaultFieldOrder, validateFieldOrder } from '@/app/utils/trifoldFieldOrder';
 
 type TrifoldRendererProps = React.ComponentProps<typeof TrifoldTemplateRenderer>;
 
@@ -178,6 +179,8 @@ const TrifoldObituaryPage = () => {
     }>({});
     const [activeField, setActiveField] = useState<string | null>(null);
     const [activeTool, setActiveTool] = useState<string>('text');
+    // Initialize fieldOrder with default value immediately to avoid timing issues
+    const [fieldOrder, setFieldOrder] = useState<FieldOrder>(() => getDefaultFieldOrder(selectedTemplate || DEFAULT_TEMPLATE));
 
     const previewTemplate = useMemo<TrifoldTemplateType>(() => {
         return selectedTemplate || trifoldData.template || DEFAULT_TEMPLATE;
@@ -278,6 +281,18 @@ const TrifoldObituaryPage = () => {
         return '';
     };
 
+    // Update field order when template changes
+    useEffect(() => {
+        const defaultOrder = getDefaultFieldOrder(selectedTemplate || DEFAULT_TEMPLATE);
+        setFieldOrder(prev => {
+            // Only update if the structure is different or if prev is empty
+            if (!prev || Object.keys(prev).length === 0) {
+                return defaultOrder;
+            }
+            return prev;
+        });
+    }, [selectedTemplate]);
+
     // Ensure trifoldData is always properly structured
     useEffect(() => {
         // Data is already initialized in useState, so just verify it exists
@@ -286,6 +301,26 @@ const TrifoldObituaryPage = () => {
         }
         // Remove the setIsLoading(false) since we start with false
     }, []);
+
+    // Handle field order changes from drag and drop
+    const handleFieldOrderChange = useCallback((
+        page: 'page1' | 'page2',
+        section: 'section1' | 'section2' | 'section3',
+        newOrder: string[]
+    ) => {
+        setFieldOrder(prev => {
+            // Ensure prev exists, if not use default
+            const currentOrder = prev || getDefaultFieldOrder(selectedTemplate || DEFAULT_TEMPLATE);
+            const updated = {
+                ...currentOrder,
+                [page]: {
+                    ...currentOrder[page],
+                    [section]: newOrder,
+                },
+            };
+            return updated;
+        });
+    }, [selectedTemplate]);
 
     const createObituary = async () => {
         // Check if user is authenticated first
@@ -302,13 +337,14 @@ const TrifoldObituaryPage = () => {
         }
         
         setIsSaving(true);
-        // Ensure template and formatting are included in the payload
+        // Ensure template, formatting, and fieldOrder are included in the payload
         const payload = { 
             type: 'trifold', 
             content: {
                 ...trifoldData,
                 template: selectedTemplate,
-                formatting: formatting // Include formatting in the save payload
+                formatting: formatting, // Include formatting in the save payload
+                fieldOrder: fieldOrder || getDefaultFieldOrder(selectedTemplate) // Include field order in the save payload
             }
         };
         
@@ -522,6 +558,16 @@ const TrifoldObituaryPage = () => {
                     // Load formatting if it exists (must be before setTrifoldData)
                     if (loadedData.formatting) {
                         setFormatting(loadedData.formatting);
+                    }
+                    // Load fieldOrder if it exists
+                    if (loadedData.fieldOrder) {
+                        const defaultOrder = getDefaultFieldOrder(loadedData.template || DEFAULT_TEMPLATE);
+                        const validatedOrder = validateFieldOrder(loadedData.fieldOrder, defaultOrder);
+                        setFieldOrder(validatedOrder);
+                    } else {
+                        // If no fieldOrder in saved data, initialize with default order
+                        const defaultOrder = getDefaultFieldOrder(loadedData.template || DEFAULT_TEMPLATE);
+                        setFieldOrder(defaultOrder);
                     }
                     setTrifoldData(loadedData);
                     setObituaryId(trifold[0]._id); // Set the obituary ID for updates
@@ -1106,6 +1152,8 @@ const TrifoldObituaryPage = () => {
                                 }}
                                 formatting={formatting}
                                 showPage={previewView}
+                                fieldOrder={fieldOrder}
+                                onFieldOrderChange={handleFieldOrderChange}
                             />
                         </div>
                     </div>

@@ -74,28 +74,36 @@ const SimpleImageSelector: React.FC<SimpleImageSelectorProps> = ({ open, onClose
                         <div className="text-center py-8">Loading images...</div>
                     ) : (
                         <div className="grid grid-cols-3 gap-4 mb-4">
-                            {images.map((image, index) => (
-                                <div
-                                    key={index}
-                                    onClick={() => handleImageClick(image.downloadUrl)}
-                                    className={`relative cursor-pointer border-2 rounded-lg overflow-hidden ${
-                                        selectedImage === image.downloadUrl
-                                            ? 'border-blue-500'
-                                            : 'border-gray-200'
-                                    }`}
-                                >
-                                    <img
-                                        src={image.downloadUrl}
-                                        alt={`Image ${index + 1}`}
-                                        className="w-full h-32 object-cover"
-                                    />
-                                    {selectedImage === image.downloadUrl && (
-                                        <div className="absolute top-2 right-2 bg-blue-500 rounded-full p-1">
-                                            <Check className="w-4 h-4 text-white" />
-                                        </div>
-                                    )}
-                                </div>
-                            ))}
+                            {images
+                                .filter((image) => image.downloadUrl && image.downloadUrl.trim() !== '')
+                                .map((image, index) => (
+                                    <div
+                                        key={index}
+                                        onClick={() => handleImageClick(image.downloadUrl)}
+                                        className={`relative cursor-pointer border-2 rounded-lg overflow-hidden ${
+                                            selectedImage === image.downloadUrl
+                                                ? 'border-blue-500'
+                                                : 'border-gray-200'
+                                        }`}
+                                    >
+                                        {image.downloadUrl ? (
+                                            <img
+                                                src={image.downloadUrl}
+                                                alt={`Image ${index + 1}`}
+                                                className="w-full h-32 object-cover"
+                                            />
+                                        ) : (
+                                            <div className="w-full h-32 bg-gray-100 flex items-center justify-center text-gray-400">
+                                                No Image
+                                            </div>
+                                        )}
+                                        {selectedImage === image.downloadUrl && (
+                                            <div className="absolute top-2 right-2 bg-blue-500 rounded-full p-1">
+                                                <Check className="w-4 h-4 text-white" />
+                                            </div>
+                                        )}
+                                    </div>
+                                ))}
                         </div>
                     )}
                     

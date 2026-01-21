@@ -5,7 +5,7 @@
 
 'use client';
 
-import React from 'react';
+import React, { useMemo } from 'react';
 import Image from 'next/image';
 import QRCode from 'react-qr-code';
 import { X, Plus } from 'lucide-react';
@@ -583,15 +583,43 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                     field: 'date',
                     render: (useDragDrop: boolean) => {
                       const fieldId = createFieldId('page1', 'section2', 'date');
-                      // Inner fields for reordering within the box
+                      // Inner fields for reordering within the box - ALWAYS include all of these
                       const innerFields = ['date', 'visitation', 'service', 'location'];
+                      
+                      // Get the order from fieldOrder (if any inner fields are specified)
                       const innerFieldOrder = getSectionFieldOrder(fieldOrder || {}, 'page1', 'section2')
                         .filter(f => innerFields.includes(f));
-                      // Remove duplicates and ensure all inner fields are present
                       const uniqueInnerOrder = Array.from(new Set(innerFieldOrder));
-                      const orderedInnerFields = uniqueInnerOrder.length > 0 
-                        ? uniqueInnerOrder 
-                        : innerFields;
+                      
+                      // Build orderedInnerFields: always include ALL inner fields
+                      // Use fieldOrder to determine the order, but ensure all fields are present
+                      const orderedInnerFields: string[] = [];
+                      
+                      if (uniqueInnerOrder.length > 0) {
+                        // We have some order from fieldOrder - use it as a guide
+                        // First, add fields in the order specified by fieldOrder
+                        uniqueInnerOrder.forEach(field => {
+                          if (innerFields.includes(field) && !orderedInnerFields.includes(field)) {
+                            orderedInnerFields.push(field);
+                          }
+                        });
+                        // Then, add any inner fields that weren't in fieldOrder (preserving their default order)
+                        innerFields.forEach(field => {
+                          if (!orderedInnerFields.includes(field)) {
+                            orderedInnerFields.push(field);
+                          }
+                        });
+                      } else {
+                        // No order in fieldOrder, use default order (all inner fields)
+                        orderedInnerFields.push(...innerFields);
+                      }
+                      
+                      // Final safety check: ensure we have exactly all inner fields
+                      innerFields.forEach(field => {
+                        if (!orderedInnerFields.includes(field)) {
+                          orderedInnerFields.push(field);
+                        }
+                      });
                       
                       if (useDragDrop) {
                         return (
@@ -617,50 +645,65 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                                 const activeField = activeId.replace('inner.', '');
                                 const overField = overId.replace('inner.', '');
                                 
-                                const currentOrder = orderedInnerFields;
+                                // Use the current orderedInnerFields as the source of truth (captured at render time)
+                                const currentOrder = [...orderedInnerFields];
                                 const oldIndex = currentOrder.indexOf(activeField);
                                 const newIndex = currentOrder.indexOf(overField);
                                 
                                 if (oldIndex !== -1 && newIndex !== -1 && oldIndex !== newIndex) {
-                                  const newOrder = [...currentOrder];
-                                  const [removed] = newOrder.splice(oldIndex, 1);
-                                  newOrder.splice(newIndex, 0, removed);
+                                  // Create new order by reordering the inner fields
+                                  const newInnerOrder = [...currentOrder];
+                                  const [removed] = newInnerOrder.splice(oldIndex, 1);
+                                  newInnerOrder.splice(newIndex, 0, removed);
                                   
-                                  // Update the section field order, preserving the position of the "date" field
+                                  // Get the current section order
                                   const sectionOrder = getSectionFieldOrder(fieldOrder || {}, 'page1', 'section2');
                                   
-                                  // Find the position of "date" in the section order
-                                  const dateIndex = sectionOrder.indexOf('date');
-                                  
-                                  // Build the final order preserving all field positions
+                                  // Build the final order by replacing inner fields with the new order
                                   const finalOrder: string[] = [];
+                                  let innerFieldsInserted = false;
                                   
-                                  // Add all fields up to and including "date" (if it exists)
-                                  if (dateIndex >= 0) {
-                                    // Add fields before "date"
-                                    finalOrder.push(...sectionOrder.slice(0, dateIndex));
-                                    // Add "date" in its original position
-                                    finalOrder.push('date');
-                                    // Add the reordered inner fields (excluding "date" since it's already added)
-                                    finalOrder.push(...newOrder.filter(f => f !== 'date'));
-                                    // Add remaining fields after "date" (excluding inner fields)
-                                    const fieldsAfterDate = sectionOrder.slice(dateIndex + 1).filter(f => !innerFields.includes(f));
-                                    finalOrder.push(...fieldsAfterDate);
-                                  } else {
-                                    // If "date" is not in the order, preserve existing order and add inner fields
-                                    const otherFields = sectionOrder.filter(f => !innerFields.includes(f));
-                                    finalOrder.push(...otherFields);
-                                    // Find where "date" should be inserted (after heading typically)
-                                    const headingIndex = otherFields.indexOf('heading');
-                                    if (headingIndex >= 0) {
-                                      // Insert date and inner fields after heading
-                                      finalOrder.splice(headingIndex + 1, 0, 'date', ...newOrder.filter(f => f !== 'date'));
+                                  for (const field of sectionOrder) {
+                                    if (innerFields.includes(field)) {
+                                      // When we encounter the first inner field, insert all inner fields in their new order
+                                      if (!innerFieldsInserted) {
+                                        finalOrder.push(...newInnerOrder);
+                                        innerFieldsInserted = true;
+                                      }
+                                      // Skip other inner fields (they're already added)
                                     } else {
-                                      // If no heading, just prepend
-                                      finalOrder.unshift('date', ...newOrder.filter(f => f !== 'date'));
+                                      // Add non-inner fields as-is
+                                      finalOrder.push(field);
                                     }
                                   }
                                   
+                                  // If no inner fields were found in section order, add them after heading or at the start
+                                  if (!innerFieldsInserted) {
+                                    const headingIndex = finalOrder.indexOf('heading');
+                                    if (headingIndex >= 0) {
+                                      finalOrder.splice(headingIndex + 1, 0, ...newInnerOrder);
+                                    } else {
+                                      // If no heading, add inner fields at the start (after any existing fields)
+                                      finalOrder.unshift(...newInnerOrder);
+                                    }
+                                  }
+                                  
+                                  // Ensure all inner fields are present in the final order (in case some were missing)
+                                  for (const innerField of newInnerOrder) {
+                                    if (!finalOrder.includes(innerField)) {
+                                      // Find a good position to insert (after heading or date, or at the end)
+                                      const insertAfter = finalOrder.indexOf('heading') >= 0 ? 'heading' : 
+                                                         finalOrder.indexOf('date') >= 0 ? 'date' : null;
+                                      if (insertAfter) {
+                                        const insertIndex = finalOrder.indexOf(insertAfter) + 1;
+                                        finalOrder.splice(insertIndex, 0, innerField);
+                                      } else {
+                                        finalOrder.push(innerField);
+                                      }
+                                    }
+                                  }
+                                  
+                                  // Call the handler to update the field order
                                   onFieldOrderChange('page1', 'section2', finalOrder);
                                 }
                               }}
@@ -682,7 +725,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                                     
                                     return (
                                       <DraggableField
-                                        key={`${innerFieldId}-${index}`}
+                                        key={innerFieldId}
                                         id={innerFieldId}
                                         value=""
                                         onChange={() => {}}

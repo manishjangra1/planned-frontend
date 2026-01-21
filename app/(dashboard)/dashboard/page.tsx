@@ -511,7 +511,7 @@ const DashboardPage = () => {
           transition={{ delay: 0.2 }}
           className="mb-6 sm:mb-8"
         >
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-6">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-6">
             {statsCards.map((stat, index) => {
               const IconComponent = stat.icon as any;
 
@@ -587,7 +587,7 @@ const DashboardPage = () => {
               </h2>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-6">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-6">
               {quickActions.map((action, index) => {
                 const IconComponent = action.icon as any;
                 const isLocked = action.requiresPlan && !hasActivePlan;
@@ -706,7 +706,7 @@ const DashboardPage = () => {
 
               {/* Content */}
               {stats.recentActivity.length > 0 ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-4 gap-3">
                   {stats.recentActivity.map((activity, index) => (
                     <motion.div
                       key={index}

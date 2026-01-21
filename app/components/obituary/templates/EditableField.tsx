@@ -48,6 +48,65 @@ const EditableField: React.FC<EditableFieldProps> = ({
     setLocalValue(value);
   }, [value]);
 
+  // Recalculate height when value changes (e.g., data loads) and we're not focused
+  useEffect(() => {
+    if (!isFocused && containerRef.current && hiddenMeasureRef.current && originalDimensionsRef.current) {
+      const timer = setTimeout(() => {
+        if (containerRef.current && hiddenMeasureRef.current && originalDimensionsRef.current) {
+          const measureEl = hiddenMeasureRef.current;
+          const computedStyle = window.getComputedStyle(containerRef.current);
+          const widthFromStyle = style.width || '100%';
+          const rect = containerRef.current.getBoundingClientRect();
+          const measuredWidth = typeof widthFromStyle === 'string' && widthFromStyle.includes('%')
+            ? rect.width
+            : (typeof widthFromStyle === 'string' && widthFromStyle.includes('px')
+              ? parseInt(widthFromStyle) || rect.width
+              : rect.width);
+          
+          // Copy styles to measurement element
+          measureEl.style.fontFamily = computedStyle.fontFamily;
+          measureEl.style.fontSize = computedStyle.fontSize;
+          measureEl.style.fontWeight = computedStyle.fontWeight;
+          measureEl.style.lineHeight = computedStyle.lineHeight;
+          measureEl.style.letterSpacing = computedStyle.letterSpacing;
+          measureEl.style.padding = computedStyle.padding;
+          measureEl.style.border = computedStyle.border;
+          measureEl.style.boxSizing = computedStyle.boxSizing;
+          const widthValue = typeof measuredWidth === 'number' 
+            ? `${measuredWidth}px` 
+            : (typeof widthFromStyle === 'string' 
+              ? widthFromStyle 
+              : typeof widthFromStyle === 'number' 
+                ? `${widthFromStyle}px` 
+                : '100%');
+          measureEl.style.width = widthValue;
+          measureEl.style.whiteSpace = multiline ? 'pre-wrap' : 'pre-wrap';
+          measureEl.style.wordWrap = 'break-word';
+          measureEl.style.wordBreak = 'break-word';
+          measureEl.style.overflowWrap = 'break-word';
+          measureEl.style.display = 'block';
+          measureEl.style.visibility = 'hidden';
+          measureEl.style.position = 'absolute';
+          measureEl.style.top = '-9999px';
+          measureEl.style.left = '-9999px';
+          
+          measureEl.textContent = value || placeholder || ' ';
+          measureEl.offsetHeight;
+          
+          const contentHeight = measureEl.scrollHeight;
+          const paddingTop = parseFloat(computedStyle.paddingTop) || 0;
+          const paddingBottom = parseFloat(computedStyle.paddingBottom) || 0;
+          const borderTop = parseFloat(computedStyle.borderTopWidth) || 0;
+          const borderBottom = parseFloat(computedStyle.borderBottomWidth) || 0;
+          const totalHeight = contentHeight + paddingTop + paddingBottom + borderTop + borderBottom;
+          
+          originalDimensionsRef.current.height = Math.max(totalHeight, 20);
+        }
+      }, 0);
+      return () => clearTimeout(timer);
+    }
+  }, [value, isFocused, style.width, placeholder, multiline]);
+
   // Auto-resize textarea height when content changes during editing (no scrollbars)
   useEffect(() => {
     if (isFocused && inputRef.current) {
@@ -63,20 +122,82 @@ const EditableField: React.FC<EditableFieldProps> = ({
 
   // Capture initial dimensions on mount if not already set
   // CRITICAL: Width always comes from style prop (universal width), only store height
+  // On initial load, measure the actual content height, not the rendered span height
   useEffect(() => {
-    if (!originalDimensionsRef.current && containerRef.current && !isFocused) {
-      const rect = containerRef.current.getBoundingClientRect();
-      const widthFromStyle = style.width || '100%'; // Always use width from style prop
-      originalDimensionsRef.current = {
-        width: typeof widthFromStyle === 'string' && widthFromStyle.includes('%')
-          ? rect.width // Store measured width if style is percentage (for calculations)
-          : (typeof widthFromStyle === 'string' && widthFromStyle.includes('px')
-            ? parseInt(widthFromStyle) || rect.width
-            : rect.width),
-        height: rect.height,
-      };
+    if (!originalDimensionsRef.current && !isFocused) {
+      // Use a small delay to ensure DOM is fully rendered
+      const timer = setTimeout(() => {
+        if (containerRef.current && hiddenMeasureRef.current) {
+          const widthFromStyle = style.width || '100%'; // Always use width from style prop
+          
+          // Measure width from container
+          const rect = containerRef.current.getBoundingClientRect();
+          const measuredWidth = typeof widthFromStyle === 'string' && widthFromStyle.includes('%')
+            ? rect.width // Store measured width if style is percentage (for calculations)
+            : (typeof widthFromStyle === 'string' && widthFromStyle.includes('px')
+              ? parseInt(widthFromStyle) || rect.width
+              : rect.width);
+          
+          // Measure actual content height using hidden element (like we do on blur)
+          const measureEl = hiddenMeasureRef.current;
+          const computedStyle = window.getComputedStyle(containerRef.current);
+          
+          // Copy all relevant styles to measurement element
+          measureEl.style.fontFamily = computedStyle.fontFamily;
+          measureEl.style.fontSize = computedStyle.fontSize;
+          measureEl.style.fontWeight = computedStyle.fontWeight;
+          measureEl.style.lineHeight = computedStyle.lineHeight;
+          measureEl.style.letterSpacing = computedStyle.letterSpacing;
+          measureEl.style.padding = computedStyle.padding;
+          measureEl.style.border = computedStyle.border;
+          measureEl.style.boxSizing = computedStyle.boxSizing;
+          const widthValue = typeof measuredWidth === 'number' 
+            ? `${measuredWidth}px` 
+            : (typeof widthFromStyle === 'string' 
+              ? widthFromStyle 
+              : typeof widthFromStyle === 'number' 
+                ? `${widthFromStyle}px` 
+                : '100%');
+          measureEl.style.width = widthValue;
+          measureEl.style.whiteSpace = multiline ? 'pre-wrap' : 'pre-wrap';
+          measureEl.style.wordWrap = 'break-word';
+          measureEl.style.wordBreak = 'break-word';
+          measureEl.style.overflowWrap = 'break-word';
+          measureEl.style.display = 'block';
+          measureEl.style.visibility = 'hidden';
+          measureEl.style.position = 'absolute';
+          measureEl.style.top = '-9999px';
+          measureEl.style.left = '-9999px';
+          
+          // Set content and measure
+          measureEl.textContent = value || placeholder || ' ';
+          
+          // Force a reflow to ensure measurement is accurate
+          measureEl.offsetHeight;
+          
+          // Get measured content height
+          const contentHeight = measureEl.scrollHeight;
+          
+          // Get padding and borders from computed style
+          const paddingTop = parseFloat(computedStyle.paddingTop) || 0;
+          const paddingBottom = parseFloat(computedStyle.paddingBottom) || 0;
+          const borderTop = parseFloat(computedStyle.borderTopWidth) || 0;
+          const borderBottom = parseFloat(computedStyle.borderBottomWidth) || 0;
+          
+          // Calculate total height: content + padding + borders
+          const totalHeight = contentHeight + paddingTop + paddingBottom + borderTop + borderBottom;
+          
+          // Store initial dimensions with accurate content height
+          originalDimensionsRef.current = {
+            width: measuredWidth,
+            height: Math.max(totalHeight, 20), // Minimum height
+          };
+        }
+      }, 0);
+      
+      return () => clearTimeout(timer);
     }
-  }, [isFocused, style.width]);
+  }, [isFocused, style.width, value, placeholder, multiline]);
 
   // Inject keyframes on mount for professional animation
   useEffect(() => {
@@ -172,13 +293,8 @@ const EditableField: React.FC<EditableFieldProps> = ({
         const target = event.target as Node;
         // Check if click is outside the container
         if (!containerRef.current.contains(target)) {
-          // Reset all height-related styles and blur the input
-          if (inputRef.current) {
-            inputRef.current.style.height = '';
-            inputRef.current.style.minHeight = '';
-            inputRef.current.style.maxHeight = '';
-          }
-          // Blur the input
+          // Don't reset styles - let handleBlur capture the current expanded height first
+          // Just blur the input - handleBlur will preserve the dimensions
           inputRef.current.blur();
         }
       }
@@ -241,67 +357,36 @@ const EditableField: React.FC<EditableFieldProps> = ({
   };
 
   const handleBlur = () => {
-    // Calculate new dimensions based on actual content (Canva behavior)
-    if (hiddenMeasureRef.current && inputRef.current && originalDimensionsRef.current) {
-      // Use hidden element to measure the actual content size
-      const measureEl = hiddenMeasureRef.current;
+    // Preserve the current expanded dimensions exactly as they are - like Canva
+    // CRITICAL: Capture height BEFORE any state changes that might cause re-render
+    if (inputRef.current && originalDimensionsRef.current) {
+      // Get scrollHeight (content height) - this is what the textarea expanded to fit
+      const contentHeight = inputRef.current.scrollHeight;
       
-      // Copy all styles to measurement element
+      // Get computed styles to check current padding
       const computedStyle = window.getComputedStyle(inputRef.current);
-      measureEl.style.fontFamily = computedStyle.fontFamily;
-      measureEl.style.fontSize = computedStyle.fontSize;
-      measureEl.style.fontWeight = computedStyle.fontWeight;
-      measureEl.style.lineHeight = computedStyle.lineHeight;
-      measureEl.style.letterSpacing = computedStyle.letterSpacing;
-      measureEl.style.padding = computedStyle.padding;
-      measureEl.style.border = computedStyle.border;
-      measureEl.style.boxSizing = computedStyle.boxSizing;
-      // CRITICAL: Use width from style prop (universal width), not measured width
-      const widthFromStyle = style.width || '100%';
-      const measureWidth = typeof widthFromStyle === 'string' && widthFromStyle.includes('%')
-        ? `${originalDimensionsRef.current.width}px` // Use measured width if style is percentage
-        : typeof widthFromStyle === 'number'
-        ? `${widthFromStyle}px` // Convert number to pixel string
-        : widthFromStyle; // Use style width directly if it's already a string
-      measureEl.style.width = measureWidth;
-      measureEl.style.whiteSpace = multiline ? 'pre-wrap' : 'pre-wrap';
-      measureEl.style.wordWrap = 'break-word';
-      measureEl.style.wordBreak = 'break-word';
-      measureEl.style.overflowWrap = 'break-word';
-      measureEl.style.display = 'block';
-      measureEl.style.visibility = 'hidden';
-      measureEl.style.position = 'absolute';
-      measureEl.style.top = '-9999px';
-      measureEl.style.left = '-9999px';
+      const paddingTop = parseFloat(computedStyle.paddingTop) || 0;
+      const paddingBottom = parseFloat(computedStyle.paddingBottom) || 0;
+      const borderTop = parseFloat(computedStyle.borderTopWidth) || 0;
+      const borderBottom = parseFloat(computedStyle.borderBottomWidth) || 0;
       
-      // Set content and measure
-      measureEl.textContent = localValue || placeholder || ' ';
+      // Calculate total height: content + padding + borders
+      // When not focused, padding will be 0 (from style.padding || '0'), so we need to preserve
+      // the total height including the padding that will be removed
+      // Add 2px buffer to account for any rounding differences or rendering variations
+      const totalHeight = contentHeight + paddingTop + paddingBottom + borderTop + borderBottom + 2;
       
-      // Force a reflow to ensure measurement is accurate
-      measureEl.offsetHeight;
-      
-      // Get measured dimensions
-      const measuredHeight = measureEl.scrollHeight;
-      const measuredWidth = measureEl.scrollWidth;
-      
-      // Update dimensions: maintain width from style prop, adjust height based on content
-      originalDimensionsRef.current.height = Math.max(measuredHeight, 20); // Minimum height
+      // Update dimensions with the total height to maintain exact layout
+      // This ensures the content stays exactly as it was during editing - no shrinking, no scrollbars
+      originalDimensionsRef.current.height = Math.max(totalHeight, 20); // Minimum height
       // CRITICAL: Never update width - always use width from style prop (universal width)
       // Width should always come from the style prop, not from measurements
       // This ensures consistent width across all fields after refresh
     }
     
-    // Reset all locked styles
-    if (inputRef.current) {
-      inputRef.current.style.width = '';
-      inputRef.current.style.height = '';
-      inputRef.current.style.minWidth = '';
-      inputRef.current.style.minHeight = '';
-      inputRef.current.style.maxWidth = '';
-      inputRef.current.style.maxHeight = '';
-      inputRef.current.style.resize = '';
-      inputRef.current.style.overflow = '';
-    }
+    // Don't reset styles - preserve everything as is (Canva behavior)
+    // The component will switch from textarea to span, and the span will use
+    // the preserved dimensions from originalDimensionsRef.current.height
     
     setIsFocused(false);
     onChange(localValue);
@@ -387,13 +472,19 @@ const EditableField: React.FC<EditableFieldProps> = ({
   if (!isFocused && originalDimensionsRef.current) {
     // After blur, use the updated height (which reflects actual content size)
     // But ALWAYS use width from style prop, not measured width
-    dimensionStyle.height = `${originalDimensionsRef.current.height}px`;
+    // Set minHeight to prevent shrinking, height to preferred size, maxHeight with small buffer
     dimensionStyle.minHeight = `${originalDimensionsRef.current.height}px`;
-    dimensionStyle.maxHeight = `${originalDimensionsRef.current.height}px`;
+    dimensionStyle.height = `${originalDimensionsRef.current.height}px`;
+    // Allow slight growth (8px buffer) if needed for rendering differences, but prevent excessive expansion
+    dimensionStyle.maxHeight = `${originalDimensionsRef.current.height + 8}px`;
     // Width always from style prop (universal width) - never from measurements
     dimensionStyle.width = widthFromStyle;
     dimensionStyle.minWidth = widthFromStyle;
     dimensionStyle.maxWidth = widthFromStyle;
+    // Prevent scrollbars - preserve exact expanded size
+    dimensionStyle.overflow = 'hidden';
+    // Ensure box-sizing is consistent for accurate height calculation
+    dimensionStyle.boxSizing = 'border-box';
   } else if (isFocused && originalDimensionsRef.current) {
     // During editing, expand for comfortable editing (Canva behavior)
     // Use width from style prop, but ensure minimum for editing

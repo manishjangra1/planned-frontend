@@ -9,7 +9,7 @@ import React from 'react';
 import Image from 'next/image';
 import QRCode from 'react-qr-code';
 import { X, Plus } from 'lucide-react';
-import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, DragEndEvent } from '@dnd-kit/core';
+import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, DragEndEvent, DragStartEvent, DragOverlay } from '@dnd-kit/core';
 import { SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { TrifoldLayoutProps } from './types';
 import { createThemedColors, lightenColor } from './utils';
@@ -53,12 +53,16 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
   fieldOrder,
   onFieldOrderChange,
 }) => {
+  // Universal width constant - ALL sections and ALL pages use the same width (Canva-like uniformity)
+  // This ensures every editable field has the exact same width across all sections and pages
+  const UNIVERSAL_FIELD_WIDTH = '100%'; // All fields everywhere use 100% of container
+
   // Set up drag and drop sensors with activation constraints
-  // Require 5px movement before drag starts to prevent conflicts with text editing
+  // Optimized for smooth dragging performance (Canva-like smoothness)
   const sensors = useSensors(
     useSensor(PointerSensor, {
       activationConstraint: {
-        distance: 5,
+        distance: 2, // Very responsive - start dragging quickly
       },
     }),
     useSensor(KeyboardSensor, {
@@ -172,6 +176,13 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
   ) => {
     const fieldId = createFieldId(page, section, field);
     
+    // Apply universal width - ALL sections and ALL pages use the same width
+    // This ensures every editable field has the exact same width everywhere
+    const styleWithWidth = {
+      ...props.style,
+      width: UNIVERSAL_FIELD_WIDTH, // Always use universal width for all fields
+    };
+    
     if (useDragDrop) {
       return (
         <DraggableField
@@ -181,7 +192,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
           onFocus={props.onFocus}
           formatting={props.formatting}
           isEditing={props.isEditing}
-          style={props.style}
+          style={styleWithWidth}
           placeholder={props.placeholder}
           readOnly={props.readOnly}
           multiline={props.multiline}
@@ -195,7 +206,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
           onFocus={props.onFocus}
           formatting={props.formatting}
           isEditing={props.isEditing}
-          style={props.style}
+          style={styleWithWidth}
           placeholder={props.placeholder}
           readOnly={props.readOnly}
           multiline={props.multiline}
@@ -286,11 +297,21 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
     }
 
     // Render with drag-and-drop functionality
+    // Optimized for Canva-like smooth performance
     return (
       <DndContext
         sensors={sensors}
         collisionDetection={closestCenter}
         onDragEnd={(e) => handleDragEnd(e, page, section, allFieldNames)}
+        // Performance optimizations for smooth dragging
+        autoScroll={{
+          threshold: {
+            x: 0.2,
+            y: 0.2,
+          },
+          acceleration: 10,
+          interval: 5,
+        }}
       >
         <SortableContext items={fieldIds} strategy={verticalListSortingStrategy}>
           {orderedFields
@@ -360,7 +381,8 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                           borderBottom: `1px solid ${adaptiveColors.border}`,
                           paddingBottom: '0.15in',
                           letterSpacing: '0.4px',
-                          display: 'block'
+                          display: 'block',
+                          width: UNIVERSAL_FIELD_WIDTH // Universal width for all fields
                         },
                         placeholder: "Final Resting Place",
                         readOnly: readOnly,
@@ -382,7 +404,8 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                           marginBottom: '0.28in', 
                           fontFamily: headingFont, 
                           fontWeight: '600',
-                          display: 'block'
+                          display: 'block',
+                          width: UNIVERSAL_FIELD_WIDTH // Universal width for all fields
                         },
                         placeholder: "Location Name",
                         readOnly: readOnly,
@@ -403,7 +426,8 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                           textAlign: 'center', 
                           marginBottom: '0.33in', 
                           fontFamily: bodyFont,
-                          display: 'block'
+                          display: 'block',
+                          width: UNIVERSAL_FIELD_WIDTH // Universal width for all fields
                         },
                         placeholder: "Address",
                         readOnly: readOnly,
@@ -436,8 +460,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                                 textAlign: 'center', 
                                 lineHeight: '1.6', 
                                 fontFamily: bodyFont,
-                                display: 'block',
-                                width: '100%'
+                                display: 'block'
                               }}
                               placeholder="Reception Details"
                               readOnly={readOnly}
@@ -481,7 +504,8 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                           lineHeight: '1.8',
                           borderTop: `1px solid ${adaptiveColors.border}`,
                           paddingTop: '0.15in',
-                          display: 'block'
+                          display: 'block',
+                          width: UNIVERSAL_FIELD_WIDTH // Universal width for all fields
                         },
                         placeholder: "Final Message or Prayer",
                         readOnly: readOnly,
@@ -1579,8 +1603,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                           fontFamily: bodyFont,
                           whiteSpace: 'pre-line',
                           marginBottom: '0.23in',
-                          display: 'block',
-                          width: '100%'
+                          display: 'block'
                         },
                         placeholder: "Poem or Scripture Content",
                         readOnly: readOnly,

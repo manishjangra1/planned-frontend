@@ -42,10 +42,41 @@ const EditableField: React.FC<EditableFieldProps> = ({
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const containerRef = useRef<HTMLElement>(null);
   const originalDimensionsRef = useRef<{ width: number; height: number } | null>(null);
+  const hiddenMeasureRef = useRef<HTMLDivElement>(null); // For measuring content size
 
   useEffect(() => {
     setLocalValue(value);
   }, [value]);
+
+  // Auto-resize textarea height when content changes during editing (no scrollbars)
+  useEffect(() => {
+    if (isFocused && inputRef.current) {
+      // Reset height to auto to get accurate scrollHeight
+      inputRef.current.style.height = 'auto';
+      const scrollHeight = inputRef.current.scrollHeight;
+      const minHeight = multiline ? 100 : 40;
+      const newHeight = Math.max(scrollHeight, minHeight);
+      inputRef.current.style.height = `${newHeight}px`;
+      inputRef.current.style.overflow = 'hidden'; // No scrollbars
+    }
+  }, [localValue, isFocused, multiline]);
+
+  // Capture initial dimensions on mount if not already set
+  // CRITICAL: Width always comes from style prop (universal width), only store height
+  useEffect(() => {
+    if (!originalDimensionsRef.current && containerRef.current && !isFocused) {
+      const rect = containerRef.current.getBoundingClientRect();
+      const widthFromStyle = style.width || '100%'; // Always use width from style prop
+      originalDimensionsRef.current = {
+        width: typeof widthFromStyle === 'string' && widthFromStyle.includes('%')
+          ? rect.width // Store measured width if style is percentage (for calculations)
+          : (typeof widthFromStyle === 'string' && widthFromStyle.includes('px')
+            ? parseInt(widthFromStyle) || rect.width
+            : rect.width),
+        height: rect.height,
+      };
+    }
+  }, [isFocused, style.width]);
 
   // Inject keyframes on mount for professional animation
   useEffect(() => {
@@ -70,21 +101,38 @@ const EditableField: React.FC<EditableFieldProps> = ({
   }, []);
 
   useEffect(() => {
-    if (isFocused && inputRef.current) {
+    if (isFocused && inputRef.current && originalDimensionsRef.current) {
       // Small delay to ensure DOM is ready
       const timer = setTimeout(() => {
-        if (inputRef.current) {
+        if (inputRef.current && originalDimensionsRef.current) {
           inputRef.current.focus();
-          // Set textarea to match original dimensions - no auto-resize
-          if (inputRef.current instanceof HTMLTextAreaElement && originalDimensionsRef.current) {
-            inputRef.current.style.height = `${originalDimensionsRef.current.height}px`;
-            inputRef.current.style.minHeight = `${originalDimensionsRef.current.height}px`;
-            inputRef.current.style.maxHeight = `${originalDimensionsRef.current.height}px`;
-          } else if (inputRef.current instanceof HTMLTextAreaElement) {
-            // Fallback: auto-resize if no original dimensions
-            inputRef.current.style.height = 'auto';
-            inputRef.current.style.height = `${inputRef.current.scrollHeight}px`;
-          }
+          
+          // Canva behavior: Expand for comfortable editing, then measure content on blur
+          // Calculate expanded size for editing (give more room for typing)
+          const expandedWidth = Math.max(originalDimensionsRef.current.width, 200); // Minimum 200px for editing
+          const expandedHeight = multiline 
+            ? Math.max(originalDimensionsRef.current.height, 100) // Minimum 100px for multiline
+            : Math.max(originalDimensionsRef.current.height, 40); // Minimum 40px for single line
+          
+          // Set expanded dimensions during editing (Canva behavior)
+          // CRITICAL: Use width from style prop (universal width), ensure minimum for editing
+          const widthFromStyle = style.width || '100%';
+          const styleWidthValue = typeof widthFromStyle === 'string' && widthFromStyle.includes('%')
+            ? Math.max(originalDimensionsRef.current.width, 200) // Use measured width if percentage
+            : (typeof widthFromStyle === 'string' && widthFromStyle.includes('px')
+              ? Math.max(parseInt(widthFromStyle) || 200, 200)
+              : Math.max(originalDimensionsRef.current.width, 200));
+          
+          inputRef.current.style.width = `${styleWidthValue}px`;
+          inputRef.current.style.minWidth = `${styleWidthValue}px`;
+          inputRef.current.style.maxWidth = 'none'; // Allow growth during editing
+          inputRef.current.style.resize = 'none'; // Prevent manual resizing
+          inputRef.current.style.overflow = 'hidden'; // No scrollbars - content will auto-expand
+          // Auto-size height to fit content
+          inputRef.current.style.height = 'auto';
+          const scrollHeight = inputRef.current.scrollHeight;
+          inputRef.current.style.height = `${Math.max(scrollHeight, expandedHeight)}px`;
+          inputRef.current.style.minHeight = `${expandedHeight}px`;
           
           if (!multiline) {
             // For single-line, select all for immediate replacement
@@ -158,10 +206,16 @@ const EditableField: React.FC<EditableFieldProps> = ({
     e.stopPropagation();
     
     // Store original dimensions before switching to textarea
+    // CRITICAL: Width comes from style prop (universal width), only store height
     if (containerRef.current && !isFocused) {
       const rect = containerRef.current.getBoundingClientRect();
+      const widthFromStyle = style.width || '100%'; // Always use width from style prop
       originalDimensionsRef.current = {
-        width: rect.width,
+        width: typeof widthFromStyle === 'string' && widthFromStyle.includes('%')
+          ? rect.width // Store measured width if style is percentage (for calculations)
+          : (typeof widthFromStyle === 'string' && widthFromStyle.includes('px')
+            ? parseInt(widthFromStyle) || rect.width
+            : rect.width),
         height: rect.height,
       };
     }
@@ -187,29 +241,100 @@ const EditableField: React.FC<EditableFieldProps> = ({
   };
 
   const handleBlur = () => {
-    // Reset all height-related styles and blur the input
+    // Calculate new dimensions based on actual content (Canva behavior)
+    if (hiddenMeasureRef.current && inputRef.current && originalDimensionsRef.current) {
+      // Use hidden element to measure the actual content size
+      const measureEl = hiddenMeasureRef.current;
+      
+      // Copy all styles to measurement element
+      const computedStyle = window.getComputedStyle(inputRef.current);
+      measureEl.style.fontFamily = computedStyle.fontFamily;
+      measureEl.style.fontSize = computedStyle.fontSize;
+      measureEl.style.fontWeight = computedStyle.fontWeight;
+      measureEl.style.lineHeight = computedStyle.lineHeight;
+      measureEl.style.letterSpacing = computedStyle.letterSpacing;
+      measureEl.style.padding = computedStyle.padding;
+      measureEl.style.border = computedStyle.border;
+      measureEl.style.boxSizing = computedStyle.boxSizing;
+      // CRITICAL: Use width from style prop (universal width), not measured width
+      const widthFromStyle = style.width || '100%';
+      const measureWidth = typeof widthFromStyle === 'string' && widthFromStyle.includes('%')
+        ? `${originalDimensionsRef.current.width}px` // Use measured width if style is percentage
+        : typeof widthFromStyle === 'number'
+        ? `${widthFromStyle}px` // Convert number to pixel string
+        : widthFromStyle; // Use style width directly if it's already a string
+      measureEl.style.width = measureWidth;
+      measureEl.style.whiteSpace = multiline ? 'pre-wrap' : 'pre-wrap';
+      measureEl.style.wordWrap = 'break-word';
+      measureEl.style.wordBreak = 'break-word';
+      measureEl.style.overflowWrap = 'break-word';
+      measureEl.style.display = 'block';
+      measureEl.style.visibility = 'hidden';
+      measureEl.style.position = 'absolute';
+      measureEl.style.top = '-9999px';
+      measureEl.style.left = '-9999px';
+      
+      // Set content and measure
+      measureEl.textContent = localValue || placeholder || ' ';
+      
+      // Force a reflow to ensure measurement is accurate
+      measureEl.offsetHeight;
+      
+      // Get measured dimensions
+      const measuredHeight = measureEl.scrollHeight;
+      const measuredWidth = measureEl.scrollWidth;
+      
+      // Update dimensions: maintain width from style prop, adjust height based on content
+      originalDimensionsRef.current.height = Math.max(measuredHeight, 20); // Minimum height
+      // CRITICAL: Never update width - always use width from style prop (universal width)
+      // Width should always come from the style prop, not from measurements
+      // This ensures consistent width across all fields after refresh
+    }
+    
+    // Reset all locked styles
     if (inputRef.current) {
+      inputRef.current.style.width = '';
       inputRef.current.style.height = '';
+      inputRef.current.style.minWidth = '';
       inputRef.current.style.minHeight = '';
+      inputRef.current.style.maxWidth = '';
       inputRef.current.style.maxHeight = '';
+      inputRef.current.style.resize = '';
+      inputRef.current.style.overflow = '';
     }
     
     setIsFocused(false);
     onChange(localValue);
     onBlur?.();
-    
-    // Keep dimensions ref so span can restore original size
-    // Only clear it after component has fully re-rendered
-    setTimeout(() => {
-      // Don't clear immediately - keep it for the span to use
-      // It will be cleared when a new field is focused
-    }, 0);
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setLocalValue(e.target.value);
-    // Keep size fixed - no auto-resize to preserve original dimensions
-    // The textarea will maintain the original height
+    // Canva behavior: Auto-expand to fit all content - no scrollbars
+    // CRITICAL: Never change width - always preserve width from style prop (universal width)
+    if (inputRef.current && originalDimensionsRef.current) {
+      // Reset height to auto to get accurate scrollHeight
+      inputRef.current.style.height = 'auto';
+      const scrollHeight = inputRef.current.scrollHeight;
+      const minHeight = multiline ? 100 : 40;
+      const newHeight = Math.max(scrollHeight, minHeight);
+      // Set new height to fit all content
+      inputRef.current.style.height = `${newHeight}px`;
+      // Never show scrollbars - always expand to fit content
+      inputRef.current.style.overflow = 'hidden';
+      // CRITICAL: Always preserve width from style prop - never change it
+      const widthFromStyle = style.width || '100%';
+      if (typeof widthFromStyle === 'string' && widthFromStyle.includes('%')) {
+        // If percentage, maintain it
+        inputRef.current.style.width = widthFromStyle;
+      } else {
+        // If pixel value, ensure minimum
+        const widthValue = typeof widthFromStyle === 'string' && widthFromStyle.includes('px')
+          ? parseInt(widthFromStyle) || 200
+          : Math.max(originalDimensionsRef.current.width, 200);
+        inputRef.current.style.width = `${widthValue}px`;
+      }
+    }
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -254,12 +379,42 @@ const EditableField: React.FC<EditableFieldProps> = ({
     }
   }
 
-  // Apply original dimensions when not focused to preserve original shape
+  // Apply dimensions based on content (Canva behavior)
+  // CRITICAL: Width always comes from style prop (UNIVERSAL_FIELD_WIDTH), never from measurements
   const dimensionStyle: React.CSSProperties = {};
+  const widthFromStyle = style.width || '100%'; // Always use width from style prop (universal width)
+  
   if (!isFocused && originalDimensionsRef.current) {
+    // After blur, use the updated height (which reflects actual content size)
+    // But ALWAYS use width from style prop, not measured width
     dimensionStyle.height = `${originalDimensionsRef.current.height}px`;
     dimensionStyle.minHeight = `${originalDimensionsRef.current.height}px`;
     dimensionStyle.maxHeight = `${originalDimensionsRef.current.height}px`;
+    // Width always from style prop (universal width) - never from measurements
+    dimensionStyle.width = widthFromStyle;
+    dimensionStyle.minWidth = widthFromStyle;
+    dimensionStyle.maxWidth = widthFromStyle;
+  } else if (isFocused && originalDimensionsRef.current) {
+    // During editing, expand for comfortable editing (Canva behavior)
+    // Use width from style prop, but ensure minimum for editing
+    const styleWidthValue = typeof widthFromStyle === 'string' && widthFromStyle.includes('%')
+      ? widthFromStyle // Keep percentage
+      : (typeof widthFromStyle === 'string' && widthFromStyle.includes('px')
+        ? parseInt(widthFromStyle) || 200
+        : 200);
+    const expandedWidth = typeof styleWidthValue === 'number' 
+      ? Math.max(styleWidthValue, 200)
+      : widthFromStyle;
+    const expandedHeight = multiline 
+      ? Math.max(originalDimensionsRef.current.height, 100)
+      : Math.max(originalDimensionsRef.current.height, 40);
+    
+    dimensionStyle.width = typeof expandedWidth === 'number' ? `${expandedWidth}px` : expandedWidth;
+    dimensionStyle.minWidth = typeof expandedWidth === 'number' ? `${expandedWidth}px` : expandedWidth;
+    dimensionStyle.minHeight = `${expandedHeight}px`;
+    // Allow growth during editing
+    dimensionStyle.maxWidth = 'none';
+    dimensionStyle.maxHeight = 'none';
   }
 
   const mergedStyle: React.CSSProperties = {
@@ -280,12 +435,14 @@ const EditableField: React.FC<EditableFieldProps> = ({
       : (isHovered 
         ? 'rgba(99, 102, 241, 0.015)' 
         : (style.backgroundColor || 'transparent')),
-    transition: 'all 0.15s cubic-bezier(0.4, 0, 0.2, 1)',
+    transition: isFocused 
+      ? 'height 0.15s cubic-bezier(0.4, 0, 0.2, 1), width 0.15s cubic-bezier(0.4, 0, 0.2, 1)' // Smooth expansion when entering edit mode
+      : 'height 0.2s cubic-bezier(0.4, 0, 0.2, 1), width 0.2s cubic-bezier(0.4, 0, 0.2, 1)', // Smooth size change after blur (Canva behavior)
     padding: isFocused ? '2px 6px' : (style.padding || '0'),
-    minHeight: isFocused ? (multiline ? '60px' : 'auto') : (originalDimensionsRef.current ? `${originalDimensionsRef.current.height}px` : (style.minHeight || 'auto')),
     position: 'relative',
     display: 'inline-block',
-    width: '100%',
+    // ALWAYS use width from style prop (universal width) - never from measured dimensions
+    width: widthFromStyle,
     wordWrap: 'break-word',
     wordBreak: 'break-word',
     whiteSpace: multiline ? 'pre-wrap' : (isFocused ? 'normal' : 'pre-wrap'),
@@ -306,11 +463,13 @@ const EditableField: React.FC<EditableFieldProps> = ({
           onKeyDown={handleKeyDown}
           style={{
             ...mergedStyle,
-            resize: 'vertical',
-            overflow: 'auto',
+            resize: 'none', // Prevent manual resizing
+            overflow: 'hidden', // No scrollbars - auto-expand to fit content
             whiteSpace: 'pre-wrap',
             wordWrap: 'break-word',
             wordBreak: 'break-word',
+            height: 'auto', // Allow auto-growth during editing
+            minHeight: multiline ? '100px' : '40px', // Minimum height for editing
           }}
           className={className}
           placeholder={placeholder}
@@ -331,13 +490,15 @@ const EditableField: React.FC<EditableFieldProps> = ({
           onKeyDown={handleKeyDown}
           style={{
             ...mergedStyle,
-            resize: 'none',
-            overflow: originalDimensionsRef.current ? 'auto' : 'hidden',
+            resize: 'none', // Prevent manual resizing
+            overflow: 'hidden', // No scrollbars - auto-expand to fit content
             whiteSpace: 'pre-wrap',
             wordWrap: 'break-word',
             wordBreak: 'break-word',
             overflowWrap: 'break-word',
             lineHeight: formatting.lineHeight || style.lineHeight || '1.5',
+            height: 'auto', // Allow auto-growth during editing
+            minHeight: '40px', // Minimum height for editing
           }}
           className={className}
           placeholder={placeholder}
@@ -348,48 +509,65 @@ const EditableField: React.FC<EditableFieldProps> = ({
   }
 
   return (
-    <span
-      ref={containerRef}
-      onClick={handleClick}
-      onMouseEnter={() => !readOnly && setIsHovered(true)}
-      onMouseLeave={() => !readOnly && setIsHovered(false)}
-      style={mergedStyle}
-      className={`${className} relative group`}
-      title={readOnly ? undefined : "Click to edit"}
-    >
-      <span style={{ 
-        display: 'block', 
-        width: '100%', 
-        wordWrap: 'break-word',
-        wordBreak: 'break-word',
-        whiteSpace: 'pre-wrap',
-        overflowWrap: 'break-word',
-      }}>
-        {value || <span style={{ opacity: 0.5, fontStyle: 'italic' }}>{placeholder}</span>}
-      </span>
-      {isHovered && !isFocused && (
-        <span
-          style={{
-            position: 'absolute',
-            top: '2px',
-            right: '2px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            backgroundColor: '#6366f1',
-            borderRadius: '6px',
-            padding: '5px',
-            pointerEvents: 'none',
-            zIndex: 10,
-            boxShadow: '0 2px 8px rgba(99, 102, 241, 0.3), 0 1px 3px rgba(0, 0, 0, 0.12)',
-            transition: 'opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1), transform 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
-            animation: 'editableFieldFadeIn 0.2s cubic-bezier(0.4, 0, 0.2, 1) forwards',
-          }}
-        >
-          <Pencil size={11} color="white" strokeWidth={2.5} />
+    <>
+      {/* Hidden measurement element for calculating content size (Canva approach) */}
+      <div
+        ref={hiddenMeasureRef}
+        style={{
+          visibility: 'hidden',
+          position: 'absolute',
+          top: '-9999px',
+          left: '-9999px',
+          pointerEvents: 'none',
+          whiteSpace: multiline ? 'pre-wrap' : 'pre-wrap',
+          wordWrap: 'break-word',
+          wordBreak: 'break-word',
+        }}
+        aria-hidden="true"
+      />
+      <span
+        ref={containerRef}
+        onClick={handleClick}
+        onMouseEnter={() => !readOnly && setIsHovered(true)}
+        onMouseLeave={() => !readOnly && setIsHovered(false)}
+        style={mergedStyle}
+        className={`${className} relative group`}
+        title={readOnly ? undefined : "Click to edit"}
+      >
+        <span style={{ 
+          display: 'block', 
+          width: '100%', 
+          wordWrap: 'break-word',
+          wordBreak: 'break-word',
+          whiteSpace: 'pre-wrap',
+          overflowWrap: 'break-word',
+        }}>
+          {value || <span style={{ opacity: 0.5, fontStyle: 'italic' }}>{placeholder}</span>}
         </span>
-      )}
-    </span>
+        {isHovered && !isFocused && (
+          <span
+            style={{
+              position: 'absolute',
+              top: '2px',
+              right: '2px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              backgroundColor: '#6366f1',
+              borderRadius: '6px',
+              padding: '5px',
+              pointerEvents: 'none',
+              zIndex: 10,
+              boxShadow: '0 2px 8px rgba(99, 102, 241, 0.3), 0 1px 3px rgba(0, 0, 0, 0.12)',
+              transition: 'opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1), transform 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
+              animation: 'editableFieldFadeIn 0.2s cubic-bezier(0.4, 0, 0.2, 1) forwards',
+            }}
+          >
+            <Pencil size={11} color="white" strokeWidth={2.5} />
+          </span>
+        )}
+      </span>
+    </>
   );
 };
 

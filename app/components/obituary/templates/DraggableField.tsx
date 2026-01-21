@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, memo } from 'react';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import EditableField from './EditableField';
@@ -27,7 +27,7 @@ interface DraggableFieldProps {
   children?: React.ReactNode; // For custom field rendering
 }
 
-const DraggableField: React.FC<DraggableFieldProps> = ({
+const DraggableField: React.FC<DraggableFieldProps> = memo(({
   id,
   value,
   onChange,
@@ -110,16 +110,31 @@ const DraggableField: React.FC<DraggableFieldProps> = ({
     };
   }, []);
 
+  // Convert transform to translate3d for hardware acceleration
+  const getTransform = () => {
+    if (!transform) return 'translate3d(0, 0, 0)';
+    const { x = 0, y = 0 } = transform;
+    return `translate3d(${x}px, ${y}px, 0)`;
+  };
+
   const dragStyle: React.CSSProperties = {
-    transform: CSS.Transform.toString(transform),
+    transform: getTransform(),
     // Only apply transition when not dragging to prevent layout shifts
     transition: isDragging ? 'none' : transition,
     // Keep opacity at 1 during drag to prevent image shrinking appearance
     opacity: 1,
     cursor: readOnly || isFieldFocused ? 'default' : isDragging ? 'grabbing' : 'grab',
-    // Ensure images and content maintain size during drag
-    willChange: isDragging ? 'transform' : 'auto',
+    // Enable hardware acceleration - set willChange early for better performance (Canva-like)
+    willChange: isDragging || isHovered ? 'transform' : 'auto',
     transformOrigin: 'center center',
+    // Force GPU acceleration for buttery smooth dragging
+    backfaceVisibility: 'hidden',
+    perspective: 1000,
+    // Additional GPU optimizations
+    WebkitTransform: getTransform(), // Safari optimization
+    WebkitBackfaceVisibility: 'hidden',
+    // Ensure smooth rendering
+    imageRendering: 'auto',
   };
 
   // Separate style for the field content (without drag-related styles)
@@ -155,9 +170,20 @@ const DraggableField: React.FC<DraggableFieldProps> = ({
       ? '0 2px 8px rgba(59, 130, 246, 0.15)' 
       : 'none',
     // Disable transitions during drag to prevent image/content shrinking
+    // Use transform-only transitions for smoother performance
     transition: isDragging 
       ? 'none' 
       : 'background-color 0.2s ease, border-radius 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, padding 0.2s ease',
+    // Additional performance optimizations (Canva-level smoothness)
+    contain: 'layout style paint',
+    isolation: 'isolate',
+    // Prevent text selection during drag for smoother experience
+    WebkitUserSelect: readOnly || isFieldFocused ? 'auto' : 'none',
+    MozUserSelect: readOnly || isFieldFocused ? 'auto' : 'none',
+    // @ts-ignore - msUserSelect type definition is incomplete
+    msUserSelect: readOnly || isFieldFocused ? 'text' : 'none',
+    // Optimize compositing layer
+    transformStyle: 'preserve-3d',
   };
 
   const handleFieldFocus = () => {
@@ -258,7 +284,9 @@ const DraggableField: React.FC<DraggableFieldProps> = ({
       </div>
     </div>
   );
-};
+});
+
+DraggableField.displayName = 'DraggableField';
 
 export default DraggableField;
 

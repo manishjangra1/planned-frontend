@@ -35,35 +35,35 @@ export const BACKGROUND_COLORS: Record<BackgroundColorType, BackgroundColorOptio
   black: {
     id: 'black',
     name: 'Black',
-    color: '#000000',
+    color: '#0F172A',
     textColor: '#FFFFFF',
     description: 'Sophisticated black - modern and dignified'
   },
   gray: {
     id: 'gray',
     name: 'Gray',
-    color: '#9CA3AF',
-    textColor: '#FFFFFF',
+    color: '#F3F4F6',
+    textColor: '#1F2937',
     description: 'Neutral gray - professional and balanced'
   },
   blue: {
     id: 'blue',
     name: 'Blue',
-    color: '#93C5FD',
+    color: '#2563EB',
     textColor: '#FFFFFF',
     description: 'Calming blue - peaceful and serene'
   },
   'light-blue': {
     id: 'light-blue',
     name: 'Light Blue',
-    color: '#EAF2FF',
+    color: '#DBEAFE',
     textColor: '#1E3A8A',
     description: 'Soft light blue - gentle and comforting'
   },
   'emerald-green': {
     id: 'emerald-green',
     name: 'Emerald Green',
-    color: '#D1FAE5',
+    color: '#10B981',
     textColor: '#FFFFFF',
     description: 'Vibrant emerald green - natural and peaceful'
   },
@@ -77,28 +77,28 @@ export const BACKGROUND_COLORS: Record<BackgroundColorType, BackgroundColorOptio
   purple: {
     id: 'purple',
     name: 'Purple',
-    color: '#C7B8EA',
+    color: '#7C3AED',
     textColor: '#FFFFFF',
     description: 'Rich purple - regal and meaningful'
   },
   pink: {
     id: 'pink',
     name: 'Pink',
-    color: '#FBCFE8',
-    textColor: '#FFFFFF',
+    color: '#FCE7F3',
+    textColor: '#831843',
     description: 'Soft pink - tender and loving'
   },
   red: {
     id: 'red',
     name: 'Red',
-    color: '#F4C2C2',
+    color: '#EF4444',
     textColor: '#FFFFFF',
     description: 'Bold red - passionate and heartfelt'
   },
   'golden-yellow': {
     id: 'golden-yellow',
     name: 'Golden Yellow',
-    color: '#F6E7B7',
+    color: '#FACC15',
     textColor: '#78350F',
     description: 'Warm golden yellow - bright and celebratory'
   }

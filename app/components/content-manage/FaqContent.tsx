@@ -93,17 +93,51 @@ const AdminFAQContent = () => {
     };
     try {
       setLoading(true);
-      const response = pageId
-        ? await appServiceInstance.updateContentAdmin(pageId, payload)
+      
+      // If pageId is not set, try to fetch the page by slug first
+      let currentPageId = pageId;
+      if (!currentPageId) {
+        try {
+          const fetchResponse = await appServiceInstance.getContentDataBySlug('faq');
+          if (fetchResponse.status === 200 && fetchResponse.data?.data?.page?._id) {
+            currentPageId = fetchResponse.data.data.page._id;
+            setPageId(currentPageId);
+          }
+        } catch (fetchErr) {
+          // If fetch fails, we'll try to create (might be a new page)
+          console.log('No existing page found, will create new one');
+        }
+      }
+
+      const response = currentPageId
+        ? await appServiceInstance.updateContentAdmin(currentPageId, payload)
         : await appServiceInstance.addContentAdmin(payload);
 
       if (response.status === 200 || response.status === 201) {
         toast.success('FAQ content saved successfully!');
-        if (response.data?.data?._id) {
-          setPageId(response.data.data._id);
+        if (response.data?.data?._id || response.data?.data?.page?._id) {
+          const newPageId = response.data.data._id || response.data.data.page._id;
+          setPageId(newPageId);
         }
       } else {
-        toast.error(response?.data?.message || 'Failed to update FAQ content.');
+        const errorMessage = response?.data?.message || 'Failed to update FAQ content.';
+        toast.error(errorMessage);
+        // If error is about duplicate slug and we don't have pageId, try to fetch and update
+        if (errorMessage.includes('slug already exists') && !currentPageId) {
+          try {
+            const retryResponse = await appServiceInstance.getContentDataBySlug('faq');
+            if (retryResponse.status === 200 && retryResponse.data?.data?.page?._id) {
+              const existingPageId = retryResponse.data.data.page._id;
+              setPageId(existingPageId);
+              const updateResponse = await appServiceInstance.updateContentAdmin(existingPageId, payload);
+              if (updateResponse.status === 200) {
+                toast.success('FAQ content saved successfully!');
+              }
+            }
+          } catch (retryErr) {
+            console.error('Retry failed:', retryErr);
+          }
+        }
       }
     } catch (err: any) {
       console.error(err);

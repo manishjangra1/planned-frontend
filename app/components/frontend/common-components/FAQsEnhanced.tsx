@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useEffect, useState, useRef } from "react";
+import { useAppSelector } from "@/app/store/hooks";
+import { getUserInfoData } from "@/app/store/reducers/life.selector";
 import { 
   Search, 
   ChevronDown, 
@@ -246,6 +248,25 @@ const FAQsEnhanced = ({ data }: any) => {
   const [openItems, setOpenItems] = useState<Set<string>>(new Set());
   const [showSearch, setShowSearch] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const userInfo = useAppSelector(getUserInfoData);
+  
+  // Get user email for mailto link
+  const userEmail = userInfo?.email || '';
+  
+  // Generate mailto link with user's email pre-filled
+  const getEmailSupportLink = () => {
+    const supportEmail = 'support@mylifemystory.com';
+    const subject = encodeURIComponent('Support Request');
+    let body = 'Hello Support Team,\n\n';
+    
+    if (userEmail) {
+      body += `My Email: ${userEmail}\n\n`;
+    }
+    
+    body += 'I need help with the following:\n\n\n\nThank you!';
+    
+    return `mailto:${supportEmail}?subject=${subject}&body=${encodeURIComponent(body)}`;
+  };
 
   // Use provided data or default FAQs
   const faqData = data?.faqItems && data.faqItems.length > 0 
@@ -427,10 +448,13 @@ const FAQsEnhanced = ({ data }: any) => {
               Can't find the answer you're looking for? Our support team is here to help you 24/7
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <button className="flex items-center justify-center gap-2 px-8 py-4 bg-white text-[#425586] rounded-full font-bold hover:scale-105 transition-transform duration-300 shadow-lg">
+              <a
+                href={getEmailSupportLink()}
+                className="flex items-center justify-center gap-2 px-8 py-4 bg-white text-[#425586] rounded-full font-bold hover:scale-105 transition-transform duration-300 shadow-lg"
+              >
                 <Mail className="w-5 h-5" />
                 Email Support
-              </button>
+              </a>
               {/* <button className="flex items-center justify-center gap-2 px-8 py-4 bg-white/20 backdrop-blur text-white rounded-full font-bold border-2 border-white/50 hover:bg-white/30 transition-all duration-300">
                 <MessageCircle className="w-5 h-5" />
                 Live Chat

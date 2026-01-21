@@ -148,7 +148,16 @@ const ProfileSettings: React.FC = () => {
         } else {
           // 👇 Update profile image ID + URL directly after upload
           setProfileData((prev) => ({ ...prev, profileImageId: uploaded._id }));
-          setProfileImage(uploaded.downloadUrl);
+          // Ensure downloadUrl is properly formatted
+          const imageUrl = uploaded.downloadUrl;
+          if (imageUrl) {
+            const fixedUrl = imageUrl.startsWith('http') 
+              ? imageUrl 
+              : `${process.env.NEXT_PUBLIC_API_URL || ''}${imageUrl.startsWith('/') ? '' : '/'}${imageUrl}`;
+            setProfileImage(fixedUrl);
+          } else {
+            setProfileImage(null);
+          }
         }
       } else {
         toast.error(response?.data?.message || `Failed to upload ${isBannerUpload ? 'banner image' : 'profile image'}`);
@@ -213,7 +222,17 @@ const ProfileSettings: React.FC = () => {
           youtubeConsent: data?.youtubeConsent || false,
           youtubeConsentDate: data?.youtubeConsentDate || null,
         }));
-        setProfileImage(data?.profileImage?.downloadUrl || null);
+        // Ensure profile image URL is properly formatted
+        const profileImageUrl = data?.profileImage?.downloadUrl;
+        if (profileImageUrl) {
+          // Fix URL if it's relative or missing protocol
+          const fixedUrl = profileImageUrl.startsWith('http') 
+            ? profileImageUrl 
+            : `${process.env.NEXT_PUBLIC_API_URL || ''}${profileImageUrl.startsWith('/') ? '' : '/'}${profileImageUrl}`;
+          setProfileImage(fixedUrl);
+        } else {
+          setProfileImage(null);
+        }
         setBannerImages(data?.backgroundImages?.map((img: any) => img._id) || []);
       }
     } catch (error: any) {

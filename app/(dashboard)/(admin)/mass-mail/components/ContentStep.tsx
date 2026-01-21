@@ -264,7 +264,10 @@ const ContentStep: React.FC<ContentStepProps> = ({ formData, setFormData }) => {
     reader.onload = (event) => {
       const base64 = event.target?.result as string
       if (editor && base64) {
-        editor.chain().focus().setImage({ src: base64 }).run()
+        // Insert image - CSS will handle sizing constraints
+        editor.chain().focus().setImage({ 
+          src: base64
+        }).run()
       }
     }
     reader.readAsDataURL(file)
@@ -469,9 +472,14 @@ const ContentStep: React.FC<ContentStepProps> = ({ formData, setFormData }) => {
 
       {/* Email Body with Rich Text Editor */}
       <div>
-        <label className="block text-sm font-semibold text-gray-700 mb-2">
-          Email Body <span className="text-red-500">*</span>
-        </label>
+        <div className="flex items-center justify-between mb-2">
+          <label className="block text-sm font-semibold text-gray-700">
+            Email Body <span className="text-red-500">*</span>
+          </label>
+          <div className="text-xs text-blue-600 bg-blue-50 px-2 py-1 rounded">
+            <span className="font-medium">ℹ️ Note:</span> Images will be automatically converted to attachments
+          </div>
+        </div>
         
         {/* Ribbon Toolbar */}
         <div className="bg-gray-50 border border-gray-300 rounded-t-lg">
@@ -922,6 +930,7 @@ const ContentStep: React.FC<ContentStepProps> = ({ formData, setFormData }) => {
             height: auto;
             display: block;
             margin: 1em 0;
+            border-radius: 4px;
           }
         `}</style>
       </div>

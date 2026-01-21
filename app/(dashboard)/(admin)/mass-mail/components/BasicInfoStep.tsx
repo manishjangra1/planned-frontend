@@ -27,12 +27,14 @@ const BasicInfoStep: React.FC<BasicInfoStepProps> = ({
 }) => {
   const [stats, setStats] = useState({
     total: 0,
-    active: 0,
+    failed: 0,
     sent: 0,
     scheduled: 0,
   })
 
+  const [allCampaigns, setAllCampaigns] = useState<CampaignStatus[]>([])
   const [statusList, setStatusList] = useState<CampaignStatus[]>([])
+  const [showFailedOnly, setShowFailedOnly] = useState(false)
   const [loading, setLoading] = useState(true)
   const [currentPage, setCurrentPage] = useState(1)
   const itemsPerPage = 7
@@ -57,7 +59,7 @@ const BasicInfoStep: React.FC<BasicInfoStepProps> = ({
         const apiStats = statsResponse.data.data.stats
         setStats({
           total: apiStats.total || 0,
-          active: apiStats.active || 0,
+          failed: apiStats.failed || 0,
           sent: apiStats.sent || 0,
           scheduled: apiStats.scheduled || 0,
         })
@@ -78,7 +80,7 @@ const BasicInfoStep: React.FC<BasicInfoStepProps> = ({
             id: campaign.createdBy?._id || campaign.createdBy?.id,
           },
         }))
-        setStatusList(formattedCampaigns)
+        setAllCampaigns(formattedCampaigns)
       }
     } catch (error) {
       console.error("Error fetching mass mail data:", error)
@@ -166,6 +168,17 @@ const BasicInfoStep: React.FC<BasicInfoStepProps> = ({
     }
   }
 
+  // Filter campaigns based on showFailedOnly
+  useEffect(() => {
+    if (showFailedOnly) {
+      const failedCampaigns = allCampaigns.filter((campaign) => campaign.status === "failed")
+      setStatusList(failedCampaigns)
+    } else {
+      setStatusList(allCampaigns)
+    }
+    setCurrentPage(1) // Reset to first page when filter changes
+  }, [showFailedOnly, allCampaigns])
+
   return (
     <div className="space-y-6">
       {/* Stats Section */}
@@ -193,18 +206,35 @@ const BasicInfoStep: React.FC<BasicInfoStepProps> = ({
         </div>
         <div className="bg-gradient-to-br from-[#425586] to-[#7B68EE] rounded-lg p-4 text-white">
           <div className="flex items-center justify-between mb-2">
-            <CheckCircle className="w-5 h-5 opacity-80" />
+            <XCircle className="w-5 h-5 opacity-80" />
           </div>
-          <div className="text-2xl font-bold">{stats.active}</div>
-          <div className="text-sm opacity-90">Active</div>
+          <div className="text-2xl font-bold">{stats.failed}</div>
+          <div className="text-sm opacity-90">Failed</div>
         </div>
       </div>
 
       {/* Status List Section */}
       <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
         <div className="bg-gray-50 px-6 py-4 border-b border-gray-200">
-          <h3 className="text-lg font-semibold text-gray-800">Campaign Status</h3>
-          <p className="text-sm text-gray-600 mt-1">Recent campaign activities</p>
+          <div className="flex items-center justify-between">
+            <div>
+              <h3 className="text-lg font-semibold text-gray-800">Campaign Status</h3>
+              <p className="text-sm text-gray-600 mt-1">
+                {showFailedOnly ? "Failed campaigns only" : "Recent campaign activities"}
+              </p>
+            </div>
+            <div className="flex items-center gap-3">
+              <label className="flex items-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={showFailedOnly}
+                  onChange={(e) => setShowFailedOnly(e.target.checked)}
+                  className="w-4 h-4 text-red-600 border-gray-300 rounded focus:ring-red-500"
+                />
+                <span className="text-sm font-medium text-gray-700">Show Failed Only</span>
+              </label>
+            </div>
+          </div>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full">

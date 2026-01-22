@@ -30,11 +30,10 @@ const SenderStep: React.FC<SenderStepProps> = ({ formData, setFormData }) => {
             <input
               type="text"
               value={formData.senderName}
-              onChange={(e) =>
-                setFormData({ ...formData, senderName: e.target.value })
-              }
+              readOnly
+              disabled
               placeholder="Enter sender name"
-              className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#425586]/20 focus:border-[#425586] transition-all duration-200 placeholder:text-gray-400"
+              className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg bg-gray-50 text-gray-600 cursor-not-allowed transition-all duration-200 placeholder:text-gray-400"
             />
           </div>
         </div>
@@ -49,11 +48,10 @@ const SenderStep: React.FC<SenderStepProps> = ({ formData, setFormData }) => {
             <input
               type="email"
               value={formData.senderEmail}
-              onChange={(e) =>
-                setFormData({ ...formData, senderEmail: e.target.value })
-              }
+              readOnly
+              disabled
               placeholder="sender@example.com"
-              className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#425586]/20 focus:border-[#425586] transition-all duration-200 placeholder:text-gray-400"
+              className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg bg-gray-50 text-gray-600 cursor-not-allowed transition-all duration-200 placeholder:text-gray-400"
             />
           </div>
         </div>
@@ -68,16 +66,15 @@ const SenderStep: React.FC<SenderStepProps> = ({ formData, setFormData }) => {
             <input
               type="email"
               value={formData.replyTo}
-              onChange={(e) =>
-                setFormData({ ...formData, replyTo: e.target.value })
-              }
+              readOnly
+              disabled
               placeholder="reply@example.com"
-              className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#425586]/20 focus:border-[#425586] transition-all duration-200 placeholder:text-gray-400"
+              className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg bg-gray-50 text-gray-600 cursor-not-allowed transition-all duration-200 placeholder:text-gray-400"
             />
           </div>
           <p className="text-xs text-gray-400 mt-1.5 flex items-center gap-1.5 ml-5">
             <span className="w-1 h-1 rounded-full bg-gray-300"></span>
-            Leave empty to use sender email as reply-to
+            Configured via environment variables (.env file)
           </p>
         </div>
       </div>

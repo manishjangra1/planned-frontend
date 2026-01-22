@@ -99,61 +99,61 @@ export default function BankDetailsSection({
                 </Button>
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
                 {data.map((bank: any) => (
-                  <div key={bank._id} className="bg-gradient-to-br from-blue-50 to-blue-100/50 rounded-xl p-4 sm:p-5 border border-blue-200/50 hover:shadow-lg transition-all">
-                    <div className="flex items-start justify-between mb-3">
-                      <div>
-                        <h3 className="font-semibold text-gray-800 text-base sm:text-lg mb-1">{safeVaultField(bank.bankName) || "Bank Detail"}</h3>
-                        <p className="text-sm text-gray-600 capitalize">{safeVaultField(bank.accountType)}</p>
+                  <div key={bank._id} className="bg-gradient-to-br from-blue-50 to-blue-100/50 rounded-xl p-3 sm:p-4 border border-blue-200/50 hover:shadow-lg transition-all">
+                    <div className="flex items-start justify-between mb-2">
+                      <div className="flex-1 min-w-0">
+                        <h3 className="font-semibold text-gray-800 text-sm sm:text-base mb-0.5 truncate">{safeVaultField(bank.bankName) || "Bank Detail"}</h3>
+                        <p className="text-xs sm:text-sm text-gray-600 capitalize">{safeVaultField(bank.accountType)}</p>
                       </div>
-                      <div className="flex gap-1">
+                      <div className="flex gap-0.5 ml-2 flex-shrink-0">
                         <button 
                           onClick={() => router.push(`/vault/view/bank/${bank._id}`)}
-                          className="p-2 hover:bg-white/50 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                          className="p-1.5 hover:bg-white/50 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                           disabled={isLocked}
                           title="View details"
                         >
-                          <Eye className="w-4 h-4 text-gray-600" />
+                          <Eye className="w-3.5 h-3.5 text-gray-600" />
                         </button>
                         <button 
                           onClick={() => onEdit(bank)}
-                          className="p-2 hover:bg-white/50 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                          className="p-1.5 hover:bg-white/50 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                           disabled={isLocked}
                         >
-                          <Edit className="w-4 h-4 text-gray-600" />
+                          <Edit className="w-3.5 h-3.5 text-gray-600" />
                         </button>
                         <button 
                           onClick={() => onDelete(bank._id, getVaultField(bank.bankName, "Bank Detail"))}
-                          className="p-2 hover:bg-white/50 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                          className="p-1.5 hover:bg-white/50 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                           disabled={isLocked}
                         >
-                          <Trash2 className="w-4 h-4 text-red-600" />
+                          <Trash2 className="w-3.5 h-3.5 text-red-600" />
                         </button>
                       </div>
                     </div>
-                    <div className="space-y-2 text-sm">
-                      <div className="flex items-center gap-2">
-                        <span className="text-gray-600">Account Holder:</span>
-                        <span className="font-medium text-gray-800">{safeVaultField(bank.accountHolderName)}</span>
+                    <div className="space-y-1 text-xs sm:text-sm">
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        <span className="text-gray-600 whitespace-nowrap text-xs">Account Holder:</span>
+                        <span className="font-medium text-gray-800 truncate">{safeVaultField(bank.accountHolderName)}</span>
                       </div>
-                      <div className="flex items-center gap-2">
-                        <span className="text-gray-600">Account:</span>
-                        <span className="font-mono text-gray-800">{safeVaultField(bank.accountNumber)}</span>
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        <span className="text-gray-600 whitespace-nowrap text-xs">Account:</span>
+                        <span className="font-mono text-gray-800 truncate">{safeVaultField(bank.accountNumber)}</span>
                       </div>
                       {bank.ifscCode && safeVaultField(bank.ifscCode) && (
-                        <div className="flex items-center gap-2">
-                          <span className="text-gray-600">IFSC Code:</span>
-                          <span className="font-mono text-gray-800">{safeVaultField(bank.ifscCode)}</span>
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          <span className="text-gray-600 whitespace-nowrap text-xs">IFSC Code:</span>
+                          <span className="font-mono text-gray-800 truncate">{safeVaultField(bank.ifscCode)}</span>
                         </div>
                       )}
                       {bank.branchName && safeVaultField(bank.branchName) && (
-                        <div className="flex items-center gap-2">
-                          <span className="text-gray-600">Branch:</span>
-                          <span className="text-gray-800">{safeVaultField(bank.branchName)}</span>
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          <span className="text-gray-600 whitespace-nowrap text-xs">Branch:</span>
+                          <span className="text-gray-800 truncate">{safeVaultField(bank.branchName)}</span>
                         </div>
                       )}
-                      <div className="text-xs text-gray-500 mt-3">
+                      <div className="text-xs text-gray-500 mt-1.5 pt-1 border-t border-blue-200/30">
                         Last updated: {formatVaultDate(bank.updatedAt || bank.createdAt)}
                       </div>
                     </div>

@@ -1,5 +1,6 @@
 "use client"
 import React, { useState } from "react"
+import { useRouter } from "next/navigation"
 import { FormData } from "./types"
 import { steps } from "./constants"
 import ProgressIndicator from "./components/ProgressIndicator"
@@ -7,9 +8,10 @@ import StepContent from "./components/StepContent"
 import NavigationButtons from "./components/NavigationButtons"
 import BasicInfoStep from "./components/BasicInfoStep"
 import appServiceInstance from "@/app/services/AppServices"
-import { Plus, X } from "lucide-react"
+import { Plus, X, ArrowLeft } from "lucide-react"
 
 const MassMailPage = () => {
+  const router = useRouter()
   const [showCreateForm, setShowCreateForm] = useState(false)
   const [currentStep, setCurrentStep] = useState(0)
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -199,13 +201,22 @@ const MassMailPage = () => {
             {/* Header with Create Button */}
             <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6">
               <div className="flex items-center justify-between">
-                <div>
-                  <h1 className="text-2xl font-bold text-gray-800 mb-2">
-                    Mass Mail Campaigns
-                  </h1>
-                  <p className="text-sm text-gray-600">
-                    Manage and track your email campaigns
-                  </p>
+                <div className="flex items-center gap-4">
+                  <button
+                    onClick={() => router.back()}
+                    className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                    aria-label="Back"
+                  >
+                    <ArrowLeft className="w-5 h-5 text-gray-600" />
+                  </button>
+                  <div>
+                    <h1 className="text-2xl font-bold text-gray-800 mb-2">
+                      Mass Mail Campaigns
+                    </h1>
+                    <p className="text-sm text-gray-600">
+                      Manage and track your email campaigns
+                    </p>
+                  </div>
                 </div>
                 <button
                   onClick={() => setShowCreateForm(true)}
@@ -226,13 +237,22 @@ const MassMailPage = () => {
             {/* Header with Cancel Button */}
             <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6">
               <div className="flex items-center justify-between">
-                <div>
-                  <h1 className="text-2xl font-bold text-gray-800 mb-2">
-                    Create Mass Mail Campaign
-                  </h1>
-                  <p className="text-sm text-gray-600">
-                    Follow the steps below to create and send your email campaign
-                  </p>
+                <div className="flex items-center gap-4">
+                  <button
+                    onClick={() => router.back()}
+                    className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                    aria-label="Back"
+                  >
+                    <ArrowLeft className="w-5 h-5 text-gray-600" />
+                  </button>
+                  <div>
+                    <h1 className="text-2xl font-bold text-gray-800 mb-2">
+                      Create Mass Mail Campaign
+                    </h1>
+                    <p className="text-sm text-gray-600">
+                      Follow the steps below to create and send your email campaign
+                    </p>
+                  </div>
                 </div>
                 <button
                   onClick={handleCancelCreate}

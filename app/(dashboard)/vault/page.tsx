@@ -24,7 +24,7 @@ import VaultSection from "@/app/components/vault/sections/VaultSection";
 import SectionContent from "@/app/components/vault/sections/SectionContent";
 import UnlockDialog from "@/app/components/vault/dialogs/UnlockDialog";
 import SetPasswordDialog from "@/app/components/vault/dialogs/SetPasswordDialog";
-import { CreditCard, Home, Shield, Heart, Scale, Users } from "lucide-react";
+import { Building2, Home, Shield, Bandage, Gavel, Users } from "lucide-react";
 import vaultServiceInstance from "@/app/services/vaultService";
 import { getVaultField } from "@/app/utils/vaultDisplayHelper";
 
@@ -317,17 +317,17 @@ const VaultPage = () => {
   };
 
   const stats = [
-    { label: "Bank Accounts", value: bankDetailsHook.data.length, icon: CreditCard, color: "from-blue-500 to-blue-600" },
+    { label: "Bank Details", value: bankDetailsHook.data.length, icon: Building2, color: "from-blue-500 to-blue-600" },
     { label: "Properties", value: propertyDocumentsHook.data.length, icon: Home, color: "from-green-500 to-green-600" },
-    { label: "Insurance Policies", value: insurancePoliciesHook.data.length, icon: Shield, color: "from-purple-500 to-purple-600" },
-    { label: "Healthcare Docs", value: healthcareDirectivesHook.data.length, icon: Heart, color: "from-red-500 to-red-600" },
-    { label: "Legal Documents", value: legalFinancialInfoHook.data.length, icon: Scale, color: "from-amber-500 to-amber-600" },
-    { label: "Authorized Users", value: 0, icon: Users, color: "from-indigo-500 to-indigo-600" },
+    { label: "Insurance", value: insurancePoliciesHook.data.length, icon: Shield, color: "from-purple-500 to-purple-600" },
+    { label: "Healthcare", value: healthcareDirectivesHook.data.length, icon: Bandage, color: "from-red-500 to-red-600" },
+    { label: "Legal Docs", value: legalFinancialInfoHook.data.length, icon: Gavel, color: "from-orange-500 to-orange-600" },
+    { label: "Authorized", value: 0, icon: Users, color: "from-indigo-500 to-indigo-600" },
   ];
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#F9FAFB] via-[#F8FAFC] to-[#F1F5F9] p-3 sm:p-4 md:p-6">
-      <div className="max-w-7xl mx-auto">
+      <div className="">
         <VaultHeader 
           lockedSections={lockedSections} 
           onUnlockClick={handleUnlockClick}
@@ -337,11 +337,12 @@ const VaultPage = () => {
         <VaultSearch searchQuery={searchQuery} onSearchChange={setSearchQuery} />
 
         {/* Main Content */}
-        <div className="space-y-4 sm:space-y-6">
+        <div className="space-y-3 sm:space-y-4">
           {/* Bank Details Section */}
           <VaultSection
             title="Bank Details"
-            icon={CreditCard}
+            subtitle="Manage bank accounts and financial institutions"
+            icon={Building2}
             iconColor="from-blue-500 to-blue-600"
             isLocked={lockedSections.bank}
             isExpanded={expandedSections.bank}
@@ -351,7 +352,7 @@ const VaultPage = () => {
               setUnlockingSection("bank");
               setShowUnlockDialog(true);
             }}
-            addButtonText="Add Bank Details"
+            addButtonText="Add Details"
           >
             <SectionContent
               type="bank"
@@ -361,16 +362,17 @@ const VaultPage = () => {
               onEdit={(item) => handleEditItem(item, "bank")}
               onDelete={(id, name) => handleDeleteItem(id, "bank", name)}
               onAdd={() => handleAddItem("bank")}
-              emptyIcon={CreditCard}
-              emptyTitle="No bank details added"
-              emptyDescription="Add your bank account information securely"
-              addButtonText="Add Bank Details"
+              emptyIcon={Building2}
+              emptyTitle="No bank accounts linked yet"
+              emptyDescription="Start by adding your first bank account to securely store your financial information."
+              addButtonText="Link Bank Account"
             />
           </VaultSection>
 
           {/* Property Documents Section */}
           <VaultSection
             title="Property Documents"
+            subtitle="Real estate deeds, titles and registrations"
             icon={Home}
             iconColor="from-green-500 to-green-600"
             isLocked={lockedSections.property}
@@ -381,7 +383,7 @@ const VaultPage = () => {
               setUnlockingSection("property");
               setShowUnlockDialog(true);
             }}
-            addButtonText="Upload Document"
+            addButtonText="Upload File"
           >
             <SectionContent
               type="property"
@@ -392,15 +394,16 @@ const VaultPage = () => {
               onDelete={(id, name) => handleDeleteItem(id, "property", name)}
               onAdd={() => handleAddItem("property")}
               emptyIcon={Home}
-              emptyTitle="No property documents"
-              emptyDescription="Upload property deeds, titles, and related documents"
-              addButtonText="Upload Document"
+              emptyTitle="No property records found"
+              emptyDescription="Securely upload your property deeds, titles, and related documents for easy access."
+              addButtonText="Upload Property Deed"
             />
           </VaultSection>
 
           {/* Insurance Policies Section */}
           <VaultSection
             title="Insurance Policies"
+            subtitle="Life, Health, Vehicle and Asset insurance"
             icon={Shield}
             iconColor="from-purple-500 to-purple-600"
             isLocked={lockedSections.insurance}
@@ -422,16 +425,17 @@ const VaultPage = () => {
               onDelete={(id, name) => handleDeleteItem(id, "insurance", name)}
               onAdd={() => handleAddItem("insurance")}
               emptyIcon={Shield}
-              emptyTitle="No insurance policies"
-              emptyDescription="Add your insurance policy information"
-              addButtonText="Add Policy"
+              emptyTitle="Secure your future"
+              emptyDescription="Add your insurance policy details to keep all your coverage information in one secure place."
+              addButtonText="Add Policy Document"
             />
           </VaultSection>
 
           {/* Healthcare Directives Section */}
           <VaultSection
             title="Healthcare Directives"
-            icon={Heart}
+            subtitle="Living wills, healthcare proxies and medical directives"
+            icon={Bandage}
             iconColor="from-red-500 to-red-600"
             isLocked={lockedSections.healthcare}
             isExpanded={expandedSections.healthcare}
@@ -441,7 +445,7 @@ const VaultPage = () => {
               setUnlockingSection("healthcare");
               setShowUnlockDialog(true);
             }}
-            addButtonText="Upload Document"
+            addButtonText="Upload File"
           >
             <SectionContent
               type="healthcare"
@@ -451,17 +455,18 @@ const VaultPage = () => {
               onEdit={(item) => handleEditItem(item, "healthcare")}
               onDelete={(id, name) => handleDeleteItem(id, "healthcare", name)}
               onAdd={() => handleAddItem("healthcare")}
-              emptyIcon={Heart}
+              emptyIcon={Bandage}
               emptyTitle="No healthcare directives"
-              emptyDescription="Upload living wills, healthcare proxies, and medical directives"
-              addButtonText="Upload Document"
+              emptyDescription="Upload your living will, healthcare proxy, and medical directives to ensure your wishes are known."
+              addButtonText="Upload Healthcare Document"
             />
           </VaultSection>
 
           {/* Legal/Financial Information Section */}
           <VaultSection
             title="Legal/Financial Information"
-            icon={Scale}
+            subtitle="Wills, trusts, power of attorney and financial documents"
+            icon={Gavel}
             iconColor="from-amber-500 to-amber-600"
             isLocked={lockedSections.legal}
             isExpanded={expandedSections.legal}
@@ -481,10 +486,10 @@ const VaultPage = () => {
               onEdit={(item) => handleEditItem(item, "legal")}
               onDelete={(id, name) => handleDeleteItem(id, "legal", name)}
               onAdd={() => handleAddItem("legal")}
-              emptyIcon={Scale}
-              emptyTitle="No legal/financial documents"
-              emptyDescription="Store wills, trusts, power of attorney, and financial documents"
-              addButtonText="Add Document"
+              emptyIcon={Gavel}
+              emptyTitle="No legal documents"
+              emptyDescription="Store your wills, trusts, power of attorney, and other important legal documents securely."
+              addButtonText="Add Legal Document"
             />
           </VaultSection>
         </div>

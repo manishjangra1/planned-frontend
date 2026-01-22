@@ -6,8 +6,19 @@ import { Mail, FileText, Megaphone, Gift, Bell, Sparkles, X, Bold, Italic, Under
 import { useEditor, EditorContent } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import { TextStyle } from '@tiptap/extension-text-style'
+import { Extension } from '@tiptap/core'
 import Color from '@tiptap/extension-color'
 import TextAlign from '@tiptap/extension-text-align'
+
+// TypeScript declaration for fontSize commands
+declare module '@tiptap/core' {
+  interface Commands<ReturnType> {
+    fontSize: {
+      setFontSize: (size: string) => ReturnType
+      unsetFontSize: () => ReturnType
+    }
+  }
+}
 import UnderlineExtension from '@tiptap/extension-underline'
 import Subscript from '@tiptap/extension-subscript'
 import Superscript from '@tiptap/extension-superscript'
@@ -177,6 +188,69 @@ const HIGHLIGHT_COLORS = [
   "#FFA500", "#FFC0CB", "#90EE90", "#87CEEB", "#DDA0DD", "#F0E68C",
 ]
 
+// Custom FontSize extension - extends TextStyle to add fontSize attribute
+const FontSize = Extension.create({
+  name: 'fontSize',
+  addOptions() {
+    return {
+      types: ['textStyle'],
+    }
+  },
+  addGlobalAttributes() {
+    return [
+      {
+        types: this.options.types,
+        attributes: {
+          fontSize: {
+            default: null,
+            parseHTML: element => {
+              const fontSize = element.style.fontSize
+              if (!fontSize) return null
+              // Extract numeric value and unit, convert to pt format
+              const match = fontSize.match(/(\d+(?:\.\d+)?)(px|pt|em|rem)/)
+              if (match) {
+                const value = parseFloat(match[1])
+                const unit = match[2]
+                // Convert to pt if needed (approximate conversions)
+                if (unit === 'px') {
+                  return `${(value * 0.75).toFixed(0)}pt` // 1px ≈ 0.75pt
+                } else if (unit === 'em' || unit === 'rem') {
+                  return `${(value * 12).toFixed(0)}pt` // 1em ≈ 12pt (assuming 16px base)
+                }
+                return `${value.toFixed(0)}pt`
+              }
+              return null
+            },
+            renderHTML: attributes => {
+              if (!attributes.fontSize) {
+                return {}
+              }
+              return {
+                style: `font-size: ${attributes.fontSize}`,
+              }
+            },
+          },
+        },
+      },
+    ]
+  },
+  addCommands() {
+    return {
+      setFontSize: (fontSize: string) => ({ chain }) => {
+        return chain()
+          .setMark('textStyle', { fontSize })
+          .run()
+      },
+      unsetFontSize: () => ({ chain }) => {
+        return chain()
+          .setMark('textStyle', { fontSize: null })
+          .removeEmptyTextStyle()
+          .run()
+      },
+    }
+  },
+})
+
 const ContentStep: React.FC<ContentStepProps> = ({ formData, setFormData }) => {
   const [selectedTemplate, setSelectedTemplate] = useState<string | null>(null)
   const [showTemplates, setShowTemplates] = useState(true)
@@ -211,11 +285,10 @@ const ContentStep: React.FC<ContentStepProps> = ({ formData, setFormData }) => {
   const editor = useEditor({
     extensions: [
       StarterKit.configure({
-        heading: {
-          levels: [1, 2, 3, 4, 5, 6],
-        },
+        heading: false,
       }),
       TextStyle,
+      FontSize,
       Color,
       TextAlign.configure({
         types: ['heading', 'paragraph'],
@@ -230,6 +303,9 @@ const ContentStep: React.FC<ContentStepProps> = ({ formData, setFormData }) => {
       Image.configure({
         inline: true,
         allowBase64: true,
+        HTMLAttributes: {
+          class: 'editor-image',
+        },
       }),
     ],
     content: formData.emailBody || '',
@@ -264,10 +340,32 @@ const ContentStep: React.FC<ContentStepProps> = ({ formData, setFormData }) => {
     reader.onload = (event) => {
       const base64 = event.target?.result as string
       if (editor && base64) {
-        // Insert image - CSS will handle sizing constraints
-        editor.chain().focus().setImage({ 
-          src: base64
-        }).run()
+        // Create image element to get dimensions (use document.createElement to avoid conflict with TipTap Image import)
+        const img = document.createElement('img')
+        img.onload = () => {
+          // Calculate dimensions maintaining aspect ratio, max 400px width
+          let width = img.naturalWidth
+          let height = img.naturalHeight
+          const maxWidth = 400
+          const maxHeight = 300
+          
+          if (width > maxWidth) {
+            height = (height * maxWidth) / width
+            width = maxWidth
+          }
+          if (height > maxHeight) {
+            width = (width * maxHeight) / height
+            height = maxHeight
+          }
+          
+          // Insert image with size constraints
+          editor.chain().focus().setImage({ 
+            src: base64,
+            width: Math.round(width),
+            height: Math.round(height)
+          }).run()
+        }
+        img.src = base64
       }
     }
     reader.readAsDataURL(file)
@@ -476,9 +574,9 @@ const ContentStep: React.FC<ContentStepProps> = ({ formData, setFormData }) => {
           <label className="block text-sm font-semibold text-gray-700">
             Email Body <span className="text-red-500">*</span>
           </label>
-          <div className="text-xs text-blue-600 bg-blue-50 px-2 py-1 rounded">
+          {/* <div className="text-xs text-blue-600 bg-blue-50 px-2 py-1 rounded">
             <span className="font-medium">ℹ️ Note:</span> Images will be automatically converted to attachments
-          </div>
+          </div> */}
         </div>
         
         {/* Ribbon Toolbar */}
@@ -604,7 +702,12 @@ const ContentStep: React.FC<ContentStepProps> = ({ formData, setFormData }) => {
                         key={size}
                         type="button"
                         onClick={() => {
-                          editor.chain().focus().setMark('textStyle', { fontSize: `${size}pt` }).run()
+                          if (editor && editor.commands && typeof editor.commands.setFontSize === 'function') {
+                            editor.chain().focus().setFontSize(`${size}pt`).run()
+                          } else {
+                            // Fallback: use setMark directly
+                            editor.chain().focus().setMark('textStyle', { fontSize: `${size}pt` }).run()
+                          }
                           setShowFontSize(false)
                         }}
                         className="w-full px-3 py-1 text-left hover:bg-gray-100"
@@ -691,37 +794,69 @@ const ContentStep: React.FC<ContentStepProps> = ({ formData, setFormData }) => {
               <div className="relative text-color-dropdown">
                 <button
                   type="button"
-                  onClick={() => setShowTextColor(!showTextColor)}
-                  className="p-1.5 border border-gray-300 rounded hover:bg-gray-200 flex items-center"
+                  onClick={() => {
+                    setShowTextColor(!showTextColor)
+                    setShowHighlightColor(false)
+                  }}
+                  className="p-1.5 border border-gray-300 rounded hover:bg-gray-200 flex items-center justify-center relative"
                   title="Text Color"
                 >
-                  <Type className="w-4 h-4" style={{ color: editor.getAttributes('textStyle').color || '#000000' }} />
+                  <div className="relative">
+                    <Type className="w-4 h-4" />
+                    <div
+                      className="absolute bottom-0 left-0 right-0 h-1 rounded-sm"
+                      style={{ 
+                        backgroundColor: editor.getAttributes('textStyle').color || '#000000',
+                        borderTop: '1px solid rgba(0,0,0,0.1)'
+                      }}
+                    />
+                  </div>
                 </button>
                 {showTextColor && (
-                  <div className="absolute top-full left-0 mt-1 bg-white border border-gray-300 rounded shadow-lg z-50 p-2">
-                    <div className="grid grid-cols-6 gap-1">
-                      {TEXT_COLORS.map((color) => (
-                        <button
-                          key={color}
-                          type="button"
-                          onClick={() => {
-                            editor.chain().focus().setColor(color).run()
-                            setShowTextColor(false)
-                          }}
-                          className="w-6 h-6 rounded border border-gray-300 hover:scale-110 transition-transform"
-                          style={{ backgroundColor: color }}
-                          title={color}
-                        />
-                      ))}
+                  <div className="absolute top-full left-0 mt-1 bg-white border border-gray-300 rounded shadow-lg z-50 p-3 min-w-[200px]">
+                    <div className="text-xs font-semibold text-gray-700 mb-2">Text Color</div>
+                    <div className="grid grid-cols-6 gap-1.5 mb-3">
+                      {TEXT_COLORS.map((color) => {
+                        const isActive = editor.getAttributes('textStyle').color === color
+                        return (
+                          <button
+                            key={color}
+                            type="button"
+                            onClick={() => {
+                              editor.chain().focus().setColor(color).run()
+                              setShowTextColor(false)
+                            }}
+                            className={`w-7 h-7 rounded border-2 transition-all hover:scale-110 ${
+                              isActive ? 'border-blue-500 ring-2 ring-blue-200' : 'border-gray-300 hover:border-gray-400'
+                            }`}
+                            style={{ backgroundColor: color }}
+                            title={color}
+                          />
+                        )
+                      })}
                     </div>
-                    <input
-                      type="color"
-                      onChange={(e) => {
-                        editor.chain().focus().setColor(e.target.value).run()
-                        setShowTextColor(false)
-                      }}
-                      className="w-full mt-2 h-8 rounded border border-gray-300"
-                    />
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="color"
+                        value={editor.getAttributes('textStyle').color || '#000000'}
+                        onChange={(e) => {
+                          editor.chain().focus().setColor(e.target.value).run()
+                        }}
+                        className="w-full h-8 rounded border border-gray-300 cursor-pointer"
+                        title="Custom Color"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          editor.chain().focus().unsetColor().run()
+                          setShowTextColor(false)
+                        }}
+                        className="px-2 py-1 text-xs text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded border border-gray-300"
+                        title="Remove Color"
+                      >
+                        Clear
+                      </button>
+                    </div>
                   </div>
                 )}
               </div>
@@ -730,28 +865,68 @@ const ContentStep: React.FC<ContentStepProps> = ({ formData, setFormData }) => {
               <div className="relative highlight-color-dropdown">
                 <button
                   type="button"
-                  onClick={() => setShowHighlightColor(!showHighlightColor)}
-                  className="p-1.5 border border-gray-300 rounded hover:bg-gray-200 flex items-center"
+                  onClick={() => {
+                    setShowHighlightColor(!showHighlightColor)
+                    setShowTextColor(false)
+                  }}
+                  className="p-1.5 border border-gray-300 rounded hover:bg-gray-200 flex items-center justify-center relative"
                   title="Highlight Color"
                 >
-                  <Paintbrush className="w-4 h-4" />
+                  <div className="relative">
+                    <Paintbrush className="w-4 h-4" />
+                    <div
+                      className="absolute bottom-0 left-0 right-0 h-1 rounded-sm"
+                      style={{ 
+                        backgroundColor: editor.getAttributes('highlight').color || 'transparent',
+                        borderTop: editor.getAttributes('highlight').color ? '1px solid rgba(0,0,0,0.1)' : 'none'
+                      }}
+                    />
+                  </div>
                 </button>
                 {showHighlightColor && (
-                  <div className="absolute top-full left-0 mt-1 bg-white border border-gray-300 rounded shadow-lg z-50 p-2">
-                    <div className="grid grid-cols-6 gap-1">
-                      {HIGHLIGHT_COLORS.map((color) => (
-                        <button
-                          key={color}
-                          type="button"
-                          onClick={() => {
-                            editor.chain().focus().toggleHighlight({ color }).run()
-                            setShowHighlightColor(false)
-                          }}
-                          className="w-6 h-6 rounded border border-gray-300 hover:scale-110 transition-transform"
-                          style={{ backgroundColor: color }}
-                          title={color}
-                        />
-                      ))}
+                  <div className="absolute top-full left-0 mt-1 bg-white border border-gray-300 rounded shadow-lg z-50 p-3 min-w-[200px]">
+                    <div className="text-xs font-semibold text-gray-700 mb-2">Highlight Color</div>
+                    <div className="grid grid-cols-6 gap-1.5 mb-3">
+                      {HIGHLIGHT_COLORS.map((color) => {
+                        const isActive = editor.getAttributes('highlight').color === color
+                        return (
+                          <button
+                            key={color}
+                            type="button"
+                            onClick={() => {
+                              editor.chain().focus().toggleHighlight({ color }).run()
+                              setShowHighlightColor(false)
+                            }}
+                            className={`w-7 h-7 rounded border-2 transition-all hover:scale-110 ${
+                              isActive ? 'border-blue-500 ring-2 ring-blue-200' : 'border-gray-300 hover:border-gray-400'
+                            }`}
+                            style={{ backgroundColor: color }}
+                            title={color}
+                          />
+                        )
+                      })}
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="color"
+                        value={editor.getAttributes('highlight').color || '#FFFF00'}
+                        onChange={(e) => {
+                          editor.chain().focus().toggleHighlight({ color: e.target.value }).run()
+                        }}
+                        className="w-full h-8 rounded border border-gray-300 cursor-pointer"
+                        title="Custom Highlight Color"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          editor.chain().focus().unsetHighlight().run()
+                          setShowHighlightColor(false)
+                        }}
+                        className="px-2 py-1 text-xs text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded border border-gray-300"
+                        title="Remove Highlight"
+                      >
+                        Clear
+                      </button>
                     </div>
                   </div>
                 )}
@@ -864,39 +1039,6 @@ const ContentStep: React.FC<ContentStepProps> = ({ formData, setFormData }) => {
                 <File className="w-4 h-4" />
               </button>
 
-              <div className="w-px h-6 bg-gray-300" />
-
-              {/* Headings */}
-              <button
-                type="button"
-                onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}
-                className={`p-1.5 rounded transition-colors ${
-                  editor.isActive('heading', { level: 1 }) ? 'bg-gray-300' : 'hover:bg-gray-200'
-                }`}
-                title="Heading 1"
-              >
-                <span className="text-xs font-bold">H1</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
-                className={`p-1.5 rounded transition-colors ${
-                  editor.isActive('heading', { level: 2 }) ? 'bg-gray-300' : 'hover:bg-gray-200'
-                }`}
-                title="Heading 2"
-              >
-                <span className="text-xs font-bold">H2</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}
-                className={`p-1.5 rounded transition-colors ${
-                  editor.isActive('heading', { level: 3 }) ? 'bg-gray-300' : 'hover:bg-gray-200'
-                }`}
-                title="Heading 3"
-              >
-                <span className="text-xs font-bold">H3</span>
-              </button>
             </div>
           </div>
         </div>
@@ -915,9 +1057,6 @@ const ContentStep: React.FC<ContentStepProps> = ({ formData, setFormData }) => {
           .ProseMirror p {
             margin: 0.5em 0;
           }
-          .ProseMirror h1, .ProseMirror h2, .ProseMirror h3 {
-            margin: 0.5em 0;
-          }
           .ProseMirror ul, .ProseMirror ol {
             padding-left: 1.5em;
             margin: 0.5em 0;
@@ -925,12 +1064,18 @@ const ContentStep: React.FC<ContentStepProps> = ({ formData, setFormData }) => {
           .ProseMirror [style*="font-size"] {
             display: inline;
           }
-          .ProseMirror img {
-            max-width: 100%;
-            height: auto;
+          .ProseMirror img,
+          .ProseMirror img.editor-image {
+            max-width: 400px !important;
+            max-height: 300px !important;
+            width: auto !important;
+            height: auto !important;
             display: block;
-            margin: 1em 0;
-            border-radius: 4px;
+            margin: 1em auto;
+            border-radius: 8px;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            object-fit: contain;
           }
         `}</style>
       </div>

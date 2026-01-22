@@ -6,8 +6,9 @@ import { toast } from 'sonner';
 import { 
   Loader2, CheckCircle, XCircle, Clock, AlertCircle, Search, Filter,
   Mail, MoreVertical, ChevronLeft, ChevronRight,
-  FileX, TrendingUp, TrendingDown
+  FileX, TrendingUp, TrendingDown, Eye
 } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -26,9 +27,11 @@ interface FinancialAdvisorInvitation {
   invitationStatus: 'pending' | 'accepted' | 'rejected';
   invitationToken?: string | null;
   invitationExpires?: string | null;
+  scheduledDateTime?: string | null;
 }
 
 const FinancialAdvisorRequestsPage: React.FC = () => {
+  const router = useRouter();
   const userInfo = useAppSelector(getUserInfoData);
   const [loading, setLoading] = useState(false);
   const [invitations, setInvitations] = useState<FinancialAdvisorInvitation[]>([]);
@@ -66,7 +69,8 @@ const FinancialAdvisorRequestsPage: React.FC = () => {
           legacyCreatorEmail: invitation.legacyCreatorEmail,
           invitationStatus: invitation.status,
           invitationToken: invitation.invitationToken,
-          invitationExpires: invitation.invitationExpires
+          invitationExpires: invitation.invitationExpires,
+          scheduledDateTime: invitation.scheduledDateTime
         }));
         setInvitations(transformedData);
       } else {
@@ -160,6 +164,12 @@ const FinancialAdvisorRequestsPage: React.FC = () => {
     if (!expiryDate) return null;
     const days = dayjs(expiryDate).diff(dayjs(), 'day');
     return days > 0 ? `${days} Days` : 'Expired';
+  };
+
+  // Format sending date
+  const formatSendingDate = (date: string | null | undefined) => {
+    if (!date) return null;
+    return dayjs(date).format('MMM DD, YYYY');
   };
 
   // Get user initials for avatar
@@ -344,7 +354,7 @@ const FinancialAdvisorRequestsPage: React.FC = () => {
                       STATUS
                     </th>
                     <th className="px-6 py-4 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
-                      EXPIRES IN
+                      INVITATION DATE
                     </th>
                     <th className="px-6 py-4 text-center text-xs font-semibold text-gray-700 uppercase tracking-wider">
                       ACTIONS
@@ -405,8 +415,8 @@ const FinancialAdvisorRequestsPage: React.FC = () => {
                             </span>
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap">
-                            {displayStatus === 'pending' && daysUntilExpiry ? (
-                              <span className="text-sm text-gray-700">{daysUntilExpiry}</span>
+                            {formatSendingDate(invitation.scheduledDateTime) ? (
+                              <span className="text-sm text-gray-700">{formatSendingDate(invitation.scheduledDateTime)}</span>
                             ) : (
                               <span className="text-sm text-gray-400">—</span>
                             )}
@@ -434,9 +444,19 @@ const FinancialAdvisorRequestsPage: React.FC = () => {
                                 </button>
                               </div>
                             ) : (
-                              <button className="p-1.5 hover:bg-gray-100 rounded transition-colors">
-                                <MoreVertical className="w-4 h-4 text-gray-400" />
-                              </button>
+                              <div className="flex items-center justify-center gap-2">
+                                <button
+                                  onClick={() => router.push('/financial-advisor-requests/demo-vault')}
+                                  className="px-4 py-1.5 bg-blue-600 text-white text-xs font-semibold rounded hover:bg-blue-700 transition-colors flex items-center gap-1.5"
+                                  title="View Details"
+                                >
+                                  <Eye className="w-3.5 h-3.5" />
+                                  Details
+                                </button>
+                                {/* <button className="p-1.5 hover:bg-gray-100 rounded transition-colors">
+                                  <MoreVertical className="w-4 h-4 text-gray-400" />
+                                </button> */}
+                              </div>
                             )}
                           </td>
                         </motion.tr>

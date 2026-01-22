@@ -80,6 +80,8 @@ export const useMediaManagement = () => {
   const [capturedFile, setCapturedFile] = useState(null);
   const [page, setPage] = useState<number>(1);
   const limit = 8; // Set to 8 items per page to better fill the grid (4 columns x 2 rows on xl screens)
+  // Use a high limit when fetching all items for client-side pagination
+  const fetchLimit = 1000; // Fetch all items for client-side filtering and pagination
 
   const [allLoading, setAllLoading] = useState<LoadingState>({
     uploadLoading: false,
@@ -214,9 +216,11 @@ export const useMediaManagement = () => {
   const getAllMedia = async (dates?: { startDate?: string; endDate?: string; searchTerm?: string }) => {
     setAllLoading((prev) => ({ ...prev, fetchLoading: true }));
     try {
+      // Fetch all items (or a large number) for client-side filtering and pagination
+      // This ensures we have all items available when filtering by tab
       const params: any = {
-        page,
-        limit,
+        page: 1, // Always fetch from page 1
+        limit: fetchLimit, // Fetch all items at once
         startDate: dates?.startDate || null,
         endDate: dates?.endDate || null,
         search: dates?.searchTerm || null

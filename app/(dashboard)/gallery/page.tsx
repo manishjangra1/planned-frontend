@@ -113,16 +113,21 @@ const Page = () => {
     setFilters(params);
   };
 
+  // Reset page to 1 when tab or filters change
+  useEffect(() => {
+    setPage(1);
+  }, [activeTab, filters.searchTerm, filters.startDate, filters.endDate]);
+
   useEffect(() => {
     getAllMedia(filters);
-  }, [filters.searchTerm, filters.startDate, filters.endDate, activeTab, page]);
+  }, [filters.searchTerm, filters.startDate, filters.endDate, activeTab]);
 
   useEffect(() => {
     setIsMounted(true);
     if (!allLoading.uploadLoading) {
       getAllMedia();
     }
-  }, [allLoading.uploadLoading, activeTab, page]);
+  }, [allLoading.uploadLoading, activeTab]);
 
   useEffect(() => {
     if (!isSelectContentDialogOpen) {
@@ -444,13 +449,15 @@ const Page = () => {
               // setUpdateData={setUpdateData}
               setSelectedMediaId={setSelectedMediaId}
               setOpenDeleteDialog={setOpenDeleteDialog}
+              page={page}
+              itemsPerPage={8}
               // uploadingItems={uploadingItems}
             />
 
             <Pagination
               page={page}
               setPage={setPage}
-              hasMore={allMedia.length >= 8}
+              hasMore={filteredMedia.length > page * 8}
             />
           </>
         )}

@@ -14,6 +14,8 @@ interface MediaGalleryProps {
   activeTab: string;
   setSelectedMediaId: (id: string) => void;
   setOpenDeleteDialog: any;
+  page: number;
+  itemsPerPage?: number;
 }
 
 const MediaGallery: React.FC<MediaGalleryProps> = ({
@@ -21,6 +23,8 @@ const MediaGallery: React.FC<MediaGalleryProps> = ({
   activeTab,
   setSelectedMediaId,
   setOpenDeleteDialog,
+  page,
+  itemsPerPage = 4,
 }) => {
   const [openDialog, setOpenDialog] = useState(false);
   const [selectedItem, setSelectedItem] = useState<MediaItem | null>(null);
@@ -39,10 +43,15 @@ const MediaGallery: React.FC<MediaGalleryProps> = ({
     ? allMedia 
     : allMedia.filter((item) => item?.fileType === activeTab);
 
+  // Paginate: show only 4 items per page (1 row of 4 cards)
+  const startIndex = (page - 1) * itemsPerPage;
+  const endIndex = startIndex + itemsPerPage;
+  const paginatedMedia = filteredMedia.slice(startIndex, endIndex);
+
   return (
     <>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
-        {filteredMedia.map((item) => (
+        {paginatedMedia.map((item) => (
           <div key={item._id} className="group relative">
             {(activeTab === "image" || (activeTab === "" && item.fileType === "image")) && (
               <ImageCard

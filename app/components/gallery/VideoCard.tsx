@@ -23,12 +23,12 @@ const VideoCard: React.FC<VideoCardProps> = ({ item, onClick, onDelete }) => {
 
   return (
     <div
-      className="rounded-lg sm:rounded-xl lg:rounded-2xl overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02] cursor-pointer h-full"
+      className="bg-white rounded-lg sm:rounded-xl lg:rounded-2xl flex flex-col overflow-hidden shadow-lg h-full hover:shadow-xl transition-all duration-300 hover:scale-[1.02] cursor-pointer"
       onClick={onClick}
     >
-      <div className="h-32 sm:h-40 lg:h-48 xl:h-64 bg-gradient-to-br from-red-200 to-pink-200 flex items-center justify-center relative">
+      <div className="h-32 sm:h-40 lg:h-48 bg-gradient-to-br from-red-200 to-pink-200 flex justify-center items-center overflow-hidden relative">
         {item?.downloadUrl ? (
-          <div className="relative w-full h-full group-hover:scale-105 transition-transform duration-500">
+          <div className="relative w-full h-full">
             <video
               src={item.downloadUrl}
               preload="metadata"
@@ -51,8 +51,8 @@ const VideoCard: React.FC<VideoCardProps> = ({ item, onClick, onDelete }) => {
         )}
       </div>
 
-      <div className="p-3 sm:p-4 bg-white">
-        <h3 className="font-semibold text-sm sm:text-base text-gray-800 mb-2 line-clamp-1 [overflow-wrap:anywhere]">
+      <div className="p-3 sm:p-4 bg-white mt-auto">
+        <h3 className="font-semibold text-sm sm:text-base lg:text-[18px] text-gray-800 mb-2 [overflow-wrap:anywhere] line-clamp-1">
           {item.title}
         </h3>
 

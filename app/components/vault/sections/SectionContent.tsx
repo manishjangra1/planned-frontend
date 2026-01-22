@@ -86,7 +86,7 @@ export default function SectionContent({
   const renderBankContent = () => (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
       {data.map((bank: any) => (
-        <div key={bank._id} className="bg-gradient-to-br from-blue-50 to-blue-100/50 rounded-xl p-3 sm:p-4 border border-blue-200/50 hover:shadow-lg transition-all">
+        <div key={bank._id} className="bg-white rounded-xl p-3 sm:p-4 border border-gray-200 shadow-sm hover:shadow-md hover:border-gray-300 transition-all">
           <div className="flex items-start justify-between mb-2">
             <div className="flex-1 min-w-0">
               <h3 className="font-semibold text-gray-800 text-sm sm:text-base mb-0.5 truncate">{safeVaultField(bank.bankName) || "Bank Detail"}</h3>
@@ -138,7 +138,7 @@ export default function SectionContent({
                 <span className="text-gray-800 truncate">{safeVaultField(bank.branchName)}</span>
               </div>
             )}
-            <div className="text-xs text-gray-500 mt-1.5 pt-1 border-t border-blue-200/30">
+            <div className="text-xs text-gray-500 mt-1.5 pt-1 border-t border-gray-200">
               Last updated: {formatVaultDate(bank.updatedAt || bank.createdAt)}
             </div>
           </div>
@@ -150,7 +150,7 @@ export default function SectionContent({
   const renderPropertyContent = () => (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
       {data.map((doc: any) => (
-        <div key={doc._id} className="bg-gradient-to-br from-green-50 to-green-100/50 rounded-xl p-3 sm:p-4 border border-green-200/50 hover:shadow-lg transition-all">
+        <div key={doc._id} className="bg-white rounded-xl p-3 sm:p-4 border border-gray-200 shadow-sm hover:shadow-md hover:border-gray-300 transition-all">
           <div className="flex items-start justify-between mb-2">
             <div className="flex-1 min-w-0">
               <h3 className="font-semibold text-gray-800 text-sm sm:text-base mb-0.5 capitalize truncate">{safeVaultField(doc.propertyType) || "Property Document"}</h3>
@@ -185,7 +185,7 @@ export default function SectionContent({
               </button>
             </div>
           </div>
-          <div className="text-xs text-gray-500 mt-1.5 pt-1 border-t border-green-200/30">
+          <div className="text-xs text-gray-500 mt-1.5 pt-1 border-t border-gray-200">
             Uploaded: {formatVaultDate(doc.createdAt)}
           </div>
         </div>
@@ -196,7 +196,7 @@ export default function SectionContent({
   const renderInsuranceContent = () => (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
       {data.map((policy: any) => (
-        <div key={policy._id} className="bg-gradient-to-br from-purple-50 to-purple-100/50 rounded-xl p-3 sm:p-4 border border-purple-200/50 hover:shadow-lg transition-all">
+        <div key={policy._id} className="bg-white rounded-xl p-3 sm:p-4 border border-gray-200 shadow-sm hover:shadow-md hover:border-gray-300 transition-all">
           <div className="flex items-start justify-between mb-2">
             <div className="flex-1 min-w-0">
               <h3 className="font-semibold text-gray-800 text-sm sm:text-base mb-0.5 capitalize truncate">{safeVaultField(policy.policyType) || "Insurance Policy"}</h3>
@@ -253,7 +253,7 @@ export default function SectionContent({
   const renderHealthcareContent = () => (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
       {data.map((directive: any) => (
-        <div key={directive._id} className="bg-gradient-to-br from-red-50 to-red-100/50 rounded-xl p-3 sm:p-4 border border-red-200/50 hover:shadow-lg transition-all">
+        <div key={directive._id} className="bg-white rounded-xl p-3 sm:p-4 border border-gray-200 shadow-sm hover:shadow-md hover:border-gray-300 transition-all">
           <div className="flex items-start justify-between mb-2">
             <div className="flex-1 min-w-0">
               <h3 className="font-semibold text-gray-800 text-sm sm:text-base mb-0.5 capitalize truncate">{safeVaultField(directive.directiveType)?.replace('_', ' ') || "Healthcare Directive"}</h3>
@@ -288,7 +288,7 @@ export default function SectionContent({
               </button>
             </div>
           </div>
-          <div className="text-xs text-gray-500 mt-1.5 pt-1 border-t border-red-200/30">
+          <div className="text-xs text-gray-500 mt-1.5 pt-1 border-t border-gray-200">
             Uploaded: {formatVaultDate(directive.createdAt)}
           </div>
         </div>
@@ -299,7 +299,7 @@ export default function SectionContent({
   const renderLegalContent = () => (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
       {data.map((item: any) => (
-        <div key={item._id} className="bg-gradient-to-br from-amber-50 to-amber-100/50 rounded-xl p-3 sm:p-4 border border-amber-200/50 hover:shadow-lg transition-all">
+        <div key={item._id} className="bg-white rounded-xl p-3 sm:p-4 border border-gray-200 shadow-sm hover:shadow-md hover:border-gray-300 transition-all">
           <div className="flex items-start justify-between mb-2">
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-1.5 mb-1">
@@ -341,7 +341,7 @@ export default function SectionContent({
               </button>
             </div>
           </div>
-          <div className="text-xs text-gray-500 mt-1.5 pt-1 border-t border-amber-200/30">
+          <div className="text-xs text-gray-500 mt-1.5 pt-1 border-t border-gray-200">
             Added: {formatVaultDate(item.createdAt)}
           </div>
         </div>

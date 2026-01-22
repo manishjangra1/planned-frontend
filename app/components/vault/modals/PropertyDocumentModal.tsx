@@ -141,8 +141,9 @@ const PropertyDocumentModal: React.FC<PropertyDocumentModalProps> = ({
         },
       }}
     >
-      <div className="p-4 sm:p-6 md:p-8 max-h-[90vh] overflow-y-auto">
-        <div className="flex items-center justify-between mb-6">
+      <div className="flex flex-col max-h-[90vh]">
+        {/* Fixed Header */}
+        <div className="flex items-center justify-between p-4 sm:p-6 md:p-8 pb-4 border-b border-gray-200 shrink-0 bg-white">
           <h3 className="text-xl sm:text-2xl font-bold text-gray-800">
             {editingItem ? "Edit Property Document" : "Upload Property Document"}
           </h3>
@@ -154,7 +155,9 @@ const PropertyDocumentModal: React.FC<PropertyDocumentModalProps> = ({
           </button>
         </div>
 
-        <div className="space-y-4 sm:space-y-6">
+        {/* Scrollable Content */}
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6 md:p-8">
+          <div className="space-y-4 sm:space-y-6">
           {!editingItem && (
             <div>
               <FileUpload
@@ -170,91 +173,73 @@ const PropertyDocumentModal: React.FC<PropertyDocumentModalProps> = ({
             </div>
           )}
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Property Type *
-            </label>
-            <select
-              value={formData.propertyType}
-              onChange={(e) => handleInputChange("propertyType", e.target.value)}
-              className={`w-full px-4 py-3 bg-blue-50/40 border ${
-                errors.propertyType ? "border-red-400" : "border-gray-200"
-              } rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500`}
-            >
-              <option value="">Select property type</option>
-              <option value="residential">Residential</option>
-              <option value="commercial">Commercial</option>
-              <option value="land">Land</option>
-              <option value="industrial">Industrial</option>
-              <option value="other">Other</option>
-            </select>
-            {errors.propertyType && (
-              <p className="mt-1 text-sm text-red-600 flex items-center gap-1">
-                <AlertCircle className="w-4 h-4" />
-                {errors.propertyType}
-              </p>
-            )}
+          {/* Row 1: Property Type | Document Type */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Property Type *
+              </label>
+              <select
+                value={formData.propertyType}
+                onChange={(e) => handleInputChange("propertyType", e.target.value)}
+                className={`w-full px-4 py-3 bg-blue-50/40 border ${
+                  errors.propertyType ? "border-red-400" : "border-gray-200"
+                } rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500`}
+              >
+                <option value="">Select property type</option>
+                <option value="residential">Residential</option>
+                <option value="commercial">Commercial</option>
+                <option value="land">Land</option>
+                <option value="industrial">Industrial</option>
+                <option value="other">Other</option>
+              </select>
+              {errors.propertyType && (
+                <p className="mt-1 text-sm text-red-600 flex items-center gap-1">
+                  <AlertCircle className="w-4 h-4" />
+                  {errors.propertyType}
+                </p>
+              )}
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Document Type *
+              </label>
+              <select
+                value={formData.documentType}
+                onChange={(e) => handleInputChange("documentType", e.target.value)}
+                className={`w-full px-4 py-3 bg-blue-50/40 border ${
+                  errors.documentType ? "border-red-400" : "border-gray-200"
+                } rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500`}
+              >
+                <option value="">Select document type</option>
+                <option value="deed">Deed</option>
+                <option value="title">Title</option>
+                <option value="lease">Lease</option>
+                <option value="mortgage">Mortgage</option>
+                <option value="tax_document">Tax Document</option>
+                <option value="insurance">Insurance</option>
+                <option value="other">Other</option>
+              </select>
+              {errors.documentType && (
+                <p className="mt-1 text-sm text-red-600 flex items-center gap-1">
+                  <AlertCircle className="w-4 h-4" />
+                  {errors.documentType}
+                </p>
+              )}
+            </div>
           </div>
 
-          <div>
-            <InputWithLabel
-              label="Property Address *"
-              placeholder="Enter property address"
-              value={formData.propertyAddress}
-              onChange={(e) =>
-                handleInputChange("propertyAddress", e.target.value)
-              }
-              error={errors.propertyAddress}
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Document Type *
-            </label>
-            <select
-              value={formData.documentType}
-              onChange={(e) => handleInputChange("documentType", e.target.value)}
-              className={`w-full px-4 py-3 bg-blue-50/40 border ${
-                errors.documentType ? "border-red-400" : "border-gray-200"
-              } rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500`}
-            >
-              <option value="">Select document type</option>
-              <option value="deed">Deed</option>
-              <option value="title">Title</option>
-              <option value="lease">Lease</option>
-              <option value="mortgage">Mortgage</option>
-              <option value="tax_document">Tax Document</option>
-              <option value="insurance">Insurance</option>
-              <option value="other">Other</option>
-            </select>
-            {errors.documentType && (
-              <p className="mt-1 text-sm text-red-600 flex items-center gap-1">
-                <AlertCircle className="w-4 h-4" />
-                {errors.documentType}
-              </p>
-            )}
-          </div>
-
-          <div>
-            <InputWithLabel
-              label="Purchase Date"
-              type="date"
-              value={formData.purchaseDate}
-              onChange={(e) => handleInputChange("purchaseDate", e.target.value)}
-            />
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {/* Row 2: Property Address | Current Value */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <InputWithLabel
-                label="Purchase Price"
-                type="number"
-                placeholder="Enter purchase price"
-                value={formData.purchasePrice}
+                label="Property Address *"
+                placeholder="Enter property address"
+                value={formData.propertyAddress}
                 onChange={(e) =>
-                  handleInputChange("purchasePrice", e.target.value)
+                  handleInputChange("propertyAddress", e.target.value)
                 }
+                error={errors.propertyAddress}
               />
             </div>
             <div>
@@ -268,6 +253,30 @@ const PropertyDocumentModal: React.FC<PropertyDocumentModalProps> = ({
             </div>
           </div>
 
+          {/* Row 3: Purchase Date | Purchase Price */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <InputWithLabel
+                label="Purchase Date"
+                type="date"
+                value={formData.purchaseDate}
+                onChange={(e) => handleInputChange("purchaseDate", e.target.value)}
+              />
+            </div>
+            <div>
+              <InputWithLabel
+                label="Purchase Price"
+                type="number"
+                placeholder="Enter purchase price"
+                value={formData.purchasePrice}
+                onChange={(e) =>
+                  handleInputChange("purchasePrice", e.target.value)
+                }
+              />
+            </div>
+          </div>
+
+          {/* Row 4: Description (full width) */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
               Description (Optional)
@@ -280,15 +289,17 @@ const PropertyDocumentModal: React.FC<PropertyDocumentModalProps> = ({
               rows={3}
             />
           </div>
-
-          <div className="flex gap-3 justify-end pt-4 border-t border-gray-200">
-            <Button variant="outline" onClick={onClose} disabled={loading}>
-              Cancel
-            </Button>
-            <Button onClick={handleSubmit} isLoading={loading}>
-              {editingItem ? "Update" : "Upload"} Document
-            </Button>
           </div>
+        </div>
+
+        {/* Fixed Footer */}
+        <div className="flex gap-3 justify-end p-4 sm:p-6 md:p-8 pt-4 border-t border-gray-200 shrink-0 bg-white">
+          <Button variant="outline" onClick={onClose} disabled={loading}>
+            Cancel
+          </Button>
+          <Button onClick={handleSubmit} isLoading={loading}>
+            {editingItem ? "Update" : "Upload"} Document
+          </Button>
         </div>
       </div>
     </Dialog>

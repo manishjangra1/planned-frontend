@@ -55,8 +55,8 @@ export default function VaultSection({
       {/* Header Bar */}
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-3">
-          <div className={`w-10 h-10 rounded-lg bg-gradient-to-br ${iconColor} flex items-center justify-center`}>
-            <Icon className="w-5 h-5 text-white" />
+          <div className={`w-8 h-8 rounded-lg bg-gradient-to-br ${iconColor} flex items-center justify-center`}>
+            <Icon className="w-4 h-4 text-white" />
           </div>
           <div>
             <h2 className="text-lg font-bold text-gray-800">{title}</h2>

@@ -41,9 +41,9 @@ export default function VaultStats({ stats }: VaultStatsProps) {
     return colors[index] || "bg-gray-50";
   };
 
-  // Format number with leading zero if needed
+  // Format number without leading zero
   const formatNumber = (num: number) => {
-    return num < 10 ? `0${num}` : num.toString();
+    return num.toString();
   };
 
   return (
@@ -53,7 +53,7 @@ export default function VaultStats({ stats }: VaultStatsProps) {
       transition={{ delay: 0.2 }}
       className="mb-4"
     >
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2 sm:gap-3 md:gap-4">
         {stats.map((stat, index) => {
           const IconComponent = stat.icon;
           const iconColor = getIconColor(index);
@@ -64,24 +64,27 @@ export default function VaultStats({ stats }: VaultStatsProps) {
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ delay: 0.3 + index * 0.1 }}
-              className="bg-white rounded-xl p-3 shadow-sm border border-gray-200 hover:shadow-md transition-all duration-300"
+              className="bg-white rounded-xl px-2 py-2 sm:px-3 sm:py-2.5 md:px-4 md:py-3 shadow-sm border border-gray-200 hover:shadow-md transition-all duration-300"
             >
-              <div className="flex flex-col items-center justify-center text-center">
-                {/* Icon at the top - rounded square container */}
-                <div className={`w-10 h-10 rounded-lg ${iconBgColor} flex items-center justify-center mb-2`}>
-                  <IconComponent 
-                    className={`w-5 h-5 ${iconColor}`}
-                    strokeWidth={2}
-                  />
-                </div>
-                
-                {/* Value in the middle - moderate size, bold, dark */}
-                <div className="text-xl font-bold text-gray-900 mb-1.5 leading-none">
-                  {formatNumber(stat.value)}
+              <div className="flex flex-col items-start justify-start text-left w-full">
+                {/* Icon and count horizontal */}
+                <div className="flex items-center justify-between w-full mb-1 sm:mb-1.5">
+                  {/* Icon - rounded square container */}
+                  <div className={`w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 rounded-lg ${iconBgColor} flex items-center justify-center shrink-0`}>
+                    <IconComponent 
+                      className={`w-3.5 h-3.5 sm:w-4 sm:h-4 md:w-5 md:h-5 ${iconColor}`}
+                      strokeWidth={2}
+                    />
+                  </div>
+                  
+                  {/* Value - moderate size, bold, dark - on the right */}
+                  <div className="text-base sm:text-lg md:text-xl font-bold text-gray-900 leading-none">
+                    {formatNumber(stat.value)}
+                  </div>
                 </div>
                 
                 {/* Label at the bottom - small, dark gray, uppercase */}
-                <div className="text-xs text-gray-700 uppercase tracking-wider font-medium">
+                <div className="text-[10px] sm:text-xs md:text-sm text-gray-700 uppercase tracking-wider font-medium wrap-break-word">
                   {stat.label}
                 </div>
               </div>

@@ -154,8 +154,9 @@ const LegalFinancialInfoModal: React.FC<LegalFinancialInfoModalProps> = ({
         },
       }}
     >
-      <div className="p-4 sm:p-6 md:p-8 max-h-[90vh] overflow-y-auto">
-        <div className="flex items-center justify-between mb-6">
+      <div className="flex flex-col max-h-[90vh]">
+        {/* Fixed Header */}
+        <div className="flex items-center justify-between p-4 sm:p-6 md:p-8 pb-4 border-b border-gray-200 shrink-0 bg-white">
           <h3 className="text-xl sm:text-2xl font-bold text-gray-800">
             {editingItem
               ? "Edit Legal/Financial Information"
@@ -169,7 +170,9 @@ const LegalFinancialInfoModal: React.FC<LegalFinancialInfoModalProps> = ({
           </button>
         </div>
 
-        <div className="space-y-4 sm:space-y-6">
+        {/* Scrollable Content */}
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6 md:p-8">
+          <div className="space-y-4 sm:space-y-6">
           {!editingItem && (
             <div>
               <FileUpload
@@ -185,46 +188,49 @@ const LegalFinancialInfoModal: React.FC<LegalFinancialInfoModalProps> = ({
             </div>
           )}
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Category *
-            </label>
-            <select
-              value={formData.category}
-              onChange={(e) => handleInputChange("category", e.target.value)}
-              className={`w-full px-4 py-3 bg-blue-50/40 border ${
-                errors.category ? "border-red-400" : "border-gray-200"
-              } rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500`}
-            >
-              <option value="">Select category</option>
-              <option value="will">Will</option>
-              <option value="trust">Trust</option>
-              <option value="power_of_attorney">Power of Attorney</option>
-              <option value="tax_document">Tax Document</option>
-              <option value="investment">Investment</option>
-              <option value="loan">Loan</option>
-              <option value="contract">Contract</option>
-              <option value="other">Other</option>
-            </select>
-            {errors.category && (
-              <p className="mt-1 text-sm text-red-600 flex items-center gap-1">
-                <AlertCircle className="w-4 h-4" />
-                {errors.category}
-              </p>
-            )}
+          {/* Row 1: Category | Title */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Category *
+              </label>
+              <select
+                value={formData.category}
+                onChange={(e) => handleInputChange("category", e.target.value)}
+                className={`w-full px-4 py-3 bg-blue-50/40 border ${
+                  errors.category ? "border-red-400" : "border-gray-200"
+                } rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500`}
+              >
+                <option value="">Select category</option>
+                <option value="will">Will</option>
+                <option value="trust">Trust</option>
+                <option value="power_of_attorney">Power of Attorney</option>
+                <option value="tax_document">Tax Document</option>
+                <option value="investment">Investment</option>
+                <option value="loan">Loan</option>
+                <option value="contract">Contract</option>
+                <option value="other">Other</option>
+              </select>
+              {errors.category && (
+                <p className="mt-1 text-sm text-red-600 flex items-center gap-1">
+                  <AlertCircle className="w-4 h-4" />
+                  {errors.category}
+                </p>
+              )}
+            </div>
+            <div>
+              <InputWithLabel
+                label="Title *"
+                placeholder="Enter document title"
+                value={formData.title}
+                onChange={(e) => handleInputChange("title", e.target.value)}
+                error={errors.title}
+              />
+            </div>
           </div>
 
-          <div>
-            <InputWithLabel
-              label="Title *"
-              placeholder="Enter document title"
-              value={formData.title}
-              onChange={(e) => handleInputChange("title", e.target.value)}
-              error={errors.title}
-            />
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          {/* Row 2: Document Date | Effective Date */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <InputWithLabel
                 label="Document Date"
@@ -235,7 +241,6 @@ const LegalFinancialInfoModal: React.FC<LegalFinancialInfoModalProps> = ({
                 }
               />
             </div>
-
             <div>
               <InputWithLabel
                 label="Effective Date"
@@ -246,20 +251,22 @@ const LegalFinancialInfoModal: React.FC<LegalFinancialInfoModalProps> = ({
                 }
               />
             </div>
-
-            <div>
-              <InputWithLabel
-                label="Expiration Date"
-                type="date"
-                value={formData.expirationDate}
-                onChange={(e) =>
-                  handleInputChange("expirationDate", e.target.value)
-                }
-              />
-            </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {/* Row 3: Expiration Date (full width) */}
+          <div>
+            <InputWithLabel
+              label="Expiration Date"
+              type="date"
+              value={formData.expirationDate}
+              onChange={(e) =>
+                handleInputChange("expirationDate", e.target.value)
+              }
+            />
+          </div>
+
+          {/* Row 4: Attorney Name | Attorney Contact */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <InputWithLabel
                 label="Attorney Name"
@@ -297,15 +304,17 @@ const LegalFinancialInfoModal: React.FC<LegalFinancialInfoModalProps> = ({
               rows={3}
             />
           </div>
-
-          <div className="flex gap-3 justify-end pt-4 border-t border-gray-200">
-            <Button variant="outline" onClick={onClose} disabled={loading}>
-              Cancel
-            </Button>
-            <Button onClick={handleSubmit} isLoading={loading}>
-              {editingItem ? "Update" : "Upload"} Document
-            </Button>
           </div>
+        </div>
+
+        {/* Fixed Footer */}
+        <div className="flex gap-3 justify-end p-4 sm:p-6 md:p-8 pt-4 border-t border-gray-200 shrink-0 bg-white">
+          <Button variant="outline" onClick={onClose} disabled={loading}>
+            Cancel
+          </Button>
+          <Button onClick={handleSubmit} isLoading={loading}>
+            {editingItem ? "Update" : "Upload"} Document
+          </Button>
         </div>
       </div>
     </Dialog>

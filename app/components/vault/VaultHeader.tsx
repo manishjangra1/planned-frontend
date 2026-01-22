@@ -30,7 +30,7 @@ export default function VaultHeader({ lockedSections, onUnlockClick, onControlAc
       className="mb-4"
     >
       <div
-        className="bg-gradient-to-r from-blue-900 via-blue-800 to-black rounded-2xl p-4 sm:p-6 relative overflow-hidden"
+        className="bg-gradient-to-br from-[#425586] via-[#5165a6] to-[#4A90E2] rounded-2xl p-4 sm:p-6 relative overflow-hidden"
       >
         {/* Background Shield Icon (Watermark) */}
         <div className="absolute left-4 top-1/2 transform -translate-y-1/2 opacity-20">
@@ -52,14 +52,14 @@ export default function VaultHeader({ lockedSections, onUnlockClick, onControlAc
           <div className="flex items-center gap-3">
             <button
               onClick={handleControlAccessClick}
-              className="flex items-center gap-2 px-4 py-3 bg-white border border-gray-300 rounded-full text-gray-700 hover:bg-gray-50 transition-colors font-medium text-sm"
+              className="flex items-center gap-2 px-4 py-3 bg-gradient-to-r from-white/25 to-white/15 backdrop-blur-sm border border-white/30 rounded-full text-white hover:from-white/30 hover:to-white/20 transition-all font-medium text-sm shadow-md"
             >
               <Settings className="w-4 h-4" />
               <span>Control Access</span>
             </button>
             <button
               onClick={onUnlockClick}
-              className="flex items-center gap-2 px-4 py-3 bg-blue-600 hover:bg-blue-700 rounded-full text-white transition-colors font-medium text-sm"
+              className="flex items-center gap-2 px-4 py-3 bg-gradient-to-r from-white/25 to-white/15 backdrop-blur-sm border border-white/30 rounded-full text-white hover:from-white/30 hover:to-white/20 transition-all font-medium text-sm shadow-md"
             >
               {isLocked ? (
                 <>

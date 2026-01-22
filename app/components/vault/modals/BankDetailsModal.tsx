@@ -118,8 +118,9 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
         },
       }}
     >
-      <div className="p-4 sm:p-6 md:p-8 max-h-[90vh] overflow-y-auto">
-        <div className="flex items-center justify-between mb-6">
+      <div className="flex flex-col max-h-[90vh]">
+        {/* Fixed Header */}
+        <div className="flex items-center justify-between p-4 sm:p-6 md:p-8 pb-4 border-b border-gray-200 shrink-0 bg-white">
           <h3 className="text-xl sm:text-2xl font-bold text-gray-800">
             {editingItem ? "Edit Bank Details" : "Add Bank Details"}
           </h3>
@@ -131,82 +132,91 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
           </button>
         </div>
 
-        <div className="space-y-4 sm:space-y-6">
-          <div>
-            <InputWithLabel
-              label="Bank Name *"
-              placeholder="Enter bank name"
-              value={formData.bankName}
-              onChange={(e) => handleInputChange("bankName", e.target.value)}
-              error={errors.bankName}
-            />
+        {/* Scrollable Content */}
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6 md:p-8">
+          <div className="space-y-4 sm:space-y-6">
+          {/* Row 1: Bank Name | Account Holder Name */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <InputWithLabel
+                label="Bank Name *"
+                placeholder="Enter bank name"
+                value={formData.bankName}
+                onChange={(e) => handleInputChange("bankName", e.target.value)}
+                error={errors.bankName}
+              />
+            </div>
+            <div>
+              <InputWithLabel
+                label="Account Holder Name *"
+                placeholder="Enter account holder name"
+                value={formData.accountHolderName}
+                onChange={(e) =>
+                  handleInputChange("accountHolderName", e.target.value)
+                }
+                error={errors.accountHolderName}
+              />
+            </div>
           </div>
 
-          <div>
-            <InputWithLabel
-              label="Account Holder Name *"
-              placeholder="Enter account holder name"
-              value={formData.accountHolderName}
-              onChange={(e) =>
-                handleInputChange("accountHolderName", e.target.value)
-              }
-              error={errors.accountHolderName}
-            />
+          {/* Row 2: Account Number | Account Type */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <InputWithLabel
+                label="Account Number *"
+                placeholder="Enter account number"
+                value={formData.accountNumber}
+                onChange={(e) => handleInputChange("accountNumber", e.target.value)}
+                error={errors.accountNumber}
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Account Type *
+              </label>
+              <select
+                value={formData.accountType}
+                onChange={(e) => handleInputChange("accountType", e.target.value)}
+                className={`w-full px-4 py-3 bg-blue-50/40 border ${
+                  errors.accountType ? "border-red-400" : "border-gray-200"
+                } rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500`}
+              >
+                <option value="">Select account type</option>
+                <option value="checking">Checking</option>
+                <option value="savings">Savings</option>
+                <option value="current">Current</option>
+                <option value="other">Other</option>
+              </select>
+              {errors.accountType && (
+                <p className="mt-1 text-sm text-red-600 flex items-center gap-1">
+                  <AlertCircle className="w-4 h-4" />
+                  {errors.accountType}
+                </p>
+              )}
+            </div>
           </div>
 
-          <div>
-            <InputWithLabel
-              label="Account Number *"
-              placeholder="Enter account number"
-              value={formData.accountNumber}
-              onChange={(e) => handleInputChange("accountNumber", e.target.value)}
-              error={errors.accountNumber}
-            />
+          {/* Row 3: IFSC Code | Branch Name */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <InputWithLabel
+                label="IFSC Code"
+                placeholder="Enter IFSC code (optional)"
+                value={formData.ifscCode}
+                onChange={(e) => handleInputChange("ifscCode", e.target.value)}
+              />
+            </div>
+            <div>
+              <InputWithLabel
+                label="Branch Name"
+                placeholder="Enter branch name (optional)"
+                value={formData.branchName}
+                onChange={(e) => handleInputChange("branchName", e.target.value)}
+              />
+            </div>
           </div>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Account Type *
-            </label>
-            <select
-              value={formData.accountType}
-              onChange={(e) => handleInputChange("accountType", e.target.value)}
-              className={`w-full px-4 py-3 bg-blue-50/40 border ${
-                errors.accountType ? "border-red-400" : "border-gray-200"
-              } rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500`}
-            >
-              <option value="">Select account type</option>
-              <option value="checking">Checking</option>
-              <option value="savings">Savings</option>
-              <option value="current">Current</option>
-              <option value="other">Other</option>
-            </select>
-            {errors.accountType && (
-              <p className="mt-1 text-sm text-red-600 flex items-center gap-1">
-                <AlertCircle className="w-4 h-4" />
-                {errors.accountType}
-              </p>
-            )}
-          </div>
-
-          <div>
-            <InputWithLabel
-              label="IFSC Code"
-              placeholder="Enter IFSC code (optional)"
-              value={formData.ifscCode}
-              onChange={(e) => handleInputChange("ifscCode", e.target.value)}
-            />
-          </div>
-
-          <div>
-            <InputWithLabel
-              label="Branch Name"
-              placeholder="Enter branch name (optional)"
-              value={formData.branchName}
-              onChange={(e) => handleInputChange("branchName", e.target.value)}
-            />
-          </div>
-
+          {/* Row 4: Branch Address (full width) */}
           <div>
             <InputWithLabel
               label="Branch Address"
@@ -218,6 +228,7 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
             />
           </div>
 
+          {/* Row 5: Notes (full width) */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
               Notes (Optional)
@@ -230,15 +241,17 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
               rows={3}
             />
           </div>
-
-          <div className="flex gap-3 justify-end pt-4 border-t border-gray-200">
-            <Button variant="outline" onClick={onClose} disabled={loading}>
-              Cancel
-            </Button>
-            <Button onClick={handleSubmit} isLoading={loading}>
-              {editingItem ? "Update" : "Add"} Bank Details
-            </Button>
           </div>
+        </div>
+
+        {/* Fixed Footer */}
+        <div className="flex gap-3 justify-end p-4 sm:p-6 md:p-8 pt-4 border-t border-gray-200 shrink-0 bg-white">
+          <Button variant="outline" onClick={onClose} disabled={loading}>
+            Cancel
+          </Button>
+          <Button onClick={handleSubmit} isLoading={loading}>
+            {editingItem ? "Update" : "Add"} Bank Details
+          </Button>
         </div>
       </div>
     </Dialog>

@@ -176,7 +176,7 @@ const InsurancePolicyModal: React.FC<InsurancePolicyModalProps> = ({
     <Dialog
       open={open}
       onClose={onClose}
-      maxWidth="lg"
+      maxWidth="md"
       fullWidth
       PaperProps={{
         sx: {
@@ -184,8 +184,9 @@ const InsurancePolicyModal: React.FC<InsurancePolicyModalProps> = ({
         },
       }}
     >
-      <div className="p-4 sm:p-6 md:p-8 max-h-[90vh] overflow-y-auto">
-        <div className="flex items-center justify-between mb-6">
+      <div className="flex flex-col max-h-[90vh]">
+        {/* Fixed Header */}
+        <div className="flex items-center justify-between p-4 sm:p-6 md:p-8 pb-4 border-b border-gray-200 shrink-0 bg-white">
           <h3 className="text-xl sm:text-2xl font-bold text-gray-800">
             {editingItem ? "Edit Insurance Policy" : "Add Insurance Policy"}
           </h3>
@@ -197,8 +198,11 @@ const InsurancePolicyModal: React.FC<InsurancePolicyModalProps> = ({
           </button>
         </div>
 
-        <div className="space-y-4 sm:space-y-6">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {/* Scrollable Content */}
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6 md:p-8">
+          <div className="space-y-4 sm:space-y-6">
+          {/* Row 1: Policy Type | Insurance Company */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Policy Type *
@@ -225,7 +229,6 @@ const InsurancePolicyModal: React.FC<InsurancePolicyModalProps> = ({
                 </p>
               )}
             </div>
-
             <div>
               <InputWithLabel
                 label="Insurance Company *"
@@ -239,7 +242,8 @@ const InsurancePolicyModal: React.FC<InsurancePolicyModalProps> = ({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {/* Row 2: Policy Number | Policy Holder Name */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <InputWithLabel
                 label="Policy Number *"
@@ -251,7 +255,6 @@ const InsurancePolicyModal: React.FC<InsurancePolicyModalProps> = ({
                 error={errors.policyNumber}
               />
             </div>
-
             <div>
               <InputWithLabel
                 label="Policy Holder Name *"
@@ -265,7 +268,8 @@ const InsurancePolicyModal: React.FC<InsurancePolicyModalProps> = ({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {/* Row 3: Start Date | End Date */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <InputWithLabel
                 label="Start Date *"
@@ -275,7 +279,6 @@ const InsurancePolicyModal: React.FC<InsurancePolicyModalProps> = ({
                 error={errors.startDate}
               />
             </div>
-
             <div>
               <InputWithLabel
                 label="End Date"
@@ -286,7 +289,8 @@ const InsurancePolicyModal: React.FC<InsurancePolicyModalProps> = ({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {/* Row 4: Premium Amount | Premium Frequency */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <InputWithLabel
                 label="Premium Amount *"
@@ -299,7 +303,6 @@ const InsurancePolicyModal: React.FC<InsurancePolicyModalProps> = ({
                 error={errors.premiumAmount}
               />
             </div>
-
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Premium Frequency *
@@ -328,7 +331,8 @@ const InsurancePolicyModal: React.FC<InsurancePolicyModalProps> = ({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {/* Row 5: Coverage Amount | Agent Name */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <InputWithLabel
                 label="Coverage Amount"
@@ -340,7 +344,6 @@ const InsurancePolicyModal: React.FC<InsurancePolicyModalProps> = ({
                 }
               />
             </div>
-
             <div>
               <InputWithLabel
                 label="Agent Name"
@@ -351,6 +354,7 @@ const InsurancePolicyModal: React.FC<InsurancePolicyModalProps> = ({
             </div>
           </div>
 
+          {/* Row 6: Agent Contact (full width) */}
           <div>
             <InputWithLabel
               label="Agent Contact"
@@ -397,7 +401,7 @@ const InsurancePolicyModal: React.FC<InsurancePolicyModalProps> = ({
                   </button>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
                     <InputWithLabel
                       label="Name *"
@@ -488,15 +492,17 @@ const InsurancePolicyModal: React.FC<InsurancePolicyModalProps> = ({
               rows={3}
             />
           </div>
-
-          <div className="flex gap-3 justify-end pt-4 border-t border-gray-200">
-            <Button variant="outline" onClick={onClose} disabled={loading}>
-              Cancel
-            </Button>
-            <Button onClick={handleSubmit} isLoading={loading}>
-              {editingItem ? "Update" : "Add"} Policy
-            </Button>
           </div>
+        </div>
+
+        {/* Fixed Footer */}
+        <div className="flex gap-3 justify-end p-4 sm:p-6 md:p-8 pt-4 border-t border-gray-200 shrink-0 bg-white">
+          <Button variant="outline" onClick={onClose} disabled={loading}>
+            Cancel
+          </Button>
+          <Button onClick={handleSubmit} isLoading={loading}>
+            {editingItem ? "Update" : "Add"} Policy
+          </Button>
         </div>
       </div>
     </Dialog>

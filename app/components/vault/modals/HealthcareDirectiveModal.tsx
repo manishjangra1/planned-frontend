@@ -159,8 +159,9 @@ const HealthcareDirectiveModal: React.FC<HealthcareDirectiveModalProps> = ({
         },
       }}
     >
-      <div className="p-4 sm:p-6 md:p-8 max-h-[90vh] overflow-y-auto">
-        <div className="flex items-center justify-between mb-6">
+      <div className="flex flex-col max-h-[90vh]">
+        {/* Fixed Header */}
+        <div className="flex items-center justify-between p-4 sm:p-6 md:p-8 pb-4 border-b border-gray-200 shrink-0 bg-white">
           <h3 className="text-xl sm:text-2xl font-bold text-gray-800">
             {editingItem
               ? "Edit Healthcare Directive"
@@ -174,7 +175,9 @@ const HealthcareDirectiveModal: React.FC<HealthcareDirectiveModalProps> = ({
           </button>
         </div>
 
-        <div className="space-y-4 sm:space-y-6">
+        {/* Scrollable Content */}
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6 md:p-8">
+          <div className="space-y-4 sm:space-y-6">
           {!editingItem && (
             <div>
               <FileUpload
@@ -190,46 +193,49 @@ const HealthcareDirectiveModal: React.FC<HealthcareDirectiveModalProps> = ({
             </div>
           )}
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Directive Type *
-            </label>
-            <select
-              value={formData.directiveType}
-              onChange={(e) =>
-                handleInputChange("directiveType", e.target.value)
-              }
-              className={`w-full px-4 py-3 bg-blue-50/40 border ${
-                errors.directiveType ? "border-red-400" : "border-gray-200"
-              } rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500`}
-            >
-              <option value="">Select directive type</option>
-              <option value="living_will">Living Will</option>
-              <option value="healthcare_proxy">Healthcare Proxy</option>
-              <option value="power_of_attorney">Power of Attorney</option>
-              <option value="advance_directive">Advance Directive</option>
-              <option value="dnr">DNR (Do Not Resuscitate)</option>
-              <option value="other">Other</option>
-            </select>
-            {errors.directiveType && (
-              <p className="mt-1 text-sm text-red-600 flex items-center gap-1">
-                <AlertCircle className="w-4 h-4" />
-                {errors.directiveType}
-              </p>
-            )}
+          {/* Row 1: Directive Type | Title */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Directive Type *
+              </label>
+              <select
+                value={formData.directiveType}
+                onChange={(e) =>
+                  handleInputChange("directiveType", e.target.value)
+                }
+                className={`w-full px-4 py-3 bg-blue-50/40 border ${
+                  errors.directiveType ? "border-red-400" : "border-gray-200"
+                } rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500`}
+              >
+                <option value="">Select directive type</option>
+                <option value="living_will">Living Will</option>
+                <option value="healthcare_proxy">Healthcare Proxy</option>
+                <option value="power_of_attorney">Power of Attorney</option>
+                <option value="advance_directive">Advance Directive</option>
+                <option value="dnr">DNR (Do Not Resuscitate)</option>
+                <option value="other">Other</option>
+              </select>
+              {errors.directiveType && (
+                <p className="mt-1 text-sm text-red-600 flex items-center gap-1">
+                  <AlertCircle className="w-4 h-4" />
+                  {errors.directiveType}
+                </p>
+              )}
+            </div>
+            <div>
+              <InputWithLabel
+                label="Title *"
+                placeholder="Enter document title"
+                value={formData.title}
+                onChange={(e) => handleInputChange("title", e.target.value)}
+                error={errors.title}
+              />
+            </div>
           </div>
 
-          <div>
-            <InputWithLabel
-              label="Title *"
-              placeholder="Enter document title"
-              value={formData.title}
-              onChange={(e) => handleInputChange("title", e.target.value)}
-              error={errors.title}
-            />
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {/* Row 2: Effective Date | Expiration Date */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <InputWithLabel
                 label="Effective Date"
@@ -258,7 +264,7 @@ const HealthcareDirectiveModal: React.FC<HealthcareDirectiveModalProps> = ({
               Healthcare Agent (Optional)
             </h4>
             <div className="space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <InputWithLabel
                     label="Name"
@@ -283,7 +289,7 @@ const HealthcareDirectiveModal: React.FC<HealthcareDirectiveModalProps> = ({
                   />
                 </div>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <InputWithLabel
                     label="Contact Number"
@@ -329,15 +335,17 @@ const HealthcareDirectiveModal: React.FC<HealthcareDirectiveModalProps> = ({
               rows={3}
             />
           </div>
-
-          <div className="flex gap-3 justify-end pt-4 border-t border-gray-200">
-            <Button variant="outline" onClick={onClose} disabled={loading}>
-              Cancel
-            </Button>
-            <Button onClick={handleSubmit} isLoading={loading}>
-              {editingItem ? "Update" : "Upload"} Directive
-            </Button>
           </div>
+        </div>
+
+        {/* Fixed Footer */}
+        <div className="flex gap-3 justify-end p-4 sm:p-6 md:p-8 pt-4 border-t border-gray-200 shrink-0 bg-white">
+          <Button variant="outline" onClick={onClose} disabled={loading}>
+            Cancel
+          </Button>
+          <Button onClick={handleSubmit} isLoading={loading}>
+            {editingItem ? "Update" : "Upload"} Directive
+          </Button>
         </div>
       </div>
     </Dialog>

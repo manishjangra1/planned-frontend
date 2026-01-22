@@ -51,6 +51,7 @@ const ImageWithTextSlide: React.FC<ImageWithTextSlideProps & { textBackgroundCol
 }) => {
   const textRef = React.useRef<HTMLParagraphElement>(null);
   const containerRef = React.useRef<HTMLDivElement>(null);
+  const imageRef = React.useRef<HTMLImageElement>(null);
 
   React.useEffect(() => {
     const adjustFontSize = () => {
@@ -78,6 +79,13 @@ const ImageWithTextSlide: React.FC<ImageWithTextSlideProps & { textBackgroundCol
     return () => window.removeEventListener('resize', adjustFontSize);
   }, [text]);
 
+  // Check if image is already loaded (cached)
+  React.useEffect(() => {
+    if (imageRef.current?.complete && imageRef.current.naturalHeight !== 0) {
+      setImageLoading(false);
+    }
+  }, [imageUrl, setImageLoading]);
+
   const displayZoom = imageLoading ? zoom * 1.05 : zoom;
 
   return (
@@ -90,6 +98,7 @@ const ImageWithTextSlide: React.FC<ImageWithTextSlideProps & { textBackgroundCol
         )}
 
         <img
+          ref={imageRef}
           src={imageUrl}
           alt={alt}
           className={`absolute inset-0 w-full h-full object-cover transition-all duration-700 ease-out ${imageLoading ? 'opacity-0' : 'opacity-100'}`}
@@ -98,6 +107,7 @@ const ImageWithTextSlide: React.FC<ImageWithTextSlideProps & { textBackgroundCol
             transition: 'transform 0.3s ease, opacity 0.6s ease'
           }}
           onLoad={() => setImageLoading(false)}
+          onError={() => setImageLoading(false)}
         />
 
         <div className="absolute inset-0 bg-gradient-to-tr from-black/35 via-transparent to-black/20 pointer-events-none" />
@@ -144,6 +154,7 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
   const [imageLoading, setImageLoading] = useState(true);
   const [touchStart, setTouchStart] = useState(0);
   const [touchEnd, setTouchEnd] = useState(0);
+  const imageRef = React.useRef<HTMLImageElement>(null);
 
   console.log("slides", slides);
   console.log("currentSlide", currentSlide);
@@ -198,6 +209,16 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
     setZoom(1);
     setRotation(0);
     setImageLoading(true);
+    
+    // Check if image is already loaded (cached) when slide changes
+    // Use setTimeout to ensure the image element is rendered
+    const timer = setTimeout(() => {
+      if (imageRef.current?.complete && imageRef.current.naturalHeight !== 0) {
+        setImageLoading(false);
+      }
+    }, 0);
+    
+    return () => clearTimeout(timer);
   }, [currentSlide]);
 
   // Get transition class
@@ -290,6 +311,7 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
                       />
                     ) : (
                       <img
+                        ref={imageRef}
                         src={slides[currentSlide]?.downloadUrl}
                         alt={slides[currentSlide]?.title || 'Slide'}
                         className={`w-full h-full object-contain rounded-lg shadow-2xl ${imageLoading ? 'opacity-0' : 'opacity-100'}`}
@@ -298,6 +320,7 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
                           transition: 'transform 0.3s ease, opacity 0.5s ease'
                         }}
                         onLoad={() => setImageLoading(false)}
+                        onError={() => setImageLoading(false)}
                       />
                     )}
                   </>

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { 
   Plus, 
   Edit2, 
@@ -101,6 +101,7 @@ const SlideshowPage: React.FC = () => {
   const [isMuted, setIsMuted] = useState(false);
   const [backgroundAudioRef, setBackgroundAudioRef] = useState<HTMLAudioElement | null>(null);
   const [hasUserInteracted, setHasUserInteracted] = useState(false);
+  const currentSlideRef = useRef(0);
 
   // Transition options
   const transitions = [
@@ -112,27 +113,37 @@ const SlideshowPage: React.FC = () => {
 
   // Navigation handlers
   const handlePrevSlide = () => {
+    if (currentSlides.length === 0) return;
     setCurrentSlide((prev) => {
-      const imageSlides = currentSlides;
-      return prev === 0 ? imageSlides.length - 1 : prev - 1;
+      const newIndex = prev === 0 ? currentSlides.length - 1 : prev - 1;
+      currentSlideRef.current = newIndex;
+      return newIndex;
     });
     setSlideProgress(0);
   };
 
   const handleNextSlide = () => {
+    if (currentSlides.length === 0) return;
     setCurrentSlide((prev) => {
-      const imageSlides = currentSlides;
-      return prev === imageSlides.length - 1 ? 0 : prev + 1;
+      const newIndex = prev === currentSlides.length - 1 ? 0 : prev + 1;
+      currentSlideRef.current = newIndex;
+      return newIndex;
     });
     setSlideProgress(0);
   };
 
   const togglePlayPause = () => {
-    setIsPlaying(!isPlaying);
+    const willPlay = !isPlaying;
+    setIsPlaying(willPlay);
     setHasUserInteracted(true); // Mark user interaction for autoplay
-    if (!isPlaying) {
+    
+    // When starting the slideshow, ensure we start from the first slide
+    if (willPlay && currentSlides.length > 0) {
+      setCurrentSlide(0);
+      currentSlideRef.current = 0;
+      setSlideProgress(0);
       toast.success('Slideshow started');
-    } else {
+    } else if (!willPlay) {
       toast.info('Slideshow paused');
     }
   };
@@ -406,6 +417,11 @@ const SlideshowPage: React.FC = () => {
 
   const stats = getStatistics();
 
+  // Update ref when currentSlide changes
+  useEffect(() => {
+    currentSlideRef.current = currentSlide;
+  }, [currentSlide]);
+
   // Effects
   useEffect(() => {
     getAllMedia();
@@ -420,23 +436,51 @@ const SlideshowPage: React.FC = () => {
 
   // Auto-play functionality with progress
   useEffect(() => {
-    if (isPlaying && currentSlides.length > 0) {
-      const duration = parseInt(slideshowData.slideShowMetaData.duration) * 1000;
-      const progressInterval = setInterval(() => {
-        setSlideProgress((prev) => {
-          if (prev >= 100) {
-            handleNextSlide();
-            return 0;
-          }
-          return prev + (100 / (duration / 100));
-        });
-      }, 100);
-
-      return () => clearInterval(progressInterval);
-    } else {
+    if (!isPlaying || currentSlides.length === 0) {
       setSlideProgress(0);
+      return;
     }
-  }, [isPlaying, currentSlide, slideshowData.slideShowMetaData.duration]);
+
+    const duration = parseInt(slideshowData.slideShowMetaData.duration) * 1000;
+    const intervalTime = 50; // Update progress every 50ms for smoother animation
+    
+    let slideStartTime = Date.now();
+    let currentSlideIndex = currentSlideRef.current;
+    
+    // Progress update interval
+    const progressInterval = setInterval(() => {
+      // Check if slide has changed externally (manual navigation)
+      if (currentSlideRef.current !== currentSlideIndex) {
+        currentSlideIndex = currentSlideRef.current;
+        slideStartTime = Date.now();
+        setSlideProgress(0);
+        return;
+      }
+      
+      const elapsed = Date.now() - slideStartTime;
+      const newProgress = Math.min((elapsed / duration) * 100, 100);
+      setSlideProgress(newProgress);
+      
+      // When we reach 100%, advance to next slide
+      if (newProgress >= 100) {
+        // Calculate next slide index
+        const nextIndex = currentSlideIndex === currentSlides.length - 1 ? 0 : currentSlideIndex + 1;
+        
+        // Update both state and ref
+        currentSlideIndex = nextIndex;
+        currentSlideRef.current = nextIndex;
+        setCurrentSlide(nextIndex);
+        setSlideProgress(0);
+        
+        // Reset the timer for the next slide
+        slideStartTime = Date.now();
+      }
+    }, intervalTime);
+
+    return () => {
+      clearInterval(progressInterval);
+    };
+  }, [isPlaying, currentSlides.length, slideshowData.slideShowMetaData.duration]);
 
   // Initialize audio states
   useEffect(() => {
@@ -760,7 +804,13 @@ const SlideshowPage: React.FC = () => {
               currentSlide={currentSlide}
               onPrevSlide={handlePrevSlide}
               onNextSlide={handleNextSlide}
-              onSelectSlide={setCurrentSlide}
+              onSelectSlide={(index) => {
+                if (index >= 0 && index < currentSlides.length) {
+                  setCurrentSlide(index);
+                  currentSlideRef.current = index;
+                  setSlideProgress(0);
+                }
+              }}
               viewMode={viewMode}
               isPlaying={isPlaying}
               transition={slideshowData.slideShowMetaData.transition}

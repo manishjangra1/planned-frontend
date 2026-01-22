@@ -584,6 +584,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                     render: (useDragDrop: boolean) => {
                       const fieldId = createFieldId('page1', 'section2', 'date');
                       // Inner fields for reordering within the box - ALWAYS include all of these
+                      // Calculate ordering once for both drag-drop and non-drag-drop modes
                       const innerFields = ['date', 'visitation', 'service', 'location'];
                       
                       // Get the order from fieldOrder (if any inner fields are specified)
@@ -773,6 +774,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                           </DraggableField>
                         );
                       }
+                      // Use the same ordering logic calculated above (orderedInnerFields is already computed)
                       return (
                         <div style={{ 
                           background: adaptiveColors.cardBg,
@@ -782,59 +784,48 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                           boxShadow: adaptiveColors.shadow,
                           marginBottom: '0.28in' 
                         }}>
-                          <div style={{ marginBottom: '0.15in' }}>
-                            <span style={{ color: adaptiveColors.text.label, fontFamily: headingFont, fontWeight: '600' }}>Date: </span>
-                            <EditableField
-                              value={content.page1.section2.date || ''}
-                              onChange={(value) => onFieldChange('page1.section2.date', value)}
-                              onFocus={() => onFieldFocus?.('page1.section2.date')}
-                              formatting={getFieldFormatting('page1.section2.date')}
-                              isEditing={activeField === 'page1.section2.date'}
-                              style={{ fontFamily: bodyFont, fontSize: '10pt', color: elegantColors.textDark, display: 'inline' }}
-                              placeholder="Date"
-                              readOnly={readOnly}
-                            />
-                          </div>
-                          <div style={{ marginBottom: '0.15in' }}>
-                            <span style={{ color: '#6B7280', fontFamily: headingFont, fontWeight: '600' }}>Visitation: </span>
-                            <EditableField
-                              value={content.page1.section2.visitation || ''}
-                              onChange={(value) => onFieldChange('page1.section2.visitation', value)}
-                              onFocus={() => onFieldFocus?.('page1.section2.visitation')}
-                              formatting={getFieldFormatting('page1.section2.visitation')}
-                              isEditing={activeField === 'page1.section2.visitation'}
-                              style={{ fontFamily: bodyFont, fontSize: '10pt', color: elegantColors.textDark, display: 'inline' }}
-                              placeholder="Time"
-                              readOnly={readOnly}
-                            />
-                          </div>
-                          <div style={{ marginBottom: '0.15in' }}>
-                            <span style={{ color: '#6B7280', fontFamily: headingFont, fontWeight: '600' }}>Service: </span>
-                            <EditableField
-                              value={content.page1.section2.service || ''}
-                              onChange={(value) => onFieldChange('page1.section2.service', value)}
-                              onFocus={() => onFieldFocus?.('page1.section2.service')}
-                              formatting={getFieldFormatting('page1.section2.service')}
-                              isEditing={activeField === 'page1.section2.service'}
-                              style={{ fontFamily: bodyFont, fontSize: '10pt', color: elegantColors.textDark, display: 'inline' }}
-                              placeholder="Time"
-                              readOnly={readOnly}
-                            />
-                          </div>
-                          <div>
-                            <span style={{ color: '#6B7280', fontFamily: headingFont, fontWeight: '600' }}>Location: </span>
-                            <EditableField
-                              value={content.page1.section2.location || ''}
-                              onChange={(value) => onFieldChange('page1.section2.location', value)}
-                              onFocus={() => onFieldFocus?.('page1.section2.location')}
-                              formatting={getFieldFormatting('page1.section2.location')}
-                              isEditing={activeField === 'page1.section2.location'}
-                              multiline
-                              style={{ fontFamily: bodyFont, fontSize: '10pt', color: adaptiveColors.text.body, display: 'block', marginTop: '0.05in' }}
-                              placeholder="Location"
-                              readOnly={readOnly}
-                            />
-                          </div>
+                          {orderedInnerFields.map((fieldName, index) => {
+                            const isLast = index === orderedInnerFields.length - 1;
+                            const fieldLabel = fieldName === 'date' ? 'Date' : 
+                                             fieldName === 'visitation' ? 'Visitation' :
+                                             fieldName === 'service' ? 'Service' :
+                                             'Location';
+                            const fieldValue = content.page1.section2[fieldName as keyof typeof content.page1.section2] as string || '';
+                            const fieldPath = `page1.section2.${fieldName}`;
+                            const isMultiline = fieldName === 'location';
+                            
+                            return (
+                              <div key={fieldName} style={{ marginBottom: isLast ? '0' : '0.15in' }}>
+                                <span style={{ 
+                                  color: fieldName === 'date' ? adaptiveColors.text.label : '#6B7280', 
+                                  fontFamily: headingFont, 
+                                  fontWeight: '600' 
+                                }}>
+                                  {fieldLabel}: 
+                                </span>
+                                <EditableField
+                                  value={fieldValue}
+                                  onChange={(value) => onFieldChange(fieldPath, value)}
+                                  onFocus={() => onFieldFocus?.(fieldPath)}
+                                  formatting={getFieldFormatting(fieldPath)}
+                                  isEditing={activeField === fieldPath}
+                                  multiline={isMultiline}
+                                  style={{ 
+                                    fontFamily: bodyFont, 
+                                    fontSize: '10pt', 
+                                    color: isMultiline ? adaptiveColors.text.body : elegantColors.textDark, 
+                                    display: isMultiline ? 'block' : 'inline',
+                                    marginTop: isMultiline ? '0.05in' : '0'
+                                  }}
+                                  placeholder={fieldName === 'date' ? 'Date' : 
+                                               fieldName === 'visitation' ? 'Time' :
+                                               fieldName === 'service' ? 'Time' :
+                                               'Location'}
+                                  readOnly={readOnly}
+                                />
+                              </div>
+                            );
+                          })}
                         </div>
                       );
                     },

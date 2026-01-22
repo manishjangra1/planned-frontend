@@ -184,12 +184,12 @@ const FinancialAdvisorRequestsPage: React.FC = () => {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="bg-gradient-to-br from-[#1E293B] to-[#334155] rounded-2xl p-6 shadow-xl"
+          className="bg-gradient-to-br from-[#425586] via-[#5165a6] to-[#4A90E2] rounded-2xl p-6 shadow-xl"
         >
           <div className="flex items-start justify-between">
             <div className="flex items-start gap-4">
-              <div className="w-12 h-12 bg-[#3B82F6] rounded-full flex items-center justify-center flex-shrink-0">
-                <CheckCircle className="w-6 h-6 text-white" />
+              <div className="w-8 h-8 bg-[#3B82F6] rounded-full flex items-center justify-center shrink-0">
+                <CheckCircle className="w-4 h-4 text-white" />
               </div>
               <div>
                 <h2 className="text-xl font-bold text-white mb-1">Received Invitations</h2>
@@ -199,12 +199,12 @@ const FinancialAdvisorRequestsPage: React.FC = () => {
               </div>
             </div>
             <div className="flex items-center gap-8">
-              <div className="text-right">
+              <div className="text-center">
                 <p className="text-4xl font-bold text-white">{stats.total}</p>
                 <p className="text-sm text-gray-300 mt-1">TOTAL INVITATIONS</p>
               </div>
-              <div className="text-right">
-                <p className="text-4xl font-bold text-green-400">{acceptanceRate}%</p>
+              <div className="text-center">
+                <p className="text-4xl font-bold text-white">{acceptanceRate}%</p>
                 <p className="text-sm text-gray-300 mt-1">ACCEPTANCE RATE</p>
               </div>
             </div>
@@ -212,20 +212,24 @@ const FinancialAdvisorRequestsPage: React.FC = () => {
         </motion.div>
 
         {/* Compact Status Overview Cards */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 md:gap-4">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
-            className="bg-white rounded-xl p-4 shadow-sm hover:shadow-md transition-shadow"
+            className="bg-white rounded-xl px-2 py-2 sm:px-3 sm:py-2.5 md:px-4 md:py-3 border border-gray-200 shadow-sm hover:shadow-md hover:border-gray-300 transition-all"
           >
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-gradient-to-br from-blue-500 to-blue-700 rounded-lg shadow-sm flex-shrink-0">
-                <Clock className="w-5 h-5 text-white" />
+            <div className="flex flex-col items-start justify-start text-left w-full">
+              <div className="flex items-center justify-between w-full mb-1 sm:mb-1.5">
+                <div className="w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 rounded-lg bg-blue-50 flex items-center justify-center shrink-0">
+                  <Clock className="w-3.5 h-3.5 sm:w-4 sm:h-4 md:w-5 md:h-5 text-blue-600" strokeWidth={2} />
+                </div>
+                <div className="text-base sm:text-lg md:text-xl font-bold text-gray-900 leading-none">
+                  {stats.pending}
+                </div>
               </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-gray-700 mb-1">Pending Requests</p>
-                <p className="text-2xl font-bold text-gray-900">{stats.pending}</p>
+              <div className="text-[10px] sm:text-xs md:text-sm text-gray-700 uppercase tracking-wider font-medium wrap-break-word">
+                Pending Requests
               </div>
             </div>
           </motion.div>
@@ -234,15 +238,19 @@ const FinancialAdvisorRequestsPage: React.FC = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
-            className="bg-white rounded-xl p-4 shadow-sm hover:shadow-md transition-shadow"
+            className="bg-white rounded-xl px-2 py-2 sm:px-3 sm:py-2.5 md:px-4 md:py-3 border border-gray-200 shadow-sm hover:shadow-md hover:border-gray-300 transition-all"
           >
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-gradient-to-br from-green-500 to-green-700 rounded-lg shadow-sm flex-shrink-0">
-                <CheckCircle className="w-5 h-5 text-white" />
+            <div className="flex flex-col items-start justify-start text-left w-full">
+              <div className="flex items-center justify-between w-full mb-1 sm:mb-1.5">
+                <div className="w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 rounded-lg bg-green-50 flex items-center justify-center shrink-0">
+                  <CheckCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4 md:w-5 md:h-5 text-green-600" strokeWidth={2} />
+                </div>
+                <div className="text-base sm:text-lg md:text-xl font-bold text-gray-900 leading-none">
+                  {stats.accepted}
+                </div>
               </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-gray-700 mb-1">Accepted</p>
-                <p className="text-2xl font-bold text-gray-900">{stats.accepted}</p>
+              <div className="text-[10px] sm:text-xs md:text-sm text-gray-700 uppercase tracking-wider font-medium wrap-break-word">
+                Accepted
               </div>
             </div>
           </motion.div>
@@ -251,15 +259,19 @@ const FinancialAdvisorRequestsPage: React.FC = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3 }}
-            className="bg-white rounded-xl p-4 shadow-sm hover:shadow-md transition-shadow"
+            className="bg-white rounded-xl px-2 py-2 sm:px-3 sm:py-2.5 md:px-4 md:py-3 border border-gray-200 shadow-sm hover:shadow-md hover:border-gray-300 transition-all"
           >
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-gradient-to-br from-red-500 to-red-700 rounded-lg shadow-sm flex-shrink-0">
-                <XCircle className="w-5 h-5 text-white" />
+            <div className="flex flex-col items-start justify-start text-left w-full">
+              <div className="flex items-center justify-between w-full mb-1 sm:mb-1.5">
+                <div className="w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 rounded-lg bg-red-50 flex items-center justify-center shrink-0">
+                  <XCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4 md:w-5 md:h-5 text-red-600" strokeWidth={2} />
+                </div>
+                <div className="text-base sm:text-lg md:text-xl font-bold text-gray-900 leading-none">
+                  {stats.rejected}
+                </div>
               </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-gray-700 mb-1">Rejected</p>
-                <p className="text-2xl font-bold text-gray-900">{stats.rejected}</p>
+              <div className="text-[10px] sm:text-xs md:text-sm text-gray-700 uppercase tracking-wider font-medium wrap-break-word">
+                Rejected
               </div>
             </div>
           </motion.div>
@@ -268,15 +280,19 @@ const FinancialAdvisorRequestsPage: React.FC = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.4 }}
-            className="bg-white rounded-xl p-4 shadow-sm hover:shadow-md transition-shadow"
+            className="bg-white rounded-xl px-2 py-2 sm:px-3 sm:py-2.5 md:px-4 md:py-3 border border-gray-200 shadow-sm hover:shadow-md hover:border-gray-300 transition-all"
           >
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-gradient-to-br from-purple-500 to-purple-700 rounded-lg shadow-sm flex-shrink-0">
-                <FileX className="w-5 h-5 text-white" />
+            <div className="flex flex-col items-start justify-start text-left w-full">
+              <div className="flex items-center justify-between w-full mb-1 sm:mb-1.5">
+                <div className="w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 rounded-lg bg-purple-50 flex items-center justify-center shrink-0">
+                  <FileX className="w-3.5 h-3.5 sm:w-4 sm:h-4 md:w-5 md:h-5 text-purple-600" strokeWidth={2} />
+                </div>
+                <div className="text-base sm:text-lg md:text-xl font-bold text-gray-900 leading-none">
+                  {stats.expired}
+                </div>
               </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-gray-700 mb-1">Expired</p>
-                <p className="text-2xl font-bold text-gray-900">{stats.expired}</p>
+              <div className="text-[10px] sm:text-xs md:text-sm text-gray-700 uppercase tracking-wider font-medium wrap-break-word">
+                Expired
               </div>
             </div>
           </motion.div>
@@ -321,7 +337,7 @@ const FinancialAdvisorRequestsPage: React.FC = () => {
               <option value="90">Last 90 Days</option>
               <option value="365">Last Year</option>
             </select>
-            <button className="px-4 py-2.5 bg-gray-800 text-white rounded-lg hover:bg-gray-900 transition-colors flex items-center gap-2">
+            <button className="px-4 py-2.5 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-lg hover:from-[#5165a6] hover:to-[#4A90E2] transition-all font-medium text-sm shadow-md flex items-center gap-2">
               <Filter className="w-4 h-4" />
               Filter
             </button>
@@ -447,7 +463,7 @@ const FinancialAdvisorRequestsPage: React.FC = () => {
                               <div className="flex items-center justify-center gap-2">
                                 <button
                                   onClick={() => router.push('/financial-advisor-requests/demo-vault')}
-                                  className="px-4 py-1.5 bg-blue-600 text-white text-xs font-semibold rounded hover:bg-blue-700 transition-colors flex items-center gap-1.5"
+                                  className="px-4 py-1.5 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded hover:from-[#5165a6] hover:to-[#4A90E2] transition-all text-xs font-semibold shadow-md flex items-center gap-1.5"
                                   title="View Details"
                                 >
                                   <Eye className="w-3.5 h-3.5" />

@@ -24,8 +24,13 @@ const ApiConfig = {
   // get User profile
   getUserInfo: `${apiURL}/profile`,
 
-  // Media
+  // Media (legacy file-manager)
   media: `${apiURL}/file-manager/media`,
+  
+  // Global Media (MinIO-based)
+  globalMedia: `${apiURL}/media`,
+  globalMediaUpload: `${apiURL}/media/upload`,
+  globalMediaUploadMultiple: `${apiURL}/media/upload-multiple`,
 
   // add trusted contacts
   trustedContacts: `${apiURL}/trusted-contacts`,

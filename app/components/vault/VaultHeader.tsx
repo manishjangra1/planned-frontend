@@ -49,27 +49,30 @@ export default function VaultHeader({ lockedSections, onUnlockClick, onControlAc
           </div>
 
           {/* Right Side - Action Buttons */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
             <button
               onClick={handleControlAccessClick}
-              className="flex items-center gap-2 px-4 py-3 bg-gradient-to-r from-white/25 to-white/15 backdrop-blur-sm border border-white/30 rounded-full text-white hover:from-white/30 hover:to-white/20 transition-all font-medium text-sm shadow-md"
+              className="flex items-center gap-1 px-2 py-1 sm:px-2.5 sm:py-1.5 bg-gradient-to-r from-white/25 to-white/15 backdrop-blur-sm border border-white/30 rounded-full text-white hover:from-white/30 hover:to-white/20 transition-all font-medium text-xs shadow-md"
             >
-              <Settings className="w-4 h-4" />
-              <span>Control Access</span>
+              <Settings className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Control Access</span>
+              <span className="sm:hidden">Access</span>
             </button>
             <button
               onClick={onUnlockClick}
-              className="flex items-center gap-2 px-4 py-3 bg-gradient-to-r from-white/25 to-white/15 backdrop-blur-sm border border-white/30 rounded-full text-white hover:from-white/30 hover:to-white/20 transition-all font-medium text-sm shadow-md"
+              className="flex items-center gap-1 px-2 py-1 sm:px-2.5 sm:py-1.5 bg-gradient-to-r from-white/25 to-white/15 backdrop-blur-sm border border-white/30 rounded-full text-white hover:from-white/30 hover:to-white/20 transition-all font-medium text-xs shadow-md"
             >
               {isLocked ? (
                 <>
-                  <Unlock className="w-4 h-4" />
-                  <span>Unlock All</span>
+                  <Unlock className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Unlock All</span>
+                  <span className="sm:hidden">Unlock</span>
                 </>
               ) : (
                 <>
-                  <Lock className="w-4 h-4" />
-                  <span>Lock All</span>
+                  <Lock className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Lock All</span>
+                  <span className="sm:hidden">Lock</span>
                 </>
               )}
             </button>

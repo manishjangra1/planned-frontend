@@ -72,14 +72,13 @@ const SenderStep: React.FC<SenderStepProps> = ({ formData, setFormData }) => {
               className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg bg-gray-50 text-gray-600 cursor-not-allowed transition-all duration-200 placeholder:text-gray-400"
             />
           </div>
-          <p className="text-xs text-gray-400 mt-1.5 flex items-center gap-1.5 ml-5">
+          {/* <p className="text-xs text-gray-400 mt-1.5 flex items-center gap-1.5 ml-5">
             <span className="w-1 h-1 rounded-full bg-gray-300"></span>
             Configured via environment variables (.env file)
-          </p>
+          </p> */}
         </div>
       </div>
     </div>
   )
 }
-
 export default SenderStep;

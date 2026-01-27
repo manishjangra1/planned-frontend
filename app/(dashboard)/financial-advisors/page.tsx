@@ -1,15 +1,12 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { BadgeDollarSign, Users, UserCheck, Calendar, X, UserPlus, Mail, Settings, Shield, CreditCard, Home, FileText, Heart, Scale, ChevronDown, ChevronUp, Send, AlertCircle, Trash2, Clock, Search, Check, Eye, Edit } from 'lucide-react';
 import { Dialog } from '@mui/material';
 import { toast } from 'sonner';
 import appServiceInstance from '@/app/services/AppServices';
 import Button from '@/app/components/ui/Button';
 import AlertDialog from '@/app/components/popups/AlertDialog';
-import { DatePicker } from 'antd';
-import type { Dayjs } from 'dayjs';
-import dayjs from 'dayjs';
 import { z } from 'zod';
 import InputWithLabel from '@/app/components/ui/InputWithLabel';
 import { useAppSelector } from '@/app/store/hooks';
@@ -57,7 +54,6 @@ interface VaultDocument {
 const legacyAdvisorSchema = z.object({
   name: z.string().min(1, 'Name is required'),
   email: z.string().min(1, 'Email is required').email('Invalid email'),
-  datetime: z.string().min(1, 'Date and Time is required'),
 });
 
 type LegacyAdvisorType = z.infer<typeof legacyAdvisorSchema>;
@@ -85,12 +81,10 @@ const FinancialAdvisorsPage = () => {
   const [legacyAdvisor, setLegacyAdvisor] = useState<LegacyAdvisorType>({
     name: '',
     email: '',
-    datetime: '',
   });
   const [inviteErrors, setInviteErrors] = useState({
     name: '',
     email: '',
-    datetime: '',
     api: '',
   });
   const [inviteSelectedDocumentIds, setInviteSelectedDocumentIds] = useState<string[]>([]);
@@ -106,9 +100,6 @@ const FinancialAdvisorsPage = () => {
   const [showViewModal, setShowViewModal] = useState(false);
   const [viewingAdvisor, setViewingAdvisor] = useState<FinancialAdvisor | null>(null);
   const [viewLoading, setViewLoading] = useState(false);
-
-  // Ref for date picker container
-  const datePickerContainerRef = useRef<HTMLDivElement>(null);
 
   // Delete advisor state
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -309,11 +300,11 @@ const FinancialAdvisorsPage = () => {
       });
 
       if (response?.status === 200) {
-        toast.success('Document permissions updated successfully!');
+        toast.success('Shared documents updated successfully!');
         handleClosePermissionsModal();
         fetchAdvisors(); // Refresh the list
       } else {
-        toast.error(response?.data?.message || 'Failed to update permissions.');
+        toast.error(response?.data?.message || 'Failed to update shared documents.');
       }
     } catch (err: any) {
       console.error('Error updating permissions:', err);
@@ -382,12 +373,10 @@ const FinancialAdvisorsPage = () => {
     setLegacyAdvisor({
       name: '',
       email: '',
-      datetime: '',
     });
     setInviteErrors({
       name: '',
       email: '',
-      datetime: '',
       api: '',
     });
     setInviteSelectedDocumentIds([]);
@@ -449,40 +438,6 @@ const FinancialAdvisorsPage = () => {
     }
   };
 
-  const handleInviteDateChange = (val: Dayjs | null) => {
-    if (val) {
-      const selectedDate = val;
-      const now = dayjs();
-      const tomorrow = dayjs().add(1, 'day').startOf('day');
-      
-      // Reject if date is today or in the past
-      if (selectedDate.isBefore(tomorrow)) {
-        setInviteErrors((prev) => ({
-          ...prev,
-          datetime: 'Please select a future date (tomorrow or later)',
-        }));
-        return;
-      }
-      
-      setLegacyAdvisor((prev) => ({
-        ...prev,
-        datetime: val.toISOString(),
-      }));
-      
-      if (inviteErrors.datetime) {
-        setInviteErrors((prev) => ({
-          ...prev,
-          datetime: '',
-        }));
-      }
-    } else {
-      setLegacyAdvisor((prev) => ({
-        ...prev,
-        datetime: '',
-      }));
-    }
-  };
-
   const handleInviteSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -496,33 +451,21 @@ const FinancialAdvisorsPage = () => {
       return;
     }
 
-    if (legacyAdvisor.datetime) {
-      const selectedDate = dayjs(legacyAdvisor.datetime);
-      const tomorrow = dayjs().add(1, 'day').startOf('day');
-      
-      // Reject if date is today or in the past
-      if (selectedDate.isBefore(tomorrow)) {
-        setInviteErrors((prev) => ({
-          ...prev,
-          datetime: 'Please select a future date (tomorrow or later)',
-        }));
-        return;
-      }
-    }
-
     const result = legacyAdvisorSchema.safeParse(legacyAdvisor);
     if (!result.success) {
       console.log('Validation errors:', result.error.format());
+      const errors = result.error.format();
       setInviteErrors((prev: any) => ({
         ...prev,
-        datetime: result?.error?.format()?.datetime?._errors?.[0] || 'Invalid datetime',
+        name: errors.name?._errors?.[0] || '',
+        email: errors.email?._errors?.[0] || '',
       }));
+      return;
     } else {
       setInviteLoading(true);
       const payload = {
         name: legacyAdvisor.name,
         email: legacyAdvisor.email,
-        scheduledDateTime: legacyAdvisor.datetime || null,
         sharedDocuments: inviteSelectedDocumentIds, // Include selected document IDs
       };
 
@@ -691,9 +634,9 @@ const FinancialAdvisorsPage = () => {
           </div>
           <button
             onClick={handleOpenInviteModal}
-            className="group flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-[#425586] via-[#4A90E2] to-[#7B68EE] hover:from-[#4A90E2] hover:via-[#5BA3F5] hover:to-[#8B7DFF] text-white rounded-xl font-semibold transition-all duration-300 shadow-lg hover:shadow-xl transform hover:scale-105 active:scale-95"
+            className="group flex items-center justify-center gap-2 px-4 py-2 bg-gradient-to-r from-[#425586] via-[#4A90E2] to-[#7B68EE] hover:from-[#4A90E2] hover:via-[#5BA3F5] hover:to-[#8B7DFF] text-white rounded-lg font-semibold text-sm transition-all duration-300 shadow-md hover:shadow-lg transform hover:scale-105 active:scale-95"
           >
-            <UserPlus className="w-5 h-5 group-hover:rotate-90 transition-transform duration-300" />
+            <UserPlus className="w-4 h-4 group-hover:rotate-90 transition-transform duration-300" />
             <span>Invite Legacy Advisor</span>
           </button>
         </div>
@@ -702,49 +645,53 @@ const FinancialAdvisorsPage = () => {
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
           {[
             { 
-              label: 'Total', 
-              value: stats.total, 
-              icon: Users, 
-              gradient: 'from-blue-500 to-cyan-500',
-              bgGradient: 'from-blue-50 to-cyan-50',
-              textColor: 'text-blue-600'
-            },
-            { 
-              label: 'Accepted', 
-              value: stats.accepted, 
-              icon: UserCheck, 
-              gradient: 'from-green-500 to-emerald-500',
-              bgGradient: 'from-green-50 to-emerald-50',
-              textColor: 'text-green-600'
-            },
-            { 
-              label: 'Pending', 
+              label: 'PENDING REQUESTS', 
               value: stats.pending, 
               icon: Clock, 
-              gradient: 'from-amber-500 to-yellow-500',
-              bgGradient: 'from-amber-50 to-yellow-50',
-              textColor: 'text-amber-600'
+              iconBg: 'bg-blue-100',
+              iconColor: 'text-blue-600',
+              numberColor: 'text-gray-900'
             },
             { 
-              label: 'Rejected', 
+              label: 'ACCEPTED', 
+              value: stats.accepted, 
+              icon: UserCheck, 
+              iconBg: 'bg-green-100',
+              iconColor: 'text-green-600',
+              numberColor: 'text-gray-900'
+            },
+            { 
+              label: 'REJECTED', 
               value: stats.rejected, 
               icon: X, 
-              gradient: 'from-red-500 to-rose-500',
-              bgGradient: 'from-red-50 to-rose-50',
-              textColor: 'text-red-600'
+              iconBg: 'bg-red-100',
+              iconColor: 'text-red-600',
+              numberColor: 'text-gray-900'
+            },
+            { 
+              label: 'EXPIRED', 
+              value: 0, 
+              icon: FileText, 
+              iconBg: 'bg-purple-100',
+              iconColor: 'text-purple-600',
+              numberColor: 'text-gray-900'
             }
           ].map((stat) => (
             <div 
               key={stat.label} 
-              className={`bg-gradient-to-br ${stat.bgGradient} border border-white/50 rounded-xl p-3 sm:p-4 shadow-sm hover:shadow-md transition-all duration-300`}
+              className="bg-white rounded-xl px-2 py-2 sm:px-3 sm:py-2.5 md:px-4 md:py-3 border border-gray-200 shadow-sm hover:shadow-md hover:border-gray-300 transition-all opacity-100 transform-none flex flex-col items-start justify-start text-left w-full relative"
             >
-              <div className="flex items-center justify-between mb-2">
-                <div className={`p-2 bg-gradient-to-br ${stat.gradient} rounded-lg shadow-sm`}>
-                  <stat.icon className="w-4 h-4 text-white" />
+              <div className="flex items-start justify-between w-full mb-2">
+                <div className={`p-2 ${stat.iconBg} rounded-lg`}>
+                  <stat.icon className={`w-4 h-4 ${stat.iconColor}`} />
+                </div>
+                <div className={`text-2xl sm:text-3xl font-bold ${stat.numberColor}`}>
+                  {stat.value}
                 </div>
               </div>
-              <div className={`text-2xl sm:text-3xl font-bold ${stat.textColor} mb-1`}>{stat.value}</div>
-              <div className="text-xs sm:text-sm font-medium text-gray-600">{stat.label}</div>
+              <div className="text-xs sm:text-sm font-medium text-gray-700 uppercase tracking-wide">
+                {stat.label}
+              </div>
             </div>
           ))}
         </div>
@@ -945,83 +892,90 @@ const FinancialAdvisorsPage = () => {
       <Dialog
         open={showPermissionsModal}
         onClose={handleClosePermissionsModal}
-        maxWidth="lg"
-        fullWidth
+        maxWidth={false}
+        fullWidth={false}
         PaperProps={{
           sx: {
-            borderRadius: { xs: "0px", sm: "20px" },
+            borderRadius: { xs: "0px", sm: "16px" },
+            width: { xs: "90vw", sm: "600px" },
+            height: { xs: "90vw", sm: "600px" },
+            maxWidth: "600px",
+            maxHeight: "600px",
+            margin: { xs: "5vw", sm: "auto" },
+            display: "flex",
+            flexDirection: "column",
           },
         }}
       >
-        <div className="p-4 sm:p-6 md:p-8 max-h-[90vh] overflow-y-auto">
-          <div className="flex items-center justify-between mb-6">
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-gradient-to-br from-[#425586] to-[#4A90E2] rounded-lg">
-                <Shield className="w-5 h-5 text-white" />
+        <div className="p-4 h-full overflow-y-auto flex flex-col">
+          <div className="flex items-center justify-between mb-3 flex-shrink-0">
+            <div className="flex items-center gap-2.5">
+              <div className="p-1.5 bg-gradient-to-br from-[#425586] to-[#4A90E2] rounded-lg">
+                <Shield className="w-4 h-4 text-white" />
               </div>
               <div>
-                <h3 className="text-xl sm:text-2xl font-bold text-gray-800">
+                <h3 className="text-lg sm:text-xl font-bold text-gray-800">
                   Edit Document Permissions
                 </h3>
-                <p className="text-sm text-gray-600 mt-1">
+                <p className="text-xs text-gray-600 mt-0.5">
                   Manage document access for this advisor
                 </p>
               </div>
             </div>
             <button
               onClick={handleClosePermissionsModal}
-              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+              className="p-1.5 hover:bg-gray-100 rounded-lg transition-colors"
             >
-              <X className="w-5 h-5 text-gray-600" />
+              <X className="w-4 h-4 text-gray-600" />
             </button>
           </div>
 
-          <div className="space-y-4">
+          <div className="space-y-2 flex-1 overflow-hidden flex flex-col">
             {/* Advisor Information - Non-editable */}
-            <div className="bg-gradient-to-br from-gray-50 to-blue-50/30 rounded-xl p-6 border border-gray-200">
-              <h4 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-                <UserCheck className="w-5 h-5 text-[#425586]" />
+            <div className="bg-gradient-to-br from-gray-50 to-blue-50/30 rounded-md p-3 border border-gray-200 flex-shrink-0">
+              <h4 className="text-xs font-semibold text-gray-800 mb-2 flex items-center gap-1.5">
+                <UserCheck className="w-3.5 h-3.5 text-[#425586]" />
                 Advisor Information
               </h4>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-1">
-                  <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Name</label>
-                  <div className="flex items-center gap-2">
-                    <UserPlus className="w-4 h-4 text-gray-400" />
-                    <p className="text-base font-medium text-gray-900">{selectedAdvisor?.name || 'N/A'}</p>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                <div className="space-y-0.5">
+                  <label className="text-[10px] font-semibold text-gray-500 uppercase tracking-wide">Name</label>
+                  <div className="flex items-center gap-1.5">
+                    <UserPlus className="w-3 h-3 text-gray-400" />
+                    <p className="text-xs font-medium text-gray-900 truncate">{selectedAdvisor?.name || 'N/A'}</p>
                   </div>
                 </div>
-                <div className="space-y-1">
-                  <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Email</label>
-                  <div className="flex items-center gap-2">
-                    <Mail className="w-4 h-4 text-gray-400" />
-                    <p className="text-base font-medium text-gray-900">{selectedAdvisor?.email || 'N/A'}</p>
+                <div className="space-y-0.5">
+                  <label className="text-[10px] font-semibold text-gray-500 uppercase tracking-wide">Email</label>
+                  <div className="flex items-center gap-1.5">
+                    <Mail className="w-3 h-3 text-gray-400" />
+                    <p className="text-xs font-medium text-gray-900 truncate">{selectedAdvisor?.email || 'N/A'}</p>
                   </div>
                 </div>
               </div>
             </div>
 
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4">
-              <p className="text-sm text-blue-800">
+            <div className="bg-blue-50 border border-blue-200 rounded-md p-2 flex-shrink-0">
+              <p className="text-[10px] text-blue-800">
                 Select the documents you want to share with this financial advisor. 
                 They will only be able to access the documents you select.
               </p>
             </div>
 
-            <div className="space-y-3">
-              <h4 className="font-semibold text-gray-800 text-base">Vault Documents</h4>
+            <div className="space-y-1.5 flex-1 overflow-hidden flex flex-col">
+              <h4 className="font-semibold text-gray-800 text-xs flex-shrink-0">Vault Documents</h4>
               {bankDetailsHook.loading || propertyDocumentsHook.loading || insurancePoliciesHook.loading || healthcareDirectivesHook.loading || legalFinancialInfoHook.loading ? (
-                <div className="flex justify-center items-center py-8">
-                  <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-[#425586]"></div>
+                <div className="flex justify-center items-center py-4 flex-1">
+                  <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-[#425586]"></div>
                 </div>
               ) : allDocuments.length === 0 ? (
-                <div className="text-center py-8 bg-gray-50 rounded-lg">
-                  <FileText className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-                  <p className="text-sm text-gray-500">No documents found in your vault.</p>
-                  <p className="text-xs text-gray-400 mt-1">Add documents to your vault to share them with advisors.</p>
+                <div className="text-center py-4 bg-gray-50 rounded-md flex-1 flex items-center justify-center flex-col">
+                  <FileText className="w-8 h-8 text-gray-300 mx-auto mb-2" />
+                  <p className="text-xs text-gray-500">No documents found in your vault.</p>
+                  <p className="text-[10px] text-gray-400 mt-0.5">Add documents to your vault to share them with advisors.</p>
                 </div>
               ) : (
-                <div className="space-y-3 max-h-[500px] overflow-y-auto">
+                <div className="space-y-1.5 flex-1 overflow-y-auto min-h-0">
                   {allDocuments.map(({ category, documents }) => {
                     const CategoryIcon = getCategoryIcon(category);
                     const isExpanded = expandedCategories[category];
@@ -1033,10 +987,10 @@ const FinancialAdvisorsPage = () => {
                       <div key={category} className="border border-gray-200 rounded-lg overflow-hidden">
                         <button
                           onClick={() => toggleCategory(category)}
-                          className="w-full flex items-center justify-between p-4 bg-gray-50 hover:bg-gray-100 transition-colors"
+                          className="w-full flex items-center justify-between p-3 bg-gray-50 hover:bg-gray-100 transition-colors"
                         >
-                          <div className="flex items-center gap-3">
-                            <div className="p-2 bg-gradient-to-br from-[#425586] to-[#4A90E2] rounded-lg">
+                          <div className="flex items-center gap-2.5">
+                            <div className="p-1.5 bg-gradient-to-br from-[#425586] to-[#4A90E2] rounded-lg">
                               <CategoryIcon className="w-4 h-4 text-white" />
                             </div>
                             <div className="text-left">
@@ -1057,49 +1011,51 @@ const FinancialAdvisorsPage = () => {
                               <span className="text-xs text-blue-600 font-medium">Partial</span>
                             )}
                             {isExpanded ? (
-                              <ChevronUp className="w-5 h-5 text-gray-400" />
+                              <ChevronUp className="w-4 h-4 text-gray-400" />
                             ) : (
-                              <ChevronDown className="w-5 h-5 text-gray-400" />
+                              <ChevronDown className="w-4 h-4 text-gray-400" />
                             )}
                           </div>
                         </button>
 
                         {isExpanded && (
-                          <div className="p-3 bg-white space-y-2 border-t border-gray-200">
-                            {documents.map((doc) => {
-                              const isSelected = selectedDocumentIds.includes(doc._id);
-                              const docTitle = getDocumentTitle(doc, category);
-                              
-                              return (
-                                <label
-                                  key={doc._id}
-                                  className={`flex items-center gap-3 p-3 rounded-lg border-2 cursor-pointer transition-all ${
-                                    isSelected
-                                      ? 'bg-blue-50 border-blue-500'
-                                      : 'bg-white border-gray-200 hover:border-gray-300'
-                                  }`}
-                                >
-                                  <input
-                                    type="checkbox"
-                                    checked={isSelected}
-                                    onChange={() => handleDocumentToggle(doc._id)}
-                                    className="w-4 h-4 text-[#425586] border-gray-300 rounded focus:ring-[#425586] focus:ring-2"
-                                  />
-                                  <div className="flex-1 min-w-0">
-                                    <span className={`text-sm font-medium block truncate ${
-                                      isSelected ? 'text-blue-900' : 'text-gray-700'
-                                    }`}>
-                                      {docTitle}
-                                    </span>
-                                    {doc.fileName && (
-                                      <span className="text-xs text-gray-500 block truncate">
-                                        {doc.fileName}
+                          <div className="p-2.5 bg-white border-t border-gray-200">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                              {documents.map((doc) => {
+                                const isSelected = selectedDocumentIds.includes(doc._id);
+                                const docTitle = getDocumentTitle(doc, category);
+                                
+                                return (
+                                  <label
+                                    key={doc._id}
+                                    className={`flex items-center gap-2.5 p-2.5 rounded-lg border-2 cursor-pointer transition-all ${
+                                      isSelected
+                                        ? 'bg-blue-50 border-blue-500'
+                                        : 'bg-white border-gray-200 hover:border-gray-300'
+                                    }`}
+                                  >
+                                    <input
+                                      type="checkbox"
+                                      checked={isSelected}
+                                      onChange={() => handleDocumentToggle(doc._id)}
+                                      className="w-4 h-4 text-[#425586] border-gray-300 rounded focus:ring-[#425586] focus:ring-2 flex-shrink-0"
+                                    />
+                                    <div className="flex-1 min-w-0">
+                                      <span className={`text-sm font-medium block truncate ${
+                                        isSelected ? 'text-blue-900' : 'text-gray-700'
+                                      }`}>
+                                        {docTitle}
                                       </span>
-                                    )}
-                                  </div>
-                                </label>
-                              );
-                            })}
+                                      {doc.fileName && (
+                                        <span className="text-xs text-gray-500 block truncate">
+                                          {doc.fileName}
+                                        </span>
+                                      )}
+                                    </div>
+                                  </label>
+                                );
+                              })}
+                            </div>
                           </div>
                         )}
                       </div>
@@ -1109,11 +1065,11 @@ const FinancialAdvisorsPage = () => {
               )}
             </div>
 
-            <div className="flex gap-3 pt-4 border-t border-gray-200">
+            <div className="flex gap-2 pt-2.5 border-t border-gray-200 flex-shrink-0">
               <Button
                 type="button"
                 onClick={handleClosePermissionsModal}
-                className="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800"
+                className="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-800 text-sm py-2"
                 disabled={savingPermissions}
               >
                 Cancel
@@ -1121,10 +1077,10 @@ const FinancialAdvisorsPage = () => {
               <Button
                 type="button"
                 onClick={handleSavePermissions}
-                className="flex-1 bg-[#425586] hover:bg-[#4A90E2] text-white"
+                className="flex-1 bg-[#425586] hover:bg-[#4A90E2] text-white text-sm py-2"
                 disabled={savingPermissions}
               >
-                {savingPermissions ? 'Saving...' : 'Save Permissions'}
+                {savingPermissions ? 'Saving...' : 'Save Changes'}
               </Button>
             </div>
           </div>
@@ -1192,125 +1148,73 @@ const FinancialAdvisorsPage = () => {
         </div>
 
         <form onSubmit={handleInviteSubmit} className="p-6 sm:p-8 bg-white max-h-[calc(90vh-200px)] overflow-y-auto" style={{ position: 'relative' }}>
-          <div ref={datePickerContainerRef} className="space-y-5" style={{ position: 'relative' }}>
-            {/* Name Field */}
-            <div className="space-y-2">
-              <label htmlFor="name" className="flex items-center gap-2 text-sm font-semibold text-gray-700">
-                <UserPlus className="w-4 h-4 text-[#425586]" />
-                <span>Full Name</span>
-                <span className="text-red-500">*</span>
-              </label>
-              <InputWithLabel
-                id="name"
-                label=""
-                type="text"
-                value={legacyAdvisor.name}
-                onChange={handleInviteInputChange}
-                onBlur={handleInviteBlur}
-                error={inviteErrors.name}
-                placeholder="Enter advisor's full name"
-              />
-            </div>
-
-            {/* Email Field */}
-            <div className="space-y-2">
-              <label htmlFor="email" className="flex items-center gap-2 text-sm font-semibold text-gray-700">
-                <Mail className="w-4 h-4 text-[#425586]" />
-                <span>Email Address</span>
-                <span className="text-red-500">*</span>
-              </label>
-              <InputWithLabel
-                id="email"
-                label=""
-                type="email"
-                value={legacyAdvisor.email}
-                onChange={handleInviteInputChange}
-                onBlur={handleInviteBlur}
-                error={inviteErrors.email}
-                placeholder="advisor@example.com"
-              />
-            </div>
-
-            {/* Date & Time Field */}
-            <div className="space-y-2">
-              <label htmlFor="datetime" className="flex items-center gap-2 text-sm font-semibold text-gray-700">
-                <Calendar className="w-4 h-4 text-[#425586]" />
-                <span>Scheduled Date & Time</span>
-                <span className="text-red-500">*</span>
-              </label>
-              <div className="relative">
-                <DatePicker
-                  showTime={{
-                    format: 'hh:mm A',
-                    defaultValue: dayjs().add(1, 'hour'),
-                  }}
-                  format="MM/DD/YYYY hh:mm A"
-                  value={legacyAdvisor.datetime ? dayjs(legacyAdvisor.datetime) : null}
-                  onChange={handleInviteDateChange}
-                  placeholder="Select date and time"
-                  className={`w-full ${inviteErrors.datetime ? 'ant-picker-error' : ''}`}
-                  style={{
-                    width: '100%',
-                    height: '48px',
-                    borderRadius: '12px',
-                    borderColor: inviteErrors.datetime ? '#ef4444' : undefined,
-                    backgroundColor: inviteErrors.datetime ? 'rgba(239, 68, 68, 0.05)' : undefined,
-                  }}
-                  disabledDate={(current) => {
-                    // Only allow future dates (disable today and past dates)
-                    if (!current) return true;
-                    const tomorrow = dayjs().add(1, 'day').startOf('day');
-                    return current.isBefore(tomorrow);
-                  }}
-                  getPopupContainer={(trigger) => {
-                    return datePickerContainerRef.current || trigger.parentElement || document.body;
-                  }}
-                  styles={{
-                    popup: {
-                      root: {
-                        zIndex: 1300,
-                      },
-                    },
-                  }}
-                  placement="bottomLeft"
+          <div className="space-y-4">
+            {/* Form Fields in 2 Columns */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {/* Name Field */}
+              <div className="space-y-2">
+                <label htmlFor="name" className="flex items-center gap-2 text-sm font-semibold text-gray-700">
+                  <UserPlus className="w-4 h-4 text-[#425586]" />
+                  <span>Full Name</span>
+                  <span className="text-red-500">*</span>
+                </label>
+                <InputWithLabel
+                  id="name"
+                  label=""
+                  type="text"
+                  value={legacyAdvisor.name}
+                  onChange={handleInviteInputChange}
+                  onBlur={handleInviteBlur}
+                  error={inviteErrors.name}
+                  placeholder="Enter advisor's full name"
                 />
-                {inviteErrors.datetime && (
-                  <p className="mt-2 text-sm text-red-600 font-medium flex items-center gap-1.5">
-                    <AlertCircle className="w-4 h-4" />
-                    {inviteErrors.datetime}
-                  </p>
-                )}
               </div>
-              <p className="text-xs text-gray-500 mt-1.5">
-                Select a future date and time (tomorrow or later) for when the advisor should receive access
-              </p>
+
+              {/* Email Field */}
+              <div className="space-y-2">
+                <label htmlFor="email" className="flex items-center gap-2 text-sm font-semibold text-gray-700">
+                  <Mail className="w-4 h-4 text-[#425586]" />
+                  <span>Email Address</span>
+                  <span className="text-red-500">*</span>
+                </label>
+                <InputWithLabel
+                  id="email"
+                  label=""
+                  type="email"
+                  value={legacyAdvisor.email}
+                  onChange={handleInviteInputChange}
+                  onBlur={handleInviteBlur}
+                  error={inviteErrors.email}
+                  placeholder="advisor@example.com"
+                />
+              </div>
             </div>
 
             {/* Vault Documents Permissions Section */}
-            <div className="space-y-3 pt-4 border-t border-gray-200">
+            <div className="space-y-3 pt-3 border-t border-gray-200">
               <div className="flex items-center gap-2 mb-2">
                 <Shield className="w-5 h-5 text-[#425586]" />
                 <h4 className="font-semibold text-gray-800 text-base">Vault Document Permissions</h4>
               </div>
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                <p className="text-sm text-blue-800">
+              <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+                <p className="text-xs text-blue-800">
                   Select the documents you want to share with this financial advisor. 
                   They will only be able to access the documents you select.
                 </p>
               </div>
 
               {bankDetailsHook.loading || propertyDocumentsHook.loading || insurancePoliciesHook.loading || healthcareDirectivesHook.loading || legalFinancialInfoHook.loading ? (
-                <div className="flex justify-center items-center py-8">
+                <div className="flex justify-center items-center py-6">
                   <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-[#425586]"></div>
                 </div>
               ) : allDocuments.length === 0 ? (
-                <div className="text-center py-8 bg-gray-50 rounded-lg">
-                  <FileText className="w-12 h-12 text-gray-300 mx-auto mb-3" />
+                <div className="text-center py-6 bg-gray-50 rounded-lg">
+                  <FileText className="w-10 h-10 text-gray-300 mx-auto mb-2" />
                   <p className="text-sm text-gray-500">No documents found in your vault.</p>
                   <p className="text-xs text-gray-400 mt-1">Add documents to your vault to share them with advisors.</p>
                 </div>
               ) : (
-                <div className="space-y-3 max-h-[400px] overflow-y-auto">
+                <div className="space-y-2 max-h-[350px] overflow-y-auto">
                   {allDocuments.map(({ category, documents }) => {
                     const CategoryIcon = getCategoryIcon(category);
                     const isExpanded = inviteExpandedCategories[category];
@@ -1323,10 +1227,10 @@ const FinancialAdvisorsPage = () => {
                         <button
                           type="button"
                           onClick={() => toggleInviteCategory(category)}
-                          className="w-full flex items-center justify-between p-4 bg-gray-50 hover:bg-gray-100 transition-colors"
+                          className="w-full flex items-center justify-between p-3 bg-gray-50 hover:bg-gray-100 transition-colors"
                         >
-                          <div className="flex items-center gap-3">
-                            <div className="p-2 bg-gradient-to-br from-[#425586] to-[#4A90E2] rounded-lg">
+                          <div className="flex items-center gap-2.5">
+                            <div className="p-1.5 bg-gradient-to-br from-[#425586] to-[#4A90E2] rounded-lg">
                               <CategoryIcon className="w-4 h-4 text-white" />
                             </div>
                             <div className="text-left">
@@ -1347,49 +1251,51 @@ const FinancialAdvisorsPage = () => {
                               <span className="text-xs text-blue-600 font-medium">Partial</span>
                             )}
                             {isExpanded ? (
-                              <ChevronUp className="w-5 h-5 text-gray-400" />
+                              <ChevronUp className="w-4 h-4 text-gray-400" />
                             ) : (
-                              <ChevronDown className="w-5 h-5 text-gray-400" />
+                              <ChevronDown className="w-4 h-4 text-gray-400" />
                             )}
                           </div>
                         </button>
 
                         {isExpanded && (
-                          <div className="p-3 bg-white space-y-2 border-t border-gray-200">
-                            {documents.map((doc) => {
-                              const isSelected = inviteSelectedDocumentIds.includes(doc._id);
-                              const docTitle = getDocumentTitle(doc, category);
-                              
-                              return (
-                                <label
-                                  key={doc._id}
-                                  className={`flex items-center gap-3 p-3 rounded-lg border-2 cursor-pointer transition-all ${
-                                    isSelected
-                                      ? 'bg-blue-50 border-blue-500'
-                                      : 'bg-white border-gray-200 hover:border-gray-300'
-                                  }`}
-                                >
-                                  <input
-                                    type="checkbox"
-                                    checked={isSelected}
-                                    onChange={() => handleInviteDocumentToggle(doc._id)}
-                                    className="w-4 h-4 text-[#425586] border-gray-300 rounded focus:ring-[#425586] focus:ring-2"
-                                  />
-                                  <div className="flex-1 min-w-0">
-                                    <span className={`text-sm font-medium block truncate ${
-                                      isSelected ? 'text-blue-900' : 'text-gray-700'
-                                    }`}>
-                                      {docTitle}
-                                    </span>
-                                    {doc.fileName && (
-                                      <span className="text-xs text-gray-500 block truncate">
-                                        {doc.fileName}
+                          <div className="p-2.5 bg-white border-t border-gray-200">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                              {documents.map((doc) => {
+                                const isSelected = inviteSelectedDocumentIds.includes(doc._id);
+                                const docTitle = getDocumentTitle(doc, category);
+                                
+                                return (
+                                  <label
+                                    key={doc._id}
+                                    className={`flex items-center gap-2.5 p-2.5 rounded-lg border-2 cursor-pointer transition-all ${
+                                      isSelected
+                                        ? 'bg-blue-50 border-blue-500'
+                                        : 'bg-white border-gray-200 hover:border-gray-300'
+                                    }`}
+                                  >
+                                    <input
+                                      type="checkbox"
+                                      checked={isSelected}
+                                      onChange={() => handleInviteDocumentToggle(doc._id)}
+                                      className="w-4 h-4 text-[#425586] border-gray-300 rounded focus:ring-[#425586] focus:ring-2 flex-shrink-0"
+                                    />
+                                    <div className="flex-1 min-w-0">
+                                      <span className={`text-sm font-medium block truncate ${
+                                        isSelected ? 'text-blue-900' : 'text-gray-700'
+                                      }`}>
+                                        {docTitle}
                                       </span>
-                                    )}
-                                  </div>
-                                </label>
-                              );
-                            })}
+                                      {doc.fileName && (
+                                        <span className="text-xs text-gray-500 block truncate">
+                                          {doc.fileName}
+                                        </span>
+                                      )}
+                                    </div>
+                                  </label>
+                                );
+                              })}
+                            </div>
                           </div>
                         )}
                       </div>

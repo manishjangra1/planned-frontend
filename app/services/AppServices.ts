@@ -1316,6 +1316,15 @@ class AppService {
     }
   }
 
+  async getLegacyCreatorVaultForAdvisor(legacyCreatorId: string) {
+    try {
+      const response = await instance.get(`${ApiConfig.financialAdvisor}/vault/${legacyCreatorId}`);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
   // Mass Mail methods
   async getAllMassMails({ page, limit, status, search }: any) {
     try {
@@ -1385,6 +1394,101 @@ class AppService {
     } catch (error: any) {
       return error.response;
     }
+  }
+
+  // Global Media (MinIO-based) methods
+  async uploadGlobalMedia(file: File, metadata?: { title?: string; description?: string; tags?: string; folderId?: string }) {
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      if (metadata?.title) formData.append('title', metadata.title);
+      if (metadata?.description) formData.append('description', metadata.description);
+      if (metadata?.tags) formData.append('tags', metadata.tags);
+      if (metadata?.folderId) formData.append('folderId', metadata.folderId);
+
+      const response = await instance.post(`${ApiConfig.globalMediaUpload}`, formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      });
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async uploadMultipleGlobalMedia(files: File[], metadata?: { titles?: string[]; descriptions?: string[]; tags?: string[] }) {
+    try {
+      const formData = new FormData();
+      files.forEach((file) => {
+        formData.append('files', file);
+      });
+      if (metadata?.titles) {
+        metadata.titles.forEach((title) => formData.append('titles', title));
+      }
+      if (metadata?.descriptions) {
+        metadata.descriptions.forEach((desc) => formData.append('descriptions', desc));
+      }
+      if (metadata?.tags) {
+        metadata.tags.forEach((tag) => formData.append('tags', tag));
+      }
+
+      const response = await instance.post(`${ApiConfig.globalMediaUploadMultiple}`, formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      });
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async getGlobalMedia(params?: {
+    fileType?: string;
+    folderId?: string;
+    search?: string;
+    page?: number;
+    limit?: number;
+    tags?: string;
+  }) {
+    try {
+      const response = await instance.get(`${ApiConfig.globalMedia}`, { params });
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async getGlobalMediaById(id: string) {
+    try {
+      const response = await instance.get(`${ApiConfig.globalMedia}/${id}`);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async updateGlobalMedia(id: string, payload: { title?: string; description?: string; alternativeText?: string; tags?: string; folderId?: string }) {
+    try {
+      const response = await instance.patch(`${ApiConfig.globalMedia}/${id}`, payload);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async deleteGlobalMedia(id: string) {
+    try {
+      const response = await instance.delete(`${ApiConfig.globalMedia}/${id}`);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  getGlobalMediaFileUrl(id: string): string {
+    return `${ApiConfig.base}/media/file/${id}`;
   }
 }
 

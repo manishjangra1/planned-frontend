@@ -28,9 +28,9 @@ export default function VaultSearch({ searchQuery, onSearchChange }: VaultSearch
               className="w-full pl-9 pr-4 py-2 bg-transparent border-none rounded-lg text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-0 transition-all text-sm"
             />
           </div>
-          <button className="flex items-center gap-2 px-3 py-2 bg-white border border-gray-200 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors">
-            <Filter className="w-4 h-4 text-gray-600" />
-            <span className="text-sm font-medium text-gray-700">Filter</span>
+          <button className="flex items-center gap-1 px-2 py-1.5 sm:px-2.5 sm:py-1.5 bg-white border border-gray-200 rounded-md text-gray-700 hover:bg-gray-50 transition-colors">
+            <Filter className="w-3.5 h-3.5 text-gray-600" />
+            <span className="text-xs font-medium text-gray-700">Filter</span>
           </button>
         </div>
       </div>

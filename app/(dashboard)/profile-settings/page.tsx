@@ -328,7 +328,6 @@ const ProfileSettings: React.FC = () => {
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="max-w-7xl mx-auto"
           >
             {/* Clean Professional Header */}
             <motion.div

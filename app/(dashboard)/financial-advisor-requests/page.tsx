@@ -462,7 +462,7 @@ const FinancialAdvisorRequestsPage: React.FC = () => {
                             ) : (
                               <div className="flex items-center justify-center gap-2">
                                 <button
-                                  onClick={() => router.push('/financial-advisor-requests/demo-vault')}
+                                  onClick={() => router.push(`/financial-advisor-requests/vault/${invitation.legacyCreatorId}`)}
                                   className="px-4 py-1.5 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded hover:from-[#5165a6] hover:to-[#4A90E2] transition-all text-xs font-semibold shadow-md flex items-center gap-1.5"
                                   title="View Details"
                                 >
@@ -548,13 +548,12 @@ const FinancialAdvisorRequestsPage: React.FC = () => {
       </div>
 
       {/* Footer */}
-      <footer className="mt-12 py-6 text-center border-t border-gray-200 bg-white">
+      {/* <footer className="mt-12 py-6 text-center border-t border-gray-200 bg-white">
         <p className="text-sm text-gray-600">
           © 2024 FinAdvisor Professional Platform. All rights reserved. Built with precision and trust.
         </p>
-      </footer>
+      </footer> */}
     </div>
   );
 };
-
 export default FinancialAdvisorRequestsPage;

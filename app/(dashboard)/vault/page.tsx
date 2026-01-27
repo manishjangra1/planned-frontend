@@ -327,7 +327,7 @@ const VaultPage = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#F9FAFB] via-[#F8FAFC] to-[#F1F5F9] p-3 sm:p-4 md:p-6">
-      <div className="">
+      <div className="w-full">
         <VaultHeader 
           lockedSections={lockedSections} 
           onUnlockClick={handleUnlockClick}

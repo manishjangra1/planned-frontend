@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react"
 import { FormData, Attachment } from "../types"
-import { Mail, FileText, Megaphone, Gift, Bell, Sparkles, X, Bold, Italic, Underline, Strikethrough, AlignLeft, AlignCenter, AlignRight, AlignJustify, List, ListOrdered, Undo, Redo, Copy, Scissors, Paintbrush, Type, Minus, Plus, ChevronDown, Image as ImageIcon, File, Trash2, Upload } from "lucide-react"
+import { Mail, FileText, Megaphone, Gift, Bell, Sparkles, X, Bold, Italic, Underline, Strikethrough, AlignLeft, AlignCenter, AlignRight, AlignJustify, List, ListOrdered, Undo, Redo, Copy, Scissors, Paintbrush, Type, Minus, Plus, ChevronDown, Image as ImageIcon, File, Trash2, Upload, Code, ChevronRight } from "lucide-react"
 import { useEditor, EditorContent } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import { TextStyle } from '@tiptap/extension-text-style'
@@ -251,6 +251,21 @@ const FontSize = Extension.create({
   },
 })
 
+// Available variables that can be used in emails
+const AVAILABLE_VARIABLES = [
+  { key: 'name', label: 'Full Name', description: 'User\'s full name', category: 'Basic' },
+  { key: 'email', label: 'Email Address', description: 'User\'s email address', category: 'Basic' },
+  { key: 'phone', label: 'Phone Number', description: 'User\'s phone number', category: 'Basic' },
+  { key: 'firstName', label: 'First Name', description: 'User\'s first name', category: 'Basic' },
+  { key: 'lastName', label: 'Last Name', description: 'User\'s last name', category: 'Basic' },
+  { key: 'dateOfBirth', label: 'Date of Birth', description: 'User\'s date of birth', category: 'Profile' },
+  { key: 'bio', label: 'Bio', description: 'User\'s bio/description', category: 'Profile' },
+  { key: 'address', label: 'Address', description: 'User\'s address', category: 'Profile' },
+  { key: 'quote', label: 'Quote', description: 'User\'s favorite quote', category: 'Profile' },
+  { key: 'subscriptionPlan', label: 'Subscription Plan', description: 'User\'s current subscription plan', category: 'Account' },
+  { key: 'createdAt', label: 'Account Created', description: 'Account creation date', category: 'Account' },
+]
+
 const ContentStep: React.FC<ContentStepProps> = ({ formData, setFormData }) => {
   const [selectedTemplate, setSelectedTemplate] = useState<string | null>(null)
   const [showTemplates, setShowTemplates] = useState(true)
@@ -259,6 +274,7 @@ const ContentStep: React.FC<ContentStepProps> = ({ formData, setFormData }) => {
   const [showTextColor, setShowTextColor] = useState(false)
   const [showHighlightColor, setShowHighlightColor] = useState(false)
   const [showUnderlineStyle, setShowUnderlineStyle] = useState(false)
+  const [showVariables, setShowVariables] = useState(false)
   const [isMounted, setIsMounted] = useState(false)
   const imageInputRef = useRef<HTMLInputElement>(null)
   const pdfInputRef = useRef<HTMLInputElement>(null)
@@ -276,6 +292,7 @@ const ContentStep: React.FC<ContentStepProps> = ({ formData, setFormData }) => {
       if (!target.closest('.font-size-dropdown')) setShowFontSize(false)
       if (!target.closest('.text-color-dropdown')) setShowTextColor(false)
       if (!target.closest('.highlight-color-dropdown')) setShowHighlightColor(false)
+      if (!target.closest('.variables-dropdown')) setShowVariables(false)
     }
     document.addEventListener('mousedown', handleClickOutside)
     return () => document.removeEventListener('mousedown', handleClickOutside)
@@ -425,6 +442,39 @@ const ContentStep: React.FC<ContentStepProps> = ({ formData, setFormData }) => {
     return (bytes / (1024 * 1024)).toFixed(1) + ' MB'
   }
 
+  // Insert variable into editor
+  const insertVariable = (variableKey: string) => {
+    if (!editor) return
+    
+    const variableText = `{{${variableKey}}}`
+    editor.chain().focus().insertContent(variableText).run()
+    setShowVariables(false)
+  }
+
+  // Insert variable into subject field
+  const insertVariableInSubject = (variableKey: string) => {
+    const variableText = `{{${variableKey}}}`
+    const currentSubject = formData.subject || ''
+    const cursorPosition = (document.activeElement as HTMLInputElement)?.selectionStart || currentSubject.length
+    
+    const newSubject = 
+      currentSubject.slice(0, cursorPosition) + 
+      variableText + 
+      currentSubject.slice(cursorPosition)
+    
+    setFormData({ ...formData, subject: newSubject })
+    setShowVariables(false)
+  }
+
+  // Group variables by category
+  const groupedVariables = AVAILABLE_VARIABLES.reduce((acc, variable) => {
+    if (!acc[variable.category]) {
+      acc[variable.category] = []
+    }
+    acc[variable.category].push(variable)
+    return acc
+  }, {} as Record<string, typeof AVAILABLE_VARIABLES>)
+
 
   const handleTemplateSelect = (template: EmailTemplate) => {
     setFormData({
@@ -554,9 +604,91 @@ const ContentStep: React.FC<ContentStepProps> = ({ formData, setFormData }) => {
 
       {/* Email Subject */}
       <div>
-        <label className="block text-sm font-semibold text-gray-700 mb-2">
-          Email Subject <span className="text-red-500">*</span>
-        </label>
+        {/* <div className="flex items-center justify-between mb-2">
+          <label className="block text-sm font-semibold text-gray-700">
+            Email Subject <span className="text-red-500">*</span>
+          </label>
+          <div className="relative variables-dropdown">
+            <button
+              type="button"
+              onClick={() => {
+                setShowVariables(!showVariables)
+                setShowFontFamily(false)
+                setShowFontSize(false)
+                setShowTextColor(false)
+                setShowHighlightColor(false)
+              }}
+              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#425586] bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors border border-blue-200"
+              title="Insert Variables"
+            >
+              <Code className="w-3.5 h-3.5" />
+              Variables
+              <ChevronDown className="w-3 h-3" />
+            </button>
+            {showVariables && (
+              <div className="absolute top-full right-0 mt-1 bg-white border border-gray-300 rounded-lg shadow-lg z-50 w-80 max-h-96 overflow-y-auto">
+                <div className="p-3 border-b border-gray-200 bg-gray-50">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-xs font-semibold text-gray-800 flex items-center gap-2">
+                      <Code className="w-3.5 h-3.5 text-[#425586]" />
+                      Available Variables
+                    </h3>
+                    <button
+                      onClick={() => setShowVariables(false)}
+                      className="text-gray-400 hover:text-gray-600 transition-colors"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                  <p className="text-xs text-gray-600 mt-1.5">
+                    Click to insert. Variables will be replaced with user data.
+                  </p>
+                </div>
+                
+                <div className="p-2">
+                  {Object.entries(groupedVariables).map(([category, variables]) => (
+                    <div key={category} className="mb-3 last:mb-0">
+                      <h4 className="text-xs font-semibold text-gray-700 mb-1.5 px-2 uppercase tracking-wide">
+                        {category}
+                      </h4>
+                      <div className="space-y-1">
+                        {variables.map((variable) => (
+                          <button
+                            key={variable.key}
+                            type="button"
+                            onClick={() => {
+                              // Check if subject input is focused
+                              const activeElement = document.activeElement
+                              if (activeElement && activeElement.tagName === 'INPUT' && (activeElement as HTMLInputElement).placeholder?.includes('subject')) {
+                                insertVariableInSubject(variable.key)
+                              } else {
+                                insertVariable(variable.key)
+                              }
+                            }}
+                            className="w-full text-left px-3 py-2 text-sm border border-gray-200 rounded-lg hover:border-[#425586] hover:bg-blue-50 transition-all group"
+                            title={variable.description}
+                          >
+                            <div className="flex items-center justify-between">
+                              <div className="flex-1 min-w-0">
+                                <div className="font-medium text-gray-800 group-hover:text-[#425586] text-xs">
+                                  {variable.label}
+                                </div>
+                                <div className="text-xs text-gray-500 mt-0.5 font-mono">
+                                  {`{{${variable.key}}}`}
+                                </div>
+                              </div>
+                              <ChevronRight className="w-3.5 h-3.5 text-gray-400 group-hover:text-[#425586] flex-shrink-0 ml-2" />
+                            </div>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </div> */}
         <input
           type="text"
           value={formData.subject}
@@ -574,9 +706,80 @@ const ContentStep: React.FC<ContentStepProps> = ({ formData, setFormData }) => {
           <label className="block text-sm font-semibold text-gray-700">
             Email Body <span className="text-red-500">*</span>
           </label>
-          {/* <div className="text-xs text-blue-600 bg-blue-50 px-2 py-1 rounded">
-            <span className="font-medium">ℹ️ Note:</span> Images will be automatically converted to attachments
-          </div> */}
+          <div className="relative variables-dropdown">
+            <button
+              type="button"
+              onClick={() => {
+                setShowVariables(!showVariables)
+                setShowFontFamily(false)
+                setShowFontSize(false)
+                setShowTextColor(false)
+                setShowHighlightColor(false)
+              }}
+              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#425586] bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors border border-blue-200"
+              title="Insert Variables"
+            >
+              <Code className="w-3.5 h-3.5" />
+              Variables
+              <ChevronDown className="w-3 h-3" />
+            </button>
+            {showVariables && (
+              <div className="absolute top-full right-0 mt-1 bg-white border border-gray-300 rounded-lg shadow-lg z-50 w-80 max-h-96 overflow-y-auto">
+                <div className="p-3 border-b border-gray-200 bg-gray-50">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-xs font-semibold text-gray-800 flex items-center gap-2">
+                      <Code className="w-3.5 h-3.5 text-[#425586]" />
+                      Available Variables
+                    </h3>
+                    <button
+                      onClick={() => setShowVariables(false)}
+                      className="text-gray-400 hover:text-gray-600 transition-colors"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                  <p className="text-xs text-gray-600 mt-1.5">
+                    Click to insert. Variables will be replaced with user data.
+                  </p>
+                </div>
+                
+                <div className="p-2">
+                  {Object.entries(groupedVariables).map(([category, variables]) => (
+                    <div key={category} className="mb-3 last:mb-0">
+                      <h4 className="text-xs font-semibold text-gray-700 mb-1.5 px-2 uppercase tracking-wide">
+                        {category}
+                      </h4>
+                      <div className="space-y-1">
+                        {variables.map((variable) => (
+                          <button
+                            key={variable.key}
+                            type="button"
+                            onClick={() => {
+                              insertVariable(variable.key)
+                            }}
+                            className="w-full text-left px-3 py-2 text-sm border border-gray-200 rounded-lg hover:border-[#425586] hover:bg-blue-50 transition-all group"
+                            title={variable.description}
+                          >
+                            <div className="flex items-center justify-between">
+                              <div className="flex-1 min-w-0">
+                                <div className="font-medium text-gray-800 group-hover:text-[#425586] text-xs">
+                                  {variable.label}
+                                </div>
+                                <div className="text-xs text-gray-500 mt-0.5 font-mono">
+                                  {`{{${variable.key}}}`}
+                                </div>
+                              </div>
+                              <ChevronRight className="w-3.5 h-3.5 text-gray-400 group-hover:text-[#425586] flex-shrink-0 ml-2" />
+                            </div>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
         </div>
         
         {/* Ribbon Toolbar */}

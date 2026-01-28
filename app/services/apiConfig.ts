@@ -26,7 +26,7 @@ const ApiConfig = {
 
   // Media (legacy file-manager)
   media: `${apiURL}/file-manager/media`,
-  
+
   // Global Media (MinIO-based)
   globalMedia: `${apiURL}/media`,
   globalMediaUpload: `${apiURL}/media/upload`,
@@ -94,7 +94,7 @@ const ApiConfig = {
   // transaction
   adminTransaction: `${apiURL}/admin/transactions`,
 
-  usreTransaction:  `${apiURL}/transactions`,
+  usreTransaction: `${apiURL}/transactions`,
 
   // Financial Advisor
   financialAdvisor: `${apiURL}/invite-financial-advisor`,
@@ -102,6 +102,9 @@ const ApiConfig = {
   // Mass Mail
   massMail: `${apiURL}/mass-mail`,
   massMailStats: `${apiURL}/mass-mail/stats`,
+
+  // Sub Admins
+  subAdmins: `${apiURL}/admin/subadmins`,
 };
 
 export default ApiConfig;

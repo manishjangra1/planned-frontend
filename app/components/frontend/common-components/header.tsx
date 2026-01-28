@@ -64,7 +64,7 @@ const Nav = ({ className = '', menuColorClass = '' }: NavProps) => {
   const handleNavigateDashboard = () => {
     if (userInfo.role === 'legacy_creator') {
       router.push('/dashboard');
-    } else if (userInfo.role === 'admin') {
+    } else if (userInfo.role === 'admin' || userInfo.role === 'sub_admin') {
       router.push('/content-manage');
     } else {
       router.push('/legacy-creators');
@@ -72,7 +72,7 @@ const Nav = ({ className = '', menuColorClass = '' }: NavProps) => {
   };
 
   const scrollClass = isScrolled ? 'fixed bg-white shadow' : 'absolute';
- 
+
   return (
     <div ref={navRef}>
       <div className={`w-full top-0 z-50 transition-all duration-200 ${scrollClass} ${className}`}>
@@ -131,7 +131,7 @@ const Nav = ({ className = '', menuColorClass = '' }: NavProps) => {
                         {userInfo.name}
                       </span>
                       <span className={`${isScrolled ? 'text-[#0F1419]' : 'text-white'} text-sm font-light ${menuColorClass}`}>
-                        {userInfo.role}
+                        {typeof userInfo.role === 'string' ? userInfo.role : (userInfo.role as any)?.name}
                       </span>
                     </div>
                   </div>
@@ -244,7 +244,7 @@ const Nav = ({ className = '', menuColorClass = '' }: NavProps) => {
                           <div className="flex items-center space-x-3 rounded-2xl">
                             <Image
                               src={getImageSrc(userInfo?.profileImage, '/img/default-avatar.jpg')}
-                      onError={(e) => handleImageError(e, '/img/default-avatar.jpg')}
+                              onError={(e) => handleImageError(e, '/img/default-avatar.jpg')}
                               alt="User Avatar"
                               width={55}
                               height={55}
@@ -255,7 +255,7 @@ const Nav = ({ className = '', menuColorClass = '' }: NavProps) => {
                                 {userInfo.name}
                               </span>
                               <span className={`${isScrolled ? 'text-[#0F1419]' : 'text-white'} text-[16px] font-light ${menuColorClass}`}>
-                                {userInfo.role}
+                                {typeof userInfo.role === 'string' ? userInfo.role : (userInfo.role as any)?.name}
                               </span>
                             </div>
                           </div>

@@ -1,15 +1,15 @@
 'use client';
 
 import React, { useEffect, useState, useMemo } from 'react';
-import { 
-  HelpCircle, 
-  Search, 
-  Calendar, 
-  Filter, 
-  Plus, 
-  MessageSquare, 
-  Clock, 
-  CheckCircle, 
+import {
+  HelpCircle,
+  Search,
+  Calendar,
+  Filter,
+  Plus,
+  MessageSquare,
+  Clock,
+  CheckCircle,
   AlertCircle,
   ChevronDown,
   ChevronUp,
@@ -44,24 +44,27 @@ interface Ticket {
 const SupportTicketsPage: React.FC = () => {
   // Temporarily disabled to prevent logout issues
   // usePageAccess();
-  
+
   const userInfo = useAppSelector(getUserInfoData);
-  const isAdmin = userInfo?.role === 'admin';
-  
+  const userRole = typeof userInfo?.role === 'string' ? userInfo?.role : userInfo?.role?.name;
+  const isStaff = userRole === 'admin' || userRole === 'subadmin';
+  const isAdmin = userRole === 'admin'; // Keep isAdmin for specific admin-only UI if any
+
+
   const [tickets, setTickets] = useState<Ticket[]>([]);
-  
+
   // Mock data for testing - remove this when API is working
   const useMockData = false; // Set to true to test with mock data
   const [loading, setLoading] = useState(false);
   const [showCreateDialog, setShowCreateDialog] = useState(false);
   const [expandedTickets, setExpandedTickets] = useState<Set<string>>(new Set());
   const [localTickets, setLocalTickets] = useState<Ticket[]>([]); // Store locally created tickets
-  
+
   // Responsive state management
   const [isMobile, setIsMobile] = useState(false);
   const [isTablet, setIsTablet] = useState(false);
   const [isDesktop, setIsDesktop] = useState(false);
-  
+
   // Filter states
   const [searchTerm, setSearchTerm] = useState('');
   const debouncedSearchTerm = useDebounce(searchTerm, 500);
@@ -75,15 +78,15 @@ const SupportTicketsPage: React.FC = () => {
     setLoading(true);
     try {
       // Use different endpoint based on user role
-      const response = isAdmin 
+      const response = isStaff
         ? await appServiceInstance.getSupportTickets()
         : await appServiceInstance.getUserTickets();
       console.log('Support tickets response:', response); // Debug log
-      
+
       if (response?.status === 200) {
         // Check different possible response structures
         let ticketsData = [];
-        
+
         // Try different possible data structures
         if (response.data?.data?.reports) {
           ticketsData = response.data.data.reports;
@@ -96,10 +99,10 @@ const SupportTicketsPage: React.FC = () => {
         } else if (response.data?.tickets) {
           ticketsData = response.data.tickets;
         }
-        
+
         console.log('Extracted tickets data:', ticketsData); // Debug log
         setTickets(Array.isArray(ticketsData) ? ticketsData : []);
-        
+
         if (!Array.isArray(ticketsData) || ticketsData.length === 0) {
           console.log('No tickets found in response');
         }
@@ -166,7 +169,7 @@ const SupportTicketsPage: React.FC = () => {
       // Fetch real data from API
       fetchTickets();
     }
-  }, [isAdmin]);
+  }, [isStaff]);
 
   // Toggle expanded state
   const toggleExpanded = (ticketId: string) => {
@@ -191,12 +194,12 @@ const SupportTicketsPage: React.FC = () => {
       }
     });
     const allTickets = Array.from(combinedMap.values());
-    
+
     let filtered = [...allTickets];
 
     // Search filter (using debounced value)
     if (debouncedSearchTerm) {
-      filtered = filtered.filter(ticket => 
+      filtered = filtered.filter(ticket =>
         ticket.relationship?.toLowerCase().includes(debouncedSearchTerm.toLowerCase()) ||
         ticket.description?.toLowerCase().includes(debouncedSearchTerm.toLowerCase()) ||
         ticket._id?.toLowerCase().includes(debouncedSearchTerm.toLowerCase())
@@ -210,14 +213,14 @@ const SupportTicketsPage: React.FC = () => {
 
     // Date range filter
     if (fromDate) {
-      filtered = filtered.filter(ticket => 
+      filtered = filtered.filter(ticket =>
         new Date(ticket.createdAt) >= new Date(fromDate)
       );
     }
     if (toDate) {
       const endDate = new Date(toDate);
       endDate.setHours(23, 59, 59, 999);
-      filtered = filtered.filter(ticket => 
+      filtered = filtered.filter(ticket =>
         new Date(ticket.createdAt) <= endDate
       );
     }
@@ -319,7 +322,7 @@ const SupportTicketsPage: React.FC = () => {
     const inProgress = tickets.filter(t => t.status === 'in-progress').length;
     const resolved = tickets.filter(t => t.status === 'resolved').length;
     const closed = tickets.filter(t => t.status === 'closed').length;
-    
+
     return { open, inProgress, resolved, closed, total: tickets.length };
   }, [tickets]);
 
@@ -331,7 +334,7 @@ const SupportTicketsPage: React.FC = () => {
           <div className={isMobile ? 'text-center' : ''}>
             <h1 className={`${isMobile ? 'text-xl' : 'text-2xl'} font-bold text-gray-800 ${isMobile ? 'mb-1' : 'mb-1'}`}>Support Tickets</h1>
             <p className={`${isMobile ? 'text-xs' : 'text-sm'} text-gray-600`}>
-              {isAdmin ? 'Manage and respond to support tickets' : 'Manage and track your support requests'}
+              {isStaff ? 'Manage and respond to support tickets' : 'Manage and track your support requests'}
             </p>
           </div>
           <div className={`flex ${isMobile ? 'flex-col gap-2' : 'gap-2'}`}>
@@ -342,7 +345,7 @@ const SupportTicketsPage: React.FC = () => {
               <RefreshCw className={`${isMobile ? 'w-4 h-4' : 'w-4 h-4'}`} />
               Refresh
             </button>
-            {!isAdmin && (
+            {!isStaff && (
               <button
                 onClick={() => setShowCreateDialog(true)}
                 className={`${isMobile ? 'px-4 py-2 text-sm' : 'px-4 py-2'} bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-lg font-medium hover:shadow-lg transition-all duration-300 flex items-center gap-2 ${isMobile ? 'w-full justify-center' : ''}`}
@@ -420,7 +423,7 @@ const SupportTicketsPage: React.FC = () => {
           <Filter className={`${isMobile ? 'w-4 h-4' : 'w-5 h-5'} text-[#425586]`} />
           <h3 className={`${isMobile ? 'text-base' : 'text-lg'} font-semibold text-gray-800`}>Filters</h3>
         </div>
-        
+
         <div className={`grid ${isMobile ? 'grid-cols-1 gap-3' : isTablet ? 'grid-cols-2 gap-4' : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4'}`}>
           {/* Search */}
           <div className="relative">
@@ -507,9 +510,9 @@ const SupportTicketsPage: React.FC = () => {
             <MessageSquare className={`${isMobile ? 'w-10 h-10' : 'w-12 h-12'} text-gray-300 mx-auto ${isMobile ? 'mb-3' : 'mb-4'}`} />
             <p className={`${isMobile ? 'text-sm' : ''} text-gray-600 font-medium`}>No support tickets found</p>
             <p className={`${isMobile ? 'text-xs' : 'text-sm'} text-gray-500 ${isMobile ? 'mt-1' : 'mt-2'}`}>
-              {searchTerm || fromDate || toDate || statusFilter !== 'all' 
-                ? 'Try adjusting your filters' 
-                : isAdmin 
+              {searchTerm || fromDate || toDate || statusFilter !== 'all'
+                ? 'Try adjusting your filters'
+                : isStaff
                   ? 'No support tickets have been submitted yet'
                   : 'Click "New Ticket" to create your first support request'}
             </p>
@@ -518,10 +521,10 @@ const SupportTicketsPage: React.FC = () => {
           filteredAndSortedTickets.map((ticket) => {
             const statusConfig = getStatusConfig(ticket.status || 'open');
             const isExpanded = expandedTickets.has(ticket._id);
-            
+
             return (
               <div key={ticket._id} className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden hover:shadow-md transition-all">
-                <div 
+                <div
                   className={`${isMobile ? 'p-4' : 'p-6'} cursor-pointer`}
                   onClick={() => toggleExpanded(ticket._id)}
                 >
@@ -543,11 +546,11 @@ const SupportTicketsPage: React.FC = () => {
                           )}
                         </div>
                       </div>
-                      
+
                       <p className={`text-gray-600 ${isMobile ? 'text-xs' : 'text-sm'} line-clamp-2 ${isMobile ? 'mb-3' : 'mb-3'}`}>
                         {ticket.description}
                       </p>
-                      
+
                       <div className={`flex ${isMobile ? 'flex-col gap-2' : 'items-center gap-4'} ${isMobile ? 'text-[10px]' : 'text-xs'} text-gray-500`}>
                         <div className="flex items-center gap-1">
                           <Calendar className={`${isMobile ? 'w-3 h-3' : 'w-3 h-3'}`} />
@@ -562,7 +565,7 @@ const SupportTicketsPage: React.FC = () => {
                         </div>
                       </div>
                     </div>
-                    
+
                     <button className={`${isMobile ? 'p-2' : 'p-2'} hover:bg-gray-50 rounded-lg transition-colors`}>
                       {isExpanded ? (
                         <ChevronUp className={`${isMobile ? 'w-4 h-4' : 'w-5 h-5'} text-gray-400`} />
@@ -572,7 +575,7 @@ const SupportTicketsPage: React.FC = () => {
                     </button>
                   </div>
                 </div>
-                
+
                 {/* Expanded Content */}
                 {isExpanded && (
                   <div className={`border-t border-gray-200 bg-gray-50 ${isMobile ? 'p-4' : 'p-6'}`}>
@@ -583,7 +586,7 @@ const SupportTicketsPage: React.FC = () => {
                           {ticket.description}
                         </p>
                       </div>
-                      
+
                       {(ticket.response || ticket.adminResponse) && (
                         <div>
                           <h4 className={`${isMobile ? 'text-xs' : 'text-sm'} font-semibold text-gray-700 ${isMobile ? 'mb-1' : 'mb-2'}`}>Support Response</h4>
@@ -594,7 +597,7 @@ const SupportTicketsPage: React.FC = () => {
                           </div>
                         </div>
                       )}
-                      
+
                       {ticket.resolvedAt && (
                         <div className={`${isMobile ? 'text-[10px]' : 'text-xs'} text-gray-500`}>
                           Resolved on: {formatDate(ticket.resolvedAt)}
@@ -610,8 +613,8 @@ const SupportTicketsPage: React.FC = () => {
       </div>
 
       {/* Support Ticket Dialog */}
-      <SupportTicketDialog 
-        open={showCreateDialog} 
+      <SupportTicketDialog
+        open={showCreateDialog}
         setOpen={(open) => {
           setShowCreateDialog(open);
           if (!open) {

@@ -123,10 +123,10 @@ const MassMailPage = () => {
 
       if (response?.status === 201 || response?.status === 200) {
         alert("Mass mail campaign created successfully!")
-        
+
         // Refresh the campaign list by updating the key
         setRefreshKey(prev => prev + 1)
-        
+
         // Reset form
         setFormData({
           campaignName: "",

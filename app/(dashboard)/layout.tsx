@@ -34,7 +34,7 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
     if (userData) {
       setLoading(false);
     }
-  }, [loading])
+  }, [userData]);
 
   if (loading) return <DashboardLoading />;
 
@@ -110,8 +110,10 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
                     <div className="font-semibold text-gray-800 line-clamp-2 max-w-[145px] leading-tight">
                       {userData?.name?.toUpperCase() ?? 'User'}
                     </div>
-                    <div className="text-xs text-gray-500 line-clamp-1 max-w-[145px] leading-tight break-words">
-                      {role || userData?.role?.name}
+                    <div className="text-xs text-gray-500 line-clamp-1 max-w-[145px] leading-tight break-words uppercase">
+                      {(typeof role === 'string' ? role : (role as any)?.name) ||
+                        (typeof userData?.role === 'string' ? userData.role : (userData?.role as any)?.name) ||
+                        'User'}
                     </div>
                   </div>
                 </div>

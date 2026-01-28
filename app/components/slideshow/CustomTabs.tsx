@@ -16,16 +16,16 @@ const CustomTabs = ({
 }: {
     activeTab: string;
     setActiveTab: any;
-    
+
     handleAddNew?: () => void;
     isAdd?: boolean;
 }) => {
     const role = useAppSelector(getUserInfoData)?.role;
-    
+
     // For slideshow, only show image and text tabs
     const slideshowTabs = tabs.filter(tab => tab.id === "image" || tab.id === "text");
-    
-    const visibleTabs = role === "admin"
+
+    const visibleTabs = (role === "admin" || role === "sub_admin")
         ? tabs.filter(tab => tab.id === "image" || tab.id === "video")
         : isAdd ? tabs : slideshowTabs; // Use slideshowTabs when not adding (for slideshow modals)
     return (

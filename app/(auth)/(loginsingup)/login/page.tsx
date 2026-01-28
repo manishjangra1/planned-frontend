@@ -20,7 +20,7 @@ import { useAppDispatch } from '@/app/store/hooks';
 import { setRole, setUserInfo, setUserPlan } from '@/app/store/reducers/life.reducer';
 import { setToken } from '@/app/utils/helpers';
 import appServiceInstance from '@/app/services/AppServices';
-import { cookies } from 'next/headers';
+import { getDefaultRouteForRole } from '@/app/helper/sidebar.helper';
 
 // Type for error state
 type LoginErrors = {
@@ -50,7 +50,7 @@ const getLoginErrorMessage = (response: any): string => {
     case 401:
       return "Invalid email or password. Please check your credentials and try again.";
     case 403:
-      return "Your account is not authorized.";
+      return "Your account has been locked. Please contact with administrator";
     case 404:
       return "Account not found. Please check your email address or sign up for a new account.";
     case 429:
@@ -238,20 +238,16 @@ const Login = () => {
 
             // Update Redux state
             dispatch(setUserInfo(userData.user));
-            dispatch(setRole(userData.user?.role));
+            const userRoleObject = userData.user?.role;
+            const roleName = typeof userRoleObject === 'string' ? userRoleObject : userRoleObject?.name;
+            dispatch(setRole(roleName));
             dispatch(setUserPlan(userData.user?.activePlan));
 
             // Force a small delay to ensure cookies are set
             setTimeout(() => {
-              // Determine redirect path based on role
-              let redirectPath = '/dashboard';
-              if (userData.user?.role === 'admin' || userData.user?.role === 'super-admin') {
-                redirectPath = '/content-manage';
-              } else if (userData.user?.role === 'legacy_creator') {
-                redirectPath = '/dashboard';
-              } else if (userData.user?.role === 'trusted_contact') {
-                redirectPath = '/legacy-creators';
-              }
+              // Determine redirect path based on role and permissions
+              const userPermissions = userData.user?.permissions || [];
+              const redirectPath = getDefaultRouteForRole(roleName, userPermissions);
 
               // Use window.location for more reliable redirect in production
               if (process.env.NODE_ENV === 'production') {

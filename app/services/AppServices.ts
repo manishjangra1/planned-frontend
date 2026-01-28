@@ -243,11 +243,11 @@ class AppService {
           if (file.size === 0) {
             throw new Error('File is empty');
           }
-          
+
           // Get content type from FormData to determine appropriate limit
           const contentType = payload.get('contentType') as string;
           let maxSizeMB = 10; // Default limit
-          
+
           if (contentType === 'image') {
             maxSizeMB = 10; // 10MB for images
           } else if (contentType === 'video') {
@@ -257,7 +257,7 @@ class AppService {
           } else if (contentType === 'text') {
             maxSizeMB = 10; // 10MB for text
           }
-          
+
           const fileSizeMB = file.size / (1024 * 1024);
           if (fileSizeMB > maxSizeMB) {
             throw new Error(`File size (${fileSizeMB.toFixed(1)}MB) exceeds the ${maxSizeMB}MB limit for ${contentType} files`);
@@ -311,7 +311,7 @@ class AppService {
           // Get content type from FormData to determine appropriate limits
           const contentType = payload.get('contentType') as string;
           let maxFileSizeMB = 10; // Default limit
-          
+
           if (contentType === 'image') {
             maxFileSizeMB = 10; // 10MB for images
           } else if (contentType === 'video') {
@@ -327,7 +327,7 @@ class AppService {
             if (file.size === 0) {
               throw new Error(`File "${file.name}" is empty`);
             }
-            
+
             const fileSizeMB = file.size / (1024 * 1024);
             if (fileSizeMB > maxFileSizeMB) {
               throw new Error(`File "${file.name}" (${fileSizeMB.toFixed(1)}MB) exceeds the ${maxFileSizeMB}MB limit for ${contentType} files`);
@@ -484,7 +484,7 @@ class AppService {
     try {
       // If payload is FormData, axios will automatically set Content-Type to multipart/form-data
       // Otherwise, it will send as JSON
-      const response = await instance.post(`${ApiConfig.timeline}`, payload, 
+      const response = await instance.post(`${ApiConfig.timeline}`, payload,
         payload instanceof FormData ? {
           headers: {
             'Content-Type': 'multipart/form-data',
@@ -1489,6 +1489,41 @@ class AppService {
 
   getGlobalMediaFileUrl(id: string): string {
     return `${ApiConfig.base}/media/file/${id}`;
+  }
+  async getSubAdmins() {
+    try {
+      const response = await instance.get(`${ApiConfig.subAdmins}`);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async createSubAdmin(payload: any) {
+    try {
+      const response = await instance.post(`${ApiConfig.subAdmins}`, payload);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async deleteSubAdmin(id: string) {
+    try {
+      const response = await instance.delete(`${ApiConfig.subAdmins}/${id}`);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async updateSubAdmin(id: string, payload: any) {
+    try {
+      const response = await instance.patch(`${ApiConfig.subAdmins}/${id}`, payload);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
   }
 }
 

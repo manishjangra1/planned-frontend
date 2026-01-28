@@ -68,9 +68,8 @@ const RecipientsStep: React.FC<RecipientsStepProps> = ({
     try {
       setLoading(true)
       const response = await appServiceInstance.getAllLeagcyCreatorAdmin({
-        page: 1,
         limit: 1,
-        role: "6835b5f2b15cc8f165d996d8",
+        role: "legacy_creator,subadmin",
       })
       if (response?.status === 200) {
         const pagination = response.data.data.pagination
@@ -88,8 +87,8 @@ const RecipientsStep: React.FC<RecipientsStepProps> = ({
       setLoading(true)
       const response = await appServiceInstance.getAllLeagcyCreatorAdmin({
         page: 1,
-        limit: 1000, // Fetch a large number to show all users
-        role: "6835b5f2b15cc8f165d996d8",
+        limit: 1000,
+        role: "legacy_creator,subadmin",
         planType: selectedTierFilter || undefined,
       })
       if (response?.status === 200) {
@@ -115,7 +114,7 @@ const RecipientsStep: React.FC<RecipientsStepProps> = ({
       //     customEmails: response.data.emails || [],
       //   })
       // }
-      
+
       // Mock: Load from localStorage as temporary storage
       const savedEmails = localStorage.getItem("massMailCustomEmails")
       if (savedEmails) {
@@ -141,10 +140,10 @@ const RecipientsStep: React.FC<RecipientsStepProps> = ({
       setSavingCustomEmails(true)
       // TODO: Replace with actual API call to save custom emails to database
       // await appServiceInstance.saveCustomEmails({ emails: formData.customEmails })
-      
+
       // Mock: Save to localStorage as temporary storage
       localStorage.setItem("massMailCustomEmails", JSON.stringify(formData.customEmails))
-      
+
       // Show success message (you can use toast here)
       alert("Custom emails saved successfully!")
     } catch (error) {
@@ -169,7 +168,7 @@ const RecipientsStep: React.FC<RecipientsStepProps> = ({
         const response = await appServiceInstance.getAllLeagcyCreatorAdmin({
           page: 1,
           limit: 20,
-          role: "6835b5f2b15cc8f165d996d8",
+          role: "legacy_creator,subadmin",
           search: searchTerm,
         })
 
@@ -338,18 +337,16 @@ const RecipientsStep: React.FC<RecipientsStepProps> = ({
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           {/* All Users Card */}
           <label
-            className={`relative flex flex-col p-3 border-2 rounded-lg cursor-pointer transition-all ${
-              formData.recipientType === "all"
-                ? "border-[#425586] bg-[#425586]/5 shadow-md"
-                : "border-gray-200 hover:border-gray-300 hover:shadow-sm"
-            }`}
+            className={`relative flex flex-col p-3 border-2 rounded-lg cursor-pointer transition-all ${formData.recipientType === "all"
+              ? "border-[#425586] bg-[#425586]/5 shadow-md"
+              : "border-gray-200 hover:border-gray-300 hover:shadow-sm"
+              }`}
           >
             <div className="flex items-start justify-between mb-2">
-              <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
-                formData.recipientType === "all"
-                  ? "border-[#425586] bg-[#425586]"
-                  : "border-gray-300"
-              }`}>
+              <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${formData.recipientType === "all"
+                ? "border-[#425586] bg-[#425586]"
+                : "border-gray-300"
+                }`}>
                 {formData.recipientType === "all" && (
                   <div className="w-2 h-2 rounded-full bg-white" />
                 )}
@@ -380,18 +377,16 @@ const RecipientsStep: React.FC<RecipientsStepProps> = ({
 
           {/* Selected Users Card */}
           <label
-            className={`relative flex flex-col p-3 border-2 rounded-lg cursor-pointer transition-all ${
-              formData.recipientType === "selected"
-                ? "border-[#425586] bg-[#425586]/5 shadow-md"
-                : "border-gray-200 hover:border-gray-300 hover:shadow-sm"
-            }`}
+            className={`relative flex flex-col p-3 border-2 rounded-lg cursor-pointer transition-all ${formData.recipientType === "selected"
+              ? "border-[#425586] bg-[#425586]/5 shadow-md"
+              : "border-gray-200 hover:border-gray-300 hover:shadow-sm"
+              }`}
           >
             <div className="flex items-start justify-between mb-2">
-              <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
-                formData.recipientType === "selected"
-                  ? "border-[#425586] bg-[#425586]"
-                  : "border-gray-300"
-              }`}>
+              <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${formData.recipientType === "selected"
+                ? "border-[#425586] bg-[#425586]"
+                : "border-gray-300"
+                }`}>
                 {formData.recipientType === "selected" && (
                   <div className="w-2 h-2 rounded-full bg-white" />
                 )}
@@ -421,18 +416,16 @@ const RecipientsStep: React.FC<RecipientsStepProps> = ({
 
           {/* Custom Emails Card */}
           <label
-            className={`relative flex flex-col p-3 border-2 rounded-lg cursor-pointer transition-all ${
-              formData.recipientType === "custom"
-                ? "border-[#425586] bg-[#425586]/5 shadow-md"
-                : "border-gray-200 hover:border-gray-300 hover:shadow-sm"
-            }`}
+            className={`relative flex flex-col p-3 border-2 rounded-lg cursor-pointer transition-all ${formData.recipientType === "custom"
+              ? "border-[#425586] bg-[#425586]/5 shadow-md"
+              : "border-gray-200 hover:border-gray-300 hover:shadow-sm"
+              }`}
           >
             <div className="flex items-start justify-between mb-2">
-              <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
-                formData.recipientType === "custom"
-                  ? "border-[#425586] bg-[#425586]"
-                  : "border-gray-300"
-              }`}>
+              <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${formData.recipientType === "custom"
+                ? "border-[#425586] bg-[#425586]"
+                : "border-gray-300"
+                }`}>
                 {formData.recipientType === "custom" && (
                   <div className="w-2 h-2 rounded-full bg-white" />
                 )}
@@ -571,59 +564,57 @@ const RecipientsStep: React.FC<RecipientsStepProps> = ({
             <div className="bg-white border border-gray-200 rounded-lg overflow-hidden shadow-sm">
               <div className="divide-y divide-gray-100">
                 {paginatedUsers.map((user) => {
-                    const isSelected = formData.selectedUsers.includes(user.id)
-                    const tier = user.plan?.activePlan?.name
+                  const isSelected = formData.selectedUsers.includes(user.id)
+                  const tier = user.plan?.activePlan?.name
 
-                    return (
-                      <label
-                        key={user.id}
-                        className={`flex items-center p-3 cursor-pointer transition-colors ${
-                          isSelected
-                            ? "bg-[#425586]/5 hover:bg-[#425586]/10"
-                            : "hover:bg-gray-50"
+                  return (
+                    <label
+                      key={user.id}
+                      className={`flex items-center p-3 cursor-pointer transition-colors ${isSelected
+                        ? "bg-[#425586]/5 hover:bg-[#425586]/10"
+                        : "hover:bg-gray-50"
                         }`}
-                      >
-                        <div className={`w-4 h-4 rounded border-2 flex items-center justify-center mr-2 flex-shrink-0 ${
-                          isSelected
-                            ? "border-[#425586] bg-[#425586]"
-                            : "border-gray-300"
+                    >
+                      <div className={`w-4 h-4 rounded border-2 flex items-center justify-center mr-2 flex-shrink-0 ${isSelected
+                        ? "border-[#425586] bg-[#425586]"
+                        : "border-gray-300"
                         }`}>
-                          {isSelected && (
-                            <CheckCircle2 className="w-2.5 h-2.5 text-white" />
-                          )}
-                        </div>
-                        <input
-                          type="checkbox"
-                          checked={isSelected}
-                          onChange={() => handleUserToggle(user.id)}
-                          className="sr-only"
-                        />
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center justify-between gap-3">
-                            <div className="flex-1 min-w-0">
-                              <p className="text-sm font-medium text-gray-800 truncate">
-                                {user.name}
-                              </p>
-                              <p className="text-xs text-gray-500 truncate">
-                                {user.email}
-                              </p>
-                            </div>
-                            <div className="flex items-center gap-2 flex-shrink-0">
-                              <span
-                                className={`px-2 py-0.5 rounded-md text-xs font-semibold ${getTierColor(
-                                  tier
-                                )}`}
-                              >
-                                {getTierDisplayName(tier)}
-                              </span>
-                            </div>
+                        {isSelected && (
+                          <CheckCircle2 className="w-2.5 h-2.5 text-white" />
+                        )}
+                      </div>
+                      <input
+                        type="checkbox"
+                        checked={isSelected}
+                        onChange={() => handleUserToggle(user.id)}
+                        className="sr-only"
+                      />
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center justify-between gap-3">
+                          <div className="flex-1 min-w-0">
+                            <p className="text-sm font-medium text-gray-800 truncate">
+                              {user.name}
+                            </p>
+                            <p className="text-xs text-gray-500 truncate">
+                              {user.email}
+                            </p>
+                          </div>
+                          <div className="flex items-center gap-2 flex-shrink-0">
+                            <span
+                              className={`px-2 py-0.5 rounded-md text-xs font-semibold ${getTierColor(
+                                tier
+                              )}`}
+                            >
+                              {getTierDisplayName(tier)}
+                            </span>
                           </div>
                         </div>
-                      </label>
-                    )
-                  })}
+                      </div>
+                    </label>
+                  )
+                })}
               </div>
-              
+
               {/* Pagination Controls */}
               {users.length > itemsPerPage && (
                 <div className="bg-gray-50 px-4 py-3 border-t border-gray-200 flex items-center justify-between">
@@ -638,15 +629,14 @@ const RecipientsStep: React.FC<RecipientsStepProps> = ({
                     <button
                       onClick={() => handlePageChange(currentPage - 1)}
                       disabled={currentPage === 1}
-                      className={`px-3 py-1.5 text-sm font-medium rounded-md transition-colors ${
-                        currentPage === 1
-                          ? "bg-gray-100 text-gray-400 cursor-not-allowed"
-                          : "bg-white text-gray-700 border border-gray-300 hover:bg-gray-50"
-                      }`}
+                      className={`px-3 py-1.5 text-sm font-medium rounded-md transition-colors ${currentPage === 1
+                        ? "bg-gray-100 text-gray-400 cursor-not-allowed"
+                        : "bg-white text-gray-700 border border-gray-300 hover:bg-gray-50"
+                        }`}
                     >
                       <ChevronLeft className="w-4 h-4" />
                     </button>
-                    
+
                     <div className="flex items-center gap-1">
                       {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => {
                         // Show first page, last page, current page, and pages around current
@@ -659,11 +649,10 @@ const RecipientsStep: React.FC<RecipientsStepProps> = ({
                             <button
                               key={page}
                               onClick={() => handlePageChange(page)}
-                              className={`px-3 py-1.5 text-sm font-medium rounded-md transition-colors ${
-                                currentPage === page
-                                  ? "bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white"
-                                  : "bg-white text-gray-700 border border-gray-300 hover:bg-gray-50"
-                              }`}
+                              className={`px-3 py-1.5 text-sm font-medium rounded-md transition-colors ${currentPage === page
+                                ? "bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white"
+                                : "bg-white text-gray-700 border border-gray-300 hover:bg-gray-50"
+                                }`}
                             >
                               {page}
                             </button>
@@ -681,15 +670,14 @@ const RecipientsStep: React.FC<RecipientsStepProps> = ({
                         return null
                       })}
                     </div>
-                    
+
                     <button
                       onClick={() => handlePageChange(currentPage + 1)}
                       disabled={currentPage === totalPages}
-                      className={`px-3 py-1.5 text-sm font-medium rounded-md transition-colors ${
-                        currentPage === totalPages
-                          ? "bg-gray-100 text-gray-400 cursor-not-allowed"
-                          : "bg-white text-gray-700 border border-gray-300 hover:bg-gray-50"
-                      }`}
+                      className={`px-3 py-1.5 text-sm font-medium rounded-md transition-colors ${currentPage === totalPages
+                        ? "bg-gray-100 text-gray-400 cursor-not-allowed"
+                        : "bg-white text-gray-700 border border-gray-300 hover:bg-gray-50"
+                        }`}
                     >
                       <ChevronRight className="w-4 h-4" />
                     </button>
@@ -732,11 +720,11 @@ const RecipientsStep: React.FC<RecipientsStepProps> = ({
                 ) : (
                   <button
                     onClick={loadCustomEmailsFromDB}
-                    className="px-2.5 py-1 text-xs text-[#425586] border border-[#425586] rounded-lg hover:bg-[#425586]/10 transition-colors flex items-center gap-1.5"
+                    // className="px-2.5 py-1 text-xs text-[#425586] border border-[#425586] rounded-lg hover:bg-[#425586]/10 transition-colors flex items-center gap-1.5"
                     title="Load emails from database"
                   >
-                    <Download className="w-3.5 h-3.5" />
-                    Load
+                    {/* <Download className="w-3.5 h-3.5" /> */}
+                    {/* Load */}
                   </button>
                 )}
                 {formData.customEmails.length > 0 && (
@@ -800,7 +788,7 @@ const RecipientsStep: React.FC<RecipientsStepProps> = ({
                       </div>
                     )}
                   </div>
-                  
+
                   {/* Email Search Results Dropdown */}
                   {showEmailDropdown && emailSearchResults.length > 0 && (
                     <div className="absolute z-20 w-full mt-1 bg-white border-2 border-gray-200 rounded-lg shadow-xl max-h-48 overflow-y-auto">

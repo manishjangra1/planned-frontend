@@ -51,15 +51,15 @@ const InviteFinancialAdvisorPage = () => {
 
   const handleEmailClick = async (email: string) => {
     if (emailCheckLoading) return;
-    
+
     setEmailCheckLoading(email);
-    
+
     try {
       const response = await appServiceInstance.checkEmailRegistration(email);
-      
+
       if (response?.status === 200) {
         const isRegistered = response.data?.data?.isRegistered;
-        
+
         if (isRegistered) {
           toast.info(`Redirecting to login for ${email}...`);
           localStorage.setItem('prefillEmail', email);
@@ -121,7 +121,7 @@ const InviteFinancialAdvisorPage = () => {
     if (typeof val !== 'string' && val.toISOString) {
       const selectedDate = val;
       const now = moment();
-      
+
       if (selectedDate.isBefore(now)) {
         setErrors((prev) => ({
           ...prev,
@@ -129,12 +129,12 @@ const InviteFinancialAdvisorPage = () => {
         }));
         return;
       }
-      
+
       setAdvisor((prev) => ({
         ...prev,
         datetime: val.toISOString(),
       }));
-      
+
       if (errors.datetime) {
         setErrors((prev) => ({
           ...prev,
@@ -160,7 +160,7 @@ const InviteFinancialAdvisorPage = () => {
     if (advisor.datetime) {
       const selectedDate = moment(advisor.datetime);
       const now = moment();
-      
+
       if (selectedDate.isBefore(now)) {
         setErrors((prev) => ({
           ...prev,
@@ -201,7 +201,7 @@ const InviteFinancialAdvisorPage = () => {
               },
             }
           );
-          
+
           setTimeout(() => {
             toast.info(
               `You can track the status of ${advisor.name}'s invitation in the advisors list below.`,
@@ -217,7 +217,7 @@ const InviteFinancialAdvisorPage = () => {
               }
             );
           }, 1000);
-          
+
           handleClose();
           getFinancialAdvisors();
         } else {
@@ -439,9 +439,8 @@ const InviteFinancialAdvisorPage = () => {
                   <button
                     onClick={() => handleEmailClick(advisor.email)}
                     disabled={emailCheckLoading === advisor.email}
-                    className={`text-gray-600 hover:text-[#425586] hover:underline transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed truncate ${
-                      emailCheckLoading === advisor.email ? 'animate-pulse' : ''
-                    }`}
+                    className={`text-gray-600 hover:text-[#425586] hover:underline transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed truncate ${emailCheckLoading === advisor.email ? 'animate-pulse' : ''
+                      }`}
                     title="Click to check registration status and redirect to login/signup"
                   >
                     {emailCheckLoading === advisor.email ? 'Checking...' : advisor.email}
@@ -598,9 +597,8 @@ const InviteFinancialAdvisorPage = () => {
                 onChange={handleDateChange}
                 inputProps={{
                   placeholder: "Select date and time",
-                  className: `w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#425586] focus:border-transparent ${
-                    errors.datetime ? 'border-red-500' : 'border-gray-300'
-                  }`
+                  className: `w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#425586] focus:border-transparent ${errors.datetime ? 'border-red-500' : 'border-gray-300'
+                    }`
                 }}
               />
               {errors.datetime && (

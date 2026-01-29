@@ -552,10 +552,10 @@ class AppService {
     }
   }
 
-  async getCreatorDetail(id: string) {
+  async getCreatorDetail(id: string, basic: boolean = false) {
     try {
       const response = await instance.get(
-        `${ApiConfig.getCreatorProfile}/${id}/profile`
+        `${ApiConfig.getCreatorProfile}/${id}/profile${basic ? "?basic=true" : ""}`
       );
       return response;
     } catch (error: any) {

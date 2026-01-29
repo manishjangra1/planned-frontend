@@ -60,9 +60,8 @@ const InputWithLabel = forwardRef<HTMLInputElement, InputProps>(
         <div>
           <div className="relative w-full">
             <input
-              className={`w-full px-4 py-3 bg-blue-50/40 border border-gray-200 rounded-xl focus:outline-none truncate ${className} ${
-                error ? "input-error border-red-400" : ""
-              }`}
+              className={`w-full px-4 py-3 bg-blue-50/40 border border-gray-200 rounded-xl focus:outline-none truncate ${className} ${error ? "input-error border-red-400" : ""
+                }`}
               id={id}
               name={name}
               placeholder={placeholder}
@@ -87,9 +86,8 @@ const InputWithLabel = forwardRef<HTMLInputElement, InputProps>(
           </div>
           {(helperText || error) && (
             <div
-              className={`mt-1 text-left ml-2 text-sm ${
-                error ? "text-red-500" : "text-gray-500"
-              }`}
+              className={`mt-1 text-left ml-2 text-sm ${error ? "text-red-500" : "text-gray-500"
+                }`}
             >
               {helperText || (typeof error === "string" ? error : "")}
             </div>

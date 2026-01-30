@@ -170,6 +170,17 @@ const TemplateBuilderContent: React.FC = () => {
   const [activeSection, setActiveSection] = useState<string>('general');
   const [hoveredCategory, setHoveredCategory] = useState<string | null>(null);
   const [expandedCategory, setExpandedCategory] = useState<string | null>(null);
+  const [isFullScreen, setIsFullScreen] = useState(false);
+
+  // Disable body scroll when in full screen
+  React.useEffect(() => {
+    if (isFullScreen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => { document.body.style.overflow = ''; };
+  }, [isFullScreen]);
 
   // Auto-switch to Design tab when an element is selected
   React.useEffect(() => {
@@ -368,7 +379,7 @@ const TemplateBuilderContent: React.FC = () => {
   ];
 
   return (
-    <div className="h-[calc(100vh-80px)] flex flex-col bg-[#F8FAFC] overflow-hidden">
+    <div className={`flex flex-col bg-[#F8FAFC] transition-all duration-300 ${isFullScreen ? 'fixed inset-0 z-[100] h-screen w-screen' : 'h-[calc(100vh-80px)] w-full overflow-hidden'}`}>
       <style>{`
         .custom-scrollbar::-webkit-scrollbar {
           width: 5px;
@@ -444,9 +455,10 @@ const TemplateBuilderContent: React.FC = () => {
         </div>
       </div>
 
-      <div className="flex-1 flex overflow-hidden">
+      <div className="flex-1 flex overflow-hidden relative">
         {/* Left Sidebar */}
-        <div className="w-80 bg-white border-r border-[#E2E8F0] flex flex-col h-full overflow-hidden">
+        {true && (
+          <div className="w-80 bg-white border-r border-[#E2E8F0] flex flex-col h-full overflow-hidden transition-all duration-300">
           {/* Menu Items */}
           <div className="p-3 border-b border-[#E2E8F0] overflow-y-auto max-h-[300px] custom-scrollbar">
             {menuItems.map((item) => {
@@ -1062,10 +1074,11 @@ const TemplateBuilderContent: React.FC = () => {
             )}
           </div>
         </div>
+      )}
 
-        {/* Main Canvas Area */}
-        <CanvasPanel />
-      </div>
+      {/* Main Canvas Area */}
+      <CanvasPanel />
+    </div>
 
       {/* Bottom Controls */}
       <div className="fixed bottom-6 left-1/2 -translate-x-1/2 bg-white px-4 py-2.5 rounded-xl shadow-2xl border border-[#E5E7EB] flex items-center gap-4 z-30">
@@ -1096,15 +1109,22 @@ const TemplateBuilderContent: React.FC = () => {
         </button>
         <button 
           onClick={() => {
-            const container = document.querySelector('.flex-1.relative.overflow-auto');
-            if (container) {
-              const availableWidth = container.clientWidth - 64;
-              const fitZoom = Math.floor((availableWidth / 1100) * 100);
-              actions.setZoom(Math.max(25, Math.min(fitZoom, 100)));
-            }
+            const nextFullscreenState = !isFullScreen;
+            setIsFullScreen(nextFullscreenState);
+            
+            // Recalculate zoom to fit the new available space (with a slight delay for transition)
+            setTimeout(() => {
+              const container = document.querySelector('.flex-1.relative.overflow-auto');
+              if (container) {
+                const containerWidth = container.clientWidth;
+                const availableWidth = containerWidth - 64;
+                const fitZoom = Math.floor((availableWidth / 1100) * 100);
+                actions.setZoom(Math.max(25, fitZoom));
+              }
+            }, 100);
           }}
-          className="p-1.5 hover:bg-[#F3F4F6] rounded-lg text-[#6B7280]"
-          title="Fit to Width"
+          className={`p-1.5 rounded-lg transition-all ${isFullScreen ? 'bg-[#4F46E5] text-white shadow-lg' : 'hover:bg-[#F3F4F6] text-[#6B7280]'}`}
+          title={isFullScreen ? "Exit Full Screen" : "Enter Full Screen"}
         >
           <Maximize2 className="w-4 h-4" />
         </button>

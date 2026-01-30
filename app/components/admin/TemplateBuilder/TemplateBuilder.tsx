@@ -1052,9 +1052,7 @@ const TemplateBuilderContent: React.FC = () => {
 
                     <button
                       onClick={() => {
-                        if (confirm('Delete this element?')) {
-                          actions.deleteElement(state.activePanel, selectedElement.id);
-                        }
+                        actions.deleteElement(state.activePanel, selectedElement.id);
                       }}
                       className="w-full px-4 py-2.5 bg-red-50 text-red-600 font-semibold rounded-lg hover:bg-red-100 transition-all text-sm mb-4"
                     >

@@ -425,10 +425,8 @@ const CanvasPanel: React.FC = () => {
               onMouseDown={(e) => e.stopPropagation()}
               onClick={(e) => {
                 e.stopPropagation();
-                if (window.confirm('Are you sure you want to delete this element?')) {
-                  actions.deleteElement(panelKey as any, element.id);
-                  actions.selectElement(null);
-                }
+                actions.deleteElement(panelKey as any, element.id);
+                actions.selectElement(null);
               }}
               className="absolute -top-8 right-0 bg-red-500 text-white p-1.5 rounded-lg shadow-lg hover:bg-red-600 transition-all flex items-center justify-center z-[60]"
               title="Delete Element"

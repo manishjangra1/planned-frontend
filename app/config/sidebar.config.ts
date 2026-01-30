@@ -51,6 +51,7 @@ export const clientRouteRoles: Record<string, string[]> = {
   "/feature-management": ["admin", "sub_admin", "subadmin"],
   "/all-transactions": ["admin", "sub_admin", "subadmin"],
   "/reports": ["admin", "sub_admin", "subadmin"],
+  "/manage-templates": ["admin", "sub_admin", "subadmin"],
 };
 
 // Legacy Creator sidebar items
@@ -262,6 +263,12 @@ export const adminItems: SidebarItem[] = [
     label: "Support Tickets",
     icon: HelpCircle,
     url: "/support-tickets",
+  },
+  {
+    id: "manage_templates",
+    label: "Manage Templates",
+    icon: LayoutDashboard,
+    url: "/manage-templates",
   },
   {
     id: "settings",

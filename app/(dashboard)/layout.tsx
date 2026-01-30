@@ -54,7 +54,7 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
       >
         <Sidebar showLogoutDialog={showLogoutDialog} setShowLogoutDialog={setShowLogoutDialog} />
       </div>
-      <div className="bg-[#fff] min-h-screen w-full px-4 xl:pl-0">
+      <div className="bg-[#fff] min-h-screen flex-1 min-w-0 px-4 xl:pl-0">
         <div className="flex flex-wrap md:flex-nowrap md:gap-5 gap-4 justify-between items-center pt-3 sticky top-0 z-5 p-[10px_10px_10px_30px] md:m-[0_-10px_20px_-32px] m-[0_-10px_20px_-32px] bg-white">
           <div className="order-2 md:order-[unset] flex items-end justify-between gap-5">
             <div>

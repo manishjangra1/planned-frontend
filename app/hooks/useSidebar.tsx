@@ -65,6 +65,7 @@ export const useSidebar = (setShowLogoutDialog: (show: boolean) => void) => {
       '/all-transactions': { section: 'allTransaction' },
       '/reports': { section: 'reports' },
       '/manage-subadmins': { section: 'manage-subadmins' },
+      '/manage-templates': { section: 'manage_templates' },
       // Financial advisors routes
       '/financial-advisors': { section: 'financial-advisors', subSection: 'financial-advisors-list' },
       '/financial-advisor-requests': { section: 'financial-advisors', subSection: 'financial-advisor-requests' },

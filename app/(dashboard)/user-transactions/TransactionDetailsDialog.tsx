@@ -15,15 +15,15 @@ import {
   Alert,
   LinearProgress,
 } from '@mui/material';
-import { 
-  X, 
-  CreditCard, 
-  Calendar, 
-  DollarSign, 
-  Package, 
-  CheckCircle, 
-  XCircle, 
-  Clock, 
+import {
+  X,
+  CreditCard,
+  Calendar,
+  DollarSign,
+  Package,
+  CheckCircle,
+  XCircle,
+  Clock,
   RotateCcw,
   TrendingUp,
   FileText,
@@ -72,7 +72,7 @@ const TransactionDetailsDialog: React.FC<TransactionDetailsDialogProps> = ({
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'completed':
+      case 'success':
         return 'success';
       case 'pending':
         return 'warning';
@@ -87,7 +87,7 @@ const TransactionDetailsDialog: React.FC<TransactionDetailsDialogProps> = ({
 
   const getStatusIcon = (status: string) => {
     switch (status) {
-      case 'completed':
+      case 'success':
         return <CheckCircle className="w-5 h-5" />;
       case 'pending':
         return <Clock className="w-5 h-5" />;
@@ -134,10 +134,10 @@ const TransactionDetailsDialog: React.FC<TransactionDetailsDialogProps> = ({
   };
 
   return (
-    <Dialog 
-      open={open} 
-      onClose={onClose} 
-      maxWidth="md" 
+    <Dialog
+      open={open}
+      onClose={onClose}
+      maxWidth="md"
       fullWidth
       fullScreen={false}
       PaperProps={{
@@ -172,7 +172,7 @@ const TransactionDetailsDialog: React.FC<TransactionDetailsDialogProps> = ({
             </div>
           </div>
           <Tooltip title="Close">
-            <IconButton 
+            <IconButton
               onClick={onClose}
               className="text-white hover:bg-white/20 absolute top-4 right-4 sm:top-6 sm:right-6"
             >
@@ -207,7 +207,7 @@ const TransactionDetailsDialog: React.FC<TransactionDetailsDialogProps> = ({
             <Hash className="w-3 h-3 sm:w-4 sm:h-4" />
             Transaction Identifiers
           </Typography>
-          
+
           <div className="space-y-2">
             <div className="flex items-center justify-between p-2 sm:p-3 bg-white rounded-lg">
               <div className="flex-1 min-w-0">
@@ -269,7 +269,7 @@ const TransactionDetailsDialog: React.FC<TransactionDetailsDialogProps> = ({
             <Package className="w-3 h-3 sm:w-4 sm:h-4" />
             Plan Details
           </Typography>
-          
+
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mb-4">
             <div className="bg-white/70 backdrop-blur rounded-lg p-3">
               <Typography variant="caption" className="text-gray-500 text-xs sm:text-sm">Plan Name</Typography>
@@ -316,8 +316,8 @@ const TransactionDetailsDialog: React.FC<TransactionDetailsDialogProps> = ({
 
         {/* Upgrade Information */}
         {metadata?.isUpgrade && (
-          <Alert 
-            severity="info" 
+          <Alert
+            severity="info"
             icon={<ArrowUpRight className="w-4 h-4 sm:w-5 sm:h-5" />}
             className="rounded-xl"
           >
@@ -347,7 +347,7 @@ const TransactionDetailsDialog: React.FC<TransactionDetailsDialogProps> = ({
             <Calendar className="w-3 h-3 sm:w-4 sm:h-4" />
             Transaction Timeline
           </Typography>
-          
+
           <div className="space-y-3">
             <div className="flex items-center gap-3">
               <div className="w-2 h-2 bg-blue-500 rounded-full flex-shrink-0"></div>
@@ -358,7 +358,7 @@ const TransactionDetailsDialog: React.FC<TransactionDetailsDialogProps> = ({
                 </Typography>
               </div>
             </div>
-            
+
             {paidAt && (
               <div className="flex items-center gap-3">
                 <div className="w-2 h-2 bg-green-500 rounded-full flex-shrink-0"></div>
@@ -388,8 +388,8 @@ const TransactionDetailsDialog: React.FC<TransactionDetailsDialogProps> = ({
       </DialogContent>
 
       <DialogActions className="p-4 sm:p-6 bg-gray-50">
-        <Button 
-          onClick={onClose} 
+        <Button
+          onClick={onClose}
           className="w-full sm:w-auto px-4 sm:px-6 py-2 sm:py-3 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-lg hover:shadow-lg transition-all duration-300 text-sm sm:text-base"
         >
           Close

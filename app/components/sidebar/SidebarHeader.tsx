@@ -1,5 +1,6 @@
 import React from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { ChevronRight, ChevronLeft } from "lucide-react";
 import { getHeaderContainerClasses, getLogoContainerClasses } from "@/app/helper/sidebar.helper";
 
@@ -8,9 +9,9 @@ interface SidebarHeaderProps {
   onToggle: () => void;
 }
 
-const SidebarHeader: React.FC<SidebarHeaderProps> = ({ 
-  isCollapsed, 
-  onToggle 
+const SidebarHeader: React.FC<SidebarHeaderProps> = ({
+  isCollapsed,
+  onToggle
 }) => {
   return (
     <div className={`py-6 relative ${isCollapsed ? "px-3" : "px-6"}`}>
@@ -25,8 +26,8 @@ const SidebarHeader: React.FC<SidebarHeaderProps> = ({
           <ChevronLeft className="w-4 h-4 transition-transform duration-300 group-hover:-translate-x-0.5" />
         )}
       </button>
-      
-      <div className={getHeaderContainerClasses(isCollapsed)}>
+
+      <Link href="/dashboard" className={getHeaderContainerClasses(isCollapsed)}>
         <div className={getLogoContainerClasses(isCollapsed)}>
           <Image
             src="/img/logo.png"
@@ -36,14 +37,14 @@ const SidebarHeader: React.FC<SidebarHeaderProps> = ({
             priority
           />
         </div>
-        
+
         {!isCollapsed && (
           <div className="text-center md:text-left">
             <h1 className="text-xl font-bold text-white tracking-wide">My Life</h1>
             <p className="text-sm text-blue-100 opacity-90">My Story</p>
           </div>
         )}
-      </div>
+      </Link>
     </div>
   );
 };

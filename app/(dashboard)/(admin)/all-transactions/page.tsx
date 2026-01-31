@@ -48,7 +48,7 @@ interface Transaction {
         maintenanceFee: number;
     };
     type: 'purchase' | 'upgrade' | 'maintenance';
-    status: 'completed' | 'pending' | 'failed' | 'refunded';
+    status: 'success' | 'pending' | 'failed' | 'refunded';
     amount: number;
     currency: string;
     stripeCustomerId: string;
@@ -94,7 +94,7 @@ const AllTransactionsPage = () => {
     const [summary, setSummary] = useState<Summary[]>([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
-    
+
     // Responsive state management
     const [isMobile, setIsMobile] = useState(false);
     const [isTablet, setIsTablet] = useState(false);
@@ -111,7 +111,7 @@ const AllTransactionsPage = () => {
     const [startDate, setStartDate] = useState('');
     const [endDate, setEndDate] = useState('');
     const [userId, setUserId] = useState('');
-    const [planId, setPlandId] = useState('');
+    const [planId, setPlanId] = useState('');
 
 
     const [selectedTransaction, setSelectedTransaction] = useState<Transaction | null>(null);
@@ -219,8 +219,12 @@ const AllTransactionsPage = () => {
         setStartDate('');
         setEndDate('');
         setUserId('');
-        setPlandId('');
+        setPlanId('');
         setPage(1);
+    };
+
+    const hasActiveFilters = () => {
+        return search || type || status || startDate || endDate || userId || planId;
     };
 
     const formatDate = (dateString: string) => {
@@ -240,7 +244,7 @@ const AllTransactionsPage = () => {
 
     const getStatusColor = (status: string) => {
         switch (status) {
-            case 'completed':
+            case 'success':
                 return 'success';
             case 'pending':
                 return 'warning';
@@ -372,11 +376,10 @@ const AllTransactionsPage = () => {
                                             <span className={`${isMobile ? 'text-xs' : 'text-sm'} font-semibold text-gray-700`}>${item.totalAmount.toLocaleString()}</span>
                                         </div>
                                     </div>
-                                    <div className={`${isMobile ? 'p-2' : 'p-3'} rounded-xl ${
-                                        item._id === 'purchase' ? 'bg-[#4A90E2]/10' :
+                                    <div className={`${isMobile ? 'p-2' : 'p-3'} rounded-xl ${item._id === 'purchase' ? 'bg-[#4A90E2]/10' :
                                         item._id === 'upgrade' ? 'bg-amber-50' :
-                                        'bg-[#425586]/10'
-                                    }`}>
+                                            'bg-[#425586]/10'
+                                        }`}>
                                         {item._id === 'purchase' ? (
                                             <svg className={`${isMobile ? 'w-5 h-5' : 'w-6 h-6'} text-[#4A90E2]`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
@@ -400,30 +403,41 @@ const AllTransactionsPage = () => {
 
                 {/* Enhanced Filters */}
                 <Paper className={`!${isMobile ? 'p-3' : 'p-4'} ${isMobile ? 'mb-4' : 'mb-6'} !shadow-sm !rounded-xl !border !border-gray-200`}>
-                    <Typography variant="subtitle2" className={`${isMobile ? 'mb-2' : 'mb-3'} !font-semibold !text-gray-700 flex items-center gap-2`}>
-                        <Filter className={`${isMobile ? 'w-4 h-4' : 'w-4 h-4'}`} />
-                        Filter Transactions
-                    </Typography>
-                    <div className={`grid ${isMobile ? 'grid-cols-1 gap-3' : isTablet ? 'grid-cols-2 gap-4' : 'grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4'}`}>
-                        <div>
+                    <div className="flex items-center gap-2 mb-3">
+                        <Filter className="w-4 h-4 text-gray-700" />
+                        <Typography variant="subtitle2" className="!font-semibold !text-gray-700">
+                            Filter Transactions
+                        </Typography>
+                        {hasActiveFilters() && (
+                            <button
+                                onClick={clearFilters}
+                                className="ml-auto px-3 py-1.5 bg-gray-100 text-gray-700 rounded-lg font-medium hover:bg-gray-200 transition-all duration-300 flex items-center gap-1.5 text-sm"
+                            >
+                                <X className="w-3.5 h-3.5" />
+                                Clear
+                            </button>
+                        )}
+                    </div>
+                    <div className={`${isMobile ? 'flex flex-col gap-3' : 'flex items-center gap-3 flex-wrap'}`}>
+                        <div className={isMobile ? 'w-full' : 'flex-1 min-w-[180px]'}>
                             <TextField
                                 fullWidth
                                 label="Search"
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
-                                size={isMobile ? "medium" : "small"}
+                                size="small"
                                 InputProps={{
                                     startAdornment: (
                                         <InputAdornment position="start">
-                                            <Search size={isMobile ? 20 : 18} />
+                                            <Search size={18} />
                                         </InputAdornment>
                                     ),
                                 }}
                             />
                         </div>
 
-                        <div>
-                            <FormControl fullWidth size={isMobile ? "medium" : "small"}>
+                        <div className={isMobile ? 'w-full' : 'min-w-[150px]'}>
+                            <FormControl fullWidth size="small">
                                 <InputLabel>Type</InputLabel>
                                 <Select
                                     value={type}
@@ -433,12 +447,13 @@ const AllTransactionsPage = () => {
                                     <MenuItem value="">All Types</MenuItem>
                                     <MenuItem value="purchase">Purchase</MenuItem>
                                     <MenuItem value="upgrade">Upgrade</MenuItem>
-                                    <MenuItem value="maintenance">Maintenance</MenuItem>
+                                    {/* <MenuItem value="maintenance">Maintenance</MenuItem> */}
                                 </Select>
                             </FormControl>
                         </div>
-                        <div>
-                            <FormControl fullWidth size={isMobile ? "medium" : "small"}>
+
+                        <div className={isMobile ? 'w-full' : 'min-w-[150px]'}>
+                            <FormControl fullWidth size="small">
                                 <InputLabel>Status</InputLabel>
                                 <Select
                                     value={status}
@@ -446,61 +461,53 @@ const AllTransactionsPage = () => {
                                     label="Status"
                                 >
                                     <MenuItem value="">All Status</MenuItem>
-                                    <MenuItem value="completed">Completed</MenuItem>
+                                    <MenuItem value="success">Success</MenuItem>
                                     <MenuItem value="pending">Pending</MenuItem>
                                     <MenuItem value="failed">Failed</MenuItem>
                                 </Select>
                             </FormControl>
                         </div>
 
-                        <div>
-                            <FormControl fullWidth size={isMobile ? "medium" : "small"}>
+                        <div className={isMobile ? 'w-full' : 'min-w-[150px]'}>
+                            <FormControl fullWidth size="small">
                                 <InputLabel>Plan</InputLabel>
                                 <Select
                                     value={planId}
-                                    onChange={(e) => setPlandId(e.target.value)}
+                                    onChange={(e) => setPlanId(e.target.value)}
                                     label="Plan"
                                 >
                                     <MenuItem value="">All Plans</MenuItem>
-                                    <MenuItem value="687778b071ae84ddfd16f0ca">Basic</MenuItem>
-                                    <MenuItem value="687778b171ae84ddfd16f0cc">Tier One</MenuItem>
-                                    <MenuItem value="687778b271ae84ddfd16f0ce">Tier Two</MenuItem>
-                                    <MenuItem value="687778b271ae84ddfd16f0cd">Tier Three</MenuItem>
-                                    <MenuItem value="687778b571ae84ddfd16f0d2">Tier Four</MenuItem>
+                                    <MenuItem value="68aed4414155eca3fcbbabac">Basic</MenuItem>
+                                    <MenuItem value="68aed4414155eca3fcbbabad">Tier One</MenuItem>
+                                    <MenuItem value="68aed4414155eca3fcbbabae">Tier Two</MenuItem>
+                                    <MenuItem value="68aed4414155eca3fcbbabaf">Tier Three</MenuItem>
+                                    <MenuItem value="68aed4414155eca3fcbbabb0">Tier Four</MenuItem>
                                 </Select>
                             </FormControl>
                         </div>
 
-                        <div>
+                        <div className={isMobile ? 'w-full' : 'min-w-[160px]'}>
                             <TextField
                                 fullWidth
                                 label="Start Date"
                                 type="date"
                                 value={startDate}
                                 onChange={(e) => setStartDate(e.target.value)}
-                                size={isMobile ? "medium" : "small"}
+                                size="small"
                                 InputLabelProps={{ shrink: true }}
                             />
                         </div>
-                        <div>
+
+                        <div className={isMobile ? 'w-full' : 'min-w-[160px]'}>
                             <TextField
                                 fullWidth
                                 label="End Date"
                                 type="date"
                                 value={endDate}
                                 onChange={(e) => setEndDate(e.target.value)}
-                                size={isMobile ? "medium" : "small"}
+                                size="small"
                                 InputLabelProps={{ shrink: true }}
                             />
-                        </div>
-                        <div>
-                            <button
-                                onClick={clearFilters}
-                                className={`w-full ${isMobile ? 'px-4 py-3 text-sm' : 'px-4 py-2'} bg-gray-100 text-gray-700 rounded-lg font-medium hover:bg-gray-200 transition-all duration-300 flex items-center justify-center gap-2`}
-                            >
-                                <X className={`${isMobile ? 'w-4 h-4' : 'w-4 h-4'}`} />
-                                Clear
-                            </button>
                         </div>
                     </div>
                 </Paper>
@@ -544,47 +551,45 @@ const AllTransactionsPage = () => {
                                             <Eye size={16} />
                                         </button>
                                     </div>
-                                    
+
                                     <div className="space-y-2">
                                         <div className="flex justify-between items-center">
                                             <span className="text-xs text-gray-500">Plan:</span>
                                             <span className="text-sm font-medium text-gray-800">{transaction.plan?.name}</span>
                                         </div>
-                                        
+
                                         <div className="flex justify-between items-center">
                                             <span className="text-xs text-gray-500">Amount:</span>
                                             <span className="font-bold text-green-600">${transaction.amount}</span>
                                         </div>
-                                        
+
                                         <div className="flex justify-between items-center">
                                             <span className="text-xs text-gray-500">Type:</span>
-                                            <div className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-semibold ${
-                                                transaction.type === 'purchase' ? 'bg-[#4A90E2]/10 text-[#4A90E2]' :
+                                            <div className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-semibold ${transaction.type === 'purchase' ? 'bg-[#4A90E2]/10 text-[#4A90E2]' :
                                                 transaction.type === 'upgrade' ? 'bg-amber-100 text-amber-700' :
-                                                'bg-[#425586]/10 text-[#425586]'
-                                            }`}>
+                                                    'bg-[#425586]/10 text-[#425586]'
+                                                }`}>
                                                 {transaction.type === 'upgrade' && <TrendingUp className="w-3 h-3" />}
                                                 {transaction.type === 'purchase' && <CreditCard className="w-3 h-3" />}
                                                 {transaction.type === 'maintenance' && <Package className="w-3 h-3" />}
                                                 {transaction.type}
                                             </div>
                                         </div>
-                                        
+
                                         <div className="flex justify-between items-center">
                                             <span className="text-xs text-gray-500">Status:</span>
-                                            <div className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-semibold ${
-                                                transaction.status === 'completed' ? 'bg-green-100 text-green-700' :
+                                            <div className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-semibold ${transaction.status === 'success' ? 'bg-green-100 text-green-700' :
                                                 transaction.status === 'pending' ? 'bg-amber-100 text-amber-700' :
-                                                transaction.status === 'failed' ? 'bg-red-100 text-red-700' :
-                                                'bg-gray-100 text-gray-700'
-                                            }`}>
-                                                {transaction.status === 'completed' && <CheckCircle className="w-3 h-3" />}
+                                                    transaction.status === 'failed' ? 'bg-red-100 text-red-700' :
+                                                        'bg-gray-100 text-gray-700'
+                                                }`}>
+                                                {transaction.status === 'success' && <CheckCircle className="w-3 h-3" />}
                                                 {transaction.status === 'pending' && <Clock className="w-3 h-3" />}
                                                 {transaction.status === 'failed' && <AlertCircle className="w-3 h-3" />}
                                                 {transaction.status}
                                             </div>
                                         </div>
-                                        
+
                                         <div className="flex justify-between items-center">
                                             <span className="text-xs text-gray-500">Date:</span>
                                             <div className="text-xs text-gray-600">
@@ -630,8 +635,8 @@ const AllTransactionsPage = () => {
                                     </TableRow>
                                 ) : (
                                     transactions.map((transaction, index) => (
-                                        <TableRow 
-                                            key={transaction._id} 
+                                        <TableRow
+                                            key={transaction._id}
                                             className="hover:bg-blue-50/30 transition-all duration-300 border-b border-gray-100 group"
                                         >
                                             <TableCell className="!py-4">
@@ -662,11 +667,10 @@ const AllTransactionsPage = () => {
                                                 </div>
                                             </TableCell>
                                             <TableCell className="!py-4">
-                                                <div className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold ${
-                                                    transaction.type === 'purchase' ? 'bg-[#4A90E2]/10 text-[#4A90E2]' :
+                                                <div className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold ${transaction.type === 'purchase' ? 'bg-[#4A90E2]/10 text-[#4A90E2]' :
                                                     transaction.type === 'upgrade' ? 'bg-amber-100 text-amber-700' :
-                                                    'bg-[#425586]/10 text-[#425586]'
-                                                }`}>
+                                                        'bg-[#425586]/10 text-[#425586]'
+                                                    }`}>
                                                     {transaction.type === 'upgrade' && <TrendingUp className="w-3 h-3" />}
                                                     {transaction.type === 'purchase' && <CreditCard className="w-3 h-3" />}
                                                     {transaction.type === 'maintenance' && <Package className="w-3 h-3" />}
@@ -674,13 +678,12 @@ const AllTransactionsPage = () => {
                                                 </div>
                                             </TableCell>
                                             <TableCell className="!py-4">
-                                                <div className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold ${
-                                                    transaction.status === 'completed' ? 'bg-green-100 text-green-700' :
+                                                <div className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold ${transaction.status === 'success' ? 'bg-green-100 text-green-700' :
                                                     transaction.status === 'pending' ? 'bg-amber-100 text-amber-700' :
-                                                    transaction.status === 'failed' ? 'bg-red-100 text-red-700' :
-                                                    'bg-gray-100 text-gray-700'
-                                                }`}>
-                                                    {transaction.status === 'completed' && <CheckCircle className="w-3.5 h-3.5" />}
+                                                        transaction.status === 'failed' ? 'bg-red-100 text-red-700' :
+                                                            'bg-gray-100 text-gray-700'
+                                                    }`}>
+                                                    {transaction.status === 'success' && <CheckCircle className="w-3.5 h-3.5" />}
                                                     {transaction.status === 'pending' && <Clock className="w-3.5 h-3.5" />}
                                                     {transaction.status === 'failed' && <AlertCircle className="w-3.5 h-3.5" />}
                                                     {transaction.status}

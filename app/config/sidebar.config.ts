@@ -41,7 +41,8 @@ export const clientRouteRoles: Record<string, string[]> = {
   "/request": ["trusted_contact", "legacy_creator"],
   "/content-manage": ["admin", "sub_admin", "subadmin"],
   "/mass-mail": ["admin", "sub_admin", "subadmin"],
-  "/support-tickets": ["admin", "sub_admin", "subadmin", "trusted_contact", "legacy_creator"],
+  "/support-tickets": ["trusted_contact", "legacy_creator"],
+  // "/support-tickets": ["admin", "sub_admin", "subadmin", "trusted_contact", "legacy_creator"],
   "/vault": ["legacy_creator"],
   "/financial-advisors": ["legacy_creator"],
   "/financial-advisor-requests": ["legacy_creator"],
@@ -258,12 +259,12 @@ export const adminItems: SidebarItem[] = [
     icon: Mail,
     url: "/mass-mail",
   },
-  {
-    id: "manage_support_tickets",
-    label: "Support Tickets",
-    icon: HelpCircle,
-    url: "/support-tickets",
-  },
+  // {
+  //   id: "manage_support_tickets",
+  //   label: "Support Tickets",
+  //   icon: HelpCircle,
+  //   url: "/support-tickets",
+  // },
   {
     id: "manage_templates",
     label: "Manage Templates",

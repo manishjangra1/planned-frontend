@@ -21,7 +21,8 @@ import {
     Button,
     Switch,
     Menu,
-    SelectChangeEvent
+    SelectChangeEvent,
+    InputAdornment
 } from '@mui/material';
 import appServiceInstance from '@/app/services/AppServices';
 import { ExternalLink, LoaderCircle, RefreshCcw, Eye, Check, X, ChevronDown, Users, UserCheck, Calendar, Mail, Phone, CreditCard, AlertCircle, CheckCircle, Package, TrendingUp, Filter, Search, Shield, Hash } from 'lucide-react';
@@ -348,84 +349,86 @@ const UserManagementPage = () => {
                         <Filter className="w-4 h-4" />
                         Filter Users
                     </Typography>
-                    <div className='gap-3 flex'>
-                        {/* Filters */}
-                        <Box sx={{ display: 'flex', gap: 2, alignItems: 'center', flexWrap: 'wrap' }}>
-                            <TextField
-                                placeholder="Search users..."
-                                value={params.search}
-                                onChange={handleSearchChange}
-                                size="small"
-                                InputProps={{
-                                    startAdornment: (
-                                        <Search className="w-4 h-4 text-gray-400 mr-2" />
-                                    ),
-                                    className: "rounded-lg"
-                                }}
-                                sx={{
-                                    minWidth: 250,
-                                    '& .MuiOutlinedInput-root': {
-                                        '&:hover fieldset': {
-                                            borderColor: '#5B4C9C',
-                                        },
-                                    }
-                                }}
-                            />
+                    {/* Filters */}
+                    <Box sx={{ display: 'flex', gap: 2, alignItems: 'center', flexWrap: 'wrap' }}>
+                        <TextField
+                            placeholder="Search users..."
+                            value={params.search}
+                            onChange={handleSearchChange}
+                            size="small"
+                            InputProps={{
+                                startAdornment: (
+                                    <InputAdornment position="start">
+                                        <Search className="w-4 h-4 text-gray-400" />
+                                    </InputAdornment>
+                                ),
+                                className: "rounded-lg"
+                            }}
+                            sx={{
+                                minWidth: 250,
+                                '& .MuiOutlinedInput-root': {
+                                    '&:hover fieldset': {
+                                        borderColor: '#5B4C9C',
+                                    },
+                                }
+                            }}
+                        />
 
-                            {/* Date From Filter */}
-                            <TextField
-                                label="From Date"
-                                type="date"
-                                value={params.from}
-                                onChange={(e) => setParams(prev => ({ ...prev, from: e.target.value, page: 1 }))}
-                                size="small"
-                                InputLabelProps={{ shrink: true }}
-                                sx={{ minWidth: 150 }}
-                            />
+                        {/* Date From Filter */}
+                        <TextField
+                            label="From Date"
+                            type="date"
+                            value={params.from}
+                            onChange={(e) => setParams(prev => ({ ...prev, from: e.target.value, page: 1 }))}
+                            size="small"
+                            InputLabelProps={{ shrink: true }}
+                            sx={{ minWidth: 150 }}
+                        />
 
-                            {/* Date To Filter */}
-                            <TextField
-                                label="To Date"
-                                type="date"
-                                value={params.to || new Date().toISOString().split('T')[0]}
-                                onChange={(e) => setParams(prev => ({ ...prev, to: e.target.value, page: 1 }))}
-                                size="small"
-                                InputLabelProps={{ shrink: true }}
-                                sx={{ minWidth: 150 }}
-                            />
+                        {/* Date To Filter */}
+                        <TextField
+                            label="To Date"
+                            type="date"
+                            value={params.to || new Date().toISOString().split('T')[0]}
+                            onChange={(e) => setParams(prev => ({ ...prev, to: e.target.value, page: 1 }))}
+                            size="small"
+                            InputLabelProps={{ shrink: true }}
+                            sx={{ minWidth: 150 }}
+                        />
 
-                            {/* Plan Type Filter */}
-                            <FormControl size="small" sx={{ minWidth: 150 }}>
-                                <InputLabel>Plan Type</InputLabel>
-                                <Select
-                                    value={params.planType}
-                                    onChange={(e) => setParams(prev => ({ ...prev, planType: e.target.value, page: 1 }))}
-                                    label="Plan Type"
-                                >
-                                    <MenuItem value="">All Plans</MenuItem>
-                                    <MenuItem value="No Plan">No Plan</MenuItem>
-                                    <MenuItem value="Basic">Basic</MenuItem>
-                                    <MenuItem value="Tier One">Tier One</MenuItem>
-                                    <MenuItem value="Tier Two">Tier Two</MenuItem>
-                                    <MenuItem value="Tier Three">Tier Three</MenuItem>
-                                    <MenuItem value="Tier Four">Tier Four</MenuItem>
-                                </Select>
-                            </FormControl>
+                        {/* Plan Type Filter */}
+                        <FormControl size="small" sx={{ minWidth: 150 }}>
+                            <InputLabel>Plan Type</InputLabel>
+                            <Select
+                                value={params.planType}
+                                onChange={(e) => setParams(prev => ({ ...prev, planType: e.target.value, page: 1 }))}
+                                label="Plan Type"
+                            >
+                                <MenuItem value="">All Plans</MenuItem>
+                                <MenuItem value="No Plan">No Plan</MenuItem>
+                                <MenuItem value="Basic">Basic</MenuItem>
+                                <MenuItem value="Tier One">Tier One</MenuItem>
+                                <MenuItem value="Tier Two">Tier Two</MenuItem>
+                                <MenuItem value="Tier Three">Tier Three</MenuItem>
+                                <MenuItem value="Tier Four">Tier Four</MenuItem>
+                            </Select>
+                        </FormControl>
 
-                            <FormControl size="small" sx={{ minWidth: 120 }}>
-                                <InputLabel>Rows per page</InputLabel>
-                                <Select
-                                    value={params.limit.toString()}
-                                    onChange={handleRowsPerPageChange}
-                                    label="Rows per page"
-                                >
-                                    <MenuItem value={'10'}>10</MenuItem>
-                                    <MenuItem value={'25'}>25</MenuItem>
-                                    <MenuItem value={'50'}>50</MenuItem>
-                                </Select>
-                            </FormControl>
+                        <FormControl size="small" sx={{ minWidth: 120 }}>
+                            <InputLabel>Rows per page</InputLabel>
+                            <Select
+                                value={params.limit.toString()}
+                                onChange={handleRowsPerPageChange}
+                                label="Rows per page"
+                            >
+                                <MenuItem value={'10'}>10</MenuItem>
+                                <MenuItem value={'25'}>25</MenuItem>
+                                <MenuItem value={'50'}>50</MenuItem>
+                            </Select>
+                        </FormControl>
 
-                            {/* Clear Filters Button */}
+                        {/* Clear Filters Button */}
+                        {(params.search || params.from || params.to || params.planType) && (
                             <button
                                 onClick={() => setParams(prev => ({
                                     ...prev,
@@ -440,8 +443,8 @@ const UserManagementPage = () => {
                                 <X className="w-4 h-4" />
                                 Clear
                             </button>
-                        </Box>
-                    </div>
+                        )}
+                    </Box>
                 </Paper>
 
                 {/* Error Display */}

@@ -480,7 +480,7 @@ const SupportTicketsPage: React.FC = () => {
           >
             <option value="date-desc">Newest First</option>
             <option value="date-asc">Oldest First</option>
-            <option value="status">Status</option>
+            {/* <option value="status">Status</option> */}
           </select>
         </div>
 

@@ -21,7 +21,7 @@ type TrifoldRendererProps = React.ComponentProps<typeof TrifoldTemplateRenderer>
 
 // Define the exact structure of your trifoldData matching the template
 interface TrifoldData {
-    template?: TrifoldTemplateType; // Template selection
+    template?: string; // Template selection (can be TrifoldTemplateType or custom template ID)
     backgroundColor?: string; // Optional background color override
     page1: {
         section1: {
@@ -191,13 +191,24 @@ const TrifoldObituaryPage = () => {
     const [activeField, setActiveField] = useState<string | null>(null);
     const [activeTool, setActiveTool] = useState<string>('text');
     // Initialize fieldOrder with default value immediately to avoid timing issues
-    const [fieldOrder, setFieldOrder] = useState<FieldOrder>(() => getDefaultFieldOrder(selectedTemplate || DEFAULT_TEMPLATE));
+    const [fieldOrder, setFieldOrder] = useState<FieldOrder>(() => {
+        const template = selectedTemplate || DEFAULT_TEMPLATE;
+        // For custom templates, use default template for field order
+        if (isCustomTemplate(template)) {
+            return getDefaultFieldOrder(DEFAULT_TEMPLATE);
+        }
+        return getDefaultFieldOrder(template as TrifoldTemplateType);
+    });
     const [hasUnsavedFieldOrder, setHasUnsavedFieldOrder] = useState(false);
     const [showResetConfirm, setShowResetConfirm] = useState(false);
 
     // Update field order when template changes
     useEffect(() => {
-        const defaultOrder = getDefaultFieldOrder(selectedTemplate || DEFAULT_TEMPLATE);
+        const template = selectedTemplate || DEFAULT_TEMPLATE;
+        // For custom templates, use default template for field order
+        const defaultOrder = isCustomTemplate(template)
+            ? getDefaultFieldOrder(DEFAULT_TEMPLATE)
+            : getDefaultFieldOrder(template as TrifoldTemplateType);
         setFieldOrder(prev => {
             // Only update if the structure is different or if prev is empty
             if (!prev || Object.keys(prev).length === 0) {
@@ -335,7 +346,11 @@ const TrifoldObituaryPage = () => {
     ) => {
         setFieldOrder(prev => {
             // Ensure prev exists, if not use default
-            const currentOrder = prev || getDefaultFieldOrder(selectedTemplate || DEFAULT_TEMPLATE);
+            const template = selectedTemplate || DEFAULT_TEMPLATE;
+            const defaultOrder = isCustomTemplate(template)
+                ? getDefaultFieldOrder(DEFAULT_TEMPLATE)
+                : getDefaultFieldOrder(template as TrifoldTemplateType);
+            const currentOrder = prev || defaultOrder;
             const updated = {
                 ...currentOrder,
                 [page]: {
@@ -415,7 +430,9 @@ const TrifoldObituaryPage = () => {
                     template: selectedTemplate,
                     backgroundColor: trifoldData.backgroundColor, // Include background color in the save payload
                     formatting: formatting, // Include formatting in the save payload
-                    fieldOrder: fieldOrder || getDefaultFieldOrder(selectedTemplate) // Include field order in the save payload
+                    fieldOrder: fieldOrder || (isCustomTemplate(selectedTemplate) 
+                        ? getDefaultFieldOrder(DEFAULT_TEMPLATE)
+                        : getDefaultFieldOrder(selectedTemplate as TrifoldTemplateType)) // Include field order in the save payload
                 }
             };
         
@@ -660,7 +677,10 @@ const TrifoldObituaryPage = () => {
                     // Load fieldOrder if it exists
                     console.log('🔵 [EDITOR] Checking for fieldOrder in loadedData:', loadedData.fieldOrder);
                     if (loadedData.fieldOrder) {
-                        const defaultOrder = getDefaultFieldOrder(loadedData.template || DEFAULT_TEMPLATE);
+                        const template = loadedData.template || DEFAULT_TEMPLATE;
+                        const defaultOrder = isCustomTemplate(template)
+                            ? getDefaultFieldOrder(DEFAULT_TEMPLATE)
+                            : getDefaultFieldOrder(template as TrifoldTemplateType);
                         const validatedOrder = validateFieldOrder(loadedData.fieldOrder, defaultOrder);
                         console.log('🔵 [EDITOR] Loaded fieldOrder:', validatedOrder);
                         setFieldOrder(validatedOrder);
@@ -674,7 +694,10 @@ const TrifoldObituaryPage = () => {
                             // Keep the current fieldOrder, don't reset it
                         } else {
                             // Initialize with default order only if we don't have a current order
-                            const defaultOrder = getDefaultFieldOrder(loadedData.template || DEFAULT_TEMPLATE);
+                            const template = loadedData.template || DEFAULT_TEMPLATE;
+                            const defaultOrder = isCustomTemplate(template)
+                                ? getDefaultFieldOrder(DEFAULT_TEMPLATE)
+                                : getDefaultFieldOrder(template as TrifoldTemplateType);
                             console.log('🔵 [EDITOR] Initializing with default order:', defaultOrder);
                             setFieldOrder(defaultOrder);
                         }
@@ -723,7 +746,7 @@ const TrifoldObituaryPage = () => {
                 setSelectedTemplate(templateParam);
                 setTrifoldData(prev => ({
                     ...prev,
-                    template: templateParam
+                    template: templateParam as string
                 }));
             }
         } else if (!templateParam && !obituaryId) {
@@ -741,7 +764,7 @@ const TrifoldObituaryPage = () => {
         fetchData();
     }, []);
 
-    const persistTemplateSelection = useCallback(async (updatedContent: TrifoldData, templateId: TrifoldTemplateType) => {
+    const persistTemplateSelection = useCallback(async (updatedContent: TrifoldData, templateId: string) => {
         console.log('🔵 [EDITOR] persistTemplateSelection called with template:', templateId);
         setIsTemplateSaving(true);
         const payload = {
@@ -1109,7 +1132,10 @@ const TrifoldObituaryPage = () => {
     // Reset to default functionality
     const handleResetToDefault = () => {
         // Reset field order to default
-        const defaultOrder = getDefaultFieldOrder(selectedTemplate || DEFAULT_TEMPLATE);
+        const template = selectedTemplate || DEFAULT_TEMPLATE;
+        const defaultOrder = isCustomTemplate(template)
+            ? getDefaultFieldOrder(DEFAULT_TEMPLATE)
+            : getDefaultFieldOrder(template as TrifoldTemplateType);
         setFieldOrder(defaultOrder);
         setHasUnsavedFieldOrder(false);
         

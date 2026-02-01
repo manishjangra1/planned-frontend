@@ -20,8 +20,8 @@ interface EditToolsSidebarProps {
   onSave: () => void;
   onPreview: () => void;
   onDownload?: () => void;
-  selectedTemplate: TrifoldTemplateType;
-  onTemplateChange?: (template: TrifoldTemplateType) => void;
+  selectedTemplate: string; // Can be TrifoldTemplateType or custom template ID
+  onTemplateChange?: (template: string) => void;
   onImageSelect?: (field: string) => void;
   onColorChange?: (field: string, color: string) => void;
   onTypographyChange?: (field: 'fontSize' | 'lineHeight' | 'letterSpacing' | 'fontFamily', value: string | number) => void;
@@ -176,7 +176,10 @@ const EditToolsSidebar: React.FC<EditToolsSidebarProps> = ({
   
   const isLeft = position === 'left';
   
-  const templateConfig = TRIFOLD_TEMPLATES[selectedTemplate];
+  // Get template config - handle both predefined and custom templates
+  const templateConfig = selectedTemplate in TRIFOLD_TEMPLATES 
+    ? TRIFOLD_TEMPLATES[selectedTemplate as TrifoldTemplateType]
+    : null; // Custom templates will be handled by the parent component
   const presetFonts = templateConfig ? [
     { label: 'Heading Font', value: templateConfig.fonts.heading },
     { label: 'Body Font', value: templateConfig.fonts.body },
@@ -884,7 +887,7 @@ const EditToolsSidebar: React.FC<EditToolsSidebarProps> = ({
                       return (
                         <button
                           key={key}
-                          onClick={() => onTemplateChange(key as TrifoldTemplateType)}
+                          onClick={() => onTemplateChange?.(key)}
                           className={`relative p-3 rounded-lg border-2 transition-all duration-200 text-left bg-white hover:shadow-md ${
                             isSelected
                               ? 'border-purple-600 shadow-lg ring-2 ring-purple-200'

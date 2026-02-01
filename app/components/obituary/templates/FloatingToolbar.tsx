@@ -11,17 +11,21 @@ import {
   X,
   Minus,
   Plus,
-  Check
+  Check,
+  Sparkles
 } from 'lucide-react';
 import { TrifoldTemplateType, TRIFOLD_TEMPLATES } from './trifoldTemplates';
 import { BACKGROUND_COLOR_LIST, BackgroundColorType, isDarkBackground } from './backgroundColors';
+import appServiceInstance from '@/app/services/AppServices';
+import { CustomTemplateData } from '@/app/components/admin/TemplateBuilder/types';
+import { isCustomTemplate } from '@/app/utils/templateConverter';
 
 interface FloatingToolbarProps {
   onSave: () => void;
   onPreview: () => void;
   onDownload?: () => void;
-  selectedTemplate: TrifoldTemplateType;
-  onTemplateChange?: (template: TrifoldTemplateType) => void;
+  selectedTemplate: string; // Can be TrifoldTemplateType or custom template ID
+  onTemplateChange?: (template: string) => void;
   onImageSelect?: (field: string) => void;
   onColorChange?: (field: string, color: string) => void;
   onTypographyChange?: (field: 'fontSize' | 'lineHeight' | 'letterSpacing' | 'fontFamily', value: string | number) => void;
@@ -146,7 +150,9 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
   selectedBackgroundColor,
   onBackgroundColorChange,
 }) => {
-  const [activePanel, setActivePanel] = useState<'text' | 'images' | 'colors' | 'templates' | null>(null);
+  const [activePanel, setActivePanel] = useState<'text' | 'images' | 'colors' | 'templates' | 'customTemplates' | null>(null);
+  const [customTemplates, setCustomTemplates] = useState<CustomTemplateData[]>([]);
+  const [isLoadingCustomTemplates, setIsLoadingCustomTemplates] = useState(false);
   const [isUserInteraction, setIsUserInteraction] = useState(false);
   const [fontSize, setFontSize] = useState(currentTypography.fontSize || 16);
   const [lineHeight, setLineHeight] = useState(currentTypography.lineHeight || 1.7);
@@ -164,7 +170,10 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
   const toolbarRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
 
-  const templateConfig = TRIFOLD_TEMPLATES[selectedTemplate];
+  // Get template config - handle both predefined and custom templates
+  const templateConfig = selectedTemplate in TRIFOLD_TEMPLATES 
+    ? TRIFOLD_TEMPLATES[selectedTemplate as TrifoldTemplateType]
+    : null; // Custom templates will be handled by the parent component
 
   // Update custom background color when selectedBackgroundColor changes
   useEffect(() => {
@@ -187,6 +196,82 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
     }
   }, [currentFormatting.fontColor]);
 
+  // Fetch custom templates when custom templates panel is opened
+  useEffect(() => {
+    if (activePanel === 'customTemplates' && !isLoadingCustomTemplates) {
+      // Always fetch when panel opens to ensure fresh data
+      const fetchTemplates = async () => {
+        setIsLoadingCustomTemplates(true);
+        try {
+          // Use dedicated custom templates API (separate from predefined templates)
+          const response = await appServiceInstance.getActiveCustomTemplates();
+          
+          if (response?.status === 200) {
+            // Custom templates API returns: { customTemplates: [...] }
+            const templatesData = response.data?.data?.customTemplates || response.data?.customTemplates || [];
+            console.log('📦 Raw custom templates from API:', templatesData);
+            console.log('📦 Response structure:', {
+              hasData: !!response.data,
+              hasDataData: !!response.data?.data,
+              hasCustomTemplates: !!response.data?.data?.customTemplates,
+              templatesCount: templatesData.length,
+              firstTemplate: templatesData[0]
+            });
+            
+            // Custom templates come exactly as created in admin - no conversion needed
+            // They already have: name, description, category, panels, colorScheme, fonts, etc.
+            const templates = templatesData
+              .filter((t: any) => {
+                // Filter: must have panels (required for rendering)
+                const hasPanels = t.panels && typeof t.panels === 'object' && Object.keys(t.panels).length > 0;
+                if (!hasPanels) {
+                  console.warn('⚠️ Filtered out template (no panels):', {
+                    id: t._id || t.id,
+                    name: t.name,
+                  });
+                }
+                return hasPanels;
+              })
+              .map((t: any) => {
+                // Return template exactly as stored - no transformation needed
+                // This ensures the exact template structure created in admin is preserved
+                return {
+                  id: t._id || t.id,
+                  _id: t._id || t.id,
+                  name: t.name || 'Unnamed Template',
+                  description: t.description || '',
+                  category: t.category || 'design',
+                  colorScheme: t.colorScheme,
+                  fonts: t.fonts,
+                  panels: t.panels, // Exact panels structure from admin
+                  previewImage: t.previewImage || null,
+                  isActive: t.isActive !== undefined ? t.isActive : true,
+                  createdAt: t.createdAt,
+                  updatedAt: t.updatedAt,
+                };
+              });
+            setCustomTemplates(templates);
+            console.log('✅ Loaded custom templates:', templates.length);
+            if (templates.length > 0) {
+              console.log('✅ Template names:', templates.map((t: any) => t.name));
+              console.log('✅ Template structure preserved:', templates[0]);
+            } else {
+              console.warn('⚠️ No templates found after filtering. Raw count:', templatesData.length);
+            }
+          } else {
+            console.warn('⚠️ Failed to fetch custom templates:', response?.status, response?.data);
+          }
+        } catch (error) {
+          console.error('❌ Failed to fetch custom templates:', error);
+        } finally {
+          setIsLoadingCustomTemplates(false);
+        }
+      };
+
+      fetchTemplates();
+    }
+  }, [activePanel]);
+
   // Sync activePanel with activeTool (only if not from user interaction)
   useEffect(() => {
     if (isUserInteraction) {
@@ -204,6 +289,8 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
       setActivePanel('templates');
     } else if (activeTool === 'colors') {
       setActivePanel('colors');
+    } else if (activeTool === 'customTemplates') {
+      setActivePanel('customTemplates');
     } else if (activeTool === '' || activeTool === undefined) {
       setActivePanel(null);
     }
@@ -236,7 +323,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
     }
   }, [activePanel]);
 
-  const handleToolClick = (panel: 'text' | 'images' | 'colors' | 'templates') => {
+  const handleToolClick = (panel: 'text' | 'images' | 'colors' | 'templates' | 'customTemplates') => {
     // Mark as user interaction to prevent sync effect from interfering
     setIsUserInteraction(true);
     
@@ -253,6 +340,8 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
       if (onToolChange) {
         if (panel === 'templates') {
           onToolChange('settings');
+        } else if (panel === 'customTemplates') {
+          onToolChange('customTemplates');
         } else if (panel === 'colors') {
           onToolChange('colors');
         } else {
@@ -810,6 +899,226 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
     </div>
   );
 
+  // Render Custom Templates Panel
+  const renderCustomTemplatesPanel = () => {
+    // Debug log to see what's happening
+    console.log('🎨 Rendering custom templates panel:', {
+      isLoading: isLoadingCustomTemplates,
+      templatesCount: customTemplates.length,
+      templateIds: customTemplates.map(t => t.id || t._id),
+      templateNames: customTemplates.map(t => t.name),
+    });
+
+    if (isLoadingCustomTemplates) {
+      return (
+        <div className="space-y-4 p-4">
+          <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
+            <Sparkles className="w-4 h-4 text-purple-600" />
+            Custom Templates
+          </h3>
+          <div className="flex items-center justify-center py-8">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600"></div>
+          </div>
+        </div>
+      );
+    }
+
+    if (customTemplates.length === 0) {
+      return (
+        <div className="space-y-4 p-4">
+          <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
+            <Sparkles className="w-4 h-4 text-purple-600" />
+            Custom Templates
+          </h3>
+          <div className="text-center py-8 text-gray-500">
+            <Sparkles className="w-12 h-12 mx-auto mb-3 text-gray-300" />
+            <p className="text-sm">No custom templates available</p>
+            <p className="text-xs mt-1">Create custom templates in the Template Builder</p>
+          </div>
+        </div>
+      );
+    }
+
+    return (
+      <div className="space-y-4 p-4">
+        <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
+          <Sparkles className="w-4 h-4 text-purple-600" />
+          Custom Templates
+        </h3>
+        <div className="grid grid-cols-1 gap-3 overflow-y-auto max-h-[calc(80vh-200px)] pr-1">
+          {customTemplates.map((template) => {
+            const isSelected = isCustomTemplate(selectedTemplate) && (selectedTemplate === template.id || selectedTemplate === template._id);
+            
+            return (
+              <button
+                key={template.id || template._id}
+                onClick={() => {
+                  const templateId = template.id || template._id;
+                  if (onTemplateChange) {
+                    onTemplateChange(templateId);
+                  }
+                }}
+                className={`relative p-3 rounded-lg border-2 transition-all duration-200 text-left bg-white hover:shadow-md ${
+                  isSelected
+                    ? 'border-purple-600 shadow-lg ring-2 ring-purple-200'
+                    : 'border-gray-200 hover:border-purple-300'
+                }`}
+              >
+                {/* Mini Trifold Preview */}
+                <div className="flex gap-1 mb-3 rounded-lg overflow-hidden shadow-lg border-2 border-gray-200 bg-white">
+                  {/* Panel 1 - Left (Back Cover) */}
+                  <div
+                    className="h-28 flex-1 flex flex-col items-center justify-center text-center p-1.5 relative overflow-hidden"
+                    style={{
+                      background: template.colorScheme?.background || '#FEFBF7',
+                      borderRight: `2px solid ${template.colorScheme?.accent || '#D4AF37'}60`,
+                    }}
+                  >
+                    <div className="relative z-10 w-full space-y-1">
+                      <div 
+                        className="h-1 w-10 mx-auto rounded"
+                        style={{ backgroundColor: template.colorScheme?.primary || '#425586' }}
+                      />
+                      <div 
+                        className="text-[7px] font-bold leading-tight"
+                        style={{ 
+                          color: template.colorScheme?.text || '#1F2937',
+                          fontFamily: template.fonts?.heading || "'Playfair Display', serif"
+                        }}
+                      >
+                        Title
+                      </div>
+                      <div 
+                        className="text-[6px] leading-tight"
+                        style={{ 
+                          color: template.colorScheme?.secondary || '#4A90E2',
+                          fontFamily: template.fonts?.body || "'Lato', sans-serif"
+                        }}
+                      >
+                        Location
+                      </div>
+                      <div 
+                        className="h-4 w-8 mx-auto rounded border-2 mt-1"
+                        style={{ 
+                          backgroundColor: template.colorScheme?.background || '#FFFFFF',
+                          borderColor: template.colorScheme?.accent || '#D4AF37'
+                        }}
+                      />
+                    </div>
+                  </div>
+                  {/* Panel 2 - Center */}
+                  <div
+                    className="h-28 flex-1 flex flex-col items-center justify-center text-center p-1.5 relative overflow-hidden"
+                    style={{
+                      background: template.colorScheme?.background || '#FEFBF7',
+                      borderRight: `2px solid ${template.colorScheme?.accent || '#D4AF37'}60`,
+                    }}
+                  >
+                    <div className="relative z-10 w-full space-y-1">
+                      <div 
+                        className="text-[7px] font-bold mb-0.5 leading-tight"
+                        style={{ 
+                          color: template.colorScheme?.primary || '#425586',
+                          fontFamily: template.fonts?.heading || "'Playfair Display', serif"
+                        }}
+                      >
+                        Service
+                      </div>
+                      <div 
+                        className="h-1 w-8 mx-auto rounded mb-1"
+                        style={{ backgroundColor: template.colorScheme?.accent || '#D4AF37' }}
+                      />
+                      <div 
+                        className="text-[6px] space-y-0.5 leading-tight"
+                        style={{ 
+                          color: template.colorScheme?.text || '#1F2937',
+                          fontFamily: template.fonts?.body || "'Lato', sans-serif"
+                        }}
+                      >
+                        <div>Date</div>
+                        <div>Time</div>
+                      </div>
+                      <div 
+                        className="h-3 w-7 mx-auto rounded mt-1 border-2"
+                        style={{ 
+                          backgroundColor: (template.colorScheme?.accent || '#D4AF37') + '40',
+                          borderColor: template.colorScheme?.accent || '#D4AF37'
+                        }}
+                      />
+                    </div>
+                  </div>
+                  {/* Panel 3 - Right */}
+                  <div
+                    className="h-28 flex-1 flex flex-col items-center justify-center text-center p-1.5 relative overflow-hidden"
+                    style={{
+                      background: `linear-gradient(180deg, ${template.colorScheme?.primary || '#425586'} 0%, ${template.colorScheme?.text || '#1F2937'} 100%)`,
+                    }}
+                  >
+                    <div className="relative z-10 w-full space-y-1">
+                      <div 
+                        className="text-[6px] mb-0.5 leading-tight font-semibold"
+                        style={{ 
+                          color: 'rgba(255,255,255,0.95)',
+                          fontFamily: template.fonts?.heading || "'Playfair Display', serif"
+                        }}
+                      >
+                        IN MEMORY
+                      </div>
+                      <div 
+                        className="h-5 w-7 mx-auto rounded border-2 mb-1"
+                        style={{ 
+                          backgroundColor: template.colorScheme?.background || '#FFFFFF',
+                          borderColor: 'rgba(255,255,255,0.8)'
+                        }}
+                      />
+                      <div 
+                        className="text-[7px] font-bold leading-tight"
+                        style={{ 
+                          color: 'white',
+                          fontFamily: template.fonts?.heading || "'Playfair Display', serif"
+                        }}
+                      >
+                        Name
+                      </div>
+                      <div 
+                        className="h-0.5 w-5 mx-auto rounded mt-0.5"
+                        style={{ backgroundColor: 'rgba(255,255,255,0.6)' }}
+                      />
+                      <div 
+                        className="text-[6px] leading-tight"
+                        style={{ 
+                          color: 'rgba(255,255,255,0.9)',
+                          fontFamily: template.fonts?.body || "'Lato', sans-serif"
+                        }}
+                      >
+                        Dates
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                
+                {/* Template Info */}
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs font-semibold text-gray-800 truncate mb-1">{template.name}</p>
+                    <p className="text-[10px] text-gray-500 line-clamp-2 leading-tight">{template.description || 'Custom template'}</p>
+                  </div>
+                  {isSelected && (
+                    <div className="shrink-0 mt-0.5">
+                      <div className="w-5 h-5 rounded-full bg-purple-600 flex items-center justify-center shadow-md">
+                        <Check className="w-3 h-3 text-white" />
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    );
+  };
+
   // Render Templates Panel
   const renderTemplatesPanel = () => (
     <div className="space-y-4 p-4">
@@ -824,7 +1133,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
                 return (
                   <button
                     key={key}
-                    onClick={() => onTemplateChange(key as TrifoldTemplateType)}
+                    onClick={() => onTemplateChange?.(key)}
                     className={`relative p-3 rounded-lg border-2 transition-all duration-200 text-left bg-white hover:shadow-md ${
                       isSelected
                         ? 'border-purple-600 shadow-lg ring-2 ring-purple-200'
@@ -1056,6 +1365,19 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
           <Grid3x3 className="w-5 h-5" />
         </button>
 
+        {/* Custom Templates Button */}
+        <button
+          onClick={() => handleToolClick('customTemplates')}
+          className={`p-2.5 rounded-lg transition-all duration-200 ${
+            activePanel === 'customTemplates'
+              ? 'bg-gray-800 text-white'
+              : 'text-gray-300 hover:text-white hover:bg-gray-800'
+          }`}
+          title="Custom Templates"
+        >
+          <Sparkles className="w-5 h-5" />
+        </button>
+
         {/* Divider */}
         <div className="w-px h-7 bg-gray-700 mx-2" />
 
@@ -1088,7 +1410,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
         <div
           ref={panelRef}
           className="absolute top-full left-1/2 -translate-x-1/2 mt-2 bg-white rounded-lg shadow-2xl border border-gray-200 min-w-[320px] max-w-md max-h-[80vh] overflow-y-auto z-[60]"
-          style={{ width: activePanel === 'templates' ? '420px' : 'auto' }}
+          style={{ width: (activePanel === 'templates' || activePanel === 'customTemplates') ? '420px' : 'auto' }}
         >
           {/* Arrow pointing up */}
           <div className="absolute -top-2 left-1/2 -translate-x-1/2 w-4 h-4 bg-white border-l border-t border-gray-200 transform rotate-45" />
@@ -1097,6 +1419,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
           {activePanel === 'images' && renderImagesPanel()}
           {activePanel === 'colors' && renderColorsPanel()}
           {activePanel === 'templates' && renderTemplatesPanel()}
+          {activePanel === 'customTemplates' && renderCustomTemplatesPanel()}
         </div>
       )}
     </div>

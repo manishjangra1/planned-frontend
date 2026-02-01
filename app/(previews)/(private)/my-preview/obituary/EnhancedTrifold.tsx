@@ -9,8 +9,12 @@ import TrifoldPDFGenerator from './TrifoldPDFGenerator';
 import TrackedPDFDownload from './TrackedPDFDownload';
 import { urlService } from '@/app/utils/urlService';
 import EditableTrifoldTemplate from '@/app/components/obituary/templates/EditableTrifoldTemplate';
+import CustomTemplateRenderer from '@/app/components/obituary/templates/CustomTemplateRenderer';
 import { TrifoldTemplateType, DEFAULT_TEMPLATE, TRIFOLD_TEMPLATES } from '@/app/components/obituary/templates/trifoldTemplates';
 import { FieldOrder, getDefaultFieldOrder, validateFieldOrder } from '@/app/utils/trifoldFieldOrder';
+import { isCustomTemplate } from '@/app/utils/templateConverter';
+import appServiceInstance from '@/app/services/AppServices';
+import { CustomTemplateData } from '@/app/components/admin/TemplateBuilder/types';
 
 export default function EnhancedTrifold({ data, loading }: any) {
     const printRef = useRef<HTMLDivElement>(null);
@@ -21,6 +25,8 @@ export default function EnhancedTrifold({ data, loading }: any) {
     const [currentPanel, setCurrentPanel] = useState(0); // 0, 1, 2 for panels within a page
     const [isMobile, setIsMobile] = useState(false);
     const [isTablet, setIsTablet] = useState(false);
+    const [customTemplateData, setCustomTemplateData] = useState<CustomTemplateData | null>(null);
+    const [isLoadingCustomTemplate, setIsLoadingCustomTemplate] = useState(false);
     
     // Screen size detection
     useEffect(() => {
@@ -79,7 +85,40 @@ export default function EnhancedTrifold({ data, loading }: any) {
     // Get template from data or use default
     console.log('🟢 [PREVIEW] Raw data received:', data);
     console.log('🟢 [PREVIEW] Template from data.content.template:', data?.content?.template);
-    const template: TrifoldTemplateType = (data?.content?.template && 
+    
+    const templateId = data?.content?.template || '';
+    const isCustom = isCustomTemplate(templateId);
+    console.log('🟢 [PREVIEW] Is custom template:', isCustom, 'Template ID:', templateId);
+    
+    // Fetch custom template if needed
+    useEffect(() => {
+        const fetchCustomTemplate = async () => {
+            if (isCustom && templateId && !customTemplateData) {
+                setIsLoadingCustomTemplate(true);
+                try {
+                    console.log('🟢 [PREVIEW] Fetching custom template:', templateId);
+                    const response = await appServiceInstance.getCustomTemplateById(templateId);
+                    if (response?.status === 200) {
+                        const template = response?.data?.data?.customTemplate || response?.data?.customTemplate;
+                        if (template) {
+                            console.log('🟢 [PREVIEW] Custom template loaded:', template.name);
+                            setCustomTemplateData(template);
+                        }
+                    } else {
+                        console.error('🟢 [PREVIEW] Failed to load custom template');
+                    }
+                } catch (error) {
+                    console.error('🟢 [PREVIEW] Error loading custom template:', error);
+                } finally {
+                    setIsLoadingCustomTemplate(false);
+                }
+            }
+        };
+        
+        fetchCustomTemplate();
+    }, [isCustom, templateId, customTemplateData]);
+    
+    const template: TrifoldTemplateType = (!isCustom && data?.content?.template && 
         Object.keys(TRIFOLD_TEMPLATES).includes(data.content.template)) 
         ? data.content.template 
         : DEFAULT_TEMPLATE;
@@ -218,49 +257,67 @@ export default function EnhancedTrifold({ data, loading }: any) {
 
             {/* Content wrapper for PDF generation */}
             <div ref={contentRef}>
-                {/* Use Editable Template in read-only mode - handle page navigation for mobile/tablet */}
-                {(isMobile || isTablet) ? (
-                    <>
-                        {currentPage === 0 && (
-                            <EditableTrifoldTemplate
-                                template={template}
-                                content={content}
-                                formatting={formatting}
-                                fieldOrder={fieldOrder}
-                                backgroundColor={backgroundColor}
-                                publicSlug={data?.publicSlug}
-                                type={data?.type || 'trifold'}
-                                showPage="outside"
-                                readOnly={true}
-                            />
-                        )}
-                        {currentPage === 1 && (
-                            <EditableTrifoldTemplate
-                                template={template}
-                                content={content}
-                                formatting={formatting}
-                                fieldOrder={fieldOrder}
-                                backgroundColor={backgroundColor}
-                                publicSlug={data?.publicSlug}
-                                type={data?.type || 'trifold'}
-                                showPage="inside"
-                                readOnly={true}
-                            />
-                        )}
-                    </>
-                ) : (
-                    <EditableTrifoldTemplate
-                        template={template}
+                {/* Show loading state while fetching custom template */}
+                {isCustom && isLoadingCustomTemplate && (
+                    <div className="flex justify-center items-center py-8">
+                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#425586]" />
+                    </div>
+                )}
+                
+                {/* Render custom template if available */}
+                {isCustom && customTemplateData && !isLoadingCustomTemplate ? (
+                    <CustomTemplateRenderer
+                        template={customTemplateData}
                         content={content}
-                        formatting={formatting}
-                        fieldOrder={fieldOrder}
+                        showPage={(isMobile || isTablet) ? (currentPage === 0 ? 'outside' : 'inside') : 'both'}
                         backgroundColor={backgroundColor}
-                        publicSlug={data?.publicSlug}
-                        type={data?.type || 'trifold'}
-                        showPage="both"
                         readOnly={true}
                     />
-                )}
+                ) : !isCustom ? (
+                    /* Use Editable Template in read-only mode - handle page navigation for mobile/tablet */
+                    (isMobile || isTablet) ? (
+                        <>
+                            {currentPage === 0 && (
+                                <EditableTrifoldTemplate
+                                    template={template}
+                                    content={content}
+                                    formatting={formatting}
+                                    fieldOrder={fieldOrder}
+                                    backgroundColor={backgroundColor}
+                                    publicSlug={data?.publicSlug}
+                                    type={data?.type || 'trifold'}
+                                    showPage="outside"
+                                    readOnly={true}
+                                />
+                            )}
+                            {currentPage === 1 && (
+                                <EditableTrifoldTemplate
+                                    template={template}
+                                    content={content}
+                                    formatting={formatting}
+                                    fieldOrder={fieldOrder}
+                                    backgroundColor={backgroundColor}
+                                    publicSlug={data?.publicSlug}
+                                    type={data?.type || 'trifold'}
+                                    showPage="inside"
+                                    readOnly={true}
+                                />
+                            )}
+                        </>
+                    ) : (
+                        <EditableTrifoldTemplate
+                            template={template}
+                            content={content}
+                            formatting={formatting}
+                            fieldOrder={fieldOrder}
+                            backgroundColor={backgroundColor}
+                            publicSlug={data?.publicSlug}
+                            type={data?.type || 'trifold'}
+                            showPage="both"
+                            readOnly={true}
+                        />
+                    )
+                ) : null}
                 {/* Legacy rendering for reference - can be removed after testing */}
                 {false && (
                 <div 

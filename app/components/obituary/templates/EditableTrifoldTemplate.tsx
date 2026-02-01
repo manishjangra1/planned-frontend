@@ -1,14 +1,15 @@
 'use client';
 
 import React, { useState, useCallback } from 'react';
-import { TrifoldTemplateType, TRIFOLD_TEMPLATES } from './trifoldTemplates';
+import { TrifoldTemplateType, TRIFOLD_TEMPLATES, TrifoldTemplateConfig } from './trifoldTemplates';
 import EditableClassicLayout from './layouts/EditableClassicLayout';
 import { TrifoldLayoutProps } from './layouts/types';
 import { urlService } from '@/app/utils/urlService';
 import { FieldOrder } from '@/app/utils/trifoldFieldOrder';
 
 interface EditableTrifoldTemplateProps {
-  template: TrifoldTemplateType;
+  template: string; // Can be TrifoldTemplateType or custom template ID
+  customTemplateConfig?: TrifoldTemplateConfig; // Optional custom template config
   content: any;
   onContentChange?: (path: string, value: string) => void;
   onFormattingChange?: (path: string, formatting: { fontFamily?: string; fontSize?: string; fontColor?: string }) => void;
@@ -37,6 +38,7 @@ interface EditableTrifoldTemplateProps {
 // Wrapper that makes the template editable by intercepting text elements
 const EditableTrifoldTemplate: React.FC<EditableTrifoldTemplateProps> = ({
   template,
+  customTemplateConfig,
   content,
   onContentChange,
   onFormattingChange,
@@ -56,7 +58,8 @@ const EditableTrifoldTemplate: React.FC<EditableTrifoldTemplateProps> = ({
   onFieldOrderChange,
 }) => {
   const [activeField, setActiveField] = useState<string | null>(null);
-  const config = TRIFOLD_TEMPLATES[template] || TRIFOLD_TEMPLATES.classic;
+  // Use custom template config if provided, otherwise look up in TRIFOLD_TEMPLATES
+  const config = customTemplateConfig || (template in TRIFOLD_TEMPLATES ? TRIFOLD_TEMPLATES[template as TrifoldTemplateType] : TRIFOLD_TEMPLATES.classic);
 
   const handleFieldFocus = useCallback((fieldPath: string) => {
     setActiveField(fieldPath);

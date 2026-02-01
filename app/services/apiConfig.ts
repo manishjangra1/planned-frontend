@@ -105,6 +105,14 @@ const ApiConfig = {
 
   // Sub Admins
   subAdmins: `${apiURL}/admin/subadmins`,
+
+  // Templates (predefined templates)
+  templates: `${apiURL}/templates`,
+  templatesActive: `${apiURL}/templates/active`,
+
+  // Custom Templates (separate from predefined templates)
+  customTemplates: `${apiURL}/custom-templates`,
+  customTemplatesActive: `${apiURL}/custom-templates/active`,
 };
 
 export default ApiConfig;

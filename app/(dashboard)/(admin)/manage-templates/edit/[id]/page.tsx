@@ -1,9 +1,11 @@
 'use client';
 
-import React, { useMemo } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import TemplateBuilder, { CustomTemplateData, TemplateElement } from '@/app/components/admin/TemplateBuilder';
 import { useParams } from 'next/navigation';
 import { TRIFOLD_TEMPLATES } from '@/app/components/obituary/templates/trifoldTemplates';
+import appServiceInstance from '@/app/services/AppServices';
+import { toast } from 'sonner';
 
 const PANEL_WIDTH = 366;
 const PANEL_HEIGHT = 850;
@@ -139,22 +141,57 @@ const getAdaptiveColors = (bgColor: string, colorScheme: any) => {
 const EditTemplatePage = () => {
   const params = useParams();
   const id = params.id as string;
-  
-  const initialData = useMemo<CustomTemplateData | undefined>(() => {
-    // Check localStorage first
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('custom_templates');
-      if (saved) {
-        const templates = JSON.parse(saved);
-        const custom = templates.find((t: any) => t.id === id);
-        if (custom) return custom;
+  const [initialData, setInitialData] = useState<CustomTemplateData | undefined>(undefined);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchTemplate = async () => {
+      try {
+        setIsLoading(true);
+        // Try to fetch from custom templates API first
+        const response = await appServiceInstance.getCustomTemplateById(id);
+        if (response?.status === 200) {
+          // Custom templates API returns: { customTemplate: {...} }
+          const template = response?.data?.data?.customTemplate || response?.data?.customTemplate;
+          if (template) {
+            // Use template exactly as stored - no conversion needed
+            setInitialData(template);
+            setIsLoading(false);
+            return;
+          }
+        }
+        
+        // If not found in custom templates API, check if it's a predefined template
+        const templateConfig = Object.values(TRIFOLD_TEMPLATES).find(t => t.id === id);
+        if (templateConfig) {
+          // Convert predefined template to CustomTemplateData format
+          const converted = convertPredefinedTemplate(templateConfig);
+          setInitialData(converted);
+        } else {
+          toast.error('Custom template not found');
+        }
+      } catch (error) {
+        console.error('Failed to fetch custom template:', error);
+        // Fallback to predefined template
+        const templateConfig = Object.values(TRIFOLD_TEMPLATES).find(t => t.id === id);
+        if (templateConfig) {
+          const converted = convertPredefinedTemplate(templateConfig);
+          setInitialData(converted);
+        } else {
+          toast.error('Custom template not found');
+        }
+      } finally {
+        setIsLoading(false);
       }
+    };
+
+    if (id) {
+      fetchTemplate();
     }
+  }, [id]);
 
-    const templateConfig = Object.values(TRIFOLD_TEMPLATES).find(t => t.id === id);
-    if (!templateConfig) return undefined;
-
-    const layout = (templateConfig as any).layoutStructure || {};
+  const convertPredefinedTemplate = (templateConfig: any): CustomTemplateData => {
+    const layout = templateConfig.layoutStructure || {};
     const page1 = layout.page1 || {};
     const page2 = layout.page2 || {};
 
@@ -256,7 +293,28 @@ const EditTemplatePage = () => {
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     };
-  }, [id]);
+  };
+  
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-center">
+          <div className="w-12 h-12 border-4 border-[#425586] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-[#64748B]">Loading template...</p>
+        </div>
+      </div>
+    );
+  }
+  
+  if (!initialData) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-center">
+          <p className="text-red-600">Template not found</p>
+        </div>
+      </div>
+    );
+  }
   
   return <TemplateBuilder initialData={initialData} />;
 };

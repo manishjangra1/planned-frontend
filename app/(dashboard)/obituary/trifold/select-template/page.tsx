@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { usePageAccess } from '@/app/hooks/usePageAccess';
 import { 
@@ -11,6 +11,14 @@ import {
 } from '@/app/components/obituary/templates/trifoldTemplates';
 import { Check, Sparkles, Image as ImageIcon, ArrowRight, Palette } from 'lucide-react';
 import Image from 'next/image';
+import appServiceInstance from '@/app/services/AppServices';
+import { convertCustomTemplateToTrifoldConfig } from '@/app/utils/templateConverter';
+import { isCustomTemplate } from '@/app/utils/templateConverter';
+
+type ExtendedTemplateConfig = TrifoldTemplateConfig & {
+  isCustom?: boolean;
+  _id?: string;
+};
 
 const TemplateSelectionPage = () => {
   usePageAccess();
@@ -18,13 +26,45 @@ const TemplateSelectionPage = () => {
   const searchParams = useSearchParams();
   const editingUserId = searchParams.get('userId');
 
-  const [selectedTemplate, setSelectedTemplate] = useState<TrifoldTemplateType | null>(null);
+  const [selectedTemplate, setSelectedTemplate] = useState<string | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<TrifoldTemplateCategory | 'all'>('all');
+  const [customTemplates, setCustomTemplates] = useState<ExtendedTemplateConfig[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
-  // Get all templates as an array
-  const allTemplates = useMemo(() => {
-    return Object.values(TRIFOLD_TEMPLATES) as TrifoldTemplateConfig[];
+  // Fetch custom templates from API
+  useEffect(() => {
+    const fetchCustomTemplates = async () => {
+      try {
+        setIsLoading(true);
+        const response = await appServiceInstance.getActiveTemplates();
+        if (response?.status === 200 && response?.data?.data?.templates) {
+          const templates = response.data.data.templates;
+          // Convert custom templates to TrifoldTemplateConfig format
+          const convertedTemplates = templates.map((template: any) => {
+            const converted = convertCustomTemplateToTrifoldConfig(template);
+            return {
+              ...converted,
+              isCustom: true,
+              _id: template._id || template.id,
+            } as ExtendedTemplateConfig;
+          });
+          setCustomTemplates(convertedTemplates);
+        }
+      } catch (error) {
+        console.error('Failed to fetch custom templates:', error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchCustomTemplates();
   }, []);
+
+  // Get all templates as an array (predefined + custom)
+  const allTemplates = useMemo(() => {
+    const predefined = Object.values(TRIFOLD_TEMPLATES) as ExtendedTemplateConfig[];
+    return [...predefined, ...customTemplates];
+  }, [customTemplates]);
 
   // Filter templates by category
   const filteredTemplates = useMemo(() => {
@@ -41,7 +81,7 @@ const TemplateSelectionPage = () => {
     return { design, graphics };
   }, [allTemplates]);
 
-  const handleTemplateSelect = (templateId: TrifoldTemplateType) => {
+  const handleTemplateSelect = (templateId: string) => {
     setSelectedTemplate(templateId);
   };
 
@@ -57,7 +97,7 @@ const TemplateSelectionPage = () => {
     router.push(`/obituary/trifold?${params.toString()}`);
   };
 
-  const TemplateCard: React.FC<{ template: TrifoldTemplateConfig }> = ({ template }) => {
+  const TemplateCard: React.FC<{ template: ExtendedTemplateConfig }> = ({ template }) => {
     const isSelected = selectedTemplate === template.id;
     
     return (
@@ -121,15 +161,22 @@ const TemplateSelectionPage = () => {
         <div className="p-4">
           <div className="flex items-start justify-between mb-2">
             <h3 className="font-semibold text-gray-900 text-lg">{template.name}</h3>
-            <span className={`
-              text-xs px-2 py-1 rounded-full font-medium
-              ${template.category === 'design' 
-                ? 'bg-purple-100 text-purple-700' 
-                : 'bg-pink-100 text-pink-700'
-              }
-            `}>
-              {template.category === 'design' ? 'Design' : 'Graphics'}
-            </span>
+            <div className="flex gap-2">
+              {template.isCustom && (
+                <span className="text-xs px-2 py-1 rounded-full font-medium bg-green-100 text-green-700">
+                  Custom
+                </span>
+              )}
+              <span className={`
+                text-xs px-2 py-1 rounded-full font-medium
+                ${template.category === 'design' 
+                  ? 'bg-purple-100 text-purple-700' 
+                  : 'bg-pink-100 text-pink-700'
+                }
+              `}>
+                {template.category === 'design' ? 'Design' : 'Graphics'}
+              </span>
+            </div>
           </div>
           <p className="text-sm text-gray-600 line-clamp-2">{template.description}</p>
           
@@ -231,35 +278,43 @@ const TemplateSelectionPage = () => {
         </div>
 
         {/* Selected Template Info */}
-        {selectedTemplate && (
-          <div className="mb-6 p-4 bg-blue-50 border border-blue-200 rounded-lg flex items-center gap-3">
-            <div className="flex-shrink-0">
-              <div className="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center">
-                <Check className="w-6 h-6 text-white" />
+        {selectedTemplate && (() => {
+          const selected = allTemplates.find(t => t.id === selectedTemplate);
+          if (!selected) return null;
+          return (
+            <div className="mb-6 p-4 bg-blue-50 border border-blue-200 rounded-lg flex items-center gap-3">
+              <div className="flex-shrink-0">
+                <div className="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center">
+                  <Check className="w-6 h-6 text-white" />
+                </div>
               </div>
+              <div className="flex-1">
+                <p className="font-semibold text-blue-900">
+                  Selected: {selected.name}
+                </p>
+                <p className="text-sm text-blue-700">
+                  {selected.description}
+                </p>
+              </div>
+              <button
+                onClick={() => setSelectedTemplate(null)}
+                className="text-blue-600 hover:text-blue-800 font-medium text-sm"
+              >
+                Change
+              </button>
             </div>
-            <div className="flex-1">
-              <p className="font-semibold text-blue-900">
-                Selected: {TRIFOLD_TEMPLATES[selectedTemplate].name}
-              </p>
-              <p className="text-sm text-blue-700">
-                {TRIFOLD_TEMPLATES[selectedTemplate].description}
-              </p>
-            </div>
-            <button
-              onClick={() => setSelectedTemplate(null)}
-              className="text-blue-600 hover:text-blue-800 font-medium text-sm"
-            >
-              Change
-            </button>
-          </div>
-        )}
+          );
+        })()}
 
         {/* Templates Grid */}
-        {filteredTemplates.length > 0 ? (
+        {isLoading ? (
+          <div className="text-center py-12">
+            <p className="text-gray-500">Loading templates...</p>
+          </div>
+        ) : filteredTemplates.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {filteredTemplates.map((template) => (
-              <TemplateCard key={template.id} template={template} />
+              <TemplateCard key={template.id || template._id} template={template} />
             ))}
           </div>
         ) : (

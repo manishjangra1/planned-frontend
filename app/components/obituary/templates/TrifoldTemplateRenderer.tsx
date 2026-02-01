@@ -10,7 +10,7 @@
 import React from 'react';
 import Image from 'next/image';
 import QRCode from 'react-qr-code';
-import { TrifoldTemplateType, TRIFOLD_TEMPLATES } from './trifoldTemplates';
+import { TrifoldTemplateType, TRIFOLD_TEMPLATES, TrifoldTemplateConfig } from './trifoldTemplates';
 import { urlService } from '@/app/utils/urlService';
 import {
   ClassicLayout,
@@ -24,6 +24,8 @@ import {
   PinkLayout,
   LightGoldLayout
 } from './layouts';
+import { CustomTemplateData } from '@/app/components/admin/TemplateBuilder/types';
+import CustomTemplateRenderer from './CustomTemplateRenderer';
 
 const sanitizeHex = (hex: string): string => {
   if (!hex) return '000000';
@@ -388,12 +390,14 @@ interface TrifoldContent {
 }
 
 interface TrifoldTemplateRendererProps {
-  template: TrifoldTemplateType;
+  template: TrifoldTemplateType | string; // Allow string for custom template IDs
   content: TrifoldContent;
   publicSlug?: string;
   type?: string;
   showPage?: 'outside' | 'inside' | 'both'; // For mobile/tablet navigation
   backgroundColor?: string; // Optional background color override
+  customTemplateConfig?: TrifoldTemplateConfig; // Optional custom template config (for backward compatibility)
+  customTemplateData?: CustomTemplateData; // Optional raw custom template data (preferred for custom templates)
 }
 
 const TrifoldTemplateRenderer: React.FC<TrifoldTemplateRendererProps> = ({
@@ -403,6 +407,8 @@ const TrifoldTemplateRenderer: React.FC<TrifoldTemplateRendererProps> = ({
   type = 'trifold',
   showPage = 'both',
   backgroundColor,
+  customTemplateConfig,
+  customTemplateData,
 }) => {
   console.log('🔵 [RENDERER] TrifoldTemplateRenderer called with:', {
     template,
@@ -411,10 +417,29 @@ const TrifoldTemplateRenderer: React.FC<TrifoldTemplateRendererProps> = ({
     hasContent: !!content,
     publicSlug,
     backgroundColor: backgroundColor,
-    backgroundColorType: typeof backgroundColor
+    backgroundColorType: typeof backgroundColor,
+    hasCustomConfig: !!customTemplateConfig,
+    hasCustomData: !!customTemplateData
   });
   
-  const config = TRIFOLD_TEMPLATES[template] || TRIFOLD_TEMPLATES.classic;
+  // If customTemplateData is provided, use CustomTemplateRenderer directly
+  if (customTemplateData) {
+    console.log('🔵 [RENDERER] Using CustomTemplateRenderer for custom template:', customTemplateData.name);
+    return (
+      <>
+        <TrifoldGlobalStyles />
+        <CustomTemplateRenderer
+          template={customTemplateData}
+          content={content}
+          showPage={showPage}
+          backgroundColor={backgroundColor}
+        />
+      </>
+    );
+  }
+  
+  // Use custom template config if provided, otherwise look up in TRIFOLD_TEMPLATES
+  const config = customTemplateConfig || (template in TRIFOLD_TEMPLATES ? TRIFOLD_TEMPLATES[template as TrifoldTemplateType] : TRIFOLD_TEMPLATES.classic);
   console.log('🔵 [RENDERER] Template config:', config?.name, config?.id);
 
   // Override background color if provided
@@ -446,9 +471,15 @@ const TrifoldTemplateRenderer: React.FC<TrifoldTemplateRendererProps> = ({
 
   let templateComponent: React.ReactElement;
 
-  // Render based on template type using new layout components
-  console.log('🔵 [RENDERER] Selecting template component for:', template);
-  switch (template) {
+  // If custom template config is provided, use ClassicLayout with custom config
+  // (This is for backward compatibility - customTemplateData is preferred)
+  if (customTemplateConfig) {
+    console.log('🔵 [RENDERER] Rendering custom template with ClassicLayout (legacy mode)');
+    templateComponent = <ClassicLayout {...templateProps} />;
+  } else {
+    // Render based on template type using new layout components
+    console.log('🔵 [RENDERER] Selecting template component for:', template);
+    switch (template) {
     case 'classic':
       templateComponent = <ClassicLayout {...templateProps} />;
       break;
@@ -494,6 +525,7 @@ const TrifoldTemplateRenderer: React.FC<TrifoldTemplateRendererProps> = ({
       console.log('🔵 [RENDERER] Using default ClassicLayout for template:', template);
       templateComponent = <ClassicLayout {...templateProps} />;
       break;
+    }
   }
 
   const componentName = templateComponent?.type && typeof templateComponent.type !== 'string' && 'name' in templateComponent.type 

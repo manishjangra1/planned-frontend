@@ -308,6 +308,8 @@ const CanvasPanel: React.FC = () => {
     const isDraggingThis = dragState.isDragging && dragState.elementId === element.id;
     const isResizingThis = dragState.isResizing && dragState.elementId === element.id;
 
+    const elementStyles = element.styles || {};
+
     const elementStyle: React.CSSProperties = {
       position: 'absolute',
       left: `${element.position.x}px`,
@@ -315,10 +317,10 @@ const CanvasPanel: React.FC = () => {
       width: `${element.position.width}px`,
       height: `${element.position.height}px`,
       cursor: element.locked ? 'not-allowed' : (isDraggingThis ? 'grabbing' : 'grab'),
-      opacity: (element.styles.opacity ?? 1) * (element.locked ? 0.6 : 1),
+      opacity: (elementStyles.opacity ?? 1) * (element.locked ? 0.6 : 1),
       transition: isDraggingThis || isResizingThis ? 'none' : 'all 0.1s ease',
-      zIndex: isSelected ? 50 : (element.styles.transform ? 20 : 10),
-      transform: element.styles.transform,
+      zIndex: isSelected ? 50 : (elementStyles.transform ? 20 : 10),
+      transform: elementStyles.transform,
     };
 
     return (
@@ -334,19 +336,19 @@ const CanvasPanel: React.FC = () => {
         {element.type === 'text' && (
           <div 
             style={{
-              fontSize: element.styles.fontSize,
-              fontFamily: element.styles.fontFamily,
-              fontWeight: element.styles.fontWeight,
-              fontStyle: element.styles.fontStyle,
-              letterSpacing: element.styles.letterSpacing,
-              lineHeight: element.styles.lineHeight,
-              color: element.styles.color,
-              textAlign: element.styles.textAlign,
-              padding: element.styles.padding,
-              backgroundColor: element.styles.backgroundColor,
-              borderRadius: element.styles.borderRadius,
-              border: element.styles.border,
-              boxShadow: element.styles.boxShadow,
+              fontSize: elementStyles.fontSize,
+              fontFamily: elementStyles.fontFamily,
+              fontWeight: elementStyles.fontWeight,
+              fontStyle: elementStyles.fontStyle,
+              letterSpacing: elementStyles.letterSpacing,
+              lineHeight: elementStyles.lineHeight,
+              color: elementStyles.color,
+              textAlign: elementStyles.textAlign,
+              padding: elementStyles.padding,
+              backgroundColor: elementStyles.backgroundColor,
+              borderRadius: elementStyles.borderRadius,
+              border: elementStyles.border,
+              boxShadow: elementStyles.boxShadow,
             }}
             className="w-full h-full overflow-hidden pointer-events-none whitespace-pre-wrap flex flex-col justify-center"
           >
@@ -358,15 +360,15 @@ const CanvasPanel: React.FC = () => {
           <div 
             className="w-full h-full bg-[#F3F4F6] border-2 border-dashed border-[#D1D5DB] rounded flex items-center justify-center pointer-events-none"
             style={{
-              borderRadius: element.styles.borderRadius,
-              border: element.styles.border,
-              backgroundColor: element.styles.backgroundColor,
-              maskImage: element.styles.maskImage,
-              WebkitMaskImage: element.styles.WebkitMaskImage,
-              maskSize: element.styles.maskSize,
-              WebkitMaskSize: element.styles.WebkitMaskSize,
-              maskRepeat: element.styles.maskRepeat,
-              WebkitMaskRepeat: element.styles.WebkitMaskRepeat,
+              borderRadius: elementStyles.borderRadius,
+              border: elementStyles.border,
+              backgroundColor: elementStyles.backgroundColor,
+              maskImage: elementStyles.maskImage,
+              WebkitMaskImage: elementStyles.WebkitMaskImage,
+              maskSize: elementStyles.maskSize,
+              WebkitMaskSize: elementStyles.WebkitMaskSize,
+              maskRepeat: elementStyles.maskRepeat,
+              WebkitMaskRepeat: elementStyles.WebkitMaskRepeat,
             }}
           >
             <svg className="w-8 h-8 text-[#9CA3AF]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -379,13 +381,13 @@ const CanvasPanel: React.FC = () => {
           <div 
             className="w-full h-full pointer-events-none"
             style={{
-              backgroundColor: element.styles.backgroundColor,
-              borderRadius: element.styles.borderRadius,
-              border: element.styles.border,
-              clipPath: element.styles.clipPath,
-              boxShadow: element.styles.boxShadow,
-              maskImage: element.styles.maskImage,
-              WebkitMaskImage: element.styles.WebkitMaskImage,
+              backgroundColor: elementStyles.backgroundColor,
+              borderRadius: elementStyles.borderRadius,
+              border: elementStyles.border,
+              clipPath: elementStyles.clipPath,
+              boxShadow: elementStyles.boxShadow,
+              maskImage: elementStyles.maskImage,
+              WebkitMaskImage: elementStyles.WebkitMaskImage,
             }}
           />
         )}
@@ -395,7 +397,7 @@ const CanvasPanel: React.FC = () => {
             className="w-full pointer-events-none"
             style={{
               height: '2px',
-              backgroundColor: element.styles.backgroundColor || '#E5E7EB',
+              backgroundColor: elementStyles.backgroundColor || '#E5E7EB',
             }}
           />
         )}
@@ -434,6 +436,13 @@ const CanvasPanel: React.FC = () => {
               <Trash2 className="w-3.5 h-3.5" />
             </button>
           </>
+        )}
+
+        {/* Content Path Indicator */}
+        {element.contentPath && (
+          <div className="absolute -top-6 left-0 bg-indigo-600 text-white px-2 py-0.5 rounded text-[10px] font-mono pointer-events-none whitespace-nowrap max-w-[200px] truncate">
+            {element.contentPath}
+          </div>
         )}
 
         {/* Position indicator when dragging */}

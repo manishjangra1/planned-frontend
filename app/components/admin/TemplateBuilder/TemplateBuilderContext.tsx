@@ -40,6 +40,8 @@ const initialState: TemplateBuilderState = {
   showRulers: true,
   history: [createInitialTemplate()],
   historyIndex: 0,
+  editorMode: 'builder',
+  sampleContent: undefined,
 };
 
 // Action types
@@ -65,7 +67,9 @@ type TemplateAction =
   | { type: 'UNDO' }
   | { type: 'REDO' }
   | { type: 'LOAD_TEMPLATE'; payload: CustomTemplateData }
-  | { type: 'RESET_TEMPLATE' };
+  | { type: 'RESET_TEMPLATE' }
+  | { type: 'SET_EDITOR_MODE'; payload: 'builder' | 'editor' }
+  | { type: 'SET_SAMPLE_CONTENT'; payload: any };
 
 // Reducer
 const templateReducer = (state: TemplateBuilderState, action: TemplateAction): TemplateBuilderState => {
@@ -295,9 +299,15 @@ const templateReducer = (state: TemplateBuilderState, action: TemplateAction): T
         },
       };
 
+      // Preserve element selection and update active panel if element was selected
+      const shouldUpdatePanel = state.selectedElement === element.id;
+      
       return {
         ...state,
         template: newTemplate,
+        // Keep element selected and switch to target panel if it was selected
+        selectedElement: shouldUpdatePanel ? element.id : state.selectedElement,
+        activePanel: shouldUpdatePanel ? targetPanelId : state.activePanel,
         history: [...state.history.slice(0, state.historyIndex + 1), newTemplate],
         historyIndex: state.historyIndex + 1,
       };
@@ -359,6 +369,18 @@ const templateReducer = (state: TemplateBuilderState, action: TemplateAction): T
     case 'RESET_TEMPLATE':
       return initialState;
 
+    case 'SET_EDITOR_MODE':
+      return {
+        ...state,
+        editorMode: action.payload,
+      };
+
+    case 'SET_SAMPLE_CONTENT':
+      return {
+        ...state,
+        sampleContent: action.payload,
+      };
+
     default:
       return state;
   }
@@ -391,8 +413,66 @@ interface TemplateBuilderContextType {
     loadTemplate: (template: CustomTemplateData) => void;
     resetTemplate: () => void;
     saveTemplate: () => Promise<void>;
+    setEditorMode: (mode: 'builder' | 'editor') => void;
+    setSampleContent: (content: any) => void;
   };
 }
+
+// Create sample content for preview
+const createSampleContent = () => ({
+  page1: {
+    section1: {
+      intermentTitle: 'Final Resting Place',
+      intermentLocationName: 'Memorial Gardens Cemetery',
+      intermentAddress: '123 Memorial Drive\nCity, State 12345',
+      receptionDetails: 'A reception will follow the service at the family home.',
+      finalMessage: 'In loving memory, forever in our hearts.',
+    },
+    section2: {
+      heading: 'Order of Service',
+      date: 'Saturday, January 15, 2024',
+      visitation: 'Visitation: 10:00 AM - 11:00 AM',
+      service: 'Service: 11:00 AM',
+      location: 'First Memorial Church\n456 Main Street\nCity, State 12345',
+      eventList: [
+        { label: 'Opening Prayer', description: 'Reverend John Smith' },
+        { label: 'Eulogy', description: 'Family Member' },
+        { label: 'Musical Tribute', description: 'Amazing Grace' },
+        { label: 'Closing Remarks', description: 'Reverend John Smith' },
+      ],
+      pallbearers: ['John Doe', 'Jane Doe', 'Bob Smith', 'Alice Johnson'],
+      survivedBy: 'Survived by loving family and friends.',
+      precededBy: 'Preceded in death by parents.',
+      acknowledgement: 'The family would like to thank everyone for their love and support.',
+    },
+    section3: {
+      name: 'John Michael Smith',
+      bibleVerse: 'The Lord is my shepherd; I shall not want.',
+      bibleVerseReference: 'Psalm 23:1',
+      bgImg: '',
+      DOB: 'Born: January 1, 1950',
+      DOD: 'Passed: January 10, 2024',
+    },
+  },
+  page2: {
+    section1: {
+      heading: 'Obituary',
+      description: 'John Michael Smith, 74, of City, State, passed away peacefully on January 10, 2024, surrounded by his loving family. John was a devoted husband, father, and grandfather who dedicated his life to serving others. He will be deeply missed by all who knew him.',
+      bgImg1: '',
+      bgImg2: '',
+    },
+    section2: {
+      heading: 'Acknowledgments',
+      description: 'The family wishes to express their heartfelt gratitude to all who have offered their support, prayers, and condolences during this difficult time.',
+      bgImg: '',
+    },
+    section3: {
+      title: 'A Life Well Lived',
+      content: 'Do not stand at my grave and weep,\nI am not there; I do not sleep.\nI am a thousand winds that blow,\nI am the diamond glints on snow.',
+      author: '— Mary Elizabeth Frye',
+    },
+  },
+});
 
 const TemplateBuilderContext = createContext<TemplateBuilderContextType | undefined>(undefined);
 
@@ -401,7 +481,11 @@ export const TemplateBuilderProvider: React.FC<{ children: React.ReactNode; init
     ...initialState,
     template: initialData,
     history: [initialData],
-  } : initialState);
+    sampleContent: createSampleContent(),
+  } : {
+    ...initialState,
+    sampleContent: createSampleContent(),
+  });
 
   const actions = {
     setTemplateName: useCallback((name: string) => {
@@ -492,36 +576,109 @@ export const TemplateBuilderProvider: React.FC<{ children: React.ReactNode; init
       dispatch({ type: 'RESET_TEMPLATE' });
     }, []),
 
+    setEditorMode: useCallback((mode: 'builder' | 'editor') => {
+      dispatch({ type: 'SET_EDITOR_MODE', payload: mode });
+    }, []),
+
+    setSampleContent: useCallback((content: any) => {
+      dispatch({ type: 'SET_SAMPLE_CONTENT', payload: content });
+    }, []),
+
     saveTemplate: useCallback(async () => {
       try {
-        const saved = localStorage.getItem('custom_templates');
-        let templates = saved ? JSON.parse(saved) : [];
+        const appServiceInstance = (await import('@/app/services/AppServices')).default;
+        
+        // Prepare template data - remove fields that shouldn't be sent to API
+        const { id, _id, createdAt, updatedAt, ...templateData } = state.template;
         
         const templateToSave = {
-          ...state.template,
-          id: state.template.id || `custom-${Date.now()}`,
-          updatedAt: new Date().toISOString(),
-          createdAt: state.template.createdAt || new Date().toISOString(),
+          name: templateData.name || '',
+          description: templateData.description || '',
+          category: templateData.category || 'design',
+          colorScheme: templateData.colorScheme || {
+            primary: '#425586',
+            secondary: '#4A90E2',
+            accent: '#D4AF37',
+            background: '#FFFFFF',
+            text: '#1F2937',
+          },
+          fonts: templateData.fonts || {
+            heading: "'Playfair Display', serif",
+            body: "'Lato', sans-serif",
+          },
+          panels: templateData.panels || {
+            backCover: { id: 'backCover', name: 'Back Cover', elements: [] },
+            orderOfService: { id: 'orderOfService', name: 'Order of Service', elements: [] },
+            frontCover: { id: 'frontCover', name: 'Front Cover', elements: [] },
+            obituary: { id: 'obituary', name: 'Obituary', elements: [] },
+            familyAcknowledgments: { id: 'familyAcknowledgments', name: 'Family Acknowledgments', elements: [] },
+            poemScripture: { id: 'poemScripture', name: 'Poem/Scripture', elements: [] },
+          },
+          previewImage: templateData.previewImage || null,
+          isActive: templateData.isActive !== undefined ? templateData.isActive : true,
         };
 
-        // Update if exists, otherwise add
-        const index = templates.findIndex((t: any) => t.id === templateToSave.id);
-        if (index > -1) {
-          templates[index] = templateToSave;
+        let response;
+        const templateId = state.template.id || state.template._id;
+        if (templateId) {
+          // Update existing custom template using dedicated API
+          console.log('🔄 Updating custom template:', templateId);
+          response = await appServiceInstance.updateCustomTemplate(templateId, templateToSave);
         } else {
-          templates.push(templateToSave);
+          // Create new custom template using dedicated API
+          console.log('➕ Creating new custom template');
+          response = await appServiceInstance.createCustomTemplate(templateToSave);
         }
 
-        localStorage.setItem('custom_templates', JSON.stringify(templates));
-        
-        // Show success toast
-        // We can't import toast here easily without a lot of lines, but let's assume it's available or just log
-        console.log('✅ Template saved successfully:', templateToSave);
-      } catch (e) {
+        // Log response for debugging
+        console.log('📦 API Response:', {
+          status: response?.status,
+          statusText: response?.statusText,
+          data: response?.data,
+        });
+
+        if (response?.status === 200 || response?.status === 201) {
+          // Handle different response structures for custom templates API
+          const savedTemplate = response?.data?.data?.customTemplate || response?.data?.customTemplate || response?.data?.template || response?.data;
+          
+          if (savedTemplate) {
+            // Update state with saved template ID
+            const savedId = savedTemplate._id || savedTemplate.id;
+            const updatedTemplate = { 
+              ...templateToSave, 
+              id: savedId,
+              _id: savedTemplate._id,
+              createdAt: savedTemplate.createdAt || new Date().toISOString(),
+              updatedAt: savedTemplate.updatedAt || new Date().toISOString(),
+            };
+            dispatch({ type: 'LOAD_TEMPLATE', payload: updatedTemplate });
+            console.log('✅ Custom template saved successfully with ID:', savedId);
+          } else {
+            console.warn('⚠️ Template saved but no template data in response');
+          }
+        } else {
+          // Better error message with response details
+          const errorMessage = response?.data?.message || 
+                              response?.data?.error?.message || 
+                              response?.statusText || 
+                              'Failed to save template';
+          console.error('❌ Save failed:', {
+            status: response?.status,
+            message: errorMessage,
+            data: response?.data,
+          });
+          throw new Error(errorMessage);
+        }
+      } catch (e: any) {
         console.error('❌ Failed to save template:', e);
-        throw e;
+        // Provide more detailed error message
+        const errorMessage = e?.response?.data?.message || 
+                            e?.response?.data?.error?.message || 
+                            e?.message || 
+                            'Failed to save template. Please check your connection and try again.';
+        throw new Error(errorMessage);
       }
-    }, [state.template]),
+    }, [state.template, dispatch]),
   };
 
   return (

@@ -44,6 +44,8 @@ export interface TemplateElement {
     };
     content?: string;
     locked?: boolean;
+    contentPath?: string; // The trifold content path this element binds to
+    fieldType?: string; // The type of predefined field (for reference)
 }
 
 export interface PanelConfig {
@@ -60,6 +62,7 @@ export interface PanelConfig {
 
 export interface CustomTemplateData {
     id?: string;
+    _id?: string; // MongoDB ObjectId
     name: string;
     description: string;
     category: TrifoldTemplateCategory;
@@ -86,6 +89,7 @@ export interface CustomTemplateData {
     createdAt?: string;
     updatedAt?: string;
     isActive?: boolean;
+    sortOrder?: number; // Order for drag and drop sorting
 }
 
 export interface TemplateBuilderState {
@@ -97,4 +101,6 @@ export interface TemplateBuilderState {
     showRulers: boolean;
     history: CustomTemplateData[];
     historyIndex: number;
+    editorMode: 'builder' | 'editor'; // Builder mode (element-based) or Editor mode (trifold view)
+    sampleContent?: any; // Sample content for preview in editor mode
 }

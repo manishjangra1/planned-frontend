@@ -1525,6 +1525,150 @@ class AppService {
       return error.response;
     }
   }
+
+  // <--------------Templates-------------->
+  
+  async getAllTemplates(params?: { category?: string; isActive?: boolean; isCustom?: boolean }) {
+    try {
+      const queryParams = new URLSearchParams();
+      if (params?.category) queryParams.append('category', params.category);
+      if (params?.isActive !== undefined) queryParams.append('isActive', params.isActive.toString());
+      if (params?.isCustom !== undefined) queryParams.append('isCustom', params.isCustom.toString());
+      
+      const queryString = queryParams.toString();
+      const url = queryString ? `${ApiConfig.templates}?${queryString}` : ApiConfig.templates;
+      const response = await instance.get(url);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async getActiveTemplates() {
+    try {
+      const response = await instance.get(ApiConfig.templatesActive);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async getTemplateById(id: string) {
+    try {
+      const response = await instance.get(`${ApiConfig.templates}/${id}`);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async createTemplate(payload: any) {
+    try {
+      const response = await instance.post(ApiConfig.templates, payload);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async updateTemplate(id: string, payload: any) {
+    try {
+      const response = await instance.put(`${ApiConfig.templates}/${id}`, payload);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async deleteTemplate(id: string) {
+    try {
+      const response = await instance.delete(`${ApiConfig.templates}/${id}`);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  // ==================== CUSTOM TEMPLATES API (Separate from predefined templates) ====================
+  
+  /**
+   * Get all active custom templates (for users)
+   * Returns only custom templates that are active
+   */
+  async getActiveCustomTemplates() {
+    try {
+      const response = await instance.get(ApiConfig.customTemplatesActive);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  /**
+   * Get all custom templates (for admin, with filters)
+   */
+  async getAllCustomTemplates(params?: { category?: string; isActive?: boolean }) {
+    try {
+      const queryParams = new URLSearchParams();
+      if (params?.category) queryParams.append('category', params.category);
+      if (params?.isActive !== undefined) queryParams.append('isActive', params.isActive.toString());
+      
+      const queryString = queryParams.toString();
+      const url = queryString ? `${ApiConfig.customTemplates}?${queryString}` : ApiConfig.customTemplates;
+      const response = await instance.get(url);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  /**
+   * Get single custom template by ID
+   */
+  async getCustomTemplateById(id: string) {
+    try {
+      const response = await instance.get(`${ApiConfig.customTemplates}/${id}`);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  /**
+   * Create new custom template (admin only)
+   */
+  async createCustomTemplate(payload: any) {
+    try {
+      const response = await instance.post(ApiConfig.customTemplates, payload);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  /**
+   * Update custom template
+   */
+  async updateCustomTemplate(id: string, payload: any) {
+    try {
+      const response = await instance.put(`${ApiConfig.customTemplates}/${id}`, payload);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  /**
+   * Delete custom template
+   */
+  async deleteCustomTemplate(id: string) {
+    try {
+      const response = await instance.delete(`${ApiConfig.customTemplates}/${id}`);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
 }
 
 const appServiceInstance = new AppService();

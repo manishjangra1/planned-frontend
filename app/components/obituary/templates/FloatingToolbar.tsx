@@ -54,6 +54,7 @@ interface FloatingToolbarProps {
   onCloseField?: () => void;
   selectedBackgroundColor?: string;
   onBackgroundColorChange?: (color: string) => void;
+  customTemplateData?: CustomTemplateData | null;
 }
 
 const FONT_FAMILIES = [
@@ -149,6 +150,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
   onCloseField,
   selectedBackgroundColor,
   onBackgroundColorChange,
+  customTemplateData
 }) => {
   const [activePanel, setActivePanel] = useState<'text' | 'images' | 'colors' | 'templates' | 'customTemplates' | null>(null);
   const [customTemplates, setCustomTemplates] = useState<CustomTemplateData[]>([]);
@@ -415,7 +417,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
           </span>
         </button>
         {showFontFamily && (
-          <div className="absolute top-full left-0 right-0 mt-2 bg-white border border-gray-300 rounded-lg shadow-lg z-[60] max-h-80 overflow-y-auto">
+          <div className="absolute top-full left-0 right-0 mt-2 bg-white border border-gray-300 rounded-lg shadow-lg z-[11000] max-h-80 overflow-y-auto">
             <div className="px-3 py-2 bg-gray-50 border-b border-gray-200 sticky top-0">
               <span className="text-xs font-semibold text-gray-600 uppercase">Serif Fonts</span>
             </div>
@@ -547,7 +549,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
           </button>
         </div>
         {showFontSize && (
-          <div className="absolute top-full left-0 right-0 mt-2 bg-white border border-gray-300 rounded-lg shadow-lg z-[60] max-h-60 overflow-y-auto">
+          <div className="absolute top-full left-0 right-0 mt-2 bg-white border border-gray-300 rounded-lg shadow-lg z-[11000] max-h-60 overflow-y-auto">
             {FONT_SIZES.map((size) => (
               <button
                 key={size}
@@ -595,7 +597,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
           </span>
         </button>
         {showColorPicker && (
-          <div className="absolute top-full left-0 right-0 mt-2 bg-white border border-gray-300 rounded-lg shadow-lg z-[60] p-4">
+          <div className="absolute top-full left-0 right-0 mt-2 bg-white border border-gray-300 rounded-lg shadow-lg z-[11000] p-4">
             <div className="grid grid-cols-5 gap-2 mb-3">
               {COLORS.map((color) => (
                 <button
@@ -726,37 +728,98 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
   );
 
   // Render Images Panel
-  const renderImagesPanel = () => (
-    <div className="space-y-4 p-4">
-      <h3 className="text-sm font-semibold text-gray-700">Images</h3>
-      <div className="space-y-2">
-        <button
-          onClick={() => onImageSelect?.('page1.section3.bgImg')}
-          className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium"
-        >
-          Front Cover Image
-        </button>
-        <button
-          onClick={() => onImageSelect?.('page2.section1.bgImg1')}
-          className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium"
-        >
-          Life Story Image 1
-        </button>
-        <button
-          onClick={() => onImageSelect?.('page2.section1.bgImg2')}
-          className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium"
-        >
-          Life Story Image 2
-        </button>
-        <button
-          onClick={() => onImageSelect?.('page2.section2.bgImg')}
-          className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium"
-        >
-          Acknowledgments Image
-        </button>
+  const renderImagesPanel = () => {
+    // If it's a custom template, we should list the actual images from the template
+    if (isCustomTemplate(selectedTemplate) && customTemplateData) {
+      const imageElements: Array<{ id: string; label: string; path: string }> = [];
+      
+      Object.keys(customTemplateData.panels).forEach(panelKey => {
+        const panel = customTemplateData.panels[panelKey as keyof CustomTemplateData['panels']];
+        panel?.elements.forEach(element => {
+          if (element.type === 'image') {
+            // Determine path - use contentPath or fallback logic
+            let path = element.contentPath;
+            if (!path) {
+              const label = element.label?.toLowerCase() || '';
+              if (panelKey === 'frontCover' && (label.includes('image') || label.includes('photo'))) path = 'page1.section3.bgImg';
+              else if (panelKey === 'obituary') {
+                if (label.includes('image 1') || label.includes('photo 1')) path = 'page2.section1.bgImg1';
+                else if (label.includes('image 2') || label.includes('photo 2')) path = 'page2.section1.bgImg2';
+                else path = 'page2.section1.bgImg1';
+              }
+              else if (panelKey === 'familyAcknowledgments') path = 'page2.section2.bgImg';
+              else path = `page1.section1.customImages.${element.id}`; // Absolute fallback
+            }
+            
+            imageElements.push({
+              id: element.id,
+              label: element.label || `Image ${imageElements.length + 1}`,
+              path: path!
+            });
+          }
+        });
+      });
+
+      if (imageElements.length === 0) {
+        return (
+          <div className="p-4 text-center text-gray-500 text-sm">
+            No image elements found in this template.
+          </div>
+        );
+      }
+
+      return (
+        <div className="space-y-4 p-4">
+          <h3 className="text-sm font-semibold text-gray-700">Template Images</h3>
+          <div className="grid grid-cols-1 gap-2">
+            {imageElements.map((img) => (
+              <button
+                key={img.id}
+                onClick={() => onImageSelect?.(img.path)}
+                className="w-full flex items-center justify-between px-4 py-3 bg-white border border-gray-200 rounded-xl hover:border-blue-500 hover:bg-blue-50 transition-all text-sm font-medium text-gray-700 shadow-sm"
+              >
+                <span>{img.label}</span>
+                <Plus className="w-4 h-4 text-blue-500" />
+              </button>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    // Default predefined templates logic
+    return (
+      <div className="space-y-4 p-4">
+        <h3 className="text-sm font-semibold text-gray-700">Template Images</h3>
+        <div className="space-y-2">
+          <button
+            onClick={() => onImageSelect?.('page1.section3.bgImg')}
+            className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium"
+          >
+            Front Cover Image
+          </button>
+          <button
+            onClick={() => onImageSelect?.('page2.section1.bgImg1')}
+            className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium"
+          >
+            Life Story Image 1
+          </button>
+          <button
+            onClick={() => onImageSelect?.('page2.section1.bgImg2')}
+            className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium"
+          >
+            Life Story Image 2
+          </button>
+          <button
+            onClick={() => onImageSelect?.('page2.section2.bgImg')}
+            className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium"
+          >
+            Acknowledgments Image
+          </button>
+        </div>
       </div>
-    </div>
-  );
+    );
+  };
 
   // Render Colors Panel
   const renderColorsPanel = () => (
@@ -1310,7 +1373,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
   );
 
   return (
-    <div className="sticky top-0 flex justify-center py-2 z-50" ref={toolbarRef}>
+    <div className="sticky top-0 flex justify-center py-2 z-[9999]" ref={toolbarRef}>
       {/* Toolbar */}
       <div className="flex items-center gap-2 bg-gray-900 rounded-full px-6 py-2.5 shadow-2xl border border-gray-800">
         {/* Text Button */}
@@ -1409,7 +1472,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
       {activePanel && (
         <div
           ref={panelRef}
-          className="absolute top-full left-1/2 -translate-x-1/2 mt-2 bg-white rounded-lg shadow-2xl border border-gray-200 min-w-[320px] max-w-md max-h-[80vh] overflow-y-auto z-[60]"
+          className="absolute top-full left-1/2 -translate-x-1/2 mt-2 bg-white rounded-lg shadow-2xl border border-gray-200 min-w-[320px] max-w-md max-h-[80vh] overflow-y-auto z-[10000]"
           style={{ width: (activePanel === 'templates' || activePanel === 'customTemplates') ? '420px' : 'auto' }}
         >
           {/* Arrow pointing up */}

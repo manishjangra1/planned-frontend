@@ -27,7 +27,7 @@ export interface TemplateElement {
         borderRadius?: string;
         border?: string;
         padding?: string;
-        textAlign?: 'left' | 'center' | 'right';
+        textAlign?: 'left' | 'center' | 'right' | 'justify';
         // Shape specific styles
         opacity?: number;
         boxShadow?: string;

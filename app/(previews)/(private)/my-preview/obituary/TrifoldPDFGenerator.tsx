@@ -53,7 +53,7 @@ export default function TrifoldPDFGenerator({ contentRef, data }: TrifoldPDFGene
                 useCORS: true,
                 allowTaint: false,
                 logging: false,
-                backgroundColor: '#ffffff',
+                backgroundColor: null,
                 imageTimeout: 15000,
                 onclone: (clonedDoc) => {
                     // Ensure images are loaded in the cloned document
@@ -75,7 +75,7 @@ export default function TrifoldPDFGenerator({ contentRef, data }: TrifoldPDFGene
                 useCORS: true,
                 allowTaint: false,
                 logging: false,
-                backgroundColor: '#ffffff',
+                backgroundColor: null,
                 imageTimeout: 15000,
                 onclone: (clonedDoc) => {
                     const images = clonedDoc.querySelectorAll('img');

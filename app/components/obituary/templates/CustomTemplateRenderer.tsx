@@ -86,7 +86,7 @@ const mapElementToContentPath = (element: TemplateElement, panelKey: string): st
     if (label.includes('author')) return 'page2.section3.author';
   }
   
-  return null;
+  return `page1.section1.customText.${element.id}`;
 };
 
 /**
@@ -249,7 +249,7 @@ const mapElementToImagePath = (element: TemplateElement, panelKey: string): stri
     }
   }
   
-  return null;
+  return `page1.section1.customImages.${element.id}`;
 };
 
 /**
@@ -263,6 +263,11 @@ const mapElementToImageUrl = (element: TemplateElement, content: TrifoldContent,
     if (value && typeof value === 'string' && value.trim()) {
       return value;
     }
+  }
+  
+  // 2. If no saved data, check if element has fixed content (like a graphic)
+  if (element.content && (element.content.startsWith('/') || element.content.startsWith('http') || element.content.startsWith('data:'))) {
+    return element.content;
   }
   
   return null;
@@ -291,11 +296,15 @@ const renderElement = (
     zIndex: elementStyles.transform ? 20 : 10,
   };
 
-  if (element.type === 'text') {
+    if (element.type === 'text') {
     const textContent = mapElementToContent(element, content, panelKey);
     
-    // Don't render if content is empty or just placeholder
-    if (!textContent || textContent.trim() === '') {
+    // Check if it has decorative styles that should be shown even if text is empty
+    const hasDecorativeStyles = !!(elementStyles.backgroundColor && elementStyles.backgroundColor !== 'transparent') || 
+                               !!(elementStyles.border && elementStyles.border !== 'none');
+
+    // Don't render if content is empty or just placeholder AND no decorative styles
+    if ((!textContent || textContent.trim() === '') && !hasDecorativeStyles) {
       return null;
     }
     
@@ -355,7 +364,7 @@ const renderElement = (
               src={imageUrl}
               alt={element.label || 'Image'}
               fill
-              className="object-cover"
+              className={element.content && (element.content.startsWith('/') || element.content.startsWith('http')) ? "object-contain" : "object-cover"}
               style={{
                 maskImage: elementStyles.maskImage,
                 WebkitMaskImage: elementStyles.WebkitMaskImage,
@@ -437,7 +446,7 @@ const renderPanel = (
   panelTitle: string
 ): React.ReactNode => {
   // Normalize panel data structure - handle different possible structures
-  const normalizedPanel = panelData || {};
+  const normalizedPanel: any = panelData || { id: panelKey, name: panelKey, elements: [] };
   
   // Get elements - try multiple possible paths
   let elements: TemplateElement[] = [];
@@ -448,14 +457,20 @@ const renderPanel = (
   }
   
   const panelStyle: React.CSSProperties = {
-    backgroundColor: normalizedPanel.styles?.backgroundColor || template.colorScheme.background || '#ffffff',
-    background: normalizedPanel.styles?.background,
     borderRight: normalizedPanel.styles?.border || (panelKey !== 'frontCover' && panelKey !== 'poemScripture' ? '1px solid rgba(0,0,0,0.1)' : 'none'),
     padding: normalizedPanel.styles?.padding || '24px',
     position: 'relative',
     height: '100%',
     overflow: 'visible', // Changed from 'hidden' to 'visible'
   };
+
+  if (normalizedPanel.styles?.background) {
+    panelStyle.background = normalizedPanel.styles.background;
+  } else if (normalizedPanel.styles?.backgroundColor && normalizedPanel.styles.backgroundColor !== 'transparent') {
+    panelStyle.backgroundColor = normalizedPanel.styles.backgroundColor;
+  } else {
+    panelStyle.backgroundColor = template.colorScheme.background || '#ffffff';
+  }
 
   return (
     <div

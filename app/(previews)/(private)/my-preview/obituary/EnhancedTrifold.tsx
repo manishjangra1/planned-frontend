@@ -93,30 +93,71 @@ export default function EnhancedTrifold({ data, loading }: any) {
     // Fetch custom template if needed
     useEffect(() => {
         const fetchCustomTemplate = async () => {
-            if (isCustom && templateId && !customTemplateData) {
+            // We should always try to fetch the latest design for custom templates
+            if (isCustom && templateId) {
+                // Mark loading
                 setIsLoadingCustomTemplate(true);
                 try {
-                    console.log('🟢 [PREVIEW] Fetching custom template:', templateId);
+                    console.log('🟢 [PREVIEW] Fetching latest custom template definition:', templateId);
                     const response = await appServiceInstance.getCustomTemplateById(templateId);
                     if (response?.status === 200) {
-                        const template = response?.data?.data?.customTemplate || response?.data?.customTemplate;
-                        if (template) {
-                            console.log('🟢 [PREVIEW] Custom template loaded:', template.name);
-                            setCustomTemplateData(template);
+                        const templateData = response?.data?.data?.customTemplate || response?.data?.customTemplate;
+                        if (templateData) {
+                            console.log('🟢 [PREVIEW] Custom template loaded from API:', templateData.name);
+                            
+                            // Merge with user's saved snapshot to preserve manual moves
+                            const userSnapshot = data?.content?.customTemplateData;
+                            if (userSnapshot && userSnapshot.panels) {
+                                console.log('🟢 [PREVIEW] Merging API template with user snapshot positions');
+                                const merged = JSON.parse(JSON.stringify(templateData));
+                                
+                                Object.keys(merged.panels).forEach(panelKey => {
+                                    const apiPanel = merged.panels[panelKey];
+                                    const userPanel = userSnapshot.panels[panelKey];
+                                    
+                                    if (userPanel && userPanel.elements && apiPanel.elements) {
+                                        apiPanel.elements = apiPanel.elements.map((apiEl: any) => {
+                                            const userEl = userPanel.elements.find((e: any) => e.id === apiEl.id);
+                                            // Prioritize API for size/structure, but preserve user X/Y placement
+                                            if (userEl && userEl.position) {
+                                                return {
+                                                    ...apiEl,
+                                                    position: {
+                                                        ...apiEl.position, // Fresh size from Admin
+                                                        x: userEl.position.x, // Preserved placement
+                                                        y: userEl.position.y
+                                                    }
+                                                };
+                                            }
+                                            return apiEl;
+                                        });
+                                    }
+                                });
+                                setCustomTemplateData(merged);
+                            } else {
+                                setCustomTemplateData(templateData);
+                            }
                         }
                     } else {
-                        console.error('🟢 [PREVIEW] Failed to load custom template');
+                        console.error('🟢 [PREVIEW] Failed to load custom template from API, falling back to snapshot if available');
+                        // If API fails, fallback to snapshot
+                        if (data?.content?.customTemplateData) {
+                          setCustomTemplateData(data.content.customTemplateData);
+                        }
                     }
                 } catch (error) {
                     console.error('🟢 [PREVIEW] Error loading custom template:', error);
                 } finally {
                     setIsLoadingCustomTemplate(false);
                 }
+            } else if (data?.content?.customTemplateData) {
+              // Fallback to snapshot if isCustom check is weird but data is present
+              setCustomTemplateData(data.content.customTemplateData);
             }
         };
         
         fetchCustomTemplate();
-    }, [isCustom, templateId, customTemplateData]);
+    }, [isCustom, templateId]); // Removed customTemplateData from dependencies to avoid loop
     
     const template: TrifoldTemplateType = (!isCustom && data?.content?.template && 
         Object.keys(TRIFOLD_TEMPLATES).includes(data.content.template)) 
@@ -271,7 +312,6 @@ export default function EnhancedTrifold({ data, loading }: any) {
                         content={content}
                         showPage={(isMobile || isTablet) ? (currentPage === 0 ? 'outside' : 'inside') : 'both'}
                         backgroundColor={backgroundColor}
-                        readOnly={true}
                     />
                 ) : !isCustom ? (
                     /* Use Editable Template in read-only mode - handle page navigation for mobile/tablet */

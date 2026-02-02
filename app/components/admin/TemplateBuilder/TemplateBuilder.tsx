@@ -21,7 +21,10 @@ import {
   X,
   Circle,
   Edit3,
-  Layers
+  Layers,
+  Columns,
+  Sparkles,
+  Sticker
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { TemplateBuilderProvider, useTemplateBuilder } from './TemplateBuilderContext';
@@ -224,7 +227,8 @@ const TemplateBuilderContent: React.FC = () => {
   const handleAddElement = (
     type: 'text' | 'image' | 'shape' | 'divider',
     customLabel?: string,
-    customStyles?: any
+    customStyles?: any,
+    customContent?: string
   ) => {
     const newElement = {
       id: `element-${Date.now()}`,
@@ -245,7 +249,7 @@ const TemplateBuilderContent: React.FC = () => {
         borderRadius: type === 'shape' ? '0px' : undefined,
         ...customStyles,
       },
-      content: type === 'text' ? 'Enter text here' : undefined,
+      content: customContent || (type === 'text' ? 'Enter text here' : undefined),
     };
 
     actions.addElement(state.activePanel, newElement);
@@ -391,8 +395,10 @@ const TemplateBuilderContent: React.FC = () => {
     { id: 'general', label: 'General Settings', icon: Settings },
     { id: 'colors', label: 'Color Scheme', icon: Palette },
     { id: 'fonts', label: 'Typography', icon: Type },
+    { id: 'sectionBackgrounds', label: 'Section Backgrounds', icon: Columns },
     { id: 'predefinedFields', label: 'Predefined Fields', icon: Layers },
     { id: 'elements', label: 'Add Elements', icon: Plus },
+    { id: 'graphics', label: 'Graphics', icon: Sparkles },
     { id: 'design', label: 'Design Element', icon: Edit3 },
   ];
 
@@ -837,6 +843,98 @@ const TemplateBuilderContent: React.FC = () => {
                 </div>
               </div>
             )}
+            
+            {activeSection === 'graphics' && (
+              <div className="space-y-4">
+                <div className="pb-2 border-b border-gray-100 mb-4">
+                  <h3 className="text-sm font-bold text-[#111827]">Graphics & Symbols</h3>
+                  <p className="text-xs text-[#6B7280] mt-1">Pre-uploaded PNG graphics to enhance your design</p>
+                </div>
+                
+                <div className="grid grid-cols-2 gap-4">
+                  {[
+                    { name: 'Jesus', path: '/img/jesus (1).png', category: 'Religious' },
+                    { name: 'Praying Hands', path: '/img/Praying_hands.png', category: 'Religious' },
+                    { name: 'Dove', path: '/img/bird.png', category: 'Nature' },
+                    { name: 'Leaf', path: '/img/leaf.png', category: 'Nature' },
+                    { name: 'Flower', path: '/img/flower-bg.png', category: 'Nature' },
+                    { name: 'Heart', path: '/img/heart.svg', category: 'Symbols' },
+                  ].map((graphic) => (
+                    <button
+                      key={graphic.name}
+                      onClick={() => handleAddElement('image', graphic.name, {
+                        borderRadius: '0px',
+                        backgroundColor: 'transparent'
+                      }, graphic.path)}
+                      className="group relative flex flex-col items-center p-3 bg-white border border-gray-200 rounded-xl hover:border-indigo-500 hover:shadow-md transition-all"
+                    >
+                      <div className="w-20 h-20 flex items-center justify-center mb-2 overflow-hidden rounded-lg bg-gray-50 group-hover:bg-indigo-50 transition-colors">
+                        <img 
+                          src={graphic.path} 
+                          alt={graphic.name} 
+                          className="max-w-full max-h-full object-contain transform group-hover:scale-110 transition-transform duration-300" 
+                        />
+                      </div>
+                      <span className="text-[11px] font-bold text-gray-700">{graphic.name}</span>
+                      <span className="text-[9px] text-gray-400 capitalize">{graphic.category}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {activeSection === 'sectionBackgrounds' && (
+              <div className="space-y-6">
+                <div className="pb-2 border-b border-gray-100">
+                  <h3 className="text-sm font-bold text-[#111827]">Section Backgrounds</h3>
+                  <p className="text-xs text-[#6B7280] mt-1">Set individual background colors for each section</p>
+                </div>
+
+                <div className="space-y-6">
+                  {/* Outside View */}
+                  <div className="space-y-4">
+                    <h4 className="text-[10px] font-bold text-indigo-600 uppercase tracking-wider bg-indigo-50 px-2 py-1 rounded w-fit">Outside View (Front)</h4>
+                    <div className="space-y-4 pl-1">
+                      {[
+                        { id: 'backCover', label: 'Back Cover' },
+                        { id: 'orderOfService', label: 'Order of Service' },
+                        { id: 'frontCover', label: 'Front Cover' },
+                      ].map((panel) => (
+                        <div key={panel.id} className="p-3 bg-gray-50 rounded-xl border border-gray-100 hover:border-indigo-200 transition-all">
+                          <ColorPicker
+                            label={panel.label}
+                            value={state.template.panels[panel.id as keyof CustomTemplateData['panels']].styles?.backgroundColor || 'transparent'}
+                            showTransparent
+                            onChange={(color) => actions.updatePanelStyles(panel.id as any, { backgroundColor: color })}
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Inside View */}
+                  <div className="space-y-4">
+                    <h4 className="text-[10px] font-bold text-indigo-600 uppercase tracking-wider bg-indigo-50 px-2 py-1 rounded w-fit">Inside View (Back)</h4>
+                    <div className="space-y-4 pl-1">
+                      {[
+                        { id: 'obituary', label: 'Obituary' },
+                        { id: 'familyAcknowledgments', label: 'Acknowledgments' },
+                        { id: 'poemScripture', label: 'Poem/Scripture' },
+                      ].map((panel) => (
+                        <div key={panel.id} className="p-3 bg-gray-50 rounded-xl border border-gray-100 hover:border-indigo-200 transition-all">
+                          <ColorPicker
+                            label={panel.label}
+                            value={state.template.panels[panel.id as keyof CustomTemplateData['panels']].styles?.backgroundColor || 'transparent'}
+                            showTransparent
+                            onChange={(color) => actions.updatePanelStyles(panel.id as any, { backgroundColor: color })}
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
 
             {activeSection === 'design' && (
               <div className="space-y-4">
@@ -846,11 +944,18 @@ const TemplateBuilderContent: React.FC = () => {
                       <div>
                         <h3 className="text-sm font-bold text-[#111827]">Selected Element</h3>
                         <p className="text-xs text-[#6B7280] mt-0.5">{selectedElement.label}</p>
-                        {selectedElement.contentPath && (
-                          <p className="text-[10px] text-[#9CA3AF] mt-1 font-mono">
-                            {selectedElement.contentPath}
-                          </p>
-                        )}
+                        <div className="mt-3">
+                          <label className="block text-[10px] font-bold text-[#374151] uppercase tracking-wider mb-1">Content Path Binding</label>
+                          <input
+                            type="text"
+                            value={selectedElement.contentPath || ''}
+                            onChange={(e) => selectedElementPanel && actions.updateElement(selectedElementPanel, selectedElement.id, { 
+                              contentPath: e.target.value 
+                            })}
+                            placeholder="e.g. page1.section3.name"
+                            className="w-full px-2 py-1.5 border border-[#D1D5DB] rounded-md text-[11px] font-mono focus:ring-1 focus:ring-[#4F46E5] focus:border-transparent bg-gray-50"
+                          />
+                        </div>
                       </div>
                       <button
                         onClick={() => actions.selectElement(null)}

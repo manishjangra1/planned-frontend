@@ -6,8 +6,8 @@ import dynamic from 'next/dynamic';
 import InputWithLabel from '@/app/components/ui/InputWithLabel';
 import appServiceInstance from '@/app/services/AppServices';
 import { usePageAccess } from '@/app/hooks/usePageAccess';
-import { 
-    ExternalLink, User, Plus, Trash2, QrCode, FileText, 
+import {
+    ExternalLink, User, Plus, Trash2, QrCode, FileText,
     Upload, Image as ImageIcon, X, BookOpen, Eye, Calendar,
 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -15,7 +15,7 @@ import QRCode from 'react-qr-code';
 import { urlService } from '@/app/utils/urlService';
 
 // Dynamically import BookletView to avoid SSR issues
-const BookletView = dynamic(() => import('./BookletView'), { 
+const BookletView = dynamic(() => import('./BookletView'), {
     ssr: false,
     loading: () => (
         <div className="flex justify-center items-center min-h-[400px]">
@@ -48,14 +48,18 @@ interface BookletData {
         description: string;
         service?: {
             churchName: string;
-            serviceDate: string; 
-            serviceTime: string; 
+            serviceDate: string;
+            serviceTime: string;
         };
     };
     qrCodeUrl?: string;
     showPageNumbers?: boolean;
     publicSlug?: string;
     type?: string;
+    // New fields for page customization
+    showCover?: boolean;
+    showBack?: boolean;
+    selectedPageIndices?: number[];
 }
 
 const BookletObituaryPage = () => {
@@ -71,27 +75,27 @@ const BookletObituaryPage = () => {
     const [isSaving, setIsSaving] = useState(false);
     const [dobDateValue, setDobDateValue] = useState('');
     const [dodDateValue, setDodDateValue] = useState('');
-    
+
     // Format date from YYYY-MM-DD to readable format
     const formatDateForDisplay = (dateString: string) => {
         if (!dateString) return '';
         // If already in readable format, return as is
         if (!dateString.match(/^\d{4}-\d{2}-\d{2}$/)) return dateString;
-        
+
         const date = new Date(dateString + 'T00:00:00');
-        return date.toLocaleDateString('en-US', { 
-            year: 'numeric', 
-            month: 'long', 
-            day: 'numeric' 
+        return date.toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric'
         });
     };
-    
+
     // Convert readable date format to YYYY-MM-DD for date picker
     const parseDateForPicker = (dateString: string) => {
         if (!dateString) return '';
         // If already in YYYY-MM-DD format, return it
         if (dateString.match(/^\d{4}-\d{2}-\d{2}$/)) return dateString;
-        
+
         // Try to parse readable format (e.g., "January 28, 2024")
         try {
             const date = new Date(dateString);
@@ -106,7 +110,7 @@ const BookletObituaryPage = () => {
         }
         return '';
     };
-    
+
     // Initialize with empty data for new users instead of demo data
     const [bookletData, setBookletData] = useState<BookletData>({
         section1: {
@@ -118,25 +122,28 @@ const BookletObituaryPage = () => {
             DOD: ''
         },
         section2: [
-            { 
-                label: '', 
-                image: '', 
-                description: '' 
+            {
+                label: '',
+                image: '',
+                description: ''
             },
         ],
         section3: {
             image: '',
             label: '',
             description: '',
-            service:{
+            service: {
                 churchName: '',
                 serviceDate: '',
-            serviceTime: '',
+                serviceTime: '',
             },
         },
         showPageNumbers: true,
         publicSlug: '',
-        type: ''
+        type: '',
+        showCover: true,
+        showBack: true,
+        selectedPageIndices: [0] // Initially select the first item
     });
 
     // Generate unique QR code URL
@@ -144,7 +151,7 @@ const BookletObituaryPage = () => {
         const baseUrl = typeof window !== 'undefined' ? window.location.origin : '';
         const uniqueId = obituaryId || `temp-${Date.now()}`;
         console.log(`bookletData`, bookletData);
-        return bookletData?.publicSlug && bookletData?.type 
+        return bookletData?.publicSlug && bookletData?.type
             ? urlService.getObituaryUrl(bookletData.publicSlug, bookletData.type)
             : `${baseUrl}/memorial/${uniqueId}`;
     }, [obituaryId, bookletData]);
@@ -155,12 +162,12 @@ const BookletObituaryPage = () => {
             toast.error('You are not logged in. Please login and try again.');
             return;
         }
-        
+
         if (!bookletData.section1?.name?.trim()) {
             toast.error('Please enter the person\'s name in Section 1');
             return;
         }
-        
+
         const enhancedBookletData = {
             ...bookletData,
             qrCodeUrl: uniqueQrUrl,
@@ -169,9 +176,9 @@ const BookletObituaryPage = () => {
                 pageNumber: index + 2
             }))
         };
-        
+
         const payload = { type: 'booklet', content: enhancedBookletData };
-        
+
         try {
             setIsSaving(true);
             let response;
@@ -192,7 +199,7 @@ const BookletObituaryPage = () => {
                     response = await appServiceInstance.createObituary(payload);
                 }
             }
-            
+
             if (response?.status === 200 || response?.status === 201) {
                 toast.success(obituaryId ? 'Booklet updated successfully!' : 'Booklet created successfully!');
                 if (!obituaryId && response?.data?.data?.obituary?._id) {
@@ -212,12 +219,12 @@ const BookletObituaryPage = () => {
     const fetchData = async () => {
         try {
             setIsLoading(true);
-            
+
             if (!appServiceInstance || !appServiceInstance.getObituaryContent) {
                 console.error('AppService instance not properly initialized');
                 return;
             }
-            
+
             let response;
             // Check if editing as trustee
             if (editingUserId) {
@@ -225,16 +232,16 @@ const BookletObituaryPage = () => {
             } else {
                 response = await appServiceInstance.getObituaryContent('booklet');
             }
-            
+
             if (response?.status === 200) {
                 const obituaries = response?.data?.data?.obituaries;
                 // Filter for booklet type if editing as trustee (since trustee API returns all types)
-                const booklet = editingUserId 
+                const booklet = editingUserId
                     ? obituaries?.filter((obit: any) => obit.type === 'booklet')
                     : obituaries;
                 if (booklet && booklet.length > 0 && booklet[0]?.content) {
                     const loadedData = booklet[0].content;
-                    
+
                     // Ensure section1 exists with all required fields
                     if (!loadedData.section1 || typeof loadedData.section1 !== 'object') {
                         loadedData.section1 = {
@@ -255,19 +262,19 @@ const BookletObituaryPage = () => {
                             DOD: loadedData.section1.DOD || ''
                         };
                     }
-                    
+
                     // Ensure section2 is a valid array
                     if (!Array.isArray(loadedData.section2)) {
                         loadedData.section2 = [{ label: '', image: '', description: '' }];
                     } else {
                         // Ensure each item in section2 is a valid object
-                        loadedData.section2 = loadedData.section2.map(item => 
-                            item && typeof item === 'object' 
+                        loadedData.section2 = loadedData.section2.map(item =>
+                            item && typeof item === 'object'
                                 ? { label: item.label || '', image: item.image || '', description: item.description || '' }
                                 : { label: '', image: '', description: '' }
                         );
                     }
-                    
+
                     // Ensure section3 exists with all required fields
                     if (!loadedData.section3 || typeof loadedData.section3 !== 'object') {
                         loadedData.section3 = {
@@ -293,14 +300,18 @@ const BookletObituaryPage = () => {
                             },
                         };
                     }
-                    
+
                     // Include publicSlug and type from the API response
                     const enhancedData = {
                         ...loadedData,
                         publicSlug: booklet[0].publicSlug || '',
-                        type: booklet[0].type || 'booklet'
+                        type: booklet[0].type || 'booklet',
+                        showCover: loadedData.showCover !== undefined ? loadedData.showCover : true,
+                        showBack: loadedData.showBack !== undefined ? loadedData.showBack : true,
+                        selectedPageIndices: loadedData.selectedPageIndices ||
+                            (loadedData.section2 ? loadedData.section2.map((_: any, i: number) => i) : [0])
                     };
-                    
+
                     setBookletData(enhancedData);
                     setObituaryId(booklet[0]._id);
                 }
@@ -367,11 +378,34 @@ const BookletObituaryPage = () => {
 
     const removeSection2Item = (index: number) => {
         if (bookletData.section2 && bookletData.section2.length > 1) {
-            setBookletData((prevData) => ({
-                ...prevData,
-                section2: (prevData.section2 || []).filter((_, i) => i !== index)
-            }));
+            setBookletData((prevData) => {
+                const newSection2 = (prevData.section2 || []).filter((_, i) => i !== index);
+                // Also update selected indices
+                const newSelectedIndices = (prevData.selectedPageIndices || [])
+                    .filter(i => i !== index)
+                    .map(i => i > index ? i - 1 : i);
+
+                return {
+                    ...prevData,
+                    section2: newSection2,
+                    selectedPageIndices: newSelectedIndices.length > 0 ? newSelectedIndices : [0]
+                };
+            });
         }
+    };
+
+    const togglePageSelection = (index: number) => {
+        setBookletData(prev => {
+            const currentSelected = prev.selectedPageIndices || [];
+            const isSelected = currentSelected.includes(index);
+            let nextSelected;
+            if (isSelected) {
+                nextSelected = currentSelected.filter(i => i !== index);
+            } else {
+                nextSelected = [...currentSelected, index].sort((a, b) => a - b);
+            }
+            return { ...prev, selectedPageIndices: nextSelected };
+        });
     };
 
     const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>, path: string) => {
@@ -394,7 +428,7 @@ const BookletObituaryPage = () => {
             const reader = new FileReader();
             reader.onloadend = () => {
                 const base64String = reader.result as string;
-                
+
                 if (path.startsWith('section2.')) {
                     const match = path.match(/section2\.(\d+)\.image/);
                     if (match) {
@@ -408,7 +442,7 @@ const BookletObituaryPage = () => {
                 } else {
                     handleInputChange({ target: { value: base64String } } as any, path);
                 }
-                
+
                 toast.success('Image uploaded successfully');
             };
             reader.readAsDataURL(file);
@@ -465,9 +499,9 @@ const BookletObituaryPage = () => {
                         ← Back to Editor
                     </button>
                 </div>
-                <BookletView 
-                    bookletData={bookletData} 
-                    obituaryId={obituaryId || 'temp'} 
+                <BookletView
+                    bookletData={bookletData}
+                    obituaryId={obituaryId || 'temp'}
                     publicSlug={bookletData.publicSlug}
                     type={bookletData.type}
                 />
@@ -483,8 +517,8 @@ const BookletObituaryPage = () => {
                         <h1 className="text-xl sm:text-2xl font-bold text-gray-800">Booklet Obituary</h1>
                         <p className="text-xs sm:text-sm text-gray-600 mt-1">Create a beautiful booklet-style memorial</p>
                     </div>
-                    <button 
-                        className='flex items-center gap-2 px-3 sm:px-4 py-2 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-lg font-medium hover:shadow-lg transition-all duration-300 text-sm sm:text-base' 
+                    <button
+                        className='flex items-center gap-2 px-3 sm:px-4 py-2 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-lg font-medium hover:shadow-lg transition-all duration-300 text-sm sm:text-base'
                         onClick={() => setShowPreview(true)}
                     >
                         <BookOpen className="w-4 h-4" />
@@ -496,10 +530,21 @@ const BookletObituaryPage = () => {
 
             {/* Section 1 - Cover Page */}
             <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 sm:p-6 mb-4 sm:mb-6">
-                <h2 className="text-base sm:text-lg font-semibold text-gray-800 mb-3 sm:mb-4 flex items-center gap-2">
-                    <span className="w-6 h-6 sm:w-8 sm:h-8 bg-[#425586] text-white rounded-lg flex items-center justify-center text-xs sm:text-sm font-bold">1</span>
-                    <span className="text-sm sm:text-base">Cover Page (Page 1)</span>
-                </h2>
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-3 sm:mb-4 gap-3">
+                    <h2 className="text-base sm:text-lg font-semibold text-gray-800 flex items-center gap-2">
+                        <span className="w-6 h-6 sm:w-8 sm:h-8 bg-[#425586] text-white rounded-lg flex items-center justify-center text-xs sm:text-sm font-bold">1</span>
+                        <span className="text-sm sm:text-base">Cover Page (Page 1)</span>
+                    </h2>
+                    <label className="flex items-center gap-2 cursor-pointer bg-blue-50 px-3 py-1.5 rounded-lg border border-blue-200">
+                        <input
+                            type="checkbox"
+                            checked={bookletData.showCover}
+                            onChange={(e) => setBookletData(prev => ({ ...prev, showCover: e.target.checked }))}
+                            className="w-4 h-4 text-blue-600 rounded"
+                        />
+                        <span className="text-sm font-medium text-blue-700">Include in Booklet</span>
+                    </label>
+                </div>
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
                     <InputWithLabel
                         label="Heading"
@@ -544,7 +589,7 @@ const BookletObituaryPage = () => {
                                 const formattedDate = formatDateForDisplay(selectedDate);
                                 setDobDateValue(selectedDate);
                                 handleInputChange({ target: { value: formattedDate } } as any, 'section1.DOB');
-                                
+
                                 // If DOD is set and is before the new DOB, clear it
                                 const dodDatePicker = parseDateForPicker(bookletData?.section1?.DOD || '');
                                 if (dodDatePicker && selectedDate && dodDatePicker < selectedDate) {
@@ -572,13 +617,13 @@ const BookletObituaryPage = () => {
                             onChange={(e) => {
                                 const selectedDate = e.target.value;
                                 const dobDate = parseDateForPicker(bookletData?.section1?.DOB || '');
-                                
+
                                 // Check if DOD is after DOB
                                 if (dobDate && selectedDate && selectedDate < dobDate) {
                                     toast.error('Date of Death must be after Date of Birth');
                                     return;
                                 }
-                                
+
                                 const formattedDate = formatDateForDisplay(selectedDate);
                                 setDodDateValue(selectedDate);
                                 handleInputChange({ target: { value: formattedDate } } as any, 'section1.DOD');
@@ -618,7 +663,7 @@ const BookletObituaryPage = () => {
                                     </button>
                                 )}
                             </div>
-                            
+
                             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2">
                                 <span className="text-xs sm:text-sm text-gray-500">OR</span>
                                 <label className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors cursor-pointer text-sm">
@@ -636,7 +681,7 @@ const BookletObituaryPage = () => {
                                 )}
                             </div>
                         </div>
-                        
+
                         {bookletData?.section1?.image && (
                             <div className="mt-3">
                                 <p className="text-xs sm:text-sm text-gray-600 mb-2">Preview:</p>
@@ -678,119 +723,130 @@ const BookletObituaryPage = () => {
                     if (!bookletData?.section2 || !Array.isArray(bookletData.section2) || bookletData.section2.length === 0) {
                         return null;
                     }
-                    
+
                     return bookletData.section2.map((item, index) => {
                         // Skip invalid items
                         if (!item || typeof item !== 'object') {
                             return null;
                         }
-                        
+
                         // Ensure item has all required properties
                         const safeItem = {
                             label: item.label || '',
                             description: item.description || '',
                             image: item.image || ''
                         };
-                        
+
                         return (
-                    <div key={`section2-${index}`} className="mb-4 p-3 sm:p-4 bg-gray-50 rounded-lg">
-                        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-3 gap-2">
-                            <h3 className="text-base sm:text-lg font-medium text-gray-700">
-                                Page {index + 2}: {safeItem.label || 'Untitled'}
-                            </h3>
-                            {bookletData.section2 && bookletData.section2.length > 1 && (
-                                <button
-                                    onClick={() => removeSection2Item(index)}
-                                    className="p-2 bg-red-500 text-white rounded-full hover:bg-red-600 transition-colors self-start sm:self-auto"
-                                >
-                                    <Trash2 className="w-3 h-3 sm:w-4 sm:h-4" />
-                                </button>
-                            )}
-                        </div>
+                            <div key={`section2-${index}`} className="mb-4 p-3 sm:p-4 bg-gray-50 rounded-lg">
+                                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-3 gap-2">
+                                    <div className="flex items-center gap-3">
+                                        <h3 className="text-base sm:text-lg font-medium text-gray-700">
+                                            Page {index + 2}: {safeItem.label || 'Untitled'}
+                                        </h3>
+                                        <label className="flex items-center gap-2 cursor-pointer bg-white px-2 py-1 rounded border border-gray-200 shadow-sm">
+                                            <input
+                                                type="checkbox"
+                                                checked={bookletData.selectedPageIndices?.includes(index)}
+                                                onChange={() => togglePageSelection(index)}
+                                                className="w-3.5 h-3.5 text-blue-600 rounded"
+                                            />
+                                            <span className="text-xs font-medium text-gray-600">Include</span>
+                                        </label>
+                                    </div>
+                                    {bookletData.section2 && bookletData.section2.length > 1 && (
+                                        <button
+                                            onClick={() => removeSection2Item(index)}
+                                            className="p-2 bg-red-500 text-white rounded-full hover:bg-red-600 transition-colors self-start sm:self-auto"
+                                        >
+                                            <Trash2 className="w-3 h-3 sm:w-4 sm:h-4" />
+                                        </button>
+                                    )}
+                                </div>
 
-                        <div className="space-y-4">
-                            <div className="space-y-2">
-                                <label className="text-xs sm:text-sm font-semibold text-gray-700">Page Title</label>
-                                <input
-                                    type="text"
-                                    value={safeItem.label}
-                                    onChange={(e) => handleSection2Change(index, 'label', e.target.value)}
-                                    placeholder="Enter page title"
-                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm sm:text-base"
-                                />
-                            </div>
-
-                            <div className="space-y-2">
-                                <label className="text-xs sm:text-sm font-semibold text-gray-700">Content</label>
-                                <textarea
-                                    value={safeItem.description}
-                                    onChange={(e) => handleSection2Change(index, 'description', e.target.value)}
-                                    placeholder="Enter page content"
-                                    rows={3}
-                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm sm:text-base"
-                                />
-                            </div>
-
-                            <div className="space-y-2">
-                                <label className="text-xs sm:text-sm font-semibold text-gray-700 flex items-center gap-2">
-                                    <ImageIcon className="w-3 h-3 sm:w-4 sm:h-4 text-blue-500" />
-                                    <span className="text-sm sm:text-base">Page Image</span>
-                                </label>
-                                <div className="space-y-3">
-                                    <div className="flex flex-col sm:flex-row gap-2">
+                                <div className="space-y-4">
+                                    <div className="space-y-2">
+                                        <label className="text-xs sm:text-sm font-semibold text-gray-700">Page Title</label>
                                         <input
                                             type="text"
-                                            value={safeItem.image}
-                                            onChange={(e) => handleSection2ImageChange(index, e.target.value)}
-                                            placeholder="Enter image URL"
-                                            className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm sm:text-base"
+                                            value={safeItem.label}
+                                            onChange={(e) => handleSection2Change(index, 'label', e.target.value)}
+                                            placeholder="Enter page title"
+                                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm sm:text-base"
                                         />
-                                        {safeItem.image && (
-                                            <button
-                                                onClick={() => handleSection2ImageChange(index, '')}
-                                                className="p-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors self-start sm:self-auto"
-                                            >
-                                                <X className="w-3 h-3 sm:w-4 sm:h-4" />
-                                            </button>
-                                        )}
                                     </div>
-                                    
-                                    <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2">
-                                        <span className="text-xs sm:text-sm text-gray-500">OR</span>
-                                        <label className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors cursor-pointer text-sm">
-                                            <Upload className="w-3 h-3 sm:w-4 sm:h-4" />
-                                            <span className="text-xs sm:text-sm">Upload Image</span>
-                                            <input
-                                                type="file"
-                                                accept="image/*"
-                                                onChange={(e) => handleImageUpload(e, `section2.${index}.image`)}
-                                                className="hidden"
-                                            />
+
+                                    <div className="space-y-2">
+                                        <label className="text-xs sm:text-sm font-semibold text-gray-700">Content</label>
+                                        <textarea
+                                            value={safeItem.description}
+                                            onChange={(e) => handleSection2Change(index, 'description', e.target.value)}
+                                            placeholder="Enter page content"
+                                            rows={3}
+                                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm sm:text-base"
+                                        />
+                                    </div>
+
+                                    <div className="space-y-2">
+                                        <label className="text-xs sm:text-sm font-semibold text-gray-700 flex items-center gap-2">
+                                            <ImageIcon className="w-3 h-3 sm:w-4 sm:h-4 text-blue-500" />
+                                            <span className="text-sm sm:text-base">Page Image</span>
                                         </label>
-                                        {uploadingImages[`section2.${index}.image`] && (
-                                            <span className="text-xs sm:text-sm text-gray-500">Uploading...</span>
+                                        <div className="space-y-3">
+                                            <div className="flex flex-col sm:flex-row gap-2">
+                                                <input
+                                                    type="text"
+                                                    value={safeItem.image}
+                                                    onChange={(e) => handleSection2ImageChange(index, e.target.value)}
+                                                    placeholder="Enter image URL"
+                                                    className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm sm:text-base"
+                                                />
+                                                {safeItem.image && (
+                                                    <button
+                                                        onClick={() => handleSection2ImageChange(index, '')}
+                                                        className="p-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors self-start sm:self-auto"
+                                                    >
+                                                        <X className="w-3 h-3 sm:w-4 sm:h-4" />
+                                                    </button>
+                                                )}
+                                            </div>
+
+                                            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2">
+                                                <span className="text-xs sm:text-sm text-gray-500">OR</span>
+                                                <label className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors cursor-pointer text-sm">
+                                                    <Upload className="w-3 h-3 sm:w-4 sm:h-4" />
+                                                    <span className="text-xs sm:text-sm">Upload Image</span>
+                                                    <input
+                                                        type="file"
+                                                        accept="image/*"
+                                                        onChange={(e) => handleImageUpload(e, `section2.${index}.image`)}
+                                                        className="hidden"
+                                                    />
+                                                </label>
+                                                {uploadingImages[`section2.${index}.image`] && (
+                                                    <span className="text-xs sm:text-sm text-gray-500">Uploading...</span>
+                                                )}
+                                            </div>
+                                        </div>
+
+                                        {safeItem.image && (
+                                            <div className="mt-3">
+                                                <p className="text-xs sm:text-sm text-gray-600 mb-2">Preview:</p>
+                                                <div className="w-full max-w-[200px] sm:max-w-[250px] h-[120px] sm:h-[150px] bg-gray-100 rounded-lg border border-gray-200 p-2">
+                                                    <img
+                                                        src={safeItem.image}
+                                                        alt={`Page ${index + 2}`}
+                                                        className="w-full h-full object-contain rounded"
+                                                        onError={(e) => {
+                                                            (e.target as HTMLImageElement).src = '/img/placeholder.png';
+                                                        }}
+                                                    />
+                                                </div>
+                                            </div>
                                         )}
                                     </div>
                                 </div>
-                                
-                                {safeItem.image && (
-                                    <div className="mt-3">
-                                        <p className="text-xs sm:text-sm text-gray-600 mb-2">Preview:</p>
-                                        <div className="w-full max-w-[200px] sm:max-w-[250px] h-[120px] sm:h-[150px] bg-gray-100 rounded-lg border border-gray-200 p-2">
-                                            <img
-                                                src={safeItem.image}
-                                                alt={`Page ${index + 2}`}
-                                                className="w-full h-full object-contain rounded"
-                                                onError={(e) => {
-                                                    (e.target as HTMLImageElement).src = '/img/placeholder.png';
-                                                }}
-                                            />
-                                        </div>
-                                    </div>
-                                )}
                             </div>
-                        </div>
-                    </div>
                         );
                     });
                 })()}
@@ -798,10 +854,21 @@ const BookletObituaryPage = () => {
 
             {/* Section 3 - Back Page */}
             <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 sm:p-6 mb-4 sm:mb-6">
-                <h2 className="text-base sm:text-lg font-semibold text-gray-800 mb-3 sm:mb-4 flex items-center gap-2">
-                    <span className="w-6 h-6 sm:w-8 sm:h-8 bg-[#425586] text-white rounded-lg flex items-center justify-center text-xs sm:text-sm font-bold">3</span>
-                    <span className="text-sm sm:text-base">Back Page (Page {bookletData.section2.length + 2})</span>
-                </h2>
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-3 sm:mb-4 gap-3">
+                    <h2 className="text-base sm:text-lg font-semibold text-gray-800 flex items-center gap-2">
+                        <span className="w-6 h-6 sm:w-8 sm:h-8 bg-[#425586] text-white rounded-lg flex items-center justify-center text-xs sm:text-sm font-bold">3</span>
+                        <span className="text-sm sm:text-base">Back Page (Final Page)</span>
+                    </h2>
+                    <label className="flex items-center gap-2 cursor-pointer bg-blue-50 px-3 py-1.5 rounded-lg border border-blue-200">
+                        <input
+                            type="checkbox"
+                            checked={bookletData.showBack}
+                            onChange={(e) => setBookletData(prev => ({ ...prev, showBack: e.target.checked }))}
+                            className="w-4 h-4 text-blue-600 rounded"
+                        />
+                        <span className="text-sm font-medium text-blue-700">Include in Booklet</span>
+                    </label>
+                </div>
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
                     <InputWithLabel
                         label="Final Message Title"
@@ -840,23 +907,23 @@ const BookletObituaryPage = () => {
                             onChange={(e) => {
                                 const selectedDate = e.target.value;
                                 const today = new Date().toISOString().split('T')[0];
-                                
+
                                 // Check if selected date is in the past
                                 if (selectedDate && selectedDate < today) {
                                     toast.error('Service date cannot be in the past');
                                     return;
                                 }
-                                
+
                                 handleInputChange(e, 'section3.service.serviceDate');
                             }}
                             min={new Date().toISOString().split('T')[0]}
                             className="w-full px-3 sm:px-4 py-2 sm:py-3 bg-gray-50 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 text-sm sm:text-base"
                         />
                         {bookletData?.section3?.service?.serviceDate && (
-                            <p className="text-xs text-gray-600 mt-1">Service date: {new Date(bookletData.section3.service.serviceDate).toLocaleDateString('en-US', { 
-                                year: 'numeric', 
-                                month: 'long', 
-                                day: 'numeric' 
+                            <p className="text-xs text-gray-600 mt-1">Service date: {new Date(bookletData.section3.service.serviceDate).toLocaleDateString('en-US', {
+                                year: 'numeric',
+                                month: 'long',
+                                day: 'numeric'
                             })}</p>
                         )}
                     </div>
@@ -887,8 +954,8 @@ const BookletObituaryPage = () => {
                 </h2>
                 <div className="flex flex-col lg:flex-row items-start gap-4 sm:gap-6">
                     <div className="bg-gray-50 p-3 sm:p-4 rounded-lg mx-auto lg:mx-0">
-                        <QRCode 
-                            value={uniqueQrUrl} 
+                        <QRCode
+                            value={uniqueQrUrl}
                             size={120}
                             style={{ height: "auto", maxWidth: "100%", width: "100%" }}
                             viewBox={`0 0 256 256`}

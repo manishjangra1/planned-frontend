@@ -239,7 +239,7 @@ const Page = () => {
     // Extract the URL of the image being deleted
     const imageToDelete = editData.images[index];
     let imageUrl: string | null = null;
-    
+
     if (typeof imageToDelete === 'string') {
       imageUrl = imageToDelete;
     } else if (imageToDelete?.downloadUrl) {
@@ -389,12 +389,12 @@ const Page = () => {
   const handleDeleteTimeline = async () => {
     // Prevent multiple clicks - if already loading, return early
     if (loading) return;
-    
+
     if (!selectedId) {
       setOpenDeleteDialog(false);
       return;
     }
-    
+
     setLoading(true);
     try {
       const response = await appServiceInstance.deleteTimeline(selectedId);

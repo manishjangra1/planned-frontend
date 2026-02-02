@@ -103,9 +103,10 @@ class PackageService {
   }
 
   // Get user's current subscription
-  async getCurrentSubscription(): Promise<SubscriptionAccess | null> {
+  async getCurrentSubscription(userId?: string): Promise<SubscriptionAccess | null> {
     try {
-      const response = await instance.get(`${ApiConfig.base}/subscription`);
+      const url = userId ? `${ApiConfig.base}/subscription?userId=${userId}` : `${ApiConfig.base}/subscription`;
+      const response = await instance.get(url);
       return response.data.data;
     } catch {
       // Removed console.error to avoid Next.js warnings
@@ -122,7 +123,7 @@ class PackageService {
         paymentMethodId
       });
       console.log(`Response is:`, response);
-      
+
       return response.data;
     } catch (error: any) {
       // Re-throw with more context - no console.error to avoid Next.js warnings
@@ -136,11 +137,11 @@ class PackageService {
   // Change package (upgrade/downgrade)
   async changePackage(newPackageId: string) {
     console.log(`New package id:`, newPackageId);
-    
+
     try {
       const response = await instance.post(`${ApiConfig.plans}/upgrade`, {
         newPackageId
-      });      
+      });
       return response.data; // Return the full response for direct upgrades
     } catch (error: any) {
       // Removed console.error to avoid Next.js warnings
@@ -195,9 +196,12 @@ class PackageService {
   }
 
   // Check feature access
-  async checkFeatureAccess(feature: string): Promise<FeatureAccess> {
+  async checkFeatureAccess(feature: string, userId?: string): Promise<FeatureAccess> {
     try {
-      const response = await instance.get(`${ApiConfig.base}/subscription/check-access/${feature}`);
+      const url = userId
+        ? `${ApiConfig.base}/subscription/check-access/${feature}?userId=${userId}`
+        : `${ApiConfig.base}/subscription/check-access/${feature}`;
+      const response = await instance.get(url);
       return response.data.data;
     } catch {
       // Removed console.error to avoid Next.js warnings
@@ -214,11 +218,11 @@ class PackageService {
   async hasPackageTier(requiredTier: string): Promise<boolean> {
     const subscription = await this.getCurrentSubscription();
     if (!subscription) return false;
-    
+
     const tiers = ['Basic', 'Tier One', 'Tier Two', 'Tier Three', 'Tier Four'];
     const userTierIndex = tiers.indexOf(subscription.subscription.packageName);
     const requiredTierIndex = tiers.indexOf(requiredTier);
-    
+
     return userTierIndex >= requiredTierIndex;
   }
 
@@ -294,7 +298,7 @@ class PackageService {
         gradient: 'from-amber-400 to-amber-600'
       }
     };
-    
+
     return colors[packageName] || colors['Basic'];
   }
 }

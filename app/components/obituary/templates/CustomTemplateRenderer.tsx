@@ -22,6 +22,7 @@ interface CustomTemplateRendererProps {
   content: TrifoldContent;
   showPage?: 'outside' | 'inside' | 'both';
   backgroundColor?: string;
+  readOnly?: boolean;
 }
 
 /**
@@ -32,11 +33,11 @@ const mapElementToContentPath = (element: TemplateElement, panelKey: string): st
   if (element.contentPath) {
     return element.contentPath;
   }
-  
+
   // Fallback to label-based mapping
   const label = element.label?.toLowerCase() || '';
   const elementContent = element.content?.toLowerCase() || '';
-  
+
   if (panelKey === 'backCover') {
     if (label.includes('interment') || label.includes('final resting')) return 'page1.section1.intermentTitle';
     if (label.includes('location') || elementContent.includes('location')) return 'page1.section1.intermentLocationName';
@@ -44,7 +45,7 @@ const mapElementToContentPath = (element: TemplateElement, panelKey: string): st
     if (label.includes('reception')) return 'page1.section1.receptionDetails';
     if (label.includes('final message') || label.includes('message') || elementContent.includes('[final message') || elementContent.includes('quote')) return 'page1.section1.finalMessage';
   }
-  
+
   if (panelKey === 'orderOfService') {
     if (label.includes('heading') || label.includes('title') || elementContent.includes('section title')) return 'page1.section2.heading';
     // Date of Birth should map to DOB, not date
@@ -60,7 +61,7 @@ const mapElementToContentPath = (element: TemplateElement, panelKey: string): st
     if (label.includes('preceded')) return 'page1.section2.precededBy';
     if (label.includes('acknowledgment') || label.includes('acknowledgement')) return 'page1.section2.acknowledgement';
   }
-  
+
   if (panelKey === 'frontCover') {
     if (label.includes('name') || label.includes('full name') || elementContent.includes('[full name]')) return 'page1.section3.name';
     if (label.includes('date of birth') || label.includes('dob') || elementContent.includes('[date of birth]') || (label.includes('birth') && !label.includes('date of passing'))) return 'page1.section3.DOB';
@@ -69,23 +70,23 @@ const mapElementToContentPath = (element: TemplateElement, panelKey: string): st
     if (label.includes('bible reference') || elementContent.includes('reference')) return 'page1.section3.bibleVerseReference';
     if (label.includes('final message') || elementContent.includes('[final message') || elementContent.includes('quote')) return 'page1.section1.finalMessage';
   }
-  
+
   if (panelKey === 'obituary') {
     if (label.includes('heading') || label.includes('title')) return 'page2.section1.heading';
     if (label.includes('description') || label.includes('text') || label.includes('obituary')) return 'page2.section1.description';
   }
-  
+
   if (panelKey === 'familyAcknowledgments') {
     if (label.includes('heading') || label.includes('title')) return 'page2.section2.heading';
     if (label.includes('description') || label.includes('text') || label.includes('acknowledgment')) return 'page2.section2.description';
   }
-  
+
   if (panelKey === 'poemScripture') {
     if (label.includes('title')) return 'page2.section3.title';
     if (label.includes('content') || label.includes('text') || label.includes('poem') || label.includes('scripture')) return 'page2.section3.content';
     if (label.includes('author')) return 'page2.section3.author';
   }
-  
+
   return null;
 };
 
@@ -95,7 +96,7 @@ const mapElementToContentPath = (element: TemplateElement, panelKey: string): st
 const getContentFromPath = (contentPath: string, content: TrifoldContent): any => {
   const pathParts = contentPath.split('.');
   let value: any = content;
-  
+
   for (const part of pathParts) {
     if (value && typeof value === 'object' && part in value) {
       value = value[part];
@@ -103,7 +104,7 @@ const getContentFromPath = (contentPath: string, content: TrifoldContent): any =
       return null;
     }
   }
-  
+
   return value;
 };
 
@@ -113,10 +114,10 @@ const getContentFromPath = (contentPath: string, content: TrifoldContent): any =
 const mapElementToContent = (element: TemplateElement, content: TrifoldContent, panelKey: string): string => {
   const contentPath = mapElementToContentPath(element, panelKey);
   const originalContent = element.content || '';
-  
+
   if (contentPath) {
     const value = getContentFromPath(contentPath, content);
-    
+
     if (value !== null && value !== undefined && value !== '') {
       // Handle arrays (like eventList)
       if (Array.isArray(value)) {
@@ -131,14 +132,14 @@ const mapElementToContent = (element: TemplateElement, content: TrifoldContent, 
           return result;
         }
       }
-      
+
       const stringValue = String(value).trim();
       if (stringValue) {
         // If original content contains placeholders like "Service Date: [Date]", replace them
         if (originalContent && originalContent.includes('[') && originalContent.includes(']')) {
           // Replace placeholder patterns in the original content with actual value
           let formattedContent = originalContent;
-          
+
           // For elements with multiple placeholders (like "Service Date: [Date]\nTime: [Time]\nLocation: [Location]")
           // we need to get values from different paths
           if (originalContent.includes('[Date]') && originalContent.includes('[Time]') && originalContent.includes('[Location]')) {
@@ -146,7 +147,7 @@ const mapElementToContent = (element: TemplateElement, content: TrifoldContent, 
             const dateValue = String(getContentFromPath('page1.section2.date', content) || '').trim();
             const serviceValue = String(getContentFromPath('page1.section2.service', content) || '').trim();
             const locationValue = String(getContentFromPath('page1.section2.location', content) || '').trim();
-            
+
             // Replace each placeholder with its corresponding value
             formattedContent = formattedContent.replace(/\[Date\]/gi, dateValue || '');
             formattedContent = formattedContent.replace(/\[Time\]/gi, serviceValue || '');
@@ -172,19 +173,19 @@ const mapElementToContent = (element: TemplateElement, content: TrifoldContent, 
               formattedContent = formattedContent.replace(/\[Date of Passing\]/gi, stringValue).replace(/\[Date of Death\]/gi, stringValue).replace(/\[DOD\]/gi, stringValue);
             }
           }
-          
+
           // Clean up any remaining placeholders and extra spaces
           formattedContent = formattedContent.replace(/\[.*?\]/g, '').replace(/\s+/g, ' ').trim();
-          
+
           // Remove trailing colons and clean up
           formattedContent = formattedContent.replace(/:\s*$/, '').trim();
-          
+
           if (formattedContent && formattedContent !== originalContent) {
             console.log('🟢 [RENDERER] Formatted content:', contentPath, originalContent, '->', formattedContent);
             return formattedContent;
           }
         }
-        
+
         // If original content doesn't have placeholders or replacement didn't work, return the actual value
         console.log('🟢 [RENDERER] Mapped content:', contentPath, '->', stringValue);
         return stringValue;
@@ -195,7 +196,7 @@ const mapElementToContent = (element: TemplateElement, content: TrifoldContent, 
   } else {
     console.log('🟡 [RENDERER] No contentPath found for element:', element.label, 'panel:', panelKey);
   }
-  
+
   // Return original content if no match, but filter out placeholder patterns
   // If content looks like a placeholder (e.g., "[Full Name]", "[Date]", etc.), return empty string
   if (originalContent.match(/^\[.*\]$/)) {
@@ -221,16 +222,16 @@ const mapElementToImagePath = (element: TemplateElement, panelKey: string): stri
   if (element.contentPath) {
     return element.contentPath;
   }
-  
+
   // Fallback to label-based mapping
   const label = element.label?.toLowerCase() || '';
-  
+
   if (panelKey === 'frontCover') {
     if (label.includes('image') || label.includes('photo') || label.includes('picture')) {
       return 'page1.section3.bgImg';
     }
   }
-  
+
   if (panelKey === 'obituary') {
     if (label.includes('image 1') || label.includes('photo 1') || label.includes('first image')) {
       return 'page2.section1.bgImg1';
@@ -242,13 +243,13 @@ const mapElementToImagePath = (element: TemplateElement, panelKey: string): stri
       return 'page2.section1.bgImg1';
     }
   }
-  
+
   if (panelKey === 'familyAcknowledgments') {
     if (label.includes('image') || label.includes('photo')) {
       return 'page2.section2.bgImg';
     }
   }
-  
+
   return null;
 };
 
@@ -257,14 +258,14 @@ const mapElementToImagePath = (element: TemplateElement, panelKey: string): stri
  */
 const mapElementToImageUrl = (element: TemplateElement, content: TrifoldContent, panelKey: string): string | null => {
   const imagePath = mapElementToImagePath(element, panelKey);
-  
+
   if (imagePath) {
     const value = getContentFromPath(imagePath, content);
     if (value && typeof value === 'string' && value.trim()) {
       return value;
     }
   }
-  
+
   return null;
 };
 
@@ -279,7 +280,7 @@ const renderElement = (
 ): React.ReactNode => {
   // Safety check for element.styles
   const elementStyles = element.styles || {};
-  
+
   const elementStyle: React.CSSProperties = {
     position: 'absolute',
     left: `${element.position.x}px`,
@@ -293,12 +294,12 @@ const renderElement = (
 
   if (element.type === 'text') {
     const textContent = mapElementToContent(element, content, panelKey);
-    
+
     // Don't render if content is empty or just placeholder
     if (!textContent || textContent.trim() === '') {
       return null;
     }
-    
+
     return (
       <div
         key={element.id}
@@ -437,8 +438,8 @@ const renderPanel = (
   panelTitle: string
 ): React.ReactNode => {
   // Normalize panel data structure - handle different possible structures
-  const normalizedPanel = panelData || {};
-  
+  const normalizedPanel = (panelData || {}) as any;
+
   // Get elements - try multiple possible paths
   let elements: TemplateElement[] = [];
   if (normalizedPanel.elements && Array.isArray(normalizedPanel.elements)) {
@@ -446,7 +447,7 @@ const renderPanel = (
   } else if ((normalizedPanel as any).panelData?.elements && Array.isArray((normalizedPanel as any).panelData.elements)) {
     elements = (normalizedPanel as any).panelData.elements;
   }
-  
+
   const panelStyle: React.CSSProperties = {
     backgroundColor: normalizedPanel.styles?.backgroundColor || template.colorScheme.background || '#ffffff',
     background: normalizedPanel.styles?.background,
@@ -499,13 +500,13 @@ const CustomTemplateRenderer: React.FC<CustomTemplateRendererProps> = ({
   console.log('🟢 [CUSTOM_RENDERER] Rendering template:', template.name);
   console.log('🟢 [CUSTOM_RENDERER] Content received:', JSON.stringify(content, null, 2));
   console.log('🟢 [CUSTOM_RENDERER] Template panels:', Object.keys(template.panels));
-  
+
   // Apply background color override if provided
   const finalColorScheme = backgroundColor
     ? {
-        ...template.colorScheme,
-        background: backgroundColor,
-      }
+      ...template.colorScheme,
+      background: backgroundColor,
+    }
     : template.colorScheme;
 
   // Determine which panels to show

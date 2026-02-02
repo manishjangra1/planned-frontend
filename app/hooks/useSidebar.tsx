@@ -1,6 +1,6 @@
 "use client";
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useAppDispatch, useAppSelector } from "@/app/store/hooks";
 import { getUserInfoData, getUserPlan } from "@/app/store/reducers/life.selector";
 import { setRole, setUserInfo } from "@/app/store/reducers/life.reducer";
@@ -8,6 +8,8 @@ import { toast } from "sonner";
 import Cookies from "js-cookie";
 import appServiceInstance from "@/app/services/AppServices";
 import { clearAuthData, getSidebarItemsByRole, handleRouteRedirection, getDefaultRouteForRole } from "../helper/sidebar.helper";
+import { usePackageFeatures } from "./usePackageFeatures";
+
 
 
 export const useSidebar = (setShowLogoutDialog: (show: boolean) => void) => {
@@ -16,10 +18,13 @@ export const useSidebar = (setShowLogoutDialog: (show: boolean) => void) => {
   const pathname = usePathname();
   const userInfo = useAppSelector(getUserInfoData);
   const userPlan = useAppSelector(getUserPlan);
+  const searchParams = useSearchParams();
+  const { status: subscriptionStatus } = usePackageFeatures(searchParams?.get('userId') || undefined);
 
   // Check if user has an active subscription or plan (consistent with plans page)
   // This should match the logic in plans/page.tsx
-  const hasActivePlan = Boolean(userPlan?._id || userPlan?.activePlan?._id);
+  const isEditingAsTrustee = Boolean(searchParams?.get('userId'));
+  const hasActivePlan = Boolean(userPlan?._id || userPlan?.activePlan?._id || isEditingAsTrustee || subscriptionStatus === 'deceased');
 
   const [state, setState] = useState<SidebarState>({
     isLoggingOut: false,

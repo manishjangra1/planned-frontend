@@ -65,12 +65,13 @@ const BankDetailViewPage = () => {
           <h2 className="text-2xl font-bold text-gray-800 mb-2">Bank Details Not Found</h2>
           <p className="text-gray-600 mb-6">{error || "The bank details you're looking for don't exist or have been removed."}</p>
           <button
-            onClick={() => router.push('/vault')}
+            onClick={() => router.back()}
             className="px-6 py-3 bg-[#425586] text-white rounded-lg hover:bg-[#3a4a76] transition-colors inline-flex items-center gap-2"
           >
             <ArrowLeft className="w-4 h-4" />
-            Back to Vault
+            Go Back
           </button>
+
         </div>
       </div>
     );
@@ -84,12 +85,13 @@ const BankDetailViewPage = () => {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
               <button
-                onClick={() => router.push('/vault')}
+                onClick={() => router.back()}
                 className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-                aria-label="Back to vault"
+                aria-label="Go back"
               >
                 <ArrowLeft className="w-5 h-5 text-gray-600" />
               </button>
+
               <div className="flex items-center gap-3">
                 <div className="p-2 bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg">
                   <CreditCard className="w-5 h-5 text-white" />

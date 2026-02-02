@@ -8,7 +8,7 @@ import { Button } from '@mui/material';
 import InputWithLabel from '@/app/components/ui/InputWithLabel';
 import { toast } from 'sonner';
 import appServiceInstance from '@/app/services/AppServices';
-import { 
+import {
     Dialog,
     Avatar,
     Chip,
@@ -23,19 +23,19 @@ import {
     Badge,
     CircularProgress
 } from '@mui/material';
-import { 
-    AlertCircle, 
-    Check, 
-    CheckCircle, 
-    Mail, 
-    MoreVertical, 
-    Plus, 
-    Search, 
-    Send, 
-    Shield, 
-    Trash2, 
-    User, 
-    Users, 
+import {
+    AlertCircle,
+    Check,
+    CheckCircle,
+    Mail,
+    MoreVertical,
+    Plus,
+    Search,
+    Send,
+    Shield,
+    Trash2,
+    User,
+    Users,
     X,
     Clock,
     Filter,
@@ -58,9 +58,9 @@ import AlertDialog from '@/app/components/popups/AlertDialog';
 
 // Schema with datetime as string
 const contactsSchema = z.object({
-  name: z.string().min(1, 'Name is required'),
-  email: z.string().min(1, 'Email is required').email('Invalid email'),
-  datetime: z.string().min(1, 'Date and Time is required'),
+    name: z.string().min(1, 'Name is required'),
+    email: z.string().min(1, 'Email is required').email('Invalid email'),
+    datetime: z.string().min(1, 'Date and Time is required'),
 });
 
 type ContactsType = z.infer<typeof contactsSchema>;
@@ -210,7 +210,7 @@ const EnhancedTrustedContactsPage = () => {
             if (response?.status === 200) {
                 const contacts = response?.data?.data?.trustedContacts || [];
                 const validContacts = contacts.filter((contact: any) => contact && (contact._id || contact.id));
-                
+
                 const enhancedContacts: EnhancedTrustedContact[] = validContacts.map((contact: any) => ({
                     ...contact,
                     id: contact._id || contact.id,
@@ -400,7 +400,7 @@ const EnhancedTrustedContactsPage = () => {
 
     const ContactCard = ({ contact, index }: { contact: EnhancedTrustedContact; index: number }) => {
         const statusColor = getStatusColor(contact.status);
-        
+
         return (
             <Fade in timeout={300 + index * 100}>
                 <div className="bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 p-6 border border-gray-100 hover:border-blue-200 group">
@@ -410,15 +410,15 @@ const EnhancedTrustedContactsPage = () => {
                             <div className="relative">
                                 <Avatar
                                     src={contact.avatar}
-                                    sx={{ 
-                                        width: 56, 
+                                    sx={{
+                                        width: 56,
                                         height: 56,
                                         background: 'linear-gradient(135deg, #425586 0%, #7B68EE 100%)'
                                     }}
                                 >
                                     {contact.name?.charAt(0)?.toUpperCase()}
                                 </Avatar>
-                                <div 
+                                <div
                                     className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full flex items-center justify-center text-white"
                                     style={{ backgroundColor: statusColor.border }}
                                 >
@@ -430,7 +430,7 @@ const EnhancedTrustedContactsPage = () => {
                                 <p className="text-sm text-gray-500">{contact.role}</p>
                             </div>
                         </div>
-                        
+
                         <Tooltip title="More actions">
                             <IconButton
                                 className="opacity-0 group-hover:opacity-100 transition-opacity"
@@ -486,7 +486,7 @@ const EnhancedTrustedContactsPage = () => {
                                 }}
                             />
                         </div>
-                        
+
                         {contact.permissions && contact.permissions.length > 0 && (
                             <Tooltip title={`Permissions: ${contact.permissions.join(', ')}`}>
                                 <div className="flex items-center gap-1">
@@ -502,9 +502,8 @@ const EnhancedTrustedContactsPage = () => {
                         {(contact.status === 'pending' || contact.status === 'rejected') && (
                             <Button
                                 size="small"
-                                className={`flex-1 flex items-center justify-center gap-2 px-4 py-2 ${
-                                    resentLoading === contact.id ? 'opacity-50 cursor-not-allowed' : ''
-                                } bg-blue-50 text-blue-600 rounded-lg font-medium hover:bg-blue-100 transition-colors text-sm cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed`}
+                                className={`flex-1 flex items-center justify-center gap-2 px-4 py-2 ${resentLoading === contact.id ? 'opacity-50 cursor-not-allowed' : ''
+                                    } bg-blue-50 text-blue-600 rounded-lg font-medium hover:bg-blue-100 transition-colors text-sm cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed`}
                                 onClick={() => handleResendInvite(contact)}
                                 disabled={resentLoading === contact.id}
                             >
@@ -516,7 +515,7 @@ const EnhancedTrustedContactsPage = () => {
                                 {resentLoading === contact.id ? 'Sending...' : 'Resend Invite'}
                             </Button>
                         )}
-                        
+
                         <Button
                             size="small"
                             onClick={() => handleDeleteContact(contact.id, contact.name)}
@@ -560,7 +559,7 @@ const EnhancedTrustedContactsPage = () => {
                                     <Users className="w-8 h-8 text-blue-500" />
                                 </div>
                             </div>
-                            
+
                             <div className="bg-white p-4 rounded-xl shadow-lg border-l-4 border-green-500">
                                 <div className="flex items-center justify-between">
                                     <div>
@@ -570,7 +569,7 @@ const EnhancedTrustedContactsPage = () => {
                                     <CheckCircle className="w-8 h-8 text-green-500" />
                                 </div>
                             </div>
-                            
+
                             <div className="bg-white p-4 rounded-xl shadow-lg border-l-4 border-yellow-500">
                                 <div className="flex items-center justify-between">
                                     <div>
@@ -580,7 +579,7 @@ const EnhancedTrustedContactsPage = () => {
                                     <Clock className="w-8 h-8 text-yellow-500" />
                                 </div>
                             </div>
-                            
+
                             <div className="bg-white p-4 rounded-xl shadow-lg border-l-4 border-gray-500">
                                 <div className="flex items-center justify-between">
                                     <div>
@@ -625,7 +624,7 @@ const EnhancedTrustedContactsPage = () => {
                                     }}
                                 />
                             </div>
-                            
+
                             <div className="flex items-center gap-3">
                                 <Button
                                     onClick={() => setOpen(true)}
@@ -634,7 +633,7 @@ const EnhancedTrustedContactsPage = () => {
                                     <Plus className="w-5 h-5" />
                                     Add Contact
                                 </Button>
-                                
+
                                 <Tooltip title="Refresh">
                                     <IconButton
                                         onClick={getTrustedContacts}
@@ -682,7 +681,7 @@ const EnhancedTrustedContactsPage = () => {
                                     ))}
                                 </div>
                             </div>
-                            
+
                             <div className="flex items-center gap-2">
                                 <span className="text-sm text-gray-600">Sort by:</span>
                                 <div className="flex gap-1">
@@ -729,7 +728,7 @@ const EnhancedTrustedContactsPage = () => {
                                         <Users className="w-12 h-12 text-blue-500" />
                                     </div>
                                     <h3 className="text-2xl font-semibold text-gray-800 mb-4">
-                                        {searchQuery || selectedFilter !== 'all' 
+                                        {searchQuery || selectedFilter !== 'all'
                                             ? 'No contacts found'
                                             : 'No trusted contacts yet'
                                         }
@@ -835,7 +834,7 @@ const EnhancedTrustedContactsPage = () => {
                         </div>
                         <IconButton
                             onClick={handleClose}
-                            sx={{ 
+                            sx={{
                                 color: 'white',
                                 '&:hover': { backgroundColor: 'rgba(255,255,255,0.1)' }
                             }}
@@ -844,7 +843,7 @@ const EnhancedTrustedContactsPage = () => {
                         </IconButton>
                     </div>
                 </div>
-                
+
                 <form onSubmit={handleSubmit} className="p-6 space-y-4">
                     <InputWithLabel
                         id="name"
@@ -889,15 +888,15 @@ const EnhancedTrustedContactsPage = () => {
                     </div>
 
                     <div className='flex gap-4 mt-6 pt-4 border-t border-gray-200'>
-                        <Button 
-                            variant='outlined' 
-                            className='flex-1' 
+                        <Button
+                            variant='outlined'
+                            className='flex-1'
                             onClick={handleClose}
                         >
                             Cancel
                         </Button>
-                        <Button 
-                            type="submit" 
+                        <Button
+                            type="submit"
                             disabled={loading}
                             variant="contained"
                             className='flex-1 bg-gradient-to-r from-blue-500 to-indigo-600'
@@ -938,7 +937,7 @@ const EnhancedTrustedContactsPage = () => {
                     <Settings className="w-4 h-4" />
                     Permissions
                 </MenuItem>
-                <MenuItem 
+                <MenuItem
                     onClick={() => {
                         if (selectedContactMenu) {
                             const contact = trustedContacts.find(c => c.id === selectedContactMenu);
@@ -947,7 +946,7 @@ const EnhancedTrustedContactsPage = () => {
                             }
                         }
                         handleMenuClose();
-                    }} 
+                    }}
                     sx={{ gap: 2, color: '#dc2626' }}
                 >
                     <Trash2 className="w-4 h-4" />

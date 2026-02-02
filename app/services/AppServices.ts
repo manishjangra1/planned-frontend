@@ -1527,14 +1527,14 @@ class AppService {
   }
 
   // <--------------Templates-------------->
-  
+
   async getAllTemplates(params?: { category?: string; isActive?: boolean; isCustom?: boolean }) {
     try {
       const queryParams = new URLSearchParams();
       if (params?.category) queryParams.append('category', params.category);
       if (params?.isActive !== undefined) queryParams.append('isActive', params.isActive.toString());
       if (params?.isCustom !== undefined) queryParams.append('isCustom', params.isCustom.toString());
-      
+
       const queryString = queryParams.toString();
       const url = queryString ? `${ApiConfig.templates}?${queryString}` : ApiConfig.templates;
       const response = await instance.get(url);
@@ -1590,7 +1590,7 @@ class AppService {
   }
 
   // ==================== CUSTOM TEMPLATES API (Separate from predefined templates) ====================
-  
+
   /**
    * Get all active custom templates (for users)
    * Returns only custom templates that are active
@@ -1612,7 +1612,7 @@ class AppService {
       const queryParams = new URLSearchParams();
       if (params?.category) queryParams.append('category', params.category);
       if (params?.isActive !== undefined) queryParams.append('isActive', params.isActive.toString());
-      
+
       const queryString = queryParams.toString();
       const url = queryString ? `${ApiConfig.customTemplates}?${queryString}` : ApiConfig.customTemplates;
       const response = await instance.get(url);

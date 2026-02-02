@@ -1,0 +1,11 @@
+app/(previews)/(private)/my-preview/obituary/EnhancedTrifold.tsx(274,25): error TS2322: Type '{ template: CustomTemplateData; content: { page1: { section1: any; section2: any; section3: any; }; page2: { section1: any; section2: any; section3: any; }; }; showPage: "outside" | "inside" | "both"; backgroundColor: any; readOnly: boolean; }' is not assignable to type 'IntrinsicAttributes & CustomTemplateRendererProps'.
+  Property 'readOnly' does not exist on type 'IntrinsicAttributes & CustomTemplateRendererProps'.
+app/components/admin/TemplateBuilder/predefinedFields.ts(265,7): error TS2322: Type '"justify"' is not assignable to type '"left" | "center" | "right"'.
+app/components/obituary/templates/CustomTemplateRenderer.tsx(444,23): error TS2339: Property 'elements' does not exist on type '{}'.
+app/components/obituary/templates/CustomTemplateRenderer.tsx(444,65): error TS2339: Property 'elements' does not exist on type '{}'.
+app/components/obituary/templates/CustomTemplateRenderer.tsx(445,32): error TS2339: Property 'elements' does not exist on type '{}'.
+app/components/obituary/templates/CustomTemplateRenderer.tsx(451,38): error TS2339: Property 'styles' does not exist on type '{}'.
+app/components/obituary/templates/CustomTemplateRenderer.tsx(452,33): error TS2339: Property 'styles' does not exist on type '{}'.
+app/components/obituary/templates/CustomTemplateRenderer.tsx(453,34): error TS2339: Property 'styles' does not exist on type '{}'.
+app/components/obituary/templates/CustomTemplateRenderer.tsx(454,30): error TS2339: Property 'styles' does not exist on type '{}'.
+app/components/obituary/templates/CustomTemplateRenderer.tsx(465,75): error TS2339: Property 'styles' does not exist on type '{}'.

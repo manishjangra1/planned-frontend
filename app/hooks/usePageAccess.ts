@@ -11,11 +11,11 @@ import { toast } from 'sonner';
 const pageFeatureMap: any = {
   '/obituary/trifold': 'trifold_obituary',
   '/obituary/booklet': 'booklet_obituary',
-  '/obituary/voice': 'voice_obituary', 
+  '/obituary/voice': 'voice_obituary',
   '/obituary/video': 'video_obituary',
   '/slideshow': 'photo_slideshow',
   // '/profile-settings': 'memorial_page',
-  '/my-preview' : 'memorial_page'
+  '/my-preview': 'memorial_page'
 };
 
 // Routes that require a plan to be purchased (locked when no active plan)
@@ -48,18 +48,20 @@ export function usePageAccess() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const { canUse, loading } = usePackageFeatures();
+  // Check if editing as trustee (userId query parameter present)
+  const editingUserIdRaw = searchParams?.get('userId');
+  const isEditingAsTrustee = Boolean(editingUserIdRaw);
+
+  const { canUse, loading, status } = usePackageFeatures(editingUserIdRaw || undefined);
+
   const userInfo = useAppSelector(getUserInfoData);
   const userPlan = useAppSelector(getUserPlan);
+
   const hasShownToast = useRef(false);
-  const lastCheckedPath = useRef<string>('');
+  const lastCheckedPath = useRef('');
 
-  // Check if editing as trustee (userId query parameter present)
-  const editingUserId = searchParams?.get('userId');
-  const isEditingAsTrustee = Boolean(editingUserId);
-
-  // Check if user has an active subscription or plan
-  const hasActivePlan = Boolean(userPlan?._id || userPlan?.activePlan?._id);
+  // Check if user has an active subscription or plan (Unlocked for deceased creators or trustees)
+  const hasActivePlan = Boolean(userPlan?._id || userPlan?.activePlan?._id || status === 'deceased' || isEditingAsTrustee);
 
   useEffect(() => {
     // Skip all checks if editing as a trustee
@@ -71,10 +73,10 @@ export function usePageAccess() {
     if (loading) {
       return;
     }
-    
+
     // Get the actual role string
     const userRole = typeof userInfo?.role === 'object' ? userInfo.role.name : userInfo?.role;
-    
+
     // Only run for authenticated users with legacy_creator role
     // Skip for admin and trusted_contact roles
     if (!userInfo || !userRole || userRole !== 'legacy_creator') {
@@ -82,11 +84,11 @@ export function usePageAccess() {
     }
 
     // Only run for dashboard pages (protected routes)
-    if (!pathname.startsWith('/dashboard') && !pathname.startsWith('/obituary') && 
-        !pathname.startsWith('/slideshow') && !pathname.startsWith('/qr-code') && 
-        !pathname.startsWith('/profile-settings') && !pathname.startsWith('/support-tickets') &&
-        !pathname.startsWith('/gallery') && !pathname.startsWith('/timeline') &&
-        !pathname.startsWith('/user-transactions') && !pathname.startsWith('/my-preview')) {
+    if (!pathname.startsWith('/dashboard') && !pathname.startsWith('/obituary') &&
+      !pathname.startsWith('/slideshow') && !pathname.startsWith('/qr-code') &&
+      !pathname.startsWith('/profile-settings') && !pathname.startsWith('/support-tickets') &&
+      !pathname.startsWith('/gallery') && !pathname.startsWith('/timeline') &&
+      !pathname.startsWith('/user-transactions') && !pathname.startsWith('/my-preview')) {
       return;
     }
 
@@ -97,11 +99,11 @@ export function usePageAccess() {
     }
 
     // Check if route requires a plan and user doesn't have one
-    const isPlanRequiredRoute = planRequiredRoutes.some(route => 
+    const isPlanRequiredRoute = planRequiredRoutes.some(route =>
       pathname === route || pathname.startsWith(`${route}/`)
     );
-    
-    const isAlwaysAccessibleRoute = alwaysAccessibleRoutes.some(route => 
+
+    const isAlwaysAccessibleRoute = alwaysAccessibleRoutes.some(route =>
       pathname === route || pathname.startsWith(`${route}/`)
     );
 
@@ -120,7 +122,7 @@ export function usePageAccess() {
 
     // Check for specific feature requirements (existing logic)
     const requiredFeature = pageFeatureMap[pathname];
-    
+
     if (requiredFeature && !canUse(requiredFeature) && !hasShownToast.current) {
       hasShownToast.current = true;
       // Disable plans redirection for local development

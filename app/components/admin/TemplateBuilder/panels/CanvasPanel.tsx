@@ -358,7 +358,7 @@ const CanvasPanel: React.FC = () => {
 
         {element.type === 'image' && (
           <div 
-            className="w-full h-full bg-[#F3F4F6] border-2 border-dashed border-[#D1D5DB] rounded flex items-center justify-center pointer-events-none"
+            className={`w-full h-full rounded flex items-center justify-center pointer-events-none relative overflow-hidden ${element.content ? '' : 'bg-[#F3F4F6] border-2 border-dashed border-[#D1D5DB]'}`}
             style={{
               borderRadius: elementStyles.borderRadius,
               border: elementStyles.border,
@@ -371,9 +371,17 @@ const CanvasPanel: React.FC = () => {
               WebkitMaskRepeat: elementStyles.WebkitMaskRepeat,
             }}
           >
-            <svg className="w-8 h-8 text-[#9CA3AF]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-            </svg>
+            {element.content ? (
+              <img 
+                src={element.content} 
+                className="w-full h-full object-contain" 
+                alt={element.label}
+              />
+            ) : (
+              <svg className="w-8 h-8 text-[#9CA3AF]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+            )}
           </div>
         )}
 
@@ -438,12 +446,6 @@ const CanvasPanel: React.FC = () => {
           </>
         )}
 
-        {/* Content Path Indicator */}
-        {element.contentPath && (
-          <div className="absolute -top-6 left-0 bg-indigo-600 text-white px-2 py-0.5 rounded text-[10px] font-mono pointer-events-none whitespace-nowrap max-w-[200px] truncate">
-            {element.contentPath}
-          </div>
-        )}
 
         {/* Position indicator when dragging */}
         {isDraggingThis && (
@@ -456,18 +458,24 @@ const CanvasPanel: React.FC = () => {
   };
 
   const renderPanel = (panelKey: string, panelTitle: string, panelData: any) => {
+    const panelStyle: React.CSSProperties = {
+      borderRight: panelData.styles?.border || (panelKey !== 'frontCover' && panelKey !== 'poemScripture' ? '1px dashed rgba(0,0,0,0.1)' : 'none'),
+      padding: panelData.styles?.padding,
+    };
+
+    if (panelData.styles?.background) {
+      panelStyle.background = panelData.styles.background;
+    } else {
+      panelStyle.backgroundColor = panelData.styles?.backgroundColor || template.colorScheme.background || '#ffffff';
+    }
+
     return (
       <div 
         data-panel-key={panelKey}
         className={`w-1/3 h-full relative transition-all ${
           state.activePanel === panelKey ? 'z-10' : 'z-0'
         }`}
-        style={{ 
-          backgroundColor: panelData.styles?.backgroundColor || template.colorScheme.background || '#ffffff',
-          background: panelData.styles?.background,
-          borderRight: panelData.styles?.border || (panelKey !== 'frontCover' && panelKey !== 'poemScripture' ? '1px dashed rgba(0,0,0,0.1)' : 'none'),
-          padding: panelData.styles?.padding,
-        }}
+        style={panelStyle}
       >
         <div className="absolute inset-0 p-6 panel-container" style={{ padding: panelData.styles?.padding }}>
           {panelData.elements.map((el: TemplateElement) => renderElement(panelKey, el))}

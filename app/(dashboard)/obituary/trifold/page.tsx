@@ -4,7 +4,7 @@ import { usePageAccess } from '@/app/hooks/usePageAccess';
 import SimpleImageSelector from '@/app/components/obituary/SimpleImageSelector';
 import appServiceInstance from '@/app/services/AppServices';
 import { ExternalLink, Palette, Loader2, ArrowLeft, Check, X, User, Calendar, Save, Eye, GripVertical, Info, RotateCcw, AlertTriangle } from 'lucide-react';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState, useRef } from 'react';
 import { toast } from 'sonner';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { TrifoldTemplateType, TRIFOLD_TEMPLATES, DEFAULT_TEMPLATE, TrifoldTemplateCategory, TrifoldTemplateConfig } from '@/app/components/obituary/templates/trifoldTemplates';
@@ -201,6 +201,7 @@ const TrifoldObituaryPage = () => {
     });
     const [hasUnsavedFieldOrder, setHasUnsavedFieldOrder] = useState(false);
     const [showResetConfirm, setShowResetConfirm] = useState(false);
+    const lastSyncedTemplateId = useRef<string | null>(null);
 
     // Update field order when template changes
     useEffect(() => {
@@ -229,6 +230,13 @@ const TrifoldObituaryPage = () => {
         const fetchCustomTemplate = async () => {
             const templateId = selectedTemplate || previewTemplate;
             if (isCustomTemplate(templateId)) {
+                // If we've already synced this template in this session, we can skip
+                // unless it's the very first load which might be from a snapshot
+                if (lastSyncedTemplateId.current === templateId) {
+                    console.log('🔵 [EDITOR] Template already synced this session:', templateId);
+                    return;
+                }
+                
                 try {
                     console.log('🔵 [EDITOR] Fetching custom template:', templateId);
                     // Use dedicated custom templates API
@@ -255,9 +263,58 @@ const TrifoldObituaryPage = () => {
                                 });
                             }
                             
-                            // Store raw template data - no conversion needed
-                            setCustomTemplateData(template);
-                            console.log('✅ [EDITOR] Loaded custom template data:', template.name, 'Panels:', Object.keys(template.panels || {}));
+                            // Store raw template data with merge logic
+                            setCustomTemplateData((prev: any) => {
+                                // Mark as synced
+                                lastSyncedTemplateId.current = templateId;
+                                
+                                if (!prev || (prev.id !== templateId && prev._id !== templateId)) {
+                                    console.log('✅ [EDITOR] First load of template:', template.name);
+                                    return template;
+                                }
+                                
+                                console.log('🔄 [EDITOR] Syncing existing template with latest definition...');
+                                // Merge logic: prefer latest template definition as base
+                                const merged = JSON.parse(JSON.stringify(template));
+                                
+                                console.log('🔄 [EDITOR] Syncing existing template with latest definition (merging position, styles, and new elements)...');
+                                
+                                // Preserve user's manually moved element positions if they match by ID
+                                if (merged.panels && prev.panels) {
+                                    Object.keys(merged.panels).forEach(panelKey => {
+                                        const apiPanel = merged.panels[panelKey];
+                                        const userPanel = prev.panels[panelKey];
+                                        
+                                        if (userPanel && userPanel.elements && apiPanel.elements) {
+                                            apiPanel.elements = apiPanel.elements.map((apiEl: any) => {
+                                                const userEl = userPanel.elements.find((e: any) => e.id === apiEl.id);
+                                                // If we found an existing element, we MUST keep the API's latest styles/structure
+                                                // but we can preserve the user's manual position (X/Y) if they moved it.
+                                                // We should prioritize the API for dimensions (Width/Height) as the user 
+                                                // cannot currently resize elements in the editor.
+                                                if (userEl && userEl.position) {
+                                                    console.log(`📍 [EDITOR] Preserving user position (X/Y) for element ${apiEl.id} in panel ${panelKey}`);
+                                                    return {
+                                                        ...apiEl,
+                                                        position: {
+                                                            ...apiEl.position, // Take latest size from API
+                                                            x: userEl.position.x, // Preserve user's placement
+                                                            y: userEl.position.y
+                                                        }
+                                                    };
+                                                }
+                                                return apiEl;
+                                            });
+                                        }
+                                        
+                                        // Also preserve panel styles unless they were explicitly changed in API (API is source of truth for design)
+                                        // For now, we always take API panel styles to ensure admin updates come through
+                                    });
+                                }
+                                
+                                return merged;
+                            });
+                            console.log('✅ [EDITOR] Loaded/Synced custom template data:', template.name);
                         } else {
                             console.warn('⚠️ [EDITOR] Template data not found in response');
                             setCustomTemplateData(null);
@@ -280,7 +337,9 @@ const TrifoldObituaryPage = () => {
 
     const previewContent = useMemo<TrifoldRendererProps['content']>(() => ({
         page1: {
+            ...trifoldData.page1,
             section1: {
+                ...trifoldData.page1?.section1,
                 intermentTitle: trifoldData.page1?.section1?.intermentTitle || '',
                 intermentLocationName: trifoldData.page1?.section1?.intermentLocationName || '',
                 intermentAddress: trifoldData.page1?.section1?.intermentAddress || '',
@@ -288,6 +347,7 @@ const TrifoldObituaryPage = () => {
                 finalMessage: trifoldData.page1?.section1?.finalMessage || '',
             },
             section2: {
+                ...trifoldData.page1?.section2,
                 heading: trifoldData.page1?.section2?.heading || '',
                 date: trifoldData.page1?.section2?.date || '',
                 visitation: trifoldData.page1?.section2?.visitation || '',
@@ -302,6 +362,7 @@ const TrifoldObituaryPage = () => {
                 acknowledgement: trifoldData.page1?.section2?.acknowledgement || '',
             },
             section3: {
+                ...trifoldData.page1?.section3,
                 name: trifoldData.page1?.section3?.name || '',
                 bibleVerse: trifoldData.page1?.section3?.bibleVerse || '',
                 bibleVerseReference: trifoldData.page1?.section3?.bibleVerseReference || '',
@@ -311,18 +372,22 @@ const TrifoldObituaryPage = () => {
             },
         },
         page2: {
+            ...trifoldData.page2,
             section1: {
+                ...trifoldData.page2?.section1,
                 heading: trifoldData.page2?.section1?.heading || '',
                 description: trifoldData.page2?.section1?.description || '',
                 bgImg1: trifoldData.page2?.section1?.bgImg1 || '',
                 bgImg2: trifoldData.page2?.section1?.bgImg2 || '',
             },
             section2: {
+                ...trifoldData.page2?.section2,
                 heading: trifoldData.page2?.section2?.heading || '',
                 description: trifoldData.page2?.section2?.description || '',
                 bgImg: trifoldData.page2?.section2?.bgImg || '',
             },
             section3: {
+                ...trifoldData.page2?.section3,
                 title: trifoldData.page2?.section3?.title || '',
                 content: trifoldData.page2?.section3?.content || '',
                 author: trifoldData.page2?.section3?.author || '',
@@ -336,6 +401,35 @@ const TrifoldObituaryPage = () => {
             || response?.data?.data?._id
             || response?.data?._id
             || null;
+    }, []);
+
+    // Handle element movement for custom templates
+    const handleMoveElement = useCallback((
+        panelKey: string,
+        elementId: string,
+        x: number,
+        y: number
+    ) => {
+        setCustomTemplateData((prev: any) => {
+            if (!prev) return prev;
+            
+            const newData = JSON.parse(JSON.stringify(prev)); // Deep clone
+            const panel = newData.panels[panelKey];
+            if (!panel || !panel.elements) return prev;
+
+            const elementIndex = panel.elements.findIndex((e: any) => e.id === elementId);
+            if (elementIndex === -1) return prev;
+
+            // Update position
+            panel.elements[elementIndex].position = {
+                ...panel.elements[elementIndex].position,
+                x,
+                y
+            };
+
+            return newData;
+        });
+        setHasUnsavedFieldOrder(true);
     }, []);
 
     // Handle field order changes from drag and drop
@@ -432,7 +526,8 @@ const TrifoldObituaryPage = () => {
                     formatting: formatting, // Include formatting in the save payload
                     fieldOrder: fieldOrder || (isCustomTemplate(selectedTemplate) 
                         ? getDefaultFieldOrder(DEFAULT_TEMPLATE)
-                        : getDefaultFieldOrder(selectedTemplate as TrifoldTemplateType)) // Include field order in the save payload
+                        : getDefaultFieldOrder(selectedTemplate as TrifoldTemplateType)), // Include field order in the save payload
+                    customTemplateData: isCustomTemplate(selectedTemplate) ? customTemplateData : undefined // Include custom template definition if it's a custom template
                 }
             };
         
@@ -669,6 +764,18 @@ const TrifoldObituaryPage = () => {
                     // Load formatting if it exists (must be before setTrifoldData)
                     if (loadedData.formatting) {
                         setFormatting(loadedData.formatting);
+                    }
+                    // Load custom template data snapshot only if we don't have a live version already
+                    if (loadedData.customTemplateData) {
+                        setCustomTemplateData(prev => {
+                            // If we already have a live version synced for this template, don't overwrite with old snapshot
+                            if (lastSyncedTemplateId.current === (loadedData.template || prev?.id || prev?._id)) {
+                                console.log('🔵 [EDITOR] Already have live synced template, ignoring snapshot from obituary');
+                                return prev;
+                            }
+                            console.log('🔵 [EDITOR] Loading custom template snapshot from obituary');
+                            return loadedData.customTemplateData;
+                        });
                     }
                     // Load backgroundColor if it exists
                     if (loadedData.backgroundColor) {
@@ -969,27 +1076,22 @@ const TrifoldObituaryPage = () => {
             
             // Update the trifold data with the selected image URL
             setTrifoldData((prevData) => {
-                const newData = { ...prevData };
+                const newData = JSON.parse(JSON.stringify(prevData)); // Create deep clone for safety
+                const pathParts = currentImageField.split('.');
                 
-                // Update the specific image field based on the path
-                switch(currentImageField) {
-                    case 'page1.section3.bgImg':
-                        newData.page1.section3.bgImg = imageUrl;
-                        break;
-                    case 'page2.section1.bgImg1':
-                        newData.page2.section1.bgImg1 = imageUrl;
-                        break;
-                    case 'page2.section1.bgImg2':
-                        newData.page2.section1.bgImg2 = imageUrl;
-                        break;
-                    case 'page2.section2.bgImg':
-                        newData.page2.section2.bgImg = imageUrl;
-                        break;
-                    default:
-                        console.warn('Unknown image field:', currentImageField);
+                let currentLevel: any = newData;
+                // Navigate to the target property
+                for (let i = 0; i < pathParts.length - 1; i++) {
+                    if (!currentLevel[pathParts[i]]) {
+                        currentLevel[pathParts[i]] = {};
+                    }
+                    currentLevel = currentLevel[pathParts[i]];
                 }
                 
-                console.log('Updated trifold data for field', currentImageField);
+                // Set the value at the target path
+                currentLevel[pathParts[pathParts.length - 1]] = imageUrl;
+                
+                console.log('🔵 [EDITOR] Updated trifold data for field', currentImageField);
                 return newData;
             });
             
@@ -1293,6 +1395,7 @@ const TrifoldObituaryPage = () => {
                             backgroundColor: color || undefined
                         }));
                     }}
+                    customTemplateData={customTemplateData}
                 />
             </div>
 
@@ -1370,6 +1473,10 @@ const TrifoldObituaryPage = () => {
                                             }}
                                             formatting={formatting}
                                             showPage={previewView}
+                                            activeField={activeField}
+                                            fieldOrder={fieldOrder}
+                                            onFieldOrderChange={handleFieldOrderChange}
+                                            onMoveElement={handleMoveElement}
                                         />
                                         </div>
                                     ) : isCustomTemplate(selectedTemplate) && !customTemplateData ? (

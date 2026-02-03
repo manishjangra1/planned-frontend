@@ -13,7 +13,7 @@ import { LayoutStructure, FieldPosition, SectionLayoutConfig } from '@/app/compo
 const mapElementToField = (element: any): string | null => {
   const label = element.label?.toLowerCase() || '';
   const content = element.content?.toLowerCase() || '';
-  
+
   // Text element mappings
   if (element.type === 'text') {
     if (label.includes('full name') || content.includes('[full name]') || content.includes('name')) {
@@ -65,14 +65,14 @@ const mapElementToField = (element: any): string | null => {
       return 'author';
     }
   }
-  
+
   // Image element mappings
   if (element.type === 'image') {
     if (label.includes('photo') || label.includes('image')) {
       return 'bgImg';
     }
   }
-  
+
   return null;
 };
 
@@ -88,7 +88,7 @@ const convertPosition = (pixel: number, containerSize: number): string => {
  */
 const elementToFieldPosition = (element: any, panelWidth: number = 366, panelHeight: number = 850): FieldPosition => {
   const position: FieldPosition = {};
-  
+
   // Convert pixel positions to percentages
   if (element.position.x !== undefined) {
     position.left = convertPosition(element.position.x, panelWidth);
@@ -102,7 +102,7 @@ const elementToFieldPosition = (element: any, panelWidth: number = 366, panelHei
   if (element.position.height !== undefined) {
     position.height = convertPosition(element.position.height, panelHeight);
   }
-  
+
   // Apply styles
   if (element.styles?.textAlign) {
     position.textAlign = element.styles.textAlign;
@@ -131,14 +131,14 @@ const elementToFieldPosition = (element: any, panelWidth: number = 366, panelHei
   if (element.styles?.transform) {
     position.transform = element.styles.transform;
   }
-  
+
   // Center alignment if textAlign is center
   if (position.textAlign === 'center' && position.left) {
     const leftPercent = parseFloat(position.left);
     position.left = '50%';
     position.transform = 'translateX(-50%)';
   }
-  
+
   return position;
 };
 
@@ -150,14 +150,14 @@ const convertPanelToSection = (panel: any, panelWidth: number = 366, panelHeight
   const primaryFields: string[] = [];
   const secondaryFields: string[] = [];
   const decorativeElements: string[] = [];
-  
+
   // Process each element
   panel.elements.forEach((element: any) => {
     const fieldName = mapElementToField(element);
-    
+
     if (fieldName) {
       fieldPositions[fieldName] = elementToFieldPosition(element, panelWidth, panelHeight);
-      
+
       // Categorize fields
       if (['name', 'heading', 'intermentTitle'].includes(fieldName)) {
         primaryFields.push(fieldName);
@@ -173,10 +173,10 @@ const convertPanelToSection = (panel: any, panelWidth: number = 366, panelHeight
       decorativeElements.push(element.id);
     }
   });
-  
+
   // Determine arrangement based on element positions
   let fieldArrangement: 'centered' | 'grid' | 'asymmetric' | 'minimal' | 'traditional' | 'decorative' = 'centered';
-  
+
   // Check if elements are mostly centered
   const centeredCount = Object.values(fieldPositions).filter(p => p.textAlign === 'center' || p.left === '50%').length;
   if (centeredCount > Object.keys(fieldPositions).length / 2) {
@@ -184,7 +184,7 @@ const convertPanelToSection = (panel: any, panelWidth: number = 366, panelHeight
   } else {
     fieldArrangement = 'asymmetric';
   }
-  
+
   return {
     fieldArrangement,
     fieldPositions,
@@ -213,7 +213,7 @@ export const convertCustomTemplateToTrifoldConfig = (
   // Panel dimensions (each panel is 366px wide x 850px tall)
   const panelWidth = 366;
   const panelHeight = 850;
-  
+
   // Convert panels to layout structure
   const layoutStructure: LayoutStructure = {
     page1: {
@@ -227,11 +227,11 @@ export const convertCustomTemplateToTrifoldConfig = (
       section3: convertPanelToSection(customTemplate.panels.poemScripture, panelWidth, panelHeight),
     },
   };
-  
+
   // Generate template ID - use the existing ID or create a custom one
   // For MongoDB ObjectIds, use them directly; otherwise prefix with 'custom-'
   const templateId = customTemplate.id || customTemplate._id || `custom-${Date.now()}`;
-  
+
   // Create TrifoldTemplateConfig
   const config: TrifoldTemplateConfig = {
     id: templateId as any, // Type assertion needed since TrifoldTemplateType doesn't include custom IDs
@@ -243,7 +243,7 @@ export const convertCustomTemplateToTrifoldConfig = (
     previewImage: customTemplate.previewImage,
     layoutStructure,
   };
-  
+
   return config;
 };
 
@@ -251,6 +251,22 @@ export const convertCustomTemplateToTrifoldConfig = (
  * Check if a template ID is a custom template
  */
 export const isCustomTemplate = (templateId: string): boolean => {
-  return templateId.startsWith('custom-') || templateId.match(/^[0-9a-f]{24}$/i) !== null; // MongoDB ObjectId pattern
+  if (!templateId) return false;
+
+  // Predefined template IDs
+  const predefinedIds = [
+    'classic', 'elegant', 'modern', 'traditional', 'minimalist', 'floral',
+    'red', 'pink', 'lavender', 'light-gold',
+    'floral-roses', 'floral-vines', 'geometric-circles', 'geometric-diamonds',
+    'ornamental-scrolls', 'ornamental-leaves',
+    'default'
+  ];
+
+  // Also check format
+  const isObjectId = /^[0-9a-f]{24}$/i.test(templateId);
+  const hasCustomPrefix = templateId.startsWith('custom-');
+  const isNotPredefined = !predefinedIds.includes(templateId);
+
+  return hasCustomPrefix || isObjectId || isNotPredefined;
 };
 

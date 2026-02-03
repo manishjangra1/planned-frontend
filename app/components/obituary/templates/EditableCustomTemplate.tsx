@@ -3,7 +3,11 @@
 import React, { useState, useCallback } from 'react';
 import Image from 'next/image';
 import { CustomTemplateData, TemplateElement, PanelConfig } from '@/app/components/admin/TemplateBuilder/types';
-import { GripVertical } from 'lucide-react';
+import { getSectionFieldOrder } from '@/app/utils/trifoldFieldOrder';
+import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, DragEndEvent, useDraggable } from '@dnd-kit/core';
+import { SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy, useSortable } from '@dnd-kit/sortable';
+import { restrictToParentElement } from '@dnd-kit/modifiers';
+import { CSS } from '@dnd-kit/utilities';
 
 interface TrifoldContent {
   page1: {
@@ -17,6 +21,65 @@ interface TrifoldContent {
     section3: any;
   };
 }
+
+/**
+ * A specialized component to handle contentEditable without cursor jumping
+ */
+const EditableTextField = ({ 
+  value, 
+  onChange, 
+  onFocus, 
+  onBlur, 
+  style, 
+  className,
+  readOnly,
+  suppressContentEditableWarning = true,
+  placeholder
+}: {
+  value: string;
+  onChange: (val: string) => void;
+  onFocus?: () => void;
+  onBlur?: (val: string) => void;
+  style?: React.CSSProperties;
+  className?: string;
+  readOnly?: boolean;
+  suppressContentEditableWarning?: boolean;
+  placeholder?: string;
+}) => {
+  const contentRef = React.useRef<HTMLDivElement>(null);
+  
+  // Update the DOM only if the prop value is different from the current DOM content
+  // This is the key to preventing cursor jumps
+  React.useEffect(() => {
+    if (contentRef.current && value !== contentRef.current.textContent) {
+      contentRef.current.textContent = value;
+    }
+  }, [value]);
+
+  return (
+    <div
+      ref={contentRef}
+      contentEditable={!readOnly}
+      suppressContentEditableWarning={suppressContentEditableWarning}
+      onInput={(e) => {
+        const newValue = e.currentTarget.textContent || '';
+        onChange(newValue);
+      }}
+      onBlur={(e) => {
+        const text = e.currentTarget.textContent || '';
+        onBlur?.(text);
+      }}
+      onFocus={onFocus}
+      style={{
+        ...style,
+        position: 'relative',
+        minHeight: style?.minHeight || '1em',
+      }}
+      className={`${className} ${!value ? 'before:content-[attr(data-placeholder)] before:absolute before:text-gray-400 before:pointer-events-none' : ''}`}
+      data-placeholder={placeholder}
+    />
+  );
+};
 
 interface EditableCustomTemplateProps {
   template: CustomTemplateData;
@@ -43,12 +106,25 @@ interface EditableCustomTemplateProps {
   showPage?: 'outside' | 'inside' | 'both';
   fieldOrder?: any;
   onFieldOrderChange?: (page: 'page1' | 'page2', section: 'section1' | 'section2' | 'section3', newOrder: string[]) => void;
+  activeField?: string | null;
+  sensors?: any;
+  onDragEnd?: (event: DragEndEvent, panelKey: string) => void;
+  onMoveElement?: (panelKey: string, elementId: string, x: number, y: number) => void;
 }
+
+// Panel dimensions (standard trifold size)
+const PANEL_WIDTH = 366;
+const PANEL_HEIGHT = 850;
 
 /**
  * Maps element to content path for editing
  */
 const mapElementToContentPath = (element: TemplateElement, panelKey: string): string | null => {
+  // 1. Prioritize explicitly assigned contentPath from admin builder
+  if (element.contentPath) {
+    return element.contentPath;
+  }
+
   const label = element.label?.toLowerCase() || '';
   const elementContent = element.content?.toLowerCase() || '';
   
@@ -95,13 +171,20 @@ const mapElementToContentPath = (element: TemplateElement, panelKey: string): st
     if (label.includes('author')) return 'page2.section3.author';
   }
   
-  return null;
+  // Fallback: use element ID under a verified section to ensure persistence
+  // We use page1.section1 as it is a common stable path in the obituary content structure
+  return `page1.section1.customText.${element.id}`;
 };
 
 /**
  * Maps element to image path for editing
  */
 const mapElementToImagePath = (element: TemplateElement, panelKey: string): string | null => {
+  // 1. Prioritize explicitly assigned contentPath from admin builder
+  if (element.contentPath) {
+    return element.contentPath;
+  }
+
   const label = element.label?.toLowerCase() || '';
   
   if (panelKey === 'frontCover') {
@@ -118,7 +201,8 @@ const mapElementToImagePath = (element: TemplateElement, panelKey: string): stri
     if (label.includes('image') || label.includes('photo')) return 'page2.section2.bgImg';
   }
   
-  return null;
+  // Fallback: use element ID under a verified section to ensure persistence
+  return `page1.section1.customImages.${element.id}`;
 };
 
 /**
@@ -135,7 +219,7 @@ const getElementContent = (element: TemplateElement, content: TrifoldContent, pa
     if (value === undefined) break;
   }
   
-  return value || element.content || '';
+  return value !== undefined && value !== null ? String(value) : '';
 };
 
 /**
@@ -143,16 +227,90 @@ const getElementContent = (element: TemplateElement, content: TrifoldContent, pa
  */
 const getElementImageUrl = (element: TemplateElement, content: TrifoldContent, panelKey: string): string | null => {
   const imagePath = mapElementToImagePath(element, panelKey);
-  if (!imagePath) return null;
   
-  const pathParts = imagePath.split('.');
-  let value: any = content;
-  for (const part of pathParts) {
-    value = value?.[part];
-    if (value === undefined) break;
+  if (imagePath) {
+    const pathParts = imagePath.split('.');
+    let value: any = content;
+    for (const part of pathParts) {
+      value = value?.[part];
+      if (value === undefined) break;
+    }
+    
+    if (value !== undefined && value !== null) return value;
   }
   
-  return value || null;
+  // 2. If no saved data, check if element has fixed content (like a graphic)
+  if (element.content && (element.content.startsWith('/') || element.content.startsWith('http') || element.content.startsWith('data:'))) {
+    return element.content;
+  }
+  
+  return null;
+};
+
+/**
+ * Sortable Element Component
+ */
+/**
+ * Draggable Element Component
+ */
+const DraggableElement = ({
+  element,
+  content,
+  panelKey,
+  template,
+  props
+}: {
+  element: TemplateElement;
+  content: TrifoldContent;
+  panelKey: string;
+  template: CustomTemplateData;
+  props: EditableCustomTemplateProps;
+}) => {
+  const contentPath = mapElementToContentPath(element, panelKey);
+  const imagePath = mapElementToImagePath(element, panelKey);
+  const fieldPath = contentPath || imagePath || `element.${element.id}`;
+  const isEditing = props.activeField === fieldPath;
+
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    isDragging,
+  } = useDraggable({
+    id: element.id,
+    disabled: props.readOnly || isEditing,
+    data: {
+      panelKey,
+      elementId: element.id,
+      position: element.position
+    }
+  });
+
+  const dndStyle: React.CSSProperties = {
+    transform: transform ? `translate3d(${transform.x}px, ${transform.y}px, 0)` : undefined,
+    zIndex: isDragging ? 2000 : isEditing ? 100 : ((element.styles as any)?.zIndex || 10),
+    cursor: props.readOnly ? 'default' : isEditing ? 'text' : isDragging ? 'grabbing' : 'grab',
+    position: 'absolute',
+    left: `${element.position?.x || 0}px`,
+    top: `${element.position?.y || 0}px`,
+    width: `${element.position?.width || 100}px`,
+    height: `${element.position?.height || 40}px`,
+    touchAction: 'none',
+    transition: 'none'
+  };
+
+  return (
+    <div
+      ref={setNodeRef}
+      style={dndStyle}
+      {...attributes}
+      {...listeners}
+      className={`group ${!isEditing && !props.readOnly ? 'hover:ring-2 hover:ring-blue-400/50 hover:ring-offset-1 rounded-sm' : ''} ${isDragging ? 'opacity-70 ring-2 ring-blue-500 shadow-2xl' : ''}`}
+    >
+      {renderEditableElement(element, content, panelKey, template, props)}
+    </div>
+  );
 };
 
 /**
@@ -168,7 +326,7 @@ const renderEditableElement = (
   const contentPath = mapElementToContentPath(element, panelKey);
   const imagePath = mapElementToImagePath(element, panelKey);
   const fieldPath = contentPath || imagePath || `element.${element.id}`;
-  const isFocused = props.onFieldFocus && fieldPath;
+  const isFocused = props.activeField === fieldPath;
   
   // Ensure valid dimensions and styles
   const elementWidth = element.position?.width > 0 ? element.position.width : 100;
@@ -176,16 +334,12 @@ const renderEditableElement = (
   const elementStyles = element.styles || {};
   
   const elementStyle: React.CSSProperties = {
-    position: 'absolute',
-    left: `${element.position?.x || 0}px`,
-    top: `${element.position?.y || 0}px`,
-    width: `${elementWidth}px`,
-    height: `${elementHeight}px`,
+    width: '100%',
+    height: '100%',
     opacity: elementStyles.opacity ?? 1,
     transform: elementStyles.transform,
-    zIndex: elementStyles.transform ? 20 : 10,
-    pointerEvents: 'auto', // Ensure elements are interactive
-    visibility: 'visible', // Explicitly make visible
+    pointerEvents: 'auto',
+    visibility: 'visible',
   };
 
   // Get formatting for this field
@@ -220,88 +374,131 @@ const renderEditableElement = (
       <div
         key={element.id}
         style={elementStyle}
-        className="group"
+        className="group relative h-full w-full"
         onFocus={() => props.onFieldFocus?.(fieldPath)}
       >
-        {!props.readOnly && (
-          <div className="absolute -left-6 top-0 opacity-0 group-hover:opacity-100 transition-opacity cursor-move">
-            <GripVertical className="w-4 h-4 text-gray-400" />
-          </div>
-        )}
-        <div
-          contentEditable={!props.readOnly}
-          suppressContentEditableWarning
-          onBlur={(e) => {
+        <EditableTextField
+          readOnly={props.readOnly}
+          value={textContent}
+          placeholder={element.content}
+          onChange={(newValue) => {
             if (contentPath && props.onContentChange) {
-              const newValue = e.currentTarget.textContent || '';
+              props.onContentChange(contentPath, newValue);
+            }
+          }}
+          onBlur={(newValue) => {
+            if (contentPath && props.onContentChange) {
               props.onContentChange(contentPath, newValue);
             }
           }}
           onFocus={() => props.onFieldFocus?.(fieldPath)}
-          style={finalStyles}
-          className="w-full h-full overflow-hidden whitespace-pre-wrap flex flex-col justify-center outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1 rounded"
-        >
-          {textContent || element.content || 'Text'}
-        </div>
+          style={{
+            ...finalStyles,
+            backgroundColor: finalStyles.backgroundColor,
+            boxShadow: props.activeField === fieldPath ? '0 0 0 2px #3b82f6, 0 10px 15px -3px rgba(0, 0, 0, 0.1)' : finalStyles.boxShadow,
+          }}
+          className={`w-full h-full overflow-hidden whitespace-pre-wrap flex flex-col justify-center outline-none transition-all rounded ${props.activeField === fieldPath ? 'z-50' : ''}`}
+        />
       </div>
     );
   }
 
   if (element.type === 'image') {
     const imageUrl = getElementImageUrl(element, content, panelKey);
+    const [isDragging, setIsDragging] = React.useState(false);
+
+    // Is this a static graphic from admin? 
+    // Graphics are identified by having 'content' set to a path and no user-assigned data override
+    const isGraphic = !!element.content && (element.content.startsWith('/') || element.content.startsWith('http'));
+
+    const handleDrop = async (e: React.DragEvent) => {
+      if (isGraphic) return;
+      e.preventDefault();
+      setIsDragging(false);
+      
+      const file = e.dataTransfer.files[0];
+      if (file && file.type.startsWith('image/')) {
+        // Create a temporary URL for immediate preview and handle upload
+        const reader = new FileReader();
+        reader.onload = (uploadEvent) => {
+          const base64 = uploadEvent.target?.result as string;
+          if (imagePath && props.onContentChange) {
+            props.onContentChange(imagePath, base64);
+          }
+        };
+        reader.readAsDataURL(file);
+      }
+    };
     
     return (
       <div
         key={element.id}
         style={elementStyle}
-        className="group cursor-pointer"
+        className={`group transition-all h-full w-full ${isGraphic ? '' : 'cursor-pointer'} ${!isGraphic && isDragging ? 'ring-4 ring-blue-400 ring-offset-2 scale-[1.02]' : ''}`}
         onClick={() => {
-          if (imagePath && props.onImageClick) {
-            props.onImageClick(imagePath);
+          if (isGraphic) return;
+          // Fix: Ensure clicking an image always opens the gallery even if mapping is loose
+          const effectivePath = imagePath || `customImages.${element.id}`;
+          if (props.onImageClick) {
+            props.onImageClick(effectivePath);
           }
         }}
         onFocus={() => props.onFieldFocus?.(fieldPath)}
+        onDragOver={(e) => { 
+          if (isGraphic) return;
+          e.preventDefault(); 
+          setIsDragging(true); 
+        }}
+        onDragLeave={() => setIsDragging(false)}
+        onDrop={handleDrop}
       >
         {imageUrl ? (
           <div
-            className="w-full h-full relative"
+            className="w-full h-full relative group"
             style={{
               borderRadius: elementStyles.borderRadius,
-              border: elementStyles.border || '2px solid #E5E7EB',
-              backgroundColor: elementStyles.backgroundColor,
-              overflow: 'visible',
+              border: elementStyles.border || (isGraphic ? 'none' : '2px solid #E5E7EB'),
+              backgroundColor: elementStyles.backgroundColor || (isGraphic ? 'transparent' : '#F3F4F6'),
+              overflow: 'hidden',
               minHeight: '100%',
             }}
           >
-            <Image
-              src={imageUrl}
-              alt={element.label || 'Image'}
-              fill
-              className="object-cover"
-              style={{
-                maskImage: elementStyles.maskImage,
-                WebkitMaskImage: elementStyles.WebkitMaskImage,
-                maskSize: elementStyles.maskSize,
-                WebkitMaskSize: elementStyles.WebkitMaskSize,
-                maskRepeat: elementStyles.maskRepeat,
-                WebkitMaskRepeat: elementStyles.WebkitMaskRepeat,
-                maskPosition: elementStyles.maskPosition,
-                WebkitMaskPosition: elementStyles.WebkitMaskPosition,
-              }}
-            />
-            {!props.readOnly && (
-              <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors flex items-center justify-center">
-                <span className="text-white text-xs opacity-0 group-hover:opacity-100 transition-opacity">Click to change image</span>
+            {imageUrl.startsWith('/') || imageUrl.startsWith('http') || imageUrl.startsWith('data:') ? (
+               <Image
+                 src={imageUrl}
+                 alt={element.label || 'Image'}
+                 fill
+                 className={`transition-transform ${isGraphic ? 'object-contain' : 'object-cover group-hover:scale-105'}`}
+                 style={{
+                   maskImage: elementStyles.maskImage,
+                   WebkitMaskImage: elementStyles.WebkitMaskImage,
+                   maskSize: elementStyles.maskSize,
+                   WebkitMaskSize: elementStyles.WebkitMaskSize,
+                   maskRepeat: elementStyles.maskRepeat,
+                   WebkitMaskRepeat: elementStyles.WebkitMaskRepeat,
+                   maskPosition: elementStyles.maskPosition,
+                   WebkitMaskPosition: elementStyles.WebkitMaskPosition,
+                 }}
+               />
+            ) : null}
+            {!props.readOnly && !isGraphic && (
+              <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex flex-col items-center justify-center opacity-0 group-hover:opacity-100">
+                <div className="bg-white/90 p-2 rounded-full shadow-lg mb-2">
+                  <svg className="w-5 h-5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                  </svg>
+                </div>
+                <span className="text-white text-[10px] font-bold uppercase tracking-wider bg-blue-600/80 px-2 py-0.5 rounded">Click or Drop Image</span>
               </div>
             )}
           </div>
         ) : (
           <div
-            className="w-full h-full bg-gray-100 border-2 border-dashed border-gray-300 rounded flex items-center justify-center group-hover:border-blue-400 transition-colors"
+            className={`w-full h-full border-2 border-dashed rounded flex flex-col items-center justify-center transition-all ${isDragging ? 'border-blue-500 bg-blue-50' : 'border-gray-300 bg-gray-50 hover:border-blue-400 hover:bg-white'}`}
             style={{
               borderRadius: elementStyles.borderRadius,
-              border: elementStyles.border || '2px dashed #D1D5DB',
-              backgroundColor: elementStyles.backgroundColor || '#F3F4F6',
+              border: elementStyles.border || (isGraphic ? 'none' : '2px dashed #D1D5DB'),
+              backgroundColor: elementStyles.backgroundColor || (isGraphic ? 'transparent' : '#F3F4F6'),
               maskImage: elementStyles.maskImage,
               WebkitMaskImage: elementStyles.WebkitMaskImage,
               maskSize: elementStyles.maskSize,
@@ -310,11 +507,17 @@ const renderEditableElement = (
               WebkitMaskRepeat: elementStyles.WebkitMaskRepeat,
             }}
           >
-            <svg className="w-8 h-8 text-gray-400 group-hover:text-blue-400 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-            </svg>
-            {!props.readOnly && (
-              <span className="absolute text-xs text-gray-500 group-hover:text-blue-500 transition-colors">Click to add image</span>
+            {!isGraphic && (
+              <>
+                <div className={`p-3 rounded-full mb-2 ${isDragging ? 'bg-blue-100 text-blue-600' : 'bg-gray-100 text-gray-400 group-hover:bg-blue-100 group-hover:text-blue-500'}`}>
+                  <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                  </svg>
+                </div>
+                <span className="text-xs font-medium text-gray-500 group-hover:text-blue-600">
+                  {isDragging ? 'Drop Image Here' : 'Click or Drop Image'}
+                </span>
+              </>
             )}
           </div>
         )}
@@ -377,8 +580,37 @@ const renderEditablePanel = (
     elements = (panelData as any).panelData.elements;
   }
   
+  // Map panelKey to page/section for fieldOrder
+  let page: 'page1' | 'page2';
+  let section: 'section1' | 'section2' | 'section3';
+
+  switch (panelKey) {
+    case 'backCover': page = 'page1'; section = 'section1'; break;
+    case 'orderOfService': page = 'page1'; section = 'section2'; break;
+    case 'frontCover': page = 'page1'; section = 'section3'; break;
+    case 'obituary': page = 'page2'; section = 'section1'; break;
+    case 'familyAcknowledgments': page = 'page2'; section = 'section2'; break;
+    case 'poemScripture': page = 'page2'; section = 'section3'; break;
+    default: return null;
+  }
+
+  const sectionFieldOrder = props.fieldOrder ? getSectionFieldOrder(props.fieldOrder, page, section) : [];
+  
+  // Sort elements based on fieldOrder
+  const sortedElements = [...elements];
+  if (sectionFieldOrder && sectionFieldOrder.length > 0) {
+    sortedElements.sort((a, b) => {
+      const indexA = sectionFieldOrder.indexOf(a.id);
+      const indexB = sectionFieldOrder.indexOf(b.id);
+      if (indexA === -1 && indexB === -1) return 0;
+      if (indexA === -1) return 1;
+      if (indexB === -1) return -1;
+      return indexA - indexB;
+    });
+  }
+  
   // Debug logging
-  if (elements.length === 0) {
+  if (sortedElements.length === 0) {
     console.warn(`⚠️ [RENDERER] Panel "${panelKey}" has no elements:`, {
       panelData,
       hasElements: !!normalizedPanel.elements,
@@ -387,41 +619,60 @@ const renderEditablePanel = (
       normalizedPanel
     });
   } else {
-    console.log(`✅ [RENDERER] Panel "${panelKey}" has ${elements.length} elements`);
+    console.log(`✅ [RENDERER] Panel "${panelKey}" has ${sortedElements.length} elements`);
   }
   
   const panelStyle: React.CSSProperties = {
-    backgroundColor: props.backgroundColor || normalizedPanel.styles?.backgroundColor || template.colorScheme.background || '#ffffff',
-    background: normalizedPanel.styles?.background,
     borderRight: normalizedPanel.styles?.border || (panelKey !== 'frontCover' && panelKey !== 'poemScripture' ? '1px solid rgba(0,0,0,0.1)' : 'none'),
-    padding: normalizedPanel.styles?.padding || '24px',
+    padding: normalizedPanel.styles?.padding || '0',
     position: 'relative',
-    width: '366px', // Fixed panel width to match admin
-    height: '850px', // Fixed panel height to match admin
+    width: `${PANEL_WIDTH}px`,
+    height: `${PANEL_HEIGHT}px`,
     overflow: 'visible',
-    minHeight: '850px',
+    minHeight: `${PANEL_HEIGHT}px`,
   };
+
+  // Debug logging for styles
+  console.log(`🎨 [PANEL_STYLE] ${panelKey}:`, {
+    sectionBackgroundColor: normalizedPanel.styles?.backgroundColor,
+    sectionBackground: normalizedPanel.styles?.background,
+    propsBackgroundColor: props.backgroundColor,
+    templateGlobalBackground: template.colorScheme.background
+  });
+
+  if (normalizedPanel.styles?.background) {
+    panelStyle.background = normalizedPanel.styles.background;
+  } else if (normalizedPanel.styles?.backgroundColor && normalizedPanel.styles.backgroundColor !== 'transparent') {
+    panelStyle.backgroundColor = normalizedPanel.styles.backgroundColor;
+  } else {
+    panelStyle.backgroundColor = props.backgroundColor || template.colorScheme.background || '#ffffff';
+  }
 
   return (
     <div
       key={panelKey}
       style={panelStyle}
+      className="custom-panel-container"
     >
       <div className="relative w-full h-full" style={{ padding: normalizedPanel.styles?.padding || '24px' }}>
-        {elements && elements.length > 0 ? (
-          elements.map((element) => {
-            if (!element || !element.id) {
-              console.warn('⚠️ [RENDERER] Invalid element in panel:', panelKey, element);
-              return null;
-            }
-            console.log(`🎨 [RENDERER] Rendering element "${element.id}" (${element.type}) in panel "${panelKey}":`, {
-              position: element.position,
-              label: element.label,
-              content: element.content,
-              styles: element.styles
-            });
-            return renderEditableElement(element, content, panelKey, template, props);
-          })
+        {sortedElements && sortedElements.length > 0 ? (
+          <DndContext
+            sensors={props.sensors}
+            collisionDetection={closestCenter}
+            modifiers={[restrictToParentElement]}
+            onDragEnd={(e) => props.onDragEnd?.(e, panelKey)}
+          >
+            {sortedElements.map((element) => (
+              <DraggableElement
+                key={element.id}
+                element={element}
+                content={content}
+                panelKey={panelKey}
+                template={template}
+                props={props}
+              />
+            ))}
+          </DndContext>
         ) : (
           <div className="flex items-center justify-center h-full text-gray-400 text-sm">
             No elements in this panel
@@ -453,138 +704,130 @@ const EditableCustomTemplate: React.FC<EditableCustomTemplateProps> = ({
   showPage = 'both',
   fieldOrder,
   onFieldOrderChange,
+  activeField,
+  onMoveElement,
 }) => {
+  const sensors = useSensors(
+    useSensor(PointerSensor, {
+      activationConstraint: {
+        distance: 8,
+      },
+    }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  );
+
+  const handleDragEnd = (event: DragEndEvent, panelKey: string) => {
+    const { active, over, delta } = event;
+    
+    // 1. Handle free movement - update X, Y coordinates
+    if (onMoveElement) {
+      const position = (active.data.current as any)?.position;
+      if (position) {
+        const newX = Math.round(position.x + delta.x);
+        const newY = Math.round(position.y + delta.y);
+        onMoveElement(panelKey, active.id as string, newX, newY);
+      }
+    }
+
+    // 2. Handle reordering (for layering/z-index)
+    if (over && active.id !== over.id && onFieldOrderChange) {
+      const panelElements = template.panels[panelKey as keyof CustomTemplateData['panels']]?.elements;
+      if (!panelElements) return;
+
+      const oldIndex = panelElements.findIndex(e => e.id === active.id);
+      const newIndex = panelElements.findIndex(e => e.id === over.id);
+
+      if (oldIndex !== -1 && newIndex !== -1) {
+        let page: 'page1' | 'page2';
+        let section: 'section1' | 'section2' | 'section3';
+
+        switch (panelKey) {
+          case 'backCover': page = 'page1'; section = 'section1'; break;
+          case 'orderOfService': page = 'page1'; section = 'section2'; break;
+          case 'frontCover': page = 'page1'; section = 'section3'; break;
+          case 'obituary': page = 'page2'; section = 'section1'; break;
+          case 'familyAcknowledgments': page = 'page2'; section = 'section2'; break;
+          case 'poemScripture': page = 'page2'; section = 'section3'; break;
+          default: return;
+        }
+
+        const activeOrder = panelElements.map(e => e.id);
+        const newOrder = [...activeOrder];
+        newOrder.splice(oldIndex, 1);
+        newOrder.splice(newIndex, 0, active.id as string);
+        
+        onFieldOrderChange(page, section, newOrder);
+      }
+    }
+  };
+
+  const sharedProps = {
+    template,
+    content,
+    onContentChange,
+    onFormattingChange,
+    formatting,
+    onFieldFocus,
+    onImageClick,
+    onAddEvent,
+    onRemoveEvent,
+    onAddPallbearer,
+    onRemovePallbearer,
+    readOnly,
+    backgroundColor,
+    showPage,
+    onFieldOrderChange,
+    activeField,
+    onMoveElement,
+    sensors,
+    onDragEnd: handleDragEnd,
+  };
+
   // Determine which panels to show
   const showOutside = showPage === 'both' || showPage === 'outside';
   const showInside = showPage === 'both' || showPage === 'inside';
 
-  // Panel dimensions (standard trifold size)
-  const panelWidth = 366;
-  const panelHeight = 850;
-
   return (
-    <div className="relative" style={{ 
-      backgroundColor: backgroundColor || template.colorScheme.background,
-      width: `${panelWidth * 3}px`,
-      maxWidth: `${panelWidth * 3}px`,
-    }}>
-      {/* Page 1: Outside panels */}
+    <div className="flex flex-col items-center gap-12 py-10 w-full overflow-visible z-[1]">
+      {/* Page 1: Outside panels (3 upper) */}
       {showOutside && (
-        <div className="flex mx-auto" style={{ width: `${panelWidth * 3}px`, height: `${panelHeight}px`, minWidth: `${panelWidth * 3}px`, maxWidth: `${panelWidth * 3}px` }}>
-          {renderEditablePanel('backCover', template.panels.backCover, template, content, {
-            template,
-            content,
-            onContentChange,
-            onFormattingChange,
-            formatting,
-            onFieldFocus,
-            onImageClick,
-            onAddEvent,
-            onRemoveEvent,
-            onAddPallbearer,
-            onRemovePallbearer,
-            readOnly,
-            backgroundColor,
-            showPage,
-            fieldOrder,
-            onFieldOrderChange,
-          })}
-          {renderEditablePanel('orderOfService', template.panels.orderOfService, template, content, {
-            template,
-            content,
-            onContentChange,
-            onFormattingChange,
-            formatting,
-            onFieldFocus,
-            onImageClick,
-            onAddEvent,
-            onRemoveEvent,
-            onAddPallbearer,
-            onRemovePallbearer,
-            readOnly,
-            backgroundColor,
-            showPage,
-            fieldOrder,
-            onFieldOrderChange,
-          })}
-          {renderEditablePanel('frontCover', template.panels.frontCover, template, content, {
-            template,
-            content,
-            onContentChange,
-            onFormattingChange,
-            formatting,
-            onFieldFocus,
-            onImageClick,
-            onAddEvent,
-            onRemoveEvent,
-            onAddPallbearer,
-            onRemovePallbearer,
-            readOnly,
-            backgroundColor,
-            showPage,
-            fieldOrder,
-            onFieldOrderChange,
-          })}
+        <div className="flex flex-col items-center gap-4">
+          <div className="text-xs font-bold text-gray-400 uppercase tracking-[0.2em]">Outside Panels (Back, Middle, Front)</div>
+          <div 
+            className="flex shadow-[0_20px_60px_-15px_rgba(0,0,0,0.3)] bg-white overflow-visible trifold-page-container" 
+            style={{ 
+              width: `${PANEL_WIDTH * 3}px`, 
+              height: `${PANEL_HEIGHT}px`, 
+              minWidth: `${PANEL_WIDTH * 3}px`,
+              transition: 'all 0.3s ease'
+            }}
+          >
+            {renderEditablePanel('backCover', template.panels.backCover, template, content, sharedProps)}
+            {renderEditablePanel('orderOfService', template.panels.orderOfService, template, content, sharedProps)}
+            {renderEditablePanel('frontCover', template.panels.frontCover, template, content, sharedProps)}
+          </div>
         </div>
       )}
 
-      {/* Page 2: Inside panels */}
+      {/* Page 2: Inside panels (3 lower) */}
       {showInside && (
-        <div className="flex" style={{ width: `${panelWidth * 3}px`, height: `${panelHeight}px`, maxWidth: `${panelWidth * 3}px` }}>
-          {renderEditablePanel('obituary', template.panels.obituary, template, content, {
-            template,
-            content,
-            onContentChange,
-            onFormattingChange,
-            formatting,
-            onFieldFocus,
-            onImageClick,
-            onAddEvent,
-            onRemoveEvent,
-            onAddPallbearer,
-            onRemovePallbearer,
-            readOnly,
-            backgroundColor,
-            showPage,
-            fieldOrder,
-            onFieldOrderChange,
-          })}
-          {renderEditablePanel('familyAcknowledgments', template.panels.familyAcknowledgments, template, content, {
-            template,
-            content,
-            onContentChange,
-            onFormattingChange,
-            formatting,
-            onFieldFocus,
-            onImageClick,
-            onAddEvent,
-            onRemoveEvent,
-            onAddPallbearer,
-            onRemovePallbearer,
-            readOnly,
-            backgroundColor,
-            showPage,
-            fieldOrder,
-            onFieldOrderChange,
-          })}
-          {renderEditablePanel('poemScripture', template.panels.poemScripture, template, content, {
-            template,
-            content,
-            onContentChange,
-            onFormattingChange,
-            formatting,
-            onFieldFocus,
-            onImageClick,
-            onAddEvent,
-            onRemoveEvent,
-            onAddPallbearer,
-            onRemovePallbearer,
-            readOnly,
-            backgroundColor,
-            showPage,
-            fieldOrder,
-            onFieldOrderChange,
-          })}
+        <div className="flex flex-col items-center gap-4">
+          <div className="text-xs font-bold text-gray-400 uppercase tracking-[0.2em]">Inside Panels (Left, Center, Right)</div>
+          <div 
+            className="flex shadow-[0_20px_60px_-15px_rgba(0,0,0,0.3)] bg-white overflow-visible trifold-page-container" 
+            style={{ 
+              width: `${PANEL_WIDTH * 3}px`, 
+              height: `${PANEL_HEIGHT}px`, 
+              minWidth: `${PANEL_WIDTH * 3}px`,
+              transition: 'all 0.3s ease'
+            }}
+          >
+            {renderEditablePanel('obituary', template.panels.obituary, template, content, sharedProps)}
+            {renderEditablePanel('familyAcknowledgments', template.panels.familyAcknowledgments, template, content, sharedProps)}
+            {renderEditablePanel('poemScripture', template.panels.poemScripture, template, content, sharedProps)}
+          </div>
         </div>
       )}
     </div>

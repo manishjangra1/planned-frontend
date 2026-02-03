@@ -292,7 +292,7 @@ const renderElement = (
     zIndex: elementStyles.transform ? 20 : 10,
   };
 
-  if (element.type === 'text') {
+    if (element.type === 'text') {
     const textContent = mapElementToContent(element, content, panelKey);
 
     // Don't render if content is empty or just placeholder
@@ -356,7 +356,7 @@ const renderElement = (
               src={imageUrl}
               alt={element.label || 'Image'}
               fill
-              className="object-cover"
+              className={element.content && (element.content.startsWith('/') || element.content.startsWith('http')) ? "object-contain" : "object-cover"}
               style={{
                 maskImage: elementStyles.maskImage,
                 WebkitMaskImage: elementStyles.WebkitMaskImage,
@@ -449,14 +449,20 @@ const renderPanel = (
   }
 
   const panelStyle: React.CSSProperties = {
-    backgroundColor: normalizedPanel.styles?.backgroundColor || template.colorScheme.background || '#ffffff',
-    background: normalizedPanel.styles?.background,
     borderRight: normalizedPanel.styles?.border || (panelKey !== 'frontCover' && panelKey !== 'poemScripture' ? '1px solid rgba(0,0,0,0.1)' : 'none'),
     padding: normalizedPanel.styles?.padding || '24px',
     position: 'relative',
     height: '100%',
     overflow: 'visible', // Changed from 'hidden' to 'visible'
   };
+
+  if (normalizedPanel.styles?.background) {
+    panelStyle.background = normalizedPanel.styles.background;
+  } else if (normalizedPanel.styles?.backgroundColor && normalizedPanel.styles.backgroundColor !== 'transparent') {
+    panelStyle.backgroundColor = normalizedPanel.styles.backgroundColor;
+  } else {
+    panelStyle.backgroundColor = template.colorScheme.background || '#ffffff';
+  }
 
   return (
     <div

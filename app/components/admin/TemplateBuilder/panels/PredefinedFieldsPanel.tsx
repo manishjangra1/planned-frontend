@@ -2,10 +2,11 @@
 
 import React, { useState, useMemo } from 'react';
 import { useTemplateBuilder } from '../TemplateBuilderContext';
-import { PREDEFINED_FIELDS, PredefinedField } from '../predefinedFields';
-import { Type, Image as ImageIcon, Search } from 'lucide-react';
+import { PREDEFINED_FIELDS, PREDEFINED_SECTIONS, PredefinedField, PredefinedSection } from '../predefinedFields';
+import { Type, Image as ImageIcon, Search, LayoutGrid } from 'lucide-react';
 import FieldBindingSelector from '../components/FieldBindingSelector';
 import { TemplateElement } from '../types';
+import { toast } from 'sonner';
 
 const PredefinedFieldsPanel: React.FC = () => {
   const { state, actions } = useTemplateBuilder();
@@ -57,6 +58,43 @@ const PredefinedFieldsPanel: React.FC = () => {
     handleAddField(field);
   };
 
+  const handleSectionClick = (section: PredefinedSection) => {
+    // Add each element in the section
+    const timestamp = Date.now();
+    
+    // Find a good Y position (below existing elements)
+    const activeElements = state.template.panels[state.activePanel].elements;
+    const maxY = activeElements.length > 0 
+      ? Math.max(...activeElements.map(el => el.position.y + el.position.height))
+      : 20;
+    
+    // Initial offset for the entire section
+    const baseOffset = maxY + 20;
+
+    section.elements.forEach((el, index) => {
+      const newElement: TemplateElement = {
+        id: `element-${timestamp}-${index}`,
+        type: el.type,
+        label: el.label,
+        position: {
+          ...el.position,
+          y: el.position.y + baseOffset, 
+        },
+        styles: {
+          ...el.styles,
+          fontFamily: el.styles.fontFamily || state.template.fonts.body,
+          color: el.styles.color || state.template.colorScheme.text,
+        },
+        content: el.content || el.label,
+        contentPath: el.contentPath,
+      };
+      
+      actions.addElement(state.activePanel, newElement);
+    });
+    
+    toast.success(`Added ${section.label} section`);
+  };
+
   const handleChangeBinding = (field: PredefinedField) => {
     setSelectedField(field);
     setShowBindingSelector(true);
@@ -93,9 +131,38 @@ const PredefinedFieldsPanel: React.FC = () => {
     <div className="space-y-4">
       <div>
         <h4 className="text-xs font-bold text-[#111827] mb-2 uppercase tracking-wide">Predefined Fields</h4>
-        <p className="text-xs text-[#6B7280] mb-3">
-          Click to add trifold content fields to the canvas
+        <p className="text-xs text-[#6B7280] mb-4">
+          Click to add trifold content fields or complete sections
         </p>
+
+        {/* Sections */}
+        {!searchTerm && (
+          <div className="mb-6">
+            <h5 className="text-[10px] font-bold text-indigo-600 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+              <LayoutGrid className="w-3 h-3" /> Predefined Sections
+            </h5>
+            <div className="grid grid-cols-1 gap-2">
+              {PREDEFINED_SECTIONS.map((section) => (
+                <button
+                  key={section.id}
+                  onClick={() => handleSectionClick(section)}
+                  className="w-full p-2.5 border border-indigo-100 rounded-lg hover:border-indigo-400 hover:bg-indigo-50 transition-all text-left bg-white group"
+                >
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <div className="text-xs font-bold text-indigo-900 group-hover:text-indigo-700">{section.label}</div>
+                      <div className="text-[10px] text-indigo-400">{section.elements.length} components</div>
+                    </div>
+                    <div className="p-1 px-1.5 bg-indigo-50 rounded text-[9px] font-bold text-indigo-500 uppercase">Add All</div>
+                  </div>
+                </button>
+              ))}
+            </div>
+            <div className="h-px bg-gray-100 my-4" />
+          </div>
+        )}
+
+        <h5 className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-2">Individual Fields</h5>
 
         {/* Search */}
         <div className="relative mb-3">

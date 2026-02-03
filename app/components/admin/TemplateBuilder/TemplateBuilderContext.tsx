@@ -69,7 +69,8 @@ type TemplateAction =
   | { type: 'LOAD_TEMPLATE'; payload: CustomTemplateData }
   | { type: 'RESET_TEMPLATE' }
   | { type: 'SET_EDITOR_MODE'; payload: 'builder' | 'editor' }
-  | { type: 'SET_SAMPLE_CONTENT'; payload: any };
+  | { type: 'SET_SAMPLE_CONTENT'; payload: any }
+  | { type: 'UPDATE_PANEL_STYLES'; payload: { panelId: keyof CustomTemplateData['panels']; styles: any } };
 
 // Reducer
 const templateReducer = (state: TemplateBuilderState, action: TemplateAction): TemplateBuilderState => {
@@ -381,6 +382,28 @@ const templateReducer = (state: TemplateBuilderState, action: TemplateAction): T
         sampleContent: action.payload,
       };
 
+    case 'UPDATE_PANEL_STYLES': {
+      const newTemplate = {
+        ...state.template,
+        panels: {
+          ...state.template.panels,
+          [action.payload.panelId]: {
+            ...state.template.panels[action.payload.panelId],
+            styles: {
+              ...state.template.panels[action.payload.panelId].styles,
+              ...action.payload.styles,
+            },
+          },
+        },
+      };
+      return {
+        ...state,
+        template: newTemplate,
+        history: [...state.history.slice(0, state.historyIndex + 1), newTemplate],
+        historyIndex: state.historyIndex + 1,
+      };
+    }
+
     default:
       return state;
   }
@@ -415,6 +438,7 @@ interface TemplateBuilderContextType {
     saveTemplate: () => Promise<void>;
     setEditorMode: (mode: 'builder' | 'editor') => void;
     setSampleContent: (content: any) => void;
+    updatePanelStyles: (panelId: keyof CustomTemplateData['panels'], styles: any) => void;
   };
 }
 
@@ -582,6 +606,10 @@ export const TemplateBuilderProvider: React.FC<{ children: React.ReactNode; init
 
     setSampleContent: useCallback((content: any) => {
       dispatch({ type: 'SET_SAMPLE_CONTENT', payload: content });
+    }, []),
+
+    updatePanelStyles: useCallback((panelId: keyof CustomTemplateData['panels'], styles: any) => {
+      dispatch({ type: 'UPDATE_PANEL_STYLES', payload: { panelId, styles } });
     }, []),
 
     saveTemplate: useCallback(async () => {

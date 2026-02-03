@@ -73,8 +73,29 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
     if (!formData.accountNumber.trim()) {
       newErrors.accountNumber = "Account number is required";
     }
+    if (!/^\d+$/.test(formData.accountNumber.trim())) {
+      newErrors.accountNumber = "Account number must contain only digits";
+    }
     if (!formData.accountType.trim()) {
       newErrors.accountType = "Account type is required";
+    }
+    if (!formData.ifscCode.trim()) {
+      newErrors.ifscCode = "IFSC code is required";
+    } else if (!/^[A-Z]{4}0[A-Z0-9]{6}$/i.test(formData.ifscCode.trim())) {
+      newErrors.ifscCode = "IFSC code is invalid";
+    }
+    if (!formData.branchName.trim()) {
+      newErrors.branchName = "Branch name is required";
+    }
+    if (!formData.branchAddress.trim()) {
+      newErrors.branchAddress = "Branch address is required";
+    } else if (formData.branchAddress.trim().length < 5) {
+      newErrors.branchAddress = "Branch address must be at least 5 characters";
+    }
+    if (!formData.notes.trim()) {
+      newErrors.notes = "Notes is required";
+    } else if (formData.notes.trim().length < 2) {
+      newErrors.notes = "Notes must be at least 2 characters";
     }
 
     setErrors(newErrors);
@@ -200,18 +221,20 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <InputWithLabel
-                label="IFSC Code"
-                placeholder="Enter IFSC code (optional)"
+                label="IFSC Code *"
+                placeholder="Enter IFSC code"
                 value={formData.ifscCode}
                 onChange={(e) => handleInputChange("ifscCode", e.target.value)}
+                error={errors.ifscCode}
               />
             </div>
             <div>
               <InputWithLabel
-                label="Branch Name"
-                placeholder="Enter branch name (optional)"
+                label="Branch Name *"
+                placeholder="Enter branch name"
                 value={formData.branchName}
                 onChange={(e) => handleInputChange("branchName", e.target.value)}
+                error={errors.branchName}
               />
             </div>
           </div>
@@ -219,27 +242,36 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
           {/* Row 4: Branch Address (full width) */}
           <div>
             <InputWithLabel
-              label="Branch Address"
-              placeholder="Enter branch address (optional)"
+              label="Branch Address *"
+              placeholder="Enter branch address"
               value={formData.branchAddress}
               onChange={(e) =>
                 handleInputChange("branchAddress", e.target.value)
               }
+              error={errors.branchAddress}
             />
           </div>
 
           {/* Row 5: Notes (full width) */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
-              Notes (Optional)
+              Notes *
             </label>
             <textarea
               placeholder="Add any additional notes..."
               value={formData.notes}
               onChange={(e) => handleInputChange("notes", e.target.value)}
-              className="w-full px-4 py-3 bg-blue-50/40 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+              className={`w-full px-4 py-3 bg-blue-50/40 border ${
+                errors.notes ? "border-red-400" : "border-gray-200"
+              } rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none`}
               rows={3}
             />
+            {errors.notes && (
+              <p className="mt-1 text-sm text-red-600 flex items-center gap-1">
+                <AlertCircle className="w-4 h-4" />
+                {errors.notes}
+              </p>
+            )}
           </div>
           </div>
         </div>

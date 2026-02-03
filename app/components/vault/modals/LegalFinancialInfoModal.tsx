@@ -79,6 +79,28 @@ const LegalFinancialInfoModal: React.FC<LegalFinancialInfoModalProps> = ({
     if (!formData.title.trim()) {
       newErrors.title = "Title is required";
     }
+    if (!formData.documentDate) {
+      newErrors.documentDate = "Document date is required";
+    }
+    if (!formData.effectiveDate) {
+      newErrors.effectiveDate = "Effective date is required";
+    }
+    if (!formData.expirationDate) {
+      newErrors.expirationDate = "Expiration date is required";
+    }
+    if (!formData.attorneyName.trim()) {
+      newErrors.attorneyName = "Attorney name is required";
+    }
+    if (!formData.attorneyContact.trim()) {
+      newErrors.attorneyContact = "Attorney contact is required";
+    } else if (formData.attorneyContact.trim().length < 5) {
+      newErrors.attorneyContact = "Attorney contact must be at least 5 characters";
+    }
+    if (!formData.description.trim()) {
+      newErrors.description = "Description is required";
+    } else if (formData.description.trim().length < 2) {
+      newErrors.description = "Description must be at least 2 characters";
+    }
     if (!editingItem && !file) {
       newErrors.file = "File is required";
     }
@@ -102,27 +124,12 @@ const LegalFinancialInfoModal: React.FC<LegalFinancialInfoModalProps> = ({
 
       formDataToSend.append("category", formData.category);
       formDataToSend.append("title", formData.title);
-
-      if (formData.documentDate) {
-        formDataToSend.append("documentDate", formData.documentDate);
-      }
-      if (formData.effectiveDate) {
-        formDataToSend.append("effectiveDate", formData.effectiveDate);
-      }
-      if (formData.expirationDate) {
-        formDataToSend.append("expirationDate", formData.expirationDate);
-      }
-
-      if (formData.attorneyName) {
-        formDataToSend.append("attorneyName", formData.attorneyName);
-      }
-      if (formData.attorneyContact) {
-        formDataToSend.append("attorneyContact", formData.attorneyContact);
-      }
-
-      if (formData.description) {
-        formDataToSend.append("description", formData.description);
-      }
+      formDataToSend.append("documentDate", formData.documentDate);
+      formDataToSend.append("effectiveDate", formData.effectiveDate);
+      formDataToSend.append("expirationDate", formData.expirationDate);
+      formDataToSend.append("attorneyName", formData.attorneyName);
+      formDataToSend.append("attorneyContact", formData.attorneyContact);
+      formDataToSend.append("description", formData.description);
 
       const success = await onSubmit(formDataToSend);
       if (success) {
@@ -233,22 +240,24 @@ const LegalFinancialInfoModal: React.FC<LegalFinancialInfoModalProps> = ({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <InputWithLabel
-                label="Document Date"
+                label="Document Date *"
                 type="date"
                 value={formData.documentDate}
                 onChange={(e) =>
                   handleInputChange("documentDate", e.target.value)
                 }
+                error={errors.documentDate}
               />
             </div>
             <div>
               <InputWithLabel
-                label="Effective Date"
+                label="Effective Date *"
                 type="date"
                 value={formData.effectiveDate}
                 onChange={(e) =>
                   handleInputChange("effectiveDate", e.target.value)
                 }
+                error={errors.effectiveDate}
               />
             </div>
           </div>
@@ -256,12 +265,13 @@ const LegalFinancialInfoModal: React.FC<LegalFinancialInfoModalProps> = ({
           {/* Row 3: Expiration Date (full width) */}
           <div>
             <InputWithLabel
-              label="Expiration Date"
+              label="Expiration Date *"
               type="date"
               value={formData.expirationDate}
               onChange={(e) =>
                 handleInputChange("expirationDate", e.target.value)
               }
+              error={errors.expirationDate}
             />
           </div>
 
@@ -269,30 +279,32 @@ const LegalFinancialInfoModal: React.FC<LegalFinancialInfoModalProps> = ({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <InputWithLabel
-                label="Attorney Name"
+                label="Attorney Name *"
                 placeholder="Enter attorney name"
                 value={formData.attorneyName}
                 onChange={(e) =>
                   handleInputChange("attorneyName", e.target.value)
                 }
+                error={errors.attorneyName}
               />
             </div>
 
             <div>
               <InputWithLabel
-                label="Attorney Contact"
+                label="Attorney Contact *"
                 placeholder="Enter attorney contact"
                 value={formData.attorneyContact}
                 onChange={(e) =>
                   handleInputChange("attorneyContact", e.target.value)
                 }
+                error={errors.attorneyContact}
               />
             </div>
           </div>
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
-              Description (Optional)
+              Description *
             </label>
             <textarea
               placeholder="Add description..."
@@ -300,9 +312,17 @@ const LegalFinancialInfoModal: React.FC<LegalFinancialInfoModalProps> = ({
               onChange={(e) =>
                 handleInputChange("description", e.target.value)
               }
-              className="w-full px-4 py-3 bg-blue-50/40 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+              className={`w-full px-4 py-3 bg-blue-50/40 border ${
+                errors.description ? "border-red-400" : "border-gray-200"
+              } rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none`}
               rows={3}
             />
+            {errors.description && (
+              <p className="mt-1 text-sm text-red-600 flex items-center gap-1">
+                <AlertCircle className="w-4 h-4" />
+                {errors.description}
+              </p>
+            )}
           </div>
           </div>
         </div>

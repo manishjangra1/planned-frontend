@@ -103,11 +103,57 @@ const InsurancePolicyModal: React.FC<InsurancePolicyModalProps> = ({
     if (!formData.startDate) {
       newErrors.startDate = "Start date is required";
     }
+    if (!formData.endDate) {
+      newErrors.endDate = "End date is required";
+    }
     if (!formData.premiumAmount) {
       newErrors.premiumAmount = "Premium amount is required";
     }
     if (!formData.premiumFrequency) {
       newErrors.premiumFrequency = "Premium frequency is required";
+    }
+    if (!formData.coverageAmount) {
+      newErrors.coverageAmount = "Coverage amount is required";
+    }
+    if (!formData.agentName.trim()) {
+      newErrors.agentName = "Agent name is required";
+    }
+    if (!formData.agentContact.trim()) {
+      newErrors.agentContact = "Agent contact is required";
+    } else if (formData.agentContact.trim().length < 5) {
+      newErrors.agentContact = "Agent contact must be at least 5 characters";
+    }
+    if (!formData.notes.trim()) {
+      newErrors.notes = "Notes is required";
+    } else if (formData.notes.trim().length < 2) {
+      newErrors.notes = "Notes must be at least 2 characters";
+    }
+
+    if (!beneficiaries || beneficiaries.length < 1) {
+      newErrors.beneficiaries = "At least one beneficiary is required";
+    } else {
+      beneficiaries.forEach((b, index) => {
+        if (!b.name?.trim()) {
+          newErrors[`beneficiaries.${index}.name`] = "Name is required";
+        }
+        if (!b.relationship?.trim()) {
+          newErrors[`beneficiaries.${index}.relationship`] = "Relationship is required";
+        }
+        if (!b.dateOfBirth?.trim()) {
+          newErrors[`beneficiaries.${index}.dateOfBirth`] = "Date of birth is required";
+        }
+        if (!b.contactNumber?.trim()) {
+          newErrors[`beneficiaries.${index}.contactNumber`] = "Contact number is required";
+        }
+        if (!b.email?.trim()) {
+          newErrors[`beneficiaries.${index}.email`] = "Email is required";
+        } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(b.email.trim())) {
+          newErrors[`beneficiaries.${index}.email`] = "Email is invalid";
+        }
+        if (!b.address?.trim()) {
+          newErrors[`beneficiaries.${index}.address`] = "Address is required";
+        }
+      });
     }
 
     setErrors(newErrors);
@@ -124,10 +170,8 @@ const InsurancePolicyModal: React.FC<InsurancePolicyModalProps> = ({
       const payload = {
         ...formData,
         premiumAmount: parseFloat(formData.premiumAmount),
-        coverageAmount: formData.coverageAmount
-          ? parseFloat(formData.coverageAmount)
-          : undefined,
-        beneficiaries: beneficiaries.length > 0 ? beneficiaries : undefined,
+        coverageAmount: parseFloat(formData.coverageAmount),
+        beneficiaries,
       };
 
       const success = await onSubmit(payload);
@@ -281,10 +325,11 @@ const InsurancePolicyModal: React.FC<InsurancePolicyModalProps> = ({
             </div>
             <div>
               <InputWithLabel
-                label="End Date"
+                label="End Date *"
                 type="date"
                 value={formData.endDate}
                 onChange={(e) => handleInputChange("endDate", e.target.value)}
+                error={errors.endDate}
               />
             </div>
           </div>
@@ -335,21 +380,23 @@ const InsurancePolicyModal: React.FC<InsurancePolicyModalProps> = ({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <InputWithLabel
-                label="Coverage Amount"
+                label="Coverage Amount *"
                 type="number"
                 placeholder="Enter coverage amount"
                 value={formData.coverageAmount}
                 onChange={(e) =>
                   handleInputChange("coverageAmount", e.target.value)
                 }
+                error={errors.coverageAmount}
               />
             </div>
             <div>
               <InputWithLabel
-                label="Agent Name"
+                label="Agent Name *"
                 placeholder="Enter agent name"
                 value={formData.agentName}
                 onChange={(e) => handleInputChange("agentName", e.target.value)}
+                error={errors.agentName}
               />
             </div>
           </div>
@@ -357,12 +404,13 @@ const InsurancePolicyModal: React.FC<InsurancePolicyModalProps> = ({
           {/* Row 6: Agent Contact (full width) */}
           <div>
             <InputWithLabel
-              label="Agent Contact"
+              label="Agent Contact *"
               placeholder="Enter agent contact"
               value={formData.agentContact}
               onChange={(e) =>
                 handleInputChange("agentContact", e.target.value)
               }
+              error={errors.agentContact}
             />
           </div>
 
@@ -370,7 +418,7 @@ const InsurancePolicyModal: React.FC<InsurancePolicyModalProps> = ({
           <div className="border-t border-gray-200 pt-4">
             <div className="flex items-center justify-between mb-4">
               <h4 className="text-lg font-semibold text-gray-800">
-                Beneficiaries (Optional)
+                Beneficiaries *
               </h4>
               <Button
                 size="small"
@@ -382,6 +430,12 @@ const InsurancePolicyModal: React.FC<InsurancePolicyModalProps> = ({
                 Add Beneficiary
               </Button>
             </div>
+            {errors.beneficiaries && (
+              <p className="mb-3 text-sm text-red-600 flex items-center gap-1">
+                <AlertCircle className="w-4 h-4" />
+                {errors.beneficiaries}
+              </p>
+            )}
 
             {beneficiaries.map((beneficiary, index) => (
               <div
@@ -410,11 +464,12 @@ const InsurancePolicyModal: React.FC<InsurancePolicyModalProps> = ({
                       onChange={(e) =>
                         updateBeneficiary(index, "name", e.target.value)
                       }
+                      error={errors[`beneficiaries.${index}.name`]}
                     />
                   </div>
                   <div>
                     <InputWithLabel
-                      label="Relationship"
+                      label="Relationship *"
                       placeholder="e.g., Spouse, Child"
                       value={beneficiary.relationship || ""}
                       onChange={(e) =>
@@ -424,11 +479,12 @@ const InsurancePolicyModal: React.FC<InsurancePolicyModalProps> = ({
                           e.target.value
                         )
                       }
+                      error={errors[`beneficiaries.${index}.relationship`]}
                     />
                   </div>
                   <div>
                     <InputWithLabel
-                      label="Date of Birth"
+                      label="Date of Birth *"
                       type="date"
                       value={beneficiary.dateOfBirth || ""}
                       onChange={(e) =>
@@ -438,11 +494,12 @@ const InsurancePolicyModal: React.FC<InsurancePolicyModalProps> = ({
                           e.target.value
                         )
                       }
+                      error={errors[`beneficiaries.${index}.dateOfBirth`]}
                     />
                   </div>
                   <div>
                     <InputWithLabel
-                      label="Contact Number"
+                      label="Contact Number *"
                       placeholder="Enter contact number"
                       value={beneficiary.contactNumber || ""}
                       onChange={(e) =>
@@ -452,27 +509,30 @@ const InsurancePolicyModal: React.FC<InsurancePolicyModalProps> = ({
                           e.target.value
                         )
                       }
+                      error={errors[`beneficiaries.${index}.contactNumber`]}
                     />
                   </div>
                   <div>
                     <InputWithLabel
-                      label="Email"
+                      label="Email *"
                       type="email"
                       placeholder="Enter email"
                       value={beneficiary.email || ""}
                       onChange={(e) =>
                         updateBeneficiary(index, "email", e.target.value)
                       }
+                      error={errors[`beneficiaries.${index}.email`]}
                     />
                   </div>
                   <div>
                     <InputWithLabel
-                      label="Address"
+                      label="Address *"
                       placeholder="Enter address"
                       value={beneficiary.address || ""}
                       onChange={(e) =>
                         updateBeneficiary(index, "address", e.target.value)
                       }
+                      error={errors[`beneficiaries.${index}.address`]}
                     />
                   </div>
                 </div>
@@ -482,15 +542,23 @@ const InsurancePolicyModal: React.FC<InsurancePolicyModalProps> = ({
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
-              Notes (Optional)
+              Notes *
             </label>
             <textarea
               placeholder="Add any additional notes..."
               value={formData.notes}
               onChange={(e) => handleInputChange("notes", e.target.value)}
-              className="w-full px-4 py-3 bg-blue-50/40 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+              className={`w-full px-4 py-3 bg-blue-50/40 border ${
+                errors.notes ? "border-red-400" : "border-gray-200"
+              } rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none`}
               rows={3}
             />
+            {errors.notes && (
+              <p className="mt-1 text-sm text-red-600 flex items-center gap-1">
+                <AlertCircle className="w-4 h-4" />
+                {errors.notes}
+              </p>
+            )}
           </div>
           </div>
         </div>

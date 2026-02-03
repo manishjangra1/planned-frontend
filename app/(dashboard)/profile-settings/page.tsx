@@ -101,6 +101,12 @@ const ProfileSettings: React.FC = () => {
   };
 
   const handleUploadImage = async (image: File, isBannerUpload: boolean = false) => {
+    // For banner uploads, enforce a single-banner rule
+    if (isBannerUpload && bannerImages.length >= 1) {
+      toast.error('Only one banner image is allowed. Please remove the existing banner before uploading a new one.');
+      return;
+    }
+
     const MAX_FILE_SIZE_MB = 10;
     const fileSizeMB = image.size / (1024 * 1024);
 
@@ -138,13 +144,8 @@ const ProfileSettings: React.FC = () => {
         await getAllImages();
 
         if (isBannerUpload) {
-          setBannerImages((prev) => {
-            if (prev.length >= 5) {
-              toast.error('Maximum 5 banner images allowed');
-              return prev;
-            }
-            return [...prev, uploaded._id];
-          });
+          // Always keep only one banner image (the most recently uploaded)
+          setBannerImages([uploaded._id]);
         } else {
           // 👇 Update profile image ID + URL directly after upload
           setProfileData((prev) => ({ ...prev, profileImageId: uploaded._id }));
@@ -270,12 +271,13 @@ const ProfileSettings: React.FC = () => {
     }
   };
   const handleBannerSelection = (imageId: string) => {
+    // Toggle selection, but ensure at most one banner image is selected
     if (bannerImages.includes(imageId)) {
-      setBannerImages((prev) => prev.filter((id) => id !== imageId));
-    } else if (bannerImages.length < 5) {
-      setBannerImages((prev) => [...prev, imageId]);
+      // Deselect if already selected
+      setBannerImages([]);
     } else {
-      toast.error('Maximum 5 banner images allowed');
+      // Replace any existing selection with the new one
+      setBannerImages([imageId]);
     }
   };
   const handleRemoveProfilePicture = () => {
@@ -345,6 +347,22 @@ const ProfileSettings: React.FC = () => {
                       Manage your personal information and profile appearance
                     </p>
                   </div>
+                  {/* Header Action Button */}
+                  <motion.button
+                    whileHover={{
+                      scale: 1.05,
+                      boxShadow: "0 20px 40px rgba(66, 85, 134, 0.3)"
+                    }}
+                    whileTap={{ scale: 0.95 }}
+                    onClick={() => {
+                      if (!validatePhone()) return;
+                      handleUpdateProfile();
+                    }}
+                    className="flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-xl font-bold shadow-lg hover:shadow-xl hover:scale-105 hover:[box-shadow:-1px_-1px_0_#000,0px_1px_0_#000,1px_0px_0_#000,-1px_3px_0_#000,0px_5px_0_#000] transition-all duration-300 text-sm sm:text-base min-h-[44px] touch-manipulation"
+                  >
+                    <Save size={16} className="sm:w-[18px] sm:h-[18px]" />
+                    Save Changes
+                  </motion.button>
                 </div>
               </div>
             </motion.div>
@@ -429,37 +447,7 @@ const ProfileSettings: React.FC = () => {
                     />
                   </motion.div>
 
-                  {/* Action Buttons */}
-                  <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.4 }}
-                    className="flex flex-col sm:flex-row justify-end gap-3 sm:gap-4 mt-8 sm:mt-10 pt-6 sm:pt-8 border-t border-gray-200"
-                  >
-                    <motion.button
-                      whileHover={{ scale: 1.05 }}
-                      whileTap={{ scale: 0.95 }}
-                      className="flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 text-gray-600 bg-white/60 border border-white/30 rounded-xl font-medium hover:bg-white/80 transition-all duration-300 text-sm sm:text-base min-h-[44px] touch-manipulation"
-                    >
-                      {/* <X size={16} className="sm:w-[18px] sm:h-[18px]" />
-                      Cancel */}
-                    </motion.button>
-                    <motion.button
-                      whileHover={{
-                        scale: 1.05,
-                        boxShadow: "0 20px 40px rgba(66, 85, 134, 0.3)"
-                      }}
-                      whileTap={{ scale: 0.95 }}
-                      onClick={() => {
-                        if (!validatePhone()) return;
-                        handleUpdateProfile();
-                      }}
-                      className="flex items-center justify-center gap-2 px-6 sm:px-8 py-2.5 sm:py-3 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-xl font-bold shadow-lg hover:shadow-xl hover:scale-105 hover:[box-shadow:-1px_-1px_0_#000,0px_1px_0_#000,1px_0px_0_#000,-1px_3px_0_#000,0px_5px_0_#000] transition-all duration-300 text-sm sm:text-base min-h-[44px] touch-manipulation"
-                    >
-                      <Save size={16} className="sm:w-[18px] sm:h-[18px]" />
-                      Save Changes
-                    </motion.button>
-                  </motion.div>
+                  {/* Action Buttons - Removed bottom Save, now in header */}
                 </div>
               </motion.div>
             </div>

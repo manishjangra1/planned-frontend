@@ -69,9 +69,29 @@ const PropertyDocumentModal: React.FC<PropertyDocumentModalProps> = ({
     }
     if (!formData.propertyAddress.trim()) {
       newErrors.propertyAddress = "Property address is required";
+    } else if (formData.propertyAddress.trim().length < 5) {
+      newErrors.propertyAddress = "Property address must be at least 5 characters";
     }
     if (!formData.documentType.trim()) {
       newErrors.documentType = "Document type is required";
+    }
+    if (!formData.description.trim()) {
+      newErrors.description = "Description is required";
+    } else if (formData.description.trim().length < 2) {
+      newErrors.description = "Description must be at least 2 characters";
+    }
+    if (!formData.purchaseDate) {
+      newErrors.purchaseDate = "Purchase date is required";
+    }
+    if (!formData.purchasePrice.trim()) {
+      newErrors.purchasePrice = "Purchase price is required";
+    } else if (!/^\d+$/.test(formData.purchasePrice.trim())) {
+      newErrors.purchasePrice = "Purchase price must contain only digits";
+    }
+    if (!formData.currentValue.trim()) {
+      newErrors.currentValue = "Current value is required";
+    } else if (!/^\d+$/.test(formData.currentValue.trim())) {
+      newErrors.currentValue = "Current value must contain only digits";
     }
     if (!editingItem && !file) {
       newErrors.file = "File is required";
@@ -97,20 +117,11 @@ const PropertyDocumentModal: React.FC<PropertyDocumentModalProps> = ({
       formDataToSend.append("propertyType", formData.propertyType);
       formDataToSend.append("propertyAddress", formData.propertyAddress);
       formDataToSend.append("documentType", formData.documentType);
+      formDataToSend.append("description", formData.description);
+      formDataToSend.append("purchaseDate", formData.purchaseDate);
+      formDataToSend.append("purchasePrice", formData.purchasePrice);
+      formDataToSend.append("currentValue", formData.currentValue);
       
-      if (formData.description) {
-        formDataToSend.append("description", formData.description);
-      }
-      if (formData.purchaseDate) {
-        formDataToSend.append("purchaseDate", formData.purchaseDate);
-      }
-      if (formData.purchasePrice) {
-        formDataToSend.append("purchasePrice", formData.purchasePrice);
-      }
-      if (formData.currentValue) {
-        formDataToSend.append("currentValue", formData.currentValue);
-      }
-
       const success = await onSubmit(formDataToSend);
       if (success) {
         onClose();
@@ -244,11 +255,12 @@ const PropertyDocumentModal: React.FC<PropertyDocumentModalProps> = ({
             </div>
             <div>
               <InputWithLabel
-                label="Current Value"
+                label="Current Value *"
                 type="number"
                 placeholder="Enter current value"
                 value={formData.currentValue}
                 onChange={(e) => handleInputChange("currentValue", e.target.value)}
+                error={errors.currentValue}
               />
             </div>
           </div>
@@ -257,21 +269,23 @@ const PropertyDocumentModal: React.FC<PropertyDocumentModalProps> = ({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <InputWithLabel
-                label="Purchase Date"
+                label="Purchase Date *"
                 type="date"
                 value={formData.purchaseDate}
                 onChange={(e) => handleInputChange("purchaseDate", e.target.value)}
+                error={errors.purchaseDate}
               />
             </div>
             <div>
               <InputWithLabel
-                label="Purchase Price"
+                label="Purchase Price *"
                 type="number"
                 placeholder="Enter purchase price"
                 value={formData.purchasePrice}
                 onChange={(e) =>
                   handleInputChange("purchasePrice", e.target.value)
                 }
+                error={errors.purchasePrice}
               />
             </div>
           </div>
@@ -279,15 +293,23 @@ const PropertyDocumentModal: React.FC<PropertyDocumentModalProps> = ({
           {/* Row 4: Description (full width) */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
-              Description (Optional)
+              Description *
             </label>
             <textarea
               placeholder="Add description..."
               value={formData.description}
               onChange={(e) => handleInputChange("description", e.target.value)}
-              className="w-full px-4 py-3 bg-blue-50/40 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+              className={`w-full px-4 py-3 bg-blue-50/40 border ${
+                errors.description ? "border-red-400" : "border-gray-200"
+              } rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none`}
               rows={3}
             />
+            {errors.description && (
+              <p className="mt-1 text-sm text-red-600 flex items-center gap-1">
+                <AlertCircle className="w-4 h-4" />
+                {errors.description}
+              </p>
+            )}
           </div>
           </div>
         </div>

@@ -76,6 +76,31 @@ const HealthcareDirectiveModal: React.FC<HealthcareDirectiveModalProps> = ({
     if (!formData.title.trim()) {
       newErrors.title = "Title is required";
     }
+    if (!formData.effectiveDate) {
+      newErrors.effectiveDate = "Effective date is required";
+    }
+    if (!formData.expirationDate) {
+      newErrors.expirationDate = "Expiration date is required";
+    }
+    if (!formData.healthcareAgentName.trim()) {
+      newErrors.healthcareAgentName = "Healthcare agent name is required";
+    }
+    if (!formData.healthcareAgentRelationship.trim()) {
+      newErrors.healthcareAgentRelationship = "Healthcare agent relationship is required";
+    }
+    if (!formData.healthcareAgentContact.trim()) {
+      newErrors.healthcareAgentContact = "Healthcare agent contact number is required";
+    }
+    if (!formData.healthcareAgentEmail.trim()) {
+      newErrors.healthcareAgentEmail = "Healthcare agent email is required";
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.healthcareAgentEmail.trim())) {
+      newErrors.healthcareAgentEmail = "Healthcare agent email is invalid";
+    }
+    if (!formData.description.trim()) {
+      newErrors.description = "Description is required";
+    } else if (formData.description.trim().length < 2) {
+      newErrors.description = "Description must be at least 2 characters";
+    }
     if (!editingItem && !file) {
       newErrors.file = "File is required";
     }
@@ -99,35 +124,17 @@ const HealthcareDirectiveModal: React.FC<HealthcareDirectiveModalProps> = ({
 
       formDataToSend.append("directiveType", formData.directiveType);
       formDataToSend.append("title", formData.title);
+      formDataToSend.append("effectiveDate", formData.effectiveDate);
+      formDataToSend.append("expirationDate", formData.expirationDate);
 
-      if (formData.effectiveDate) {
-        formDataToSend.append("effectiveDate", formData.effectiveDate);
-      }
-      if (formData.expirationDate) {
-        formDataToSend.append("expirationDate", formData.expirationDate);
-      }
-
-      if (
-        formData.healthcareAgentName ||
-        formData.healthcareAgentRelationship ||
-        formData.healthcareAgentContact ||
-        formData.healthcareAgentEmail
-      ) {
-        const healthcareAgent = {
-          name: formData.healthcareAgentName,
-          relationship: formData.healthcareAgentRelationship,
-          contactNumber: formData.healthcareAgentContact,
-          email: formData.healthcareAgentEmail,
-        };
-        formDataToSend.append(
-          "healthcareAgent",
-          JSON.stringify(healthcareAgent)
-        );
-      }
-
-      if (formData.description) {
-        formDataToSend.append("description", formData.description);
-      }
+      const healthcareAgent = {
+        name: formData.healthcareAgentName,
+        relationship: formData.healthcareAgentRelationship,
+        contactNumber: formData.healthcareAgentContact,
+        email: formData.healthcareAgentEmail,
+      };
+      formDataToSend.append("healthcareAgent", JSON.stringify(healthcareAgent));
+      formDataToSend.append("description", formData.description);
 
       const success = await onSubmit(formDataToSend);
       if (success) {
@@ -238,46 +245,49 @@ const HealthcareDirectiveModal: React.FC<HealthcareDirectiveModalProps> = ({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <InputWithLabel
-                label="Effective Date"
+                label="Effective Date *"
                 type="date"
                 value={formData.effectiveDate}
                 onChange={(e) =>
                   handleInputChange("effectiveDate", e.target.value)
                 }
+                error={errors.effectiveDate}
               />
             </div>
 
             <div>
               <InputWithLabel
-                label="Expiration Date"
+                label="Expiration Date *"
                 type="date"
                 value={formData.expirationDate}
                 onChange={(e) =>
                   handleInputChange("expirationDate", e.target.value)
                 }
+                error={errors.expirationDate}
               />
             </div>
           </div>
 
           <div className="border-t border-gray-200 pt-4">
             <h4 className="text-lg font-semibold text-gray-800 mb-4">
-              Healthcare Agent (Optional)
+              Healthcare Agent
             </h4>
             <div className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <InputWithLabel
-                    label="Name"
+                    label="Name *"
                     placeholder="Enter agent name"
                     value={formData.healthcareAgentName}
                     onChange={(e) =>
                       handleInputChange("healthcareAgentName", e.target.value)
                     }
+                    error={errors.healthcareAgentName}
                   />
                 </div>
                 <div>
                   <InputWithLabel
-                    label="Relationship"
+                    label="Relationship *"
                     placeholder="e.g., Spouse, Family Member"
                     value={formData.healthcareAgentRelationship}
                     onChange={(e) =>
@@ -286,13 +296,14 @@ const HealthcareDirectiveModal: React.FC<HealthcareDirectiveModalProps> = ({
                         e.target.value
                       )
                     }
+                    error={errors.healthcareAgentRelationship}
                   />
                 </div>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <InputWithLabel
-                    label="Contact Number"
+                    label="Contact Number *"
                     placeholder="Enter contact number"
                     value={formData.healthcareAgentContact}
                     onChange={(e) =>
@@ -301,11 +312,12 @@ const HealthcareDirectiveModal: React.FC<HealthcareDirectiveModalProps> = ({
                         e.target.value
                       )
                     }
+                    error={errors.healthcareAgentContact}
                   />
                 </div>
                 <div>
                   <InputWithLabel
-                    label="Email"
+                    label="Email *"
                     type="email"
                     placeholder="Enter email"
                     value={formData.healthcareAgentEmail}
@@ -315,6 +327,7 @@ const HealthcareDirectiveModal: React.FC<HealthcareDirectiveModalProps> = ({
                         e.target.value
                       )
                     }
+                    error={errors.healthcareAgentEmail}
                   />
                 </div>
               </div>
@@ -323,7 +336,7 @@ const HealthcareDirectiveModal: React.FC<HealthcareDirectiveModalProps> = ({
 
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
-              Description (Optional)
+              Description *
             </label>
             <textarea
               placeholder="Add description..."
@@ -331,9 +344,17 @@ const HealthcareDirectiveModal: React.FC<HealthcareDirectiveModalProps> = ({
               onChange={(e) =>
                 handleInputChange("description", e.target.value)
               }
-              className="w-full px-4 py-3 bg-blue-50/40 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+              className={`w-full px-4 py-3 bg-blue-50/40 border ${
+                errors.description ? "border-red-400" : "border-gray-200"
+              } rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none`}
               rows={3}
             />
+            {errors.description && (
+              <p className="mt-1 text-sm text-red-600 flex items-center gap-1">
+                <AlertCircle className="w-4 h-4" />
+                {errors.description}
+              </p>
+            )}
           </div>
           </div>
         </div>

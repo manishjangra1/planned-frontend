@@ -412,7 +412,7 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
                       </button>
                     </Tooltip>
 
-                    <Tooltip title="Reset">
+                    {/* <Tooltip title="Reset">
                       <button
                         onClick={handleResetZoom}
                         className="p-2 text-white hover:bg-white/20 rounded-lg transition-colors"
@@ -420,16 +420,10 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
                       >
                         <Maximize2 className="w-5 h-5" />
                       </button>
-                    </Tooltip>
+                    </Tooltip> */}
                   </div>
                 )}
 
-                {/* Slide Title */}
-                {slides[currentSlide]?.title && (
-                  <div className="absolute top-4 left-4 bg-black/50 backdrop-blur-md px-4 py-2 rounded-lg">
-                    <p className="text-white font-medium">{slides[currentSlide].title}</p>
-                  </div>
-                )}
               </>
             )}
           </div>

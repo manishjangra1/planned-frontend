@@ -229,8 +229,9 @@ const SlideshowPage: React.FC = () => {
   };
 
   const handleViewSlideshow = () => {
+    // Open full preview and stop inline slideshow/audio to avoid double playback
     setShowPreviewModal(true);
-    setIsPlaying(true);
+    setIsPlaying(false);
   };
 
   const deleteSlide = (index: number) => {
@@ -604,7 +605,7 @@ const SlideshowPage: React.FC = () => {
 
         {/* Stats Cards */}
         {slideshowId && (
-          <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4 mt-4 sm:mt-6">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mt-4 sm:mt-6">
             <div className="bg-white rounded-lg sm:rounded-xl border border-gray-200 p-3 sm:p-4 hover:shadow-md transition-all">
               <div className="flex items-center justify-between">
                 <div>
@@ -613,18 +614,6 @@ const SlideshowPage: React.FC = () => {
                 </div>
                 <div className="p-2 rounded-lg bg-blue-50">
                   <Image className="w-4 h-4 sm:w-5 sm:h-5 text-[#4A90E2]" />
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-white rounded-lg sm:rounded-xl border border-gray-200 p-3 sm:p-4 hover:shadow-md transition-all">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-xs text-gray-500 uppercase tracking-wider font-medium">Videos</p>
-                  <p className="text-lg sm:text-2xl font-bold text-gray-900 mt-1">{stats.videoCount}</p>
-                </div>
-                <div className="p-2 rounded-lg bg-green-50">
-                  <Film className="w-4 h-4 sm:w-5 sm:h-5 text-green-500" />
                 </div>
               </div>
             </div>
@@ -764,13 +753,13 @@ const SlideshowPage: React.FC = () => {
                     </div>
 
                     <div className="flex items-center gap-1">
-                      <button
+                      {/* <button
                         onClick={handleShareSlideshow}
                         className="p-2 bg-white border border-gray-200 rounded-lg hover:shadow-md transition-all duration-200"
                         aria-label="Share"
                       >
                         <Share2 className="w-4 h-4 text-[#425586]" />
-                      </button>
+                      </button> */}
 
                       <button
                         onClick={handleDownloadSlideshow}

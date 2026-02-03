@@ -93,6 +93,15 @@ const CreateSlideshowModal: React.FC<CreateSlideshowModalProps> = ({
       toast.error('Only images and text can be added as slides');
       return;
     }
+
+    // Toggle off (unselect) if already selected
+    if (slideshowData.mediaIds.some((e) => e._id === item._id)) {
+      setSlideshowData((prev) => ({
+        ...prev,
+        mediaIds: prev.mediaIds.filter((e) => e._id !== item._id),
+      }));
+      return;
+    }
     
     if (slideshowData.mediaIds.length >= 20) {
       toast.error('You can only add up to 20 slides');
@@ -111,13 +120,13 @@ const CreateSlideshowModal: React.FC<CreateSlideshowModalProps> = ({
       }
     }
 
-    // If it's an image and not already selected, show text input dialog
-    if (item.fileType === 'image' && !slideshowData.mediaIds.some((e) => e._id === item._id)) {
+    // If it's an image, show text input dialog (optional)
+    if (item.fileType === 'image') {
       setSelectedImageForText(item);
       setSlideText('');
       setShowTextInput(true);
     } else {
-      // For text items or if already selected, add directly
+      // For text items, add directly
       handleAddSlide(item);
     }
   };

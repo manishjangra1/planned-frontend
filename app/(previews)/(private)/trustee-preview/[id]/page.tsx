@@ -18,6 +18,7 @@ import { toast } from "sonner"
 import { memorialMessageService, type MemorialMessage } from "@/app/services/memorialMessageService"
 import dynamic from 'next/dynamic'
 import { urlService } from '@/app/utils/urlService'
+import LazyImg from '@/app/components/shared/LazyImg'
 
 // Dynamically import QRCode to avoid SSR issues
 const QRCode = dynamic(() => import('react-qr-code'), { 
@@ -54,7 +55,7 @@ const DateInfo = ({
 const PostCard = ({ post, profileData }: { post: any, profileData: any }) => (
   <div className="bg-[#E6E8EE24] border border-[#EFEFEF] rounded-lg sm:rounded-xl shadow p-3 sm:p-4 space-y-3 sm:space-y-4 hover:shadow-[lightgrey_1px_13px_27px_-5px,lightgrey_1px_8px_16px_-8px]">
     <div className="flex items-start gap-2 sm:gap-3">
-      <img src={profileData?.profileImage?.downloadUrl} alt="avatar" className="w-8 h-8 sm:w-10 sm:h-10 rounded-full object-cover" />
+      <LazyImg src={profileData?.profileImage?.downloadUrl} alt="avatar" className="w-8 h-8 sm:w-10 sm:h-10 rounded-full object-cover" />
       <div>
         <p className="text-sm sm:text-base text-black font-semibold [overflow-wrap:anywhere] line-clamp-2 float-left flex flex-wrap gap-1 mb-1 sm:mb-2">
           {post.name}{" "}
@@ -70,7 +71,7 @@ const PostCard = ({ post, profileData }: { post: any, profileData: any }) => (
     {post.title && <h3 className="font-bold font-custom-sans text-sm sm:text-base text-black">{post.title}</h3>}
     <p className="text-[#0F1419] text-sm sm:text-base font-custom-sans whitespace-pre-line">{post.textContent}</p>
 
-    {post.image && <img src={post.image || "/placeholder.svg"} alt="post" className="w-full h-auto rounded-lg" />}
+    {post.image && <LazyImg src={post.image || "/placeholder.svg"} alt="post" className="w-full h-auto rounded-lg" />}
 
   </div>
 )
@@ -211,7 +212,7 @@ const MediaPopup = ({
               className="w-full h-full object-contain"
             />
           ) : (
-            <img
+            <LazyImg
               src={mediaItems[currentIndex]}
               alt={`Media ${currentIndex + 1}`}
               className="w-full h-full object-contain"
@@ -925,7 +926,7 @@ export default function MemorialPage() {
           <>
             <div className="grid grid-cols-1 lg:grid-cols-[60%_40%] gap-3 sm:gap-4 mb-4 sm:mb-6">
               <div className="w-full" onDoubleClick={() => openPopup("image", 0)}>
-                <img
+                <LazyImg
                   src={
                     galleryData.filter((item: any) => item?.fileType === "image")[0]?.downloadUrl ||
                     "/placeholder.svg"
@@ -940,7 +941,7 @@ export default function MemorialPage() {
                   .slice(1, 7)
                   .map((item, idx) => (
                     <div key={`gallery-top-${idx + 1}`} onDoubleClick={() => openPopup("image", idx + 1)}>
-                      <img
+                      <LazyImg
                         src={item?.downloadUrl}
                         alt={`Gallery Image ${idx + 2}`}
                         className="w-full h-24 sm:h-32 md:h-40 lg:h-48 object-cover rounded-lg sm:rounded-xl shadow-lg transform transition duration-300 hover:scale-105 hover:shadow-xl"
@@ -955,7 +956,7 @@ export default function MemorialPage() {
                 .slice(7)
                 .map((src, idx) => (
                   <div key={`gallery-bottom-${idx + 7}`} onDoubleClick={() => openPopup("image", idx + 7)}>
-                    <img
+                    <LazyImg
                       src={src.downloadUrl || "/placeholder.svg"}
                       alt={`Gallery Image ${idx + 8}`}
                       className="w-full h-24 sm:h-32 md:h-40 lg:h-48 xl:h-56 object-cover rounded-lg sm:rounded-xl shadow-lg transform transition duration-300 hover:scale-105 hover:shadow-xl"
@@ -1142,7 +1143,7 @@ export default function MemorialPage() {
                   <div className="absolute -inset-1 bg-gradient-to-r from-[#425586] to-[#7B68EE] rounded-full blur opacity-75 group-hover:opacity-100 transition duration-1000 group-hover:duration-200"></div>
                   <div className="relative w-24 h-24 sm:w-32 sm:h-32 md:w-36 md:h-36 lg:w-44 lg:h-44 rounded-full border-2 sm:border-4 border-white shadow-2xl overflow-hidden bg-white">
                     {(profileData?.profileImage?.downloadUrl || profileData?.profile?.avatar) ? (
-                      <img 
+                      <LazyImg 
                         src={profileData?.profileImage?.downloadUrl || profileData?.profile?.avatar}
                         alt={profileData?.name}
                         className="w-full h-full object-cover"

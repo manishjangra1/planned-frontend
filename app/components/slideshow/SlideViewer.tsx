@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import AudioPlayer from './AudioPlayer';
 import { Tooltip } from '@mui/material';
+import LazyImg from '@/app/components/shared/LazyImg';
 
 interface SlideViewerProps {
   slides: any[];
@@ -92,13 +93,13 @@ const ImageWithTextSlide: React.FC<ImageWithTextSlideProps & { textBackgroundCol
   return (
     <div className="w-full h-full flex min-h-0 rounded-2xl overflow-hidden bg-black">
       <div className="relative flex-[0_0_70%] h-full">
-        {imageLoading && (
+        {/* {imageLoading && (
           <div className="absolute inset-0 flex items-center justify-center z-10 bg-black/40">
             <div className="animate-spin rounded-full h-12 w-12 border-4 border-white/30 border-t-transparent" />
           </div>
-        )}
+        )} */}
 
-        <img
+        <LazyImg
           ref={imageRef}
           src={imageUrl}
           alt={alt}
@@ -313,7 +314,7 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
                         textBackgroundColor={textBackgroundColor}
                       />
                     ) : (
-                      <img
+                      <LazyImg
                         ref={imageRef}
                         src={slides[currentSlide]?.downloadUrl}
                         alt={slides[currentSlide]?.title || 'Slide'}
@@ -444,7 +445,7 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
                   }`}
               >
                 {slide.fileType === 'image' && (
-                  <img
+                  <LazyImg
                     src={slide.downloadUrl}
                     alt={slide.title || `Slide ${index + 1}`}
                     className="w-full h-full object-cover"
@@ -494,7 +495,7 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
                   }`}
               >
                 {slide.fileType === 'image' && (
-                  <img
+                  <LazyImg
                     src={slide.downloadUrl}
                     alt={slide.title || `Slide ${index + 1}`}
                     className="w-full h-full object-cover"

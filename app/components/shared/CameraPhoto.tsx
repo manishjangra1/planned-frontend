@@ -2,6 +2,7 @@ import React, { useRef, useState, useCallback } from 'react';
 import Webcam from 'react-webcam';
 import { Camera, Check, Download } from 'lucide-react';
 import Button from '../ui/Button';
+import LazyImg from '@/app/components/shared/LazyImg';
 
 const ImageCapture = ({ setOpenCaptureType, setCapturedFile }: CaptureMediaTypes) => {
     const webcamRef = useRef(null);
@@ -53,7 +54,7 @@ const ImageCapture = ({ setOpenCaptureType, setCapturedFile }: CaptureMediaTypes
                                 className="w-full h-full object-cover"
                             />
                         ) : (
-                            <img src={capturedImage} alt="Captured" className="w-full h-full object-cover" />
+                            <LazyImg src={capturedImage} alt="Captured" className="w-full h-full object-cover" />
                         )}
                     </div>
 

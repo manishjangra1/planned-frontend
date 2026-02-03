@@ -221,7 +221,7 @@ export const adminItems: SidebarItem[] = [
     id: "manage_templates",
     label: "Manage Templates",
     icon: LayoutDashboard,
-    url: "/template-builder",
+    url: "/manage-templates",
   },
   { id: "manage_gallery", label: "Gallery", icon: Images, url: "/gallery" },
   {

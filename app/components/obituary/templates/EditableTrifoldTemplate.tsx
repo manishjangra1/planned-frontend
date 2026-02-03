@@ -2,6 +2,7 @@
 
 import React, { useState, useCallback } from 'react';
 import { TrifoldTemplateType, TRIFOLD_TEMPLATES, TrifoldTemplateConfig } from './trifoldTemplates';
+import { TrifoldGlobalStyles } from './TrifoldTemplateRenderer';
 import EditableClassicLayout from './layouts/EditableClassicLayout';
 import { TrifoldLayoutProps } from './layouts/types';
 import { urlService } from '@/app/utils/urlService';
@@ -159,6 +160,7 @@ const EditableTrifoldTemplate: React.FC<EditableTrifoldTemplateProps> = ({
 
   return (
     <div className="relative">
+      <TrifoldGlobalStyles />
       <div className="editable-template-container">
         {editableLayout}
       </div>

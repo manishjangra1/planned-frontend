@@ -57,6 +57,11 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
   // This ensures every editable field has the exact same width across all sections and pages
   const UNIVERSAL_FIELD_WIDTH = '100%'; // All fields everywhere use 100% of container
 
+  // Fixed dimensions to match custom templates (Ensures consistency)
+  const PANEL_WIDTH = 366;
+  const PANEL_HEIGHT = 850;
+  const TOTAL_WIDTH = PANEL_WIDTH * 3;
+
   // Set up drag and drop sensors with activation constraints
   // Optimized for smooth dragging performance (Canva-like smoothness)
   const sensors = useSensors(
@@ -335,18 +340,24 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
       {/* OUTSIDE PANELS */}
       {showOutside && (
         <div 
-          className="print-container trifold-outside-panel trifold-responsive mx-auto mb-8" 
+          className="print-container trifold-outside-panel trifold-responsive mx-auto mb-8 trifold-page-container" 
           style={{ 
             backgroundColor: config?.colorScheme?.background || '#ffffff',
-            boxShadow: '0 20px 60px rgba(0,0,0,0.15), 0 0 1px rgba(0,0,0,0.1)' 
+            boxShadow: '0 20px 60px rgba(0,0,0,0.15), 0 0 1px rgba(0,0,0,0.1)',
+            width: `${TOTAL_WIDTH}px`,
+            height: `${PANEL_HEIGHT}px`,
+            minWidth: `${TOTAL_WIDTH}px`,
+            minHeight: `${PANEL_HEIGHT}px`,
+            overflow: 'hidden',
+            position: 'relative'
           }}
         >
-          <div className="trifold-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', height: '100%', width: '100%' }}>
+          <div className="trifold-grid" style={{ display: 'grid', gridTemplateColumns: `${PANEL_WIDTH}px ${PANEL_WIDTH}px ${PANEL_WIDTH}px`, height: '100%', width: '100%' }}>
             {/* Panel 1 - Left (Back Cover) */}
             <div 
               className="trifold-panel" 
               style={{ 
-                padding: '0.58in 0.48in', 
+                padding: '0.4in 0.35in', // Slightly reduced padding to better fit fixed height
                 background: (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender')
                   ? config.colorScheme.background
                   : adaptiveColors.cardBg,
@@ -356,7 +367,9 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                 flexDirection: 'column',
                 justifyContent: 'center',
                 alignItems: 'center',
-                textAlign: 'center'
+                textAlign: 'center',
+                height: '100%',
+                overflow: 'hidden'
               }}
             >
               <div style={{ width: '100%', maxWidth: '90%' }}>
@@ -542,14 +555,16 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
             <div 
               className="trifold-panel" 
               style={{ 
-                padding: '0.58in 0.48in', 
+                padding: '0.4in 0.35in', // Slightly reduced padding to better fit fixed height
                 backgroundColor: (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender')
                   ? config.colorScheme.background
                   : adaptiveColors.cardBg, 
                 borderRight: `1px solid ${adaptiveColors.border}`,
                 display: 'flex',
                 flexDirection: 'column',
-                justifyContent: 'flex-start'
+                justifyContent: 'flex-start',
+                height: '100%',
+                overflow: 'hidden'
               }}
             >
               {(() => {
@@ -1100,7 +1115,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
             <div 
               className="trifold-panel" 
               style={{ 
-                padding: '0.58in 0.48in', 
+                padding: '0.4in 0.3in', // Slightly reduced padding for fixed height
                 background: backgroundColor 
                   ? backgroundColor  // Use exact color as entered
                   : (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender')
@@ -1112,7 +1127,8 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                 alignItems: 'center', 
                 justifyContent: 'center', 
                 position: 'relative', 
-                overflow: 'hidden' 
+                overflow: 'hidden',
+                height: '100%'
               }}
             >
               <p style={{ 
@@ -1347,15 +1363,20 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
       {/* INSIDE PANELS */}
       {showInside && (
         <div 
-          className="print-container trifold-inside-panel trifold-responsive mx-auto shadow-xl" 
+          className="print-container trifold-inside-panel trifold-responsive mx-auto shadow-xl trifold-page-container" 
           style={{ 
             backgroundColor: config?.colorScheme?.background || '#ffffff',
+            width: `${TOTAL_WIDTH}px`,
+            height: `${PANEL_HEIGHT}px`,
+            minWidth: `${TOTAL_WIDTH}px`,
+            minHeight: `${PANEL_HEIGHT}px`,
+            overflow: 'hidden',
+            position: 'relative',
             pageBreakBefore: 'always' 
           }}
         >
-          <div className="trifold-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', height: '100%', width: '100%' }}>
-            {/* Panel 1 - Left (Obituary / Life Story) */}
-            <div className="trifold-panel" style={{ padding: '0.58in 0.48in', backgroundColor: adaptiveColors.cardBg, borderRight: `1px solid ${adaptiveColors.border}` }}>
+          <div className="trifold-grid" style={{ display: 'grid', gridTemplateColumns: `${PANEL_WIDTH}px ${PANEL_WIDTH}px ${PANEL_WIDTH}px`, height: '100%', width: '100%' }}>
+            <div className="trifold-panel" style={{ padding: '0.4in 0.35in', backgroundColor: adaptiveColors.cardBg, borderRight: `1px solid ${adaptiveColors.border}`, height: '100%', overflow: 'hidden' }}>
               {(() => {
                 // Define field configurations for page2.section1
                 // Handle images specially to maintain grid layout while allowing individual drag
@@ -1587,8 +1608,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
               })()}
             </div>
 
-            {/* Panel 2 - Center (Poem / Scripture) */}
-            <div className="trifold-panel" style={{ padding: '0.58in 0.48in', backgroundColor: adaptiveColors.cardBg, borderRight: `1px solid ${adaptiveColors.border}` }}>
+            <div className="trifold-panel" style={{ padding: '0.4in 0.35in', backgroundColor: adaptiveColors.cardBg, borderRight: `1px solid ${adaptiveColors.border}`, height: '100%', overflow: 'hidden' }}>
               <div style={{ 
                 height: '100%', 
                 display: 'flex', 
@@ -1678,7 +1698,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
             </div>
 
             {/* Panel 3 - Right (Family Acknowledgments) */}
-            <div className="trifold-panel" style={{ padding: '0.58in 0.48in', backgroundColor: adaptiveColors.cardBg }}>
+            <div className="trifold-panel" style={{ padding: '0.4in 0.35in', backgroundColor: adaptiveColors.cardBg, height: '100%', overflow: 'hidden' }}>
               {(() => {
                 // Define field configurations for page2.section2
                 const page2Section2Fields = [

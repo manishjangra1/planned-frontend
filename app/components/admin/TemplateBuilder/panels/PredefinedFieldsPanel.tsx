@@ -35,6 +35,9 @@ const PredefinedFieldsPanel: React.FC = () => {
         ...field.defaultPosition,
         // Adjust position to avoid overlapping with existing elements
         y: field.defaultPosition.y + (state.template.panels[state.activePanel].elements.length * 10),
+        // Ensure strictly positive dimensions
+        width: field.defaultPosition.width || 100,
+        height: field.defaultPosition.height || 40,
       },
       styles: {
         ...field.defaultStyles,
@@ -59,17 +62,24 @@ const PredefinedFieldsPanel: React.FC = () => {
   };
 
   const handleSectionClick = (section: PredefinedSection) => {
+    console.log('🔵 Adding section:', section.label, 'with', section.elements.length, 'elements');
+    
     // Add each element in the section
     const timestamp = Date.now();
     
     // Find a good Y position (below existing elements)
     const activeElements = state.template.panels[state.activePanel].elements;
     const maxY = activeElements.length > 0 
-      ? Math.max(...activeElements.map(el => el.position.y + el.position.height))
+      ? Math.max(...activeElements.map(el => el.position.y + (el.position.height || 40)))
       : 20;
     
-    // Initial offset for the entire section
-    const baseOffset = maxY + 20;
+    // Cap the offset to prevent elements from being too far down
+    // If maxY is too large, start fresh at a reasonable position
+    const baseOffset = maxY > 600 ? 50 : maxY + 20;
+    
+    console.log('🔵 Base offset for section:', baseOffset, 'Current elements:', activeElements.length, 'MaxY was:', maxY);
+
+    const addedElementIds: string[] = [];
 
     section.elements.forEach((el, index) => {
       const newElement: TemplateElement = {
@@ -77,8 +87,10 @@ const PredefinedFieldsPanel: React.FC = () => {
         type: el.type,
         label: el.label,
         position: {
-          ...el.position,
-          y: el.position.y + baseOffset, 
+          x: el.position.x,
+          y: el.position.y + baseOffset, // Apply offset to maintain relative positioning
+          width: el.position.width || 100,
+          height: el.position.height || 40,
         },
         styles: {
           ...el.styles,
@@ -89,10 +101,19 @@ const PredefinedFieldsPanel: React.FC = () => {
         contentPath: el.contentPath,
       };
       
+      console.log('🔵 Adding element:', newElement.label, 'at position:', newElement.position);
       actions.addElement(state.activePanel, newElement);
+      addedElementIds.push(newElement.id);
     });
     
-    toast.success(`Added ${section.label} section`);
+    // Select the first element to bring it into view
+    if (addedElementIds.length > 0) {
+      setTimeout(() => {
+        actions.selectElement(addedElementIds[0]);
+      }, 100);
+    }
+    
+    toast.success(`Added ${section.label} section with ${section.elements.length} elements`);
   };
 
   const handleChangeBinding = (field: PredefinedField) => {
@@ -109,6 +130,8 @@ const PredefinedFieldsPanel: React.FC = () => {
         position: {
           ...selectedField.defaultPosition,
           y: selectedField.defaultPosition.y + (state.template.panels[state.activePanel].elements.length * 10),
+          width: selectedField.defaultPosition.width || 100,
+          height: selectedField.defaultPosition.height || 40,
         },
         styles: {
           ...selectedField.defaultStyles,

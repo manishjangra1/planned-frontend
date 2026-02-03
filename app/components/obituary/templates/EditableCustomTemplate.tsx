@@ -7,6 +7,7 @@ import { getSectionFieldOrder } from '@/app/utils/trifoldFieldOrder';
 import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, DragEndEvent, useDraggable } from '@dnd-kit/core';
 import { SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy, useSortable } from '@dnd-kit/sortable';
 import { restrictToParentElement } from '@dnd-kit/modifiers';
+import { Trash2 } from 'lucide-react';
 import { CSS } from '@dnd-kit/utilities';
 
 interface TrifoldContent {
@@ -91,6 +92,7 @@ interface EditableCustomTemplateProps {
       fontFamily?: string;
       fontSize?: string;
       fontColor?: string;
+      backgroundColor?: string;
       lineHeight?: string;
       letterSpacing?: string;
     };
@@ -110,6 +112,8 @@ interface EditableCustomTemplateProps {
   sensors?: any;
   onDragEnd?: (event: DragEndEvent, panelKey: string) => void;
   onMoveElement?: (panelKey: string, elementId: string, x: number, y: number) => void;
+  onResizeElement?: (panelKey: string, elementId: string, width: number, height: number, x?: number, y?: number) => void;
+  onDeleteElement?: (panelKey: string, elementId: string) => void;
 }
 
 // Panel dimensions (standard trifold size)
@@ -128,46 +132,49 @@ const mapElementToContentPath = (element: TemplateElement, panelKey: string): st
   const label = element.label?.toLowerCase() || '';
   const elementContent = element.content?.toLowerCase() || '';
   
+  // Skip heuristic mapping for elements that look like static titles/headers
+  const isStaticLabel = label.includes('title') || label.includes('header') || label.includes('heading') || label.includes('label');
+
   if (panelKey === 'backCover') {
-    if (label.includes('interment') || label.includes('final resting')) return 'page1.section1.intermentTitle';
-    if (label.includes('location') || elementContent.includes('location')) return 'page1.section1.intermentLocationName';
+    if (label.includes('interment title') || label.includes('final resting title')) return 'page1.section1.intermentTitle';
+    if (!isStaticLabel && (label.includes('interment location') || label.includes('resting place') || (label === 'location' && elementContent.includes('location')))) return 'page1.section1.intermentLocationName';
     if (label.includes('address')) return 'page1.section1.intermentAddress';
     if (label.includes('reception')) return 'page1.section1.receptionDetails';
-    if (label.includes('final message') || label.includes('message')) return 'page1.section1.finalMessage';
+    if (label.includes('final message') || (label.includes('message') && !label.includes('title'))) return 'page1.section1.finalMessage';
   }
   
   if (panelKey === 'orderOfService') {
-    if (label.includes('heading') || label.includes('title')) return 'page1.section2.heading';
-    if (label.includes('date')) return 'page1.section2.date';
-    if (label.includes('visitation')) return 'page1.section2.visitation';
-    if (label.includes('service')) return 'page1.section2.service';
-    if (label.includes('location')) return 'page1.section2.location';
+    if (label.includes('heading') && (label.includes('order') || label.includes('service'))) return 'page1.section2.heading';
+    if (!isStaticLabel && label === 'date') return 'page1.section2.date';
+    if (!isStaticLabel && (label.includes('visitation team') || label === 'visitation')) return 'page1.section2.visitation';
+    if (!isStaticLabel && (label === 'service' || label === 'service details')) return 'page1.section2.service';
+    if (!isStaticLabel && (label.includes('service location') || (label === 'location' && panelKey === 'orderOfService'))) return 'page1.section2.location';
     if (label.includes('survived') || label.includes('surviving')) return 'page1.section2.survivedBy';
     if (label.includes('preceded')) return 'page1.section2.precededBy';
     if (label.includes('acknowledgment') || label.includes('acknowledgement')) return 'page1.section2.acknowledgement';
   }
   
   if (panelKey === 'frontCover') {
-    if (label.includes('name') || label.includes('full name') || elementContent.includes('[full name]')) return 'page1.section3.name';
-    if (label.includes('date of birth') || label.includes('dob') || elementContent.includes('[date of birth]')) return 'page1.section3.DOB';
-    if (label.includes('date of passing') || label.includes('dod') || label.includes('date of death') || elementContent.includes('[date of passing]')) return 'page1.section3.DOD';
+    if (!isStaticLabel && (label === 'name' || label === 'full name' || elementContent === '[full name]')) return 'page1.section3.name';
+    if (!isStaticLabel && (label.includes('birth') || label.includes('born') || elementContent.includes('[date of birth]'))) return 'page1.section3.DOB';
+    if (!isStaticLabel && (label.includes('passing') || label.includes('death') || label.includes('died') || elementContent.includes('[date of passing]'))) return 'page1.section3.DOD';
     if (label.includes('bible verse') || elementContent.includes('verse')) return 'page1.section3.bibleVerse';
     if (label.includes('bible reference') || elementContent.includes('reference')) return 'page1.section3.bibleVerseReference';
   }
   
   if (panelKey === 'obituary') {
-    if (label.includes('heading') || label.includes('title')) return 'page2.section1.heading';
-    if (label.includes('description') || label.includes('text') || label.includes('obituary')) return 'page2.section1.description';
+    if (!isStaticLabel && (label === 'obituary heading' || (label === 'heading' && panelKey === 'obituary'))) return 'page2.section1.heading';
+    if (label.includes('obituary text') || label.includes('obituary description') || (label === 'description' && panelKey === 'obituary')) return 'page2.section1.description';
   }
   
   if (panelKey === 'familyAcknowledgments') {
-    if (label.includes('heading') || label.includes('title')) return 'page2.section2.heading';
-    if (label.includes('description') || label.includes('text') || label.includes('acknowledgment')) return 'page2.section2.description';
+    if (!isStaticLabel && (label.includes('acknowledgment heading') || (label === 'heading' && panelKey === 'familyAcknowledgments'))) return 'page2.section2.heading';
+    if (label.includes('acknowledgment text') || (label === 'description' && panelKey === 'familyAcknowledgments')) return 'page2.section2.description';
   }
   
   if (panelKey === 'poemScripture') {
-    if (label.includes('title')) return 'page2.section3.title';
-    if (label.includes('content') || label.includes('text') || label.includes('poem') || label.includes('scripture')) return 'page2.section3.content';
+    if (!isStaticLabel && (label.includes('poem title') || (label === 'title' && panelKey === 'poemScripture'))) return 'page2.section3.title';
+    if (label.includes('poem content') || label.includes('scripture content')) return 'page2.section3.content';
     if (label.includes('author')) return 'page2.section3.author';
   }
   
@@ -309,6 +316,84 @@ const DraggableElement = ({
       className={`group ${!isEditing && !props.readOnly ? 'hover:ring-2 hover:ring-blue-400/50 hover:ring-offset-1 rounded-sm' : ''} ${isDragging ? 'opacity-70 ring-2 ring-blue-500 shadow-2xl' : ''}`}
     >
       {renderEditableElement(element, content, panelKey, template, props)}
+      
+      {/* Resize Handles - Only when editing/focused */}
+      {!props.readOnly && isEditing && (
+        <>
+          {['nw', 'ne', 'sw', 'se'].map((handle) => (
+            <div
+              key={handle}
+              className={`absolute w-3 h-3 bg-white border-2 border-[#4F46E5] rounded-full z-[2001] transition-transform hover:scale-125
+                ${handle === 'nw' ? '-top-1.5 -left-1.5 cursor-nwse-resize' : ''}
+                ${handle === 'ne' ? '-top-1.5 -right-1.5 cursor-nesw-resize' : ''}
+                ${handle === 'sw' ? '-bottom-1.5 -left-1.5 cursor-nesw-resize' : ''}
+                ${handle === 'se' ? '-bottom-1.5 -right-1.5 cursor-nwse-resize' : ''}
+              `}
+              onPointerDown={(e) => {
+                e.stopPropagation(); // Prevent drag start
+                e.preventDefault();
+                
+                const startX = e.clientX;
+                const startY = e.clientY;
+                const startWidth = element.position?.width || 100;
+                const startHeight = element.position?.height || 40;
+                const startLeft = element.position?.x || 0;
+                const startTop = element.position?.y || 0;
+
+                // Calculate scale to handle zoom
+                const target = e.currentTarget as HTMLElement;
+                const parentRect = target.parentElement?.getBoundingClientRect();
+                // Scale is rendered width / logic width
+                const scale = parentRect ? parentRect.width / startWidth : 1;
+                
+                const handleMouseMove = (moveEvent: PointerEvent) => {
+                  moveEvent.preventDefault();
+                  const deltaX = (moveEvent.clientX - startX) / scale;
+                  const deltaY = (moveEvent.clientY - startY) / scale;
+                  
+                  let newWidth = startWidth;
+                  let newHeight = startHeight;
+                  let newX = startLeft;
+                  let newY = startTop;
+
+                  // Width & X logic
+                  if (handle.includes('e')) {
+                     newWidth = Math.max(20, startWidth + deltaX);
+                  }
+                  if (handle.includes('w')) {
+                    const maxDelta = startWidth - 20;
+                    const validDelta = Math.min(maxDelta, deltaX);
+                    newWidth = startWidth - validDelta;
+                    newX = startLeft + validDelta;
+                  }
+
+                  // Height & Y logic
+                  if (handle.includes('s')) {
+                    newHeight = Math.max(20, startHeight + deltaY);
+                  }
+                  if (handle.includes('n')) {
+                    const maxDelta = startHeight - 20;
+                    const validDelta = Math.min(maxDelta, deltaY);
+                    newHeight = startHeight - validDelta;
+                    newY = startTop + validDelta;
+                  }
+                  
+                  // Call resize handler (which now handles x/y updates too)
+                  props.onResizeElement?.(panelKey, element.id, newWidth, newHeight, newX, newY);
+                };
+                
+                const handleMouseUp = () => {
+                  window.removeEventListener('pointermove', handleMouseMove);
+                  window.removeEventListener('pointerup', handleMouseUp);
+                };
+                
+                window.addEventListener('pointermove', handleMouseMove);
+                window.addEventListener('pointerup', handleMouseUp);
+              }}
+            />
+          ))}
+        </>
+      )}
     </div>
   );
 };
@@ -356,15 +441,13 @@ const renderEditableElement = (
     color: fieldFormatting.fontColor || elementStyles.color || template.colorScheme.text || '#000000',
     textAlign: elementStyles.textAlign || 'left',
     padding: elementStyles.padding || '0',
-    backgroundColor: elementStyles.backgroundColor || 'transparent',
+    backgroundColor: fieldFormatting.backgroundColor || elementStyles.backgroundColor || 'transparent',
     borderRadius: elementStyles.borderRadius || '0',
     border: elementStyles.border || 'none',
     boxShadow: elementStyles.boxShadow || 'none',
     width: '100%',
     height: '100%',
     minHeight: elementHeight > 0 ? `${elementHeight}px` : 'auto',
-    display: 'flex',
-    alignItems: 'center',
   };
 
   if (element.type === 'text') {
@@ -399,6 +482,22 @@ const renderEditableElement = (
           }}
           className={`w-full h-full overflow-hidden whitespace-pre-wrap flex flex-col justify-center outline-none transition-all rounded ${props.activeField === fieldPath ? 'z-50' : ''}`}
         />
+        
+        {/* Delete button on hover or focus */}
+        {!props.readOnly && props.onDeleteElement && (
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              props.onDeleteElement?.(panelKey, element.id);
+            }}
+            className={`absolute -top-10 right-0 bg-red-500 text-white p-2 rounded-full shadow-lg hover:bg-red-600 transition-all z-[1001]
+              ${isFocused ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}
+            `}
+            title="Delete this element"
+          >
+            <Trash2 className="w-5 h-5" />
+          </button>
+        )}
       </div>
     );
   }
@@ -435,7 +534,10 @@ const renderEditableElement = (
         key={element.id}
         style={elementStyle}
         className={`group transition-all h-full w-full ${isGraphic ? '' : 'cursor-pointer'} ${!isGraphic && isDragging ? 'ring-4 ring-blue-400 ring-offset-2 scale-[1.02]' : ''}`}
-        onClick={() => {
+        onClick={(e) => {
+          e.stopPropagation(); // Prevent ensuring parent click
+          props.onFieldFocus?.(fieldPath); // Select the field
+          
           if (isGraphic) return;
           // Fix: Ensure clicking an image always opens the gallery even if mapping is loose
           const effectivePath = imagePath || `customImages.${element.id}`;
@@ -521,6 +623,22 @@ const renderEditableElement = (
             )}
           </div>
         )}
+
+        {/* Delete button on hover or focus */}
+        {!props.readOnly && props.onDeleteElement && (
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              props.onDeleteElement?.(panelKey, element.id);
+            }}
+            className={`absolute -top-10 right-0 bg-red-500 text-white p-2 rounded-full shadow-lg hover:bg-red-600 transition-all z-[1001]
+              ${isFocused ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}
+            `}
+            title="Delete this element"
+          >
+            <Trash2 className="w-5 h-5" />
+          </button>
+        )}
       </div>
     );
   }
@@ -529,17 +647,42 @@ const renderEditableElement = (
     return (
       <div
         key={element.id}
-        style={{
-          ...elementStyle,
-          backgroundColor: elementStyles.backgroundColor,
-          borderRadius: elementStyles.borderRadius,
-          border: elementStyles.border,
-          clipPath: elementStyles.clipPath,
-          boxShadow: elementStyles.boxShadow,
-          maskImage: elementStyles.maskImage,
-          WebkitMaskImage: elementStyles.WebkitMaskImage,
+        className="group relative h-full w-full"
+        onClick={(e) => {
+          e.stopPropagation();
+          props.onFieldFocus?.(fieldPath);
         }}
-      />
+      >
+        <div
+          style={{
+            ...elementStyle,
+            backgroundColor: elementStyles.backgroundColor,
+            borderRadius: elementStyles.borderRadius,
+            border: elementStyles.border,
+            clipPath: elementStyles.clipPath,
+            boxShadow: elementStyles.boxShadow,
+            maskImage: elementStyles.maskImage,
+            WebkitMaskImage: elementStyles.WebkitMaskImage,
+          }}
+          className={`w-full h-full transition-all ${isFocused ? 'ring-2 ring-blue-500' : 'hover:ring-1 hover:ring-blue-300'}`}
+        />
+        
+        {/* Delete button on hover or focus */}
+        {!props.readOnly && props.onDeleteElement && (
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              props.onDeleteElement?.(panelKey, element.id);
+            }}
+            className={`absolute -top-10 right-0 bg-red-500 text-white p-2 rounded-full shadow-lg hover:bg-red-600 transition-all z-[1001]
+              ${isFocused ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}
+            `}
+            title="Delete this element"
+          >
+            <Trash2 className="w-5 h-5" />
+          </button>
+        )}
+      </div>
     );
   }
 
@@ -547,12 +690,37 @@ const renderEditableElement = (
     return (
       <div
         key={element.id}
-        style={{
-          ...elementStyle,
-          height: '2px',
-          backgroundColor: elementStyles.backgroundColor || template.colorScheme.accent || '#E5E7EB',
+        className="group relative h-full w-full flex items-center"
+        onClick={(e) => {
+            e.stopPropagation();
+            props.onFieldFocus?.(fieldPath);
         }}
-      />
+      >
+        <div
+          style={{
+            ...elementStyle,
+            height: '2px',
+            backgroundColor: elementStyles.backgroundColor || template.colorScheme.accent || '#E5E7EB',
+          }}
+          className={`w-full transition-all ${isFocused ? 'ring-2 ring-blue-500' : 'hover:ring-1 hover:ring-blue-300'}`}
+        />
+
+        {/* Delete button on hover or focus */}
+        {!props.readOnly && props.onDeleteElement && (
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              props.onDeleteElement?.(panelKey, element.id);
+            }}
+            className={`absolute -top-10 right-0 bg-red-500 text-white p-2 rounded-full shadow-lg hover:bg-red-600 transition-all z-[1001]
+              ${isFocused ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}
+            `}
+            title="Delete this element"
+          >
+            <Trash2 className="w-5 h-5" />
+          </button>
+        )}
+      </div>
     );
   }
 
@@ -596,8 +764,11 @@ const renderEditablePanel = (
 
   const sectionFieldOrder = props.fieldOrder ? getSectionFieldOrder(props.fieldOrder, page, section) : [];
   
+  // Filter out deleted elements first
+  const activeElements = elements.filter((el: any) => !el._deleted);
+  
   // Sort elements based on fieldOrder
-  const sortedElements = [...elements];
+  const sortedElements = [...activeElements];
   if (sectionFieldOrder && sectionFieldOrder.length > 0) {
     sortedElements.sort((a, b) => {
       const indexA = sectionFieldOrder.indexOf(a.id);
@@ -706,6 +877,8 @@ const EditableCustomTemplate: React.FC<EditableCustomTemplateProps> = ({
   onFieldOrderChange,
   activeField,
   onMoveElement,
+  onResizeElement, // Added to props
+  onDeleteElement,
 }) => {
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -781,8 +954,10 @@ const EditableCustomTemplate: React.FC<EditableCustomTemplateProps> = ({
     onFieldOrderChange,
     activeField,
     onMoveElement,
+    onResizeElement, // Added to sharedProps
     sensors,
     onDragEnd: handleDragEnd,
+    onDeleteElement,
   };
 
   // Determine which panels to show
@@ -796,7 +971,7 @@ const EditableCustomTemplate: React.FC<EditableCustomTemplateProps> = ({
         <div className="flex flex-col items-center gap-4">
           <div className="text-xs font-bold text-gray-400 uppercase tracking-[0.2em]">Outside Panels (Back, Middle, Front)</div>
           <div 
-            className="flex shadow-[0_20px_60px_-15px_rgba(0,0,0,0.3)] bg-white overflow-visible trifold-page-container" 
+            className="flex shadow-[0_20px_60px_-15px_rgba(0,0,0,0.3)] bg-white overflow-visible trifold-page-container trifold-outside-panel" 
             style={{ 
               width: `${PANEL_WIDTH * 3}px`, 
               height: `${PANEL_HEIGHT}px`, 
@@ -816,7 +991,7 @@ const EditableCustomTemplate: React.FC<EditableCustomTemplateProps> = ({
         <div className="flex flex-col items-center gap-4">
           <div className="text-xs font-bold text-gray-400 uppercase tracking-[0.2em]">Inside Panels (Left, Center, Right)</div>
           <div 
-            className="flex shadow-[0_20px_60px_-15px_rgba(0,0,0,0.3)] bg-white overflow-visible trifold-page-container" 
+            className="flex shadow-[0_20px_60px_-15px_rgba(0,0,0,0.3)] bg-white overflow-visible trifold-page-container trifold-inside-panel" 
             style={{ 
               width: `${PANEL_WIDTH * 3}px`, 
               height: `${PANEL_HEIGHT}px`, 

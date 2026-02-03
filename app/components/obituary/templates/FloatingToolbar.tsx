@@ -12,7 +12,11 @@ import {
   Minus,
   Plus,
   Check,
-  Sparkles
+  Sparkles,
+  Undo2,
+  Redo2,
+  Maximize2,
+  Minimize2
 } from 'lucide-react';
 import { TrifoldTemplateType, TRIFOLD_TEMPLATES } from './trifoldTemplates';
 import { BACKGROUND_COLOR_LIST, BackgroundColorType, isDarkBackground } from './backgroundColors';
@@ -43,6 +47,7 @@ interface FloatingToolbarProps {
     fontFamily?: string;
     fontSize?: string;
     fontColor?: string;
+    backgroundColor?: string;
     lineHeight?: string;
     letterSpacing?: string;
   };
@@ -51,10 +56,17 @@ interface FloatingToolbarProps {
   onFontColorChange?: (color: string) => void;
   onLineHeightChange?: (lineHeight: string) => void;
   onLetterSpacingChange?: (letterSpacing: string) => void;
+  onElementBackgroundColorChange?: (color: string) => void;
   onCloseField?: () => void;
   selectedBackgroundColor?: string;
   onBackgroundColorChange?: (color: string) => void;
   customTemplateData?: CustomTemplateData | null;
+  onUndo?: () => void;
+  onRedo?: () => void;
+  canUndo?: boolean;
+  canRedo?: boolean;
+  isFullScreen?: boolean;
+  onToggleFullScreen?: () => void;
 }
 
 const FONT_FAMILIES = [
@@ -150,7 +162,14 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
   onCloseField,
   selectedBackgroundColor,
   onBackgroundColorChange,
-  customTemplateData
+  customTemplateData,
+  onUndo,
+  onRedo,
+  canUndo,
+  canRedo,
+  isFullScreen,
+  onToggleFullScreen,
+  onElementBackgroundColorChange,
 }) => {
   const [activePanel, setActivePanel] = useState<'text' | 'images' | 'colors' | 'templates' | 'customTemplates' | null>(null);
   const [customTemplates, setCustomTemplates] = useState<CustomTemplateData[]>([]);
@@ -162,6 +181,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
   const [showFontFamily, setShowFontFamily] = useState(false);
   const [showFontSize, setShowFontSize] = useState(false);
   const [showColorPicker, setShowColorPicker] = useState(false);
+  const [showElementBgColorPicker, setShowElementBgColorPicker] = useState(false);
   const [customColor, setCustomColor] = useState(currentFormatting.fontColor || '#000000');
   const [customBackgroundColor, setCustomBackgroundColor] = useState(
     selectedBackgroundColor && !BACKGROUND_COLOR_LIST.find(bg => bg.color === selectedBackgroundColor) 
@@ -724,6 +744,78 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
           <span>+5px</span>
         </div>
       </div>
+      
+      {/* Element Background Color - Only for custom templates where boxes are more common */}
+      {activeField && isCustomTemplate(selectedTemplate) && (
+        <div className="relative formatting-dropdown">
+          <label className="text-xs text-gray-600 mb-2 block">Box Background</label>
+          <button
+            onClick={() => {
+              setShowElementBgColorPicker(!showElementBgColorPicker);
+              setShowColorPicker(false);
+              setShowFontFamily(false);
+              setShowFontSize(false);
+            }}
+            className="w-full flex items-center gap-2 px-3 py-2 bg-gray-50 hover:bg-gray-100 rounded-lg border border-gray-300 transition-colors"
+          >
+            <Palette className="w-4 h-4 shrink-0" />
+            <div
+              className="w-6 h-6 rounded border-2 border-gray-300 shrink-0"
+              style={{ backgroundColor: currentFormatting.backgroundColor || 'transparent' }}
+            />
+            <span className="flex-1 text-sm text-left">
+              {currentFormatting.backgroundColor || 'Transparent'}
+            </span>
+          </button>
+          {showElementBgColorPicker && (
+            <div className="absolute bottom-full left-0 right-0 mb-2 bg-white border border-gray-300 rounded-lg shadow-lg z-[11000] p-4">
+              <div className="grid grid-cols-5 gap-2 mb-3">
+                <button
+                  onClick={() => {
+                    onElementBackgroundColorChange?.('transparent');
+                    setShowElementBgColorPicker(false);
+                  }}
+                  className="w-10 h-10 rounded border-2 border-gray-300 hover:border-blue-500 transition-colors bg-white flex items-center justify-center"
+                  title="Transparent"
+                >
+                  <X className="w-4 h-4 text-gray-400" />
+                </button>
+                {COLORS.map((color) => (
+                  <button
+                    key={color}
+                    onClick={() => {
+                      onElementBackgroundColorChange?.(color);
+                      setShowElementBgColorPicker(false);
+                    }}
+                    className="w-10 h-10 rounded border-2 border-gray-300 hover:border-blue-500 transition-colors"
+                    style={{ backgroundColor: color }}
+                    title={color}
+                  />
+                ))}
+              </div>
+              <div className="flex items-center gap-2">
+                <input
+                  type="color"
+                  value={currentFormatting.backgroundColor && isValidColor(currentFormatting.backgroundColor) ? colorToHex(currentFormatting.backgroundColor) : '#FFFFFF'}
+                  onChange={(e) => {
+                    onElementBackgroundColorChange?.(e.target.value);
+                  }}
+                  className="w-12 h-10 rounded border border-gray-300 cursor-pointer"
+                />
+                <input
+                  type="text"
+                  value={currentFormatting.backgroundColor || ''}
+                  onChange={(e) => {
+                    onElementBackgroundColorChange?.(e.target.value);
+                  }}
+                  placeholder="transparent or #ffffff"
+                  className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                />
+              </div>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 
@@ -1439,6 +1531,46 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
           title="Custom Templates"
         >
           <Sparkles className="w-5 h-5" />
+        </button>
+
+        {/* Divider */}
+        <div className="w-px h-7 bg-gray-700 mx-2" />
+
+        {/* Undo Button */}
+        <button
+          onClick={onUndo}
+          disabled={!canUndo}
+          className={`p-2.5 rounded-lg transition-all duration-200 ${
+            !canUndo
+              ? 'text-gray-600 cursor-not-allowed'
+              : 'text-gray-300 hover:text-white hover:bg-gray-800'
+          }`}
+          title="Undo"
+        >
+          <Undo2 className="w-5 h-5" />
+        </button>
+
+        {/* Redo Button */}
+        <button
+          onClick={onRedo}
+          disabled={!canRedo}
+          className={`p-2.5 rounded-lg transition-all duration-200 ${
+            !canRedo
+              ? 'text-gray-600 cursor-not-allowed'
+              : 'text-gray-300 hover:text-white hover:bg-gray-800'
+          }`}
+          title="Redo"
+        >
+          <Redo2 className="w-5 h-5" />
+        </button>
+
+        {/* Full Screen Button */}
+        <button
+          onClick={onToggleFullScreen}
+          className="p-2.5 rounded-lg transition-all duration-200 text-gray-300 hover:text-white hover:bg-gray-800"
+          title={isFullScreen ? "Exit Full Screen" : "Full Screen"}
+        >
+          {isFullScreen ? <Minimize2 className="w-5 h-5" /> : <Maximize2 className="w-5 h-5" />}
         </button>
 
         {/* Divider */}

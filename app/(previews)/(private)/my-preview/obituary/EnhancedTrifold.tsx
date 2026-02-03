@@ -9,6 +9,7 @@ import TrifoldPDFGenerator from './TrifoldPDFGenerator';
 import TrackedPDFDownload from './TrackedPDFDownload';
 import { urlService } from '@/app/utils/urlService';
 import EditableTrifoldTemplate from '@/app/components/obituary/templates/EditableTrifoldTemplate';
+import EditableCustomTemplate from '@/app/components/obituary/templates/EditableCustomTemplate';
 import CustomTemplateRenderer from '@/app/components/obituary/templates/CustomTemplateRenderer';
 import { TrifoldTemplateType, DEFAULT_TEMPLATE, TRIFOLD_TEMPLATES } from '@/app/components/obituary/templates/trifoldTemplates';
 import { FieldOrder, getDefaultFieldOrder, validateFieldOrder } from '@/app/utils/trifoldFieldOrder';
@@ -116,21 +117,49 @@ export default function EnhancedTrifold({ data, loading }: any) {
                                     const userPanel = userSnapshot.panels[panelKey];
                                     
                                     if (userPanel && userPanel.elements && apiPanel.elements) {
-                                        apiPanel.elements = apiPanel.elements.map((apiEl: any) => {
-                                            const userEl = userPanel.elements.find((e: any) => e.id === apiEl.id);
-                                            // Prioritize API for size/structure, but preserve user X/Y placement
-                                            if (userEl && userEl.position) {
-                                                return {
-                                                    ...apiEl,
-                                                    position: {
-                                                        ...apiEl.position, // Fresh size from Admin
-                                                        x: userEl.position.x, // Preserved placement
-                                                        y: userEl.position.y
-                                                    }
-                                                };
-                                            }
-                                            return apiEl;
-                                        });
+                                        // Only keep elements that exist in user snapshot (respects deletions)
+                                        // AND filter out elements marked as deleted
+                                        apiPanel.elements = apiPanel.elements
+                                            .filter((apiEl: any) => {
+                                                // Check if this element exists in user's snapshot
+                                                const userEl = userPanel.elements.find((e: any) => e.id === apiEl.id);
+                                                
+                                                // If element doesn't exist in user snapshot, it was deleted (old style)
+                                                if (!userEl) {
+                                                    return false;
+                                                }
+                                                
+                                                // If element is marked as deleted (new style)
+                                                if (userEl._deleted) {
+                                                    return false;
+                                                }
+                                                
+                                                return true;
+                                            })
+                                            .map((apiEl: any) => {
+                                                const userEl = userPanel.elements.find((e: any) => e.id === apiEl.id);
+                                                
+                                                // Preserve user customizations
+                                                if (userEl && userEl.position) {
+                                                    const hasMoved = userEl._userMoved;
+                                                    const hasResized = userEl._userResized;
+                                                    
+                                                    return {
+                                                        ...apiEl,
+                                                        _userMoved: hasMoved,
+                                                        _userResized: hasResized,
+                                                        position: {
+                                                            ...apiEl.position,
+                                                            // Override with user values if applicable
+                                                            x: hasMoved ? userEl.position.x : apiEl.position.x,
+                                                            y: hasMoved ? userEl.position.y : apiEl.position.y,
+                                                            width: hasResized ? userEl.position.width : apiEl.position.width,
+                                                            height: hasResized ? userEl.position.height : apiEl.position.height,
+                                                        }
+                                                    };
+                                                }
+                                                return apiEl;
+                                            });
                                     }
                                 });
                                 setCustomTemplateData(merged);
@@ -307,11 +336,14 @@ export default function EnhancedTrifold({ data, loading }: any) {
                 
                 {/* Render custom template if available */}
                 {isCustom && customTemplateData && !isLoadingCustomTemplate ? (
-                    <CustomTemplateRenderer
+                    <EditableCustomTemplate
                         template={customTemplateData}
                         content={content}
-                        showPage={(isMobile || isTablet) ? (currentPage === 0 ? 'outside' : 'inside') : 'both'}
+                        formatting={formatting}
+                        fieldOrder={fieldOrder}
                         backgroundColor={backgroundColor}
+                        showPage={(isMobile || isTablet) ? (currentPage === 0 ? 'outside' : 'inside') : 'both'}
+                        readOnly={true}
                     />
                 ) : !isCustom ? (
                     /* Use Editable Template in read-only mode - handle page navigation for mobile/tablet */

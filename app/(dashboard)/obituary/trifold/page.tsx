@@ -3,7 +3,7 @@
 import { usePageAccess } from '@/app/hooks/usePageAccess';
 import SimpleImageSelector from '@/app/components/obituary/SimpleImageSelector';
 import appServiceInstance from '@/app/services/AppServices';
-import { ExternalLink, Palette, Loader2, ArrowLeft, Check, X, User, Calendar, Save, Eye, GripVertical, Info, RotateCcw, AlertTriangle, Maximize2, Minimize2 } from 'lucide-react';
+import { ExternalLink, Palette, Loader2, ArrowLeft, Check, X, User, Calendar, Save, Eye, GripVertical, Info, RotateCcw, AlertTriangle } from 'lucide-react';
 import React, { useCallback, useEffect, useMemo, useState, useRef } from 'react';
 import { toast } from 'sonner';
 import { useSearchParams, useRouter } from 'next/navigation';
@@ -119,49 +119,49 @@ const TrifoldObituaryPage = () => {
         template: DEFAULT_TEMPLATE,
         backgroundColor: undefined, // No background override by default
         page1: {
-            section1: {
+            section1: { 
                 intermentTitle: 'Final Resting Place',
                 intermentLocationName: '',
                 intermentAddress: '',
                 receptionDetails: '',
                 finalMessage: ''
             },
-            section2: {
-                heading: 'Order of Service',
-                date: '',
-                visitation: '',
-                service: '',
-                location: '',
+            section2: { 
+                heading: 'Order of Service', 
+                date: '', 
+                visitation: '', 
+                service: '', 
+                location: '', 
                 eventList: [
                     { label: '', description: '' }
-                ],
+                ], 
                 pallbearers: [],
                 survivedBy: '',
                 precededBy: '',
                 acknowledgement: ''
             },
-            section3: {
-                name: '',
+            section3: { 
+                name: '', 
                 bibleVerse: '',
                 bibleVerseReference: '',
-                bgImg: '',
-                DOB: '',
-                DOD: ''
+                bgImg: '', 
+                DOB: '', 
+                DOD: '' 
             },
         },
         page2: {
-            section1: {
-                heading: 'Obituary',
+            section1: { 
+                heading: 'Obituary', 
                 description: '',
-                bgImg1: '',
+                bgImg1: '', 
                 bgImg2: ''
             },
-            section2: {
+            section2: { 
                 heading: 'Acknowledgments',
                 description: '',
                 bgImg: ''
             },
-            section3: {
+            section3: { 
                 title: 'A Life Well Lived',
                 content: '',
                 author: ''
@@ -184,6 +184,7 @@ const TrifoldObituaryPage = () => {
             fontFamily?: string;
             fontSize?: string;
             fontColor?: string;
+            backgroundColor?: string;
             lineHeight?: string;
             letterSpacing?: string;
         };
@@ -200,51 +201,87 @@ const TrifoldObituaryPage = () => {
         return getDefaultFieldOrder(template as TrifoldTemplateType);
     });
     const [hasUnsavedFieldOrder, setHasUnsavedFieldOrder] = useState(false);
-    const [isFullView, setIsFullView] = useState(false);
     const [showResetConfirm, setShowResetConfirm] = useState(false);
-    const editorRef = useRef<HTMLDivElement>(null);
+    const [isFullScreen, setIsFullScreen] = useState(false);
+    
+    // History management
+    const [history, setHistory] = useState<any[]>([]);
+    const [historyIndex, setHistoryIndex] = useState(-1);
+    const isInternalStateChange = useRef(false);
+    const lastSyncedTemplateId = useRef<string | null>(null);
+    const templateCache = useRef<Record<string, any>>({});
 
-    // Sync state with native fullscreen changes (handles Esc key)
+    // Save state to history
+    const saveToHistory = useCallback((state: any) => {
+        if (isInternalStateChange.current) return;
+        
+        // Use the current history and index directly
+        const currentHistorySlice = history.slice(0, historyIndex + 1);
+        const lastState = currentHistorySlice[currentHistorySlice.length - 1];
+
+        // Don't save if it's the same as the last state
+        if (lastState && JSON.stringify(lastState) === JSON.stringify(state)) {
+            return;
+        }
+
+        // Create new history array
+        let newHistory = [...currentHistorySlice, JSON.parse(JSON.stringify(state))];
+        
+        // Limit history size
+        if (newHistory.length > 50) {
+            newHistory = newHistory.slice(newHistory.length - 50);
+        }
+
+        setHistory(newHistory);
+        setHistoryIndex(newHistory.length - 1);
+    }, [history, historyIndex]);
+
+    // Undo action
+    const undo = useCallback(() => {
+        if (historyIndex > 0) {
+            isInternalStateChange.current = true;
+            const prevState = history[historyIndex - 1];
+            setTrifoldData(prevState.trifoldData);
+            setCustomTemplateData(prevState.customTemplateData);
+            setFormatting(prevState.formatting);
+            setFieldOrder(prevState.fieldOrder);
+            setHistoryIndex(historyIndex - 1);
+            setTimeout(() => { isInternalStateChange.current = false; }, 0);
+            toast.success('Undo successful');
+        }
+    }, [history, historyIndex]);
+
+    // Redo action
+    const redo = useCallback(() => {
+        if (historyIndex < history.length - 1) {
+            isInternalStateChange.current = true;
+            const nextState = history[historyIndex + 1];
+            setTrifoldData(nextState.trifoldData);
+            setCustomTemplateData(nextState.customTemplateData);
+            setFormatting(nextState.formatting);
+            setFieldOrder(nextState.fieldOrder);
+            setHistoryIndex(historyIndex + 1);
+            setTimeout(() => { isInternalStateChange.current = false; }, 0);
+            toast.success('Redo successful');
+        }
+    }, [history, historyIndex]);
+
+    // Record history whenever important state changes
     useEffect(() => {
-        const handleFullscreenChange = () => {
-            setIsFullView(!!document.fullscreenElement);
-        };
-        document.addEventListener('fullscreenchange', handleFullscreenChange);
-        return () => document.removeEventListener('fullscreenchange', handleFullscreenChange);
-    }, []);
-
-    const toggleFullView = useCallback(async () => {
-        if (!document.fullscreenElement) {
-            try {
-                if (editorRef.current?.requestFullscreen) {
-                    await editorRef.current.requestFullscreen();
-                } else if ((editorRef.current as any)?.webkitRequestFullscreen) {
-                    await (editorRef.current as any).webkitRequestFullscreen();
-                }
-            } catch (err) {
-                console.error('Error attempting to enable full-screen mode:', err);
-                setIsFullView(true); // Fallback to CSS-only if API fails
-            }
-        } else {
-            if (document.exitFullscreen) {
-                await document.exitFullscreen();
+        if (!isInternalStateChange.current) {
+            const currentState = {
+                trifoldData,
+                customTemplateData,
+                formatting,
+                fieldOrder
+            };
+            
+            // Always save state if we don't have history yet, or if it changed
+            if (trifoldData && trifoldData.page1) {
+               saveToHistory(currentState);
             }
         }
-    }, []);
-
-    // Keyboard shortcut for Full View (Alt + F)
-    useEffect(() => {
-        const handleKeyDown = (e: KeyboardEvent) => {
-            if (e.altKey && e.key.toLowerCase() === 'f') {
-                e.preventDefault();
-                toggleFullView();
-            }
-        };
-        window.addEventListener('keydown', handleKeyDown);
-        return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [toggleFullView]);
-
-    const lastSyncedTemplateId = useRef<string | null>(null);
+    }, [trifoldData, customTemplateData, formatting, fieldOrder, historyIndex, saveToHistory]);
 
     // Update field order when template changes
     useEffect(() => {
@@ -266,6 +303,17 @@ const TrifoldObituaryPage = () => {
         return selectedTemplate || trifoldData.template || DEFAULT_TEMPLATE;
     }, [selectedTemplate, trifoldData.template]);
 
+    // Sync customTemplateData to cache whenever it changes to preserve user edits across template switches
+    useEffect(() => {
+        if (customTemplateData) {
+            const templateId = customTemplateData.id || customTemplateData._id;
+            if (templateId && isCustomTemplate(templateId)) {
+                templateCache.current[templateId] = customTemplateData;
+                console.log('💾 [EDITOR] Cached current template state:', templateId);
+            }
+        }
+    }, [customTemplateData]);
+
     // Fetch custom template if needed - use dedicated custom templates API
     // Store raw CustomTemplateData without conversion
     // Fetch when selectedTemplate changes (for editor) or previewTemplate changes (for preview)
@@ -273,13 +321,19 @@ const TrifoldObituaryPage = () => {
         const fetchCustomTemplate = async () => {
             const templateId = selectedTemplate || previewTemplate;
             if (isCustomTemplate(templateId)) {
-                // If we've already synced this template in this session, we can skip
-                // unless it's the very first load which might be from a snapshot
-                if (lastSyncedTemplateId.current === templateId) {
+                // Restore from cache immediately if available to avoid flicker/null state
+                const cached = templateCache.current[templateId];
+                if (cached && !customTemplateData) {
+                    console.log('🚀 [EDITOR] Restoring template from cache:', templateId);
+                    setCustomTemplateData(cached);
+                }
+
+                // If we've already synced this template in this session AND we have data, we can skip API fetch
+                if (lastSyncedTemplateId.current === templateId && (customTemplateData || cached)) {
                     console.log('🔵 [EDITOR] Template already synced this session:', templateId);
                     return;
                 }
-
+                
                 try {
                     console.log('🔵 [EDITOR] Fetching custom template:', templateId);
                     // Use dedicated custom templates API
@@ -290,71 +344,94 @@ const TrifoldObituaryPage = () => {
                         if (template) {
                             // Debug: Log full template structure
                             console.log('🔍 [EDITOR] Full template response:', template);
-                            console.log('🔍 [EDITOR] Template panels structure:', template.panels);
-
-                            // Debug: Log each panel's element count
-                            if (template.panels) {
-                                Object.keys(template.panels).forEach((panelKey) => {
-                                    const panel = template.panels[panelKey];
-                                    const elementCount = panel?.elements?.length || 0;
-                                    console.log(`🔍 [EDITOR] Panel "${panelKey}": ${elementCount} elements`, {
-                                        hasElements: !!panel?.elements,
-                                        elementsType: Array.isArray(panel?.elements) ? 'array' : typeof panel?.elements,
-                                        elements: panel?.elements,
-                                        panelStructure: panel
-                                    });
-                                });
-                            }
-
+                            
                             // Store raw template data with merge logic
-                            setCustomTemplateData((prev: any) => {
+                            setCustomTemplateData((current: any) => {
                                 // Mark as synced
                                 lastSyncedTemplateId.current = templateId;
 
-                                if (!prev || (prev.id !== templateId && prev._id !== templateId)) {
-                                    console.log('✅ [EDITOR] First load of template:', template.name);
-                                    return template;
+                                // Prefer cache if available, OR if we have loaded a snapshot from the obituary (current)
+                                let prev = templateCache.current[templateId];
+                                
+                                // If no cache but we have current state for this template, use current as prev
+                                if (!prev && current && (current.id === templateId || current._id === templateId)) {
+                                    console.log('Using currently loaded snapshot as base for merge');
+                                    prev = current;
                                 }
 
+                                if (!prev || (prev.id !== templateId && prev._id !== templateId)) {
+                                    console.log('✅ [EDITOR] First load of template (no prev state):', template.name);
+                                    // If we have no previous state, just return the API template
+                                    return template;
+                                }
+                                
                                 console.log('🔄 [EDITOR] Syncing existing template with latest definition...');
                                 // Merge logic: prefer latest template definition as base
                                 const merged = JSON.parse(JSON.stringify(template));
-
-                                console.log('🔄 [EDITOR] Syncing existing template with latest definition (merging position, styles, and new elements)...');
-
+                                
                                 // Preserve user's manually moved element positions if they match by ID
                                 if (merged.panels && prev.panels) {
                                     Object.keys(merged.panels).forEach(panelKey => {
                                         const apiPanel = merged.panels[panelKey];
                                         const userPanel = prev.panels[panelKey];
+                                        
+                                        if (userPanel) {
+                                            // 1. Preserve _deletedElementIds
+                                            const allDeletedIds = [
+                                                ...(userPanel._deletedElementIds || []),
+                                                ...(userPanel.elements?.filter((el: any) => el._deleted).map((el: any) => el.id) || [])
+                                            ];
+                                            
+                                            if (allDeletedIds.length > 0) {
+                                                apiPanel._deletedElementIds = Array.from(new Set(allDeletedIds));
+                                            }
 
-                                        if (userPanel && userPanel.elements && apiPanel.elements) {
-                                            apiPanel.elements = apiPanel.elements.map((apiEl: any) => {
-                                                const userEl = userPanel.elements.find((e: any) => e.id === apiEl.id);
-                                                // If we found an existing element, we MUST keep the API's latest styles/structure
-                                                // but we can preserve the user's manual position (X/Y) if they moved it.
-                                                // We should prioritize the API for dimensions (Width/Height) as the user 
-                                                // cannot currently resize elements in the editor.
-                                                if (userEl && userEl.position) {
-                                                    console.log(`📍 [EDITOR] Preserving user position (X/Y) for element ${apiEl.id} in panel ${panelKey}`);
-                                                    return {
-                                                        ...apiEl,
-                                                        position: {
-                                                            ...apiEl.position, // Take latest size from API
-                                                            x: userEl.position.x, // Preserve user's placement
-                                                            y: userEl.position.y
+                                            // 2. Filter out elements that user explicitly deleted
+                                            if (apiPanel.elements && apiPanel._deletedElementIds) {
+                                                apiPanel.elements = apiPanel.elements.filter((el: any) => !apiPanel._deletedElementIds.includes(el.id));
+                                            }
+
+                                            // 3. Preserve positions for remaining elements ONLY if user explicitly moved them
+                                            if (userPanel.elements && apiPanel.elements) {
+                                                apiPanel.elements = apiPanel.elements.map((apiEl: any) => {
+                                                    const userEl = userPanel.elements.find((e: any) => e.id === apiEl.id);
+                                                    
+                                                    // Only preserve specific attributes if user modified them
+                                                    if (userEl && (userEl.position || userEl._deleted)) {
+                                                        const hasMoved = userEl._userMoved;
+                                                        const hasResized = userEl._userResized;
+                                                        const isDeleted = userEl._deleted;
+
+                                                        if (hasMoved || hasResized || isDeleted) {
+                                                            return {
+                                                                ...apiEl,
+                                                                _userMoved: hasMoved,
+                                                                _userResized: hasResized,
+                                                                _deleted: isDeleted,
+                                                                position: userEl.position ? {
+                                                                    ...apiEl.position, // Take latest from API as base
+                                                                    // Override with user values if applicable
+                                                                    x: hasMoved ? userEl.position.x : apiEl.position.x,
+                                                                    y: hasMoved ? userEl.position.y : apiEl.position.y,
+                                                                    width: hasResized ? userEl.position.width : apiEl.position.width,
+                                                                    height: hasResized ? userEl.position.height : apiEl.position.height,
+                                                                } : apiEl.position
+                                                            };
                                                         }
-                                                    };
-                                                }
-                                                return apiEl;
-                                            });
+                                                    }
+                                                    return apiEl;
+                                                });
+                                                
+                                                // Re-filter just in case _deleted flag was set in map
+                                                apiPanel.elements = apiPanel.elements.filter((el: any) => !el._deleted);
+                                            }
                                         }
-
-                                        // Also preserve panel styles unless they were explicitly changed in API (API is source of truth for design)
-                                        // For now, we always take API panel styles to ensure admin updates come through
                                     });
                                 }
-
+                                
+                                // Update cache with merged result so future switches use this latest state
+                                templateCache.current[templateId] = merged;
+                                
                                 return merged;
                             });
                             console.log('✅ [EDITOR] Loaded/Synced custom template data:', template.name);
@@ -455,7 +532,7 @@ const TrifoldObituaryPage = () => {
     ) => {
         setCustomTemplateData((prev: any) => {
             if (!prev) return prev;
-
+            
             const newData = JSON.parse(JSON.stringify(prev)); // Deep clone
             const panel = newData.panels[panelKey];
             if (!panel || !panel.elements) return prev;
@@ -469,10 +546,89 @@ const TrifoldObituaryPage = () => {
                 x,
                 y
             };
+            
+            // Mark as user moved so we preserve this position on updates
+            panel.elements[elementIndex]._userMoved = true;
 
             return newData;
         });
         setHasUnsavedFieldOrder(true);
+    }, []);
+
+    // Handle element resizing for custom templates
+    const handleResizeElement = useCallback((
+        panelKey: string,
+        elementId: string,
+        width: number,
+        height: number,
+        x?: number,
+        y?: number
+    ) => {
+        // Debounce update to avoid excessive Re-renders?
+        // For direct manipulation, we want 1:1 response. React state update might be fast enough.
+        setCustomTemplateData((prev: any) => {
+            if (!prev) return prev;
+            
+            const newData = JSON.parse(JSON.stringify(prev)); // Deep clone
+            const panel = newData.panels[panelKey];
+            if (!panel || !panel.elements) return prev;
+
+            const elementIndex = panel.elements.findIndex((e: any) => e.id === elementId);
+            if (elementIndex === -1) return prev;
+
+            // Update dimensions
+            const currentPos = panel.elements[elementIndex].position;
+            
+            panel.elements[elementIndex].position = {
+                ...currentPos,
+                width,
+                height,
+                x: x !== undefined ? x : currentPos.x,
+                y: y !== undefined ? y : currentPos.y
+            };
+            
+            // Mark as user resized so we preserve these dimensions on updates
+            panel.elements[elementIndex]._userResized = true;
+            
+            // If position changed, mark as moved
+            if (x !== undefined || y !== undefined) {
+                panel.elements[elementIndex]._userMoved = true;
+            }
+
+            return newData;
+        });
+        setHasUnsavedFieldOrder(true);
+    }, []);
+
+    // Handle element deletion for custom templates
+    const handleDeleteElement = useCallback((panelKey: string, elementId: string) => {
+        setCustomTemplateData((prev: any) => {
+            if (!prev) return prev;
+            
+            const newData = JSON.parse(JSON.stringify(prev));
+            const panel = newData.panels[panelKey];
+            if (!panel || !panel.elements) return prev;
+
+            // 1. Add to _deletedElementIds for persistent tracking across merges
+            if (!panel._deletedElementIds) {
+                panel._deletedElementIds = [];
+            }
+            if (!panel._deletedElementIds.includes(elementId)) {
+                panel._deletedElementIds.push(elementId);
+            }
+
+            // 2. Mark element as deleted instead of removing it
+            // This preserves the deletion when merging with API template
+            const elementIndex = panel.elements.findIndex((e: any) => e.id === elementId);
+            if (elementIndex !== -1) {
+                panel.elements[elementIndex]._deleted = true;
+            }
+            
+            return newData;
+        });
+        setHasUnsavedFieldOrder(true);
+        setActiveField(null);
+        toast.success('Element deleted');
     }, []);
 
     // Handle field order changes from drag and drop
@@ -499,27 +655,27 @@ const TrifoldObituaryPage = () => {
         });
         setHasUnsavedFieldOrder(true);
     }, [selectedTemplate]);
-
+    
     // Format date from YYYY-MM-DD to readable format
     const formatDateForDisplay = (dateString: string) => {
         if (!dateString) return '';
         // If already in readable format, return as is
         if (!dateString.match(/^\d{4}-\d{2}-\d{2}$/)) return dateString;
-
+        
         const date = new Date(dateString + 'T00:00:00');
-        return date.toLocaleDateString('en-US', {
-            year: 'numeric',
-            month: 'long',
-            day: 'numeric'
+        return date.toLocaleDateString('en-US', { 
+            year: 'numeric', 
+            month: 'long', 
+            day: 'numeric' 
         });
     };
-
+    
     // Convert readable date format to YYYY-MM-DD for date picker
     const parseDateForPicker = (dateString: string) => {
         if (!dateString) return '';
         // If already in YYYY-MM-DD format, return it
         if (dateString.match(/^\d{4}-\d{2}-\d{2}$/)) return dateString;
-
+        
         // Try to parse readable format (e.g., "January 28, 2024")
         try {
             const date = new Date(dateString);
@@ -551,50 +707,50 @@ const TrifoldObituaryPage = () => {
             toast.error('You are not logged in. Please login and try again.');
             return;
         }
-
-        // Validate required fields
-        if (!trifoldData.page1?.section3?.name?.trim()) {
-            toast.error('Please enter the person\'s name (Page 1 - Section 3)');
-            return;
-        }
-
+        
+        // Validate required fields - Disabled for flexibility with custom templates
+        // if (!trifoldData.page1?.section3?.name?.trim()) {
+        //     toast.error('Please enter the person\'s name (Page 1 - Section 3)');
+        //     return;
+        // }
+        
         setIsSaving(true);
-        // Ensure template is included in the payload
-        const payload = {
-            type: 'trifold',
-            content: {
-                ...trifoldData,
-                template: selectedTemplate,
-                backgroundColor: trifoldData.backgroundColor, // Include background color in the save payload
-                formatting: formatting, // Include formatting in the save payload
-                fieldOrder: fieldOrder || (isCustomTemplate(selectedTemplate)
-                    ? getDefaultFieldOrder(DEFAULT_TEMPLATE)
-                    : getDefaultFieldOrder(selectedTemplate as TrifoldTemplateType)), // Include field order in the save payload
-                customTemplateData: isCustomTemplate(selectedTemplate) ? customTemplateData : undefined // Include custom template definition if it's a custom template
-            }
-        };
-
+            // Ensure template is included in the payload
+            const payload = { 
+                type: 'trifold', 
+                content: {
+                    ...trifoldData,
+                    template: selectedTemplate,
+                    backgroundColor: trifoldData.backgroundColor, // Include background color in the save payload
+                    formatting: formatting, // Include formatting in the save payload
+                    fieldOrder: fieldOrder || (isCustomTemplate(selectedTemplate) 
+                        ? getDefaultFieldOrder(DEFAULT_TEMPLATE)
+                        : getDefaultFieldOrder(selectedTemplate as TrifoldTemplateType)), // Include field order in the save payload
+                    customTemplateData: isCustomTemplate(selectedTemplate) ? customTemplateData : undefined // Include custom template definition if it's a custom template
+                }
+            };
+        
         console.log('🔵 [EDITOR] Submitting obituary data:', payload);
         console.log('🔵 [EDITOR] Selected template:', selectedTemplate);
         console.log('🔵 [EDITOR] Template in payload:', payload.content.template);
         console.log('🔵 [EDITOR] Background color in payload:', payload.content.backgroundColor);
         console.log('🔵 [EDITOR] Auth token present:', !!token);
-
-        // Log image URLs to check their length
-        const images = [
-            trifoldData.page1.section3.bgImg,
-            trifoldData.page2.section1.bgImg1,
-            trifoldData.page2.section1.bgImg2,
-            trifoldData.page2.section2.bgImg
-        ];
-
+        
+            // Log image URLs to check their length
+            const images = [
+                trifoldData.page1.section3.bgImg,
+                trifoldData.page2.section1.bgImg1,
+                trifoldData.page2.section1.bgImg2,
+                trifoldData.page2.section2.bgImg
+            ];
+        
         // Validate image URLs
         images.forEach((img, index) => {
             if (img && img.length > 500) {
                 // Image URL is very long, might be base64
             }
         });
-
+        
         try {
             setIsSaving(true);
             let response;
@@ -617,7 +773,7 @@ const TrifoldObituaryPage = () => {
             }
 
             // Response received
-
+            
             if (response?.status === 200 || response?.status === 201) {
                 setIsSaving(false);
                 setHasUnsavedFieldOrder(false); // Clear unsaved indicator after successful save
@@ -642,7 +798,7 @@ const TrifoldObituaryPage = () => {
         } catch (err: any) {
             setIsSaving(false);
             // Error creating/updating obituary
-
+            
             // Check if it's an auth error
             if (err?.response?.status === 401) {
                 toast.error('Session expired. Please login again.');
@@ -660,12 +816,12 @@ const TrifoldObituaryPage = () => {
         try {
             setIsLoading(true);
             console.log('Starting to fetch obituary data...');
-
+            
             if (!appServiceInstance || !appServiceInstance.getObituaryContent) {
                 console.error('AppService instance not properly initialized');
                 return;
             }
-
+            
             let response;
             // Check if editing as trustee
             if (editingUserId) {
@@ -674,11 +830,11 @@ const TrifoldObituaryPage = () => {
                 response = await appServiceInstance.getObituaryContent('trifold');
             }
             console.log('Fetched obituary data:', response?.data);
-
+            
             if (response?.status === 200) {
                 const obituaries = response?.data?.data?.obituaries;
                 // Filter for trifold type if editing as trustee (since trustee API returns all types)
-                const trifold = editingUserId
+                const trifold = editingUserId 
                     ? obituaries?.filter((obit: any) => obit.type === 'trifold')
                     : obituaries;
                 if (trifold && trifold.length > 0 && trifold[0]?.content) {
@@ -808,17 +964,16 @@ const TrifoldObituaryPage = () => {
                     if (loadedData.formatting) {
                         setFormatting(loadedData.formatting);
                     }
-                    // Load custom template data snapshot only if we don't have a live version already
+                    // Load custom template data snapshot
                     if (loadedData.customTemplateData) {
-                        setCustomTemplateData(prev => {
-                            // If we already have a live version synced for this template, don't overwrite with old snapshot
-                            if (lastSyncedTemplateId.current === (loadedData.template || prev?.id || prev?._id)) {
-                                console.log('🔵 [EDITOR] Already have live synced template, ignoring snapshot from obituary');
-                                return prev;
-                            }
-                            console.log('🔵 [EDITOR] Loading custom template snapshot from obituary');
-                            return loadedData.customTemplateData;
-                        });
+                        console.log('🔵 [EDITOR] Loading custom template snapshot from obituary');
+                        setCustomTemplateData(loadedData.customTemplateData);
+                        
+                        // Mark as synced so we don't re-fetch and overwrite with the original template
+                        if (loadedData.template) {
+                            console.log('🔵 [EDITOR] Marking template as synced:', loadedData.template);
+                            lastSyncedTemplateId.current = loadedData.template;
+                        }
                     }
                     // Load backgroundColor if it exists
                     if (loadedData.backgroundColor) {
@@ -975,6 +1130,13 @@ const TrifoldObituaryPage = () => {
         }
 
         const previousTemplateId = selectedTemplate;
+        
+        // Cache the current custom template state before switching
+        if (isCustomTemplate(previousTemplateId) && customTemplateData) {
+            console.log('Using cache for template:', previousTemplateId);
+            templateCache.current[previousTemplateId] = JSON.parse(JSON.stringify(customTemplateData));
+        }
+
         const updatedContent: TrifoldData = {
             ...trifoldData,
             template: templateId,
@@ -986,6 +1148,9 @@ const TrifoldObituaryPage = () => {
 
         const success = await persistTemplateSelection(updatedContent, templateId);
         console.log('🔵 [EDITOR] Template save result:', success);
+
+        // Reset sync flag so we re-fetch/re-sync the new template
+        lastSyncedTemplateId.current = null;
 
         if (!success && obituaryId && previousTemplateId !== templateId) {
             setSelectedTemplate(previousTemplateId);
@@ -1110,18 +1275,18 @@ const TrifoldObituaryPage = () => {
                 // No current image field set
                 return;
             }
-
+            
             if (!imageUrl || typeof imageUrl !== 'string') {
                 // Invalid image URL
                 toast.error('Invalid image selected');
                 return;
             }
-
+            
             // Update the trifold data with the selected image URL
             setTrifoldData((prevData) => {
                 const newData = JSON.parse(JSON.stringify(prevData)); // Create deep clone for safety
                 const pathParts = currentImageField.split('.');
-
+                
                 let currentLevel: any = newData;
                 // Navigate to the target property
                 for (let i = 0; i < pathParts.length - 1; i++) {
@@ -1130,17 +1295,17 @@ const TrifoldObituaryPage = () => {
                     }
                     currentLevel = currentLevel[pathParts[i]];
                 }
-
+                
                 // Set the value at the target path
                 currentLevel[pathParts[pathParts.length - 1]] = imageUrl;
-
+                
                 console.log('🔵 [EDITOR] Updated trifold data for field', currentImageField);
                 return newData;
             });
-
+            
             // Show success message
             toast.success('Image selected successfully!');
-
+            
             // Clear the selection
             setCurrentImageField('');
             setOpenGalleryDialog(false);
@@ -1283,19 +1448,19 @@ const TrifoldObituaryPage = () => {
             : getDefaultFieldOrder(template as TrifoldTemplateType);
         setFieldOrder(defaultOrder);
         setHasUnsavedFieldOrder(false);
-
+        
         // Reset formatting
         setFormatting({});
-
+        
         // Reset background color
         setTrifoldData(prev => ({
             ...prev,
             backgroundColor: undefined
         }));
-
+        
         // Clear active field
         setActiveField(null);
-
+        
         toast.success('Reset to default settings successfully!');
         setShowResetConfirm(false);
     };
@@ -1318,168 +1483,166 @@ const TrifoldObituaryPage = () => {
     return (
         <>
             {activePanel === 'editor' && (
-                <div
-                    ref={editorRef}
-                    className={`${isFullView ? 'fixed inset-0 z-[100] h-screen w-screen' : 'h-screen min-h-screen'} bg-gray-50 relative flex flex-col overflow-hidden`}
-                >
+                <div className={`${isFullScreen ? 'fixed inset-0 z-[50] w-screen h-screen' : 'h-screen min-h-screen relative'} bg-gray-50 transition-all duration-300`}>
 
                     {/* Main Canvas Area */}
                     <div className="flex flex-col overflow-hidden h-full relative">
                         {/* Top Header Bar */}
-                        <div className="bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between z-10 relative">
-                            <div className="flex items-center gap-4">
-
-                                <div>
-                                    <h1 className="text-lg sm:text-xl md:text-[24px] font-semibold text-gray-800">
-                                        TriFold Obituary Editor
-                                    </h1>
-                                    <p className="text-sm text-gray-600 mt-1">
-                                        Template: {activeTemplateDetails?.name || 'Template'}
-                                    </p>
-                                </div>
-                            </div>
-                            <div className="flex items-center gap-2">
-                                <button
-                                    onClick={() => setShowResetConfirm(true)}
-                                    className="flex items-center gap-2 px-4 py-2 bg-orange-100 text-orange-700 rounded-lg hover:bg-orange-200 transition-colors text-sm font-medium border border-orange-300"
-                                    title="Reset field order, formatting, and background color to default"
-                                >
-                                    <RotateCcw className="w-4 h-4" />
-                                    Reset
-                                </button>
-                                <button
-                                    onClick={createObituary}
-                                    disabled={isSaving}
-                                    className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed"
-                                >
-                                    <Save className="w-4 h-4" />
-                                    {isSaving ? 'Saving...' : 'Save'}
-                                    {hasUnsavedFieldOrder && !isSaving && (
-                                        <span className="ml-2 w-2 h-2 bg-orange-500 rounded-full animate-pulse" title="Field order has unsaved changes" />
-                                    )}
-                                </button>
-                                <button
-                                    onClick={toggleFullView}
-                                    className="flex items-center gap-2 px-4 py-2 bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 transition-colors text-sm font-medium border border-blue-200"
-                                    title={isFullView ? "Exit Full View" : "Full View Mode"}
-                                >
-                                    {isFullView ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
-                                    {isFullView ? 'Exit Full' : 'Full View'}
-                                </button>
-                                <button
-                                    onClick={() => {
-                                        if (obituaryId && trifoldData.page1.section3.name.trim()) {
-                                            window.open(`/my-preview/obituary?type=trifold`, '_blank');
-                                        } else {
-                                            toast.error('Please save your obituary first before previewing');
-                                        }
-                                    }}
-                                    className="flex items-center gap-2 px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors text-sm font-medium"
-                                >
-                                    <Eye className="w-4 h-4" />
-                                    Preview
-                                </button>
+                        {!isFullScreen && (
+                            <div className="bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between z-10 relative">
+                                <div className="flex items-center gap-4">
+                                
+                                        <div>
+                                        <h1 className="text-lg sm:text-xl md:text-[24px] font-semibold text-gray-800">
+                                            TriFold Obituary Editor
+                                        </h1>
+                                        <p className="text-sm text-gray-600 mt-1">
+                                            Template: {activeTemplateDetails?.name || 'Template'}
+                                            </p>
+                                        </div>
+                                    </div>
+                                <div className="flex items-center gap-2">
+                                    <button
+                                        onClick={() => setShowResetConfirm(true)}
+                                        className="flex items-center gap-2 px-4 py-2 bg-orange-100 text-orange-700 rounded-lg hover:bg-orange-200 transition-colors text-sm font-medium border border-orange-300"
+                                        title="Reset field order, formatting, and background color to default"
+                                    >
+                                        <RotateCcw className="w-4 h-4" />
+                                        Reset
+                                    </button>
+                                    <button
+                                        onClick={createObituary}
+                                        disabled={isSaving}
+                                        className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+                                    >
+                                        <Save className="w-4 h-4" />
+                                        {isSaving ? 'Saving...' : 'Save'}
+                                        {hasUnsavedFieldOrder && !isSaving && (
+                                            <span className="ml-2 w-2 h-2 bg-orange-500 rounded-full animate-pulse" title="Field order has unsaved changes" />
+                                        )}
+                                    </button>
+                            <button
+                                onClick={() => {
+                                    window.open(`/my-preview/obituary?type=trifold`, '_blank');
+                                }}
+                                className="flex items-center gap-2 px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors text-sm font-medium"
+                            >
+                                <Eye className="w-4 h-4" />
+                                Preview
+                            </button>
                             </div>
                         </div>
-
-                        {/* Floating Toolbar - Positioned just below header */}
-                        <div className="relative w-full flex justify-center py-2 z-40">
-                            <FloatingToolbar
-                                onSave={createObituary}
-                                onPreview={() => {
-                                    if (obituaryId && trifoldData.page1.section3.name.trim()) {
-                                        window.open(`/my-preview/obituary?type=trifold`, '_blank');
-                                    } else {
-                                        toast.error('Please save your obituary first before previewing');
-                                    }
-                                }}
-                                selectedTemplate={selectedTemplate}
-                                onTemplateChange={handleTemplateSelection}
-                                onImageSelect={(field) => handleOpenGallery(field)}
-                                activeTool={activeTool}
-                                onToolChange={setActiveTool}
-                                isSaving={isSaving}
-                                activeField={activeField}
-                                currentFormatting={activeField ? formatting[activeField] : {}}
-                                onFontFamilyChange={(fontFamily) => {
-                                    if (activeField) {
-                                        setFormatting(prev => ({
-                                            ...prev,
-                                            [activeField]: { ...prev[activeField], fontFamily },
-                                        }));
-                                    }
-                                }}
-                                onFontSizeChange={(fontSize) => {
-                                    if (activeField) {
-                                        setFormatting(prev => ({
-                                            ...prev,
-                                            [activeField]: { ...prev[activeField], fontSize },
-                                        }));
-                                    }
-                                }}
-                                onFontColorChange={(color) => {
-                                    if (activeField) {
-                                        setFormatting(prev => ({
-                                            ...prev,
-                                            [activeField]: { ...prev[activeField], fontColor: color },
-                                        }));
-                                    }
-                                }}
-                                onLineHeightChange={(lineHeight) => {
-                                    if (activeField) {
-                                        setFormatting(prev => ({
-                                            ...prev,
-                                            [activeField]: { ...prev[activeField], lineHeight },
-                                        }));
-                                    }
-                                }}
-                                onLetterSpacingChange={(letterSpacing) => {
-                                    if (activeField) {
-                                        setFormatting(prev => ({
-                                            ...prev,
-                                            [activeField]: { ...prev[activeField], letterSpacing },
-                                        }));
-                                    }
-                                }}
-                                onCloseField={() => setActiveField(null)}
-                                selectedBackgroundColor={trifoldData.backgroundColor}
-                                onBackgroundColorChange={(color) => {
-                                    setTrifoldData(prev => ({
-                                        ...prev,
-                                        backgroundColor: color || undefined
-                                    }));
-                                }}
-                                customTemplateData={customTemplateData}
-                            />
-                        </div>
-
-                        {/* Drag and Drop Instruction Banner */}
-                        {showDragInstruction && (
-                            <div className="mx-4 mt-4 mb-2 bg-blue-50 border border-blue-200 rounded-lg p-3 flex items-start gap-3 shadow-sm">
-                                <Info className="w-5 h-5 text-blue-600 shrink-0 mt-0.5" />
-                                <div className="flex-1">
-                                    <p className="text-sm text-blue-900 font-medium mb-1">
-                                        Drag & Drop to Reorder Fields
-                                    </p>
-                                    <p className="text-xs text-blue-700">
-                                        Hover over any text field to see the drag handle icon (<GripVertical className="w-3 h-3 inline mx-1" />).
-                                        Click and drag to reorder fields within each section.
-                                    </p>
-                                </div>
-                                <button
-                                    onClick={() => {
-                                        setShowDragInstruction(false);
-                                        if (typeof window !== 'undefined') {
-                                            localStorage.setItem('trifold-drag-instruction-dismissed', 'true');
-                                        }
-                                    }}
-                                    className="text-blue-600 hover:text-blue-800 transition-colors flex-shrink-0"
-                                    aria-label="Dismiss instruction"
-                                >
-                                    <X className="w-4 h-4" />
-                                </button>
-                            </div>
                         )}
+            
+            {/* Floating Toolbar - Positioned just below header */}
+            <div className={`relative w-full flex justify-center py-2 z-40 ${isFullScreen ? 'pt-6' : ''}`}>
+                <FloatingToolbar
+                    onSave={createObituary}
+                    onPreview={() => {
+                        window.open(`/my-preview/obituary?type=trifold`, '_blank');
+                    }}
+                    selectedTemplate={selectedTemplate}
+                    onTemplateChange={handleTemplateSelection}
+                    onImageSelect={(field) => handleOpenGallery(field)}
+                    activeTool={activeTool}
+                    onToolChange={setActiveTool}
+                    isSaving={isSaving}
+                    activeField={activeField}
+                    currentFormatting={activeField ? formatting[activeField] : {}}
+                    onFontFamilyChange={(fontFamily) => {
+                        if (activeField) {
+                            setFormatting(prev => ({
+                                ...prev,
+                                [activeField]: { ...prev[activeField], fontFamily },
+                            }));
+                        }
+                    }}
+                    onFontSizeChange={(fontSize) => {
+                        if (activeField) {
+                            setFormatting(prev => ({
+                                ...prev,
+                                [activeField]: { ...prev[activeField], fontSize },
+                            }));
+                        }
+                    }}
+                    onFontColorChange={(color) => {
+                        if (activeField) {
+                            setFormatting(prev => ({
+                                ...prev,
+                                [activeField]: { ...prev[activeField], fontColor: color },
+                            }));
+                        }
+                    }}
+                    onLineHeightChange={(lineHeight) => {
+                        if (activeField) {
+                            setFormatting(prev => ({
+                                ...prev,
+                                [activeField]: { ...prev[activeField], lineHeight },
+                            }));
+                        }
+                    }}
+                    onLetterSpacingChange={(letterSpacing) => {
+                        if (activeField) {
+                            setFormatting(prev => ({
+                                ...prev,
+                                [activeField]: { ...prev[activeField], letterSpacing },
+                            }));
+                        }
+                    }}
+                    onElementBackgroundColorChange={(color) => {
+                        if (activeField) {
+                            setFormatting(prev => ({
+                                ...prev,
+                                [activeField]: { ...prev[activeField], backgroundColor: color },
+                            }));
+                        }
+                    }}
+                    onCloseField={() => setActiveField(null)}
+                    selectedBackgroundColor={trifoldData.backgroundColor}
+                    onBackgroundColorChange={(color) => {
+                        setTrifoldData(prev => ({
+                            ...prev,
+                            backgroundColor: color || undefined
+                        }));
+                    }}
+                    customTemplateData={customTemplateData}
+                    // History and Fullscreen props
+                    onUndo={undo}
+                    onRedo={redo}
+                    canUndo={historyIndex > 0}
+                    canRedo={historyIndex < history.length - 1}
+                    isFullScreen={isFullScreen}
+                    onToggleFullScreen={() => setIsFullScreen(!isFullScreen)}
+                />
+            </div>
+
+            {/* Drag and Drop Instruction Banner */}
+            {showDragInstruction && !isFullScreen && (
+                <div className="mx-4 mt-4 mb-2 bg-blue-50 border border-blue-200 rounded-lg p-3 flex items-start gap-3 shadow-sm">
+                    <Info className="w-5 h-5 text-blue-600 shrink-0 mt-0.5" />
+                    <div className="flex-1">
+                        <p className="text-sm text-blue-900 font-medium mb-1">
+                            Drag & Drop to Reorder Fields
+                        </p>
+                        <p className="text-xs text-blue-700">
+                            Hover over any text field to see the drag handle icon (<GripVertical className="w-3 h-3 inline mx-1" />). 
+                            Click and drag to reorder fields within each section.
+                        </p>
+                    </div>
+                    <button
+                        onClick={() => {
+                            setShowDragInstruction(false);
+                            if (typeof window !== 'undefined') {
+                                localStorage.setItem('trifold-drag-instruction-dismissed', 'true');
+                            }
+                        }}
+                        className="text-blue-600 hover:text-blue-800 transition-colors flex-shrink-0"
+                        aria-label="Dismiss instruction"
+                    >
+                        <X className="w-4 h-4" />
+                    </button>
+                </div>
+            )}
 
                         {/* Canvas Area */}
                         <div className="flex-1 overflow-auto bg-gray-100 px-2 py-6">
@@ -1531,6 +1694,8 @@ const TrifoldObituaryPage = () => {
                                                 fieldOrder={fieldOrder}
                                                 onFieldOrderChange={handleFieldOrderChange}
                                                 onMoveElement={handleMoveElement}
+                                    onResizeElement={handleResizeElement}
+                                    onDeleteElement={handleDeleteElement}
                                             />
                                         </div>
                                     ) : isCustomTemplate(selectedTemplate) && !customTemplateData ? (
@@ -1589,10 +1754,10 @@ const TrifoldObituaryPage = () => {
                                             showPage={previewView}
                                         />
                                     )}
-                                </div>
-                            </div>
-                        </div>
                     </div>
+                    </div>
+                </div>
+            </div>
 
                     {/* Gallery Dialog */}
                     <SimpleImageSelector
@@ -1644,7 +1809,7 @@ const TrifoldObituaryPage = () => {
                             </div>
                         </div>
                     )}
-                </div>
+                    </div>
             )}
 
             {activePanel === 'preview' && (
@@ -1659,26 +1824,26 @@ const TrifoldObituaryPage = () => {
                                 <div>
                                     <h3 className="text-lg font-semibold text-gray-800">Live Preview</h3>
                                     <p className="text-sm text-gray-500">Template: {activeTemplateDetails?.name}</p>
-                                </div>
+                    </div>
                                 <div className="flex items-center gap-2">
-                                    <button
+                            <button
                                         onClick={closePreview}
                                         className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors text-sm font-medium flex items-center justify-center gap-2"
-                                    >
+                            >
                                         <ArrowLeft className="w-4 h-4" />
                                         Back to Editor
-                                    </button>
+                            </button>
                                     {obituaryId && trifoldData.page1.section3.name.trim() && (
-                                        <button
+                            <button
                                             onClick={() => window.open(`/my-preview/obituary?type=trifold`, '_blank')}
                                             className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium flex items-center justify-center gap-2"
-                                        >
+                            >
                                             <ExternalLink className="w-4 h-4" />
                                             Open in New Tab
-                                        </button>
-                                    )}
-                                </div>
-                            </div>
+                            </button>
+                            )}
+                        </div>
+                    </div>
                             <div className="p-4 sm:p-6 lg:p-8 overflow-auto max-h-[calc(100vh-150px)]">
                                 <div className="bg-gray-50 p-4 rounded-lg">
                                     {isCustomTemplate(previewTemplate) && customTemplateData ? (
@@ -1700,11 +1865,11 @@ const TrifoldObituaryPage = () => {
                                             backgroundColor={trifoldData.backgroundColor || undefined}
                                         />
                                     )}
-                                </div>
-                            </div>
-                        </div>
+                    </div>
                     </div>
                 </div>
+                            </div>
+                    </div>
             )}
 
         </>

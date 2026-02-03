@@ -1,6 +1,6 @@
 "use client";
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useAppDispatch, useAppSelector } from "@/app/store/hooks";
 import { getUserInfoData, getUserPlan } from "@/app/store/reducers/life.selector";
 import { setRole, setUserInfo } from "@/app/store/reducers/life.reducer";
@@ -8,8 +8,6 @@ import { toast } from "sonner";
 import Cookies from "js-cookie";
 import appServiceInstance from "@/app/services/AppServices";
 import { clearAuthData, getSidebarItemsByRole, handleRouteRedirection, getDefaultRouteForRole } from "../helper/sidebar.helper";
-import { usePackageFeatures } from "./usePackageFeatures";
-
 
 
 export const useSidebar = (setShowLogoutDialog: (show: boolean) => void) => {
@@ -18,13 +16,10 @@ export const useSidebar = (setShowLogoutDialog: (show: boolean) => void) => {
   const pathname = usePathname();
   const userInfo = useAppSelector(getUserInfoData);
   const userPlan = useAppSelector(getUserPlan);
-  const searchParams = useSearchParams();
-  const { status: subscriptionStatus } = usePackageFeatures(searchParams?.get('userId') || undefined);
 
   // Check if user has an active subscription or plan (consistent with plans page)
   // This should match the logic in plans/page.tsx
-  const isEditingAsTrustee = Boolean(searchParams?.get('userId'));
-  const hasActivePlan = Boolean(userPlan?._id || userPlan?.activePlan?._id || isEditingAsTrustee || subscriptionStatus === 'deceased');
+  const hasActivePlan = Boolean(userPlan?._id || userPlan?.activePlan?._id);
 
   const [state, setState] = useState<SidebarState>({
     isLoggingOut: false,
@@ -70,7 +65,6 @@ export const useSidebar = (setShowLogoutDialog: (show: boolean) => void) => {
       '/all-transactions': { section: 'allTransaction' },
       '/reports': { section: 'reports' },
       '/manage-subadmins': { section: 'manage-subadmins' },
-      '/manage-templates': { section: 'manage_templates' },
       // Financial advisors routes
       '/financial-advisors': { section: 'financial-advisors', subSection: 'financial-advisors-list' },
       '/financial-advisor-requests': { section: 'financial-advisors', subSection: 'financial-advisor-requests' },
@@ -188,21 +182,7 @@ export const useSidebar = (setShowLogoutDialog: (show: boolean) => void) => {
     if (!state.isHydrated) return;
 
     // Pages that are always accessible even without a plan
-    const alwaysAccessiblePages = [
-      '/dashboard',
-      '/request',
-      '/legacy-creators',
-      '/profile-settings',
-      '/plans',
-      '/trusted-contacts',
-      '/update-password',
-      '/user-transactions',
-      '/support-tickets',
-      '/vault',
-      '/financial-advisors',
-      '/financial-advisor-requests',
-      '/invite-financial-advisor'
-    ];
+    const alwaysAccessiblePages = ['/dashboard', '/request', '/legacy-creators', '/profile-settings', '/plans', '/trusted-contacts', '/update-password', '/user-transactions', '/support-tickets', '/vault'];
 
     // Check if the current pathname matches any always accessible route (including dynamic routes)
     const isAlwaysAccessible = alwaysAccessiblePages.some(route =>

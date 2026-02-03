@@ -124,8 +124,8 @@ export const PREDEFINED_SECTIONS: PredefinedSection[] = [
       },
       {
         type: 'text',
-        label: 'Location Name',
-        contentPath: 'page1.section2.location',
+        label: 'Location Details',
+        contentPath: 'page1.section1.intermentLocationName',
         content: 'Location Name',
         position: { x: 45, y: 40, width: 275, height: 25 },
         styles: { fontSize: '13px', color: '#94A3B8', fontStyle: 'italic', fontFamily: "'Lato', sans-serif" }
@@ -139,7 +139,7 @@ export const PREDEFINED_SECTIONS: PredefinedSection[] = [
       },
       {
         type: 'text',
-        label: 'Visitation Time',
+        label: 'Visitation Info',
         contentPath: 'page1.section2.visitation',
         content: 'Time',
         position: { x: 45, y: 100, width: 275, height: 25 },
@@ -217,8 +217,8 @@ export const PREDEFINED_SECTIONS: PredefinedSection[] = [
       },
       {
         type: 'text',
-        label: 'Location Details',
-        contentPath: 'page1.section2.location',
+        label: 'Location Content Details',
+        contentPath: 'page1.section1.intermentLocationName',
         content: 'Location Name',
         position: { x: 45, y: 245, width: 275, height: 25 },
         styles: { fontSize: '13px', color: '#94A3B8', fontStyle: 'italic', fontFamily: "'Lato', sans-serif" }

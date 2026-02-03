@@ -267,18 +267,24 @@ const TRIFOLD_GLOBAL_STYLES = `
 
   @media (min-width: 1024px) {
     .trifold-responsive {
-      width: 11in !important;
-      height: 8.5in !important;
+      width: 1098px !important;
+      height: 850px !important;
+      min-width: 1098px !important;
+      min-height: 850px !important;
+      overflow: hidden !important;
     }
 
     .trifold-panel {
-      height: 100% !important;
-      min-height: 100% !important;
+      height: 850px !important;
+      min-height: 850px !important;
+      overflow: hidden !important;
     }
 
     .trifold-grid {
       display: grid !important;
-      grid-template-columns: 1fr 1fr 1fr !important;
+      grid-template-columns: 366px 366px 366px !important;
+      height: 850px !important;
+      width: 1098px !important;
     }
   }
 
@@ -328,7 +334,7 @@ const TRIFOLD_GLOBAL_STYLES = `
   }
 `;
 
-const TrifoldGlobalStyles = React.memo(() => (
+export const TrifoldGlobalStyles = React.memo(() => (
   <style jsx global>{TRIFOLD_GLOBAL_STYLES}</style>
 ));
 

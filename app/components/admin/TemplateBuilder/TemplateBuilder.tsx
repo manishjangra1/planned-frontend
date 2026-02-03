@@ -284,6 +284,7 @@ const TemplateBuilderContent: React.FC = () => {
         textAlign: 'center' as const,
       },
       content: '[Full Name]',
+      contentPath: 'page1.section3.name',
     },
     {
       label: 'Date of Birth',
@@ -296,6 +297,7 @@ const TemplateBuilderContent: React.FC = () => {
         textAlign: 'left' as const,
       },
       content: 'Born: [Date of Birth]',
+      contentPath: 'page1.section3.DOB',
     },
     {
       label: 'Date of Passing',
@@ -308,6 +310,7 @@ const TemplateBuilderContent: React.FC = () => {
         textAlign: 'left' as const,
       },
       content: 'Passed: [Date of Passing]',
+      contentPath: 'page1.section3.DOD',
     },
     {
       label: 'Photo Placeholder',
@@ -316,6 +319,7 @@ const TemplateBuilderContent: React.FC = () => {
       styles: {
         borderRadius: '8px',
       },
+      contentPath: 'page1.section3.bgImg',
     },
     {
       label: 'Service Details',
@@ -328,6 +332,7 @@ const TemplateBuilderContent: React.FC = () => {
         textAlign: 'left' as const,
       },
       content: 'Service Date: [Date]\nTime: [Time]\nLocation: [Location]',
+      contentPath: 'page1.section2.service',
     },
     {
       label: 'Obituary Text',
@@ -341,6 +346,7 @@ const TemplateBuilderContent: React.FC = () => {
         padding: '10px',
       },
       content: '[Enter obituary text here...]',
+      contentPath: 'page2.section1.description',
     },
     {
       label: 'Section Heading',
@@ -854,6 +860,10 @@ const TemplateBuilderContent: React.FC = () => {
                 <div className="grid grid-cols-2 gap-4">
                   {[
                     { name: 'Jesus', path: '/img/jesus (1).png', category: 'Religious' },
+                    { name: 'Angels', path: '/img/Angels.png', category: 'Religious' },
+                    { name: 'Crosses', path: '/img/Crosses.png', category: 'Religious' },
+                    { name: 'Rosary Beads', path: '/img/Rosary_beads.png', category: 'Religious' },
+                    { name: 'Angel Wings', path: '/img/Angel _wings.png', category: 'Religious' },
                     { name: 'Praying Hands', path: '/img/Praying_hands.png', category: 'Religious' },
                     { name: 'Dove', path: '/img/bird.png', category: 'Nature' },
                     { name: 'Leaf', path: '/img/leaf.png', category: 'Nature' },

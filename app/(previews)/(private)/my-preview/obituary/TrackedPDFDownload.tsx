@@ -264,6 +264,32 @@ export default function TrackedPDFDownload({ data, type }: TrackedPDFDownloadPro
                 images.forEach((img) => {
                     (img as HTMLImageElement).style.display = 'block';
                 });
+                
+                // Convert all colors to computed RGB values for PDF compatibility
+                // This fixes the "oklch" unsupported color function error
+                const clonedElements = Array.from(clonedDoc.querySelectorAll('*'));
+                const originalElements = Array.from(document.querySelectorAll('*'));
+                
+                clonedElements.forEach((clonedEl, index) => {
+                    if (index < originalElements.length) {
+                        const originalEl = originalElements[index];
+                        const computedStyle = window.getComputedStyle(originalEl);
+                        const clonedElement = clonedEl as HTMLElement;
+                        
+                        // Force computed colors (converts oklch to rgb)
+                        if (computedStyle.backgroundColor && computedStyle.backgroundColor !== 'rgba(0, 0, 0, 0)') {
+                            clonedElement.style.backgroundColor = computedStyle.backgroundColor;
+                        }
+                        
+                        if (computedStyle.color) {
+                            clonedElement.style.color = computedStyle.color;
+                        }
+                        
+                        if (computedStyle.borderColor && computedStyle.borderColor !== 'rgb(0, 0, 0)') {
+                            clonedElement.style.borderColor = computedStyle.borderColor;
+                        }
+                    }
+                });
             },
         } as const;
 

@@ -41,8 +41,7 @@ export const clientRouteRoles: Record<string, string[]> = {
   "/request": ["trusted_contact", "legacy_creator"],
   "/content-manage": ["admin", "sub_admin", "subadmin"],
   "/mass-mail": ["admin", "sub_admin", "subadmin"],
-  "/support-tickets": ["trusted_contact", "legacy_creator"],
-  // "/support-tickets": ["admin", "sub_admin", "subadmin", "trusted_contact", "legacy_creator"],
+  "/support-tickets": ["admin", "sub_admin", "subadmin", "trusted_contact", "legacy_creator"],
   "/vault": ["legacy_creator"],
   "/financial-advisors": ["legacy_creator"],
   "/financial-advisor-requests": ["legacy_creator"],
@@ -52,7 +51,9 @@ export const clientRouteRoles: Record<string, string[]> = {
   "/feature-management": ["admin", "sub_admin", "subadmin"],
   "/all-transactions": ["admin", "sub_admin", "subadmin"],
   "/reports": ["admin", "sub_admin", "subadmin"],
-  "/manage-templates": ["admin", "sub_admin", "subadmin"],
+  "/template-builder": ["admin", "sub_admin", "subadmin"],
+  "/template-builder/create": ["admin", "sub_admin", "subadmin"],
+  "/template-builder/edit": ["admin", "sub_admin", "subadmin"],
 };
 
 // Legacy Creator sidebar items
@@ -216,6 +217,12 @@ export const adminItems: SidebarItem[] = [
     icon: Users,
     url: "/content-manage",
   },
+  {
+    id: "manage_templates",
+    label: "Manage Templates",
+    icon: LayoutDashboard,
+    url: "/template-builder",
+  },
   { id: "manage_gallery", label: "Gallery", icon: Images, url: "/gallery" },
   {
     id: "manage_users",
@@ -259,17 +266,11 @@ export const adminItems: SidebarItem[] = [
     icon: Mail,
     url: "/mass-mail",
   },
-  // {
-  //   id: "manage_support_tickets",
-  //   label: "Support Tickets",
-  //   icon: HelpCircle,
-  //   url: "/support-tickets",
-  // },
   {
-    id: "manage_templates",
-    label: "Manage Templates",
-    icon: LayoutDashboard,
-    url: "/manage-templates",
+    id: "manage_support_tickets",
+    label: "Support Tickets",
+    icon: HelpCircle,
+    url: "/support-tickets",
   },
   {
     id: "settings",

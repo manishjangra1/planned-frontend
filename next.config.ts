@@ -68,7 +68,12 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: "https",
-        hostname: "https://mylifemystoryobituaryservices.com",
+        hostname: "mylifemystoryobituaryservices.com",
+        pathname: "/**",
+      },
+      {
+        protocol: "https",
+        hostname: "minio.mylifemystoryobituaryservices.com",
         pathname: "/**",
       },
       {

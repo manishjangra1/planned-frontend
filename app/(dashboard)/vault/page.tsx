@@ -30,7 +30,7 @@ import { getVaultField } from "@/app/utils/vaultDisplayHelper";
 
 const VaultPage = () => {
   const router = useRouter();
-  
+
   // Vault lock/unlock logic
   const {
     lockedSections,
@@ -77,7 +77,7 @@ const VaultPage = () => {
   const [editingItem, setEditingItem] = useState<any>(null);
   const [modalType, setModalType] = useState<string>("");
   const [showModal, setShowModal] = useState(false);
-  
+
   // Delete confirmation dialog states
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [deleteItemId, setDeleteItemId] = useState<string | null>(null);
@@ -260,7 +260,7 @@ const VaultPage = () => {
   const handleUnlockClick = () => {
     // Check if any section is locked
     const hasLockedSection = Object.values(lockedSections).some(locked => locked);
-    
+
     if (hasLockedSection) {
       // Unlock all sections
       setUnlockingSection(null); // null means unlock all
@@ -302,7 +302,7 @@ const VaultPage = () => {
   const handleControlAccessClick = () => {
     // Check if any section is locked (vault is locked)
     const isLocked = Object.values(lockedSections).some(locked => locked);
-    
+
     if (isLocked) {
       // Set pending navigation path to navigate after unlock
       setPendingNavigation("/vault/access-control");
@@ -322,14 +322,13 @@ const VaultPage = () => {
     { label: "Insurance", value: insurancePoliciesHook.data.length, icon: Shield, color: "from-purple-500 to-purple-600" },
     { label: "Healthcare", value: healthcareDirectivesHook.data.length, icon: Bandage, color: "from-red-500 to-red-600" },
     { label: "Legal Docs", value: legalFinancialInfoHook.data.length, icon: Gavel, color: "from-orange-500 to-orange-600" },
-    { label: "Authorized", value: 0, icon: Users, color: "from-indigo-500 to-indigo-600" },
   ];
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#F9FAFB] via-[#F8FAFC] to-[#F1F5F9] p-3 sm:p-4 md:p-6">
       <div className="w-full">
-        <VaultHeader 
-          lockedSections={lockedSections} 
+        <VaultHeader
+          lockedSections={lockedSections}
           onUnlockClick={handleUnlockClick}
           onControlAccessClick={handleControlAccessClick}
         />

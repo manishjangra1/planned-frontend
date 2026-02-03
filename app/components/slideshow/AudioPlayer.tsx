@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import { Music, Play, Pause, Volume2, VolumeX, Trash2 } from 'lucide-react'; // Assuming you're using lucide-react for icons
 import PlatformBranding from '@/app/components/common/PlatformBranding';
+import { formatDate } from '@/app/utils/helpers';
 
 // Utility function to format time
 function formatTime(time: any) {
@@ -23,7 +24,7 @@ const formatFileSize = (bytes: any) => {
   return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
 };
 
-const AudioPlayer = ({ item, onEdit, onDelete, isPlaying = false, className, isDetail = true, showBranding = false }: any) => {
+const AudioPlayer = ({ item, onEdit, onDelete, isPlaying = false, className, isDetail = true, showBranding = false, currentPlayingId, onPlay }: any) => {
   const [audioStates, setAudioStates] = useState({
     [item._id]: {
       isPlaying: isPlaying || false,
@@ -43,6 +44,23 @@ const AudioPlayer = ({ item, onEdit, onDelete, isPlaying = false, className, isD
     onEdit(item);
   };
 
+  // Stop playback if another audio starts playing
+  React.useEffect(() => {
+    if (currentPlayingId && currentPlayingId !== item._id) {
+      const audio: any = document.getElementById(`audio-${item._id}`);
+      if (audio) {
+        audio.pause();
+        setAudioStates((prev) => ({
+          ...prev,
+          [item._id]: {
+            ...prev[item._id],
+            isPlaying: false,
+          },
+        }));
+      }
+    }
+  }, [currentPlayingId, item._id]);
+
   return (
     <div
       className="bg-white rounded-lg sm:rounded-xl lg:rounded-2xl flex flex-col overflow-hidden shadow-lg h-full hover:shadow-xl transition-all duration-300 hover:scale-[1.02] cursor-pointer"
@@ -51,7 +69,7 @@ const AudioPlayer = ({ item, onEdit, onDelete, isPlaying = false, className, isD
       {showBranding && (
         <PlatformBranding variant="overlay" showDisclaimer={false} logoSize="small" />
       )}
-      
+
       {/* Audio Player Preview Area - Matching Image/Video card height */}
       <div className="h-32 sm:h-40 lg:h-48 bg-gradient-to-br from-purple-200 to-indigo-200 flex items-end justify-center p-4 relative">
         {item?.downloadUrl && (
@@ -97,13 +115,16 @@ const AudioPlayer = ({ item, onEdit, onDelete, isPlaying = false, className, isD
               <button
                 onClick={(e) => {
                   e.stopPropagation();
-                  const audio:any = document.getElementById(`audio-${item._id}`);
+                  const audio: any = document.getElementById(`audio-${item._id}`);
                   if (!audio) return;
 
                   const isPlaying = audioStates[item._id]?.isPlaying;
                   if (isPlaying) {
                     audio.pause();
                   } else {
+                    if (onPlay) {
+                      onPlay(item._id);
+                    }
                     audio.play();
                   }
 
@@ -147,7 +168,7 @@ const AudioPlayer = ({ item, onEdit, onDelete, isPlaying = false, className, isD
               <button
                 onClick={(e) => {
                   e.stopPropagation();
-                  const audio:any = document.getElementById(`audio-${item._id}`);
+                  const audio: any = document.getElementById(`audio-${item._id}`);
                   if (!audio) return;
 
                   const isMuted = !audioStates[item._id]?.isMuted;
@@ -172,11 +193,11 @@ const AudioPlayer = ({ item, onEdit, onDelete, isPlaying = false, className, isD
             </div>
           </div>
         )}
-         {!item?.downloadUrl && (
-           <div className="w-full flex items-end justify-center pb-4">
-             <Music className="w-12 h-12 sm:w-16 sm:h-16 text-white/80" />
-           </div>
-         )}
+        {!item?.downloadUrl && (
+          <div className="w-full flex items-end justify-center pb-4">
+            <Music className="w-12 h-12 sm:w-16 sm:h-16 text-white/80" />
+          </div>
+        )}
       </div>
 
       {/* Bottom Section - Matching Image/Video card structure */}
@@ -186,7 +207,10 @@ const AudioPlayer = ({ item, onEdit, onDelete, isPlaying = false, className, isD
         </h3>
 
         <div className="flex items-center justify-between text-xs sm:text-sm text-gray-500">
-          <span className="truncate flex-1 mr-2">{formatFileSize(item.fileSize)}</span>
+          <div className="flex flex-col">
+            <span className="truncate mr-2">{formatFileSize(item.fileSize)}</span>
+            <span className="text-[10px] text-gray-400">{formatDate(item.createdAt)}</span>
+          </div>
           <div className="flex items-center bg-red-100 p-1.5 sm:p-2 rounded-full flex-shrink-0">
             <Trash2
               color="red"

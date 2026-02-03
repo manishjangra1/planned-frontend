@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { FileText, Trash2 } from "lucide-react";
+import { formatDate } from "@/app/utils/helpers";
 import { MediaItem } from "@/app/types/media.types";
 
 interface TextCardProps {
@@ -34,10 +35,10 @@ const TextCard: React.FC<TextCardProps> = ({ item, onClick, onDelete }) => {
         <div className="flex items-start justify-between mb-3">
           <FileText className="w-6 h-6 sm:w-8 sm:h-8 text-blue-500" />
           <span className="text-xs text-gray-500">
-            {new Date(item.createdAt).toLocaleDateString()}
+            {formatDate(item.createdAt)}
           </span>
         </div>
-        
+
         <h3 className="font-bold text-gray-800 text-base sm:text-lg mb-2">
           {item.title}
         </h3>
@@ -46,7 +47,7 @@ const TextCard: React.FC<TextCardProps> = ({ item, onClick, onDelete }) => {
           <p className={`text-gray-600 text-sm ${!isExpanded ? 'line-clamp-3' : ''}`}>
             {item.textContent}
           </p>
-          
+
           {shouldShowReadMore && (
             <button
               onClick={handleToggleExpand}
@@ -64,7 +65,7 @@ const TextCard: React.FC<TextCardProps> = ({ item, onClick, onDelete }) => {
           >
             Edit Details
           </button>
-          
+
           <div className="flex items-center bg-red-100 p-1.5 sm:p-2 rounded-full">
             <Trash2
               color="red"

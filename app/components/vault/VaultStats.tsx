@@ -53,7 +53,7 @@ export default function VaultStats({ stats }: VaultStatsProps) {
       transition={{ delay: 0.2 }}
       className="mb-4"
     >
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2 sm:gap-2.5 md:gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2 sm:gap-2.5 md:gap-3">
         {stats.map((stat, index) => {
           const IconComponent = stat.icon;
           const iconColor = getIconColor(index);
@@ -71,18 +71,18 @@ export default function VaultStats({ stats }: VaultStatsProps) {
                 <div className="flex items-center justify-between w-full mb-1 sm:mb-1.5">
                   {/* Icon - rounded square container */}
                   <div className={`w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 rounded-lg ${iconBgColor} flex items-center justify-center shrink-0`}>
-                    <IconComponent 
+                    <IconComponent
                       className={`w-3.5 h-3.5 sm:w-4 sm:h-4 md:w-5 md:h-5 ${iconColor}`}
                       strokeWidth={2}
                     />
                   </div>
-                  
+
                   {/* Value - moderate size, bold, dark - on the right */}
                   <div className="text-base sm:text-lg md:text-xl font-bold text-gray-900 leading-none">
                     {formatNumber(stat.value)}
                   </div>
                 </div>
-                
+
                 {/* Label at the bottom - small, dark gray, uppercase */}
                 <div className="text-[10px] sm:text-xs md:text-sm text-gray-700 uppercase tracking-wider font-medium wrap-break-word">
                   {stat.label}

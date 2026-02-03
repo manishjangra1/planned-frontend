@@ -16,6 +16,9 @@ interface MediaGalleryProps {
   setOpenDeleteDialog: any;
   page: number;
   itemsPerPage?: number;
+  selectionMode?: boolean;
+  selectedIds?: string[];
+  onToggleSelection?: (item: MediaItem) => void;
 }
 
 const MediaGallery: React.FC<MediaGalleryProps> = ({
@@ -25,11 +28,20 @@ const MediaGallery: React.FC<MediaGalleryProps> = ({
   setOpenDeleteDialog,
   page,
   itemsPerPage = 4,
+  selectionMode = false,
+  selectedIds = [],
+  onToggleSelection,
 }) => {
   const [openDialog, setOpenDialog] = useState(false);
   const [selectedItem, setSelectedItem] = useState<MediaItem | null>(null);
+  const [playingMediaId, setPlayingMediaId] = useState<string | null>(null);
 
   const handleItemClick = (item: MediaItem) => {
+    if (selectionMode && onToggleSelection) {
+      onToggleSelection(item);
+      return;
+    }
+    setPlayingMediaId("preview");
     setSelectedItem(item);
     setOpenDialog(true);
   };
@@ -39,8 +51,8 @@ const MediaGallery: React.FC<MediaGalleryProps> = ({
     setOpenDeleteDialog(true);
   };
 
-  const filteredMedia = activeTab === "" 
-    ? allMedia 
+  const filteredMedia = activeTab === ""
+    ? allMedia
     : allMedia.filter((item) => item?.fileType === activeTab);
 
   // Paginate: show only 4 items per page (1 row of 4 cards)
@@ -58,6 +70,8 @@ const MediaGallery: React.FC<MediaGalleryProps> = ({
                 item={item}
                 onClick={() => handleItemClick(item)}
                 onDelete={() => handleDeleteClick(item._id)}
+                selectionMode={selectionMode}
+                isSelected={selectedIds.includes(item._id)}
               />
             )}
 
@@ -82,6 +96,8 @@ const MediaGallery: React.FC<MediaGalleryProps> = ({
                 item={item}
                 onEdit={() => handleItemClick(item)}
                 onDelete={() => handleDeleteClick(item._id)}
+                currentPlayingId={playingMediaId}
+                onPlay={(id: string) => setPlayingMediaId(id)}
               />
             )}
           </div>

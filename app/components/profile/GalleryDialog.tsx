@@ -54,7 +54,7 @@ const GalleryDialog: React.FC<GalleryDialogProps> = ({
     // Validate file size (25MB limit for comprehensive format support)
     const MAX_FILE_SIZE_MB = 25;
     const fileSizeMB = file.size / (1024 * 1024);
-    
+
     if (fileSizeMB > MAX_FILE_SIZE_MB) {
       toast.error(
         `File size (${fileSizeMB.toFixed(1)}MB) exceeds the ${MAX_FILE_SIZE_MB}MB limit. Please choose a smaller image.`
@@ -86,7 +86,7 @@ const GalleryDialog: React.FC<GalleryDialogProps> = ({
 
     // Call the original handler if validation passes
     onUploadNewImage(e, isBannerSelection);
-    
+
     // Reset file input after upload
     if (fileInputRef.current) {
       fileInputRef.current.value = '';

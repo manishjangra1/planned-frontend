@@ -1,6 +1,6 @@
 import React from "react";
 import { Video as VideoIcon, Trash2 } from "lucide-react";
-import { formatFileSize } from "@/app/utils/helpers";
+import { formatFileSize, formatDate } from "@/app/utils/helpers";
 import { MediaItem } from "@/app/types/media.types";
 
 interface VideoCardProps {
@@ -57,7 +57,10 @@ const VideoCard: React.FC<VideoCardProps> = ({ item, onClick, onDelete }) => {
         </h3>
 
         <div className="flex items-center justify-between text-xs sm:text-sm text-gray-500">
-          <span className="truncate flex-1 mr-2">{formatFileSize(item.fileSize)}</span>
+          <div className="flex flex-col">
+            <span className="truncate mr-2">{formatFileSize(item.fileSize)}</span>
+            <span className="text-[10px] text-gray-400">{formatDate(item.createdAt)}</span>
+          </div>
           <div className="flex items-center bg-red-100 p-1.5 sm:p-2 rounded-full flex-shrink-0">
             <Trash2
               color="red"

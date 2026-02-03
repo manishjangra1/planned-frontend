@@ -60,7 +60,7 @@ const ProfileSettings: React.FC = () => {
     if (count < maxWords) return 'text-orange-500';
     return 'text-red-600 font-bold animate-pulse';
   };
-  
+
 
 
   const handleInputChange = (field: keyof ProfileData, value: string) => {
@@ -69,7 +69,7 @@ const ProfileSettings: React.FC = () => {
       setProfileData((prev) => ({ ...prev, [field]: value === 'true' }));
       return;
     }
-    
+
     // Prevent input if max length is exceeded
     if (field === 'quote' && value.length > MAX_QUOTE_LENGTH) {
       return;
@@ -151,8 +151,8 @@ const ProfileSettings: React.FC = () => {
           // Ensure downloadUrl is properly formatted
           const imageUrl = uploaded.downloadUrl;
           if (imageUrl) {
-            const fixedUrl = imageUrl.startsWith('http') 
-              ? imageUrl 
+            const fixedUrl = imageUrl.startsWith('http')
+              ? imageUrl
               : `${process.env.NEXT_PUBLIC_API_URL || ''}${imageUrl.startsWith('/') ? '' : '/'}${imageUrl}`;
             setProfileImage(fixedUrl);
           } else {
@@ -188,7 +188,7 @@ const ProfileSettings: React.FC = () => {
         page: 1,
         limit: 100 // Get more images for gallery
       });
-      
+
       if (response?.status === 200) {
         const allFiles = response?.data?.data?.files || [];
         const images = allFiles.filter((e: any) => e.fileType === 'image');
@@ -226,8 +226,8 @@ const ProfileSettings: React.FC = () => {
         const profileImageUrl = data?.profileImage?.downloadUrl;
         if (profileImageUrl) {
           // Fix URL if it's relative or missing protocol
-          const fixedUrl = profileImageUrl.startsWith('http') 
-            ? profileImageUrl 
+          const fixedUrl = profileImageUrl.startsWith('http')
+            ? profileImageUrl
             : `${process.env.NEXT_PUBLIC_API_URL || ''}${profileImageUrl.startsWith('/') ? '' : '/'}${profileImageUrl}`;
           setProfileImage(fixedUrl);
         } else {
@@ -253,7 +253,7 @@ const ProfileSettings: React.FC = () => {
       },
       dateOfBirth: profileData.dateOfBirth,
       phone: profileData.phone,
-      profileImageMediaId: profileData.profileImageId === "" ? null : profileData.profileImageId ,
+      profileImageMediaId: profileData.profileImageId === "" ? null : profileData.profileImageId,
       backgroundDisplayImageMediaIds: bannerImages,
       youtubeConsent: profileData.youtubeConsent,
     };
@@ -314,7 +314,7 @@ const ProfileSettings: React.FC = () => {
                 transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
                 className="w-12 h-12 sm:w-16 sm:h-16 border-2 sm:border-4 border-[#425586] border-t-transparent rounded-full mx-auto mb-3 sm:mb-4"
               />
-              <motion.p 
+              <motion.p
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.2 }}
@@ -445,9 +445,9 @@ const ProfileSettings: React.FC = () => {
                       Cancel */}
                     </motion.button>
                     <motion.button
-                      whileHover={{ 
-                        scale: 1.05, 
-                        boxShadow: "0 20px 40px rgba(66, 85, 134, 0.3)" 
+                      whileHover={{
+                        scale: 1.05,
+                        boxShadow: "0 20px 40px rgba(66, 85, 134, 0.3)"
                       }}
                       whileTap={{ scale: 0.95 }}
                       onClick={() => {

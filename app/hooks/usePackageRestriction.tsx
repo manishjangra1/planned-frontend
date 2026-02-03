@@ -7,7 +7,8 @@ import { toast } from 'sonner';
 
 export function usePackageRestriction(
   requiredFeature: string,
-  redirectTo: string = '/packages'
+  redirectTo: string = '/packages',
+  userId?: string
 ) {
   const router = useRouter();
   const [hasAccess, setHasAccess] = useState<boolean | null>(null);
@@ -16,7 +17,7 @@ export function usePackageRestriction(
 
   const checkAccess = useCallback(async () => {
     try {
-      const sub = await packageServiceInstance.getCurrentSubscription();
+      const sub = await packageServiceInstance.getCurrentSubscription(userId);
       setSubscription(sub);
 
       if (!sub) {
@@ -25,8 +26,8 @@ export function usePackageRestriction(
         return;
       }
 
-      const access = await packageServiceInstance.checkFeatureAccess(requiredFeature);
-      
+      const access = await packageServiceInstance.checkFeatureAccess(requiredFeature, userId);
+
       if (!access.hasAccess) {
         toast.error(access.reason || `This feature requires a different package tier`);
         router.push(redirectTo);
@@ -41,7 +42,7 @@ export function usePackageRestriction(
     } finally {
       setLoading(false);
     }
-  }, [requiredFeature, router, redirectTo]);
+  }, [requiredFeature, router, redirectTo, userId]);
 
   useEffect(() => {
     checkAccess();

@@ -46,7 +46,7 @@ const LegalFinancialInfoViewPage = () => {
 
   const getFileUrl = () => {
     if (!document?.fileUrl) return null;
-    
+
     if (document.fileUrl.startsWith('http://') || document.fileUrl.startsWith('https://')) {
       return document.fileUrl;
     }
@@ -90,12 +90,13 @@ const LegalFinancialInfoViewPage = () => {
           <h2 className="text-2xl font-bold text-gray-800 mb-2">Document Not Found</h2>
           <p className="text-gray-600 mb-6">{error || "The document you're looking for doesn't exist or has been removed."}</p>
           <button
-            onClick={() => router.push('/vault')}
+            onClick={() => router.back()}
             className="px-6 py-3 bg-[#425586] text-white rounded-lg hover:bg-[#3a4a76] transition-colors inline-flex items-center gap-2"
           >
             <ArrowLeft className="w-4 h-4" />
-            Back to Vault
+            Go Back
           </button>
+
         </div>
       </div>
     );
@@ -113,12 +114,13 @@ const LegalFinancialInfoViewPage = () => {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
               <button
-                onClick={() => router.push('/vault')}
+                onClick={() => router.back()}
                 className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-                aria-label="Back to vault"
+                aria-label="Go back"
               >
                 <ArrowLeft className="w-5 h-5 text-gray-600" />
               </button>
+
               <div className="flex items-center gap-3">
                 <div className="p-2 bg-gradient-to-br from-amber-500 to-amber-600 rounded-lg">
                   <Scale className="w-5 h-5 text-white" />
@@ -148,7 +150,7 @@ const LegalFinancialInfoViewPage = () => {
           <div className="lg:col-span-1">
             <div className="bg-white rounded-2xl shadow-sm p-6 sticky top-24">
               <h2 className="text-lg font-semibold text-gray-900 mb-6">Document Details</h2>
-              
+
               <div className="space-y-4">
                 {document.category && (
                   <div>

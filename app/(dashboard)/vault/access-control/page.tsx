@@ -171,11 +171,11 @@ const AccessControlPage = () => {
         prev.map((item) =>
           item.id === editingId
             ? {
-                ...item,
-                ...formData,
-                grantedDate: item.grantedDate,
-                status: item.status,
-              }
+              ...item,
+              ...formData,
+              grantedDate: item.grantedDate,
+              status: item.status,
+            }
             : item
         )
       );
@@ -227,7 +227,7 @@ const AccessControlPage = () => {
       // Permanently remove from list
       setAccessControls((prev) => prev.filter((item) => item.id !== deleteItemId));
       toast.success("Access control permanently deleted");
-      
+
       setShowDeleteDialog(false);
       setDeleteItemId(null);
       setDeleteItemName("");
@@ -254,7 +254,7 @@ const AccessControlPage = () => {
       setUnlockError("Please enter your password");
       return;
     }
-    
+
     try {
       const response = await vaultServiceInstance.verifyVaultPassword({
         password: unlockCode,
@@ -288,7 +288,7 @@ const AccessControlPage = () => {
       setPendingAction(() => {
         resetForm();
         setShowAddDialog(true);
-      });
+      })
       // setShowUnlockDialog(true);
       // setUnlockCode("");
       // setUnlockError("");
@@ -418,10 +418,10 @@ const AccessControlPage = () => {
           ) : (
             <div className="space-y-4 sm:space-y-6">
               {accessControls.map((access) => (
-                 <div
-                   key={access.id}
-                   className="bg-gradient-to-br from-blue-50 to-blue-50/50 rounded-xl p-4 sm:p-5 border border-blue-200/50 hover:shadow-lg transition-all"
-                 >
+                <div
+                  key={access.id}
+                  className="bg-gradient-to-br from-blue-50 to-blue-50/50 rounded-xl p-4 sm:p-5 border border-blue-200/50 hover:shadow-lg transition-all"
+                >
                   <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
                     <div className="flex-1">
                       <div className="flex flex-wrap items-center gap-2 mb-3">
@@ -429,13 +429,12 @@ const AccessControlPage = () => {
                           {access.contactName}
                         </h3>
                         <span
-                          className={`px-2 py-1 rounded-full text-xs font-medium ${
-                            access.status === "active"
+                          className={`px-2 py-1 rounded-full text-xs font-medium ${access.status === "active"
                               ? "bg-green-100 text-green-700"
                               : access.status === "pending"
-                              ? "bg-yellow-100 text-yellow-700"
-                              : "bg-red-100 text-red-700"
-                          }`}
+                                ? "bg-yellow-100 text-yellow-700"
+                                : "bg-red-100 text-red-700"
+                            }`}
                         >
                           {access.status}
                         </span>
@@ -467,14 +466,14 @@ const AccessControlPage = () => {
                         </div>
                         <div className="flex items-start gap-2 flex-wrap">
                           <span className="text-gray-600 mt-1">Sections:</span>
-                           {access.sections.map((section, idx) => (
-                             <span
-                               key={idx}
-                               className="px-2 py-1 bg-blue-200/50 text-blue-800 text-xs rounded-full"
-                             >
-                               {section}
-                             </span>
-                           ))}
+                          {access.sections.map((section, idx) => (
+                            <span
+                              key={idx}
+                              className="px-2 py-1 bg-blue-200/50 text-blue-800 text-xs rounded-full"
+                            >
+                              {section}
+                            </span>
+                          ))}
                         </div>
                         {access.notes && (
                           <div className="text-gray-600 mt-2">
@@ -643,35 +642,35 @@ const AccessControlPage = () => {
                     onChange={(e) =>
                       handleInputChange("accessLevel", e.target.value as "view" | "edit" | "full")
                     }
-                     className="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
-                   >
-                     <option value="view">View Only - Can only view documents</option>
-                     <option value="edit">Edit - Can view and edit documents</option>
-                     <option value="full">Full Access - Complete control over vault</option>
-                   </select>
-                 </div>
+                    className="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  >
+                    <option value="view">View Only - Can only view documents</option>
+                    <option value="edit">Edit - Can view and edit documents</option>
+                    <option value="full">Full Access - Complete control over vault</option>
+                  </select>
+                </div>
 
-                 {/* Sections */}
-                 <div>
-                   <label className="block text-sm font-medium text-gray-700 mb-2">
-                     Select Sections * {errors.sections && (
-                       <span className="text-red-600 text-xs ml-2">
-                         {errors.sections}
-                       </span>
-                     )}
-                   </label>
-                   <div className="space-y-2 border border-gray-200 rounded-xl p-4 bg-gray-50">
-                     {availableSections.map((section) => (
-                       <label
-                         key={section}
-                         className="flex items-center gap-3 p-2 hover:bg-white rounded-lg cursor-pointer transition-colors"
-                       >
-                         <input
-                           type="checkbox"
-                           checked={formData.sections.includes(section)}
-                           onChange={() => toggleSection(section)}
-                           className="w-4 h-4 text-blue-600 rounded focus:ring-blue-500"
-                         />
+                {/* Sections */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Select Sections * {errors.sections && (
+                      <span className="text-red-600 text-xs ml-2">
+                        {errors.sections}
+                      </span>
+                    )}
+                  </label>
+                  <div className="space-y-2 border border-gray-200 rounded-xl p-4 bg-gray-50">
+                    {availableSections.map((section) => (
+                      <label
+                        key={section}
+                        className="flex items-center gap-3 p-2 hover:bg-white rounded-lg cursor-pointer transition-colors"
+                      >
+                        <input
+                          type="checkbox"
+                          checked={formData.sections.includes(section)}
+                          onChange={() => toggleSection(section)}
+                          className="w-4 h-4 text-blue-600 rounded focus:ring-blue-500"
+                        />
                         <span className="text-sm text-gray-700">{section}</span>
                       </label>
                     ))}
@@ -684,12 +683,12 @@ const AccessControlPage = () => {
                     Notes (Optional)
                   </label>
                   <textarea
-                     placeholder="Add any additional notes or instructions..."
-                     value={formData.notes}
-                     onChange={(e) => handleInputChange("notes", e.target.value)}
-                     className="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
-                     rows={3}
-                   />
+                    placeholder="Add any additional notes or instructions..."
+                    value={formData.notes}
+                    onChange={(e) => handleInputChange("notes", e.target.value)}
+                    className="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+                    rows={3}
+                  />
                 </div>
 
                 {/* Action Buttons */}

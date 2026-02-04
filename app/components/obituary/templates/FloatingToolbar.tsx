@@ -20,8 +20,11 @@ import {
   Square,
   RectangleHorizontal,
   Circle,
-  CircleDot
+  CircleDot,
+  PlusCircle,
+  ArrowLeft
 } from 'lucide-react';
+import { GRAPHIC_ASSETS, GraphicAsset } from '../assets/GraphicAssets';
 import { TrifoldTemplateType, TRIFOLD_TEMPLATES } from './trifoldTemplates';
 import { BACKGROUND_COLOR_LIST, BackgroundColorType, isDarkBackground } from './backgroundColors';
 import appServiceInstance from '@/app/services/AppServices';
@@ -71,9 +74,9 @@ interface FloatingToolbarProps {
   canRedo?: boolean;
   isFullScreen?: boolean;
   onToggleFullScreen?: () => void;
-  /** Frame shape for images only (not graphics): square, rectangle, oval, circle */
   selectedImageFrame?: 'square' | 'rectangle' | 'oval' | 'circle';
   onImageFrameChange?: (frame: 'square' | 'rectangle' | 'oval' | 'circle') => void;
+  onAddGraphic?: (graphic: GraphicAsset, location: { page: 'outside' | 'inside', section: 'left' | 'center' | 'right' }) => void;
 }
 
 export type ImageFrameType = 'square' | 'rectangle' | 'oval' | 'circle';
@@ -95,6 +98,13 @@ const COLORS = [
   '#1E3A5F', // Navy blue - Muted navy that's dignified and readable
   '#FFFFFF', // White - Pure white for contrast
   '#666666', // Gray - Medium gray, professional and readable
+];
+
+const PREDEFINED_TEMPLATE_IMAGES = [
+  { id: 'page1.section3.bgImg', label: 'Front Cover Photo', description: 'Main portrait on the front cover' },
+  { id: 'page2.section1.bgImg1', label: 'Inner Photo 1', description: 'First photo in the obituary section' },
+  { id: 'page2.section1.bgImg2', label: 'Inner Photo 2', description: 'Second photo in the obituary section' },
+  { id: 'page2.section2.bgImg', label: 'Inner Photo 3', description: 'Photo in the acknowledgments section' },
 ];
 
 /**
@@ -181,10 +191,12 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
   onElementBackgroundColorChange,
   selectedImageFrame = 'rectangle',
   onImageFrameChange,
+  onAddGraphic,
 }) => {
   const [activePanel, setActivePanel] = useState<'text' | 'images' | 'frames' | 'colors' | 'templates' | 'customTemplates' | null>(null);
   const [customTemplates, setCustomTemplates] = useState<CustomTemplateData[]>([]);
   const [isLoadingCustomTemplates, setIsLoadingCustomTemplates] = useState(false);
+  const [selectedGraphicForPlacement, setSelectedGraphicForPlacement] = useState<GraphicAsset | null>(null);
   const [isUserInteraction, setIsUserInteraction] = useState(false);
   // Local frame selection so UI updates immediately when clicking (avoids depending on parent re-render)
   const [localImageFrame, setLocalImageFrame] = useState<ImageFrameType>(selectedImageFrame);
@@ -900,95 +912,212 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
     </div>
   );
 
-  // Render Images Panel
+  // Render Images Panel (Behaves differently for Predefined vs Custom templates)
   const renderImagesPanel = () => {
-    // If it's a custom template, we should list the actual images from the template
-    if (isCustomTemplate(selectedTemplate) && customTemplateData) {
-      const imageElements: Array<{ id: string; label: string; path: string }> = [];
-      
-      Object.keys(customTemplateData.panels).forEach(panelKey => {
-        const panel = customTemplateData.panels[panelKey as keyof CustomTemplateData['panels']];
-        panel?.elements.forEach(element => {
-          if (element.type === 'image') {
-            // Determine path - use contentPath or fallback logic
-            let path = element.contentPath;
-            if (!path) {
-              const label = element.label?.toLowerCase() || '';
-              if (panelKey === 'frontCover' && (label.includes('image') || label.includes('photo'))) path = 'page1.section3.bgImg';
-              else if (panelKey === 'obituary') {
-                if (label.includes('image 1') || label.includes('photo 1')) path = 'page2.section1.bgImg1';
-                else if (label.includes('image 2') || label.includes('photo 2')) path = 'page2.section1.bgImg2';
-                else path = 'page2.section1.bgImg1';
-              }
-              else if (panelKey === 'familyAcknowledgments') path = 'page2.section2.bgImg';
-              else path = `page1.section1.customImages.${element.id}`; // Absolute fallback
-            }
-            
-            imageElements.push({
-              id: element.id,
-              label: element.label || `Image ${imageElements.length + 1}`,
-              path: path!
-            });
-          }
-        });
-      });
+    const isCustom = isCustomTemplate(selectedTemplate);
 
-      if (imageElements.length === 0) {
-        return (
-          <div className="p-4 text-center text-gray-500 text-sm">
-            No image elements found in this template.
-          </div>
-        );
-      }
-
+    // PREDEFINED TEMPLATES: Show the "Old Way" - simple field selection for photos
+    if (!isCustom) {
       return (
-        <div className="space-y-4 p-4">
-          <h3 className="text-sm font-semibold text-gray-700">Template Images</h3>
-          <div className="grid grid-cols-1 gap-2">
-            {imageElements.map((img) => (
+        <div className="p-4 space-y-4">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
+              <ImageIcon className="w-4 h-4 text-blue-600" />
+              Template Photos
+            </h3>
+          </div>
+          <p className="text-[11px] text-gray-500 leading-tight">
+            Select a specific section below to upload or change its primary photo. 
+          </p>
+          
+          <div className="space-y-2 mt-4">
+            {PREDEFINED_TEMPLATE_IMAGES.map((img) => (
               <button
                 key={img.id}
-                onClick={() => onImageSelect?.(img.path)}
-                className="w-full flex items-center justify-between px-4 py-3 bg-white border border-gray-200 rounded-xl hover:border-blue-500 hover:bg-blue-50 transition-all text-sm font-medium text-gray-700 shadow-sm"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onImageSelect?.(img.id);
+                }}
+                className="w-full flex items-center justify-between p-3 rounded-xl border-2 border-gray-100 bg-white hover:border-blue-400 hover:bg-blue-50/50 transition-all text-left group"
               >
-                <span>{img.label}</span>
-                <Plus className="w-4 h-4 text-blue-500" />
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-lg bg-gray-100 flex items-center justify-center text-gray-400 group-hover:bg-blue-100 group-hover:text-blue-500 transition-colors shadow-sm">
+                    <ImageIcon className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <div className="text-xs font-bold text-gray-800 group-hover:text-blue-700">{img.label}</div>
+                    <div className="text-[10px] text-gray-500">{img.description}</div>
+                  </div>
+                </div>
+                <PlusCircle className="w-4 h-4 text-gray-300 group-hover:text-blue-400" />
               </button>
             ))}
+          </div>
+
+          <div className="mt-8 pt-4 border-t border-gray-100">
+             <div className="p-4 bg-purple-50 rounded-xl border border-purple-100 flex gap-4">
+                <Sparkles className="w-5 h-5 text-purple-500 shrink-0 mt-0.5" />
+                <div className="space-y-1">
+                   <p className="text-[10px] font-bold text-purple-900">Add Doves, Crosses & More</p>
+                   <p className="text-[10px] text-purple-800 leading-relaxed">
+                     Decorative graphics require a <strong>Custom Template</strong>. Click the "Custom" tool at the end of the toolbar to switch designs and unlock graphic placement!
+                   </p>
+                </div>
+             </div>
           </div>
         </div>
       );
     }
 
-    // Default predefined templates logic
+    // CUSTOM TEMPLATES: Show the new Graphics & Symbols workflow
+    if (selectedGraphicForPlacement) {
+      return (
+        <div className="p-4 space-y-5">
+            {/* Header */}
+            <div className="flex items-center gap-2 pb-2 border-b border-gray-100">
+                <button 
+                  onClick={() => setSelectedGraphicForPlacement(null)} 
+                  className="p-1.5 hover:bg-gray-100 rounded-full transition-colors text-gray-500 hover:text-gray-700"
+                  title="Back to graphics list"
+                >
+                     <ArrowLeft className="w-4 h-4" />
+                </button>
+                <div className="flex items-center gap-3">
+                    <img 
+                      src={selectedGraphicForPlacement.path} 
+                      alt="Selected"
+                      className="w-8 h-8 object-contain bg-gray-50 rounded border border-gray-200 p-1" 
+                    />
+                    <div>
+                        <h3 className="text-sm font-semibold text-gray-800">Place Graphic</h3>
+                        <p className="text-[10px] text-gray-500">Select a panel below</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div className="space-y-4">
+                {/* Visual Map: Outside */}
+                <div>
+                    <span className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-2 block pl-1">Outside View</span>
+                    <div className="flex gap-2 w-full h-24">
+                        {/* Outside Left (Flap) */}
+                        <button 
+                             onClick={() => {
+                                 onAddGraphic?.(selectedGraphicForPlacement, { page: 'outside', section: 'left' });
+                                 setSelectedGraphicForPlacement(null);
+                             }}
+                            className="flex-1 border-2 border-dashed border-gray-300 rounded-l-lg bg-gray-50 hover:bg-blue-50 hover:border-blue-400 hover:border-solid transition-all group flex flex-col items-center justify-center p-1 relative overflow-hidden"
+                            title="Inside Flap"
+                        >
+                            <div className="absolute inset-0 bg-blue-100 opacity-0 group-hover:opacity-20 transition-opacity" />
+                            <span className="text-xs font-semibold text-gray-600 group-hover:text-blue-700">Flap</span>
+                            <span className="text-[9px] text-gray-400 group-hover:text-blue-600">(Left)</span>
+                        </button>
+                        
+                        {/* Outside Center (Back Cover) */}
+                        <button 
+                             onClick={() => {
+                                 onAddGraphic?.(selectedGraphicForPlacement, { page: 'outside', section: 'center' });
+                                 setSelectedGraphicForPlacement(null);
+                             }}
+                            className="flex-1 border-2 border-gray-200 bg-white hover:bg-blue-50 hover:border-blue-500 hover:shadow-md transition-all group flex flex-col items-center justify-center p-1 z-10"
+                            title="Back Cover"
+                        >
+                            <span className="text-xs font-bold text-gray-700 group-hover:text-blue-700">Back</span>
+                            <span className="text-[9px] text-gray-400 group-hover:text-blue-600">Cover</span>
+                        </button>
+
+                        {/* Outside Right (Front Cover) */}
+                        <button 
+                             onClick={() => {
+                                 onAddGraphic?.(selectedGraphicForPlacement, { page: 'outside', section: 'right' });
+                                 setSelectedGraphicForPlacement(null);
+                             }}
+                            className="flex-1 border-2 border-blue-200 bg-blue-50/30 rounded-r-lg hover:bg-blue-100 hover:border-blue-600 hover:shadow-md transition-all group flex flex-col items-center justify-center p-1 relative overflow-hidden"
+                            title="Front Cover"
+                        >
+                            <div className="absolute top-0 right-0 p-1">
+                                <span className="flex h-2 w-2 rounded-full bg-blue-500"></span>
+                            </div>
+                            <span className="text-sm font-extrabold text-blue-900 group-hover:scale-110 transition-transform">Front</span>
+                            <span className="text-[10px] text-blue-700">Cover</span>
+                        </button>
+                    </div>
+                </div>
+
+                {/* Visual Map: Inside */}
+                <div>
+                    <span className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-2 block pl-1">Inside View</span>
+                    <div className="flex gap-2 w-full h-24">
+                        {/* Inside Left */}
+                        <button 
+                             onClick={() => {
+                                 onAddGraphic?.(selectedGraphicForPlacement, { page: 'inside', section: 'left' });
+                                 setSelectedGraphicForPlacement(null);
+                             }}
+                            className="flex-1 border-2 border-gray-200 rounded-l-lg bg-white hover:bg-purple-50 hover:border-purple-500 transition-all group flex flex-col items-center justify-center p-1"
+                        >
+                            <span className="text-xs font-medium text-gray-600 group-hover:text-purple-700">Left</span>
+                            <span className="text-[9px] text-gray-400 group-hover:text-purple-600">Order</span>
+                        </button>
+                        
+                        {/* Inside Center */}
+                        <button 
+                             onClick={() => {
+                                 onAddGraphic?.(selectedGraphicForPlacement, { page: 'inside', section: 'center' });
+                                 setSelectedGraphicForPlacement(null);
+                             }}
+                            className="flex-1 border-2 border-gray-200 bg-white hover:bg-purple-50 hover:border-purple-500 transition-all group flex flex-col items-center justify-center p-1"
+                        >
+                            <span className="text-xs font-bold text-gray-800 group-hover:text-purple-700">Center</span>
+                            <span className="text-[9px] text-gray-400 group-hover:text-purple-600">Obituary</span>
+                        </button>
+
+                        {/* Inside Right */}
+                        <button 
+                             onClick={() => {
+                                 onAddGraphic?.(selectedGraphicForPlacement, { page: 'inside', section: 'right' });
+                                 setSelectedGraphicForPlacement(null);
+                             }}
+                            className="flex-1 border-2 border-gray-200 rounded-r-lg bg-white hover:bg-purple-50 hover:border-purple-500 transition-all group flex flex-col items-center justify-center p-1"
+                        >
+                            <span className="text-xs font-medium text-gray-600 group-hover:text-purple-700">Right</span>
+                            <span className="text-[9px] text-gray-400 group-hover:text-purple-600">Ackn.</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+      );
+    }
+
+    // Default view for Custom Templates: Grid of Graphics
     return (
       <div className="space-y-4 p-4">
-        <h3 className="text-sm font-semibold text-gray-700">Template Images</h3>
-        <div className="space-y-2">
-          <button
-            onClick={() => onImageSelect?.('page1.section3.bgImg')}
-            className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium"
-          >
-            Front Cover Image
-          </button>
-          <button
-            onClick={() => onImageSelect?.('page2.section1.bgImg1')}
-            className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium"
-          >
-            Life Story Image 1
-          </button>
-          <button
-            onClick={() => onImageSelect?.('page2.section1.bgImg2')}
-            className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium"
-          >
-            Life Story Image 2
-          </button>
-          <button
-            onClick={() => onImageSelect?.('page2.section2.bgImg')}
-            className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium"
-          >
-            Acknowledgments Image
-          </button>
+        <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
+          <Sparkles className="w-4 h-4 text-purple-600" />
+          Graphics & Symbols
+        </h3>
+        <p className="text-[11px] text-gray-500 leading-tight">
+          Select a graphic to add it to your obituary. You can resize and move it after placing.
+        </p>
+        <div className="grid grid-cols-3 gap-3">
+          {GRAPHIC_ASSETS.map((graphic) => (
+            <button
+              key={graphic.name}
+              onClick={() => setSelectedGraphicForPlacement(graphic)}
+              className="flex flex-col items-center p-2 bg-white border border-gray-200 rounded-lg hover:border-purple-500 hover:shadow-md hover:scale-105 transition-all group relative aspect-square justify-center"
+              title={graphic.name}
+            >
+              <div className="w-full h-full flex items-center justify-center bg-gray-50 rounded-md group-hover:bg-purple-50 transition-colors p-2">
+                <img 
+                  src={graphic.path} 
+                  alt={graphic.name}
+                  className="max-w-full max-h-full object-contain"
+                />
+              </div>
+            </button>
+          ))}
         </div>
       </div>
     );

@@ -13,6 +13,7 @@ import {
   Plus,
   Check
 } from 'lucide-react';
+import { GRAPHIC_ASSETS, GraphicAsset } from '../assets/GraphicAssets';
 import { TrifoldTemplateType, TRIFOLD_TEMPLATES } from './trifoldTemplates';
 import { BACKGROUND_COLOR_LIST, BackgroundColorType, isDarkBackground } from './backgroundColors';
 
@@ -51,6 +52,7 @@ interface EditToolsSidebarProps {
   onCloseField?: () => void;
   selectedBackgroundColor?: string;
   onBackgroundColorChange?: (color: string) => void;
+  onAddGraphic?: (graphic: GraphicAsset) => void;
 }
 
 const FONT_FAMILIES = [
@@ -158,6 +160,7 @@ const EditToolsSidebar: React.FC<EditToolsSidebarProps> = ({
   onCloseField,
   selectedBackgroundColor,
   onBackgroundColorChange,
+  onAddGraphic,
 }) => {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [activeSection, setActiveSection] = useState<string | null>('text');
@@ -842,33 +845,60 @@ const EditToolsSidebar: React.FC<EditToolsSidebarProps> = ({
         )}
 
         {activeTool === 'images' && (
-          <div className="space-y-4">
-            <h3 className="text-sm font-semibold text-gray-700">Images</h3>
-            <div className="space-y-2">
-              <button
-                onClick={() => onImageSelect?.('page1.section3.bgImg')}
-                className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium"
-              >
-                Front Cover Image
-              </button>
-              <button
-                onClick={() => onImageSelect?.('page2.section1.bgImg1')}
-                className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium"
-              >
-                Life Story Image 1
-              </button>
-              <button
-                onClick={() => onImageSelect?.('page2.section1.bgImg2')}
-                className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium"
-              >
-                Life Story Image 2
-              </button>
-              <button
-                onClick={() => onImageSelect?.('page2.section2.bgImg')}
-                className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium"
-              >
-                Acknowledgments Image
-              </button>
+          <div className="space-y-6">
+            <div className="space-y-4">
+              <h3 className="text-sm font-semibold text-gray-700">Images</h3>
+              <div className="space-y-2">
+                <button
+                  onClick={() => onImageSelect?.('page1.section3.bgImg')}
+                  className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium"
+                >
+                  Front Cover Image
+                </button>
+                <button
+                  onClick={() => onImageSelect?.('page2.section1.bgImg1')}
+                  className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium"
+                >
+                  Life Story Image 1
+                </button>
+                <button
+                  onClick={() => onImageSelect?.('page2.section1.bgImg2')}
+                  className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium"
+                >
+                  Life Story Image 2
+                </button>
+                <button
+                  onClick={() => onImageSelect?.('page2.section2.bgImg')}
+                  className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium"
+                >
+                  Acknowledgments Image
+                </button>
+              </div>
+            </div>
+
+            {/* Graphics Section */}
+            <div className="space-y-4 pt-4 border-t border-gray-200">
+              <h3 className="text-sm font-semibold text-gray-700">Graphics & Symbols</h3>
+              <div className="grid grid-cols-2 gap-3">
+                {GRAPHIC_ASSETS.map((graphic) => (
+                  <button
+                    key={graphic.name}
+                    onClick={() => onAddGraphic?.(graphic)}
+                    className="flex flex-col items-center p-2 bg-white border border-gray-200 rounded-lg hover:border-blue-500 hover:shadow-sm transition-all group"
+                  >
+                    <div className="w-16 h-16 flex items-center justify-center mb-2 bg-gray-50 rounded-lg group-hover:bg-blue-50 transition-colors">
+                      <img 
+                        src={graphic.path} 
+                        alt={graphic.name}
+                        className="max-w-full max-h-full object-contain p-1"
+                      />
+                    </div>
+                    <span className="text-[10px] font-medium text-gray-600 text-center truncate w-full">
+                      {graphic.name}
+                    </span>
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         )}

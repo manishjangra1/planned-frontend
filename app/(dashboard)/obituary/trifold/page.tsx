@@ -16,6 +16,7 @@ import { isCustomTemplate } from '@/app/utils/templateConverter';
 import { CustomTemplateData } from '@/app/components/admin/TemplateBuilder/types';
 import EditableCustomTemplate from '@/app/components/obituary/templates/EditableCustomTemplate';
 import CustomTemplateRenderer from '@/app/components/obituary/templates/CustomTemplateRenderer';
+import { GraphicAsset } from '@/app/components/obituary/assets/GraphicAssets';
 
 type TrifoldRendererProps = React.ComponentProps<typeof TrifoldTemplateRenderer>;
 
@@ -76,7 +77,17 @@ interface TrifoldData {
             content: string;
             author: string;
         };
+
     };
+    graphics?: Array<{
+        id: string;
+        name: string;
+        url: string;
+        position: { x: number; y: number };
+        size: { width: number; height: number };
+        page: 'page1' | 'page2';
+        rotation?: number;
+    }>;
 }
 
 // Define maximum character limits
@@ -430,6 +441,16 @@ const TrifoldObituaryPage = () => {
                                                 
                                                 // Re-filter just in case _deleted flag was set in map
                                                 apiPanel.elements = apiPanel.elements.filter((el: any) => !el._deleted);
+
+                                                // 4. Preserve NEW user-added elements (e.g. Graphics) that aren't in the API template
+                                                // These elements exist in userPanel but not in the original apiPanel list
+                                                const currentIds = new Set(apiPanel.elements.map((e: any) => e.id));
+                                                const userAddedElements = userPanel.elements.filter((e: any) => !currentIds.has(e.id));
+                                                
+                                                if (userAddedElements.length > 0) {
+                                                    console.log(`➕ [MERGE] Panel ${panelKey}: Preserving ${userAddedElements.length} user-added elements`);
+                                                    apiPanel.elements = [...apiPanel.elements, ...userAddedElements];
+                                                }
                                             }
                                         }
                                     });
@@ -1398,10 +1419,92 @@ const TrifoldObituaryPage = () => {
                 section2: {
                     ...prevData.page1.section2,
                     eventList: prevData.page1.section2.eventList.filter((_, i) => i !== index),
-                },
             },
+        },
+    }));
+};
+
+const handleAddGraphic = useCallback((graphic: GraphicAsset, location: { page: 'outside' | 'inside', section: 'left' | 'center' | 'right' }) => {
+    if (isCustomTemplate(selectedTemplate) && customTemplateData) {
+        // Custom Template Logic: Add as an element to the specific panel
+        setCustomTemplateData((prev: any) => {
+            if (!prev) return prev;
+            const newData = JSON.parse(JSON.stringify(prev));
+            
+            // Map location to panel keys (Standard Trifold Mapping)
+            let targetPanelKey = '';
+            
+            if (location.page === 'outside') {
+                if (location.section === 'right') targetPanelKey = 'frontCover';       // Front
+                else if (location.section === 'center') targetPanelKey = 'backCover';  // Back
+                else targetPanelKey = 'poemScripture';                                 // Flap (Left)
+            } else {
+                if (location.section === 'center') targetPanelKey = 'obituary';                  // Center
+                else if (location.section === 'right') targetPanelKey = 'familyAcknowledgments'; // Right
+                else targetPanelKey = 'orderOfService';                                          // Left
+            }
+            
+            // Fallback: If mapped panel doesn't exist, default to main panels
+            if (!newData.panels[targetPanelKey]) {
+                if (location.page === 'outside') targetPanelKey = 'frontCover';
+                else targetPanelKey = 'obituary';
+                
+                // If defaults don't exist, use first available
+                if (!newData.panels[targetPanelKey]) {
+                    targetPanelKey = Object.keys(newData.panels)[0];
+                }
+            }
+
+            const newElement = {
+                id: `graphic-${Date.now()}`,
+                type: 'image',
+                label: graphic.name,
+                content: graphic.path,
+                position: { x: 50, y: 50, z: 10 }, // Center of the panel
+                size: { width: 100, height: 100 },
+                styles: { 
+                    borderRadius: '0px', 
+                    backgroundColor: 'transparent',
+                    opacity: 1
+                },
+                _deleted: false
+            };
+
+            if (newData.panels[targetPanelKey]) {
+                newData.panels[targetPanelKey].elements = [
+                    ...(newData.panels[targetPanelKey].elements || []),
+                    newElement
+                ];
+            }
+            return newData;
+        });
+        toast.success(`${graphic.name} added to ${location.page === 'outside' ? 'Outside' : 'Inside'} ${location.section}`);
+    } else {
+        // Predefined Template Logic (Store in TrifoldData with position)
+        
+        // Calculate X position based on section (assuming 3 panels per page)
+        let xPos = 50;
+        if (location.section === 'left') xPos = 16.5;
+        else if (location.section === 'right') xPos = 83.5;
+        // center stays 50
+        
+        setTrifoldData((prev) => ({
+            ...prev,
+            graphics: [
+                ...(prev.graphics || []),
+                {
+                    id: `g-${Date.now()}`,
+                    name: graphic.name,
+                    url: graphic.path,
+                    position: { x: xPos, y: 50 },
+                    size: { width: 100, height: 100 },
+                    page: location.page === 'inside' ? 'page2' : 'page1'
+                }
+            ]
         }));
-    };
+        toast.success(`${graphic.name} added to ${location.page === 'outside' ? 'Outside' : 'Inside'} ${location.section}`);
+    }
+}, [selectedTemplate, customTemplateData]);
 
     const handlePallbearerChange = (index: number, value: string) => {
         setTrifoldData((prevData) => {
@@ -1627,7 +1730,9 @@ const TrifoldObituaryPage = () => {
                     isFullScreen={isFullScreen}
                     onToggleFullScreen={() => setIsFullScreen(!isFullScreen)}
                     selectedImageFrame={imageFrame}
+
                     onImageFrameChange={setImageFrame}
+                    onAddGraphic={handleAddGraphic}
                 />
             </div>
 

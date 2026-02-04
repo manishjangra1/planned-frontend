@@ -18,7 +18,7 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
   const [showLogoutDialog, setShowLogoutDialog] = useState(false);
 
   const title = useMemo(() => {
-    const t = pathname.split('/')[1] || 'Dashboard';
+    const t = (pathname.split('/')[1] || 'Dashboard').replace(/-/g, ' ');
     return t.charAt(0).toUpperCase() + t.slice(1);
   }, [pathname]);
 
@@ -94,6 +94,7 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
             )}
 
             <div className="flex order-1 md:order-[unset] w-full md:w-fit gap-4 items-center md:justify-center justify-between">
+              <div id="topbar-portal-root" className="flex items-center gap-2" />
               <div className='flex flex-col gap-1 justify-center items-center'>
 
                 <div className="flex items-center space-x-3 bg-gradient-to-r from-white to-[#F8FAFC] px-5 py-2.5 md:rounded-2xl rounded-[12px] shadow-xl border border-[#425586]/10 hover:shadow-2xl transition-all duration-300">

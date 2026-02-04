@@ -53,7 +53,6 @@ export const clientRouteRoles: Record<string, string[]> = {
   "/all-transactions": ["admin", "sub_admin", "subadmin"],
   "/reports": ["admin", "sub_admin", "subadmin"],
   "/compliance-dashboard": ["admin", "sub_admin", "subadmin"],
-  "/manage-templates": ["admin", "sub_admin", "subadmin"],
   "/template-builder": ["admin", "sub_admin", "subadmin"],
   "/template-builder/create": ["admin", "sub_admin", "subadmin"],
   "/template-builder/edit": ["admin", "sub_admin", "subadmin"],

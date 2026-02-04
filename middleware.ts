@@ -52,8 +52,6 @@ const alwaysAccessibleRoutes = [
 const adminPaths = [
   "/admin",
   "/content-manage",
-  "/compliance-dashboard",
-  "/manage-templates",
   "/users",
   "/trustees",
   "/manage-plan",

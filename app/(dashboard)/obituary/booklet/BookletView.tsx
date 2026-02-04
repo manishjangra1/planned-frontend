@@ -5,7 +5,7 @@ import { createRoot } from 'react-dom/client';
 import {
     QrCode, FileText, Facebook, Twitter, Instagram, Mail,
     MapPin, Heart, Calendar, Clock, Book, ChevronLeft,
-    ChevronRight, Download, Printer, BookOpen, Eye
+    ChevronRight, Download, Printer, BookOpen, Eye, ArrowLeft
 } from 'lucide-react';
 import QRCode from 'react-qr-code';
 import html2canvas from 'html2canvas';
@@ -19,9 +19,11 @@ interface BookletProps {
     obituaryId: string | null;
     publicSlug?: string;
     type?: string;
+    onBack?: () => void;
+    onChange?: (data: any) => void;
 }
 
-const BookletView: React.FC<BookletProps> = ({ bookletData, obituaryId, publicSlug, type }) => {
+const BookletView: React.FC<BookletProps> = ({ bookletData, obituaryId, publicSlug, type, onBack, onChange }) => {
     const bookRef = useRef<HTMLDivElement>(null);
     const [currentSpread, setCurrentSpread] = useState(0);
     const [viewMode, setViewMode] = useState<'spread' | 'single'>('single');
@@ -31,8 +33,12 @@ const BookletView: React.FC<BookletProps> = ({ bookletData, obituaryId, publicSl
     const [touchStart, setTouchStart] = useState<number | null>(null);
     const [touchEnd, setTouchEnd] = useState<number | null>(null);
 
+    // Detect if bookletData is in new template format or old format
+    const isTemplateFormat = bookletData && 'pages' in bookletData && Array.isArray(bookletData.pages);
+    const isOldFormat = bookletData && 'section1' in bookletData && 'section2' in bookletData && 'section3' in bookletData;
+
     // Add safety checks for bookletData
-    if (!bookletData || !bookletData.section1 || !bookletData.section2 || !bookletData.section3) {
+    if (!bookletData || (!isTemplateFormat && !isOldFormat)) {
         return (
             <div className="flex justify-center items-center min-h-[400px]">
                 <div className="text-center">
@@ -42,13 +48,25 @@ const BookletView: React.FC<BookletProps> = ({ bookletData, obituaryId, publicSl
         );
     }
 
+    // If template format, use the pageSize from data
+    useEffect(() => {
+        if (isTemplateFormat && bookletData.pageSize) {
+            setPageSize(bookletData.pageSize);
+        }
+    }, [isTemplateFormat, bookletData.pageSize]);
+
     // Generate public URL using urlService like EnhancedBooklet
     const uniqueQrUrl = publicSlug && type
         ? urlService.getObituaryUrl(publicSlug, type)
         : `${typeof window !== 'undefined' ? window.location.origin : ''}/memorial/${obituaryId || 'temp'}`;
-    const totalPages = (bookletData.showCover !== false ? 1 : 0) +
-        (bookletData.selectedPageIndices ? bookletData.selectedPageIndices.length : bookletData.section2.length) +
-        (bookletData.showBack !== false ? 1 : 0);
+    
+    // Calculate total pages based on format
+    const totalPages = isTemplateFormat 
+        ? bookletData.pages.length 
+        : (bookletData.showCover !== false ? 1 : 0) +
+          (bookletData.selectedPageIndices ? bookletData.selectedPageIndices.length : (bookletData.section2?.length || 0)) +
+          (bookletData.showBack !== false ? 1 : 0);
+    
     const totalSpreads = Math.ceil(totalPages / 2);
 
     // Mobile detection and responsive behavior
@@ -411,38 +429,42 @@ const BookletView: React.FC<BookletProps> = ({ bookletData, obituaryId, publicSl
         </PageTemplate>
     );
 
-    // Generate all pages based on selections
+    // Generate all pages based on selections (OLD FORMAT ONLY)
     const allPages: React.ReactElement[] = [];
 
-    if (bookletData.showCover !== false) {
-        allPages.push(<CoverPage key="cover" />);
-    }
-
-    // Default to all indices if none selected
-    const selectedIndices = bookletData.selectedPageIndices ||
-        (bookletData.section2 ? bookletData.section2.map((_: any, i: number) => i) : []);
-
-    bookletData.section2.forEach((item: any, index: number) => {
-        if (selectedIndices.includes(index)) {
-            const pageNum = allPages.length + 1;
-            allPages.push(<ContentPage key={`content-${index}`} item={item} pageNum={pageNum} />);
+    if (isOldFormat) {
+        if (bookletData.showCover !== false) {
+            allPages.push(<CoverPage key="cover" />);
         }
-    });
 
-    if (bookletData.showBack !== false) {
-        const pageNum = allPages.length + 1;
-        allPages.push(<BackPage key="back" pageNum={pageNum} />);
+        // Default to all indices if none selected
+        const selectedIndices = bookletData.selectedPageIndices ||
+            (bookletData.section2 ? bookletData.section2.map((_: any, i: number) => i) : []);
+
+        if (bookletData.section2) {
+            bookletData.section2.forEach((item: any, index: number) => {
+                if (selectedIndices.includes(index)) {
+                    const pageNum = allPages.length + 1;
+                    allPages.push(<ContentPage key={`content-${index}`} item={item} pageNum={pageNum} />);
+                }
+            });
+        }
+
+        if (bookletData.showBack !== false) {
+            const pageNum = allPages.length + 1;
+            allPages.push(<BackPage key="back" pageNum={pageNum} />);
+        }
+
+        if (allPages.length === 0) {
+            allPages.push(
+                <div key="empty" className="flex items-center justify-center h-full text-gray-400 italic bg-white p-8 border rounded-lg">
+                    No pages selected. Include at least one page to view.
+                </div>
+            );
+        }
     }
 
-    if (allPages.length === 0) {
-        allPages.push(
-            <div key="empty" className="flex items-center justify-center h-full text-gray-400 italic bg-white p-8 border rounded-lg">
-                No pages selected. Include at least one page to view.
-            </div>
-        );
-    }
-
-    const actualTotalPages = allPages.length;
+    const actualTotalPages = isOldFormat ? allPages.length : bookletData.pages.length;
 
     // Get current spread pages
     const getCurrentSpreadPages = () => {
@@ -711,6 +733,402 @@ const BookletView: React.FC<BookletProps> = ({ bookletData, obituaryId, publicSl
             setIsExporting(false);
         }
     };
+
+    // Render template format pages
+    if (isTemplateFormat) {
+        // Get actual page dimensions from PAGE_SIZES constant
+        const PAGE_SIZES = {
+            A4: { pixelWidth: 794, pixelHeight: 1123 },
+            A5: { pixelWidth: 559, pixelHeight: 794 }
+        };
+        
+        // Use pageSize state (which can be toggled) instead of bookletData.pageSize
+        const currentPageSize = pageSize as 'A4' | 'A5';
+        const actualPageSize = PAGE_SIZES[currentPageSize] || PAGE_SIZES.A4;
+        
+        // Scale factor for display (to fit on screen)
+        const displayScale = viewMode === 'spread' ? 0.5 : 0.7;
+        
+        // Filter pages based on includeInBooklet property
+        const includedPages = bookletData.pages.filter((page: any) => page.includeInBooklet !== false);
+        
+        const templatePages = includedPages.map((page: any, pageIndex: number) => {
+            const pageNum = pageIndex + 1;
+            const isLeft = pageNum % 2 === 0;
+            
+            return (
+                <div
+                    key={page.id}
+                    className="booklet-page bg-white relative"
+                    style={{
+                        width: `${actualPageSize.pixelWidth * displayScale}px`,
+                        height: `${actualPageSize.pixelHeight * displayScale}px`,
+                        minHeight: `${actualPageSize.pixelHeight * displayScale}px`,
+                        boxShadow: viewMode === 'spread' 
+                            ? (isLeft ? 'inset -3px 0 10px rgba(0,0,0,0.1)' : 'inset 3px 0 10px rgba(0,0,0,0.1)') 
+                            : '0 4px 6px rgba(0,0,0,0.1)',
+                        pageBreakAfter: 'always',
+                        overflow: 'hidden',
+                        position: 'relative',
+                    }}
+                >
+                    {/* Background */}
+                    {page.backgroundImage && (
+                        <img
+                            src={page.backgroundImage}
+                            alt="Background"
+                            style={{
+                                position: 'absolute',
+                                inset: 0,
+                                width: '100%',
+                                height: '100%',
+                                objectFit: 'cover',
+                                zIndex: 0,
+                            }}
+                        />
+                    )}
+                    {page.backgroundColor && (
+                        <div
+                            style={{
+                                position: 'absolute',
+                                inset: 0,
+                                backgroundColor: page.backgroundColor,
+                                zIndex: 0,
+                            }}
+                        />
+                    )}
+                    
+                    {/* Content container with scaling */}
+                    <div 
+                        style={{
+                            position: 'relative',
+                            width: `${actualPageSize.pixelWidth}px`,
+                            height: `${actualPageSize.pixelHeight}px`,
+                            transform: `scale(${displayScale})`,
+                            transformOrigin: 'top left',
+                        }}
+                    >
+                        {/* Render all elements on this page */}
+                        {page.elements
+                            .sort((a: any, b: any) => a.zIndex - b.zIndex)
+                            .map((element: any) => {
+                                const elementStyle: React.CSSProperties = {
+                                    position: 'absolute',
+                                    left: `${element.position.x}px`,
+                                    top: `${element.position.y}px`,
+                                    width: `${element.size.width}px`,
+                                    height: `${element.size.height}px`,
+                                    ...element.style,
+                                };
+
+                                return (
+                                    <div key={element.id} style={elementStyle}>
+                                        {(element.type === 'text' || element.type === 'heading' || element.type === 'name' || element.type === 'date') && (
+                                            <div style={{ 
+                                                width: '100%', 
+                                                height: '100%', 
+                                                overflow: 'auto',
+                                                wordWrap: 'break-word',
+                                            }}>
+                                                {element.content}
+                                            </div>
+                                        )}
+                                        {(element.type === 'image' || element.type === 'graphic') && (
+                                            <img
+                                                src={element.content || '/img/placeholder.png'}
+                                                alt="Element"
+                                                style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+                                                onError={(e) => {
+                                                    (e.target as HTMLImageElement).src = '/img/placeholder.png';
+                                                }}
+                                            />
+                                        )}
+                                        {element.type === 'qrcode' && (
+                                            <div className="flex items-center justify-center w-full h-full bg-white p-2">
+                                                <QRCode 
+                                                    value={element.content || uniqueQrUrl} 
+                                                    size={Math.min(element.size.width, element.size.height) - 20} 
+                                                    fgColor="#425586" 
+                                                />
+                                            </div>
+                                        )}
+                                    </div>
+                                );
+                            })}
+                    </div>
+                </div>
+            );
+        });
+
+        const totalTemplatePages = templatePages.length;
+        const totalTemplateSpreads = Math.ceil(totalTemplatePages / 2);
+
+        // Get current spread pages for book view
+        const getCurrentTemplateSpreadPages = () => {
+            const startIdx = currentSpread * 2;
+            return [templatePages[startIdx], templatePages[startIdx + 1]];
+        };
+
+        return (
+            <div className="min-h-screen bg-gray-100">
+                {/* Controls */}
+                <div className="bg-white shadow-lg sticky top-0 z-50 border-b">
+                    <div className="max-w-7xl mx-auto px-3 sm:px-4 py-2 sm:py-3">
+                        <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-3 lg:gap-0">
+                            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-4 w-full lg:w-auto">
+                                <div className="flex items-center gap-2 sm:gap-4">
+                                    <BookOpen className="w-5 h-5 sm:w-6 sm:h-6 text-blue-600" />
+                                    <h1 className="text-base sm:text-lg font-bold text-gray-800">Memorial Booklet Preview</h1>
+                                </div>
+
+                                {/* Back to Editor Button */}
+                                {onBack && (
+                                    <button
+                                        onClick={onBack}
+                                        className="flex items-center gap-1 px-2 sm:px-3 py-1 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 text-xs sm:text-sm font-medium transition-colors"
+                                    >
+                                        <ArrowLeft className="w-3 h-3 sm:w-4 sm:h-4" />
+                                        <span className="hidden sm:inline">Back to Editor</span>
+                                        <span className="sm:hidden">Back</span>
+                                    </button>
+                                )}
+
+                                {/* Page Size Toggle */}
+                                <div className="flex items-center gap-1 sm:gap-2">
+                                    <button
+                                        onClick={() => setPageSize('A4')}
+                                        className={`px-2 sm:px-3 py-1 rounded-lg text-xs sm:text-sm font-medium transition-colors ${pageSize === 'A4'
+                                            ? 'bg-green-600 text-white'
+                                            : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                                            }`}
+                                    >
+                                        A4
+                                    </button>
+                                    <button
+                                        onClick={() => setPageSize('A5')}
+                                        className={`px-2 sm:px-3 py-1 rounded-lg text-xs sm:text-sm font-medium transition-colors ${pageSize === 'A5'
+                                            ? 'bg-green-600 text-white'
+                                            : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                                            }`}
+                                    >
+                                        A5
+                                    </button>
+                                </div>
+
+                                {/* View Mode Toggle - Hide book view on mobile */}
+                                {!isMobile && (
+                                    <div className="flex items-center gap-1 sm:gap-2">
+                                        <button
+                                            onClick={() => setViewMode('spread')}
+                                            className={`px-2 sm:px-3 py-1 rounded-lg text-xs sm:text-sm font-medium transition-colors ${viewMode === 'spread'
+                                                ? 'bg-blue-600 text-white'
+                                                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                                                }`}
+                                        >
+                                            <BookOpen className="w-3 h-3 sm:w-4 sm:h-4 inline mr-1" />
+                                            <span className="hidden sm:inline">Book View</span>
+                                            <span className="sm:hidden">Book</span>
+                                        </button>
+                                        <button
+                                            onClick={() => setViewMode('single')}
+                                            className={`px-2 sm:px-3 py-1 rounded-lg text-xs sm:text-sm font-medium transition-colors ${viewMode === 'single'
+                                                ? 'bg-blue-600 text-white'
+                                                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                                                }`}
+                                        >
+                                            <FileText className="w-3 h-3 sm:w-4 sm:h-4 inline mr-1" />
+                                            <span className="hidden sm:inline">Single Page</span>
+                                            <span className="sm:hidden">Single</span>
+                                        </button>
+                                    </div>
+                                )}
+
+                                {/* Mobile swipe instruction */}
+                                {isMobile && (
+                                    <div className="flex items-center gap-2 text-xs text-gray-600">
+                                        <span>Swipe left/right to navigate</span>
+                                    </div>
+                                )}
+                            </div>
+
+                            <div className="flex items-center gap-2 sm:gap-3 w-full lg:w-auto">
+                                {/* Include in Booklet - Page Selection */}
+                                {bookletData.pages && bookletData.pages.length > 0 && (
+                                    <div className="flex items-center gap-2 px-3 py-1.5 bg-gray-50 rounded-lg border border-gray-200">
+                                        <span className="text-xs font-medium text-gray-700">Include Pages:</span>
+                                        <div className="flex gap-1">
+                                            {bookletData.pages.map((page: any, idx: number) => {
+                                                const isIncluded = page.includeInBooklet !== false;
+                                                return (
+                                                    <button
+                                                        key={page.id}
+                                                        onClick={() => {
+                                                            if (onChange) {
+                                                                const updatedPages = [...bookletData.pages];
+                                                                updatedPages[idx] = {
+                                                                    ...updatedPages[idx],
+                                                                    includeInBooklet: !isIncluded
+                                                                };
+                                                                onChange({
+                                                                    ...bookletData,
+                                                                    pages: updatedPages
+                                                                });
+                                                            }
+                                                        }}
+                                                        className={`px-2 py-1 rounded text-xs font-medium transition-colors ${
+                                                            isIncluded
+                                                                ? 'bg-blue-600 text-white'
+                                                                : 'bg-gray-200 text-gray-500'
+                                                        }`}
+                                                        title={`Page ${idx + 1}: ${page.type}`}
+                                                    >
+                                                        {idx + 1}
+                                                    </button>
+                                                );
+                                            })}
+                                        </div>
+                                    </div>
+                                )}
+                                
+                                <button
+                                    onClick={exportToPDF}
+                                    disabled={isExporting}
+                                    className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 text-sm sm:text-base w-full sm:w-auto justify-center"
+                                >
+                                    <Download className="w-4 h-4" />
+                                    <span className="hidden sm:inline">{isExporting ? 'Exporting...' : 'Download PDF'}</span>
+                                    <span className="sm:hidden">{isExporting ? 'Exporting...' : 'Download'}</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Book Display */}
+                <div className="py-8">
+                    <div className="max-w-6xl mx-auto px-4">
+                        {viewMode === 'spread' && !isMobile ? (
+                            <>
+                                {/* Book Spread View - Desktop Only */}
+                                <div className="bg-gray-800 rounded-2xl p-8 shadow-2xl">
+                                    <div
+                                        ref={bookRef}
+                                        className="flex justify-center items-center gap-0 bg-white rounded-lg overflow-hidden shadow-inner relative"
+                                        style={{
+                                            minHeight: pageSize === 'A5' ? '420px' : '595px',
+                                            maxHeight: pageSize === 'A5' ? '420px' : '595px',
+                                        }}
+                                    >
+                                        {/* Book spine divider */}
+                                        <div 
+                                            className="absolute left-1/2 top-0 bottom-0 w-1 bg-gradient-to-r from-gray-300 via-gray-400 to-gray-300 z-10"
+                                            style={{
+                                                transform: 'translateX(-50%)',
+                                                boxShadow: '0 0 10px rgba(0,0,0,0.2)'
+                                            }}
+                                        />
+                                        
+                                        {/* Pages */}
+                                        <div className="flex gap-0">
+                                            {getCurrentTemplateSpreadPages().map((page, idx) => page && (
+                                                <div key={idx}>
+                                                    {page}
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Navigation */}
+                                <div className="flex items-center justify-center gap-2 mt-4 sm:mt-6">
+                                    <button
+                                        onClick={() => setCurrentSpread(Math.max(0, currentSpread - 1))}
+                                        disabled={currentSpread === 0}
+                                        className="flex items-center gap-1 px-2 py-1.5 bg-white rounded-md shadow hover:shadow-md disabled:opacity-50 text-xs w-auto justify-center"
+                                    >
+                                        <ChevronLeft className="w-3 h-3" />
+                                        <span className="hidden sm:inline">Previous</span>
+                                        <span className="sm:hidden">Prev</span>
+                                    </button>
+
+                                    <span className="px-2 py-1.5 bg-blue-100 text-blue-700 rounded-md font-medium text-xs text-center">
+                                        Pages {currentSpread * 2 + 1}-{Math.min((currentSpread + 1) * 2, totalTemplatePages)} of {totalTemplatePages}
+                                    </span>
+
+                                    <button
+                                        onClick={() => setCurrentSpread(Math.min(totalTemplateSpreads - 1, currentSpread + 1))}
+                                        disabled={currentSpread >= totalTemplateSpreads - 1}
+                                        className="flex items-center gap-1 px-2 py-1.5 bg-white rounded-md shadow hover:shadow-md disabled:opacity-50 text-xs w-auto justify-center"
+                                    >
+                                        <span className="hidden sm:inline">Next</span>
+                                        <span className="sm:hidden">Next</span>
+                                        <ChevronRight className="w-3 h-3" />
+                                    </button>
+                                </div>
+                            </>
+                        ) : (
+                            <>
+                                {/* Single Page View */}
+                                <div className="max-w-2xl mx-auto">
+                                    <div
+                                        className="bg-white rounded-lg shadow-2xl overflow-hidden mx-auto"
+                                        onTouchStart={onTouchStart}
+                                        onTouchMove={onTouchMove}
+                                        onTouchEnd={onTouchEnd}
+                                        style={{
+                                            width: 'fit-content',
+                                            maxWidth: '100%'
+                                        }}
+                                    >
+                                        {templatePages[currentSpread]}
+                                    </div>
+                                </div>
+
+                                {/* Navigation */}
+                                <div className="flex items-center justify-center gap-2 mt-4 sm:mt-6">
+                                    <button
+                                        onClick={() => setCurrentSpread(Math.max(0, currentSpread - 1))}
+                                        disabled={currentSpread === 0}
+                                        className="flex items-center gap-1 px-2 py-1.5 bg-white rounded-md shadow hover:shadow-md disabled:opacity-50 text-xs w-auto justify-center"
+                                    >
+                                        <ChevronLeft className="w-3 h-3" />
+                                        <span className="hidden sm:inline">Previous</span>
+                                        <span className="sm:hidden">Prev</span>
+                                    </button>
+
+                                    <span className="px-2 py-1.5 bg-blue-100 text-blue-700 rounded-md font-medium text-xs text-center">
+                                        Page {currentSpread + 1} of {totalTemplatePages}
+                                    </span>
+
+                                    <button
+                                        onClick={() => setCurrentSpread(Math.min(totalTemplatePages - 1, currentSpread + 1))}
+                                        disabled={currentSpread >= totalTemplatePages - 1}
+                                        className="flex items-center gap-1 px-2 py-1.5 bg-white rounded-md shadow hover:shadow-md disabled:opacity-50 text-xs w-auto justify-center"
+                                    >
+                                        <span className="hidden sm:inline">Next</span>
+                                        <span className="sm:hidden">Next</span>
+                                        <ChevronRight className="w-3 h-3" />
+                                    </button>
+                                </div>
+                            </>
+                        )}
+                    </div>
+                </div>
+            </div>
+        );
+    }
+
+    // Original old format rendering continues below
+    // Safety check - if not old format, show error
+    if (!isOldFormat) {
+        return (
+            <div className="flex justify-center items-center min-h-[400px]">
+                <div className="text-center">
+                    <p className="text-gray-600">Invalid booklet data format.</p>
+                </div>
+            </div>
+        );
+    }
 
     return (
         <div className="min-h-screen bg-gray-100">

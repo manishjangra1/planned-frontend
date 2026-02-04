@@ -22,6 +22,7 @@ import {
   LayoutDashboard,
   Archive,
   Mail,
+  ShieldCheck,
 } from "lucide-react";
 
 // Route roles configuration
@@ -43,14 +44,16 @@ export const clientRouteRoles: Record<string, string[]> = {
   "/mass-mail": ["admin", "sub_admin", "subadmin"],
   "/support-tickets": ["admin", "sub_admin", "subadmin", "trusted_contact", "legacy_creator"],
   "/vault": ["legacy_creator"],
-  "/financial-advisors": ["legacy_creator"],
-  "/financial-advisor-requests": ["legacy_creator"],
+  "/financial-advisors": ["legacy_creator", "trusted_contact"],
+  "/financial-advisor-requests": ["legacy_creator", "trusted_contact"],
   "/manage-subadmins": ["admin", "sub_admin", "subadmin"],
   "/users": ["admin", "sub_admin", "subadmin"],
   "/manage-plan": ["admin", "sub_admin", "subadmin"],
   "/feature-management": ["admin", "sub_admin", "subadmin"],
   "/all-transactions": ["admin", "sub_admin", "subadmin"],
   "/reports": ["admin", "sub_admin", "subadmin"],
+  "/compliance-dashboard": ["admin", "sub_admin", "subadmin"],
+  "/manage-templates": ["admin", "sub_admin", "subadmin"],
   "/template-builder": ["admin", "sub_admin", "subadmin"],
   "/template-builder/create": ["admin", "sub_admin", "subadmin"],
   "/template-builder/edit": ["admin", "sub_admin", "subadmin"],
@@ -218,6 +221,12 @@ export const adminItems: SidebarItem[] = [
     url: "/content-manage",
   },
   {
+    id: "compliance_dashboard",
+    label: "Compliance Dashboard",
+    icon: ShieldCheck,
+    url: "/compliance-dashboard",
+  },
+  {
     id: "manage_templates",
     label: "Manage Templates",
     icon: LayoutDashboard,
@@ -260,6 +269,12 @@ export const adminItems: SidebarItem[] = [
     icon: MessageSquareWarning,
     url: "/reports",
   },
+  // {
+  //   id: "compliance_dashboard",
+  //   label: "Compliance Dashboard",
+  //   icon: ShieldCheck,
+  //   url: "/compliance-dashboard",
+  // },
   {
     id: "manage_campaigns",
     label: "Campaigns",
@@ -312,6 +327,25 @@ export const trustedContactItems: SidebarItem[] = [
     label: "Support Tickets",
     icon: HelpCircle,
     url: "/support-tickets",
+  },
+  {
+    id: "financial-advisors",
+    label: "Financial Advisors",
+    icon: BadgeDollarSign,
+    subItems: [
+      {
+        id: "financial-advisors-list",
+        label: "legacy Advisors",
+        icon: Users,
+        url: "/financial-advisors",
+      },
+      {
+        id: "financial-advisor-requests",
+        label: "My Invitations",
+        icon: Timer,
+        url: "/financial-advisor-requests",
+      },
+    ],
   },
   {
     id: "settings",

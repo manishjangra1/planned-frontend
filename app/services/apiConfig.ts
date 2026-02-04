@@ -106,6 +106,9 @@ const ApiConfig = {
   // Sub Admins
   subAdmins: `${apiURL}/admin/subadmins`,
 
+  // Compliance Dashboard (admin audit & analytics)
+  compliance: `${apiURL}/admin/compliance`,
+
   // Templates (predefined templates)
   templates: `${apiURL}/templates`,
   templatesActive: `${apiURL}/templates/active`,

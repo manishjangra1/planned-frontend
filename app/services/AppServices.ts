@@ -970,6 +970,22 @@ class AppService {
     }
   }
 
+  async getComplianceData(params: {
+    startDate?: string;
+    endDate?: string;
+    roleId?: string;
+    roleName?: string;
+    executorId?: string;
+    planId?: string;
+  }) {
+    try {
+      const response = await instance.get(`${ApiConfig.compliance}`, { params });
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
   async exportTransactions() {
     try {
       const response = await instance.get(

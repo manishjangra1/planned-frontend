@@ -52,6 +52,8 @@ const alwaysAccessibleRoutes = [
 const adminPaths = [
   "/admin",
   "/content-manage",
+  "/compliance-dashboard",
+  "/manage-templates",
   "/users",
   "/trustees",
   "/manage-plan",
@@ -63,7 +65,10 @@ const adminPaths = [
 const trustedContactsPath = [
   "/trusted",
   "/legacy-creators",
-  "/request"
+  "/request",
+  "/financial-advisors",
+  "/financial-advisor-requests",
+  "/invite-financial-advisor"
 ];
 
 // Paths that should only be accessible to legacy creators
@@ -76,9 +81,7 @@ const legacyCreatorOnlyPaths = [
   // "/gallery",
   "/user-transactions",
   "/payment-settings",
-  "/trusted-contacts",
-  "/financial-advisors",
-  "/financial-advisor-requests"
+  "/trusted-contacts"
 ];
 
 // Cache for user plan status to avoid repeated API calls

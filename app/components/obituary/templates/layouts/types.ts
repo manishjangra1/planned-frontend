@@ -74,12 +74,17 @@ export interface LayoutStructure {
   };
 }
 
+/** Frame shape for template images only (not graphics) */
+export type ImageFrameType = 'square' | 'rectangle' | 'oval' | 'circle';
+
 export interface TrifoldLayoutProps {
   content: any; // TrifoldContent
   config: TrifoldTemplateConfig;
   memorialUrl: string;
   showPage?: 'outside' | 'inside' | 'both';
   backgroundColor?: string; // Optional background color override
+  /** Frame shape for images only (not graphics) */
+  imageFrame?: ImageFrameType;
   formatting?: {
     [fieldPath: string]: {
       fontFamily?: string;

@@ -9,7 +9,7 @@ import { toast } from 'sonner';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { TrifoldTemplateType, TRIFOLD_TEMPLATES, DEFAULT_TEMPLATE, TrifoldTemplateCategory, TrifoldTemplateConfig } from '@/app/components/obituary/templates/trifoldTemplates';
 import EditableTrifoldTemplate from '@/app/components/obituary/templates/EditableTrifoldTemplate';
-import FloatingToolbar from '@/app/components/obituary/templates/FloatingToolbar';
+import FloatingToolbar, { ImageFrameType } from '@/app/components/obituary/templates/FloatingToolbar';
 import TrifoldTemplateRenderer, { getPatternBackground } from '@/app/components/obituary/templates/TrifoldTemplateRenderer';
 import { FieldOrder, getDefaultFieldOrder, mergeFieldOrder, validateFieldOrder, createFieldId, parseFieldId } from '@/app/utils/trifoldFieldOrder';
 import { isCustomTemplate } from '@/app/utils/templateConverter';
@@ -191,6 +191,7 @@ const TrifoldObituaryPage = () => {
     }>({});
     const [activeField, setActiveField] = useState<string | null>(null);
     const [activeTool, setActiveTool] = useState<string>('text');
+    const [imageFrame, setImageFrame] = useState<ImageFrameType>('rectangle');
     // Initialize fieldOrder with default value immediately to avoid timing issues
     const [fieldOrder, setFieldOrder] = useState<FieldOrder>(() => {
         const template = selectedTemplate || DEFAULT_TEMPLATE;
@@ -383,12 +384,17 @@ const TrifoldObituaryPage = () => {
                                             ];
                                             
                                             if (allDeletedIds.length > 0) {
+                                                console.log(`🗑️ [MERGE] Panel ${panelKey}: Preserving deletions:`, allDeletedIds);
                                                 apiPanel._deletedElementIds = Array.from(new Set(allDeletedIds));
                                             }
 
                                             // 2. Filter out elements that user explicitly deleted
                                             if (apiPanel.elements && apiPanel._deletedElementIds) {
+                                                const initialCount = apiPanel.elements.length;
                                                 apiPanel.elements = apiPanel.elements.filter((el: any) => !apiPanel._deletedElementIds.includes(el.id));
+                                                if (apiPanel.elements.length < initialCount) {
+                                                    console.log(`🗑️ [MERGE] Panel ${panelKey}: Filtered out ${initialCount - apiPanel.elements.length} deleted elements`);
+                                                }
                                             }
 
                                             // 3. Preserve positions for remaining elements ONLY if user explicitly moved them
@@ -726,6 +732,7 @@ const TrifoldObituaryPage = () => {
                     fieldOrder: fieldOrder || (isCustomTemplate(selectedTemplate) 
                         ? getDefaultFieldOrder(DEFAULT_TEMPLATE)
                         : getDefaultFieldOrder(selectedTemplate as TrifoldTemplateType)), // Include field order in the save payload
+                    imageFrame: imageFrame, // Include image frame shape in the save payload
                     customTemplateData: isCustomTemplate(selectedTemplate) ? customTemplateData : undefined // Include custom template definition if it's a custom template
                 }
             };
@@ -975,6 +982,12 @@ const TrifoldObituaryPage = () => {
                             lastSyncedTemplateId.current = loadedData.template;
                         }
                     }
+                    
+                    // Load imageFrame if it exists
+                    if (loadedData.imageFrame) {
+                        console.log('🔵 [EDITOR] Loading imageFrame:', loadedData.imageFrame);
+                        setImageFrame(loadedData.imageFrame);
+                    }
                     // Load backgroundColor if it exists
                     if (loadedData.backgroundColor) {
                         console.log('🔵 [EDITOR] Loading backgroundColor:', loadedData.backgroundColor);
@@ -1159,7 +1172,7 @@ const TrifoldObituaryPage = () => {
                 template: previousTemplateId,
             }));
         }
-    }, [isTemplateSaving, selectedTemplate, trifoldData, persistTemplateSelection, obituaryId]);
+    }, [isTemplateSaving, selectedTemplate, trifoldData, persistTemplateSelection, obituaryId, customTemplateData]);
 
     const previewOptions = useMemo(() => ([
         { id: 'both' as const, label: 'All Panels' },
@@ -1613,6 +1626,8 @@ const TrifoldObituaryPage = () => {
                     canRedo={historyIndex < history.length - 1}
                     isFullScreen={isFullScreen}
                     onToggleFullScreen={() => setIsFullScreen(!isFullScreen)}
+                    selectedImageFrame={imageFrame}
+                    onImageFrameChange={setImageFrame}
                 />
             </div>
 
@@ -1656,6 +1671,7 @@ const TrifoldObituaryPage = () => {
                                                 template={customTemplateData}
                                                 content={previewContent}
                                                 backgroundColor={trifoldData.backgroundColor}
+                                                imageFrame={imageFrame}
                                                 onImageClick={(fieldPath) => handleOpenGallery(fieldPath)}
                                                 onContentChange={(path, value) => {
                                                     const pathParts = path.split('.');
@@ -1712,6 +1728,7 @@ const TrifoldObituaryPage = () => {
                                             template={selectedTemplate}
                                             content={previewContent}
                                             backgroundColor={trifoldData.backgroundColor}
+                                            imageFrame={imageFrame}
                                             fieldOrder={fieldOrder}
                                             onFieldOrderChange={handleFieldOrderChange}
                                             onImageClick={(fieldPath) => handleOpenGallery(fieldPath)}

@@ -34,6 +34,8 @@ interface EditableTrifoldTemplateProps {
   backgroundColor?: string; // Background color override
   fieldOrder?: FieldOrder; // Custom field order
   onFieldOrderChange?: (page: 'page1' | 'page2', section: 'section1' | 'section2' | 'section3', newOrder: string[]) => void; // Handler for field order changes
+  /** Frame shape for images only (not graphics): square, rectangle, oval, circle */
+  imageFrame?: 'square' | 'rectangle' | 'oval' | 'circle';
 }
 
 // Wrapper that makes the template editable by intercepting text elements
@@ -57,6 +59,7 @@ const EditableTrifoldTemplate: React.FC<EditableTrifoldTemplateProps> = ({
   backgroundColor,
   fieldOrder,
   onFieldOrderChange,
+  imageFrame = 'rectangle',
 }) => {
   const [activeField, setActiveField] = useState<string | null>(null);
   // Use custom template config if provided, otherwise look up in TRIFOLD_TEMPLATES
@@ -135,6 +138,7 @@ const EditableTrifoldTemplate: React.FC<EditableTrifoldTemplateProps> = ({
     readOnly,
     fieldOrder,
     onFieldOrderChange,
+    imageFrame,
   };
 
   // Render editable layout based on template

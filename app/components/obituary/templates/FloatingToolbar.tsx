@@ -16,7 +16,11 @@ import {
   Undo2,
   Redo2,
   Maximize2,
-  Minimize2
+  Minimize2,
+  Square,
+  RectangleHorizontal,
+  Circle,
+  CircleDot
 } from 'lucide-react';
 import { TrifoldTemplateType, TRIFOLD_TEMPLATES } from './trifoldTemplates';
 import { BACKGROUND_COLOR_LIST, BackgroundColorType, isDarkBackground } from './backgroundColors';
@@ -67,7 +71,12 @@ interface FloatingToolbarProps {
   canRedo?: boolean;
   isFullScreen?: boolean;
   onToggleFullScreen?: () => void;
+  /** Frame shape for images only (not graphics): square, rectangle, oval, circle */
+  selectedImageFrame?: 'square' | 'rectangle' | 'oval' | 'circle';
+  onImageFrameChange?: (frame: 'square' | 'rectangle' | 'oval' | 'circle') => void;
 }
+
+export type ImageFrameType = 'square' | 'rectangle' | 'oval' | 'circle';
 
 const FONT_FAMILIES = [
   { value: "'Banquet Script', cursive", label: 'Banquet Script' },
@@ -170,11 +179,15 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
   isFullScreen,
   onToggleFullScreen,
   onElementBackgroundColorChange,
+  selectedImageFrame = 'rectangle',
+  onImageFrameChange,
 }) => {
-  const [activePanel, setActivePanel] = useState<'text' | 'images' | 'colors' | 'templates' | 'customTemplates' | null>(null);
+  const [activePanel, setActivePanel] = useState<'text' | 'images' | 'frames' | 'colors' | 'templates' | 'customTemplates' | null>(null);
   const [customTemplates, setCustomTemplates] = useState<CustomTemplateData[]>([]);
   const [isLoadingCustomTemplates, setIsLoadingCustomTemplates] = useState(false);
   const [isUserInteraction, setIsUserInteraction] = useState(false);
+  // Local frame selection so UI updates immediately when clicking (avoids depending on parent re-render)
+  const [localImageFrame, setLocalImageFrame] = useState<ImageFrameType>(selectedImageFrame);
   const [fontSize, setFontSize] = useState(currentTypography.fontSize || 16);
   const [lineHeight, setLineHeight] = useState(currentTypography.lineHeight || 1.7);
   const [letterSpacing, setLetterSpacing] = useState(currentTypography.letterSpacing || 0);
@@ -217,6 +230,19 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
       setCustomColor(currentFormatting.fontColor);
     }
   }, [currentFormatting.fontColor]);
+
+  // Keep local frame selection in sync with parent (e.g. when loading saved data)
+  useEffect(() => {
+    setLocalImageFrame(selectedImageFrame);
+  }, [selectedImageFrame]);
+
+  // When user changes frame locally, sync to parent so canvas images update
+  useEffect(() => {
+    // Always notify parent when local frame changes (parent will handle deduplication if needed)
+    if (onImageFrameChange) {
+      onImageFrameChange(localImageFrame);
+    }
+  }, [localImageFrame, onImageFrameChange]);
 
   // Fetch custom templates when custom templates panel is opened
   useEffect(() => {
@@ -307,6 +333,8 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
       setActivePanel('text');
     } else if (activeTool === 'images') {
       setActivePanel('images');
+    } else if (activeTool === 'frames') {
+      setActivePanel('frames');
     } else if (activeTool === 'settings') {
       setActivePanel('templates');
     } else if (activeTool === 'colors') {
@@ -345,7 +373,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
     }
   }, [activePanel]);
 
-  const handleToolClick = (panel: 'text' | 'images' | 'colors' | 'templates' | 'customTemplates') => {
+  const handleToolClick = (panel: 'text' | 'images' | 'frames' | 'colors' | 'templates' | 'customTemplates') => {
     // Mark as user interaction to prevent sync effect from interfering
     setIsUserInteraction(true);
     
@@ -366,6 +394,8 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
           onToolChange('customTemplates');
         } else if (panel === 'colors') {
           onToolChange('colors');
+        } else if (panel === 'frames') {
+          onToolChange('frames');
         } else {
           onToolChange(panel);
         }
@@ -816,6 +846,57 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
           )}
         </div>
       )}
+    </div>
+  );
+
+  // Frame options for images only (not graphics)
+  const FRAME_OPTIONS: { id: ImageFrameType; label: string; icon: React.ElementType }[] = [
+    { id: 'square', label: 'Square', icon: Square },
+    { id: 'rectangle', label: 'Rectangle', icon: RectangleHorizontal },
+    { id: 'oval', label: 'Oval', icon: CircleDot },
+    { id: 'circle', label: 'Circle', icon: Circle },
+  ];
+
+  // Render Frames Panel (image shapes only)
+  const renderFramesPanel = () => (
+    <div className="space-y-4 p-4">
+      <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
+        <Square className="w-4 h-4 text-indigo-600" />
+        Image Frames
+      </h3>
+      <p className="text-xs text-gray-500">Choose a shape for template images. Applies to photos only, not graphics.</p>
+      <div className="grid grid-cols-2 gap-3">
+        {FRAME_OPTIONS.map(({ id, label, icon: Icon }) => {
+          const isSelected = localImageFrame === id;
+          return (
+            <button
+              key={id}
+              type="button"
+              onMouseDown={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                setLocalImageFrame(id);
+              }}
+              className={`flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all duration-200 ${
+                isSelected
+                  ? 'border-indigo-600 bg-indigo-50 shadow-md'
+                  : 'border-gray-200 hover:border-indigo-300 hover:bg-gray-50'
+              }`}
+              title={label}
+            >
+              <div
+                className={`w-12 h-12 flex items-center justify-center rounded-lg ${
+                  isSelected ? 'bg-indigo-100 text-indigo-700' : 'bg-gray-100 text-gray-600'
+                }`}
+              >
+                <Icon className="w-6 h-6" />
+              </div>
+              <span className="text-xs font-medium text-gray-700">{label}</span>
+              {isSelected && <Check className="w-4 h-4 text-indigo-600" />}
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 
@@ -1494,6 +1575,19 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
           <ImageIcon className="w-5 h-5" />
         </button>
 
+        {/* Frames Button */}
+        <button
+          onClick={() => handleToolClick('frames')}
+          className={`p-2.5 rounded-lg transition-all duration-200 ${
+            activePanel === 'frames'
+              ? 'bg-gray-800 text-white'
+              : 'text-gray-300 hover:text-white hover:bg-gray-800'
+          }`}
+          title="Image Frames"
+        >
+          <Square className="w-5 h-5" />
+        </button>
+
         {/* Colors Button */}
         <button
           onClick={() => handleToolClick('colors')}
@@ -1612,6 +1706,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
           
           {activePanel === 'text' && renderTextPanel()}
           {activePanel === 'images' && renderImagesPanel()}
+          {activePanel === 'frames' && renderFramesPanel()}
           {activePanel === 'colors' && renderColorsPanel()}
           {activePanel === 'templates' && renderTemplatesPanel()}
           {activePanel === 'customTemplates' && renderCustomTemplatesPanel()}

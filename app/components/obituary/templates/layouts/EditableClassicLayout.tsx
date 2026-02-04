@@ -11,7 +11,7 @@ import QRCode from 'react-qr-code';
 import { X, Plus } from 'lucide-react';
 import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, DragEndEvent, DragStartEvent, DragOverlay } from '@dnd-kit/core';
 import { SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from '@dnd-kit/sortable';
-import { TrifoldLayoutProps } from './types';
+import { TrifoldLayoutProps, ImageFrameType } from './types';
 import { createThemedColors, lightenColor } from './utils';
 import EditableField from '../EditableField';
 import EditableImage from '../EditableImage';
@@ -34,6 +34,73 @@ interface EditableClassicLayoutProps extends TrifoldLayoutProps {
   onFieldOrderChange?: (page: 'page1' | 'page2', section: 'section1' | 'section2' | 'section3', newOrder: string[]) => void;
 }
 
+/** Helper to parse dimension value (e.g., '2.5in', '150px') to number */
+function parseDimension(value: string | number | undefined): number {
+  if (typeof value === 'number') return value;
+  if (!value) return 0;
+  const match = value.toString().match(/(\d+\.?\d*)/);
+  return match ? parseFloat(match[1]) : 0;
+}
+
+/** Helper to get unit from dimension string */
+function getUnit(value: string | number | undefined): string {
+  if (typeof value === 'number') return 'px';
+  if (!value) return 'px';
+  const str = value.toString();
+  if (str.includes('in')) return 'in';
+  if (str.includes('px')) return 'px';
+  if (str.includes('em')) return 'em';
+  if (str.includes('rem')) return 'rem';
+  return 'px';
+}
+
+// Returns CSS style for image frame shape (images only, not graphics)
+function getImageFrameStyle(frame: ImageFrameType = 'rectangle', baseStyle?: React.CSSProperties): React.CSSProperties {
+  const baseFrameStyle: React.CSSProperties = {
+    overflow: 'hidden',
+  };
+
+  switch (frame) {
+    case 'square':
+      return { 
+        ...baseFrameStyle, 
+        borderRadius: 0,
+        clipPath: 'none',
+        aspectRatio: '1 / 1',
+        height: 'auto' // Force 1:1 using width
+      };
+    case 'rectangle':
+      return { 
+        ...baseFrameStyle, 
+        borderRadius: '12px',
+        clipPath: 'none',
+        aspectRatio: '3 / 4', // Force portrait rectangle
+        height: 'auto'
+      };
+    case 'oval':
+      return { 
+        ...baseFrameStyle, 
+        borderRadius: '50%',
+        clipPath: 'none',
+        aspectRatio: '3 / 4', // Force portrait oval
+        height: 'auto'
+      };
+    case 'circle': {
+      return {
+        ...baseFrameStyle,
+        borderRadius: '50%',
+        clipPath: 'circle(50% at 50% 50%)',
+        WebkitClipPath: 'circle(50% at 50% 50%)',
+        aspectRatio: '1 / 1',
+        height: 'auto',
+        objectFit: 'cover',
+      };
+    }
+    default:
+      return { ...baseFrameStyle, borderRadius: '12px' };
+  }
+}
+
 const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({ 
   content, 
   config, 
@@ -41,6 +108,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
   showPage = 'both',
   formatting = {},
   backgroundColor,
+  imageFrame = 'rectangle',
   onFieldChange,
   onFieldFocus,
   activeField,
@@ -53,6 +121,12 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
   fieldOrder,
   onFieldOrderChange,
 }) => {
+  // Helper to get frame style for an image with its base style
+  // This applies the selected imageFrame to all photo images (not graphics)
+  const getFrameStyleForImage = (baseStyle: React.CSSProperties) => {
+    return getImageFrameStyle(imageFrame, baseStyle);
+  };
+
   // Universal width constant - ALL sections and ALL pages use the same width (Canva-like uniformity)
   // This ensures every editable field has the exact same width across all sections and pages
   const UNIVERSAL_FIELD_WIDTH = '100%'; // All fields everywhere use 100% of container
@@ -1158,13 +1232,13 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                           style={{
                             width: '2.5in',
                             height: '2.5in',
-                            borderRadius: '8px',
                             border: (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender')
                               ? `4px solid ${config.colorScheme.accent}`
                               : '2px solid rgba(255, 255, 255, 0.3)',
                             marginBottom: '0.15in',
                             boxShadow: '0 4px 12px rgba(0,0,0,0.25)',
                             transition: 'transform 0.3s ease',
+                            ...getFrameStyleForImage({ width: '2.5in', height: '2.5in' }),
                           }}
                           placeholder="Click to upload front cover image"
                           readOnly={readOnly}
@@ -1428,9 +1502,9 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                                   onClick={() => onImageClick?.('page2.section1.bgImg1')}
                                   style={{
                                     border: '2px solid rgba(214, 180, 106, 0.4)',
-                                    borderRadius: '0',
                                     height: '1.25in',
                                     boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
+                                    ...getFrameStyleForImage({ width: 'auto', height: '1.25in' }),
                                   }}
                                   placeholder="Click to upload image 1"
                                   readOnly={readOnly}
@@ -1443,9 +1517,9 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                                   onClick={() => onImageClick?.('page2.section1.bgImg2')}
                                   style={{
                                     border: '2px solid rgba(214, 180, 106, 0.4)',
-                                    borderRadius: '0',
                                     height: '1.25in',
                                     boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
+                                    ...getFrameStyleForImage({ width: 'auto', height: '1.25in' }),
                                   }}
                                   placeholder="Click to upload image 2"
                                   readOnly={readOnly}
@@ -1460,9 +1534,9 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                                 onClick={() => onImageClick?.('page2.section1.bgImg1')}
                                 style={{
                                   border: '2px solid rgba(214, 180, 106, 0.4)',
-                                  borderRadius: '0',
                                   height: '1.25in',
                                   boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
+                                  ...getFrameStyleForImage({ width: 'auto', height: '1.25in' }),
                                 }}
                                 placeholder="Click to upload image 1"
                                 readOnly={readOnly}
@@ -1481,9 +1555,9 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                             onClick={() => onImageClick?.('page2.section1.bgImg1')}
                             style={{
                               border: '2px solid rgba(214, 180, 106, 0.4)',
-                              borderRadius: '0',
                               height: '1.25in',
                               boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
+                              ...getFrameStyleForImage({ width: 'auto', height: '1.25in' }),
                             }}
                             placeholder="Click to upload image 1"
                             readOnly={readOnly}
@@ -1496,9 +1570,9 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                             onClick={() => onImageClick?.('page2.section1.bgImg2')}
                             style={{
                               border: '2px solid rgba(214, 180, 106, 0.4)',
-                              borderRadius: '0',
                               height: '1.25in',
                               boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
+                              ...getFrameStyleForImage({ width: 'auto', height: '1.25in' }),
                             }}
                             placeholder="Click to upload image 2"
                             readOnly={readOnly}
@@ -1513,10 +1587,10 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                           onClick={() => onImageClick?.('page2.section1.bgImg1')}
                           style={{
                             border: '2px solid rgba(214, 180, 106, 0.4)',
-                            borderRadius: '0',
                             height: '1.25in',
                             boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
                             marginBottom: '0.25in',
+                            ...getFrameStyleForImage({ width: 'auto', height: '1.25in' }),
                           }}
                           placeholder="Click to upload image 1"
                           readOnly={readOnly}
@@ -1550,9 +1624,9 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                               onClick={() => onImageClick?.('page2.section1.bgImg2')}
                               style={{
                                 border: '2px solid rgba(214, 180, 106, 0.4)',
-                                borderRadius: '0',
                                 height: '1.25in',
                                 boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
+                                ...getFrameStyleForImage({ width: 'auto', height: '1.25in' }),
                               }}
                               placeholder="Click to upload image 2"
                               readOnly={readOnly}
@@ -1569,10 +1643,10 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                           onClick={() => onImageClick?.('page2.section1.bgImg2')}
                           style={{
                             border: '2px solid rgba(214, 180, 106, 0.4)',
-                            borderRadius: '0',
                             height: '1.25in',
                             boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
                             marginBottom: '0.25in',
+                            ...getFrameStyleForImage({ width: 'auto', height: '1.25in' }),
                           }}
                           placeholder="Click to upload image 2"
                           readOnly={readOnly}
@@ -1776,9 +1850,9 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                                   width: '2.5in',
                                   height: '2in',
                                   margin: '0 auto',
-                                  borderRadius: '0',
                                   boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
                                   border: '2px solid rgba(214, 180, 106, 0.5)',
+                                  ...getFrameStyleForImage({ width: '2.5in', height: '2in' }),
                                 }}
                                 placeholder="Click to upload family image"
                                 readOnly={readOnly}
@@ -1799,9 +1873,9 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                               width: '2.5in',
                               height: '2in',
                               margin: '0 auto',
-                              borderRadius: '0',
                               boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
                               border: '2px solid rgba(214, 180, 106, 0.5)',
+                              ...getFrameStyleForImage({ width: '2.5in', height: '2in' }),
                             }}
                             placeholder="Click to upload family image"
                             readOnly={readOnly}

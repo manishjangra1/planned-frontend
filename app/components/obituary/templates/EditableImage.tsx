@@ -123,12 +123,12 @@ const EditableImage: React.FC<EditableImageProps> = ({
       onMouseLeave={() => !readOnly && setIsHovered(false)}
       style={{
         position: 'relative',
-        width: style.width || `${width}px`,
-        height: style.height || `${height}px`,
-        borderRadius: style.borderRadius || '8px',
+        width: `${width}px`,
+        height: `${height}px`,
         overflow: 'hidden',
         cursor: readOnly ? 'default' : 'pointer',
         transition: 'all 0.2s ease',
+        // Spread style last so frame styles can override width/height
         ...style,
       }}
       className={className}

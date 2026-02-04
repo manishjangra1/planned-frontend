@@ -13,7 +13,7 @@ import { useSearchParams, useRouter } from 'next/navigation';
 import { TrifoldTemplateType, TRIFOLD_TEMPLATES, DEFAULT_TEMPLATE, TrifoldTemplateCategory } from '@/app/components/obituary/templates/trifoldTemplates';
 import TrifoldTemplateRenderer, { getPatternBackground } from '@/app/components/obituary/templates/TrifoldTemplateRenderer';
 import EditableTrifoldTemplate from '@/app/components/obituary/templates/EditableTrifoldTemplate';
-import FloatingToolbar from '@/app/components/obituary/templates/FloatingToolbar';
+import FloatingToolbar, { ImageFrameType } from '@/app/components/obituary/templates/FloatingToolbar';
 import { FieldOrder, getDefaultFieldOrder, validateFieldOrder } from '@/app/utils/trifoldFieldOrder';
 
 type TrifoldRendererProps = React.ComponentProps<typeof TrifoldTemplateRenderer>;
@@ -179,6 +179,7 @@ const TrifoldObituaryPage = () => {
     }>({});
     const [activeField, setActiveField] = useState<string | null>(null);
     const [activeTool, setActiveTool] = useState<string>('text');
+    const [imageFrame, setImageFrame] = useState<ImageFrameType>('rectangle');
     // Initialize fieldOrder with default value immediately to avoid timing issues
     const [fieldOrder, setFieldOrder] = useState<FieldOrder>(() => getDefaultFieldOrder(selectedTemplate || DEFAULT_TEMPLATE));
 
@@ -344,7 +345,8 @@ const TrifoldObituaryPage = () => {
                 ...trifoldData,
                 template: selectedTemplate,
                 formatting: formatting, // Include formatting in the save payload
-                fieldOrder: fieldOrder || getDefaultFieldOrder(selectedTemplate) // Include field order in the save payload
+                fieldOrder: fieldOrder || getDefaultFieldOrder(selectedTemplate), // Include field order in the save payload
+                imageFrame: imageFrame, // Include image frame shape in the save payload
             }
         };
         
@@ -568,6 +570,10 @@ const TrifoldObituaryPage = () => {
                         // If no fieldOrder in saved data, initialize with default order
                         const defaultOrder = getDefaultFieldOrder(loadedData.template || DEFAULT_TEMPLATE);
                         setFieldOrder(defaultOrder);
+                    }
+                    // Load imageFrame if it exists
+                    if (loadedData.imageFrame) {
+                        setImageFrame(loadedData.imageFrame);
                     }
                     setTrifoldData(loadedData);
                     setObituaryId(trifold[0]._id); // Set the obituary ID for updates
@@ -1105,6 +1111,8 @@ const TrifoldObituaryPage = () => {
                             }
                         }}
                         onCloseField={() => setActiveField(null)}
+                        selectedImageFrame={imageFrame}
+                        onImageFrameChange={setImageFrame}
                     />
                 </div>
 
@@ -1154,6 +1162,7 @@ const TrifoldObituaryPage = () => {
                                 showPage={previewView}
                                 fieldOrder={fieldOrder}
                                 onFieldOrderChange={handleFieldOrderChange}
+                                imageFrame={imageFrame}
                             />
                         </div>
                     </div>

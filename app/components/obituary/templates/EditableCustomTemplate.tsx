@@ -85,6 +85,8 @@ const EditableTextField = ({
 interface EditableCustomTemplateProps {
   template: CustomTemplateData;
   content: TrifoldContent;
+  /** Global frame shape for photos only (graphics/static elements are not affected) */
+  imageFrame?: 'square' | 'rectangle' | 'oval' | 'circle';
   onContentChange?: (path: string, value: string | any) => void;
   onFormattingChange?: (path: string, formatting: { fontFamily?: string; fontSize?: string; fontColor?: string; lineHeight?: string; letterSpacing?: string }) => void;
   formatting?: {
@@ -114,6 +116,28 @@ interface EditableCustomTemplateProps {
   onMoveElement?: (panelKey: string, elementId: string, x: number, y: number) => void;
   onResizeElement?: (panelKey: string, elementId: string, width: number, height: number, x?: number, y?: number) => void;
   onDeleteElement?: (panelKey: string, elementId: string) => void;
+}
+
+type ImageFrameType = 'square' | 'rectangle' | 'oval' | 'circle';
+
+function getFrameClipStyle(frame: ImageFrameType | undefined): React.CSSProperties {
+  switch (frame) {
+    case 'square':
+      return { borderRadius: 0, clipPath: 'none' };
+    case 'rectangle':
+      return { borderRadius: '8px', clipPath: 'none' };
+    case 'oval':
+      return { borderRadius: '50%', clipPath: 'none' };
+    case 'circle':
+      // Clip to a centered circle so it works even when width != height
+      return {
+        borderRadius: '50%',
+        clipPath: 'circle(50% at 50% 50%)',
+        WebkitClipPath: 'circle(50% at 50% 50%)',
+      };
+    default:
+      return { borderRadius: '8px', clipPath: 'none' };
+  }
 }
 
 // Panel dimensions (standard trifold size)
@@ -509,6 +533,7 @@ const renderEditableElement = (
     // Is this a static graphic from admin? 
     // Graphics are identified by having 'content' set to a path and no user-assigned data override
     const isGraphic = !!element.content && (element.content.startsWith('/') || element.content.startsWith('http'));
+    const frameStyle = !isGraphic ? getFrameClipStyle(props.imageFrame || 'rectangle') : {};
 
     const handleDrop = async (e: React.DragEvent) => {
       if (isGraphic) return;
@@ -558,11 +583,14 @@ const renderEditableElement = (
           <div
             className="w-full h-full relative group"
             style={{
-              borderRadius: elementStyles.borderRadius,
               border: elementStyles.border || (isGraphic ? 'none' : '2px solid #E5E7EB'),
               backgroundColor: elementStyles.backgroundColor || (isGraphic ? 'transparent' : '#F3F4F6'),
               overflow: 'hidden',
               minHeight: '100%',
+              // Apply frame styles for photos, or element styles for graphics
+              ...(isGraphic ? {
+                borderRadius: elementStyles.borderRadius,
+              } : frameStyle),
             }}
           >
             {imageUrl.startsWith('/') || imageUrl.startsWith('http') || imageUrl.startsWith('data:') ? (
@@ -598,7 +626,6 @@ const renderEditableElement = (
           <div
             className={`w-full h-full border-2 border-dashed rounded flex flex-col items-center justify-center transition-all ${isDragging ? 'border-blue-500 bg-blue-50' : 'border-gray-300 bg-gray-50 hover:border-blue-400 hover:bg-white'}`}
             style={{
-              borderRadius: elementStyles.borderRadius,
               border: elementStyles.border || (isGraphic ? 'none' : '2px dashed #D1D5DB'),
               backgroundColor: elementStyles.backgroundColor || (isGraphic ? 'transparent' : '#F3F4F6'),
               maskImage: elementStyles.maskImage,
@@ -607,6 +634,10 @@ const renderEditableElement = (
               WebkitMaskSize: elementStyles.WebkitMaskSize,
               maskRepeat: elementStyles.maskRepeat,
               WebkitMaskRepeat: elementStyles.WebkitMaskRepeat,
+              // Apply frame styles for photos, or element styles for graphics
+              ...(isGraphic ? {
+                borderRadius: elementStyles.borderRadius,
+              } : frameStyle),
             }}
           >
             {!isGraphic && (
@@ -861,6 +892,7 @@ const renderEditablePanel = (
 const EditableCustomTemplate: React.FC<EditableCustomTemplateProps> = ({
   template,
   content,
+  imageFrame, // Add imageFrame to destructuring
   onContentChange,
   onFormattingChange,
   formatting = {},
@@ -939,6 +971,7 @@ const EditableCustomTemplate: React.FC<EditableCustomTemplateProps> = ({
   const sharedProps = {
     template,
     content,
+    imageFrame, // Add imageFrame to sharedProps
     onContentChange,
     onFormattingChange,
     formatting,

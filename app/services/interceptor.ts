@@ -4,6 +4,39 @@ import Cookies from "js-cookie";
 
 const baseURL = process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_BASE_URL+ "/api/v1";
 
+// Allowlist of valid redirect paths to prevent open redirect vulnerabilities
+const ALLOWED_REDIRECT_PATHS = [
+  '/login',
+  '/signup',
+  '/dashboard',
+  '/legacy-creators',
+  '/content-manage',
+  '/plans',
+  '/',
+];
+
+/**
+ * Validate redirect URL to prevent open redirect attacks
+ * Only allows redirects to known safe paths
+ */
+const isValidRedirectPath = (path: string): boolean => {
+  return ALLOWED_REDIRECT_PATHS.some(allowed =>
+    path === allowed || path.startsWith(`${allowed}/`)
+  );
+};
+
+/**
+ * Safely redirect to a path, validating against allowlist
+ */
+const safeRedirect = (path: string): void => {
+  if (isValidRedirectPath(path)) {
+    window.location.href = path;
+  } else {
+    // Default to login if path is not in allowlist
+    window.location.href = '/login';
+  }
+};
+
 const instance = axios.create({
   baseURL,
   headers: {
@@ -66,7 +99,7 @@ instance.interceptors.response.use(
           localStorage.removeItem('persist:root');
           
           // Use correct redirection with reload to clear all state
-          window.location.href = "/login";
+          safeRedirect("/login");
         } catch {
           // Silent fail
         }

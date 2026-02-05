@@ -129,8 +129,7 @@ const checkUserPlanStatus = async (token: string): Promise<{ hasActivePlan: bool
       clearTimeout(timeoutId);
       throw error;
     }
-  } catch (error) {
-    console.error('Error checking user plan status:', error);
+  } catch {
     return { hasActivePlan: false, userRole: '' };
   }
 };
@@ -255,36 +254,27 @@ setInterval(cleanupCache, 5 * 60 * 1000);
 // Function to validate if trusted contact has access to a specific legacy creator (with caching)
 const validateTrustedContactAccess = async (token: string, creatorId: string): Promise<boolean> => {
   try {
-    console.log('🔍 validateTrustedContactAccess: Starting validation');
-    console.log('🔍 validateTrustedContactAccess: Creator ID:', creatorId);
-    console.log('🔍 validateTrustedContactAccess: Token length:', token?.length);
-    
     const cacheKey = `${token}:${creatorId}`;
-    
+
     // Check cache first
     const cached = trustedContactAccessCache.get(cacheKey);
     if (cached && Date.now() - cached.timestamp < TRUSTED_ACCESS_CACHE_DURATION) {
-      console.log('🔍 validateTrustedContactAccess: Using cached result:', cached.hasAccess);
       return cached.hasAccess;
     }
 
     const baseURL = process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_BASE_URL;
-    console.log('🔍 validateTrustedContactAccess: Base URL:', baseURL);
-    
+
     if (!baseURL) {
-      console.log('❌ validateTrustedContactAccess: No base URL found');
       return false;
     }
 
     const apiUrl = `${baseURL}/trusted-contacts/legacy-creators/${creatorId}/profile`;
-    console.log('🔍 validateTrustedContactAccess: API URL:', apiUrl);
 
     // Wrap a single attempt with timeout support
     const attemptFetch = async (timeoutMs: number) => {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
       try {
-        console.log('📡 validateTrustedContactAccess: Making API request...');
         const response = await fetch(apiUrl, {
           method: 'GET',
           headers: {
@@ -305,36 +295,27 @@ const validateTrustedContactAccess = async (token: string, creatorId: string): P
       response = await attemptFetch(8000); // 8s timeout
     } catch (err: any) {
       if (err?.name === 'AbortError') {
-        console.warn('⏱️ validateTrustedContactAccess: First attempt aborted by timeout, retrying once with longer timeout...');
         try {
           response = await attemptFetch(12000); // 12s timeout on retry
         } catch (retryErr) {
-          console.error('❌ validateTrustedContactAccess: Retry failed:', retryErr);
           throw retryErr;
         }
       } else {
-        console.error('❌ validateTrustedContactAccess: First attempt failed:', err);
         throw err;
       }
     }
 
     if (!response) {
-      console.error('❌ validateTrustedContactAccess: No response received after retries');
       return false;
     }
 
-    console.log('📡 validateTrustedContactAccess: Response status:', response.status);
-    console.log('📡 validateTrustedContactAccess: Response ok:', response.ok);
-    
     const hasAccess = response.ok;
-    
+
     // Cache the result
     trustedContactAccessCache.set(cacheKey, { hasAccess, timestamp: Date.now() });
-    console.log('🔍 validateTrustedContactAccess: Cached result:', hasAccess);
 
     return hasAccess;
-  } catch (error) {
-    console.error('❌ validateTrustedContactAccess: General error:', error);
+  } catch {
     return false;
   }
 };
@@ -390,7 +371,7 @@ export async function middleware(request: NextRequest) {
       response.cookies.set("token", refreshResult.newToken, {
         path: "/",
         httpOnly: true,
-        sameSite: process.env.NODE_ENV === "production" ? "lax" : "strict",
+        sameSite: "strict",
         secure: process.env.NODE_ENV === "production",
         domain: process.env.NEXT_PUBLIC_DOMAIN || undefined,
         maxAge,
@@ -399,7 +380,7 @@ export async function middleware(request: NextRequest) {
       response.cookies.set("expiryTime", refreshResult.expiryTime, {
         path: "/",
         httpOnly: true,
-        sameSite: process.env.NODE_ENV === "production" ? "lax" : "strict",
+        sameSite: "strict",
         secure: process.env.NODE_ENV === "production",
         domain: process.env.NEXT_PUBLIC_DOMAIN || undefined,
         maxAge,
@@ -418,25 +399,14 @@ export async function middleware(request: NextRequest) {
   // Role-based access control
   if (isAdminPath && role !== "admin") {
     // Redirect to appropriate default page based on role
-    const redirectUrl = role === "trusted_contact" ? "/legacy-creators" : 
+    const redirectUrl = role === "trusted_contact" ? "/legacy-creators" :
                        role === "legacy_creator" ? "/dashboard" : "/";
-    console.log('🚫 Non-admin blocked from admin path, redirecting:', {
-      pathname,
-      role,
-      redirectUrl
-    });
     return NextResponse.redirect(new URL(redirectUrl, request.url));
   }
 
   if (isTrustedPath && role !== "trusted_contact" && role !== "admin" && role !== "legacy_creator") {
     // Allow admins and legacy creators to access trusted paths, but block others
-    const redirectUrl = "/";
-    console.log('🚫 Non-trusted contact/admin/legacy creator blocked from trusted path, redirecting:', {
-      pathname,
-      role,
-      redirectUrl
-    });
-    return NextResponse.redirect(new URL(redirectUrl, request.url));
+    return NextResponse.redirect(new URL("/", request.url));
   }
 
   // Check if this is a legacy creator only path
@@ -448,11 +418,6 @@ export async function middleware(request: NextRequest) {
   if (isLegacyCreatorOnlyPath && role !== "legacy_creator" && role !== "admin") {
     // Redirect to appropriate default page based on role
     const redirectUrl = role === "trusted_contact" ? "/legacy-creators" : "/";
-    console.log('🚫 Non-legacy creator blocked from legacy creator path, redirecting:', {
-      pathname,
-      role,
-      redirectUrl
-    });
     return NextResponse.redirect(new URL(redirectUrl, request.url));
   }
 
@@ -462,13 +427,6 @@ export async function middleware(request: NextRequest) {
     if (pathname === "/support-tickets" || pathname === "/update-password") {
       // Allow access to these specific paths
     } else {
-      console.log('🚫 Trusted contact blocked from accessing:', {
-        pathname,
-        isProtected,
-        isPrivateObituary,
-        isTrustedPath,
-        role
-      });
       // Trusted contacts can only access trusted contact paths
       return NextResponse.redirect(new URL("/legacy-creators", request.url));
     }
@@ -479,36 +437,17 @@ export async function middleware(request: NextRequest) {
     // Extract the creator ID from the path
     const pathSegments = pathname.split('/');
     const creatorId = pathSegments[2]; // /legacy-creators/[id] -> pathSegments[2] is the ID
-    
-    console.log('🔍 Middleware: Validating trusted contact access');
-    console.log('🔍 Middleware: Pathname:', pathname);
-    console.log('🔍 Middleware: Creator ID:', creatorId);
-    console.log('🔍 Middleware: Token exists:', !!token);
-    
-    // Temporary bypass for debugging - set to false to enable validation
-    const BYPASS_MIDDLEWARE_VALIDATION = false;
-    
-    if (BYPASS_MIDDLEWARE_VALIDATION) {
-      console.log('🚨 BYPASSING MIDDLEWARE VALIDATION FOR DEBUGGING');
-      // Allow the request to proceed to client-side validation
-    } else if (creatorId) {
+
+    if (creatorId) {
       try {
         // Validate if the trusted contact has access to this specific creator
-        console.log('🔍 Middleware: Calling validateTrustedContactAccess...');
-        console.log('🔍 Middleware: Token:', token);
-        console.log('🔍 Middleware: Creator ID:', creatorId);
         const hasAccess = await validateTrustedContactAccess(token, creatorId);
-        console.log('🔍 Middleware: Access result:', hasAccess);
-        
+
         if (!hasAccess) {
-          console.log('❌ Middleware: Access denied, redirecting to legacy-creators');
           // Redirect to legacy-creators list if no access
           return NextResponse.redirect(new URL("/legacy-creators", request.url));
-        } else {
-          console.log('✅ Middleware: Access granted, allowing request');
         }
-      } catch (error) {
-        console.error('❌ Middleware: Error validating trusted contact access:', error);
+      } catch {
         // On error, redirect to legacy-creators list for security
         return NextResponse.redirect(new URL("/legacy-creators", request.url));
       }
@@ -550,8 +489,8 @@ export async function middleware(request: NextRequest) {
           return NextResponse.redirect(new URL("/plans", request.url));
         }
       } catch (error) {
-        console.error('Error checking plan status in middleware:', error);
-        // On error, allow access to avoid blocking users
+        // Fail secure: on error, redirect to plans page instead of allowing access
+        return NextResponse.redirect(new URL("/plans", request.url));
       }
     }
   }

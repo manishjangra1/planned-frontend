@@ -48,11 +48,11 @@ const getLoginErrorMessage = (response: any): string => {
 
   switch (status) {
     case 401:
+    case 404:
+      // Use generic message for both 401 and 404 to prevent account enumeration
       return "Invalid email or password. Please check your credentials and try again.";
     case 403:
       return "Your account is not authorized.";
-    case 404:
-      return "Account not found. Please check your email address or sign up for a new account.";
     case 429:
       return "Too many login attempts. Please wait a few minutes before trying again.";
     case 500:
@@ -62,12 +62,12 @@ const getLoginErrorMessage = (response: any): string => {
     default:
       // Check for specific error messages in the response
       if (data?.message) {
-        // Handle specific backend error messages
+        // Handle specific backend error messages - use generic messages to prevent account enumeration
         if (data.message.includes('email') && data.message.includes('not found')) {
-          return "No account found with this email address. Please check your email or sign up for a new account.";
+          return "Invalid email or password. Please check your credentials and try again.";
         }
         if (data.message.includes('password') || data.message.includes('incorrect')) {
-          return "Incorrect password. Please try again or use 'Forgot Password' to reset it.";
+          return "Invalid email or password. Please check your credentials and try again.";
         }
         if (data.message.includes('verified') || data.message.includes('verification')) {
           return "Please verify your email address before logging in. Check your inbox for a verification email.";

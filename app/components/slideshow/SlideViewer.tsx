@@ -36,17 +36,17 @@ interface ImageWithTextSlideProps {
   alt: string;
   text: string;
   imageLoading: boolean;
-  setImageLoading: (loading: boolean) => void;
+  onImageLoad: () => void;
   zoom: number;
   rotation: number;
 }
 
-const ImageWithTextSlide: React.FC<ImageWithTextSlideProps & { textBackgroundColor?: string }> = ({
+const ImageWithTextSlide = React.memo<ImageWithTextSlideProps & { textBackgroundColor?: string }>(({
   imageUrl,
   alt,
   text,
   imageLoading,
-  setImageLoading,
+  onImageLoad,
   zoom,
   rotation,
   textBackgroundColor = '#0d1324'
@@ -81,35 +81,25 @@ const ImageWithTextSlide: React.FC<ImageWithTextSlideProps & { textBackgroundCol
     return () => window.removeEventListener('resize', adjustFontSize);
   }, [text]);
 
-  // Check if image is already loaded (cached)
-  React.useEffect(() => {
-    if (imageRef.current?.complete && imageRef.current.naturalHeight !== 0) {
-      setImageLoading(false);
-    }
-  }, [imageUrl, setImageLoading]);
-
   const displayZoom = imageLoading ? zoom * 1.05 : zoom;
 
   return (
     <div className="w-full h-full flex min-h-0 rounded-2xl overflow-hidden bg-black">
       <div className="relative flex-[0_0_70%] h-full">
-        {/* {imageLoading && (
-          <div className="absolute inset-0 flex items-center justify-center z-10 bg-black/40">
-            <div className="animate-spin rounded-full h-12 w-12 border-4 border-white/30 border-t-transparent" />
-          </div>
-        )} */}
+
 
         <LazyImg
           ref={imageRef}
+          eager={true}
           src={imageUrl}
           alt={alt}
-          className={`absolute inset-0 w-full h-full object-cover transition-all duration-700 ease-out ${imageLoading ? 'opacity-0' : 'opacity-100'}`}
+          className="absolute inset-0 w-full h-full object-cover transition-all duration-700 ease-out"
           style={{
             transform: `scale(${displayZoom}) rotate(${rotation}deg)`,
-            transition: 'transform 0.3s ease, opacity 0.6s ease'
+            transition: 'transform 0.3s ease'
           }}
-          onLoad={() => setImageLoading(false)}
-          onError={() => setImageLoading(false)}
+          onLoad={onImageLoad}
+          onError={onImageLoad}
         />
 
         <div className="absolute inset-0 bg-gradient-to-tr from-black/35 via-transparent to-black/20 pointer-events-none" />
@@ -138,7 +128,7 @@ const ImageWithTextSlide: React.FC<ImageWithTextSlideProps & { textBackgroundCol
       </div>
     </div>
   );
-};
+});
 
 const SlideViewer: React.FC<SlideViewerProps> = ({
   slides,
@@ -160,11 +150,14 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
   const [touchEnd, setTouchEnd] = useState(0);
   const imageRef = React.useRef<HTMLImageElement>(null);
 
-  console.log("slides", slides);
-  console.log("currentSlide", currentSlide);
-  console.log("viewMode", viewMode);
-  console.log("isPlaying", isPlaying);
-  console.log("transition", transition);
+  // Stable callback for image loading to prevent re-renders
+  const handleImageLoad = React.useCallback(() => {
+    setImageLoading((prev) => {
+      // Only update state if it changes to prevent re-renders
+      if (prev) return false;
+      return prev;
+    });
+  }, []);
 
   // Handle zoom
   const handleZoomIn = () => {
@@ -213,16 +206,6 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
     setZoom(1);
     setRotation(0);
     setImageLoading(true);
-
-    // Check if image is already loaded (cached) when slide changes
-    // Use setTimeout to ensure the image element is rendered
-    const timer = setTimeout(() => {
-      if (imageRef.current?.complete && imageRef.current.naturalHeight !== 0) {
-        setImageLoading(false);
-      }
-    }, 0);
-
-    return () => clearTimeout(timer);
   }, [currentSlide]);
 
   // Get transition class
@@ -297,35 +280,33 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
 
                 {slides[currentSlide]?.fileType === 'image' && (
                   <>
-                    {imageLoading && (
-                      <div className="absolute inset-0 flex items-center justify-center">
-                        <div className="animate-spin rounded-full h-12 w-12 border-4 border-white border-t-transparent"></div>
-                      </div>
-                    )}
                     {slides[currentSlide]?.slideText ? (
                       <ImageWithTextSlide
                         imageUrl={slides[currentSlide]?.downloadUrl}
                         alt={slides[currentSlide]?.title || 'Slide'}
                         text={slides[currentSlide]?.slideText || ''}
                         imageLoading={imageLoading}
-                        setImageLoading={setImageLoading}
+                        onImageLoad={handleImageLoad}
                         zoom={zoom}
                         rotation={rotation}
                         textBackgroundColor={textBackgroundColor}
                       />
                     ) : (
-                      <LazyImg
-                        ref={imageRef}
-                        src={slides[currentSlide]?.downloadUrl}
-                        alt={slides[currentSlide]?.title || 'Slide'}
-                        className={`w-full h-full object-contain rounded-lg shadow-2xl ${imageLoading ? 'opacity-0' : 'opacity-100'}`}
-                        style={{
-                          transform: `scale(${zoom}) rotate(${rotation}deg)`,
-                          transition: 'transform 0.3s ease, opacity 0.5s ease'
-                        }}
-                        onLoad={() => setImageLoading(false)}
-                        onError={() => setImageLoading(false)}
-                      />
+                      <>
+
+                        <LazyImg
+                          ref={imageRef}
+                          src={slides[currentSlide]?.downloadUrl}
+                          alt={slides[currentSlide]?.title || 'Slide'}
+                          className={`w-full h-full object-contain rounded-lg shadow-2xl ${imageLoading ? 'opacity-0' : 'opacity-100'}`}
+                          style={{
+                            transform: `scale(${zoom}) rotate(${rotation}deg)`,
+                            transition: 'transform 0.3s ease, opacity 0.5s ease'
+                          }}
+                          onLoad={() => setImageLoading(false)}
+                          onError={() => setImageLoading(false)}
+                        />
+                      </>
                     )}
                   </>
                 )}

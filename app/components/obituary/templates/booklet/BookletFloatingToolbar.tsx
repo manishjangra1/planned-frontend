@@ -3,11 +3,11 @@
 import React, { useState } from 'react';
 import {
   Bold, Italic, Underline, AlignLeft, AlignCenter, AlignRight,
-  Type, Image as ImageIcon, Plus, Trash2, Copy, Layers,
+  Type, Image as ImageIcon, Plus, Trash2, Copy, Layout,
   ZoomIn, ZoomOut, FileImage, Palette, Upload, X, Sparkles,
   Sticker, Save, Eye
 } from 'lucide-react';
-import { BookletElement, BookletTemplateData, PAGE_SIZES } from './EditableBookletTemplate';
+import { BookletElement, BookletTemplateData, PAGE_SIZES, ImageFrameType } from './EditableBookletTemplate';
 import { toast } from 'sonner';
 import SimpleImageSelector from '@/app/components/obituary/SimpleImageSelector';
 import { GRAPHIC_ASSETS } from '../../assets/GraphicAssets';
@@ -22,6 +22,7 @@ interface BookletFloatingToolbarProps {
   onPageSizeChange: (size: 'A4' | 'A5') => void;
   onSave?: () => void;
   onPreview?: () => void;
+  onOpenTemplates?: () => void;
   isSaving?: boolean;
 }
 
@@ -35,14 +36,16 @@ const BookletFloatingToolbar: React.FC<BookletFloatingToolbarProps> = ({
   onPageSizeChange,
   onSave,
   onPreview,
+  onOpenTemplates,
   isSaving = false,
 }) => {
   const [showColorPicker, setShowColorPicker] = useState(false);
   const [showBgColorPicker, setShowBgColorPicker] = useState(false);
   const [showImageSelector, setShowImageSelector] = useState(false);
   const [showGraphicsDropdown, setShowGraphicsDropdown] = useState(false);
+  const [showFrameSelector, setShowFrameSelector] = useState(false);
 
-  const currentPage = data.pages[currentPageIndex];
+  const currentPage = data.pages?.[currentPageIndex];
   const selectedElement = currentPage?.elements.find(el => el.id === selectedElementId);
 
   // Update selected element
@@ -114,9 +117,17 @@ const BookletFloatingToolbar: React.FC<BookletFloatingToolbarProps> = ({
 
   // Handle image selection from gallery
   const handleImageSelect = (imageUrl: string) => {
-    if (selectedElement && (selectedElement.type === 'image' || selectedElement.type === 'graphic')) {
+    if (selectedElement && selectedElement.type === 'image') {
       updateSelectedElement({ content: imageUrl });
-      toast.success('Image updated');
+      toast.success('Image updated successfully');
+    }
+  };
+
+  // Handle frame shape change
+  const handleFrameChange = (frameShape: ImageFrameType) => {
+    if (selectedElement && selectedElement.type === 'image') {
+      updateSelectedElement({ frameShape });
+      toast.success(`Frame changed to ${frameShape}`);
     }
   };
 
@@ -219,13 +230,13 @@ const BookletFloatingToolbar: React.FC<BookletFloatingToolbarProps> = ({
       </div>
 
       {/* Text Formatting (only when text element is selected) */}
-      {selectedElement && (selectedElement.type === 'text' || selectedElement.type === 'heading' || selectedElement.type === 'name' || selectedElement.type === 'date') && (
+      {selectedElement && selectedElement.style && (selectedElement.type === 'text' || selectedElement.type === 'heading' || selectedElement.type === 'name' || selectedElement.type === 'date') && (
         <>
           <div className="flex items-center gap-1 border-r pr-2">
             <button
               onClick={toggleBold}
               className={`p-2 rounded transition-colors ${
-                selectedElement.style.fontWeight === 'bold'
+                selectedElement.style?.fontWeight === 'bold'
                   ? 'bg-blue-100 text-blue-700'
                   : 'hover:bg-gray-100 text-gray-700'
               }`}
@@ -236,7 +247,7 @@ const BookletFloatingToolbar: React.FC<BookletFloatingToolbarProps> = ({
             <button
               onClick={toggleItalic}
               className={`p-2 rounded transition-colors ${
-                selectedElement.style.fontStyle === 'italic'
+                selectedElement.style?.fontStyle === 'italic'
                   ? 'bg-blue-100 text-blue-700'
                   : 'hover:bg-gray-100 text-gray-700'
               }`}
@@ -247,7 +258,7 @@ const BookletFloatingToolbar: React.FC<BookletFloatingToolbarProps> = ({
             <button
               onClick={toggleUnderline}
               className={`p-2 rounded transition-colors ${
-                selectedElement.style.textDecoration === 'underline'
+                selectedElement.style?.textDecoration === 'underline'
                   ? 'bg-blue-100 text-blue-700'
                   : 'hover:bg-gray-100 text-gray-700'
               }`}
@@ -331,7 +342,10 @@ const BookletFloatingToolbar: React.FC<BookletFloatingToolbarProps> = ({
                 />
               </button>
               {showColorPicker && (
-                <div className="absolute top-full mt-2 left-0 bg-white rounded-lg shadow-xl p-3 z-50 border border-gray-200 min-w-[200px]">
+                <div 
+                  className="absolute top-full mt-2 left-0 bg-white rounded-lg shadow-xl p-3 z-50 border border-gray-200 min-w-[200px]"
+                  onClick={(e) => e.stopPropagation()}
+                >
                   <div className="flex items-center justify-between mb-2">
                     <span className="text-sm font-semibold text-gray-700">Text Color</span>
                     <button 
@@ -385,7 +399,10 @@ const BookletFloatingToolbar: React.FC<BookletFloatingToolbarProps> = ({
                 />
               </button>
               {showBgColorPicker && (
-                <div className="absolute top-full mt-2 left-0 bg-white rounded-lg shadow-xl p-3 z-50 border border-gray-200 min-w-[200px]">
+                <div 
+                  className="absolute top-full mt-2 left-0 bg-white rounded-lg shadow-xl p-3 z-50 border border-gray-200 min-w-[200px]"
+                  onClick={(e) => e.stopPropagation()}
+                >
                   <div className="flex items-center justify-between mb-2">
                     <span className="text-sm font-semibold text-gray-700">Background</span>
                     <button 
@@ -437,8 +454,8 @@ const BookletFloatingToolbar: React.FC<BookletFloatingToolbarProps> = ({
         </>
       )}
 
-      {/* Image Gallery Selection (only when image/graphic element is selected) */}
-      {selectedElement && (selectedElement.type === 'image' || selectedElement.type === 'graphic') && (
+      {/* Image Gallery Selection (only when image element is selected, NOT graphics) */}
+      {selectedElement && selectedElement.type === 'image' && (
         <div className="flex items-center gap-1 border-r pr-2">
           <button
             onClick={() => setShowImageSelector(true)}
@@ -449,6 +466,70 @@ const BookletFloatingToolbar: React.FC<BookletFloatingToolbarProps> = ({
             <span className="text-sm font-medium text-blue-600">Choose from Gallery</span>
           </button>
           
+          {/* Frame Selector Button */}
+          <div className="relative">
+            <button
+              onClick={() => setShowFrameSelector(!showFrameSelector)}
+              className={`flex items-center gap-2 px-3 py-2 rounded-lg transition-colors border ${
+                showFrameSelector 
+                  ? 'bg-purple-100 border-purple-300 text-purple-700'
+                  : 'bg-gray-50 hover:bg-gray-100 border-gray-200 text-gray-700'
+              }`}
+              title="Select Frame Shape"
+            >
+              <Layout className="w-4 h-4" />
+              <span className="text-sm font-medium">Frame</span>
+            </button>
+            
+            {/* Frame Dropdown */}
+            {showFrameSelector && (
+              <div className="absolute top-full mt-2 left-0 bg-white rounded-lg shadow-xl p-3 z-50 border border-gray-200 min-w-[280px]">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-xs font-bold text-gray-500 uppercase">Frame Shape</span>
+                  <button onClick={() => setShowFrameSelector(false)}>
+                    <X className="w-4 h-4 text-gray-400" />
+                  </button>
+                </div>
+                
+                <div className="space-y-1 max-h-80 overflow-y-auto pr-1">
+                  {([
+                    { value: 'none', label: 'None', description: 'Default style', icon: '□' },
+                    { value: 'square', label: 'Square', description: 'Sharp corners', icon: '▪' },
+                    { value: 'rounded', label: 'Rounded', description: 'Soft edges', icon: '▢' },
+                    { value: 'roundedRectangle', label: 'Rounded Rectangle', description: 'Gentle, modern, warm', icon: '▭' },
+                    { value: 'oval', label: 'Oval', description: 'Elliptical', icon: '⬭' },
+                    { value: 'circle', label: 'Circle', description: 'Perfect round', icon: '●' },
+                    { value: 'vignette', label: 'Vignette', description: 'Soft fade edges, emotional', icon: '◉' },
+                    { value: 'featheredEdge', label: 'Feathered Edge', description: 'Peaceful, comforting', icon: '◎' },
+                    { value: 'arched', label: 'Arched', description: 'Church-inspired, traditional', icon: '⌒' },
+                    { value: 'cathedral', label: 'Cathedral Window', description: 'Gothic arch, sacred', icon: '⛪' },
+                    { value: 'cross', label: 'Cross', description: 'Christian symbol', icon: '✝' },
+                    { value: 'halo', label: 'Halo Light', description: 'Glowing, heavenly', icon: '◯' },
+                  ] as const).map((frame) => (
+                    <button
+                      key={frame.value}
+                      onClick={() => {
+                        handleFrameChange(frame.value);
+                        setShowFrameSelector(false);
+                      }}
+                      className={`w-full flex items-start gap-2 px-3 py-2.5 rounded-lg transition-all text-left ${
+                        selectedElement.frameShape === frame.value
+                          ? 'bg-purple-100 text-purple-700 border border-purple-300'
+                          : 'hover:bg-gray-100 text-gray-700'
+                      }`}
+                    >
+                      <span className="text-xl mt-0.5 flex-shrink-0">{frame.icon}</span>
+                      <div className="flex-1 min-w-0">
+                        <div className="text-sm font-semibold">{frame.label}</div>
+                        <div className="text-xs text-gray-500 truncate">{frame.description}</div>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+          
           <SimpleImageSelector
             open={showImageSelector}
             onClose={() => setShowImageSelector(false)}
@@ -457,34 +538,47 @@ const BookletFloatingToolbar: React.FC<BookletFloatingToolbarProps> = ({
         </div>
       )}
 
-      {/* Save and Preview Actions */}
-      {(onSave || onPreview) && (
-        <div className="flex items-center gap-1 border-r pr-2">
-          {onSave && (
-            <button
-              onClick={onSave}
-              disabled={isSaving}
-              className={`p-2 rounded transition-colors ${
-                isSaving 
-                  ? 'bg-gray-100 text-gray-400 cursor-not-allowed' 
-                  : 'hover:bg-blue-50 text-blue-600'
-              }`}
-              title={isSaving ? 'Saving...' : 'Save Changes'}
-            >
-              <Save className="w-5 h-5" />
-            </button>
-          )}
-          {onPreview && (
-            <button
-              onClick={onPreview}
-              className="p-2 hover:bg-green-50 rounded transition-colors text-green-600"
-              title="Preview & Export"
-            >
-              <Eye className="w-5 h-5" />
-            </button>
-          )}
-        </div>
-      )}
+      {/* Action Buttons */}
+      <div className="flex items-center gap-2 border-r pr-2 ml-1">
+        {onOpenTemplates && (
+          <button
+            onClick={onOpenTemplates}
+            className="p-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-all font-bold shadow-sm"
+            title="Browse Templates"
+          >
+            <Layout className="w-4 h-4" />
+          </button>
+        )}
+        
+        {onSave && (
+          <button
+            onClick={onSave}
+            disabled={isSaving}
+            className={`p-2 rounded-lg transition-all font-bold shadow-sm ${
+              isSaving 
+                ? 'bg-gray-100 text-gray-400 cursor-not-allowed' 
+                : 'bg-blue-600 text-white hover:bg-blue-700'
+            }`}
+            title={isSaving ? 'Saving...' : 'Save Changes'}
+          >
+            {isSaving ? (
+              <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
+            ) : (
+              <Save className="w-4 h-4" />
+            )}
+          </button>
+        )}
+        
+        {onPreview && (
+          <button
+            onClick={onPreview}
+            className="p-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-all font-bold shadow-sm"
+            title="Preview & Export"
+          >
+            <Eye className="w-4 h-4" />
+          </button>
+        )}
+      </div>
 
       {/* Info */}
       <div className="text-xs text-gray-500 pl-2">

@@ -60,6 +60,66 @@ const BookletView: React.FC<BookletProps> = ({ bookletData, obituaryId, publicSl
         ? urlService.getObituaryUrl(publicSlug, type)
         : `${typeof window !== 'undefined' ? window.location.origin : ''}/memorial/${obituaryId || 'temp'}`;
     
+    // Helper function to get frame styles based on frame shape
+    const getFrameStyles = (frameShape?: string): React.CSSProperties => {
+        switch (frameShape) {
+            case 'square':
+                return { borderRadius: '0', clipPath: 'none' };
+            case 'rounded':
+                return { borderRadius: '12px', clipPath: 'none' };
+            case 'oval':
+                return { borderRadius: '50%', clipPath: 'none' };
+            case 'circle':
+                return { 
+                    borderRadius: '50%', 
+                    clipPath: 'circle(50% at 50% 50%)',
+                    WebkitClipPath: 'circle(50% at 50% 50%)'
+                };
+            case 'roundedRectangle':
+                return { 
+                    borderRadius: '24px',
+                    clipPath: 'none'
+                };
+            case 'vignette':
+                return {
+                    borderRadius: '8px',
+                    maskImage: 'radial-gradient(ellipse 80% 80% at center, black 40%, transparent 100%)',
+                    WebkitMaskImage: 'radial-gradient(ellipse 80% 80% at center, black 40%, transparent 100%)',
+                };
+            case 'featheredEdge':
+                return {
+                    borderRadius: '16px',
+                    maskImage: 'radial-gradient(ellipse 90% 90% at center, black 50%, transparent 100%)',
+                    WebkitMaskImage: 'radial-gradient(ellipse 90% 90% at center, black 50%, transparent 100%)',
+                    boxShadow: 'inset 0 0 40px rgba(0, 0, 0, 0.1)'
+                };
+            case 'cathedral':
+                return {
+                    clipPath: 'polygon(50% 0%, 80% 10%, 95% 30%, 100% 50%, 100% 100%, 0% 100%, 0% 50%, 5% 30%, 20% 10%)',
+                    WebkitClipPath: 'polygon(50% 0%, 80% 10%, 95% 30%, 100% 50%, 100% 100%, 0% 100%, 0% 50%, 5% 30%, 20% 10%)',
+                };
+            case 'cross':
+                return {
+                    clipPath: 'polygon(40% 0%, 60% 0%, 60% 35%, 100% 35%, 100% 65%, 60% 65%, 60% 100%, 40% 100%, 40% 65%, 0% 65%, 0% 35%, 40% 35%)',
+                    WebkitClipPath: 'polygon(40% 0%, 60% 0%, 60% 35%, 100% 35%, 100% 65%, 60% 65%, 60% 100%, 40% 100%, 40% 65%, 0% 65%, 0% 35%, 40% 35%)',
+                };
+            case 'halo':
+                return {
+                    borderRadius: '50%',
+                    boxShadow: '0 0 30px 10px rgba(255, 255, 255, 0.6), 0 0 60px 20px rgba(255, 223, 186, 0.4), inset 0 0 40px rgba(255, 255, 255, 0.3)',
+                    border: '2px solid rgba(255, 255, 255, 0.8)'
+                };
+            case 'arched':
+                return {
+                    borderRadius: '50% 50% 8px 8px',
+                    clipPath: 'none'
+                };
+            case 'none':
+            default:
+                return { borderRadius: '8px', clipPath: 'none' };
+        }
+    };
+    
     // Calculate total pages based on format
     const totalPages = isTemplateFormat 
         ? bookletData.pages.length 
@@ -477,6 +537,109 @@ const BookletView: React.FC<BookletProps> = ({ bookletData, obituaryId, publicSl
     const exportToPDF = async () => {
         setIsExporting(true);
         try {
+            // Handle template format differently
+            if (isTemplateFormat) {
+                // For template format, we'll capture each page separately using html2canvas
+                const pdf = new jsPDF({
+                    orientation: 'portrait',
+                    unit: 'mm',
+format: pageSize === 'A5' ? 'a5' : 'a4'
+                });
+
+                const pageWidthMM = pageSize === 'A5' ? 148 : 210;
+                const pageHeightMM = pageSize === 'A5' ? 210 : 297;
+
+                toast.info('Generating PDF... Please wait');
+
+                for (let i = 0; i < bookletData.pages.length; i++) {
+                    const page = bookletData.pages[i];
+                    
+                    // Create a temporary container for this page
+                    const tempContainer = document.createElement('div');
+                    tempContainer.style.position = 'absolute';
+                    tempContainer.style.left = '-9999px';
+                    tempContainer.style.top = '0';
+                    tempContainer.style.width = `${pageWidthMM}mm`;
+                    tempContainer.style.height = `${pageHeightMM}mm`;
+                    tempContainer.style.backgroundColor = page.backgroundColor || '#FFFFFF';
+                    document.body.appendChild(tempContainer);
+
+                    // Render all elements on this page
+                    const elementHTML = page.elements
+                        .sort((a: any, b: any) => a.zIndex - b.zIndex)
+                        .map((element: any) => {
+                            const frameStyles = element.frameShape ? getFrameStyles(element.frameShape) : {};
+                            const elementStyle = `
+                                position: absolute;
+                                left: ${element.position.x}px;
+                                top: ${element.position.y}px;
+                                width: ${element.size.width}px;
+                                height: ${element.size.height}px;
+                                ${element.style?.fontSize ? `font-size: ${element.style.fontSize}px;` : ''}
+                                ${element.style?.fontFamily ? `font-family: ${element.style.fontFamily};` : ''}
+                                ${element.style?.fontWeight ? `font-weight: ${element.style.fontWeight};` : ''}
+                                ${element.style?.color ? `color: ${element.style.color};` : ''}
+                                ${element.style?.textAlign ? `text-align: ${element.style.textAlign};` : ''}
+                                ${element.style?.backgroundColor ? `background-color: ${element.style.backgroundColor};` : ''}
+                                ${element.style?.padding ? `padding: ${element.style.padding};` : ''}
+                            `;
+
+                            if (element.type === 'text' || element.type === 'heading' || element.type === 'name' || element.type === 'date') {
+                                return `<div style="${elementStyle}">${element.content || ''}</div>`;
+                            } else if (element.type === 'image' || element.type === 'graphic') {
+                                const frameStyle = Object.entries(frameStyles).map(([key, value]) => {
+                                    const cssKey = key.replace(/([A-Z])/g, '-$1').toLowerCase();
+                                    return `${cssKey}: ${value}`;
+                                }).join('; ');
+
+                                return `
+                                    <div style="${elementStyle}">
+                                        <div style="width: 100%; height: 100%; overflow: hidden; ${frameStyle}">
+                                            <img src="${element.content}" style="width: 100%; height: 100%; object-fit: ${element.type === 'graphic' ? 'contain' : 'cover'};" />
+                                        </div>
+                                    </div>
+                                `;
+                            } else if (element.type === 'qrcode') {
+                                return `<div style="${elementStyle}; display: flex; align-items: center; justify-content: center;">QR Code</div>`;
+                            }
+                            return '';
+                        }).join('');
+
+                    tempContainer.innerHTML = elementHTML;
+
+                    // Wait for images to load
+                    await new Promise(resolve => setTimeout(resolve, 500));
+
+                    // Capture the page
+                    const canvas = await html2canvas(tempContainer, {
+                        scale: 2,
+                        useCORS: true,
+                        allowTaint: true,
+                        logging: false,
+                        width: pageWidthMM * 3.7795, // Convert mm to pixels (96 DPI)
+                        height: pageHeightMM * 3.7795,
+                        backgroundColor: page.backgroundColor || '#FFFFFF'
+                    });
+
+                    const imgData = canvas.toDataURL('image/png', 1.0);
+
+                    if (i > 0) {
+                        pdf.addPage(pageSize === 'A5' ? 'a5' : 'a4', 'portrait');
+                    }
+
+                    pdf.addImage(imgData, 'PNG', 0, 0, pageWidthMM, pageHeightMM, undefined, 'FAST');
+
+                    // Clean up
+                    document.body.removeChild(tempContainer);
+                }
+
+                pdf.save(`memorial-booklet-${obituaryId || 'draft'}.pdf`);
+                toast.success('Booklet exported as PDF successfully!');
+                setIsExporting(false);
+                return;
+            }
+
+            // OLD FORMAT CODE BELOW (keep existing code for backward compatibility)
             // Generate QR code data URL
             const qrCodeDataURL = await new Promise<string>((resolve) => {
                 const canvas = document.createElement('canvas');
@@ -819,6 +982,11 @@ const BookletView: React.FC<BookletProps> = ({ bookletData, obituaryId, publicSl
                                     width: `${element.size.width}px`,
                                     height: `${element.size.height}px`,
                                     ...element.style,
+                                    // Remove background and border for images and graphics
+                                    ...(element.type === 'image' || element.type === 'graphic' ? {
+                                        backgroundColor: 'transparent',
+                                        border: 'none',
+                                    } : {}),
                                 };
 
                                 return (
@@ -834,14 +1002,23 @@ const BookletView: React.FC<BookletProps> = ({ bookletData, obituaryId, publicSl
                                             </div>
                                         )}
                                         {(element.type === 'image' || element.type === 'graphic') && (
-                                            <img
-                                                src={element.content || '/img/placeholder.png'}
-                                                alt="Element"
-                                                style={{ width: '100%', height: '100%', objectFit: 'contain' }}
-                                                onError={(e) => {
-                                                    (e.target as HTMLImageElement).src = '/img/placeholder.png';
+                                            <div
+                                                style={{
+                                                    width: '100%',
+                                                    height: '100%',
+                                                    overflow: 'hidden',
+                                                    ...(element.frameShape ? getFrameStyles(element.frameShape) : {}),
                                                 }}
-                                            />
+                                            >
+                                                <img
+                                                    src={element.content || '/img/placeholder.png'}
+                                                    alt="Element"
+                                                    style={{ width: '100%', height: '100%', objectFit: element.type === 'graphic' ? 'contain' : 'cover' }}
+                                                    onError={(e) => {
+                                                        (e.target as HTMLImageElement).src = '/img/placeholder.png';
+                                                    }}
+                                                />
+                                            </div>
                                         )}
                                         {element.type === 'qrcode' && (
                                             <div className="flex items-center justify-center w-full h-full bg-white p-2">

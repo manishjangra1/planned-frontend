@@ -282,6 +282,13 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
             // They already have: name, description, category, panels, colorScheme, fonts, etc.
             const templates = templatesData
               .filter((t: any) => {
+                // EXCLUDE BOOKLETS: They should only appear in the Booklet editor
+                const isBooklet = t.type === 'booklet' || 
+                                 t.templateData != null || 
+                                 t.panels?.backCover?.elements?.some((el: any) => el.id === 'BOOKLET_DATA_MARKER');
+                
+                if (isBooklet) return false;
+
                 // Filter: must have panels (required for rendering)
                 const hasPanels = t.panels && typeof t.panels === 'object' && Object.keys(t.panels).length > 0;
                 if (!hasPanels) {

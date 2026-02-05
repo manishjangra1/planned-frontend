@@ -39,15 +39,24 @@ const TemplateSelectionPage = () => {
         const response = await appServiceInstance.getActiveTemplates();
         if (response?.status === 200 && response?.data?.data?.templates) {
           const templates = response.data.data.templates;
+          
           // Convert custom templates to TrifoldTemplateConfig format
-          const convertedTemplates = templates.map((template: any) => {
-            const converted = convertCustomTemplateToTrifoldConfig(template);
-            return {
-              ...converted,
-              isCustom: true,
-              _id: template._id || template.id,
-            } as ExtendedTemplateConfig;
-          });
+          const convertedTemplates = templates
+            .filter((template: any) => {
+              // EXCLUDE BOOKLETS: They should only appear in the Booklet editor
+              const isBooklet = template.type === 'booklet' || 
+                               template.templateData != null || 
+                               template.panels?.backCover?.elements?.some((el: any) => el.id === 'BOOKLET_DATA_MARKER');
+              return !isBooklet;
+            })
+            .map((template: any) => {
+              const converted = convertCustomTemplateToTrifoldConfig(template);
+              return {
+                ...converted,
+                isCustom: true,
+                _id: template._id || template.id,
+              } as ExtendedTemplateConfig;
+            });
           setCustomTemplates(convertedTemplates);
         }
       } catch (error) {

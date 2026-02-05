@@ -22,13 +22,27 @@ export const PAGE_SIZES = {
   }
 };
 
+export type ImageFrameType = 
+  | 'none' 
+  | 'square' 
+  | 'rounded' 
+  | 'oval' 
+  | 'circle'
+  | 'roundedRectangle'  // Gentle, modern, warm
+  | 'vignette'          // Soft fade edges, emotional tone
+  | 'featheredEdge'     // Peaceful and comforting
+  | 'cathedral'         // Cathedral window frame
+  | 'cross'             // Cross-inspired frame
+  | 'halo'              // Glow or radial highlight
+  | 'arched';           // Church-window inspired, traditional
+
 export interface BookletElement {
   id: string;
   type: 'text' | 'image' | 'graphic' | 'qrcode' | 'heading' | 'date' | 'name';
   content: string;
   position: { x: number; y: number };
   size: { width: number; height: number };
-  style: {
+  style?: {
     fontSize?: number;
     fontFamily?: string;
     fontWeight?: string;
@@ -41,6 +55,7 @@ export interface BookletElement {
     fontStyle?: string;
     textDecoration?: string;
   };
+  frameShape?: ImageFrameType; // Frame/clip-path for images
   pageIndex: number;
   zIndex: number;
   locked?: boolean;
@@ -72,6 +87,7 @@ interface EditableBookletTemplateProps {
   onSelectElement: (id: string | null) => void;
   currentPageIndex: number;
   onPageChange: (index: number) => void;
+  zoom?: number;
 }
 
 const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
@@ -81,6 +97,7 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
   onSelectElement,
   currentPageIndex,
   onPageChange,
+  zoom = 1,
 }) => {
   const [isDragging, setIsDragging] = useState(false);
   const [isResizing, setIsResizing] = useState(false);
@@ -92,11 +109,88 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
   const [isEditing, setIsEditing] = useState(false);
   const [dragHasMoved, setDragHasMoved] = useState(false);
   const [dragInitialMouse, setDragInitialMouse] = useState({ x: 0, y: 0 });
-  const [zoom, setZoom] = useState(1); // Always 100%
   const [showGrid, setShowGrid] = useState(false);
 
-  const currentPage = data.pages[currentPageIndex];
-  const pageSize = PAGE_SIZES[data.pageSize];
+  const currentPage = data.pages?.[currentPageIndex] || data.pages?.[0];
+  const pageSize = PAGE_SIZES[data.pageSize || 'A4'];
+
+  // Helper function to get frame styles based on frame shape
+  const getFrameStyles = (frameShape?: ImageFrameType): React.CSSProperties => {
+    switch (frameShape) {
+      case 'square':
+        return { borderRadius: '0', clipPath: 'none' };
+      
+      case 'rounded':
+        return { borderRadius: '12px', clipPath: 'none' };
+      
+      case 'oval':
+        return { borderRadius: '50%', clipPath: 'none' };
+      
+      case 'circle':
+        return { 
+          borderRadius: '50%', 
+          clipPath: 'circle(50% at 50% 50%)',
+          WebkitClipPath: 'circle(50% at 50% 50%)'
+        };
+      
+      case 'roundedRectangle':
+        // Gentle, modern, warm - softer rounded corners
+        return { 
+          borderRadius: '24px',
+          clipPath: 'none'
+        };
+      
+      case 'vignette':
+        // Soft fade edges - using mask for soft edge effect
+        return {
+          borderRadius: '8px',
+          maskImage: 'radial-gradient(ellipse 80% 80% at center, black 40%, transparent 100%)',
+          WebkitMaskImage: 'radial-gradient(ellipse 80% 80% at center, black 40%, transparent 100%)',
+        };
+      
+      case 'featheredEdge':
+        // Peaceful and comforting - soft feathered edges
+        return {
+          borderRadius: '16px',
+          maskImage: 'radial-gradient(ellipse 90% 90% at center, black 50%, transparent 100%)',
+          WebkitMaskImage: 'radial-gradient(ellipse 90% 90% at center, black 50%, transparent 100%)',
+          boxShadow: 'inset 0 0 40px rgba(0, 0, 0, 0.1)'
+        };
+      
+      case 'cathedral':
+        // Cathedral window - gothic arch shape
+        return {
+          clipPath: 'polygon(50% 0%, 80% 10%, 95% 30%, 100% 50%, 100% 100%, 0% 100%, 0% 50%, 5% 30%, 20% 10%)',
+          WebkitClipPath: 'polygon(50% 0%, 80% 10%, 95% 30%, 100% 50%, 100% 100%, 0% 100%, 0% 50%, 5% 30%, 20% 10%)',
+        };
+      
+      case 'cross':
+        // Cross-inspired frame - Christian symbolism
+        return {
+          clipPath: 'polygon(40% 0%, 60% 0%, 60% 35%, 100% 35%, 100% 65%, 60% 65%, 60% 100%, 40% 100%, 40% 65%, 0% 65%, 0% 35%, 40% 35%)',
+          WebkitClipPath: 'polygon(40% 0%, 60% 0%, 60% 35%, 100% 35%, 100% 65%, 60% 65%, 60% 100%, 40% 100%, 40% 65%, 0% 65%, 0% 35%, 40% 35%)',
+        };
+      
+      case 'halo':
+        // Halo light - glowing radial effect
+        return {
+          borderRadius: '50%',
+          boxShadow: '0 0 30px 10px rgba(255, 255, 255, 0.6), 0 0 60px 20px rgba(255, 223, 186, 0.4), inset 0 0 40px rgba(255, 255, 255, 0.3)',
+          border: '2px solid rgba(255, 255, 255, 0.8)'
+        };
+      
+      case 'arched':
+        // Church-window arch - traditional memorial style
+        return {
+          borderRadius: '50% 50% 8px 8px',
+          clipPath: 'none'
+        };
+      
+      case 'none':
+      default:
+        return { borderRadius: '8px', clipPath: 'none' };
+    }
+  };
 
   // Get selected element
   const selectedElement = currentPage?.elements.find(el => el.id === selectedElementId);
@@ -404,12 +498,24 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
       cursor: element.locked ? 'not-allowed' : (isDragging ? 'grabbing' : 'move'),
       transition: isDragging || isResizing ? 'none' : 'box-shadow 0.2s ease, transform 0.1s ease',
       transform: isSelected ? 'scale(1.001)' : 'scale(1)',
-      boxShadow: isSelected 
-        ? '0 0 0 2px #3b82f6, 0 4px 12px rgba(59, 130, 246, 0.3)' 
-        : isHovered 
-        ? '0 0 0 2px #93c5fd, 0 2px 8px rgba(147, 197, 253, 0.2)' 
-        : '0 1px 3px rgba(0, 0, 0, 0.1)',
+      // For images and graphics, only show selection outline, no default shadow/border/background
+      boxShadow: (element.type === 'image' || element.type === 'graphic')
+        ? (isSelected 
+          ? '0 0 0 2px #3b82f6, 0 4px 12px rgba(59, 130, 246, 0.3)' 
+          : isHovered
+          ? '0 0 0 2px #93c5fd, 0 2px 8px rgba(147, 197, 253, 0.2)'
+          : 'none')
+        : (isSelected 
+          ? '0 0 0 2px #3b82f6, 0 4px 12px rgba(59, 130, 246, 0.3)' 
+          : isHovered 
+          ? '0 0 0 2px #93c5fd, 0 2px 8px rgba(147, 197, 253, 0.2)' 
+          : '0 1px 3px rgba(0, 0, 0, 0.1)'),
       ...element.style,
+      // For images and graphics, force transparent background and no border (must be AFTER element.style spread)
+      ...(element.type === 'image' || element.type === 'graphic' ? {
+        backgroundColor: 'transparent',
+        border: 'none',
+      } : {}),
     };
 
     return (
@@ -467,7 +573,7 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
               overflow: 'auto',
               wordWrap: 'break-word',
               userSelect: isEditing ? 'text' : 'none',
-              padding: element.style.padding || '8px',
+              padding: element.style?.padding || '8px',
               boxSizing: 'border-box',
               pointerEvents: 'auto', // Allow double-click to bubble up or trigger
             }}
@@ -475,13 +581,21 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
             {element.content}
           </div>
         ) : element.type === 'image' || element.type === 'graphic' ? (
-          <img
+          <div
+            style={{
+              width: '100%',
+              height: '100%',
+              overflow: 'hidden',
+              ...getFrameStyles(element.frameShape),
+            }}
+          >
+           <img
             src={element.content || 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="400" height="300"%3E%3Crect width="400" height="300" fill="%23f3f4f6"/%3E%3Ctext x="50%25" y="50%25" dominant-baseline="middle" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" fill="%239ca3af"%3ENo Image%3C/text%3E%3C/svg%3E'}
             alt="Element"
             style={{
               width: '100%',
               height: '100%',
-              objectFit: 'cover',
+              objectFit: element.type === 'graphic' ? 'contain' : 'cover', // Contain for graphics to preserve transparency
               pointerEvents: 'none',
               userSelect: 'none',
             }}
@@ -490,6 +604,7 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
             }}
             draggable={false}
           />
+          </div>
         ) : element.type === 'qrcode' ? (
           <div className="flex items-center justify-center w-full h-full bg-white p-2">
             <div className="text-xs text-gray-500 text-center pointer-events-none">QR Code<br/>{element.content}</div>

@@ -71,7 +71,14 @@ const AudioPlayer = ({ item, onEdit, onDelete, isPlaying = false, className, isD
       )}
 
       {/* Audio Player Preview Area - Matching Image/Video card height */}
-      <div className="h-32 sm:h-40 lg:h-48 bg-gradient-to-br from-purple-200 to-indigo-200 flex items-end justify-center p-4 relative">
+      <div className="h-32 sm:h-40 lg:h-48 bg-gradient-to-br from-purple-200 to-indigo-200 flex flex-col items-center justify-between p-4 relative">
+        {/* Default Audio Icon/Visual */}
+        <div className="flex-1 flex items-center justify-center">
+          <div className="w-16 h-16 sm:w-20 sm:h-20 lg:w-24 lg:h-24 bg-white/30 backdrop-blur-sm rounded-full flex items-center justify-center shadow-lg">
+            <Music className="w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 text-purple-700" />
+          </div>
+        </div>
+
         {item?.downloadUrl && (
           <div className="w-full">
             <audio
@@ -191,11 +198,6 @@ const AudioPlayer = ({ item, onEdit, onDelete, isPlaying = false, className, isD
                 )}
               </button>
             </div>
-          </div>
-        )}
-        {!item?.downloadUrl && (
-          <div className="w-full flex items-end justify-center pb-4">
-            <Music className="w-12 h-12 sm:w-16 sm:h-16 text-white/80" />
           </div>
         )}
       </div>

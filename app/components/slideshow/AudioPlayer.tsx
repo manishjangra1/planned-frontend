@@ -1,8 +1,6 @@
 'use client';
-import React, { useState, useRef } from 'react';
+import React, { useState } from 'react';
 import { Play, Pause, Volume2, VolumeX, Trash2 } from 'lucide-react';
-import Lottie, { LottieRefCurrentProps } from 'lottie-react';
-import audioWaveAnimation from '@/app/assets/animations/audio-wave.json';
 import PlatformBranding from '@/app/components/common/PlatformBranding';
 import { formatDate } from '@/app/utils/helpers';
 
@@ -27,7 +25,6 @@ const formatFileSize = (bytes: any) => {
 };
 
 const AudioPlayer = ({ item, onEdit, onDelete, isPlaying = false, className, isDetail = true, showBranding = false, currentPlayingId, onPlay }: any) => {
-  const lottieRef = useRef<LottieRefCurrentProps>(null);
   const [audioStates, setAudioStates] = useState({
     [item._id]: {
       isPlaying: isPlaying || false,
@@ -36,17 +33,6 @@ const AudioPlayer = ({ item, onEdit, onDelete, isPlaying = false, className, isD
       duration: 0,
     },
   });
-
-  // Control Lottie animation based on play state
-  React.useEffect(() => {
-    if (lottieRef.current) {
-      if (audioStates[item._id]?.isPlaying) {
-        lottieRef.current.play();
-      } else {
-        lottieRef.current.pause();
-      }
-    }
-  }, [audioStates[item._id]?.isPlaying, item._id]);
 
   const handleDeleteClick = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -86,22 +72,21 @@ const AudioPlayer = ({ item, onEdit, onDelete, isPlaying = false, className, isD
 
       {/* Audio Player Preview Area - Matching Image/Video card height */}
       <div className="h-32 sm:h-40 lg:h-48 bg-gradient-to-br from-purple-200 to-indigo-200 flex flex-col items-center justify-between p-4 relative">
-        {/* Audio Waveform Lottie Animation */}
+        {/* Audio Waveform Animation */}
         <div className="flex-1 flex items-center justify-center">
-          <div className="w-24 h-20 sm:w-28 sm:h-24 lg:w-32 lg:h-28">
-            <Lottie
-              lottieRef={lottieRef}
-              animationData={audioWaveAnimation}
-              loop={true}
-              autoplay={audioStates[item._id]?.isPlaying || false}
-              style={{ width: '100%', height: '100%' }}
-              onDOMLoaded={() => {
-                // Ensure animation shows first frame when paused
-                if (lottieRef.current && !audioStates[item._id]?.isPlaying) {
-                  lottieRef.current.goToAndStop(0, true);
-                }
-              }}
-            />
+          <div className="flex items-end justify-center gap-1 h-16 sm:h-20">
+            {[40, 70, 100, 60, 85, 45, 75].map((height, index) => (
+              <span
+                key={index}
+                className={`w-2 sm:w-2.5 bg-purple-600 rounded-full transition-all duration-300 ${
+                  audioStates[item._id]?.isPlaying ? 'animate-pulse' : ''
+                }`}
+                style={{
+                  height: `${height}%`,
+                  animationDelay: `${index * 100}ms`,
+                }}
+              />
+            ))}
           </div>
         </div>
 
@@ -154,20 +139,39 @@ const AudioPlayer = ({ item, onEdit, onDelete, isPlaying = false, className, isD
                   const isPlaying = audioStates[item._id]?.isPlaying;
                   if (isPlaying) {
                     audio.pause();
+                    setAudioStates((prev) => ({
+                      ...prev,
+                      [item._id]: {
+                        ...prev[item._id] || { isMuted: false, currentTime: 0, duration: 0 },
+                        isPlaying: false,
+                      },
+                    }));
                   } else {
                     if (onPlay) {
                       onPlay(item._id);
                     }
-                    audio.play();
+                    audio.play()
+                      .then(() => {
+                        setAudioStates((prev) => ({
+                          ...prev,
+                          [item._id]: {
+                            ...prev[item._id] || { isMuted: false, currentTime: 0, duration: 0 },
+                            isPlaying: true,
+                          },
+                        }));
+                      })
+                      .catch((error: Error) => {
+                        console.error('Audio playback failed:', error.message);
+                        // Reset state on error
+                        setAudioStates((prev) => ({
+                          ...prev,
+                          [item._id]: {
+                            ...prev[item._id] || { isMuted: false, currentTime: 0, duration: 0 },
+                            isPlaying: false,
+                          },
+                        }));
+                      });
                   }
-
-                  setAudioStates((prev) => ({
-                    ...prev,
-                    [item._id]: {
-                      ...prev[item._id] || { isMuted: false, currentTime: 0, duration: 0 },
-                      isPlaying: !isPlaying,
-                    },
-                  }));
                 }}
                 className={`w-8 h-8 sm:w-10 sm:h-10 bg-purple-600 rounded-full flex items-center justify-center text-white hover:bg-purple-700 transition-colors flex-shrink-0 ${className}`}
               >

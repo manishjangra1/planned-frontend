@@ -2,7 +2,7 @@
 import React, { useState, useRef } from 'react';
 import { Play, Pause, Volume2, VolumeX, Trash2 } from 'lucide-react';
 import Lottie, { LottieRefCurrentProps } from 'lottie-react';
-import audioWaveAnimation from '@/public/animations/audio-wave.json';
+import audioWaveAnimation from '@/app/assets/animations/audio-wave.json';
 import PlatformBranding from '@/app/components/common/PlatformBranding';
 import { formatDate } from '@/app/utils/helpers';
 

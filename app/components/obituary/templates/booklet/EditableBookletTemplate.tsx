@@ -476,7 +476,7 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
           </div>
         ) : element.type === 'image' || element.type === 'graphic' ? (
           <img
-            src={element.content || '/img/placeholder.png'}
+            src={element.content || 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="400" height="300"%3E%3Crect width="400" height="300" fill="%23f3f4f6"/%3E%3Ctext x="50%25" y="50%25" dominant-baseline="middle" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" fill="%239ca3af"%3ENo Image%3C/text%3E%3C/svg%3E'}
             alt="Element"
             style={{
               width: '100%',
@@ -486,7 +486,7 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
               userSelect: 'none',
             }}
             onError={(e) => {
-              (e.target as HTMLImageElement).src = '/img/placeholder.png';
+              (e.target as HTMLImageElement).src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="400" height="300"%3E%3Crect width="400" height="300" fill="%23f3f4f6"/%3E%3Ctext x="50%25" y="50%25" dominant-baseline="middle" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" fill="%239ca3af"%3ENo Image%3C/text%3E%3C/svg%3E';
             }}
             draggable={false}
           />

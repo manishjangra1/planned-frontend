@@ -1,6 +1,10 @@
 import Cookies from "js-cookie";
 export const formatDate = (date) => {
-  return new Date(date).toLocaleDateString("en-US", {
+  if (!date) return "Recently";
+  const d = new Date(date);
+  if (isNaN(d.getTime())) return "Recently";
+
+  return d.toLocaleDateString("en-US", {
     year: "numeric",
     month: "long",
     day: "numeric",
@@ -50,7 +54,7 @@ export const formatTime = (seconds) => {
 export const setToken = (data) => {
   // Detect production environment
   const isProduction = process.env.NODE_ENV === "production";
-  
+
   // Set cookies with proper options that match what middleware expects
   const cookieOptions = {
     path: "/",
@@ -58,7 +62,7 @@ export const setToken = (data) => {
     secure: isProduction,
     domain: process.env.NEXT_PUBLIC_DOMAIN || undefined
   };
-  
+
   Cookies.set("token", data?.accessToken || "", cookieOptions);
   Cookies.set("expiryTime", data?.expiresIn?.toString() || "", cookieOptions);
   Cookies.set("role", data?.user?.role || "", cookieOptions);

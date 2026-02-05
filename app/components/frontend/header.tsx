@@ -11,6 +11,7 @@ import 'swiper/css/navigation';
 import { useAppSelector } from '@/app/store/hooks';
 import { getUserInfoData } from '@/app/store/reducers/life.selector';
 import { useRouter } from 'next/navigation';
+import { getAccessibleImageUrl } from '@/app/utils/imageUtils';
 
 const Nav = ({ profileData, loading, login = true }: { profileData?: any, loading?: any, login?: boolean }) => {
   const router = useRouter();
@@ -165,7 +166,7 @@ const Nav = ({ profileData, loading, login = true }: { profileData?: any, loadin
                 profileData.backgroundImages.map((src: any, index: number) => (
                   <SwiperSlide key={index}>
                     <img
-                      src={src.downloadUrl}
+                      src={getAccessibleImageUrl(src.downloadUrl) || null}
                       alt={`Slide ${index + 1}`}
                       width={1600}
                       height={300}

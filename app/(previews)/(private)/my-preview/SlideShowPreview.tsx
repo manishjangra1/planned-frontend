@@ -5,6 +5,7 @@ import 'swiper/css';
 import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import AudioPlayer from '@/app/components/slideshow/AudioPlayer';
 import PlatformBranding from '@/app/components/common/PlatformBranding';
+import { getAccessibleImageUrl } from '@/app/utils/imageUtils';
 
 interface MediaItem {
   _id: string;
@@ -54,17 +55,17 @@ const mapMediaWithText = (
   return mediaIds.map((media: MediaItem) => {
     // Find the corresponding media entry in slideshowMetaData.media
     const mediaMeta = slideshowMetaData.media?.find((m: any) => {
-      const mediaIdValue = typeof m.mediaId === 'object' 
+      const mediaIdValue = typeof m.mediaId === 'object'
         ? (m.mediaId?._id || m.mediaId?.$oid || m.mediaId)
         : m.mediaId;
-      const mediaId = typeof mediaIdValue === 'object' 
-        ? mediaIdValue?.toString() 
+      const mediaId = typeof mediaIdValue === 'object'
+        ? mediaIdValue?.toString()
         : mediaIdValue?.toString();
       const currentMediaId = media._id?.toString();
-      
+
       return mediaId === currentMediaId;
     });
-    
+
     return {
       ...media,
       slideText: mediaMeta?.text || media.slideText || '',
@@ -114,7 +115,7 @@ const ImageWithText: React.FC<ImageWithTextProps> = ({ imageUrl, alt, text, text
     <div className="w-full h-full flex min-h-0 rounded-2xl overflow-hidden bg-black">
       <div className="relative flex-[0_0_70%] h-full">
         <img
-          src={imageUrl}
+          src={getAccessibleImageUrl(imageUrl) || ''}
           alt={alt}
           className="absolute inset-0 w-full h-full object-cover"
         />
@@ -155,7 +156,7 @@ interface ImageOnlyProps {
 const ImageOnly: React.FC<ImageOnlyProps> = ({ imageUrl, alt }) => {
   return (
     <img
-      src={imageUrl}
+      src={getAccessibleImageUrl(imageUrl) || ''}
       alt={alt}
       className="w-full h-full object-contain"
     />
@@ -218,7 +219,7 @@ const SlideShowPreview: React.FC<SimpleSlideshowProps> = ({
         if (slide.slideText) {
           return (
             <ImageWithText
-              imageUrl={slide.downloadUrl}
+              imageUrl={getAccessibleImageUrl(slide.downloadUrl) || ''}
               alt={slide.title || 'Slide'}
               text={slide.slideText}
               textBackgroundColor={slideshowData.slideshowMetaData.textBackgroundColor}
@@ -228,7 +229,7 @@ const SlideShowPreview: React.FC<SimpleSlideshowProps> = ({
         // When image has no text, show full image
         return (
           <ImageOnly
-            imageUrl={slide.downloadUrl}
+            imageUrl={getAccessibleImageUrl(slide.downloadUrl) || ''}
             alt={slide.title || 'Slide'}
           />
         );
@@ -236,7 +237,7 @@ const SlideShowPreview: React.FC<SimpleSlideshowProps> = ({
         return (
           <video
             ref={videoRef}
-            src={slide.downloadUrl}
+            src={getAccessibleImageUrl(slide.downloadUrl) || ''}
             controls
             autoPlay={isPlaying}
             onEnded={() => swiperRef.current?.slideNext()}
@@ -274,7 +275,7 @@ const SlideShowPreview: React.FC<SimpleSlideshowProps> = ({
       {backgroundMusic && backgroundMusic.length > 0 && (
         <audio
           ref={audioRef}
-          src={backgroundMusic[0].downloadUrl}
+          src={getAccessibleImageUrl(backgroundMusic[0].downloadUrl) || ''}
           autoPlay
           loop
           playsInline

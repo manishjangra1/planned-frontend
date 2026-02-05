@@ -47,8 +47,6 @@ interface CreateSlideshowModalProps {
   selectMedia: string;
   setSelectMedia: React.Dispatch<React.SetStateAction<string>>;
   allMedia: MediaItem[];
-  audioStates: Record<string, { isPlaying: boolean; isMuted: boolean; currentTime: number; duration: number }>;
-  setAudioStates: React.Dispatch<React.SetStateAction<Record<string, { isPlaying: boolean; isMuted: boolean; currentTime: number; duration: number }>>>;
   handleAddSlide: (item: MediaItem) => void;
   handleAddMusic: (item: MediaItem) => void;
   handleSubmit: () => Promise<void>;
@@ -65,8 +63,6 @@ const CreateSlideshowModal: React.FC<CreateSlideshowModalProps> = ({
   selectMedia,
   setSelectMedia,
   allMedia,
-  audioStates,
-  setAudioStates,
   handleAddSlide,
   handleAddMusic,
   handleSubmit,

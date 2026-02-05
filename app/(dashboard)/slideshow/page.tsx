@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState, useRef, useCallback, useMemo } from 'react';
+import { logger } from '@/app/utils/logger';
 import {
   Plus,
   Edit2,
@@ -22,10 +23,13 @@ import {
   Camera,
   Film,
   Volume2,
-  VolumeX
+  VolumeX,
+  Loader2
 } from 'lucide-react';
 import appServiceInstance from '@/app/services/AppServices';
 import { toast } from 'sonner';
+// NOTE: SlideViewer should be wrapped with React.memo if not already, to prevent unnecessary re-renders
+// when parent state changes that don't affect SlideViewer's props
 import SlideViewer from '@/app/components/slideshow/SlideViewer';
 import { Skeleton, Chip, LinearProgress, Tooltip } from '@mui/material';
 import CreateSlideshowModal from '@/app/components/slideshow/CreateSlideshowModal';
@@ -73,6 +77,9 @@ const SlideshowPage: React.FC = () => {
   const [showPreviewModal, setShowPreviewModal] = useState(false);
   const [loading, setLoading] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  // Error handling state
+  const [hasError, setHasError] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
   const [slideshowData, setSlideshowData] = useState<SlideshowData>({
     title: '',
     description: '',
@@ -87,12 +94,6 @@ const SlideshowPage: React.FC = () => {
   const [slideshowId, setSlideshowId] = useState('');
   const [editSlides, setEditSlides] = useState<MediaItem[]>([]);
   const [selectMedia, setSelectMedia] = useState('image');
-  const [audioStates, setAudioStates] = useState<Record<string, {
-    isPlaying: boolean;
-    isMuted: boolean;
-    currentTime: number;
-    duration: number;
-  }>>({});
   const [allMedia, setAllMedia] = useState<MediaItem[]>([]);
   const [openGalleryDialog, setOpenGalleryDialog] = useState(false);
   const [viewMode, setViewMode] = useState<'grid' | 'list' | 'filmstrip'>('filmstrip');
@@ -101,16 +102,18 @@ const SlideshowPage: React.FC = () => {
   const [isMuted, setIsMuted] = useState(false);
   const [backgroundAudioRef, setBackgroundAudioRef] = useState<HTMLAudioElement | null>(null);
   const [hasUserInteracted, setHasUserInteracted] = useState(false);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+  const [activeShortcut, setActiveShortcut] = useState<string | null>(null);
   const currentSlideRef = useRef(0);
   const slideshowContainerRef = useRef<HTMLDivElement>(null);
 
-  // Transition options
-  const transitions = [
+  // Transition options - memoized since it's static and doesn't need to be recreated on every render
+  const transitions = useMemo(() => [
     { value: 'fade', label: 'Fade', icon: Sparkles },
     { value: 'slide', label: 'Slide', icon: SkipForward },
     { value: 'zoom', label: 'Zoom', icon: Maximize2 },
     { value: 'flip', label: 'Flip', icon: Film },
-  ];
+  ], []);
 
   // Navigation handlers
   const handlePrevSlide = () => {
@@ -149,11 +152,16 @@ const SlideshowPage: React.FC = () => {
     }
   };
 
-  const toggleFullscreen = () => {
-    if (!document.fullscreenElement) {
-      slideshowContainerRef.current?.requestFullscreen();
-    } else {
-      document.exitFullscreen();
+  const toggleFullscreen = async () => {
+    try {
+      if (!document.fullscreenElement) {
+        await slideshowContainerRef.current?.requestFullscreen();
+      } else {
+        await document.exitFullscreen();
+      }
+    } catch (error) {
+      logger.error('Fullscreen API error:', error);
+      toast.error('Fullscreen mode is not supported or was blocked by your browser');
     }
   };
 
@@ -186,7 +194,13 @@ const SlideshowPage: React.FC = () => {
   //   }
   // };
 
-  const handleKeyPress = (e: KeyboardEvent) => {
+  // Trigger visual feedback for keyboard shortcuts
+  const triggerShortcutFeedback = useCallback((key: string) => {
+    setActiveShortcut(key);
+    setTimeout(() => setActiveShortcut(null), 200);
+  }, []);
+
+  const handleKeyPress = useCallback((e: KeyboardEvent) => {
     const target = e.target as HTMLElement;
 
     // Ignore if typing inside input, textarea, or contenteditable
@@ -201,22 +215,27 @@ const SlideshowPage: React.FC = () => {
     switch (e.key) {
       case "ArrowLeft":
         handlePrevSlide();
+        triggerShortcutFeedback("ArrowLeft");
         break;
       case "ArrowRight":
         handleNextSlide();
+        triggerShortcutFeedback("ArrowRight");
         break;
       case " ":
         e.preventDefault();
         togglePlayPause();
+        triggerShortcutFeedback("Space");
         break;
       case "f":
         toggleFullscreen();
+        triggerShortcutFeedback("f");
         break;
       case "m":
-        setIsMuted(!isMuted);
+        setIsMuted(prev => !prev);
+        triggerShortcutFeedback("m");
         break;
     }
-  };
+  }, [currentSlides.length, triggerShortcutFeedback]);
 
   // Modal handlers
   const handleCreateSlideshow = () => {
@@ -268,6 +287,19 @@ const SlideshowPage: React.FC = () => {
     }));
   };
 
+  // Clear error state helper
+  const clearError = () => {
+    setHasError(false);
+    setErrorMessage('');
+  };
+
+  // Retry handler for failed API calls
+  const handleRetry = async () => {
+    clearError();
+    await getAllMedia();
+    await handleGetSlideShow();
+  };
+
   // API calls
   const getAllMedia = async () => {
     setLoading(true);
@@ -275,13 +307,23 @@ const SlideshowPage: React.FC = () => {
       const response = await appServiceInstance.getAllMedia();
       if (response?.status === 200) {
         setAllMedia(response?.data?.data?.files || []);
+        clearError();
+      } else {
+        const errorMsg = response?.data?.message || 'Failed to fetch media. Please try again.';
+        toast.error(errorMsg);
+        logger.error('getAllMedia non-200 response:', response?.status, errorMsg);
+        setHasError(true);
+        setErrorMessage(errorMsg);
       }
     } catch (err: any) {
       // Don't show error for authentication issues (handled by interceptor)
       if (err?.response?.status !== 401 && err?.response?.status !== 403) {
-        toast.error(err.message || 'Failed to fetch media');
+        const errorMsg = err.message || 'Failed to fetch media';
+        toast.error(errorMsg);
+        setHasError(true);
+        setErrorMessage(errorMsg);
       }
-      console.error(err.message || 'Something went wrong');
+      logger.error(err.message || 'Something went wrong');
     } finally {
       setLoading(false);
     }
@@ -305,10 +347,15 @@ const SlideshowPage: React.FC = () => {
         toast.success('Slideshow created successfully!');
         await handleGetSlideShow();
         setShowCreateModal(false);
+        clearError();
+      } else {
+        const errorMsg = response?.data?.message || 'Failed to create slideshow. Please try again.';
+        toast.error(errorMsg);
+        logger.error('handleSubmitSlideshow non-200 response:', response?.status, errorMsg);
       }
     } catch (err: any) {
       toast.error(err.message || 'Failed to create slideshow');
-      console.error(err.message || 'Something went wrong');
+      logger.error(err.message || 'Something went wrong');
     } finally {
       setLoading(false);
     }
@@ -347,11 +394,21 @@ const SlideshowPage: React.FC = () => {
               textBackgroundColor: slideshow.slideshowMetaData?.textBackgroundColor || prev.slideShowMetaData?.textBackgroundColor || '#0d1324',
             },
           }));
+          clearError();
         }
+      } else {
+        const errorMsg = response?.data?.message || 'Failed to fetch slideshow. Please try again.';
+        toast.error(errorMsg);
+        logger.error('handleGetSlideShow non-200 response:', response?.status, errorMsg);
+        setHasError(true);
+        setErrorMessage(errorMsg);
       }
     } catch (err: any) {
-      toast.error(err.message || 'Failed to fetch slideshow');
-      console.error(err.message || 'Something went wrong');
+      const errorMsg = err.message || 'Failed to fetch slideshow';
+      toast.error(errorMsg);
+      logger.error(errorMsg || 'Something went wrong');
+      setHasError(true);
+      setErrorMessage(errorMsg);
     } finally {
       setLoading(false);
     }
@@ -375,10 +432,15 @@ const SlideshowPage: React.FC = () => {
         toast.success('Slideshow updated successfully!');
         await handleGetSlideShow();
         setShowEditModal(false);
+        clearError();
+      } else {
+        const errorMsg = response?.data?.message || 'Failed to update slideshow. Please try again.';
+        toast.error(errorMsg);
+        logger.error('handleUpdateSlideShow non-200 response:', response?.status, errorMsg);
       }
     } catch (err: any) {
       toast.error(err.message || 'Failed to update slideshow');
-      console.error(err.message || 'Something went wrong');
+      logger.error(err.message || 'Something went wrong');
     } finally {
       setLoading(false);
     }
@@ -392,11 +454,30 @@ const SlideshowPage: React.FC = () => {
       if (response?.status === 200) {
         toast.success('Slideshow deleted successfully!');
         setShowDeleteDialog(false);
-        window.location.reload();
+        // Reset state instead of reloading the page
+        setSlideshowId('');
+        setCurrentSlides([]);
+        setSlideshowData({
+          title: '',
+          description: '',
+          mediaIds: [],
+          slideShowMetaData: {
+            duration: '3',
+            transition: 'fade',
+            backgroundMusic: [],
+            textBackgroundColor: '#0d1324',
+          },
+        });
+        setCurrentSlide(0);
+        clearError();
+      } else {
+        const errorMsg = response?.data?.message || 'Failed to delete slideshow. Please try again.';
+        toast.error(errorMsg);
+        logger.error('handleDeleteSlideshow non-200 response:', response?.status, errorMsg);
       }
     } catch (err: any) {
       toast.error(err.message || 'Failed to delete slideshow');
-      console.error(err.message || 'Something went wrong');
+      logger.error(err.message || 'Something went wrong');
     } finally {
       setLoading(false);
     }
@@ -412,8 +493,8 @@ const SlideshowPage: React.FC = () => {
     toast.info('Download functionality coming soon!');
   };
 
-  // Calculate statistics
-  const getStatistics = () => {
+  // Calculate statistics - memoized to prevent recalculation on every render
+  const stats = useMemo(() => {
     const imageCount = currentSlides.filter(s => s.fileType === 'image').length;
     const textCount = currentSlides.filter(s => s.fileType === 'text').length;
     const videoCount = currentSlides.filter(s => s.fileType === 'video').length;
@@ -421,14 +502,30 @@ const SlideshowPage: React.FC = () => {
     const totalDuration = currentSlides.length * parseInt(slideshowData.slideShowMetaData.duration);
 
     return { imageCount, textCount, videoCount, audioCount, totalDuration };
-  };
+  }, [currentSlides, slideshowData.slideShowMetaData.duration]);
 
-  const stats = getStatistics();
+  // Compute effective transition - use 'none' if user prefers reduced motion
+  const effectiveTransition = useMemo(() => {
+    return prefersReducedMotion ? 'none' : slideshowData.slideShowMetaData.transition;
+  }, [prefersReducedMotion, slideshowData.slideShowMetaData.transition]);
 
   // Update ref when currentSlide changes
   useEffect(() => {
     currentSlideRef.current = currentSlide;
   }, [currentSlide]);
+
+  // Detect prefers-reduced-motion for accessibility
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    setPrefersReducedMotion(mediaQuery.matches);
+
+    const handleChange = (e: MediaQueryListEvent) => {
+      setPrefersReducedMotion(e.matches);
+    };
+
+    mediaQuery.addEventListener('change', handleChange);
+    return () => mediaQuery.removeEventListener('change', handleChange);
+  }, []);
 
   // Effects
   useEffect(() => {
@@ -440,7 +537,7 @@ const SlideshowPage: React.FC = () => {
   useEffect(() => {
     window.addEventListener('keydown', handleKeyPress);
     return () => window.removeEventListener('keydown', handleKeyPress);
-  }, [currentSlide, isPlaying, isMuted]);
+  }, [handleKeyPress]);
 
   // Auto-play functionality with progress
   useEffect(() => {
@@ -450,7 +547,7 @@ const SlideshowPage: React.FC = () => {
     }
 
     const duration = parseInt(slideshowData.slideShowMetaData.duration) * 1000;
-    const intervalTime = 50; // Update progress every 50ms for smoother animation
+    const intervalTime = 100; // Update progress every 100ms (same visual smoothness, less CPU usage)
 
     let slideStartTime = Date.now();
     let currentSlideIndex = currentSlideRef.current;
@@ -490,16 +587,6 @@ const SlideshowPage: React.FC = () => {
     };
   }, [isPlaying, currentSlides.length, slideshowData.slideShowMetaData.duration]);
 
-  // Initialize audio states
-  useEffect(() => {
-    const initialAudioStates = allMedia
-      .reduce((acc, item) => ({
-        ...acc,
-        [item._id]: { isPlaying: false, isMuted: false, currentTime: 0, duration: 0 },
-      }), {});
-    setAudioStates(initialAudioStates);
-  }, [allMedia]);
-
   // Handle background music playback
   useEffect(() => {
     if (backgroundAudioRef && slideshowData.slideShowMetaData.backgroundMusic.length > 0) {
@@ -508,9 +595,18 @@ const SlideshowPage: React.FC = () => {
         const playPromise = backgroundAudioRef.play();
         if (playPromise !== undefined) {
           playPromise.catch((error) => {
-            console.log('Background music autoplay prevented:', error);
-            // If autoplay is prevented, we can show a user interaction prompt
-            // For now, we'll just log it
+            logger.error('Background music playback error:', error);
+            // Show user-friendly message based on error type
+            if (error.name === 'NotAllowedError') {
+              toast.error('Please click anywhere on the page first to enable background music');
+            } else if (error.name === 'NotSupportedError') {
+              toast.error('Background music format is not supported by your browser');
+            } else if (error.name === 'AbortError') {
+              // This often happens when switching tracks, no need to show error
+              logger.log('Background music playback was aborted');
+            } else {
+              toast.error('Unable to play background music. Please try again.');
+            }
           });
         }
       } else {
@@ -528,8 +624,70 @@ const SlideshowPage: React.FC = () => {
     }
   }, [currentSlide, currentSlides, isMuted, backgroundAudioRef]);
 
+  // Preload next 1-2 slides' images to prevent flicker during transitions
+  useEffect(() => {
+    if (currentSlides.length === 0) return;
+
+    const preloadedImages: HTMLImageElement[] = [];
+
+    // Preload the next 1-2 image slides
+    for (let offset = 1; offset <= 2; offset++) {
+      const nextIndex = (currentSlide + offset) % currentSlides.length;
+      const nextSlide = currentSlides[nextIndex];
+
+      // Only preload for image type slides
+      if (nextSlide?.fileType === 'image' && nextSlide.downloadUrl) {
+        const img = new window.Image();
+        img.src = nextSlide.downloadUrl;
+        preloadedImages.push(img);
+      }
+    }
+
+    // Cleanup: remove references to allow garbage collection
+    return () => {
+      preloadedImages.forEach(img => {
+        img.src = ''; // Clear the source to stop any pending downloads
+      });
+      preloadedImages.length = 0;
+    };
+  }, [currentSlide, currentSlides]);
+
   return (
     <div className="min-h-screen bg-gray-50 p-3 sm:p-4 md:p-6">
+      {/* Error Banner with Retry Button */}
+      {hasError && (
+        <div className="bg-red-50 border border-red-200 rounded-lg p-4 mb-4 max-w-7xl mx-auto">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+            <div className="flex items-start gap-3">
+              <div className="p-2 bg-red-100 rounded-full flex-shrink-0">
+                <svg className="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+              <div>
+                <h3 className="text-sm font-semibold text-red-800">Something went wrong</h3>
+                <p className="text-sm text-red-600 mt-1">{errorMessage || 'An error occurred while loading the slideshow data.'}</p>
+              </div>
+            </div>
+            <button
+              onClick={handleRetry}
+              disabled={loading}
+              className="flex items-center gap-2 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              aria-label="Retry loading data"
+            >
+              {loading ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+              )}
+              <span>{loading ? 'Retrying...' : 'Retry'}</span>
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Background Music Audio Element */}
       {slideshowData.slideShowMetaData.backgroundMusic.length > 0 && (
         <audio
@@ -539,10 +697,10 @@ const SlideshowPage: React.FC = () => {
           playsInline
           preload="metadata"
           onError={(e) => {
-            console.error('Background music failed to load:', e);
+            logger.error('Background music failed to load:', e);
           }}
           onCanPlayThrough={() => {
-            console.log('Background music ready to play');
+            logger.log('Background music ready to play');
           }}
         />
       )}
@@ -580,24 +738,39 @@ const SlideshowPage: React.FC = () => {
             <div className="flex gap-2 w-full sm:w-auto">
               <button
                 onClick={handleEditSlideshow}
-                className="flex-1 sm:flex-none p-2 bg-white border border-gray-200 rounded-lg hover:shadow-md transition-all duration-200"
+                disabled={loading}
+                className={`flex-1 sm:flex-none p-2 bg-white border border-gray-200 rounded-lg transition-all duration-200 ${loading ? 'opacity-50 cursor-not-allowed' : 'hover:shadow-md'}`}
                 aria-label="Edit slideshow"
               >
-                <Edit2 className="w-4 h-4 text-[#425586] mx-auto" />
+                {loading ? (
+                  <Loader2 className="w-4 h-4 text-[#425586] mx-auto animate-spin" />
+                ) : (
+                  <Edit2 className="w-4 h-4 text-[#425586] mx-auto" />
+                )}
               </button>
               <button
                 onClick={handleViewSlideshow}
-                className="flex-1 sm:flex-none p-2 bg-white border border-gray-200 rounded-lg hover:shadow-md transition-all duration-200"
+                disabled={loading}
+                className={`flex-1 sm:flex-none p-2 bg-white border border-gray-200 rounded-lg transition-all duration-200 ${loading ? 'opacity-50 cursor-not-allowed' : 'hover:shadow-md'}`}
                 aria-label="View slideshow"
               >
-                <Eye className="w-4 h-4 text-[#425586] mx-auto" />
+                {loading ? (
+                  <Loader2 className="w-4 h-4 text-[#425586] mx-auto animate-spin" />
+                ) : (
+                  <Eye className="w-4 h-4 text-[#425586] mx-auto" />
+                )}
               </button>
               <button
                 onClick={() => setShowDeleteDialog(true)}
-                className="flex-1 sm:flex-none p-2 bg-white border border-red-200 rounded-lg hover:bg-red-50 hover:shadow-md transition-all duration-200"
+                disabled={loading}
+                className={`flex-1 sm:flex-none p-2 bg-white border border-red-200 rounded-lg transition-all duration-200 ${loading ? 'opacity-50 cursor-not-allowed' : 'hover:bg-red-50 hover:shadow-md'}`}
                 aria-label="Delete slideshow"
               >
-                <Trash2 className="w-4 h-4 text-red-500 mx-auto" />
+                {loading ? (
+                  <Loader2 className="w-4 h-4 text-red-500 mx-auto animate-spin" />
+                ) : (
+                  <Trash2 className="w-4 h-4 text-red-500 mx-auto" />
+                )}
               </button>
             </div>
           )}
@@ -687,9 +860,19 @@ const SlideshowPage: React.FC = () => {
           {/* Slideshow Container */}
           <div
             ref={slideshowContainerRef}
+            role="region"
+            aria-label="Slideshow viewer"
             className={`bg-white rounded-lg sm:rounded-xl shadow-sm overflow-hidden border border-gray-200 max-w-7xl mx-auto ${isFullscreen ? 'w-full h-full flex flex-col rounded-none max-w-none border-0 fixed inset-0 z-50' : ''
               }`}
           >
+            {/* Visually hidden live region for screen reader announcements */}
+            <span
+              className="sr-only"
+              aria-live="polite"
+              aria-atomic="true"
+            >
+              {currentSlides.length > 0 ? `Slide ${currentSlide + 1} of ${currentSlides.length}` : ''}
+            </span>
             {/* Playback Controls Bar */}
             {currentSlides.length > 0 && (
               <div className="bg-gray-50 p-3 sm:p-4 border-b border-gray-200">
@@ -733,21 +916,25 @@ const SlideshowPage: React.FC = () => {
                   </div>
 
                   <div className="flex items-center gap-2 w-full sm:w-auto justify-center sm:justify-end">
-                    <div className="flex items-center gap-1 bg-white border border-gray-200 rounded-lg p-1">
+                    <div className="flex items-center gap-1 bg-white border border-gray-200 rounded-lg p-1" role="group" aria-label="View mode options">
                       <Tooltip title="Filmstrip view">
                         <button
                           onClick={() => setViewMode('filmstrip')}
                           className={`p-1.5 rounded ${viewMode === 'filmstrip' ? 'bg-[#425586] text-white' : 'text-gray-600 hover:bg-gray-100'}`}
+                          aria-label="Filmstrip view"
+                          aria-pressed={viewMode === 'filmstrip'}
                         >
-                          <Film className="w-4 h-4" />
+                          <Film className="w-4 h-4" aria-hidden="true" />
                         </button>
                       </Tooltip>
                       <Tooltip title="Grid view">
                         <button
                           onClick={() => setViewMode('grid')}
                           className={`p-1.5 rounded ${viewMode === 'grid' ? 'bg-[#425586] text-white' : 'text-gray-600 hover:bg-gray-100'}`}
+                          aria-label="Grid view"
+                          aria-pressed={viewMode === 'grid'}
                         >
-                          <Grid className="w-4 h-4" />
+                          <Grid className="w-4 h-4" aria-hidden="true" />
                         </button>
                       </Tooltip>
                     </div>
@@ -780,22 +967,23 @@ const SlideshowPage: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Progress Bar */}
-                {isPlaying && (
-                  <LinearProgress
-                    variant="determinate"
-                    value={slideProgress}
-                    className="rounded-full"
-                    sx={{
-                      height: 4,
-                      backgroundColor: 'rgba(66, 85, 134, 0.1)',
-                      '& .MuiLinearProgress-bar': {
-                        background: 'linear-gradient(90deg, #425586 0%, #4A90E2 100%)',
-                        borderRadius: 2,
-                      }
-                    }}
-                  />
-                )}
+                {/* Progress Bar - Shows always, animates only when playing */}
+                <LinearProgress
+                  variant="determinate"
+                  value={slideProgress}
+                  className="rounded-full"
+                  sx={{
+                    height: 4,
+                    backgroundColor: 'rgba(66, 85, 134, 0.1)',
+                    '& .MuiLinearProgress-bar': {
+                      background: isPlaying
+                        ? 'linear-gradient(90deg, #425586 0%, #4A90E2 100%)'
+                        : 'linear-gradient(90deg, #6b7280 0%, #9ca3af 100%)',
+                      borderRadius: 2,
+                      transition: isPlaying ? 'transform 0.1s linear' : 'none',
+                    }
+                  }}
+                />
               </div>
             )}
 
@@ -813,7 +1001,7 @@ const SlideshowPage: React.FC = () => {
               }}
               viewMode={viewMode}
               isPlaying={isPlaying}
-              transition={slideshowData.slideShowMetaData.transition}
+              transition={effectiveTransition}
               textBackgroundColor={slideshowData.slideShowMetaData.textBackgroundColor}
               className={isFullscreen ? "relative flex-1 bg-black overflow-hidden" : ""}
             />
@@ -830,19 +1018,19 @@ const SlideshowPage: React.FC = () => {
                   </div>
                   <div className="grid grid-cols-2 sm:flex gap-2 sm:gap-4 text-xs text-gray-600 w-full sm:w-auto">
                     <span className="flex items-center gap-1">
-                      <kbd className="px-1.5 py-0.5 bg-gray-100 rounded border border-gray-300">←</kbd> Previous
+                      <kbd className={`px-1.5 py-0.5 rounded border transition-all duration-150 ${activeShortcut === 'ArrowLeft' ? 'bg-[#425586] text-white border-[#425586] scale-110' : 'bg-gray-100 border-gray-300'}`}>←</kbd> Previous
                     </span>
                     <span className="flex items-center gap-1">
-                      <kbd className="px-1.5 py-0.5 bg-gray-100 rounded border border-gray-300">→</kbd> Next
+                      <kbd className={`px-1.5 py-0.5 rounded border transition-all duration-150 ${activeShortcut === 'ArrowRight' ? 'bg-[#425586] text-white border-[#425586] scale-110' : 'bg-gray-100 border-gray-300'}`}>→</kbd> Next
                     </span>
                     <span className="flex items-center gap-1">
-                      <kbd className="px-1.5 py-0.5 bg-gray-100 rounded border border-gray-300">Space</kbd> Play/Pause
+                      <kbd className={`px-1.5 py-0.5 rounded border transition-all duration-150 ${activeShortcut === 'Space' ? 'bg-[#425586] text-white border-[#425586] scale-110' : 'bg-gray-100 border-gray-300'}`}>Space</kbd> Play/Pause
                     </span>
                     <span className="flex items-center gap-1">
-                      <kbd className="px-1.5 py-0.5 bg-gray-100 rounded border border-gray-300">F</kbd> Fullscreen
+                      <kbd className={`px-1.5 py-0.5 rounded border transition-all duration-150 ${activeShortcut === 'f' ? 'bg-[#425586] text-white border-[#425586] scale-110' : 'bg-gray-100 border-gray-300'}`}>F</kbd> Fullscreen
                     </span>
                     <span className="flex items-center gap-1">
-                      <kbd className="px-1.5 py-0.5 bg-gray-100 rounded border border-gray-300">M</kbd> Mute
+                      <kbd className={`px-1.5 py-0.5 rounded border transition-all duration-150 ${activeShortcut === 'm' ? 'bg-[#425586] text-white border-[#425586] scale-110' : 'bg-gray-100 border-gray-300'}`}>M</kbd> Mute
                     </span>
                   </div>
                 </div>
@@ -852,7 +1040,11 @@ const SlideshowPage: React.FC = () => {
         </div>
       )}
 
-      {/* Modals and Dialogs */}
+      {/* Modals and Dialogs
+          NOTE: Focus trapping for accessibility should be handled within each modal component.
+          When modals are open, focus should be trapped inside and returned to the trigger element on close.
+          Consider using a library like @radix-ui/react-dialog or react-focus-lock for robust focus management.
+      */}
       <CreateSlideshowModal
         isOpen={showCreateModal}
         onClose={() => setShowCreateModal(false)}
@@ -862,8 +1054,6 @@ const SlideshowPage: React.FC = () => {
         selectMedia={selectMedia}
         setSelectMedia={setSelectMedia}
         allMedia={allMedia}
-        audioStates={audioStates}
-        setAudioStates={setAudioStates}
         handleAddSlide={handleAddSlide}
         handleAddMusic={handleAddMusic}
         handleSubmit={handleSubmitSlideshow}

@@ -225,9 +225,11 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
     return () => clearTimeout(timer);
   }, [currentSlide]);
 
-  // Get transition class
+  // Get transition class - returns empty string for 'none' to support prefers-reduced-motion
   const getTransitionClass = () => {
     switch (transition) {
+      case 'none':
+        return ''; // No transition for users who prefer reduced motion
       case 'slide':
         return 'transition-transform duration-500 ease-in-out';
       case 'zoom':

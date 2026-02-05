@@ -88,13 +88,19 @@ const AudioPlayer = ({ item, onEdit, onDelete, isPlaying = false, className, isD
       <div className="h-32 sm:h-40 lg:h-48 bg-gradient-to-br from-purple-200 to-indigo-200 flex flex-col items-center justify-between p-4 relative">
         {/* Audio Waveform Lottie Animation */}
         <div className="flex-1 flex items-center justify-center">
-          <div className="w-20 h-16 sm:w-24 sm:h-20 lg:w-28 lg:h-24">
+          <div className="w-24 h-20 sm:w-28 sm:h-24 lg:w-32 lg:h-28">
             <Lottie
               lottieRef={lottieRef}
               animationData={audioWaveAnimation}
               loop={true}
-              autoplay={false}
+              autoplay={audioStates[item._id]?.isPlaying || false}
               style={{ width: '100%', height: '100%' }}
+              onDOMLoaded={() => {
+                // Ensure animation shows first frame when paused
+                if (lottieRef.current && !audioStates[item._id]?.isPlaying) {
+                  lottieRef.current.goToAndStop(0, true);
+                }
+              }}
             />
           </div>
         </div>

@@ -749,8 +749,8 @@ const BookletView: React.FC<BookletProps> = ({ bookletData, obituaryId, publicSl
         // Scale factor for display (to fit on screen)
         const displayScale = viewMode === 'spread' ? 0.5 : 0.7;
         
-        // Filter pages based on includeInBooklet property
-        const includedPages = bookletData.pages.filter((page: any) => page.includeInBooklet !== false);
+        // Filter pages based on includeInExport property (default to true if not set)
+        const includedPages = bookletData.pages.filter((page: any) => page.includeInExport !== false);
         
         const templatePages = includedPages.map((page: any, pageIndex: number) => {
             const pageNum = pageIndex + 1;
@@ -952,44 +952,6 @@ const BookletView: React.FC<BookletProps> = ({ bookletData, obituaryId, publicSl
                             </div>
 
                             <div className="flex items-center gap-2 sm:gap-3 w-full lg:w-auto">
-                                {/* Include in Booklet - Page Selection */}
-                                {bookletData.pages && bookletData.pages.length > 0 && (
-                                    <div className="flex items-center gap-2 px-3 py-1.5 bg-gray-50 rounded-lg border border-gray-200">
-                                        <span className="text-xs font-medium text-gray-700">Include Pages:</span>
-                                        <div className="flex gap-1">
-                                            {bookletData.pages.map((page: any, idx: number) => {
-                                                const isIncluded = page.includeInBooklet !== false;
-                                                return (
-                                                    <button
-                                                        key={page.id}
-                                                        onClick={() => {
-                                                            if (onChange) {
-                                                                const updatedPages = [...bookletData.pages];
-                                                                updatedPages[idx] = {
-                                                                    ...updatedPages[idx],
-                                                                    includeInBooklet: !isIncluded
-                                                                };
-                                                                onChange({
-                                                                    ...bookletData,
-                                                                    pages: updatedPages
-                                                                });
-                                                            }
-                                                        }}
-                                                        className={`px-2 py-1 rounded text-xs font-medium transition-colors ${
-                                                            isIncluded
-                                                                ? 'bg-blue-600 text-white'
-                                                                : 'bg-gray-200 text-gray-500'
-                                                        }`}
-                                                        title={`Page ${idx + 1}: ${page.type}`}
-                                                    >
-                                                        {idx + 1}
-                                                    </button>
-                                                );
-                                            })}
-                                        </div>
-                                    </div>
-                                )}
-                                
                                 <button
                                     onClick={exportToPDF}
                                     disabled={isExporting}

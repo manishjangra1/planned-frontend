@@ -5,7 +5,7 @@ import {
   Bold, Italic, Underline, AlignLeft, AlignCenter, AlignRight,
   Type, Image as ImageIcon, Plus, Trash2, Copy, Layers,
   ZoomIn, ZoomOut, FileImage, Palette, Upload, X, Sparkles,
-  Sticker
+  Sticker, Save, Eye
 } from 'lucide-react';
 import { BookletElement, BookletTemplateData, PAGE_SIZES } from './EditableBookletTemplate';
 import { toast } from 'sonner';
@@ -20,6 +20,9 @@ interface BookletFloatingToolbarProps {
   onAddElement: (type: BookletElement['type']) => void;
   onAddGraphic: (url: string) => void;
   onPageSizeChange: (size: 'A4' | 'A5') => void;
+  onSave?: () => void;
+  onPreview?: () => void;
+  isSaving?: boolean;
 }
 
 const BookletFloatingToolbar: React.FC<BookletFloatingToolbarProps> = ({
@@ -30,6 +33,9 @@ const BookletFloatingToolbar: React.FC<BookletFloatingToolbarProps> = ({
   onAddElement,
   onAddGraphic,
   onPageSizeChange,
+  onSave,
+  onPreview,
+  isSaving = false,
 }) => {
   const [showColorPicker, setShowColorPicker] = useState(false);
   const [showBgColorPicker, setShowBgColorPicker] = useState(false);
@@ -307,87 +313,126 @@ const BookletFloatingToolbar: React.FC<BookletFloatingToolbarProps> = ({
             </button>
           </div>
 
-          <div className="flex items-center gap-1 border-r pr-2 relative">
-            <button
-              onClick={() => setShowColorPicker(!showColorPicker)}
-              className="p-2 hover:bg-gray-100 rounded transition-colors relative"
-              title="Text Color"
-            >
-              <Palette className="w-5 h-5 text-gray-700" />
-              <div
-                className="absolute bottom-0 right-0 w-3 h-3 rounded-full border border-white"
-                style={{ backgroundColor: selectedElement.style.color || '#000000' }}
-              />
-            </button>
-            {showColorPicker && (
-              <div className="absolute top-full mt-2 left-0 bg-white rounded-lg shadow-xl p-3 z-50 border border-gray-200">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-sm font-medium">Text Color</span>
-                  <button onClick={() => setShowColorPicker(false)}>
-                    <X className="w-4 h-4" />
-                  </button>
-                </div>
-                <div className="grid grid-cols-5 gap-2">
-                  {commonColors.map(color => (
-                    <button
-                      key={color}
-                      onClick={() => changeTextColor(color)}
-                      className="w-8 h-8 rounded border-2 border-gray-300 hover:border-blue-500 transition-colors"
-                      style={{ backgroundColor: color }}
-                      title={color}
-                    />
-                  ))}
-                </div>
-                <input
-                  type="color"
-                  value={selectedElement.style.color || '#000000'}
-                  onChange={(e) => changeTextColor(e.target.value)}
-                  className="w-full mt-2 h-8 rounded cursor-pointer"
+          <div className="flex items-center gap-1 border-r pr-2">
+            {/* Text Color Picker */}
+            <div className="relative">
+              <button
+                onClick={() => {
+                  setShowColorPicker(!showColorPicker);
+                  setShowBgColorPicker(false); // Close other picker
+                }}
+                className={`p-2 rounded transition-colors ${showColorPicker ? 'bg-blue-50' : 'hover:bg-gray-100'}`}
+                title="Text Color"
+              >
+                <Palette className="w-5 h-5 text-gray-700" />
+                <div
+                  className="absolute bottom-0 right-0 w-3 h-3 rounded-full border border-white shadow-sm"
+                  style={{ backgroundColor: selectedElement.style.color || '#000000' }}
                 />
-              </div>
-            )}
+              </button>
+              {showColorPicker && (
+                <div className="absolute top-full mt-2 left-0 bg-white rounded-lg shadow-xl p-3 z-50 border border-gray-200 min-w-[200px]">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-sm font-semibold text-gray-700">Text Color</span>
+                    <button 
+                      onClick={() => setShowColorPicker(false)}
+                      className="p-1 hover:bg-gray-100 rounded transition-colors"
+                    >
+                      <X className="w-4 h-4 text-gray-500" />
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-5 gap-2 mb-2">
+                    {commonColors.map(color => (
+                      <button
+                        key={color}
+                        onClick={() => changeTextColor(color)}
+                        className={`w-8 h-8 rounded border-2 transition-all ${
+                          selectedElement.style.color === color
+                            ? 'border-blue-500 scale-110'
+                            : 'border-gray-300 hover:border-blue-400'
+                        }`}
+                        style={{ backgroundColor: color }}
+                        title={color}
+                      />
+                    ))}
+                  </div>
+                  <div className="border-t pt-2">
+                    <label className="text-xs text-gray-500 mb-1 block">Custom Color</label>
+                    <input
+                      type="color"
+                      value={selectedElement.style.color || '#000000'}
+                      onChange={(e) => changeTextColor(e.target.value)}
+                      className="w-full h-8 rounded cursor-pointer border border-gray-300"
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
 
-            <button
-              onClick={() => setShowBgColorPicker(!showBgColorPicker)}
-              className="p-2 hover:bg-gray-100 rounded transition-colors relative"
-              title="Background Color"
-            >
-              <div className="w-5 h-5 border-2 border-gray-400 rounded" style={{ backgroundColor: selectedElement.style.backgroundColor || 'transparent' }} />
-            </button>
-            {showBgColorPicker && (
-              <div className="absolute top-full mt-2 left-12 bg-white rounded-lg shadow-xl p-3 z-50 border border-gray-200">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-sm font-medium">Background</span>
-                  <button onClick={() => setShowBgColorPicker(false)}>
-                    <X className="w-4 h-4" />
-                  </button>
-                </div>
-                <div className="grid grid-cols-5 gap-2">
-                  <button
-                    onClick={() => changeBackgroundColor('transparent')}
-                    className="w-8 h-8 rounded border-2 border-gray-300 hover:border-blue-500 transition-colors bg-white"
-                    title="Transparent"
-                  >
-                    <X className="w-full h-full text-red-500" />
-                  </button>
-                  {commonColors.map(color => (
-                    <button
-                      key={color}
-                      onClick={() => changeBackgroundColor(color)}
-                      className="w-8 h-8 rounded border-2 border-gray-300 hover:border-blue-500 transition-colors"
-                      style={{ backgroundColor: color }}
-                      title={color}
-                    />
-                  ))}
-                </div>
-                <input
-                  type="color"
-                  value={selectedElement.style.backgroundColor || '#FFFFFF'}
-                  onChange={(e) => changeBackgroundColor(e.target.value)}
-                  className="w-full mt-2 h-8 rounded cursor-pointer"
+            {/* Background Color Picker */}
+            <div className="relative">
+              <button
+                onClick={() => {
+                  setShowBgColorPicker(!showBgColorPicker);
+                  setShowColorPicker(false); // Close other picker
+                }}
+                className={`p-2 rounded transition-colors ${showBgColorPicker ? 'bg-blue-50' : 'hover:bg-gray-100'}`}
+                title="Background Color"
+              >
+                <div 
+                  className="w-5 h-5 border-2 border-gray-400 rounded" 
+                  style={{ backgroundColor: selectedElement.style.backgroundColor || 'transparent' }} 
                 />
-              </div>
-            )}
+              </button>
+              {showBgColorPicker && (
+                <div className="absolute top-full mt-2 left-0 bg-white rounded-lg shadow-xl p-3 z-50 border border-gray-200 min-w-[200px]">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-sm font-semibold text-gray-700">Background</span>
+                    <button 
+                      onClick={() => setShowBgColorPicker(false)}
+                      className="p-1 hover:bg-gray-100 rounded transition-colors"
+                    >
+                      <X className="w-4 h-4 text-gray-500" />
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-5 gap-2 mb-2">
+                    <button
+                      onClick={() => changeBackgroundColor('transparent')}
+                      className={`w-8 h-8 rounded border-2 transition-all bg-white relative ${
+                        selectedElement.style.backgroundColor === 'transparent' || !selectedElement.style.backgroundColor
+                          ? 'border-blue-500 scale-110'
+                          : 'border-gray-300 hover:border-blue-400'
+                      }`}
+                      title="Transparent"
+                    >
+                      <X className="w-full h-full text-red-500 p-1" />
+                    </button>
+                    {commonColors.map(color => (
+                      <button
+                        key={color}
+                        onClick={() => changeBackgroundColor(color)}
+                        className={`w-8 h-8 rounded border-2 transition-all ${
+                          selectedElement.style.backgroundColor === color
+                            ? 'border-blue-500 scale-110'
+                            : 'border-gray-300 hover:border-blue-400'
+                        }`}
+                        style={{ backgroundColor: color }}
+                        title={color}
+                      />
+                    ))}
+                  </div>
+                  <div className="border-t pt-2">
+                    <label className="text-xs text-gray-500 mb-1 block">Custom Color</label>
+                    <input
+                      type="color"
+                      value={selectedElement.style.backgroundColor || '#FFFFFF'}
+                      onChange={(e) => changeBackgroundColor(e.target.value)}
+                      className="w-full h-8 rounded cursor-pointer border border-gray-300"
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
         </>
       )}
@@ -409,6 +454,35 @@ const BookletFloatingToolbar: React.FC<BookletFloatingToolbarProps> = ({
             onClose={() => setShowImageSelector(false)}
             onImageSelect={handleImageSelect}
           />
+        </div>
+      )}
+
+      {/* Save and Preview Actions */}
+      {(onSave || onPreview) && (
+        <div className="flex items-center gap-1 border-r pr-2">
+          {onSave && (
+            <button
+              onClick={onSave}
+              disabled={isSaving}
+              className={`p-2 rounded transition-colors ${
+                isSaving 
+                  ? 'bg-gray-100 text-gray-400 cursor-not-allowed' 
+                  : 'hover:bg-blue-50 text-blue-600'
+              }`}
+              title={isSaving ? 'Saving...' : 'Save Changes'}
+            >
+              <Save className="w-5 h-5" />
+            </button>
+          )}
+          {onPreview && (
+            <button
+              onClick={onPreview}
+              className="p-2 hover:bg-green-50 rounded transition-colors text-green-600"
+              title="Preview & Export"
+            >
+              <Eye className="w-5 h-5" />
+            </button>
+          )}
         </div>
       )}
 

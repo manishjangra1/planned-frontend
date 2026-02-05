@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { Trash2, Copy, MoveVertical, Image as ImageIcon, Type, Lock, Unlock, AlignHorizontalDistributeCenter, AlignVerticalDistributeCenter } from 'lucide-react';
+import { Trash2, Copy, MoveVertical, Image as ImageIcon, Type, Lock, Unlock, AlignHorizontalDistributeCenter, AlignVerticalDistributeCenter, ChevronLeft, ChevronRight } from 'lucide-react';
 import { toast } from 'sonner';
 
 // Page size configurations
@@ -53,6 +53,7 @@ export interface BookletPage {
   backgroundColor?: string;
   backgroundImage?: string;
   pageNumber?: number;
+  includeInExport?: boolean; // Whether to include this page in preview/export
 }
 
 export interface BookletTemplateData {
@@ -84,7 +85,7 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
   const [isDragging, setIsDragging] = useState(false);
   const [isResizing, setIsResizing] = useState(false);
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
-  const [resizeStart, setResizeStart] = useState({ x: 0, y: 0, width: 0, height: 0 });
+  const [resizeStart, setResizeStart] = useState({ x: 0, y: 0, width: 0, height: 0, startX: 0, startY: 0 });
   const [resizeHandle, setResizeHandle] = useState<string | null>(null);
   const [hoveredElementId, setHoveredElementId] = useState<string | null>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
@@ -215,12 +216,14 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
       y: e.clientY,
       width: selectedElement.size.width,
       height: selectedElement.size.height,
+      startX: selectedElement.position.x,
+      startY: selectedElement.position.y,
     });
     
     document.body.style.cursor = `${handle}-resize`;
   };
 
-  // Handle resize - SIMPLIFIED
+  // Handle resize - FIXED
   const handleResize = (e: MouseEvent) => {
     if (!selectedElement || !resizeHandle) return;
 
@@ -229,8 +232,8 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
 
     let newWidth = resizeStart.width;
     let newHeight = resizeStart.height;
-    let newX = selectedElement.position.x;
-    let newY = selectedElement.position.y;
+    let newX = resizeStart.startX; // Use initial position
+    let newY = resizeStart.startY; // Use initial position
 
     const minWidth = 50;
     const minHeight = 30;
@@ -243,41 +246,29 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
       case 'sw':
         newWidth = Math.max(minWidth, resizeStart.width - deltaX);
         newHeight = Math.max(minHeight, resizeStart.height + deltaY);
-        if (newWidth > minWidth) {
-          newX = selectedElement.position.x + (resizeStart.width - newWidth);
-        }
+        newX = resizeStart.startX + (resizeStart.width - newWidth);
         break;
       case 'ne':
         newWidth = Math.max(minWidth, resizeStart.width + deltaX);
         newHeight = Math.max(minHeight, resizeStart.height - deltaY);
-        if (newHeight > minHeight) {
-          newY = selectedElement.position.y + (resizeStart.height - newHeight);
-        }
+        newY = resizeStart.startY + (resizeStart.height - newHeight);
         break;
       case 'nw':
         newWidth = Math.max(minWidth, resizeStart.width - deltaX);
         newHeight = Math.max(minHeight, resizeStart.height - deltaY);
-        if (newWidth > minWidth) {
-          newX = selectedElement.position.x + (resizeStart.width - newWidth);
-        }
-        if (newHeight > minHeight) {
-          newY = selectedElement.position.y + (resizeStart.height - newHeight);
-        }
+        newX = resizeStart.startX + (resizeStart.width - newWidth);
+        newY = resizeStart.startY + (resizeStart.height - newHeight);
         break;
       case 'e':
         newWidth = Math.max(minWidth, resizeStart.width + deltaX);
         break;
       case 'w':
         newWidth = Math.max(minWidth, resizeStart.width - deltaX);
-        if (newWidth > minWidth) {
-          newX = selectedElement.position.x + (resizeStart.width - newWidth);
-        }
+        newX = resizeStart.startX + (resizeStart.width - newWidth);
         break;
       case 'n':
         newHeight = Math.max(minHeight, resizeStart.height - deltaY);
-        if (newHeight > minHeight) {
-          newY = selectedElement.position.y + (resizeStart.height - newHeight);
-        }
+        newY = resizeStart.startY + (resizeStart.height - newHeight);
         break;
       case 's':
         newHeight = Math.max(minHeight, resizeStart.height + deltaY);
@@ -490,7 +481,7 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
             style={{
               width: '100%',
               height: '100%',
-              objectFit: 'contain',
+              objectFit: 'cover',
               pointerEvents: 'none',
               userSelect: 'none',
             }}
@@ -602,7 +593,7 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
   };
 
   return (
-    <div className="flex flex-col items-center w-full h-full overflow-auto bg-gradient-to-br from-gray-50 to-gray-100 p-8">
+    <div className="flex flex-col items-center w-full h-full overflow-auto bg-gradient-to-br from-gray-50 to-gray-100 p-8 relative">
       {/* Canvas */}
       <div
         ref={canvasRef}
@@ -643,6 +634,44 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
         <div className="absolute top-4 left-4 bg-gradient-to-r from-purple-600 to-purple-700 text-white px-4 py-2 rounded-lg shadow-lg text-sm font-medium capitalize">
           {currentPage?.type} Page
         </div>
+
+        {/* Left Navigation Arrow - Middle of sheet */}
+        <button
+          onClick={() => {
+            if (currentPageIndex > 0) {
+              onPageChange(currentPageIndex - 1);
+              toast.success(`Navigated to page ${currentPageIndex}`);
+            }
+          }}
+          disabled={currentPageIndex === 0}
+          className={`absolute -left-16 top-1/2 -translate-y-1/2 p-3 rounded-full shadow-xl transition-all z-10 ${
+            currentPageIndex === 0
+              ? 'bg-gray-300 text-gray-500 cursor-not-allowed opacity-50'
+              : 'bg-white text-gray-800 hover:bg-blue-500 hover:text-white hover:scale-110 hover:shadow-2xl'
+          }`}
+          title={currentPageIndex === 0 ? 'First page' : 'Previous page'}
+        >
+          <ChevronLeft className="w-6 h-6" />
+        </button>
+
+        {/* Right Navigation Arrow - Middle of sheet */}
+        <button
+          onClick={() => {
+            if (currentPageIndex < data.pages.length - 1) {
+              onPageChange(currentPageIndex + 1);
+              toast.success(`Navigated to page ${currentPageIndex + 2}`);
+            }
+          }}
+          disabled={currentPageIndex === data.pages.length - 1}
+          className={`absolute -right-16 top-1/2 -translate-y-1/2 p-3 rounded-full shadow-xl transition-all z-10 ${
+            currentPageIndex === data.pages.length - 1
+              ? 'bg-gray-300 text-gray-500 cursor-not-allowed opacity-50'
+              : 'bg-white text-gray-800 hover:bg-blue-500 hover:text-white hover:scale-110 hover:shadow-2xl'
+          }`}
+          title={currentPageIndex === data.pages.length - 1 ? 'Last page' : 'Next page'}
+        >
+          <ChevronRight className="w-6 h-6" />
+        </button>
 
         {/* Elements */}
         <div style={{ transform: `scale(${zoom})`, transformOrigin: 'top left', width: pageSize.pixelWidth, height: pageSize.pixelHeight }}>

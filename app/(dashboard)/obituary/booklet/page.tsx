@@ -363,6 +363,9 @@ const BookletObituaryPage = () => {
           onAddElement={addElement}
           onAddGraphic={handleSelectGraphic}
           onPageSizeChange={handlePageSizeChange}
+          onSave={saveBooklet}
+          onPreview={() => setShowPreview(true)}
+          isSaving={isSaving}
         />
       </div>
 

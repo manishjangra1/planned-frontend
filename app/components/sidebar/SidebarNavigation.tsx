@@ -38,7 +38,6 @@ const SidebarNavigation: React.FC<SidebarNavigationProps> = ({
   const { status } = usePackageFeatures(new URLSearchParams(typeof window !== 'undefined' ? window.location.search : '').get('userId') || undefined);
   // Redirect if user has no active plan
   const pathname = usePathname();
-  console.log("User plan:", userPlan);
 
   useEffect(() => {
     // Don't run until userRole is loaded

@@ -52,8 +52,6 @@ export const getSidebarItemsByRole = (
   hasActivePlan?: boolean,
   permissions?: string[]
 ): SidebarItem[] => {
-  console.log("getSidebarItemsByRole - Role:", role, "Plan:", userPlan, "Has Active Plan:", hasActivePlan);
-
   const normalizedRole = role?.toLowerCase();
 
   switch (normalizedRole) {

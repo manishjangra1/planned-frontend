@@ -82,8 +82,6 @@ export const useSidebar = (setShowLogoutDialog: (show: boolean) => void) => {
 
   // Get display items based on role and plan
   const displayItems = useMemo(() => {
-    console.log("User plan:", userPlan);
-    console.log("Has active plan:", hasActivePlan);
     const userRoleStr = typeof userInfo?.role === 'string' ? userInfo?.role : userInfo?.role?.name;
 
     // Combine role-based permissions and direct user permissions

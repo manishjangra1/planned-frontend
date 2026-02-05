@@ -1,6 +1,8 @@
 'use client';
-import React, { useState } from 'react';
-import { Music, Play, Pause, Volume2, VolumeX, Trash2 } from 'lucide-react'; // Assuming you're using lucide-react for icons
+import React, { useState, useRef } from 'react';
+import { Play, Pause, Volume2, VolumeX, Trash2 } from 'lucide-react';
+import Lottie, { LottieRefCurrentProps } from 'lottie-react';
+import audioWaveAnimation from '@/public/animations/audio-wave.json';
 import PlatformBranding from '@/app/components/common/PlatformBranding';
 import { formatDate } from '@/app/utils/helpers';
 
@@ -25,6 +27,7 @@ const formatFileSize = (bytes: any) => {
 };
 
 const AudioPlayer = ({ item, onEdit, onDelete, isPlaying = false, className, isDetail = true, showBranding = false, currentPlayingId, onPlay }: any) => {
+  const lottieRef = useRef<LottieRefCurrentProps>(null);
   const [audioStates, setAudioStates] = useState({
     [item._id]: {
       isPlaying: isPlaying || false,
@@ -33,6 +36,17 @@ const AudioPlayer = ({ item, onEdit, onDelete, isPlaying = false, className, isD
       duration: 0,
     },
   });
+
+  // Control Lottie animation based on play state
+  React.useEffect(() => {
+    if (lottieRef.current) {
+      if (audioStates[item._id]?.isPlaying) {
+        lottieRef.current.play();
+      } else {
+        lottieRef.current.pause();
+      }
+    }
+  }, [audioStates[item._id]?.isPlaying, item._id]);
 
   const handleDeleteClick = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -72,10 +86,16 @@ const AudioPlayer = ({ item, onEdit, onDelete, isPlaying = false, className, isD
 
       {/* Audio Player Preview Area - Matching Image/Video card height */}
       <div className="h-32 sm:h-40 lg:h-48 bg-gradient-to-br from-purple-200 to-indigo-200 flex flex-col items-center justify-between p-4 relative">
-        {/* Default Audio Icon/Visual */}
+        {/* Audio Waveform Lottie Animation */}
         <div className="flex-1 flex items-center justify-center">
-          <div className="w-16 h-16 sm:w-20 sm:h-20 lg:w-24 lg:h-24 bg-white/30 backdrop-blur-sm rounded-full flex items-center justify-center shadow-lg">
-            <Music className="w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 text-purple-700" />
+          <div className="w-20 h-16 sm:w-24 sm:h-20 lg:w-28 lg:h-24">
+            <Lottie
+              lottieRef={lottieRef}
+              animationData={audioWaveAnimation}
+              loop={true}
+              autoplay={false}
+              style={{ width: '100%', height: '100%' }}
+            />
           </div>
         </div>
 

@@ -21,7 +21,8 @@ import {
     Button,
     Switch,
     Menu,
-    SelectChangeEvent
+    SelectChangeEvent,
+    InputAdornment
 } from '@mui/material';
 import appServiceInstance from '@/app/services/AppServices';
 import { ExternalLink, LoaderCircle, RefreshCcw, Eye, Check, X, ChevronDown, Users, UserCheck, Calendar, Mail, Phone, CreditCard, AlertCircle, CheckCircle, Package, TrendingUp, Filter, Search, Shield, Hash } from 'lucide-react';
@@ -98,18 +99,18 @@ const UserManagementPage = () => {
         from: '',
         to: '',
         planType: '',
-        role: '6835b5f2b15cc8f165d996d8' 
+        role: 'legacy_creator'
     });
 
     // State for AlertDialog for trusted contact removal
     const [openAlertDialog, setOpenAlertDialog] = useState(false);
     const [contactIdToRemove, setContactIdToRemove] = useState<string | null>(null);
-    const [isRemovingTrustee, setIsRemovingTrustee] = useState<string | null>(null); 
+    const [isRemovingTrustee, setIsRemovingTrustee] = useState<string | null>(null);
 
     const handleClose = () => {
         setAnchorEl(null);
     };
- 
+
     const handleMenuItemClick = (userId: string, type: string) => {
         window.open(`/admin-preview/obituary?userId=${userId}&type=${type}`, '_blank');
         handleClose();
@@ -237,8 +238,8 @@ const UserManagementPage = () => {
 
     // --- Pagination and Search Handlers ---
     const handleRowsPerPageChange = (event: SelectChangeEvent<string>) => {
-      const value = parseInt(event.target.value, 10); // safely convert to number
-      setParams((prev) => ({ ...prev, limit: value }));
+        const value = parseInt(event.target.value, 10); // safely convert to number
+        setParams((prev) => ({ ...prev, limit: value }));
     };
 
     const handleSearchChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -260,7 +261,7 @@ const UserManagementPage = () => {
 
     return (
         <div className='md:py-2 pb-2 mb-5'>
-            <Box className="grid"> 
+            <Box className="grid">
                 {/* Enhanced Header */}
                 <div className="bg-white rounded-xl p-6 mb-6 shadow-sm border border-gray-200">
                     <div className="flex gap-3 flex-wrap justify-between items-center">
@@ -296,7 +297,7 @@ const UserManagementPage = () => {
                             </div>
                         </div>
                     </div>
-                    
+
                     <div className="bg-white rounded-xl border border-gray-200 p-5 hover:shadow-lg transition-all">
                         <div className="flex items-center justify-between">
                             <div>
@@ -311,7 +312,7 @@ const UserManagementPage = () => {
                             </div>
                         </div>
                     </div>
-                    
+
                     <div className="bg-white rounded-xl border border-gray-200 p-5 hover:shadow-lg transition-all">
                         <div className="flex items-center justify-between">
                             <div>
@@ -326,7 +327,7 @@ const UserManagementPage = () => {
                             </div>
                         </div>
                     </div>
-                    
+
                     <div className="bg-white rounded-xl border border-gray-200 p-5 hover:shadow-lg transition-all">
                         <div className="flex items-center justify-between">
                             <div>
@@ -348,99 +349,102 @@ const UserManagementPage = () => {
                         <Filter className="w-4 h-4" />
                         Filter Users
                     </Typography>
-                    <div className='gap-3 flex'>
-                        {/* Filters */}
-                        <Box sx={{ display: 'flex', gap: 2, alignItems: 'center', flexWrap: 'wrap' }}>
-                            <TextField
-                                placeholder="Search users..."
-                                value={params.search}
-                                onChange={handleSearchChange}
-                                size="small"
-                                InputProps={{
-                                    startAdornment: (
-                                        <Search className="w-4 h-4 text-gray-400 mr-2" />
-                                    ),
-                                    className: "rounded-lg"
-                                }}
-                                sx={{ 
-                                    minWidth: 250,
-                                    '& .MuiOutlinedInput-root': {
-                                        '&:hover fieldset': {
-                                            borderColor: '#5B4C9C',
-                                        },
-                                    }
-                                }}
-                            />
-                            
-                            {/* Date From Filter */}
-                            <TextField
-                                label="From Date"
-                                type="date"
-                                value={params.from}
-                                onChange={(e) => setParams(prev => ({ ...prev, from: e.target.value, page: 1 }))}
-                                size="small"
-                                InputLabelProps={{ shrink: true }}
-                                sx={{ minWidth: 150 }}
-                            />
-                            
-                            {/* Date To Filter */}
-                            <TextField
-                                label="To Date"
-                                type="date"
-                                value={params.to || new Date().toISOString().split('T')[0] }
-                                onChange={(e) => setParams(prev => ({ ...prev, to: e.target.value, page: 1 }))}
-                                size="small"
-                                InputLabelProps={{ shrink: true }}
-                                sx={{ minWidth: 150 }}
-                            />
-                            
-                            {/* Plan Type Filter */}
-                            <FormControl size="small" sx={{ minWidth: 150 }}>
-                                <InputLabel>Plan Type</InputLabel>
-                                <Select
-                                    value={params.planType}
-                                    onChange={(e) => setParams(prev => ({ ...prev, planType: e.target.value, page: 1 }))}
-                                    label="Plan Type"
-                                >
-                                    <MenuItem value="">All Plans</MenuItem>
-                                    <MenuItem value="Basic">Basic</MenuItem>
-                                    <MenuItem value="Tier One">Tier One</MenuItem>
-                                    <MenuItem value="Tier Two">Tier Two</MenuItem>
-                                    <MenuItem value="Tier Three">Tier Three</MenuItem>
-                                    <MenuItem value="Tier Four">Tier Four</MenuItem>
-                                </Select>
-                            </FormControl>
-                            
-                            <FormControl size="small" sx={{ minWidth: 120 }}>
-                                <InputLabel>Rows per page</InputLabel>
-                                <Select
-                                    value={params.limit.toString()}
-                                    onChange={handleRowsPerPageChange}
-                                    label="Rows per page"
-                                >
-                                    <MenuItem value={'10'}>10</MenuItem>
-                                    <MenuItem value={'25'}>25</MenuItem>
-                                    <MenuItem value={'50'}>50</MenuItem>
-                                </Select>
-                            </FormControl>
-                            
-                            {/* Clear Filters Button */}
+                    {/* Filters */}
+                    <Box sx={{ display: 'flex', gap: 2, alignItems: 'center', flexWrap: 'wrap' }}>
+                        <TextField
+                            placeholder="Search users..."
+                            value={params.search}
+                            onChange={handleSearchChange}
+                            size="small"
+                            InputProps={{
+                                startAdornment: (
+                                    <InputAdornment position="start">
+                                        <Search className="w-4 h-4 text-gray-400" />
+                                    </InputAdornment>
+                                ),
+                                className: "rounded-lg"
+                            }}
+                            sx={{
+                                minWidth: 250,
+                                '& .MuiOutlinedInput-root': {
+                                    '&:hover fieldset': {
+                                        borderColor: '#5B4C9C',
+                                    },
+                                }
+                            }}
+                        />
+
+                        {/* Date From Filter */}
+                        <TextField
+                            label="From Date"
+                            type="date"
+                            value={params.from}
+                            onChange={(e) => setParams(prev => ({ ...prev, from: e.target.value, page: 1 }))}
+                            size="small"
+                            InputLabelProps={{ shrink: true }}
+                            sx={{ minWidth: 150 }}
+                        />
+
+                        {/* Date To Filter */}
+                        <TextField
+                            label="To Date"
+                            type="date"
+                            value={params.to || new Date().toISOString().split('T')[0]}
+                            onChange={(e) => setParams(prev => ({ ...prev, to: e.target.value, page: 1 }))}
+                            size="small"
+                            InputLabelProps={{ shrink: true }}
+                            sx={{ minWidth: 150 }}
+                        />
+
+                        {/* Plan Type Filter */}
+                        <FormControl size="small" sx={{ minWidth: 150 }}>
+                            <InputLabel>Plan Type</InputLabel>
+                            <Select
+                                value={params.planType}
+                                onChange={(e) => setParams(prev => ({ ...prev, planType: e.target.value, page: 1 }))}
+                                label="Plan Type"
+                            >
+                                <MenuItem value="">All Plans</MenuItem>
+                                <MenuItem value="No Plan">No Plan</MenuItem>
+                                <MenuItem value="Basic">Basic</MenuItem>
+                                <MenuItem value="Tier One">Tier One</MenuItem>
+                                <MenuItem value="Tier Two">Tier Two</MenuItem>
+                                <MenuItem value="Tier Three">Tier Three</MenuItem>
+                                <MenuItem value="Tier Four">Tier Four</MenuItem>
+                            </Select>
+                        </FormControl>
+
+                        <FormControl size="small" sx={{ minWidth: 120 }}>
+                            <InputLabel>Rows per page</InputLabel>
+                            <Select
+                                value={params.limit.toString()}
+                                onChange={handleRowsPerPageChange}
+                                label="Rows per page"
+                            >
+                                <MenuItem value={'10'}>10</MenuItem>
+                                <MenuItem value={'25'}>25</MenuItem>
+                                <MenuItem value={'50'}>50</MenuItem>
+                            </Select>
+                        </FormControl>
+
+                        {/* Clear Filters Button */}
+                        {(params.search || params.from || params.to || params.planType) && (
                             <button
-                                onClick={() => setParams(prev => ({ 
-                                    ...prev, 
-                                    from: '', 
-                                    to: '', 
-                                    planType: '', 
-                                    search: '', 
-                                    page: 1 
+                                onClick={() => setParams(prev => ({
+                                    ...prev,
+                                    from: '',
+                                    to: '',
+                                    planType: '',
+                                    search: '',
+                                    page: 1
                                 }))}
                                 className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg font-medium hover:bg-gray-200 transition-all duration-300 flex items-center gap-2"
                             >
                                 <X className="w-4 h-4" />
                                 Clear
                             </button>
-                        </Box>
-                    </div>
+                        )}
+                    </Box>
                 </Paper>
 
                 {/* Error Display */}
@@ -477,9 +481,9 @@ const UserManagementPage = () => {
                                     </TableCell>
                                 </TableRow>
                             ) : (
-                                users.map((user:any, index) => (
-                                    <TableRow 
-                                        key={user.id} 
+                                users.map((user: any, index) => (
+                                    <TableRow
+                                        key={user.id}
                                         className="hover:bg-purple-50/30 transition-all duration-300 border-b border-gray-100 group"
                                     >
                                         <TableCell className="!py-4">
@@ -490,13 +494,13 @@ const UserManagementPage = () => {
                                         <TableCell className="!py-4">
                                             <div className="flex items-center gap-3">
                                                 <div className="w-11 h-11 rounded-full bg-gradient-to-br from-[#5B4C9C] to-[#7B6BA8] flex items-center justify-center text-white font-medium text-sm">
-                                                    {user.name?.split(' ').map((n:string) => n[0]).join('').toUpperCase().slice(0, 2) || 'LC'}
+                                                    {user.name?.split(' ').map((n: string) => n[0]).join('').toUpperCase().slice(0, 2) || 'LC'}
                                                 </div>
                                                 <div>
                                                     <div className="font-semibold text-gray-800 text-sm">{user.name}</div>
                                                     <div className="text-xs text-gray-500">{user.email}</div>
                                                     <div className="flex items-center gap-3 mt-1">
-                                                        <button 
+                                                        <button
                                                             onClick={() => { setOpenProfileListing(true); setSelectedUserForProfile(user); }}
                                                             className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#5B4C9C]/10 text-[#5B4C9C] rounded-md text-xs font-semibold hover:bg-[#5B4C9C] hover:text-white transition-all duration-200"
                                                         >
@@ -510,14 +514,13 @@ const UserManagementPage = () => {
                                         </TableCell>
                                         <TableCell className="!py-4">
                                             <div className="flex flex-col gap-1">
-                                                <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold ${
-                                                    user?.plan?.activePlan?.name === 'Tier Four' ? 'bg-purple-100 text-purple-700' :
+                                                <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold ${user?.plan?.activePlan?.name === 'Tier Four' ? 'bg-purple-100 text-purple-700' :
                                                     user?.plan?.activePlan?.name === 'Tier Three' ? 'bg-amber-100 text-amber-700' :
-                                                    user?.plan?.activePlan?.name === 'Tier Two' ? 'bg-purple-100 text-purple-700' :
-                                                    user?.plan?.activePlan?.name === 'Tier One' ? 'bg-pink-100 text-pink-700' :
-                                                    user?.plan?.activePlan?.name === 'Basic' ? 'bg-gray-100 text-gray-700' :
-                                                    'bg-gray-100 text-gray-600'
-                                                }`}>
+                                                        user?.plan?.activePlan?.name === 'Tier Two' ? 'bg-purple-100 text-purple-700' :
+                                                            user?.plan?.activePlan?.name === 'Tier One' ? 'bg-pink-100 text-pink-700' :
+                                                                user?.plan?.activePlan?.name === 'Basic' ? 'bg-gray-100 text-gray-700' :
+                                                                    'bg-gray-100 text-gray-600'
+                                                    }`}>
                                                     <Package className="w-3 h-3" />
                                                     {user?.plan?.activePlan?.name || 'No Plan'}
                                                 </span>
@@ -530,9 +533,8 @@ const UserManagementPage = () => {
                                         </TableCell>
                                         <TableCell className="!py-4">
                                             <div className="flex justify-center">
-                                                <div className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold ${
-                                                    user.isProfilePublished ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'
-                                                }`}>
+                                                <div className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold ${user.isProfilePublished ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'
+                                                    }`}>
                                                     {user.isProfilePublished ? (
                                                         <>
                                                             <CheckCircle className="w-3.5 h-3.5" />
@@ -549,9 +551,8 @@ const UserManagementPage = () => {
                                         </TableCell>
                                         <TableCell className="!py-4">
                                             <div className="flex justify-center items-center gap-2">
-                                                <div className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold ${
-                                                    user.isActive ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'
-                                                }`}>
+                                                <div className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold ${user.isActive ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'
+                                                    }`}>
                                                     {user.isActive ? (
                                                         <>
                                                             <CheckCircle className="w-3.5 h-3.5" />
@@ -598,40 +599,40 @@ const UserManagementPage = () => {
                                             <div className='flex gap-2 justify-center items-center'>
 
                                                 <div className='flex justify-center items-center'>
-                                                { user?.obituaryTypes?.length > 0 ? (
-                                                    <Box
-                                                        sx={{
-                                                            background: 'linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%)',
-                                                            cursor: 'pointer',
-                                                            padding: '4px 8px',
-                                                            borderRadius: 3,
-                                                            border: '1px solid #93c5fd',
-                                                            transition: 'all 0.2s ease-in-out',
-                                                            '&:hover': {
-                                                                transform: 'translateY(-2px)',
-                                                                boxShadow: '0 4px 12px rgba(59, 130, 246, 0.3)',
-                                                                background: 'linear-gradient(135deg, #bfdbfe 0%, #93c5fd 100%)'
-                                                            },
-                                                            display: { xs: 'none', md: 'block' }
-                                                        }}
-                                                        onClick={(e) => {
-                                                            setAnchorEl(e.currentTarget);
-                                                            setSelectedUser(user.id); // Set which user's dropdown is active
-                                                        }}
-                                                    >
-                                                        <Typography
+                                                    {user?.obituaryTypes?.length > 0 ? (
+                                                        <Box
                                                             sx={{
-                                                                fontSize: '0.75rem',
-                                                                fontWeight: 600,
-                                                                color: '#1d4ed8',
-                                                                display: 'flex',
-                                                                alignItems: 'center',
-                                                                gap: 0.5
+                                                                background: 'linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%)',
+                                                                cursor: 'pointer',
+                                                                padding: '4px 8px',
+                                                                borderRadius: 3,
+                                                                border: '1px solid #93c5fd',
+                                                                transition: 'all 0.2s ease-in-out',
+                                                                '&:hover': {
+                                                                    transform: 'translateY(-2px)',
+                                                                    boxShadow: '0 4px 12px rgba(59, 130, 246, 0.3)',
+                                                                    background: 'linear-gradient(135deg, #bfdbfe 0%, #93c5fd 100%)'
+                                                                },
+                                                                display: { xs: 'none', md: 'block' }
+                                                            }}
+                                                            onClick={(e) => {
+                                                                setAnchorEl(e.currentTarget);
+                                                                setSelectedUser(user.id); // Set which user's dropdown is active
                                                             }}
                                                         >
-                                                            Obituaries <ChevronDown />
-                                                        </Typography>
-                                                    </Box> ) : <div className='bg-gray-200 rounded-3xl px-4 py-2'>no obituary</div> }
+                                                            <Typography
+                                                                sx={{
+                                                                    fontSize: '0.75rem',
+                                                                    fontWeight: 600,
+                                                                    color: '#1d4ed8',
+                                                                    display: 'flex',
+                                                                    alignItems: 'center',
+                                                                    gap: 0.5
+                                                                }}
+                                                            >
+                                                                Obituaries <ChevronDown />
+                                                            </Typography>
+                                                        </Box>) : <div className='bg-gray-200 rounded-3xl px-4 py-2'>no obituary</div>}
 
                                                     {/* Dropdown Menu */}
                                                     <Menu
@@ -658,7 +659,7 @@ const UserManagementPage = () => {
                                                         ))}
                                                     </Menu>
                                                 </div>
-                                                <button 
+                                                <button
                                                     className="px-3 py-1.5 bg-gradient-to-r from-[#5B4C9C] to-[#7B6BA8] text-white rounded-lg text-xs font-medium flex items-center gap-1.5 hover:shadow-lg transition-all duration-200"
                                                     onClick={() => window.open(`/admin-preview/${user.id}`, '_blank')}
                                                 >
@@ -684,15 +685,14 @@ const UserManagementPage = () => {
                             <button
                                 onClick={handlePrevPage}
                                 disabled={!pagination.hasPrevPage || loading}
-                                className={`px-4 py-2 rounded-lg font-medium transition-all ${
-                                    !pagination.hasPrevPage || loading
-                                        ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
-                                        : 'bg-white border border-[#5B4C9C]/20 text-[#5B4C9C] hover:bg-[#5B4C9C]/5'
-                                }`}
+                                className={`px-4 py-2 rounded-lg font-medium transition-all ${!pagination.hasPrevPage || loading
+                                    ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                                    : 'bg-white border border-[#5B4C9C]/20 text-[#5B4C9C] hover:bg-[#5B4C9C]/5'
+                                    }`}
                             >
                                 Previous
                             </button>
-                            
+
                             <div className="flex items-center gap-2">
                                 <span className="text-sm text-gray-600">Page</span>
                                 <span className="px-3 py-1 bg-gradient-to-r from-[#5B4C9C] to-[#7B6BA8] text-white rounded-md font-semibold text-sm">
@@ -700,15 +700,14 @@ const UserManagementPage = () => {
                                 </span>
                                 <span className="text-sm text-gray-600">of {pagination.totalPages}</span>
                             </div>
-                            
+
                             <button
                                 onClick={handleNextPage}
                                 disabled={!pagination.hasNextPage || loading}
-                                className={`px-4 py-2 rounded-lg font-medium transition-all ${
-                                    !pagination.hasNextPage || loading
-                                        ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
-                                        : 'bg-white border border-[#5B4C9C]/20 text-[#5B4C9C] hover:bg-[#5B4C9C]/5'
-                                }`}
+                                className={`px-4 py-2 rounded-lg font-medium transition-all ${!pagination.hasNextPage || loading
+                                    ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                                    : 'bg-white border border-[#5B4C9C]/20 text-[#5B4C9C] hover:bg-[#5B4C9C]/5'
+                                    }`}
                             >
                                 Next
                             </button>

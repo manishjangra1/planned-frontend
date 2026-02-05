@@ -30,6 +30,7 @@ export default function TrackedPDFDownload({ data, type }: TrackedPDFDownloadPro
 
     useEffect(() => {
         setToken(getCookie("token"));
+        // Restore subscription check so download limits are enforced
         checkDownloadStatus();
     }, []);
 
@@ -57,15 +58,12 @@ export default function TrackedPDFDownload({ data, type }: TrackedPDFDownloadPro
     const trackDownload = async () => {
         if (!token) return false; // no token yet
         try {
-            // const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:8080";
             const baseUrl = process.env.NEXT_PUBLIC_API_URL || '';
             const response = await fetch(`${baseUrl}/subscription/track-download`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
-                    // Authorization: `Bearer ${localStorage.getItem("token")}`,
                     Authorization: `Bearer ${token}`,
-
                 },
                 body: JSON.stringify({
                     contentType: type === "trifold" ? "trifold_pdf" : "booklet_pdf",
@@ -81,7 +79,7 @@ export default function TrackedPDFDownload({ data, type }: TrackedPDFDownloadPro
             const result = await response.json();
 
             setDownloadCount(result.data.downloadCount);
-            setRemainingDownloads(result.data.remainingDownloads); // 👈 update here
+            setRemainingDownloads(result.data.remainingDownloads);
             setCanDownload(result.data.remainingDownloads > 0);
 
             return true;
@@ -94,6 +92,7 @@ export default function TrackedPDFDownload({ data, type }: TrackedPDFDownloadPro
                 );
                 return false;
             }
+            // Continue with download even if tracking fails
             return true;
         }
     };
@@ -162,6 +161,7 @@ export default function TrackedPDFDownload({ data, type }: TrackedPDFDownloadPro
     // };
 
     const handleDownload = async () => {
+        // Restore limit check so the button respects subscription limits
         if (!canDownload) {
             toast.error(`Download limit reached. You have used ${downloadLimit} of ${downloadLimit} downloads. Please upgrade your package for more downloads.`);
             return;
@@ -184,7 +184,7 @@ export default function TrackedPDFDownload({ data, type }: TrackedPDFDownloadPro
             }
 
             toast.success('PDF download started. Please check your downloads folder.');
-            
+
             // Refresh download status
             await checkDownloadStatus();
         } catch (error) {
@@ -196,157 +196,115 @@ export default function TrackedPDFDownload({ data, type }: TrackedPDFDownloadPro
     };
 
     const downloadTrifold = async () => {
-        // Get the content from current page
-        const outsidePanel = document.querySelector('.trifold-outside-panel');
-        const insidePanel = document.querySelector('.trifold-inside-panel');
-        
+        // Use html2canvas + jsPDF to capture the trifold panels onto a large
+        // A1 landscape sheet so printed text is physically bigger.
+        const [html2canvasModule, jsPDFModule] = await Promise.all([
+            import('html2canvas'),
+            import('jspdf')
+        ]);
+
+        const html2canvas = html2canvasModule.default;
+        const jsPDF = jsPDFModule.default;
+
+        const outsidePanel = document.querySelector('.trifold-outside-panel') as HTMLElement | null;
+        const insidePanel = document.querySelector('.trifold-inside-panel') as HTMLElement | null;
+
         if (!outsidePanel || !insidePanel) {
-            throw new Error('Content not found');
+            throw new Error('Could not find trifold content to export. Please refresh the page and try again.');
         }
 
-        // Create a blob with the HTML content
-        const htmlContent = `
-            <!DOCTYPE html>
-            <html>
-            <head>
-                <title>${data?.content?.page1?.section3?.name || 'Memorial'} - Trifold</title>
-                <style>
-                    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Open+Sans:wght@300;400;600&display=swap');
-                    
-                    @page {
-                        size: 11in 8.5in landscape;
-                        margin: 0;
-                    }
-                    
-                    body {
-                        margin: 0;
-                        padding: 0;
-                        font-family: 'Open Sans', sans-serif;
-                        -webkit-print-color-adjust: exact;
-                        print-color-adjust: exact;
-                    }
-                    
-                    .page {
-                        width: 11in;
-                        height: 8.5in;
-                        max-height: 8.5in;
-                        page-break-after: always;
-                        page-break-inside: avoid;
-                        position: relative;
-                        overflow: hidden;
-                    }
-                    
-                    .page:last-child {
-                        page-break-after: avoid;
-                    }
-                    
-                    .no-print {
-                        display: none !important;
-                    }
-                    
-                    img {
-                        max-width: 100%;
-                        height: auto;
-                        page-break-inside: avoid;
-                        break-inside: avoid;
-                    }
-                    
-                    /* Prevent content from breaking across pages */
-                    .print-container {
-                        page-break-inside: avoid !important;
-                        break-inside: avoid !important;
-                        width: 11in !important;
-                        height: 8.5in !important;
-                        margin: 0 !important;
-                        padding: 0 !important;
-                        overflow: hidden !important;
-                    }
-                    
-                    /* Ensure trifold panels stay together */
-                    .trifold-outside-panel,
-                    .trifold-inside-panel {
-                        page-break-inside: avoid !important;
-                        break-inside: avoid !important;
-                        width: 11in !important;
-                        height: 8.5in !important;
-                        overflow: hidden !important;
-                    }
-                    
-                    /* Prevent grid layouts from breaking */
-                    [style*="grid"] {
-                        page-break-inside: avoid !important;
-                        break-inside: avoid !important;
-                    }
-                    
-                    /* Ensure all content sections stay together */
-                    div[style*="padding"] {
-                        page-break-inside: avoid !important;
-                        break-inside: avoid !important;
-                    }
-                    
-                    /* Prevent text blocks from breaking */
-                    h1, h2, h3, h4, h5, h6, p {
-                        page-break-inside: avoid !important;
-                        break-inside: avoid !important;
-                    }
-                    
-                    /* Ensure QR codes and images stay together */
-                    .text-center,
-                    [class*="text-center"] {
-                        page-break-inside: avoid !important;
-                        break-inside: avoid !important;
-                    }
+        // Create PDF: A2, landscape, millimetres (larger than A3/A4, smaller than A1)
+        const pdf = new jsPDF({
+            orientation: 'landscape',
+            unit: 'mm',
+            format: 'a2',
+        });
 
-                    /* Preserve all inline styles */
-                    ${Array.from(document.styleSheets)
-                        .filter(sheet => {
-                            try {
-                                return sheet.cssRules;
-                            } catch (e) {
-                                return false;
-                            }
-                        })
-                        .map(sheet => {
-                            try {
-                                return Array.from(sheet.cssRules).map(rule => rule.cssText).join('\n');
-                            } catch (e) {
-                                return '';
-                            }
-                        })
-                        .join('\n')
-                    }
-                </style>
-            </head>
-            <body>
-                <div class="page">
-                    ${outsidePanel.outerHTML}
-                </div>
-                <div class="page">
-                    ${insidePanel.outerHTML}
-                </div>
-                <script>
-                    window.onload = function() {
-                        setTimeout(function() {
-                            window.print();
-                            setTimeout(function() {
-                                window.close();
-                            }, 100);
-                        }, 1000);
-                    }
-                </script>
-            </body>
-            </html>
-        `;
+        // Helper to add a canvas to the PDF without cropping, preserving aspect ratio
+        const addCanvasToPdf = (canvas: HTMLCanvasElement, isFirstPage: boolean) => {
+            const pageWidth = pdf.internal.pageSize.getWidth();   // in mm
+            const pageHeight = pdf.internal.pageSize.getHeight(); // in mm
 
-        // Create a blob and download
-        const blob = new Blob([htmlContent], { type: 'text/html' });
-        const url = URL.createObjectURL(blob);
-        
-        // Open in new window for printing/saving as PDF
-        const printWindow = window.open(url, '_blank');
-        if (!printWindow) {
-            throw new Error('Please allow popups to download the PDF');
-        }
+            const imgAspect = canvas.width / canvas.height;
+            const pageAspect = pageWidth / pageHeight;
+
+            let renderWidth: number;
+            let renderHeight: number;
+
+            if (imgAspect > pageAspect) {
+                // Image is relatively wider than the page: fit by width
+                renderWidth = pageWidth;
+                renderHeight = pageWidth / imgAspect;
+            } else {
+                // Image is relatively taller than the page: fit by height
+                renderHeight = pageHeight;
+                renderWidth = pageHeight * imgAspect;
+            }
+
+            const x = (pageWidth - renderWidth) / 2;
+            const y = (pageHeight - renderHeight) / 2;
+
+            const imgData = canvas.toDataURL('image/jpeg', 0.95);
+            if (!isFirstPage) {
+                pdf.addPage();
+            }
+            pdf.addImage(imgData, 'JPEG', x, y, renderWidth, renderHeight);
+        };
+
+        const commonCaptureOptions = {
+            scale: 2,
+            useCORS: true,
+            allowTaint: true,
+            logging: false,
+            backgroundColor: '#ffffff',
+            scrollX: 0,
+            scrollY: 0,
+            onclone: (clonedDoc: Document) => {
+                const images = clonedDoc.querySelectorAll('img');
+                images.forEach((img) => {
+                    (img as HTMLImageElement).style.display = 'block';
+                });
+                
+                // Convert all colors to computed RGB values for PDF compatibility
+                // This fixes the "oklch" unsupported color function error
+                const clonedElements = Array.from(clonedDoc.querySelectorAll('*'));
+                const originalElements = Array.from(document.querySelectorAll('*'));
+                
+                clonedElements.forEach((clonedEl, index) => {
+                    if (index < originalElements.length) {
+                        const originalEl = originalElements[index];
+                        const computedStyle = window.getComputedStyle(originalEl);
+                        const clonedElement = clonedEl as HTMLElement;
+                        
+                        // Force computed colors (converts oklch to rgb)
+                        if (computedStyle.backgroundColor && computedStyle.backgroundColor !== 'rgba(0, 0, 0, 0)') {
+                            clonedElement.style.backgroundColor = computedStyle.backgroundColor;
+                        }
+                        
+                        if (computedStyle.color) {
+                            clonedElement.style.color = computedStyle.color;
+                        }
+                        
+                        if (computedStyle.borderColor && computedStyle.borderColor !== 'rgb(0, 0, 0)') {
+                            clonedElement.style.borderColor = computedStyle.borderColor;
+                        }
+                    }
+                });
+            },
+        } as const;
+
+        // Capture outside panel at its natural size
+        const canvasOutside = await html2canvas(outsidePanel, commonCaptureOptions);
+        addCanvasToPdf(canvasOutside, true);
+
+        // Capture inside panel
+        const canvasInside = await html2canvas(insidePanel, commonCaptureOptions);
+        addCanvasToPdf(canvasInside, false);
+
+        const deceasedName = data?.content?.page1?.section3?.name || 'Memorial';
+        const fileName = `${deceasedName.replace(/\s+/g, '_')}_Trifold.pdf`;
+
+        pdf.save(fileName);
     };
 
     const downloadBooklet = async () => {

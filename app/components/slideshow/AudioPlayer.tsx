@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import { Music, Play, Pause, Volume2, VolumeX, Trash2 } from 'lucide-react'; // Assuming you're using lucide-react for icons
 import PlatformBranding from '@/app/components/common/PlatformBranding';
+import { formatDate } from '@/app/utils/helpers';
 
 // Utility function to format time
 function formatTime(time: any) {
@@ -23,7 +24,7 @@ const formatFileSize = (bytes: any) => {
   return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
 };
 
-const AudioPlayer = ({ item, onEdit, onDelete, isPlaying = false, className, isDetail = true, showBranding = false }: any) => {
+const AudioPlayer = ({ item, onEdit, onDelete, isPlaying = false, className, isDetail = true, showBranding = false, currentPlayingId, onPlay }: any) => {
   const [audioStates, setAudioStates] = useState({
     [item._id]: {
       isPlaying: isPlaying || false,
@@ -33,71 +34,97 @@ const AudioPlayer = ({ item, onEdit, onDelete, isPlaying = false, className, isD
     },
   });
 
+  const handleDeleteClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    onDelete(item._id);
+  };
+
+  const handleEditClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    onEdit(item);
+  };
+
+  // Stop playback if another audio starts playing
+  React.useEffect(() => {
+    if (currentPlayingId && currentPlayingId !== item._id) {
+      const audio: any = document.getElementById(`audio-${item._id}`);
+      if (audio) {
+        audio.pause();
+        setAudioStates((prev) => ({
+          ...prev,
+          [item._id]: {
+            ...prev[item._id],
+            isPlaying: false,
+          },
+        }));
+      }
+    }
+  }, [currentPlayingId, item._id]);
+
   return (
-    <div className="relative bg-white w-full md:rounded-2xl rounded-[12px] shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-100 lg:max-w-[800px] md:max-w-[90%] max-w-[85%] audioDataIn">
+    <div
+      className="bg-white rounded-lg sm:rounded-xl lg:rounded-2xl flex flex-col overflow-hidden shadow-lg h-full hover:shadow-xl transition-all duration-300 hover:scale-[1.02] cursor-pointer"
+      onClick={isDetail ? handleEditClick : undefined}
+    >
       {showBranding && (
         <PlatformBranding variant="overlay" showDisclaimer={false} logoSize="small" />
       )}
-      <div className="p-6">
-        <div className="flex items-start justify-between mb-3">
-          <div className="flex items-center">
-            <Music className="w-8 h-8 text-purple-600 mr-3" />
-            <h3 className="font-semibold text-gray-800">{item.title}</h3>
-          </div>
-          <span className="text-xs text-gray-500 min-w-fit">{formatFileSize(item.fileSize)}</span>
-        </div>
 
-        {/* Audio Player */}
+      {/* Audio Player Preview Area - Matching Image/Video card height */}
+      <div className="h-32 sm:h-40 lg:h-48 bg-gradient-to-br from-purple-200 to-indigo-200 flex items-end justify-center p-4 relative">
         {item?.downloadUrl && (
-          <div className="mt-4">
-            <div className="flex items-center bg-gray-100 rounded-xl p-3">
-              <audio
-                src={item.downloadUrl}
-                className="hidden"
-                autoPlay={isPlaying}
-                id={`audio-${item._id}`}
-                onTimeUpdate={(e) => {
-                  const audio = e.currentTarget;
-                  setAudioStates((prev) => ({
-                    ...prev,
-                    [item._id]: {
-                      ...prev[item._id],
-                      currentTime: audio.currentTime,
-                    },
-                  }));
-                }}
-                onLoadedMetadata={(e) => {
-                  const audio = e.currentTarget;
-                  setAudioStates((prev) => ({
-                    ...prev,
-                    [item._id]: {
-                      ...prev[item._id],
-                      duration: audio.duration,
-                    },
-                  }));
-                }}
-                onEnded={() => {
-                  setAudioStates((prev) => ({
-                    ...prev,
-                    [item._id]: {
-                      ...prev[item._id],
-                      isPlaying: false,
-                    },
-                  }));
-                }}
-              />
+          <div className="w-full">
+            <audio
+              src={item.downloadUrl}
+              className="hidden"
+              autoPlay={isPlaying}
+              id={`audio-${item._id}`}
+              onTimeUpdate={(e) => {
+                const audio = e.currentTarget;
+                setAudioStates((prev) => ({
+                  ...prev,
+                  [item._id]: {
+                    ...prev[item._id],
+                    currentTime: audio.currentTime,
+                  },
+                }));
+              }}
+              onLoadedMetadata={(e) => {
+                const audio = e.currentTarget;
+                setAudioStates((prev) => ({
+                  ...prev,
+                  [item._id]: {
+                    ...prev[item._id],
+                    duration: audio.duration,
+                  },
+                }));
+              }}
+              onEnded={() => {
+                setAudioStates((prev) => ({
+                  ...prev,
+                  [item._id]: {
+                    ...prev[item._id],
+                    isPlaying: false,
+                  },
+                }));
+              }}
+            />
 
+            <div className="flex items-center gap-2 sm:gap-3">
               {/* Play/Pause Button */}
               <button
                 onClick={(e) => {
                   e.stopPropagation();
-                  const audio:any = document.getElementById(`audio-${item._id}`) ;
+                  const audio: any = document.getElementById(`audio-${item._id}`);
                   if (!audio) return;
 
                   const isPlaying = audioStates[item._id]?.isPlaying;
                   if (isPlaying) {
                     audio.pause();
                   } else {
+                    if (onPlay) {
+                      onPlay(item._id);
+                    }
                     audio.play();
                   }
 
@@ -109,20 +136,20 @@ const AudioPlayer = ({ item, onEdit, onDelete, isPlaying = false, className, isD
                     },
                   }));
                 }}
-                className={`w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center text-white mr-3 hover:bg-blue-600 transition-colors ${className} `}
+                className={`w-8 h-8 sm:w-10 sm:h-10 bg-purple-600 rounded-full flex items-center justify-center text-white hover:bg-purple-700 transition-colors flex-shrink-0 ${className}`}
               >
                 {audioStates[item._id]?.isPlaying ? (
-                  <Pause className="w-5 h-5" />
+                  <Pause className="w-4 h-4 sm:w-5 sm:h-5" />
                 ) : (
-                  <Play className="w-5 h-5 ml-0.5" />
+                  <Play className="w-4 h-4 sm:w-5 sm:h-5 ml-0.5" />
                 )}
               </button>
 
               {/* Progress Bar */}
-              <div className="flex-1 mx-2">
-                <div className="w-full bg-gray-300 h-2 rounded-full overflow-hidden">
+              <div className="flex-1 min-w-0">
+                <div className="w-full bg-white/50 h-1.5 sm:h-2 rounded-full overflow-hidden">
                   <div
-                    className="bg-blue-500 h-full"
+                    className="bg-purple-600 h-full transition-all"
                     style={{
                       width: `${audioStates[item._id]?.duration
                         ? (audioStates[item._id]?.currentTime / audioStates[item._id]?.duration) * 100
@@ -131,7 +158,7 @@ const AudioPlayer = ({ item, onEdit, onDelete, isPlaying = false, className, isD
                     }}
                   ></div>
                 </div>
-                <div className="flex justify-between text-xs text-gray-500 mt-1">
+                <div className="flex justify-between text-[10px] sm:text-xs text-purple-800 mt-1">
                   <span>{formatTime(audioStates[item._id]?.currentTime)}</span>
                   <span>{formatTime(audioStates[item._id]?.duration || 0)}</span>
                 </div>
@@ -141,7 +168,7 @@ const AudioPlayer = ({ item, onEdit, onDelete, isPlaying = false, className, isD
               <button
                 onClick={(e) => {
                   e.stopPropagation();
-                  const audio:any = document.getElementById(`audio-${item._id}`);
+                  const audio: any = document.getElementById(`audio-${item._id}`);
                   if (!audio) return;
 
                   const isMuted = !audioStates[item._id]?.isMuted;
@@ -155,43 +182,43 @@ const AudioPlayer = ({ item, onEdit, onDelete, isPlaying = false, className, isD
                     },
                   }));
                 }}
-                className="w-8 h-8 flex items-center justify-center text-gray-600 hover:bg-gray-200 rounded-full transition-colors"
+                className="w-6 h-6 sm:w-8 sm:h-8 flex items-center justify-center text-purple-800 hover:bg-white/30 rounded-full transition-colors flex-shrink-0"
               >
                 {audioStates[item._id]?.isMuted ? (
-                  <VolumeX className="w-4 h-4" />
+                  <VolumeX className="w-3 h-3 sm:w-4 sm:h-4" />
                 ) : (
-                  <Volume2 className="w-4 h-4" />
+                  <Volume2 className="w-3 h-3 sm:w-4 sm:h-4" />
                 )}
               </button>
             </div>
           </div>
         )}
+        {!item?.downloadUrl && (
+          <div className="w-full flex items-end justify-center pb-4">
+            <Music className="w-12 h-12 sm:w-16 sm:h-16 text-white/80" />
+          </div>
+        )}
+      </div>
 
-        {isDetail &&
-          (
-            <div className="flex items-center justify-between mt-4">
-              <button
-                className="text-blue-600 font-medium text-sm hover:text-blue-700 flex items-center"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onEdit(item);
-                }}
-              >
-                Edit Details
-              </button>
-              <div className="flex items-center w-fit space-x-3 bg-red-100 p-2 rounded-full">
-                <Trash2
-                  color="red"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onDelete(item._id);
-                  }}
-                  className="w-4 h-4 cursor-pointer"
-                />
-              </div>
-            </div>
-          )}
+      {/* Bottom Section - Matching Image/Video card structure */}
+      <div className="p-3 sm:p-4 bg-white mt-auto">
+        <h3 className="font-semibold text-sm sm:text-base lg:text-[18px] text-gray-800 mb-2 [overflow-wrap:anywhere] line-clamp-1">
+          {item.title}
+        </h3>
 
+        <div className="flex items-center justify-between text-xs sm:text-sm text-gray-500">
+          <div className="flex flex-col">
+            <span className="truncate mr-2">{formatFileSize(item.fileSize)}</span>
+            <span className="text-[10px] text-gray-400">{formatDate(item.createdAt)}</span>
+          </div>
+          <div className="flex items-center bg-red-100 p-1.5 sm:p-2 rounded-full flex-shrink-0">
+            <Trash2
+              color="red"
+              onClick={handleDeleteClick}
+              className="w-3 h-3 sm:w-4 sm:h-4 cursor-pointer"
+            />
+          </div>
+        </div>
       </div>
     </div>
   );

@@ -7,17 +7,17 @@ import Footer from "@/app/components/frontend/footer"
 import appServiceInstance from "@/app/services/AppServices"
 import { Skeleton } from "@mui/material"
 import AudioPlayer from "@/app/components/slideshow/AudioPlayer"
-import { 
-  MoveLeft, 
-  MoveRight, 
-  X, 
-  Calendar, 
-  Clock, 
-  User, 
-  Video, 
-  Camera, 
-  Music, 
-  FileImage, 
+import {
+  MoveLeft,
+  MoveRight,
+  X,
+  Calendar,
+  Clock,
+  User,
+  Video,
+  Camera,
+  Music,
+  FileImage,
   Heart,
   Share2,
   Download,
@@ -47,7 +47,7 @@ import { urlService } from '@/app/utils/urlService'
 import { toast } from "sonner"
 
 // Dynamically import QRCode to avoid SSR issues
-const QRCode = dynamic(() => import('react-qr-code'), { 
+const QRCode = dynamic(() => import('react-qr-code'), {
   ssr: false,
   loading: () => (
     <div className="w-[150px] h-[150px] bg-gray-100 rounded flex items-center justify-center">
@@ -71,7 +71,7 @@ const DateInfo = ({
   value,
   color = "#425586",
 }: { icon: React.ReactNode; label: string; value: string; color?: string }) => (
-  <motion.div 
+  <motion.div
     initial={{ opacity: 0, x: -20 }}
     animate={{ opacity: 1, x: 0 }}
     transition={{ duration: 0.5 }}
@@ -87,13 +87,13 @@ const DateInfo = ({
   </motion.div>
 )
 
-const StatCard = ({ icon: Icon, label, value, color = "#425586" }: { 
-  icon: any; 
-  label: string; 
-  value: number | string; 
-  color?: string 
+const StatCard = ({ icon: Icon, label, value, color = "#425586" }: {
+  icon: any;
+  label: string;
+  value: number | string;
+  color?: string
 }) => (
-  <motion.div 
+  <motion.div
     whileHover={{ scale: 1.05 }}
     className="bg-white rounded-xl p-4 shadow-lg hover:shadow-xl transition-all"
   >
@@ -108,7 +108,7 @@ const StatCard = ({ icon: Icon, label, value, color = "#425586" }: {
 )
 
 const PostCard = ({ post, profileData }: { post: any, profileData: any }) => (
-  <motion.div 
+  <motion.div
     initial={{ opacity: 0, y: 20 }}
     animate={{ opacity: 1, y: 0 }}
     whileHover={{ y: -5 }}
@@ -116,10 +116,10 @@ const PostCard = ({ post, profileData }: { post: any, profileData: any }) => (
   >
     <div className="flex items-start gap-4 mb-4">
       <div className="relative">
-        <img 
-          src={profileData?.profileImage?.downloadUrl} 
-          alt="avatar" 
-          className="w-12 h-12 rounded-full object-cover ring-2 ring-[#425586]/20" 
+        <img
+          src={profileData?.profileImage?.downloadUrl}
+          alt="avatar"
+          className="w-12 h-12 rounded-full object-cover ring-2 ring-[#425586]/20"
         />
         <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 rounded-full border-2 border-white"></div>
       </div>
@@ -138,17 +138,17 @@ const PostCard = ({ post, profileData }: { post: any, profileData: any }) => (
     {post.title && (
       <h3 className="font-bold text-lg text-gray-900 mb-3">{post.title}</h3>
     )}
-    
+
     <p className="text-gray-700 leading-relaxed whitespace-pre-line mb-4">
       {post.textContent}
     </p>
 
     {post.image && (
       <div className="rounded-xl overflow-hidden">
-        <img 
-          src={post.image || "/placeholder.svg"} 
-          alt="post" 
-          className="w-full h-auto hover:scale-105 transition-transform duration-300" 
+        <img
+          src={post.image || "/placeholder.svg"}
+          alt="post"
+          className="w-full h-auto hover:scale-105 transition-transform duration-300"
         />
       </div>
     )}
@@ -166,10 +166,10 @@ const PostCard = ({ post, profileData }: { post: any, profileData: any }) => (
   </motion.div>
 )
 
-const VideoPlayer = ({ src, isMain = false, onPlay }: { 
-  src: string; 
-  isMain?: boolean; 
-  onPlay?: () => void 
+const VideoPlayer = ({ src, isMain = false, onPlay }: {
+  src: string;
+  isMain?: boolean;
+  onPlay?: () => void
 }) => {
   const videoRef = useRef<HTMLVideoElement>(null)
   const [isPlaying, setIsPlaying] = useState(false)
@@ -205,20 +205,18 @@ const VideoPlayer = ({ src, isMain = false, onPlay }: {
   return (
     <motion.div
       whileHover={{ scale: isMain ? 1 : 1.02 }}
-      className={`relative rounded-2xl overflow-hidden bg-black group ${
-        isMain ? "w-full aspect-video" : "aspect-video"
-      }`}
+      className={`relative rounded-2xl overflow-hidden bg-black group ${isMain ? "w-full aspect-video" : "aspect-video"
+        }`}
     >
-      <div 
-        onClick={handleTogglePlay} 
+      <div
+        onClick={handleTogglePlay}
         className="absolute inset-0 z-10 cursor-pointer flex items-center justify-center"
       >
         <motion.div
           initial={{ scale: 0 }}
           animate={{ scale: 1 }}
-          className={`${
-            isPlaying ? "opacity-0 group-hover:opacity-100" : "opacity-100"
-          } transition-opacity duration-300`}
+          className={`${isPlaying ? "opacity-0 group-hover:opacity-100" : "opacity-100"
+            } transition-opacity duration-300`}
         >
           <div className="w-16 h-16 bg-white/90 backdrop-blur rounded-full flex items-center justify-center shadow-lg">
             {isPlaying ? (
@@ -240,7 +238,7 @@ const VideoPlayer = ({ src, isMain = false, onPlay }: {
 
       {/* Progress Bar */}
       <div className="absolute bottom-0 left-0 right-0 h-1 bg-white/20">
-        <div 
+        <div
           className="h-full bg-gradient-to-r from-[#425586] to-[#6B7AA1] transition-all"
           style={{ width: `${progress}%` }}
         />
@@ -256,10 +254,10 @@ const AudioCard = ({ audio }: { audio: any }) => {
       className="bg-gradient-to-br from-[#425586] to-[#6B7AA1] rounded-2xl p-1"
     >
       <div className="bg-white rounded-2xl p-4">
-        <AudioPlayer 
-          item={audio} 
-          className="bg-gradient-to-r from-[#425586] to-[#6B7AA1] hover:shadow-lg" 
-          isDetail={false} 
+        <AudioPlayer
+          item={audio}
+          className="bg-gradient-to-r from-[#425586] to-[#6B7AA1] hover:shadow-lg"
+          isDetail={false}
         />
       </div>
     </motion.div>
@@ -270,10 +268,10 @@ const TabButton = ({
   tab,
   isActive,
   onClick,
-}: { 
-  tab: (typeof TABS_CONFIG)[0]; 
-  isActive: boolean; 
-  onClick: () => void 
+}: {
+  tab: (typeof TABS_CONFIG)[0];
+  isActive: boolean;
+  onClick: () => void
 }) => {
   const Icon = tab.icon
   return (
@@ -281,11 +279,10 @@ const TabButton = ({
       onClick={onClick}
       whileHover={{ scale: 1.05 }}
       whileTap={{ scale: 0.95 }}
-      className={`relative px-6 py-3 rounded-xl font-medium transition-all ${
-        isActive 
-          ? "bg-gradient-to-r from-[#425586] to-[#6B7AA1] text-white shadow-lg" 
+      className={`relative px-6 py-3 rounded-xl font-medium transition-all ${isActive
+          ? "bg-gradient-to-r from-[#425586] to-[#6B7AA1] text-white shadow-lg"
           : "bg-white text-gray-700 hover:bg-gray-50 shadow-md"
-      }`}
+        }`}
     >
       <div className="flex items-center gap-2">
         <Icon className="w-4 h-4" />
@@ -396,9 +393,8 @@ const MediaPopup = ({
               <button
                 key={idx}
                 onClick={() => setCurrentIndex(idx)}
-                className={`relative flex-shrink-0 w-20 h-20 rounded-lg overflow-hidden ${
-                  idx === currentIndex ? "ring-2 ring-[#425586]" : ""
-                }`}
+                className={`relative flex-shrink-0 w-20 h-20 rounded-lg overflow-hidden ${idx === currentIndex ? "ring-2 ring-[#425586]" : ""
+                  }`}
               >
                 {mediaType === "video" ? (
                   <video src={item} className="w-full h-full object-cover" />
@@ -462,7 +458,7 @@ export default function MemorialPage() {
   const [showQRCode, setShowQRCode] = useState(false)
 
   const fetchAllData = async () => {
-    if(!params?.id) return
+    if (!params?.id) return
     setLoading({ profile: true, timeline: true, gallery: true })
     try {
       const response = await appServiceInstance.getLegacyProfileAdmin(params?.id as string)
@@ -542,14 +538,14 @@ export default function MemorialPage() {
           >
             {/* Timeline Header */}
             <div className="text-center mb-8">
-              <motion.h2 
+              <motion.h2
                 initial={{ opacity: 0, y: -20 }}
                 animate={{ opacity: 1, y: 0 }}
                 className="text-3xl font-bold text-gray-900 mb-3"
               >
                 Life Journey
               </motion.h2>
-              <motion.p 
+              <motion.p
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.1 }}
@@ -563,14 +559,14 @@ export default function MemorialPage() {
             <div className="relative">
               {/* Center Line - Desktop Only */}
               <div className="hidden md:block absolute left-1/2 transform -translate-x-1/2 w-1 h-full bg-gradient-to-b from-[#425586] via-[#6B7AA1] to-[#8B95B1] rounded-full" />
-              
+
               {/* Mobile Line */}
-              <div className="md:hidden absolute left-8 w-0.5 h-full bg-gradient-to-b from-[#425586] via-[#6B7AA1] to-[#8B95B1] rounded-full" />              
+              <div className="md:hidden absolute left-8 w-0.5 h-full bg-gradient-to-b from-[#425586] via-[#6B7AA1] to-[#8B95B1] rounded-full" />
               {timelineData.sort((a: any, b: any) => a.year - b.year).map((item: any, idx) => {
                 const isLeft = idx % 2 === 0;
                 const yearColor = idx % 3 === 0 ? '#425586' : idx % 3 === 1 ? '#6B7AA1' : '#8B95B1';
                 const monthLabel = item.month ? item.month : "";
-                
+
                 // Extract month and day if available from the description or title
                 const getTimeDetails = () => {
                   // This is a placeholder - you might want to add actual date fields to your data
@@ -583,7 +579,7 @@ export default function MemorialPage() {
                     key={idx}
                     initial={{ opacity: 0, scale: 0.8 }}
                     animate={{ opacity: 1, scale: 1 }}
-                    transition={{ 
+                    transition={{
                       delay: idx * 0.15,
                       type: "spring",
                       stiffness: 100
@@ -593,7 +589,7 @@ export default function MemorialPage() {
                     {/* Desktop Layout */}
                     <div className="hidden md:flex items-center justify-center">
                       {/* Left Content */}
-                      <motion.div 
+                      <motion.div
                         className={`w-5/12 ${isLeft ? 'text-right pr-8' : 'opacity-0 pointer-events-none'}`}
                         whileHover={isLeft ? { x: -5 } : {}}
                       >
@@ -605,17 +601,17 @@ export default function MemorialPage() {
                                 {/* {getTimeDetails()} */}
                                 {monthLabel}
                               </span>
-                              <div 
+                              <div
                                 className="px-4 py-2 rounded-full text-white font-bold shadow-lg"
                                 style={{ backgroundColor: yearColor }}
                               >
                                 {item.year}
                               </div>
                             </div>
-                            
+
                             {/* Content Card */}
-                            <div className="bg-white rounded-2xl shadow-xl hover:shadow-2xl transition-all p-6 border-l-4" 
-                                 style={{ borderColor: yearColor }}>
+                            <div className="bg-white rounded-2xl shadow-xl hover:shadow-2xl transition-all p-6 border-l-4"
+                              style={{ borderColor: yearColor }}>
                               <h4 className="text-xl font-bold mb-2" style={{ color: yearColor }}>
                                 {item.heading}
                               </h4>
@@ -627,7 +623,7 @@ export default function MemorialPage() {
                               <p className="text-gray-600 leading-relaxed">
                                 {item.description}
                               </p>
-                              
+
                               {/* Decorative Element */}
                               <div className="mt-4 flex justify-end gap-2">
                                 <div className="w-2 h-2 rounded-full" style={{ backgroundColor: yearColor }} />
@@ -641,19 +637,19 @@ export default function MemorialPage() {
 
                       {/* Center Node */}
                       <div className="w-2/12 flex justify-center">
-                        <motion.div 
+                        <motion.div
                           whileHover={{ scale: 1.3, rotate: 180 }}
                           className="relative z-10"
                         >
-                          <div 
+                          <div
                             className="w-12 h-12 rounded-full shadow-lg flex items-center justify-center"
                             style={{ backgroundColor: yearColor }}
                           >
                             <div className="w-6 h-6 bg-white rounded-full" />
                           </div>
-                          
+
                           {/* Pulse Effect */}
-                          <div 
+                          <div
                             className="absolute inset-0 rounded-full animate-ping"
                             style={{ backgroundColor: yearColor, opacity: 0.3 }}
                           />
@@ -661,7 +657,7 @@ export default function MemorialPage() {
                       </div>
 
                       {/* Right Content */}
-                      <motion.div 
+                      <motion.div
                         className={`w-5/12 ${!isLeft ? 'pl-8' : 'opacity-0 pointer-events-none'}`}
                         whileHover={!isLeft ? { x: 5 } : {}}
                       >
@@ -669,7 +665,7 @@ export default function MemorialPage() {
                           <div className="space-y-4">
                             {/* Date Badge */}
                             <div className="flex items-center gap-3">
-                              <div 
+                              <div
                                 className="px-4 py-2 rounded-full text-white font-bold shadow-lg"
                                 style={{ backgroundColor: yearColor }}
                               >
@@ -680,10 +676,10 @@ export default function MemorialPage() {
                                 {monthLabel}
                               </span>
                             </div>
-                            
+
                             {/* Content Card */}
-                            <div className="bg-white rounded-2xl shadow-xl hover:shadow-2xl transition-all p-6 border-r-4" 
-                                 style={{ borderColor: yearColor }}>
+                            <div className="bg-white rounded-2xl shadow-xl hover:shadow-2xl transition-all p-6 border-r-4"
+                              style={{ borderColor: yearColor }}>
                               <h4 className="text-xl font-bold mb-2" style={{ color: yearColor }}>
                                 {item.heading}
                               </h4>
@@ -695,7 +691,7 @@ export default function MemorialPage() {
                               <p className="text-gray-600 leading-relaxed">
                                 {item.description}
                               </p>
-                              
+
                               {/* Decorative Element */}
                               <div className="mt-4 flex gap-2">
                                 <div className="w-2 h-2 rounded-full" style={{ backgroundColor: yearColor }} />
@@ -711,11 +707,11 @@ export default function MemorialPage() {
                     {/* Mobile Layout */}
                     <div className="md:hidden flex items-start gap-4 ml-2">
                       {/* Timeline Node */}
-                      <motion.div 
+                      <motion.div
                         whileHover={{ scale: 1.2 }}
                         className="relative z-10 flex-shrink-0"
                       >
-                        <div 
+                        <div
                           className="w-10 h-10 rounded-full shadow-lg flex items-center justify-center"
                           style={{ backgroundColor: yearColor }}
                         >
@@ -724,14 +720,14 @@ export default function MemorialPage() {
                       </motion.div>
 
                       {/* Content */}
-                      <motion.div 
+                      <motion.div
                         className="flex-1"
                         whileHover={{ x: 3 }}
                       >
                         <div className="space-y-3">
                           {/* Year Badge */}
                           <div className="flex items-center gap-3">
-                            <div 
+                            <div
                               className="px-3 py-1 rounded-full text-white text-sm font-bold shadow"
                               style={{ backgroundColor: yearColor }}
                             >
@@ -742,10 +738,10 @@ export default function MemorialPage() {
                               {monthLabel}
                             </span>
                           </div>
-                          
+
                           {/* Content Card */}
-                          <div className="bg-white rounded-xl shadow-lg p-5 border-l-4" 
-                               style={{ borderColor: yearColor }}>
+                          <div className="bg-white rounded-xl shadow-lg p-5 border-l-4"
+                            style={{ borderColor: yearColor }}>
                             <h4 className="text-lg font-bold mb-2" style={{ color: yearColor }}>
                               {item.heading}
                             </h4>
@@ -766,7 +762,7 @@ export default function MemorialPage() {
               })}
 
               {/* Timeline End Marker */}
-              <motion.div 
+              <motion.div
                 initial={{ opacity: 0, scale: 0 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ delay: timelineData.length * 0.15 }}
@@ -782,7 +778,7 @@ export default function MemorialPage() {
             </div>
 
             {/* Timeline Stats */}
-            <motion.div 
+            <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.5 }}
@@ -817,7 +813,7 @@ export default function MemorialPage() {
                   <h3 className="text-2xl font-bold text-gray-900 mb-2">Memories & Stories</h3>
                   <p className="text-gray-600">Personal reflections and cherished moments</p>
                 </div>
-                
+
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                   {galleryData
                     .filter((item: any) => item?.fileType === "text")
@@ -976,15 +972,15 @@ export default function MemorialPage() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-gray-50 to-white">
       <Header profileData={profileData} loading={loading.profile} />
-      
+
       {/* Hero Section */}
       <div className="relative">
         {/* Background Pattern */}
         <div className="absolute inset-0 bg-gradient-to-br from-[#425586]/5 to-transparent" />
-        
+
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-12">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-center">
-            
+
             {/* Profile Info */}
             <motion.div
               initial={{ opacity: 0, x: -50 }}
@@ -1016,14 +1012,14 @@ export default function MemorialPage() {
                     value={
                       profileData?.dateOfBirth
                         ? new Date(profileData.dateOfBirth).toLocaleDateString('en-US', {
-                            year: 'numeric',
-                            month: 'long',
-                            day: 'numeric'
-                          })
+                          year: 'numeric',
+                          month: 'long',
+                          day: 'numeric'
+                        })
                         : "—"
                     }
                   />
-                  
+
                   {profileData?.dateOfDeath && (
                     <DateInfo
                       icon={<Calendar className="w-5 h-5 text-gray-600" />}
@@ -1182,10 +1178,10 @@ export default function MemorialPage() {
                 <X className="w-5 h-5 sm:w-6 sm:h-6" />
               </button>
             </div>
-            
+
             <div className="bg-gray-100 p-4 sm:p-6 lg:p-8 rounded-lg flex items-center justify-center mb-3 sm:mb-4">
               <div className="qr-code">
-                <QRCode 
+                <QRCode
                   value={generateShareUrl(profileData)}
                   size={150}
                   style={{ height: "auto", maxWidth: "100%", width: "100%" }}
@@ -1195,9 +1191,9 @@ export default function MemorialPage() {
                 />
               </div>
             </div>
-            
+
             <p className="text-center text-gray-600 mb-3 sm:mb-4 text-sm sm:text-base">Scan this QR code to view this memorial profile</p>
-            
+
             <div className="flex gap-2">
               <button
                 onClick={() => {

@@ -233,7 +233,7 @@ class AppService {
   }
 
   // media
-  async addMedia(payload: any) {
+  async addMedia(payload: any, onUploadProgress?: (progress: number) => void) {
     try {
       // Validate file before upload
       if (payload instanceof FormData) {
@@ -243,11 +243,11 @@ class AppService {
           if (file.size === 0) {
             throw new Error('File is empty');
           }
-          
+
           // Get content type from FormData to determine appropriate limit
           const contentType = payload.get('contentType') as string;
           let maxSizeMB = 10; // Default limit
-          
+
           if (contentType === 'image') {
             maxSizeMB = 10; // 10MB for images
           } else if (contentType === 'video') {
@@ -257,7 +257,7 @@ class AppService {
           } else if (contentType === 'text') {
             maxSizeMB = 10; // 10MB for text
           }
-          
+
           const fileSizeMB = file.size / (1024 * 1024);
           if (fileSizeMB > maxSizeMB) {
             throw new Error(`File size (${fileSizeMB.toFixed(1)}MB) exceeds the ${maxSizeMB}MB limit for ${contentType} files`);
@@ -265,7 +265,18 @@ class AppService {
         }
       }
 
-      const response = await instance.post(`${ApiConfig.media}`, payload);
+      const config = {
+        onUploadProgress: (progressEvent: any) => {
+          if (progressEvent.total && onUploadProgress) {
+            const percentCompleted = Math.round(
+              (progressEvent.loaded * 100) / progressEvent.total
+            );
+            onUploadProgress(percentCompleted);
+          }
+        },
+      };
+
+      const response = await instance.post(`${ApiConfig.media}`, payload, config);
       return response;
     } catch (error: any) {
       // Enhanced error handling
@@ -286,7 +297,7 @@ class AppService {
   }
 
   // multiple media upload
-  async addMultipleMedia(payload: any) {
+  async addMultipleMedia(payload: any, onUploadProgress?: (progress: number) => void) {
     try {
       // Validate multiple files before upload
       if (payload instanceof FormData) {
@@ -300,7 +311,7 @@ class AppService {
           // Get content type from FormData to determine appropriate limits
           const contentType = payload.get('contentType') as string;
           let maxFileSizeMB = 10; // Default limit
-          
+
           if (contentType === 'image') {
             maxFileSizeMB = 10; // 10MB for images
           } else if (contentType === 'video') {
@@ -316,7 +327,7 @@ class AppService {
             if (file.size === 0) {
               throw new Error(`File "${file.name}" is empty`);
             }
-            
+
             const fileSizeMB = file.size / (1024 * 1024);
             if (fileSizeMB > maxFileSizeMB) {
               throw new Error(`File "${file.name}" (${fileSizeMB.toFixed(1)}MB) exceeds the ${maxFileSizeMB}MB limit for ${contentType} files`);
@@ -332,7 +343,18 @@ class AppService {
         }
       }
 
-      const response = await instance.post(`${ApiConfig.media}/multiple`, payload);
+      const config = {
+        onUploadProgress: (progressEvent: any) => {
+          if (progressEvent.total && onUploadProgress) {
+            const percentCompleted = Math.round(
+              (progressEvent.loaded * 100) / progressEvent.total
+            );
+            onUploadProgress(percentCompleted);
+          }
+        },
+      };
+
+      const response = await instance.post(`${ApiConfig.media}/multiple`, payload, config);
       return response;
     } catch (error: any) {
       // Enhanced error handling for multiple files
@@ -460,7 +482,15 @@ class AppService {
   // timeline
   async createTimeline(payload: any) {
     try {
-      const response = await instance.post(`${ApiConfig.timeline}`, payload);
+      // If payload is FormData, axios will automatically set Content-Type to multipart/form-data
+      // Otherwise, it will send as JSON
+      const response = await instance.post(`${ApiConfig.timeline}`, payload,
+        payload instanceof FormData ? {
+          headers: {
+            'Content-Type': 'multipart/form-data',
+          },
+        } : {}
+      );
       return response;
     } catch (error: any) {
       return error.response;
@@ -486,9 +516,16 @@ class AppService {
   }
   async updateTimeline(id: string, payload: any) {
     try {
+      // If payload is FormData, axios will automatically set Content-Type to multipart/form-data
+      // Otherwise, it will send as JSON
       const response = await instance.patch(
         `${ApiConfig.timeline}/${id}`,
-        payload
+        payload,
+        payload instanceof FormData ? {
+          headers: {
+            'Content-Type': 'multipart/form-data',
+          },
+        } : {}
       );
       return response;
     } catch (error: any) {
@@ -515,10 +552,10 @@ class AppService {
     }
   }
 
-  async getCreatorDetail(id: string) {
+  async getCreatorDetail(id: string, basic: boolean = false) {
     try {
       const response = await instance.get(
-        `${ApiConfig.getCreatorProfile}/${id}/profile`
+        `${ApiConfig.getCreatorProfile}/${id}/profile${basic ? "?basic=true" : ""}`
       );
       return response;
     } catch (error: any) {
@@ -933,6 +970,22 @@ class AppService {
     }
   }
 
+  async getComplianceData(params: {
+    startDate?: string;
+    endDate?: string;
+    roleId?: string;
+    roleName?: string;
+    executorId?: string;
+    planId?: string;
+  }) {
+    try {
+      const response = await instance.get(`${ApiConfig.compliance}`, { params });
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
   async exportTransactions() {
     try {
       const response = await instance.get(
@@ -1199,6 +1252,434 @@ class AppService {
       const response = await instance.get(`${ApiConfig.base}/auth/check-email`, {
         params: { email }
       });
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  // Financial Advisor methods
+  async inviteFinancialAdvisor(payload: any) {
+    try {
+      const response = await instance.post(`${ApiConfig.financialAdvisor}`, payload);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async getFinancialAdvisors() {
+    try {
+      const response = await instance.get(`${ApiConfig.financialAdvisor}`);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async deleteFinancialAdvisor(id: string) {
+    try {
+      const response = await instance.delete(`${ApiConfig.financialAdvisor}/${id}`);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async updateFinancialAdvisor(id: string, payload: any) {
+    try {
+      const response = await instance.put(`${ApiConfig.financialAdvisor}/${id}`, payload);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  // Financial Advisor Received Invitations
+  async getFinancialAdvisorReceivedInvitations() {
+    try {
+      const response = await instance.get(`${ApiConfig.financialAdvisor}/received-invitations`);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async acceptFinancialAdvisorInvitation(payload: { legacyCreatorId: string; invitationToken: string }) {
+    try {
+      const response = await instance.post(`${ApiConfig.financialAdvisor}/invitations/accept`, payload);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async rejectFinancialAdvisorInvitation(payload: { legacyCreatorId: string; invitationToken: string }) {
+    try {
+      const response = await instance.post(`${ApiConfig.financialAdvisor}/invitations/reject`, payload);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async getFinancialAdvisorPermissions() {
+    try {
+      const response = await instance.get(`${ApiConfig.financialAdvisor}/permissions`);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async getLegacyCreatorVaultForAdvisor(legacyCreatorId: string) {
+    try {
+      const response = await instance.get(`${ApiConfig.financialAdvisor}/vault/${legacyCreatorId}`);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  // Mass Mail methods
+  async getAllMassMails({ page, limit, status, search }: any) {
+    try {
+      const response = await instance.get(`${ApiConfig.massMail}`, {
+        params: {
+          page,
+          limit,
+          status,
+          search,
+        },
+      });
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async getMassMailStats() {
+    try {
+      const response = await instance.get(`${ApiConfig.massMailStats}`);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async getMassMailById(id: string) {
+    try {
+      const response = await instance.get(`${ApiConfig.massMail}/${id}`);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async createMassMail(payload: any) {
+    try {
+      const response = await instance.post(`${ApiConfig.massMail}`, payload);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async updateMassMail(id: string, payload: any) {
+    try {
+      const response = await instance.patch(`${ApiConfig.massMail}/${id}`, payload);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async deleteMassMail(id: string) {
+    try {
+      const response = await instance.delete(`${ApiConfig.massMail}/${id}`);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async sendMassMail(id: string) {
+    try {
+      const response = await instance.post(`${ApiConfig.massMail}/${id}/send`);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  // Global Media (MinIO-based) methods
+  async uploadGlobalMedia(file: File, metadata?: { title?: string; description?: string; tags?: string; folderId?: string }) {
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      if (metadata?.title) formData.append('title', metadata.title);
+      if (metadata?.description) formData.append('description', metadata.description);
+      if (metadata?.tags) formData.append('tags', metadata.tags);
+      if (metadata?.folderId) formData.append('folderId', metadata.folderId);
+
+      const response = await instance.post(`${ApiConfig.globalMediaUpload}`, formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      });
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async uploadMultipleGlobalMedia(files: File[], metadata?: { titles?: string[]; descriptions?: string[]; tags?: string[] }) {
+    try {
+      const formData = new FormData();
+      files.forEach((file) => {
+        formData.append('files', file);
+      });
+      if (metadata?.titles) {
+        metadata.titles.forEach((title) => formData.append('titles', title));
+      }
+      if (metadata?.descriptions) {
+        metadata.descriptions.forEach((desc) => formData.append('descriptions', desc));
+      }
+      if (metadata?.tags) {
+        metadata.tags.forEach((tag) => formData.append('tags', tag));
+      }
+
+      const response = await instance.post(`${ApiConfig.globalMediaUploadMultiple}`, formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      });
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async getGlobalMedia(params?: {
+    fileType?: string;
+    folderId?: string;
+    search?: string;
+    page?: number;
+    limit?: number;
+    tags?: string;
+  }) {
+    try {
+      const response = await instance.get(`${ApiConfig.globalMedia}`, { params });
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async getGlobalMediaById(id: string) {
+    try {
+      const response = await instance.get(`${ApiConfig.globalMedia}/${id}`);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async updateGlobalMedia(id: string, payload: { title?: string; description?: string; alternativeText?: string; tags?: string; folderId?: string }) {
+    try {
+      const response = await instance.patch(`${ApiConfig.globalMedia}/${id}`, payload);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async deleteGlobalMedia(id: string) {
+    try {
+      const response = await instance.delete(`${ApiConfig.globalMedia}/${id}`);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  getGlobalMediaFileUrl(id: string): string {
+    return `${ApiConfig.base}/media/file/${id}`;
+  }
+  async getSubAdmins() {
+    try {
+      const response = await instance.get(`${ApiConfig.subAdmins}`);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async createSubAdmin(payload: any) {
+    try {
+      const response = await instance.post(`${ApiConfig.subAdmins}`, payload);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async deleteSubAdmin(id: string) {
+    try {
+      const response = await instance.delete(`${ApiConfig.subAdmins}/${id}`);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async updateSubAdmin(id: string, payload: any) {
+    try {
+      const response = await instance.patch(`${ApiConfig.subAdmins}/${id}`, payload);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  // <--------------Templates-------------->
+
+  async getAllTemplates(params?: { category?: string; isActive?: boolean; isCustom?: boolean }) {
+    try {
+      const queryParams = new URLSearchParams();
+      if (params?.category) queryParams.append('category', params.category);
+      if (params?.isActive !== undefined) queryParams.append('isActive', params.isActive.toString());
+      if (params?.isCustom !== undefined) queryParams.append('isCustom', params.isCustom.toString());
+
+      const queryString = queryParams.toString();
+      const url = queryString ? `${ApiConfig.templates}?${queryString}` : ApiConfig.templates;
+      const response = await instance.get(url);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async getActiveTemplates() {
+    try {
+      const response = await instance.get(ApiConfig.templatesActive);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async getTemplateById(id: string) {
+    try {
+      const response = await instance.get(`${ApiConfig.templates}/${id}`);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async createTemplate(payload: any) {
+    try {
+      const response = await instance.post(ApiConfig.templates, payload);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async updateTemplate(id: string, payload: any) {
+    try {
+      const response = await instance.put(`${ApiConfig.templates}/${id}`, payload);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async deleteTemplate(id: string) {
+    try {
+      const response = await instance.delete(`${ApiConfig.templates}/${id}`);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  // ==================== CUSTOM TEMPLATES API (Separate from predefined templates) ====================
+
+  /**
+   * Get all active custom templates (for users)
+   * Returns only custom templates that are active
+   */
+  async getActiveCustomTemplates() {
+    try {
+      const response = await instance.get(ApiConfig.customTemplatesActive);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  /**
+   * Get all custom templates (for admin, with filters)
+   */
+  async getAllCustomTemplates(params?: { category?: string; isActive?: boolean }) {
+    try {
+      const queryParams = new URLSearchParams();
+      if (params?.category) queryParams.append('category', params.category);
+      if (params?.isActive !== undefined) queryParams.append('isActive', params.isActive.toString());
+
+      const queryString = queryParams.toString();
+      const url = queryString ? `${ApiConfig.customTemplates}?${queryString}` : ApiConfig.customTemplates;
+      const response = await instance.get(url);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  /**
+   * Get single custom template by ID
+   */
+  async getCustomTemplateById(id: string) {
+    try {
+      const response = await instance.get(`${ApiConfig.customTemplates}/${id}`);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  /**
+   * Create new custom template (admin only)
+   */
+  async createCustomTemplate(payload: any) {
+    try {
+      const response = await instance.post(ApiConfig.customTemplates, payload);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  /**
+   * Update custom template
+   */
+  async updateCustomTemplate(id: string, payload: any) {
+    try {
+      const response = await instance.put(`${ApiConfig.customTemplates}/${id}`, payload);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  /**
+   * Delete custom template
+   */
+  async deleteCustomTemplate(id: string) {
+    try {
+      const response = await instance.delete(`${ApiConfig.customTemplates}/${id}`);
       return response;
     } catch (error: any) {
       return error.response;

@@ -18,7 +18,7 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
   const [showLogoutDialog, setShowLogoutDialog] = useState(false);
 
   const title = useMemo(() => {
-    const t = pathname.split('/')[1] || 'Dashboard';
+    const t = (pathname.split('/')[1] || 'Dashboard').replace(/-/g, ' ');
     return t.charAt(0).toUpperCase() + t.slice(1);
   }, [pathname]);
 
@@ -27,14 +27,25 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
   // const userPlan = useAppSelector(getUserPlan);
   const [loading, setLoading] = useState(true);
 
+  // Check if we're on the edit page - hide sidebar for this route
+  const isEditPage = pathname?.includes('/obituary/trifold/edit');
 
   useEffect(() => {
     if (userData) {
       setLoading(false);
     }
-  }, [loading])
+  }, [userData]);
 
   if (loading) return <DashboardLoading />;
+
+  // For edit page, render without sidebar
+  if (isEditPage) {
+    return (
+      <div className="w-full min-h-screen">
+        {children}
+      </div>
+    );
+  }
 
   return (
     <div className={`${showLogoutDialog ? 'overflow-hidden h-screen' : ''} relative w-full flex gap-8`}>
@@ -43,7 +54,7 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
       >
         <Sidebar showLogoutDialog={showLogoutDialog} setShowLogoutDialog={setShowLogoutDialog} />
       </div>
-      <div className="bg-[#fff] min-h-screen w-full px-4 xl:pl-0">
+      <div className="bg-[#fff] min-h-screen flex-1 min-w-0 px-4 xl:pl-0">
         <div className="flex flex-wrap md:flex-nowrap md:gap-5 gap-4 justify-between items-center pt-3 sticky top-0 z-5 p-[10px_10px_10px_30px] md:m-[0_-10px_20px_-32px] m-[0_-10px_20px_-32px] bg-white">
           <div className="order-2 md:order-[unset] flex items-end justify-between gap-5">
             <div>
@@ -83,6 +94,7 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
             )}
 
             <div className="flex order-1 md:order-[unset] w-full md:w-fit gap-4 items-center md:justify-center justify-between">
+              <div id="topbar-portal-root" className="flex items-center gap-2" />
               <div className='flex flex-col gap-1 justify-center items-center'>
 
                 <div className="flex items-center space-x-3 bg-gradient-to-r from-white to-[#F8FAFC] px-5 py-2.5 md:rounded-2xl rounded-[12px] shadow-xl border border-[#425586]/10 hover:shadow-2xl transition-all duration-300">
@@ -99,8 +111,10 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
                     <div className="font-semibold text-gray-800 line-clamp-2 max-w-[145px] leading-tight">
                       {userData?.name?.toUpperCase() ?? 'User'}
                     </div>
-                    <div className="text-xs text-gray-500 line-clamp-1 max-w-[145px] leading-tight break-words">
-                      {role || userData?.role?.name}
+                    <div className="text-xs text-gray-500 line-clamp-1 max-w-[145px] leading-tight break-words uppercase">
+                      {(typeof role === 'string' ? role : (role as any)?.name) ||
+                        (typeof userData?.role === 'string' ? userData.role : (userData?.role as any)?.name) ||
+                        'User'}
                     </div>
                   </div>
                 </div>

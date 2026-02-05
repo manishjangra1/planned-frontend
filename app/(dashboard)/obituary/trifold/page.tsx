@@ -2,22 +2,28 @@
 
 import { usePageAccess } from '@/app/hooks/usePageAccess';
 import SimpleImageSelector from '@/app/components/obituary/SimpleImageSelector';
-import InputWithLabel from '@/app/components/ui/InputWithLabel';
 import appServiceInstance from '@/app/services/AppServices';
-import { ExternalLink, User, Calendar, Palette, Loader2, X } from 'lucide-react';
-import Image from 'next/image';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ExternalLink, Palette, Loader2, ArrowLeft, Check, X, User, Calendar, Save, Eye, GripVertical, Info, RotateCcw, AlertTriangle } from 'lucide-react';
+import React, { useCallback, useEffect, useMemo, useState, useRef } from 'react';
 import { toast } from 'sonner';
-import DebugHelper from './debug-helper';
-import { useSearchParams } from 'next/navigation';
-import { TrifoldTemplateType, TRIFOLD_TEMPLATES, DEFAULT_TEMPLATE, TrifoldTemplateCategory } from '@/app/components/obituary/templates/trifoldTemplates';
+import { useSearchParams, useRouter } from 'next/navigation';
+import { TrifoldTemplateType, TRIFOLD_TEMPLATES, DEFAULT_TEMPLATE, TrifoldTemplateCategory, TrifoldTemplateConfig } from '@/app/components/obituary/templates/trifoldTemplates';
+import EditableTrifoldTemplate from '@/app/components/obituary/templates/EditableTrifoldTemplate';
+import FloatingToolbar, { ImageFrameType } from '@/app/components/obituary/templates/FloatingToolbar';
 import TrifoldTemplateRenderer, { getPatternBackground } from '@/app/components/obituary/templates/TrifoldTemplateRenderer';
+import { FieldOrder, getDefaultFieldOrder, mergeFieldOrder, validateFieldOrder, createFieldId, parseFieldId } from '@/app/utils/trifoldFieldOrder';
+import { isCustomTemplate } from '@/app/utils/templateConverter';
+import { CustomTemplateData } from '@/app/components/admin/TemplateBuilder/types';
+import EditableCustomTemplate from '@/app/components/obituary/templates/EditableCustomTemplate';
+import CustomTemplateRenderer from '@/app/components/obituary/templates/CustomTemplateRenderer';
+import { GraphicAsset } from '@/app/components/obituary/assets/GraphicAssets';
 
 type TrifoldRendererProps = React.ComponentProps<typeof TrifoldTemplateRenderer>;
 
 // Define the exact structure of your trifoldData matching the template
 interface TrifoldData {
-    template?: TrifoldTemplateType; // Template selection
+    template?: string; // Template selection (can be TrifoldTemplateType or custom template ID)
+    backgroundColor?: string; // Optional background color override
     page1: {
         section1: {
             // Back Cover (Outside Left Panel) - Final Resting Place & Reception Details
@@ -71,7 +77,17 @@ interface TrifoldData {
             content: string;
             author: string;
         };
+
     };
+    graphics?: Array<{
+        id: string;
+        name: string;
+        url: string;
+        position: { x: number; y: number };
+        size: { width: number; height: number };
+        page: 'page1' | 'page2';
+        rotation?: number;
+    }>;
 }
 
 // Define maximum character limits
@@ -99,17 +115,20 @@ const getCounterColor = (count: number, maxLength: number) => {
 
 const TrifoldObituaryPage = () => {
     usePageAccess(); // This will handle the access check and redirect
+    const router = useRouter();
     const searchParams = useSearchParams();
     const editingUserId = searchParams.get('userId'); // Get userId from query params for trustee editing
 
     const [openGalleryDialog, setOpenGalleryDialog] = useState(false);
     const [currentImageField, setCurrentImageField] = useState<string>('');
     const [obituaryId, setObituaryId] = useState<string | null>(null);
-    const [selectedTemplate, setSelectedTemplate] = useState<TrifoldTemplateType>(DEFAULT_TEMPLATE);
+    const [selectedTemplate, setSelectedTemplate] = useState<string>(DEFAULT_TEMPLATE);
     const [templateCategory, setTemplateCategory] = useState<TrifoldTemplateCategory>('design');
+    const [customTemplateData, setCustomTemplateData] = useState<CustomTemplateData | null>(null);
     // Initialize with empty data for new users instead of demo data
     const [trifoldData, setTrifoldData] = useState<TrifoldData>({
         template: DEFAULT_TEMPLATE,
+        backgroundColor: undefined, // No background override by default
         page1: {
             section1: { 
                 intermentTitle: 'Final Resting Place',
@@ -165,14 +184,309 @@ const TrifoldObituaryPage = () => {
     const [isTemplateSaving, setIsTemplateSaving] = useState(false);
     const [previewView, setPreviewView] = useState<'both' | 'outside' | 'inside'>('both');
     const [activePanel, setActivePanel] = useState<'editor' | 'preview'>('editor');
+    const [showDragInstruction, setShowDragInstruction] = useState(() => {
+        if (typeof window !== 'undefined') {
+            return localStorage.getItem('trifold-drag-instruction-dismissed') !== 'true';
+        }
+        return true;
+    });
+    const [formatting, setFormatting] = useState<{
+        [fieldPath: string]: {
+            fontFamily?: string;
+            fontSize?: string;
+            fontColor?: string;
+            backgroundColor?: string;
+            lineHeight?: string;
+            letterSpacing?: string;
+        };
+    }>({});
+    const [activeField, setActiveField] = useState<string | null>(null);
+    const [activeTool, setActiveTool] = useState<string>('text');
+    const [imageFrame, setImageFrame] = useState<ImageFrameType>('rectangle');
+    // Initialize fieldOrder with default value immediately to avoid timing issues
+    const [fieldOrder, setFieldOrder] = useState<FieldOrder>(() => {
+        const template = selectedTemplate || DEFAULT_TEMPLATE;
+        // For custom templates, use default template for field order
+        if (isCustomTemplate(template)) {
+            return getDefaultFieldOrder(DEFAULT_TEMPLATE);
+        }
+        return getDefaultFieldOrder(template as TrifoldTemplateType);
+    });
+    const [hasUnsavedFieldOrder, setHasUnsavedFieldOrder] = useState(false);
+    const [showResetConfirm, setShowResetConfirm] = useState(false);
+    const [isFullScreen, setIsFullScreen] = useState(false);
+    
+    // History management
+    const [history, setHistory] = useState<any[]>([]);
+    const [historyIndex, setHistoryIndex] = useState(-1);
+    const isInternalStateChange = useRef(false);
+    const lastSyncedTemplateId = useRef<string | null>(null);
+    const templateCache = useRef<Record<string, any>>({});
 
-    const previewTemplate = useMemo<TrifoldTemplateType>(() => {
+    // Save state to history
+    const saveToHistory = useCallback((state: any) => {
+        if (isInternalStateChange.current) return;
+        
+        // Use the current history and index directly
+        const currentHistorySlice = history.slice(0, historyIndex + 1);
+        const lastState = currentHistorySlice[currentHistorySlice.length - 1];
+
+        // Don't save if it's the same as the last state
+        if (lastState && JSON.stringify(lastState) === JSON.stringify(state)) {
+            return;
+        }
+
+        // Create new history array
+        let newHistory = [...currentHistorySlice, JSON.parse(JSON.stringify(state))];
+        
+        // Limit history size
+        if (newHistory.length > 50) {
+            newHistory = newHistory.slice(newHistory.length - 50);
+        }
+
+        setHistory(newHistory);
+        setHistoryIndex(newHistory.length - 1);
+    }, [history, historyIndex]);
+
+    // Undo action
+    const undo = useCallback(() => {
+        if (historyIndex > 0) {
+            isInternalStateChange.current = true;
+            const prevState = history[historyIndex - 1];
+            setTrifoldData(prevState.trifoldData);
+            setCustomTemplateData(prevState.customTemplateData);
+            setFormatting(prevState.formatting);
+            setFieldOrder(prevState.fieldOrder);
+            setHistoryIndex(historyIndex - 1);
+            setTimeout(() => { isInternalStateChange.current = false; }, 0);
+            toast.success('Undo successful');
+        }
+    }, [history, historyIndex]);
+
+    // Redo action
+    const redo = useCallback(() => {
+        if (historyIndex < history.length - 1) {
+            isInternalStateChange.current = true;
+            const nextState = history[historyIndex + 1];
+            setTrifoldData(nextState.trifoldData);
+            setCustomTemplateData(nextState.customTemplateData);
+            setFormatting(nextState.formatting);
+            setFieldOrder(nextState.fieldOrder);
+            setHistoryIndex(historyIndex + 1);
+            setTimeout(() => { isInternalStateChange.current = false; }, 0);
+            toast.success('Redo successful');
+        }
+    }, [history, historyIndex]);
+
+    // Record history whenever important state changes
+    useEffect(() => {
+        if (!isInternalStateChange.current) {
+            const currentState = {
+                trifoldData,
+                customTemplateData,
+                formatting,
+                fieldOrder
+            };
+            
+            // Always save state if we don't have history yet, or if it changed
+            if (trifoldData && trifoldData.page1) {
+               saveToHistory(currentState);
+            }
+        }
+    }, [trifoldData, customTemplateData, formatting, fieldOrder, historyIndex, saveToHistory]);
+
+    // Update field order when template changes
+    useEffect(() => {
+        const template = selectedTemplate || DEFAULT_TEMPLATE;
+        // For custom templates, use default template for field order
+        const defaultOrder = isCustomTemplate(template)
+            ? getDefaultFieldOrder(DEFAULT_TEMPLATE)
+            : getDefaultFieldOrder(template as TrifoldTemplateType);
+        setFieldOrder(prev => {
+            // Only update if the structure is different or if prev is empty
+            if (!prev || Object.keys(prev).length === 0) {
+                return defaultOrder;
+            }
+            return prev;
+        });
+    }, [selectedTemplate]);
+
+    const previewTemplate = useMemo<string>(() => {
         return selectedTemplate || trifoldData.template || DEFAULT_TEMPLATE;
     }, [selectedTemplate, trifoldData.template]);
 
+    // Sync customTemplateData to cache whenever it changes to preserve user edits across template switches
+    useEffect(() => {
+        if (customTemplateData) {
+            const templateId = customTemplateData.id || customTemplateData._id;
+            if (templateId && isCustomTemplate(templateId)) {
+                templateCache.current[templateId] = customTemplateData;
+                console.log('💾 [EDITOR] Cached current template state:', templateId);
+            }
+        }
+    }, [customTemplateData]);
+
+    // Fetch custom template if needed - use dedicated custom templates API
+    // Store raw CustomTemplateData without conversion
+    // Fetch when selectedTemplate changes (for editor) or previewTemplate changes (for preview)
+    useEffect(() => {
+        const fetchCustomTemplate = async () => {
+            const templateId = selectedTemplate || previewTemplate;
+            if (isCustomTemplate(templateId)) {
+                // Restore from cache immediately if available to avoid flicker/null state
+                const cached = templateCache.current[templateId];
+                if (cached && !customTemplateData) {
+                    console.log('🚀 [EDITOR] Restoring template from cache:', templateId);
+                    setCustomTemplateData(cached);
+                }
+
+                // If we've already synced this template in this session AND we have data, we can skip API fetch
+                if (lastSyncedTemplateId.current === templateId && (customTemplateData || cached)) {
+                    console.log('🔵 [EDITOR] Template already synced this session:', templateId);
+                    return;
+                }
+                
+                try {
+                    console.log('🔵 [EDITOR] Fetching custom template:', templateId);
+                    // Use dedicated custom templates API
+                    const response = await appServiceInstance.getCustomTemplateById(templateId);
+                    if (response?.status === 200) {
+                        // Custom templates API returns: { customTemplate: {...} }
+                        const template = response?.data?.data?.customTemplate || response?.data?.customTemplate;
+                        if (template) {
+                            // Debug: Log full template structure
+                            console.log('🔍 [EDITOR] Full template response:', template);
+                            
+                            // Store raw template data with merge logic
+                            setCustomTemplateData((current: any) => {
+                                // Mark as synced
+                                lastSyncedTemplateId.current = templateId;
+
+                                // Prefer cache if available, OR if we have loaded a snapshot from the obituary (current)
+                                let prev = templateCache.current[templateId];
+                                
+                                // If no cache but we have current state for this template, use current as prev
+                                if (!prev && current && (current.id === templateId || current._id === templateId)) {
+                                    console.log('Using currently loaded snapshot as base for merge');
+                                    prev = current;
+                                }
+
+                                if (!prev || (prev.id !== templateId && prev._id !== templateId)) {
+                                    console.log('✅ [EDITOR] First load of template (no prev state):', template.name);
+                                    // If we have no previous state, just return the API template
+                                    return template;
+                                }
+                                
+                                console.log('🔄 [EDITOR] Syncing existing template with latest definition...');
+                                // Merge logic: prefer latest template definition as base
+                                const merged = JSON.parse(JSON.stringify(template));
+                                
+                                // Preserve user's manually moved element positions if they match by ID
+                                if (merged.panels && prev.panels) {
+                                    Object.keys(merged.panels).forEach(panelKey => {
+                                        const apiPanel = merged.panels[panelKey];
+                                        const userPanel = prev.panels[panelKey];
+                                        
+                                        if (userPanel) {
+                                            // 1. Preserve _deletedElementIds
+                                            const allDeletedIds = [
+                                                ...(userPanel._deletedElementIds || []),
+                                                ...(userPanel.elements?.filter((el: any) => el._deleted).map((el: any) => el.id) || [])
+                                            ];
+                                            
+                                            if (allDeletedIds.length > 0) {
+                                                console.log(`🗑️ [MERGE] Panel ${panelKey}: Preserving deletions:`, allDeletedIds);
+                                                apiPanel._deletedElementIds = Array.from(new Set(allDeletedIds));
+                                            }
+
+                                            // 2. Filter out elements that user explicitly deleted
+                                            if (apiPanel.elements && apiPanel._deletedElementIds) {
+                                                const initialCount = apiPanel.elements.length;
+                                                apiPanel.elements = apiPanel.elements.filter((el: any) => !apiPanel._deletedElementIds.includes(el.id));
+                                                if (apiPanel.elements.length < initialCount) {
+                                                    console.log(`🗑️ [MERGE] Panel ${panelKey}: Filtered out ${initialCount - apiPanel.elements.length} deleted elements`);
+                                                }
+                                            }
+
+                                            // 3. Preserve positions for remaining elements ONLY if user explicitly moved them
+                                            if (userPanel.elements && apiPanel.elements) {
+                                                apiPanel.elements = apiPanel.elements.map((apiEl: any) => {
+                                                    const userEl = userPanel.elements.find((e: any) => e.id === apiEl.id);
+                                                    
+                                                    // Only preserve specific attributes if user modified them
+                                                    if (userEl && (userEl.position || userEl._deleted)) {
+                                                        const hasMoved = userEl._userMoved;
+                                                        const hasResized = userEl._userResized;
+                                                        const isDeleted = userEl._deleted;
+
+                                                        if (hasMoved || hasResized || isDeleted) {
+                                                            return {
+                                                                ...apiEl,
+                                                                _userMoved: hasMoved,
+                                                                _userResized: hasResized,
+                                                                _deleted: isDeleted,
+                                                                position: userEl.position ? {
+                                                                    ...apiEl.position, // Take latest from API as base
+                                                                    // Override with user values if applicable
+                                                                    x: hasMoved ? userEl.position.x : apiEl.position.x,
+                                                                    y: hasMoved ? userEl.position.y : apiEl.position.y,
+                                                                    width: hasResized ? userEl.position.width : apiEl.position.width,
+                                                                    height: hasResized ? userEl.position.height : apiEl.position.height,
+                                                                } : apiEl.position
+                                                            };
+                                                        }
+                                                    }
+                                                    return apiEl;
+                                                });
+                                                
+                                                // Re-filter just in case _deleted flag was set in map
+                                                apiPanel.elements = apiPanel.elements.filter((el: any) => !el._deleted);
+
+                                                // 4. Preserve NEW user-added elements (e.g. Graphics) that aren't in the API template
+                                                // These elements exist in userPanel but not in the original apiPanel list
+                                                const currentIds = new Set(apiPanel.elements.map((e: any) => e.id));
+                                                const userAddedElements = userPanel.elements.filter((e: any) => !currentIds.has(e.id));
+                                                
+                                                if (userAddedElements.length > 0) {
+                                                    console.log(`➕ [MERGE] Panel ${panelKey}: Preserving ${userAddedElements.length} user-added elements`);
+                                                    apiPanel.elements = [...apiPanel.elements, ...userAddedElements];
+                                                }
+                                            }
+                                        }
+                                    });
+                                }
+                                
+                                // Update cache with merged result so future switches use this latest state
+                                templateCache.current[templateId] = merged;
+                                
+                                return merged;
+                            });
+                            console.log('✅ [EDITOR] Loaded/Synced custom template data:', template.name);
+                        } else {
+                            console.warn('⚠️ [EDITOR] Template data not found in response');
+                            setCustomTemplateData(null);
+                        }
+                    } else {
+                        console.warn('⚠️ [EDITOR] Failed to fetch template, status:', response?.status);
+                        setCustomTemplateData(null);
+                    }
+                } catch (error) {
+                    console.error('❌ [EDITOR] Failed to fetch custom template:', error);
+                    setCustomTemplateData(null);
+                }
+            } else {
+                setCustomTemplateData(null);
+            }
+        };
+
+        fetchCustomTemplate();
+    }, [selectedTemplate, previewTemplate]);
+
     const previewContent = useMemo<TrifoldRendererProps['content']>(() => ({
         page1: {
+            ...trifoldData.page1,
             section1: {
+                ...trifoldData.page1?.section1,
                 intermentTitle: trifoldData.page1?.section1?.intermentTitle || '',
                 intermentLocationName: trifoldData.page1?.section1?.intermentLocationName || '',
                 intermentAddress: trifoldData.page1?.section1?.intermentAddress || '',
@@ -180,6 +494,7 @@ const TrifoldObituaryPage = () => {
                 finalMessage: trifoldData.page1?.section1?.finalMessage || '',
             },
             section2: {
+                ...trifoldData.page1?.section2,
                 heading: trifoldData.page1?.section2?.heading || '',
                 date: trifoldData.page1?.section2?.date || '',
                 visitation: trifoldData.page1?.section2?.visitation || '',
@@ -194,6 +509,7 @@ const TrifoldObituaryPage = () => {
                 acknowledgement: trifoldData.page1?.section2?.acknowledgement || '',
             },
             section3: {
+                ...trifoldData.page1?.section3,
                 name: trifoldData.page1?.section3?.name || '',
                 bibleVerse: trifoldData.page1?.section3?.bibleVerse || '',
                 bibleVerseReference: trifoldData.page1?.section3?.bibleVerseReference || '',
@@ -203,18 +519,22 @@ const TrifoldObituaryPage = () => {
             },
         },
         page2: {
+            ...trifoldData.page2,
             section1: {
+                ...trifoldData.page2?.section1,
                 heading: trifoldData.page2?.section1?.heading || '',
                 description: trifoldData.page2?.section1?.description || '',
                 bgImg1: trifoldData.page2?.section1?.bgImg1 || '',
                 bgImg2: trifoldData.page2?.section1?.bgImg2 || '',
             },
             section2: {
+                ...trifoldData.page2?.section2,
                 heading: trifoldData.page2?.section2?.heading || '',
                 description: trifoldData.page2?.section2?.description || '',
                 bgImg: trifoldData.page2?.section2?.bgImg || '',
             },
             section3: {
+                ...trifoldData.page2?.section3,
                 title: trifoldData.page2?.section3?.title || '',
                 content: trifoldData.page2?.section3?.content || '',
                 author: trifoldData.page2?.section3?.author || '',
@@ -229,6 +549,139 @@ const TrifoldObituaryPage = () => {
             || response?.data?._id
             || null;
     }, []);
+
+    // Handle element movement for custom templates
+    const handleMoveElement = useCallback((
+        panelKey: string,
+        elementId: string,
+        x: number,
+        y: number
+    ) => {
+        setCustomTemplateData((prev: any) => {
+            if (!prev) return prev;
+            
+            const newData = JSON.parse(JSON.stringify(prev)); // Deep clone
+            const panel = newData.panels[panelKey];
+            if (!panel || !panel.elements) return prev;
+
+            const elementIndex = panel.elements.findIndex((e: any) => e.id === elementId);
+            if (elementIndex === -1) return prev;
+
+            // Update position
+            panel.elements[elementIndex].position = {
+                ...panel.elements[elementIndex].position,
+                x,
+                y
+            };
+            
+            // Mark as user moved so we preserve this position on updates
+            panel.elements[elementIndex]._userMoved = true;
+
+            return newData;
+        });
+        setHasUnsavedFieldOrder(true);
+    }, []);
+
+    // Handle element resizing for custom templates
+    const handleResizeElement = useCallback((
+        panelKey: string,
+        elementId: string,
+        width: number,
+        height: number,
+        x?: number,
+        y?: number
+    ) => {
+        // Debounce update to avoid excessive Re-renders?
+        // For direct manipulation, we want 1:1 response. React state update might be fast enough.
+        setCustomTemplateData((prev: any) => {
+            if (!prev) return prev;
+            
+            const newData = JSON.parse(JSON.stringify(prev)); // Deep clone
+            const panel = newData.panels[panelKey];
+            if (!panel || !panel.elements) return prev;
+
+            const elementIndex = panel.elements.findIndex((e: any) => e.id === elementId);
+            if (elementIndex === -1) return prev;
+
+            // Update dimensions
+            const currentPos = panel.elements[elementIndex].position;
+            
+            panel.elements[elementIndex].position = {
+                ...currentPos,
+                width,
+                height,
+                x: x !== undefined ? x : currentPos.x,
+                y: y !== undefined ? y : currentPos.y
+            };
+            
+            // Mark as user resized so we preserve these dimensions on updates
+            panel.elements[elementIndex]._userResized = true;
+            
+            // If position changed, mark as moved
+            if (x !== undefined || y !== undefined) {
+                panel.elements[elementIndex]._userMoved = true;
+            }
+
+            return newData;
+        });
+        setHasUnsavedFieldOrder(true);
+    }, []);
+
+    // Handle element deletion for custom templates
+    const handleDeleteElement = useCallback((panelKey: string, elementId: string) => {
+        setCustomTemplateData((prev: any) => {
+            if (!prev) return prev;
+            
+            const newData = JSON.parse(JSON.stringify(prev));
+            const panel = newData.panels[panelKey];
+            if (!panel || !panel.elements) return prev;
+
+            // 1. Add to _deletedElementIds for persistent tracking across merges
+            if (!panel._deletedElementIds) {
+                panel._deletedElementIds = [];
+            }
+            if (!panel._deletedElementIds.includes(elementId)) {
+                panel._deletedElementIds.push(elementId);
+            }
+
+            // 2. Mark element as deleted instead of removing it
+            // This preserves the deletion when merging with API template
+            const elementIndex = panel.elements.findIndex((e: any) => e.id === elementId);
+            if (elementIndex !== -1) {
+                panel.elements[elementIndex]._deleted = true;
+            }
+            
+            return newData;
+        });
+        setHasUnsavedFieldOrder(true);
+        setActiveField(null);
+        toast.success('Element deleted');
+    }, []);
+
+    // Handle field order changes from drag and drop
+    const handleFieldOrderChange = useCallback((
+        page: 'page1' | 'page2',
+        section: 'section1' | 'section2' | 'section3',
+        newOrder: string[]
+    ) => {
+        setFieldOrder(prev => {
+            // Ensure prev exists, if not use default
+            const template = selectedTemplate || DEFAULT_TEMPLATE;
+            const defaultOrder = isCustomTemplate(template)
+                ? getDefaultFieldOrder(DEFAULT_TEMPLATE)
+                : getDefaultFieldOrder(template as TrifoldTemplateType);
+            const currentOrder = prev || defaultOrder;
+            const updated = {
+                ...currentOrder,
+                [page]: {
+                    ...currentOrder[page],
+                    [section]: newOrder,
+                },
+            };
+            return updated;
+        });
+        setHasUnsavedFieldOrder(true);
+    }, [selectedTemplate]);
     
     // Format date from YYYY-MM-DD to readable format
     const formatDateForDisplay = (dateString: string) => {
@@ -282,24 +735,34 @@ const TrifoldObituaryPage = () => {
             return;
         }
         
-        // Validate required fields
-        if (!trifoldData.page1?.section3?.name?.trim()) {
-            toast.error('Please enter the person\'s name (Page 1 - Section 3)');
-            return;
-        }
+        // Validate required fields - Disabled for flexibility with custom templates
+        // if (!trifoldData.page1?.section3?.name?.trim()) {
+        //     toast.error('Please enter the person\'s name (Page 1 - Section 3)');
+        //     return;
+        // }
         
         setIsSaving(true);
-        // Ensure template is included in the payload
-        const payload = { 
-            type: 'trifold', 
-            content: {
-                ...trifoldData,
-                template: selectedTemplate
-            }
-        };
+            // Ensure template is included in the payload
+            const payload = { 
+                type: 'trifold', 
+                content: {
+                    ...trifoldData,
+                    template: selectedTemplate,
+                    backgroundColor: trifoldData.backgroundColor, // Include background color in the save payload
+                    formatting: formatting, // Include formatting in the save payload
+                    fieldOrder: fieldOrder || (isCustomTemplate(selectedTemplate) 
+                        ? getDefaultFieldOrder(DEFAULT_TEMPLATE)
+                        : getDefaultFieldOrder(selectedTemplate as TrifoldTemplateType)), // Include field order in the save payload
+                    imageFrame: imageFrame, // Include image frame shape in the save payload
+                    customTemplateData: isCustomTemplate(selectedTemplate) ? customTemplateData : undefined // Include custom template definition if it's a custom template
+                }
+            };
         
-        console.log('Submitting obituary data:', payload);
-        console.log('Auth token present:', !!token);
+        console.log('🔵 [EDITOR] Submitting obituary data:', payload);
+        console.log('🔵 [EDITOR] Selected template:', selectedTemplate);
+        console.log('🔵 [EDITOR] Template in payload:', payload.content.template);
+        console.log('🔵 [EDITOR] Background color in payload:', payload.content.backgroundColor);
+        console.log('🔵 [EDITOR] Auth token present:', !!token);
         
             // Log image URLs to check their length
             const images = [
@@ -341,6 +804,7 @@ const TrifoldObituaryPage = () => {
             
             if (response?.status === 200 || response?.status === 201) {
                 setIsSaving(false);
+                setHasUnsavedFieldOrder(false); // Clear unsaved indicator after successful save
                 toast.success(obituaryId ? 'Obituary updated successfully!' : 'Obituary created successfully!');
                 // Set obituaryId if it was a create operation
                 if (!obituaryId) {
@@ -351,8 +815,9 @@ const TrifoldObituaryPage = () => {
                         setObituaryId(newId);
                     }
                 }
-                // Refresh the data after save
-                setTimeout(() => fetchData(), 500);
+                // Don't refresh data after save - it will reset fieldOrder
+                // The data is already updated in the state, no need to refetch
+                // setTimeout(() => fetchData(), 500);
             } else {
                 setIsSaving(false);
                 // Failed response
@@ -403,7 +868,12 @@ const TrifoldObituaryPage = () => {
                 if (trifold && trifold.length > 0 && trifold[0]?.content) {
                     console.log('Loading existing obituary:', trifold[0]);
                     // Ensure pallbearers array exists when loading data
+                    // fieldOrder might be at the root level or in content
                     const loadedData = trifold[0].content;
+                    // Check if fieldOrder is at the root level of the obituary object
+                    if (trifold[0].fieldOrder && !loadedData.fieldOrder) {
+                        loadedData.fieldOrder = trifold[0].fieldOrder;
+                    }
                     if (!loadedData.page1?.section2?.pallbearers) {
                         loadedData.page1 = loadedData.page1 || {};
                         loadedData.page1.section2 = loadedData.page1.section2 || {};
@@ -499,11 +969,78 @@ const TrifoldObituaryPage = () => {
                     // Remove old description field
                     delete loadedData.page1.section3.description;
                     // Set template if it exists, otherwise use default
-                    if (loadedData.template && Object.keys(TRIFOLD_TEMPLATES).includes(loadedData.template)) {
-                        setSelectedTemplate(loadedData.template);
+                    console.log('🔵 [EDITOR] Loading template from data:', loadedData.template);
+                    if (loadedData.template) {
+                        // Check if it's a predefined template or custom template
+                        if (Object.keys(TRIFOLD_TEMPLATES).includes(loadedData.template)) {
+                            console.log('🔵 [EDITOR] Valid predefined template found, setting to:', loadedData.template);
+                            setSelectedTemplate(loadedData.template);
+                        } else if (isCustomTemplate(loadedData.template)) {
+                            console.log('🔵 [EDITOR] Custom template found, setting to:', loadedData.template);
+                            setSelectedTemplate(loadedData.template);
+                        } else {
+                            console.log('🔵 [EDITOR] Invalid template found, using default:', DEFAULT_TEMPLATE);
+                            loadedData.template = DEFAULT_TEMPLATE;
+                            setSelectedTemplate(DEFAULT_TEMPLATE);
+                        }
                     } else {
+                        console.log('🔵 [EDITOR] No template found, using default:', DEFAULT_TEMPLATE);
                         loadedData.template = DEFAULT_TEMPLATE;
                         setSelectedTemplate(DEFAULT_TEMPLATE);
+                    }
+                    // Load formatting if it exists (must be before setTrifoldData)
+                    if (loadedData.formatting) {
+                        setFormatting(loadedData.formatting);
+                    }
+                    // Load custom template data snapshot
+                    if (loadedData.customTemplateData) {
+                        console.log('🔵 [EDITOR] Loading custom template snapshot from obituary');
+                        setCustomTemplateData(loadedData.customTemplateData);
+                        
+                        // Mark as synced so we don't re-fetch and overwrite with the original template
+                        if (loadedData.template) {
+                            console.log('🔵 [EDITOR] Marking template as synced:', loadedData.template);
+                            lastSyncedTemplateId.current = loadedData.template;
+                        }
+                    }
+                    
+                    // Load imageFrame if it exists
+                    if (loadedData.imageFrame) {
+                        console.log('🔵 [EDITOR] Loading imageFrame:', loadedData.imageFrame);
+                        setImageFrame(loadedData.imageFrame);
+                    }
+                    // Load backgroundColor if it exists
+                    if (loadedData.backgroundColor) {
+                        console.log('🔵 [EDITOR] Loading backgroundColor:', loadedData.backgroundColor);
+                    }
+                    // Load fieldOrder if it exists
+                    console.log('🔵 [EDITOR] Checking for fieldOrder in loadedData:', loadedData.fieldOrder);
+                    if (loadedData.fieldOrder) {
+                        const template = loadedData.template || DEFAULT_TEMPLATE;
+                        const defaultOrder = isCustomTemplate(template)
+                            ? getDefaultFieldOrder(DEFAULT_TEMPLATE)
+                            : getDefaultFieldOrder(template as TrifoldTemplateType);
+                        const validatedOrder = validateFieldOrder(loadedData.fieldOrder, defaultOrder);
+                        console.log('🔵 [EDITOR] Loaded fieldOrder:', validatedOrder);
+                        setFieldOrder(validatedOrder);
+                        setHasUnsavedFieldOrder(false);
+                    } else {
+                        // If no fieldOrder in saved data, preserve current fieldOrder if it exists
+                        // This prevents resetting the order after a save if the server doesn't return it
+                        const currentFieldOrder = fieldOrder;
+                        if (currentFieldOrder && Object.keys(currentFieldOrder).length > 0) {
+                            console.log('🔵 [EDITOR] No fieldOrder in loaded data, preserving current order:', currentFieldOrder);
+                            // Keep the current fieldOrder, don't reset it
+                        } else {
+                            // Initialize with default order only if we don't have a current order
+                            const template = loadedData.template || DEFAULT_TEMPLATE;
+                            const defaultOrder = isCustomTemplate(template)
+                                ? getDefaultFieldOrder(DEFAULT_TEMPLATE)
+                                : getDefaultFieldOrder(template as TrifoldTemplateType);
+                            console.log('🔵 [EDITOR] Initializing with default order:', defaultOrder);
+                            setFieldOrder(defaultOrder);
+                        }
+                        setHasUnsavedFieldOrder(false);
                     }
                     setTrifoldData(loadedData);
                     setObituaryId(trifold[0]._id); // Set the obituary ID for updates
@@ -531,11 +1068,43 @@ const TrifoldObituaryPage = () => {
         }
     };
 
+    // Handle template from URL params (from selection page or edit page)
+    useEffect(() => {
+        const templateParam = searchParams.get('template');
+        if (templateParam) {
+            // Check if it's a predefined template or custom template
+            if (Object.keys(TRIFOLD_TEMPLATES).includes(templateParam)) {
+                const template = templateParam as TrifoldTemplateType;
+                setSelectedTemplate(template);
+                setTrifoldData(prev => ({
+                    ...prev,
+                    template: template
+                }));
+            } else if (isCustomTemplate(templateParam)) {
+                // Custom template
+                setSelectedTemplate(templateParam);
+                setTrifoldData(prev => ({
+                    ...prev,
+                    template: templateParam as string
+                }));
+            }
+        } else if (!templateParam && !obituaryId) {
+            // If no template in URL and no existing obituary, use default template
+            // Don't redirect to template selection - allow direct access to trifold page
+            setSelectedTemplate(DEFAULT_TEMPLATE);
+            setTrifoldData(prev => ({
+                ...prev,
+                template: DEFAULT_TEMPLATE
+            }));
+        }
+    }, [searchParams, obituaryId]);
+
     useEffect(() => {
         fetchData();
     }, []);
 
-    const persistTemplateSelection = useCallback(async (updatedContent: TrifoldData, templateId: TrifoldTemplateType) => {
+    const persistTemplateSelection = useCallback(async (updatedContent: TrifoldData, templateId: string) => {
+        console.log('🔵 [EDITOR] persistTemplateSelection called with template:', templateId);
         setIsTemplateSaving(true);
         const payload = {
             type: 'trifold',
@@ -544,6 +1113,7 @@ const TrifoldObituaryPage = () => {
                 template: templateId,
             },
         };
+        console.log('🔵 [EDITOR] Template save payload:', payload.content.template);
 
         try {
             let response;
@@ -585,21 +1155,36 @@ const TrifoldObituaryPage = () => {
         }
     }, [editingUserId, obituaryId, getObituaryIdFromResponse]);
 
-    const handleTemplateSelection = useCallback(async (templateId: TrifoldTemplateType) => {
+    const handleTemplateSelection = useCallback(async (templateId: string) => {
+        console.log('🔵 [EDITOR] handleTemplateSelection called with:', templateId);
+        console.log('🔵 [EDITOR] Current selectedTemplate:', selectedTemplate);
         if (isTemplateSaving) {
+            console.log('🔵 [EDITOR] Template save already in progress, skipping');
             return;
         }
 
         const previousTemplateId = selectedTemplate;
+        
+        // Cache the current custom template state before switching
+        if (isCustomTemplate(previousTemplateId) && customTemplateData) {
+            console.log('Using cache for template:', previousTemplateId);
+            templateCache.current[previousTemplateId] = JSON.parse(JSON.stringify(customTemplateData));
+        }
+
         const updatedContent: TrifoldData = {
             ...trifoldData,
             template: templateId,
         };
 
+        console.log('🔵 [EDITOR] Setting selectedTemplate to:', templateId);
         setSelectedTemplate(templateId);
         setTrifoldData(updatedContent);
 
         const success = await persistTemplateSelection(updatedContent, templateId);
+        console.log('🔵 [EDITOR] Template save result:', success);
+
+        // Reset sync flag so we re-fetch/re-sync the new template
+        lastSyncedTemplateId.current = null;
 
         if (!success && obituaryId && previousTemplateId !== templateId) {
             setSelectedTemplate(previousTemplateId);
@@ -608,7 +1193,7 @@ const TrifoldObituaryPage = () => {
                 template: previousTemplateId,
             }));
         }
-    }, [isTemplateSaving, selectedTemplate, trifoldData, persistTemplateSelection, obituaryId]);
+    }, [isTemplateSaving, selectedTemplate, trifoldData, persistTemplateSelection, obituaryId, customTemplateData]);
 
     const previewOptions = useMemo(() => ([
         { id: 'both' as const, label: 'All Panels' },
@@ -616,7 +1201,21 @@ const TrifoldObituaryPage = () => {
         { id: 'inside' as const, label: 'Inside' },
     ]), []);
 
-    const activeTemplateDetails = useMemo(() => TRIFOLD_TEMPLATES[previewTemplate], [previewTemplate]);
+    const activeTemplateDetails = useMemo(() => {
+        if (customTemplateData) {
+            // Return basic info for custom template
+            return {
+                id: customTemplateData.id || customTemplateData._id || '',
+                name: customTemplateData.name,
+                description: customTemplateData.description,
+                category: customTemplateData.category,
+            };
+        }
+        if (previewTemplate in TRIFOLD_TEMPLATES) {
+            return TRIFOLD_TEMPLATES[previewTemplate as TrifoldTemplateType];
+        }
+        return TRIFOLD_TEMPLATES[DEFAULT_TEMPLATE];
+    }, [previewTemplate, customTemplateData]);
 
     const PREVIEW_BASE_WIDTH = 1100;
     const [viewportWidth, setViewportWidth] = useState<number>(
@@ -719,27 +1318,22 @@ const TrifoldObituaryPage = () => {
             
             // Update the trifold data with the selected image URL
             setTrifoldData((prevData) => {
-                const newData = { ...prevData };
+                const newData = JSON.parse(JSON.stringify(prevData)); // Create deep clone for safety
+                const pathParts = currentImageField.split('.');
                 
-                // Update the specific image field based on the path
-                switch(currentImageField) {
-                    case 'page1.section3.bgImg':
-                        newData.page1.section3.bgImg = imageUrl;
-                        break;
-                    case 'page2.section1.bgImg1':
-                        newData.page2.section1.bgImg1 = imageUrl;
-                        break;
-                    case 'page2.section1.bgImg2':
-                        newData.page2.section1.bgImg2 = imageUrl;
-                        break;
-                    case 'page2.section2.bgImg':
-                        newData.page2.section2.bgImg = imageUrl;
-                        break;
-                    default:
-                        console.warn('Unknown image field:', currentImageField);
+                let currentLevel: any = newData;
+                // Navigate to the target property
+                for (let i = 0; i < pathParts.length - 1; i++) {
+                    if (!currentLevel[pathParts[i]]) {
+                        currentLevel[pathParts[i]] = {};
+                    }
+                    currentLevel = currentLevel[pathParts[i]];
                 }
                 
-                console.log('Updated trifold data for field', currentImageField);
+                // Set the value at the target path
+                currentLevel[pathParts[pathParts.length - 1]] = imageUrl;
+                
+                console.log('🔵 [EDITOR] Updated trifold data for field', currentImageField);
                 return newData;
             });
             
@@ -825,10 +1419,92 @@ const TrifoldObituaryPage = () => {
                 section2: {
                     ...prevData.page1.section2,
                     eventList: prevData.page1.section2.eventList.filter((_, i) => i !== index),
-                },
             },
+        },
+    }));
+};
+
+const handleAddGraphic = useCallback((graphic: GraphicAsset, location: { page: 'outside' | 'inside', section: 'left' | 'center' | 'right' }) => {
+    if (isCustomTemplate(selectedTemplate) && customTemplateData) {
+        // Custom Template Logic: Add as an element to the specific panel
+        setCustomTemplateData((prev: any) => {
+            if (!prev) return prev;
+            const newData = JSON.parse(JSON.stringify(prev));
+            
+            // Map location to panel keys (Standard Trifold Mapping)
+            let targetPanelKey = '';
+            
+            if (location.page === 'outside') {
+                if (location.section === 'right') targetPanelKey = 'frontCover';       // Front
+                else if (location.section === 'center') targetPanelKey = 'backCover';  // Back
+                else targetPanelKey = 'poemScripture';                                 // Flap (Left)
+            } else {
+                if (location.section === 'center') targetPanelKey = 'obituary';                  // Center
+                else if (location.section === 'right') targetPanelKey = 'familyAcknowledgments'; // Right
+                else targetPanelKey = 'orderOfService';                                          // Left
+            }
+            
+            // Fallback: If mapped panel doesn't exist, default to main panels
+            if (!newData.panels[targetPanelKey]) {
+                if (location.page === 'outside') targetPanelKey = 'frontCover';
+                else targetPanelKey = 'obituary';
+                
+                // If defaults don't exist, use first available
+                if (!newData.panels[targetPanelKey]) {
+                    targetPanelKey = Object.keys(newData.panels)[0];
+                }
+            }
+
+            const newElement = {
+                id: `graphic-${Date.now()}`,
+                type: 'image',
+                label: graphic.name,
+                content: graphic.path,
+                position: { x: 50, y: 50, z: 10 }, // Center of the panel
+                size: { width: 100, height: 100 },
+                styles: { 
+                    borderRadius: '0px', 
+                    backgroundColor: 'transparent',
+                    opacity: 1
+                },
+                _deleted: false
+            };
+
+            if (newData.panels[targetPanelKey]) {
+                newData.panels[targetPanelKey].elements = [
+                    ...(newData.panels[targetPanelKey].elements || []),
+                    newElement
+                ];
+            }
+            return newData;
+        });
+        toast.success(`${graphic.name} added to ${location.page === 'outside' ? 'Outside' : 'Inside'} ${location.section}`);
+    } else {
+        // Predefined Template Logic (Store in TrifoldData with position)
+        
+        // Calculate X position based on section (assuming 3 panels per page)
+        let xPos = 50;
+        if (location.section === 'left') xPos = 16.5;
+        else if (location.section === 'right') xPos = 83.5;
+        // center stays 50
+        
+        setTrifoldData((prev) => ({
+            ...prev,
+            graphics: [
+                ...(prev.graphics || []),
+                {
+                    id: `g-${Date.now()}`,
+                    name: graphic.name,
+                    url: graphic.path,
+                    position: { x: xPos, y: 50 },
+                    size: { width: 100, height: 100 },
+                    page: location.page === 'inside' ? 'page2' : 'page1'
+                }
+            ]
         }));
-    };
+        toast.success(`${graphic.name} added to ${location.page === 'outside' ? 'Outside' : 'Inside'} ${location.section}`);
+    }
+}, [selectedTemplate, customTemplateData]);
 
     const handlePallbearerChange = (index: number, value: string) => {
         setTrifoldData((prevData) => {
@@ -879,6 +1555,32 @@ const TrifoldObituaryPage = () => {
         setOpenGalleryDialog(true);
     };
 
+    // Reset to default functionality
+    const handleResetToDefault = () => {
+        // Reset field order to default
+        const template = selectedTemplate || DEFAULT_TEMPLATE;
+        const defaultOrder = isCustomTemplate(template)
+            ? getDefaultFieldOrder(DEFAULT_TEMPLATE)
+            : getDefaultFieldOrder(template as TrifoldTemplateType);
+        setFieldOrder(defaultOrder);
+        setHasUnsavedFieldOrder(false);
+        
+        // Reset formatting
+        setFormatting({});
+        
+        // Reset background color
+        setTrifoldData(prev => ({
+            ...prev,
+            backgroundColor: undefined
+        }));
+        
+        // Clear active field
+        setActiveField(null);
+        
+        toast.success('Reset to default settings successfully!');
+        setShowResetConfirm(false);
+    };
+
 
 
 
@@ -895,722 +1597,341 @@ const TrifoldObituaryPage = () => {
     }
 
     return (
-        <div className="flex flex-col gap-6">
-            <div className="bg-white/90 backdrop-blur-sm rounded-lg sm:rounded-xl md:rounded-3xl p-3 sm:p-4 md:p-6 border border-blue-100">
-                <div className='flex flex-col sm:flex-row w-full justify-between gap-3 sm:gap-4 mb-4 sm:mb-6'>
-                    <h1 className="text-lg sm:text-xl md:text-[24px] lg:text-[28px] font-semibold text-gray-800">
-                        TriFold Obituary Editor
-                    </h1>
-
-                    {/* Only show preview if obituaryId exists AND details are filled */}
-                    {obituaryId && trifoldData.page1.section3.name.trim() && (
-                        <div
-                            className='flex items-center gap-2 cursor-pointer bg-blue-200 rounded-lg sm:rounded-xl md:rounded-2xl text-blue-900 h-8 sm:h-10 px-3 sm:px-4 text-sm sm:text-base'
-                            onClick={() =>
-                                window.open(`/my-preview/obituary?type=trifold`, '_blank')
-                            }
-                        >
-                            <span className="hidden sm:inline">Preview This Page</span>
-                            <span className="sm:hidden">Preview</span>
-                            <ExternalLink className="w-3 h-3 sm:w-4 sm:h-4 flex-shrink-0" />
-                        </div>
-                    )}
-                </div>
-
-                <div className="bg-gradient-to-r from-purple-50 to-blue-50 p-4 sm:p-6 rounded-lg shadow-md border border-purple-100">
-                    <div className="flex items-center gap-2 mb-4">
-                        <Palette className="w-5 h-5 text-purple-600" />
-                        <h2 className="text-lg sm:text-xl font-semibold text-gray-800">Choose Template</h2>
-                    </div>
-                    <p className="text-sm text-gray-600 mb-4">Select a template for your trifold obituary. The content will remain the same, only the visual design will change.</p>
-                    
-                    {/* Template Category Tabs */}
-                    <div className="mb-4 flex justify-center">
-                        <div className="inline-flex bg-white/80 border border-purple-200 rounded-full p-1 shadow-sm">
-                            <button
-                                type="button"
-                                onClick={() => setTemplateCategory('design')}
-                                className={`px-4 py-2 text-sm font-medium rounded-full transition-all duration-200 ${
-                                    templateCategory === 'design'
-                                        ? 'bg-purple-600 text-white shadow-md'
-                                        : 'text-gray-600 hover:text-purple-700 hover:bg-purple-50'
-                                }`}
-                            >
-                                Design Templates
-                            </button>
-                            <button
-                                type="button"
-                                onClick={() => setTemplateCategory('graphics')}
-                                className={`px-4 py-2 text-sm font-medium rounded-full transition-all duration-200 ${
-                                    templateCategory === 'graphics'
-                                        ? 'bg-purple-600 text-white shadow-md'
-                                        : 'text-gray-600 hover:text-purple-700 hover:bg-purple-50'
-                                }`}
-                            >
-                                Graphics Templates
-                            </button>
-                        </div>
-                    </div>
-
-                    {/* Template Grid */}
-                    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
-                        {Object.values(TRIFOLD_TEMPLATES)
-                            .filter((template) => template.category === templateCategory)
-                            .map((template) => (
-                                <button
-                                    key={template.id}
-                                    type="button"
-                                    onClick={() => handleTemplateSelection(template.id)}
-                                    disabled={isTemplateSaving}
-                                    className={`relative p-3 sm:p-4 rounded-lg border-2 transition-all duration-200 ${
-                                        selectedTemplate === template.id
-                                            ? 'border-purple-600 bg-white shadow-lg scale-105'
-                                            : 'border-gray-200 bg-white hover:border-purple-300 hover:shadow-md'
-                                    }`}
-                                >
-                                    {isTemplateSaving && selectedTemplate === template.id && (
-                                        <span className="absolute top-2 right-2 text-purple-600">
-                                            <Loader2 className="w-4 h-4 animate-spin" />
-                                        </span>
-                                    )}
-                                    <div
-                                        className="w-full h-16 sm:h-20 rounded mb-2 flex items-center justify-center text-white font-semibold text-xs sm:text-sm relative overflow-hidden"
-                                        style={{
-                                            background: `linear-gradient(135deg, ${template.colorScheme.primary} 0%, ${template.colorScheme.secondary} 100%)`,
-                                        }}
-                                    >
-                                        {template.pattern && (
-                                            <div 
-                                                className="absolute inset-0 opacity-20"
-                                                style={{
-                                                    backgroundImage: getPatternBackground(template.pattern.type, template.pattern.style),
-                                                    backgroundSize: 'cover',
-                                                    backgroundPosition: 'center',
-                                                    backgroundRepeat: 'repeat',
-                                                }}
-                                            />
-                                        )}
-                                        <span className="relative z-10">{template.name}</span>
-                                    </div>
-                                    <p className="text-xs font-medium text-gray-800 mb-1">{template.name}</p>
-                                    <p className="text-[10px] text-gray-500 line-clamp-2">{template.description}</p>
-                                    {selectedTemplate === template.id && (
-                                        <div className="mt-2 flex items-center justify-center">
-                                            <div className="w-5 h-5 rounded-full bg-purple-600 flex items-center justify-center">
-                                                <svg className="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
-                                                </svg>
-                                            </div>
-                                        </div>
-                                    )}
-                                </button>
-                            ))}
-                    </div>
-                </div>
-                <div className="mt-4 flex justify-center">
-                    <div className="inline-flex bg-blue-50/60 border border-blue-100 rounded-full p-1">
-                        <button
-                            type="button"
-                            onClick={closePreview}
-                            className={`px-4 py-1.5 text-sm font-medium rounded-full transition-all duration-200 ${
-                                activePanel === 'editor'
-                                    ? 'bg-white shadow-md text-blue-700'
-                                    : 'text-gray-600 hover:text-blue-700'
-                            }`}
-                        >
-                            Editor
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => {
-                                setActivePanel('preview');
-                            }}
-                            className={`px-4 py-1.5 text-sm font-medium rounded-full transition-all duration-200 ${
-                                activePanel === 'preview'
-                                    ? 'bg-white shadow-md text-blue-700'
-                                    : 'text-gray-600 hover:text-blue-700'
-                            }`}
-                        >
-                            Preview
-                        </button>
-                    </div>
-                </div>
-            </div>
-
+        <>
             {activePanel === 'editor' && (
-                <div className="bg-white/90 backdrop-blur-sm rounded-lg sm:rounded-xl md:rounded-3xl p-3 sm:p-4 md:p-6 border border-blue-100 transition-all duration-200">
-                    <div className="bg-blue-50/40 p-3 sm:p-4 rounded-lg shadow-md mb-3 sm:mb-4 md:mb-6 border border-blue-100">
-                        <h2 className="text-lg sm:text-xl font-semibold text-gray-700 mb-3 sm:mb-4">Page 1 - Section 1: Back Cover - Final Resting Place & Reception</h2>
-                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4">
-                            <div className="space-y-2">
-                                <InputWithLabel
-                                    label="Title"
-                                    type="text"
-                                    value={trifoldData.page1?.section1?.intermentTitle || ''}
-                                    onChange={(e) => handleInputChange(e, 'page1.section1.intermentTitle')}
-                                    placeholder="Final Resting Place"
-                                />
-                                <p className={`text-right text-xs ${getCounterColor((trifoldData.page1?.section1?.intermentTitle || '').length, MAX_INTERMENT_TITLE_LENGTH)}`}>
-                                    {(trifoldData.page1?.section1?.intermentTitle || '').length}/{MAX_INTERMENT_TITLE_LENGTH} characters
-                                </p>
-                            </div>
-                            <div className="space-y-2">
-                                <InputWithLabel
-                                    label="Location Name"
-                                    type="text"
-                                    value={trifoldData.page1?.section1?.intermentLocationName || ''}
-                                    onChange={(e) => handleInputChange(e, 'page1.section1.intermentLocationName')}
-                                    placeholder="e.g., Greenwood Memorial Park"
-                                />
-                                <p className={`text-right text-xs ${getCounterColor((trifoldData.page1?.section1?.intermentLocationName || '').length, MAX_INTERMENT_LOCATION_LENGTH)}`}>
-                                    {(trifoldData.page1?.section1?.intermentLocationName || '').length}/{MAX_INTERMENT_LOCATION_LENGTH} characters
-                                </p>
-                            </div>
-                            <div className="space-y-2 col-span-full">
-                                <InputWithLabel
-                                    label="Full Address"
-                                    type="text"
-                                    value={trifoldData.page1?.section1?.intermentAddress || ''}
-                                    onChange={(e) => handleInputChange(e, 'page1.section1.intermentAddress')}
-                                    placeholder="e.g., Dallas, Texas"
-                                />
-                                <p className={`text-right text-xs ${getCounterColor((trifoldData.page1?.section1?.intermentAddress || '').length, MAX_INTERMENT_ADDRESS_LENGTH)}`}>
-                                    {(trifoldData.page1?.section1?.intermentAddress || '').length}/{MAX_INTERMENT_ADDRESS_LENGTH} characters
-                                </p>
-                            </div>
-                            <div className="space-y-2 col-span-full">
-                                <label className="text-sm font-semibold text-gray-700">Reception Details</label>
-                                <textarea
-                                    value={trifoldData.page1?.section1?.receptionDetails || ''}
-                                    onChange={(e) => handleInputChange(e, 'page1.section1.receptionDetails')}
-                                    placeholder="e.g., Repast: Immediately following the service at Grace Fellowship Hall"
-                                    className="w-full px-3 sm:px-4 py-2 sm:py-3 bg-blue-50/40 border border-gray-300 rounded-lg sm:rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm sm:text-base"
-                                    rows={3}
-                                />
-                                <p className={`text-right text-xs ${getCounterColor((trifoldData.page1?.section1?.receptionDetails || '').length, MAX_RECEPTION_DETAILS_LENGTH)}`}>
-                                    {(trifoldData.page1?.section1?.receptionDetails || '').length}/{MAX_RECEPTION_DETAILS_LENGTH} characters
-                                </p>
-                            </div>
-                            <div className="space-y-2 col-span-full">
-                                <label className="text-sm font-semibold text-gray-700">Final Message or Prayer</label>
-                                <textarea
-                                    value={trifoldData.page1?.section1?.finalMessage || ''}
-                                    onChange={(e) => handleInputChange(e, 'page1.section1.finalMessage')}
-                                    placeholder='e.g., "Well done, good and faithful servant." — Matthew 25:23'
-                                    className="w-full px-3 sm:px-4 py-2 sm:py-3 bg-blue-50/40 border border-gray-300 rounded-lg sm:rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm sm:text-base"
-                                    rows={3}
-                                />
-                                <p className={`text-right text-xs ${getCounterColor((trifoldData.page1?.section1?.finalMessage || '').length, MAX_FINAL_MESSAGE_LENGTH)}`}>
-                                    {(trifoldData.page1?.section1?.finalMessage || '').length}/{MAX_FINAL_MESSAGE_LENGTH} characters
-                                </p>
-                            </div>
-                        </div>
-                    </div>
+                <div className={`${isFullScreen ? 'fixed inset-0 z-[50] w-screen h-screen' : 'h-screen min-h-screen relative'} bg-gray-50 transition-all duration-300`}>
 
-                    <div className="bg-blue-50/40 p-3 sm:p-4 rounded-lg shadow-md mb-3 sm:mb-4 md:mb-6 border border-blue-100">
-                <h2 className="text-lg sm:text-xl font-semibold text-gray-700 mb-3 sm:mb-4">Page 1 - Section 2: Order of Service (Inside Left Panel)</h2>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-                    <div>
-                        <InputWithLabel
-                            label="Heading"
-                            type="text"
-                            value={trifoldData.page1?.section2?.heading || ''}
-                            onChange={(e) => handleInputChange(e, 'page1.section2.heading')}
-                            placeholder="Order of Service Heading"
-                        />
-                        <p className={`text-right text-xs ${getCounterColor(trifoldData.page1.section2.heading.length, MAX_HEADING_LENGTH)}`}>
-                            {trifoldData.page1.section2.heading.length}/{MAX_HEADING_LENGTH} characters
-                        </p>
-                    </div>
-                    <InputWithLabel
-                        label="Date"
-                        type="date"
-                        value={trifoldData.page1?.section2?.date || ''}
-                        onChange={(e) => handleInputChange(e, 'page1.section2.date')}
-                        placeholder="Date of Service"
-                    />
-                    <InputWithLabel
-                        label="Visitation Time"
-                        type="time"
-                        value={trifoldData.page1?.section2?.visitation || ''}
-                        onChange={(e) => handleInputChange(e, 'page1.section2.visitation')}
-                        placeholder="Visitation Time"
-                    />
-                    <InputWithLabel
-                        label="Service Time"
-                        type="time"
-                        value={trifoldData.page1?.section2?.service || ''}
-                        onChange={(e) => handleInputChange(e, 'page1.section2.service')}
-                        placeholder="Service Time"
-                    />
-                    <InputWithLabel
-                        label="Location"
-                        type="text"
-                        value={trifoldData.page1?.section2?.location || ''}
-                        onChange={(e) => handleInputChange(e, 'page1.section2.location')}
-                        placeholder="Service Location"
-                        className="col-span-full"
-                    />
-                </div>
-                <h3 className="text-base sm:text-lg font-semibold text-gray-700 mt-4 sm:mt-6 mb-3">Event List</h3>
-                {(trifoldData.page1?.section2?.eventList || []).map((event, index) => (
-                    <div key={index} className="space-y-3 sm:space-y-4 md:space-y-0 mb-3 sm:mb-4">
-                        <div className="grid grid-cols-1 md:grid-cols-[1fr_1fr_auto] gap-3 sm:gap-4 items-end">
-                            <div className="space-y-2">
-                                <InputWithLabel
-                                    label={`Event ${index + 1} Label`}
-                                    type="text"
-                                    value={event.label}
-                                    onChange={(e) => handleEventListItemChange(index, 'label', e.target.value)}
-                                    placeholder="Event Label"
-                                />
-                            </div>
-                            <div className="space-y-2">
-                                <InputWithLabel
-                                    label={`Event ${index + 1} Description`}
-                                    type="text"
-                                    value={event.description}
-                                    onChange={(e) => handleEventListItemChange(index, 'description', e.target.value)}
-                                    placeholder="Event Description"
-                                />
-                            </div>
-                            <button
-                                onClick={() => removeEventListItem(index)}
-                                className="w-[35px] h-[35px] sm:w-[40px] sm:h-[40px] rounded-full overflow-hidden flex justify-center items-center bg-red-500 text-white hover:bg-red-600 transition-colors flex-shrink-0"
-                            >
-                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
-                            </button>
-                        </div>
-                    </div>
-                ))}
-                <button
-                    onClick={addEventListItem}
-                    className="px-3 sm:px-4 py-2 bg-green-500 text-white rounded-md hover:bg-green-600 transition-colors mt-3 sm:mt-4 text-sm sm:text-base"
-                >
-                    Add Event
-                </button>
-
-                {/* Pallbearers Section */}
-                <h3 className="text-base sm:text-lg font-semibold text-gray-700 mt-4 sm:mt-6 mb-3">Pallbearers</h3>
-                {(trifoldData.page1?.section2?.pallbearers || ['']).map((pallbearer, index) => (
-                    <div key={index} className="flex gap-3 sm:gap-4 mb-3">
-                        <InputWithLabel
-                            label={`Pallbearer ${index + 1}`}
-                            type="text"
-                            value={pallbearer}
-                            onChange={(e) => handlePallbearerChange(index, e.target.value)}
-                            placeholder="Enter pallbearer name"
-                            className="flex-1"
-                        />
-                        {(trifoldData.page1?.section2?.pallbearers?.length || 0) > 1 && (
-                            <button
-                                onClick={() => removePallbearer(index)}
-                                className="self-end w-[35px] h-[35px] sm:w-[40px] sm:h-[40px] rounded-full overflow-hidden flex justify-center items-center mb-1 bg-red-500 text-white hover:bg-red-600 transition-colors flex-shrink-0"
-                            >
-                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
-                            </button>
-                        )}
-                    </div>
-                ))}
-                <button
-                    onClick={addPallbearer}
-                    className="px-3 sm:px-4 py-2 bg-green-500 text-white rounded-md hover:bg-green-600 transition-colors mt-2 text-sm sm:text-base"
-                >
-                    Add Pallbearer
-                </button>
-
-                <div className="mt-4 sm:mt-6">
-                    <h3 className="text-base sm:text-lg font-semibold text-gray-700 mb-3">Family Information (for Inside Right Panel)</h3>
-                    <div className="space-y-3 sm:space-y-4">
-                        <div>
-                            <label className="text-sm font-semibold text-gray-700 mb-2 block">Survived By</label>
-                            <textarea
-                                value={trifoldData.page1.section2.survivedBy || ''}
-                                onChange={(e) => handleInputChange(e, 'page1.section2.survivedBy')}
-                                placeholder="e.g., Her husband James Johnson, children Rebecca, David, and Paul, and six beloved grandchildren."
-                                className="w-full px-3 sm:px-4 py-2 sm:py-3 bg-blue-50/40 border border-gray-300 rounded-lg sm:rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm sm:text-base"
-                                rows={3}
-                            />
-                        </div>
-                        <div>
-                            <label className="text-sm font-semibold text-gray-700 mb-2 block">Preceded in Death By</label>
-                            <textarea
-                                value={trifoldData.page1.section2.precededBy || ''}
-                                onChange={(e) => handleInputChange(e, 'page1.section2.precededBy')}
-                                placeholder="Enter names of those who preceded in death"
-                                className="w-full px-3 sm:px-4 py-2 sm:py-3 bg-blue-50/40 border border-gray-300 rounded-lg sm:rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm sm:text-base"
-                                rows={2}
-                            />
-                        </div>
-                        <div>
-                            <label className="text-sm font-semibold text-gray-700 mb-2 block">Acknowledgments</label>
-                            <textarea
-                                value={trifoldData.page1?.section2?.acknowledgement || ''}
-                                onChange={(e) => handleInputChange(e, 'page1.section2.acknowledgement')}
-                                placeholder="e.g., The family of Mary Elizabeth Johnson wishes to express our sincere appreciation for your prayers, comforting words, and presence during this time."
-                                className="w-full px-3 sm:px-4 py-2 sm:py-3 bg-blue-50/40 border border-gray-300 rounded-lg sm:rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm sm:text-base"
-                                rows={3}
-                            />
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div className="bg-blue-50/40 p-3 sm:p-4 rounded-lg shadow-md mb-3 sm:mb-4 md:mb-6 border border-blue-100">
-                <h2 className="text-lg sm:text-xl font-semibold text-gray-700 mb-3 sm:mb-4">Page 1 - Section 3: Front Cover</h2>
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4">
-                    <div className="space-y-2">
-                        <label className="text-sm font-semibold text-gray-700 flex items-center space-x-2">
-                            <User className="w-4 h-4 text-blue-500 flex-shrink-0" />
-                            <span className='text-sm sm:text-base'>Deceased&apos;s Name</span>
-                        </label>
-                        <div className='w-full'>
-                            <InputWithLabel
-                                type="text"
-                                value={trifoldData.page1?.section3?.name || ''}
-                                onChange={(e) => handleInputChange(e, 'page1.section3.name')}
-                                placeholder="Enter Deceased's Name"
-                                className="w-full px-3 sm:px-4 py-2 sm:py-3 bg-blue-50/40 border border-blue-200 rounded-lg sm:rounded-xl focus:outline-none transition-all duration-200 placeholder-gray-400 text-sm sm:text-base"
-                            />
-                            <p className={`text-right text-xs ${getCounterColor(trifoldData.page1.section3.name.length, MAX_NAME_LENGTH)}`}>
-                                {trifoldData.page1.section3.name.length}/{MAX_NAME_LENGTH} characters
-                            </p>
-                        </div>
-                    </div>
-                    <div className='w-full space-y-2'>
-                        <label className="text-sm font-semibold text-gray-700">Bible Verse or Quote</label>
-                        <textarea
-                            value={trifoldData.page1?.section3?.bibleVerse || ''}
-                            onChange={(e) => handleInputChange(e, 'page1.section3.bibleVerse')}
-                            placeholder='e.g., "I am the resurrection and the life. He who believes in Me, though he may die, he shall live."'
-                            className="w-full px-3 sm:px-4 py-2 sm:py-3 bg-blue-50/40 border border-gray-300 rounded-lg sm:rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm sm:text-base"
-                            rows={3}
-                        />
-                        <p className={`text-right text-xs ${getCounterColor((trifoldData.page1?.section3?.bibleVerse || '').length, MAX_BIBLE_VERSE_LENGTH)}`}>
-                            {(trifoldData.page1?.section3?.bibleVerse || '').length}/{MAX_BIBLE_VERSE_LENGTH} characters
-                        </p>
-                    </div>
-                    <div className='w-full space-y-2'>
-                        <InputWithLabel
-                            label="Bible Verse Reference"
-                            type="text"
-                            value={trifoldData.page1?.section3?.bibleVerseReference || ''}
-                            onChange={(e) => handleInputChange(e, 'page1.section3.bibleVerseReference')}
-                            placeholder="e.g., John 11:25"
-                        />
-                        <p className={`text-right text-xs ${getCounterColor((trifoldData.page1?.section3?.bibleVerseReference || '').length, MAX_BIBLE_REFERENCE_LENGTH)}`}>
-                            {(trifoldData.page1?.section3?.bibleVerseReference || '').length}/{MAX_BIBLE_REFERENCE_LENGTH} characters
-                        </p>
-                    </div>
-                    <div className="space-y-2">
-                        <label className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-                            <Calendar className="w-4 h-4 text-blue-500 flex-shrink-0" />
-                            Date of Birth (DOB)
-                        </label>
-                        <input
-                            type="date"
-                            value={parseDateForPicker(trifoldData.page1?.section3?.DOB || '')}
-                            onChange={(e) => {
-                                const selectedDate = e.target.value;
-                                const formattedDate = formatDateForDisplay(selectedDate);
-                                handleInputChange({ target: { value: formattedDate } } as any, 'page1.section3.DOB');
+                    {/* Main Canvas Area */}
+                    <div className="flex flex-col overflow-hidden h-full relative">
+                        {/* Top Header Bar */}
+                        {!isFullScreen && (
+                            <div className="bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between z-10 relative">
+                                <div className="flex items-center gap-4">
                                 
-                                // If DOD is set and is before the new DOB, clear it
-                                const dodDatePicker = parseDateForPicker(trifoldData.page1?.section3?.DOD || '');
-                                if (dodDatePicker && selectedDate && dodDatePicker < selectedDate) {
-                                    handleInputChange({ target: { value: '' } } as any, 'page1.section3.DOD');
-                                    toast.warning('Date of Death has been cleared as it cannot be before Date of Birth');
-                                }
-                            }}
-                            className="w-full px-3 sm:px-4 py-2 sm:py-3 bg-gray-50 border border-gray-300 rounded-lg sm:rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 text-sm sm:text-base"
-                            max={new Date().toISOString().split('T')[0]}
-                        />
-                        {trifoldData.page1?.section3?.DOB && (
-                            <p className="text-xs text-gray-600 mt-1">Display format: {trifoldData.page1.section3.DOB}</p>
-                        )}
-                    </div>
-                    <div className="space-y-2">
-                        <label className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-                            <Calendar className="w-4 h-4 text-blue-500 flex-shrink-0" />
-                            Date of Death (DOD)
-                        </label>
-                        <input
-                            type="date"
-                            value={parseDateForPicker(trifoldData.page1?.section3?.DOD || '')}
-                            onChange={(e) => {
-                                const selectedDate = e.target.value;
-                                const dobDate = parseDateForPicker(trifoldData.page1?.section3?.DOB || '');
-                                
-                                // Check if DOD is after DOB
-                                if (dobDate && selectedDate && selectedDate < dobDate) {
-                                    toast.error('Date of Death must be after Date of Birth');
-                                    return;
-                                }
-                                
-                                const formattedDate = formatDateForDisplay(selectedDate);
-                                handleInputChange({ target: { value: formattedDate } } as any, 'page1.section3.DOD');
-                            }}
-                            className="w-full px-3 sm:px-4 py-2 sm:py-3 bg-gray-50 border border-gray-300 rounded-lg sm:rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 text-sm sm:text-base"
-                            min={parseDateForPicker(trifoldData.page1?.section3?.DOB || '') || undefined}
-                            max={new Date().toISOString().split('T')[0]}
-                        />
-                        {trifoldData.page1?.section3?.DOD && (
-                            <p className="text-xs text-gray-600 mt-1">Display format: {trifoldData.page1.section3.DOD}</p>
-                        )}
-                        {parseDateForPicker(trifoldData.page1?.section3?.DOB || '') && !trifoldData.page1?.section3?.DOD && (
-                            <p className="text-xs text-blue-600 mt-1">Must be after {trifoldData.page1.section3.DOB}</p>
-                        )}
-                    </div>
-                    <div className="space-y-2 col-span-full">
-                        <label className="text-sm font-semibold text-gray-700 flex items-center space-x-2">
-                            <span className='text-sm sm:text-base'>Deceased&apos;s Profile Image (Page 1 - Section 3)</span>
-                        </label>
-                        <div className="flex items-start gap-3 sm:gap-4 flex-col">
+                                        <div>
+                                        <h1 className="text-lg sm:text-xl md:text-[24px] font-semibold text-gray-800">
+                                            TriFold Obituary Editor
+                                        </h1>
+                                        <p className="text-sm text-gray-600 mt-1">
+                                            Template: {activeTemplateDetails?.name || 'Template'}
+                                            </p>
+                                        </div>
+                                    </div>
+                                <div className="flex items-center gap-2">
+                                    <button
+                                        onClick={() => setShowResetConfirm(true)}
+                                        className="flex items-center gap-2 px-4 py-2 bg-orange-100 text-orange-700 rounded-lg hover:bg-orange-200 transition-colors text-sm font-medium border border-orange-300"
+                                        title="Reset field order, formatting, and background color to default"
+                                    >
+                                        <RotateCcw className="w-4 h-4" />
+                                        Reset
+                                    </button>
+                                    <button
+                                        onClick={createObituary}
+                                        disabled={isSaving}
+                                        className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+                                    >
+                                        <Save className="w-4 h-4" />
+                                        {isSaving ? 'Saving...' : 'Save'}
+                                        {hasUnsavedFieldOrder && !isSaving && (
+                                            <span className="ml-2 w-2 h-2 bg-orange-500 rounded-full animate-pulse" title="Field order has unsaved changes" />
+                                        )}
+                                    </button>
                             <button
-                                onClick={() => handleOpenGallery('page1.section3.bgImg')}
-                                className="px-3 sm:px-4 py-2 bg-gradient-to-r from-blue-500 to-indigo-600 text-white rounded-md hover:bg-blue-600 transition-colors text-sm sm:text-base"
+                                onClick={() => {
+                                    window.open(`/my-preview/obituary?type=trifold`, '_blank');
+                                }}
+                                className="flex items-center gap-2 px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors text-sm font-medium"
                             >
-                                Select Image
+                                <Eye className="w-4 h-4" />
+                                Preview
                             </button>
-                            {trifoldData.page1.section3.bgImg && (
-                                <div className="w-full max-w-[280px] sm:max-w-[350px] h-[150px] sm:h-[200px] bg-blue-50 rounded-md border border-blue-100">
-                                    {/* Selected: {trifoldData.page1.section3.bgImg.substring(0, 30)}... */}
-                                    <Image
-                                        src={trifoldData.page1.section3.bgImg}
-                                        alt="Selected Profile"
-                                        width={50}
-                                        height={50}
-                                        className="inline-block w-full h-full object-contain rounded"
-                                    />
-                                </div>
-                            )}
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            {/* Page 2 Sections - Inside Panels */}
-            <div className="bg-blue-50/40 p-3 sm:p-4 rounded-lg shadow-md mb-3 sm:mb-4 md:mb-6 border border-blue-100">
-                <h2 className="text-lg sm:text-xl font-semibold text-gray-700 mb-3 sm:mb-4">Page 2 - Section 1: Obituary / Life Story (Inside Center Panel)</h2>
-                <div className='!space-y-3'>
-                    <div className='w-full'>
-                        <InputWithLabel
-                            label="Heading"
-                            type="text"
-                            value={trifoldData.page2?.section1?.heading || ''}
-                            onChange={(e) => handleInputChange(e, 'page2.section1.heading')}
-                            placeholder="Heading for Section 1"
-                        />
-                        <p className={`text-right text-xs ${getCounterColor(trifoldData.page2.section1.heading.length, MAX_HEADING_LENGTH)}`}>
-                            {trifoldData.page2.section1.heading.length}/{MAX_HEADING_LENGTH} characters
-                        </p>
-                    </div>
-
-                    <div className='w-full'>
-                        <InputWithLabel
-                            label="Description"
-                            type="textarea"
-                            value={trifoldData.page2?.section1?.description || ''}
-                            onChange={(e) => handleInputChange(e, 'page2.section1.description')}
-                            placeholder="Description for Section 1"
-                            className="col-span-full"
-                        />
-                        <p className={`text-right text-xs ${getCounterColor(trifoldData.page2.section1.description.length, MAX_DESCRIPTION_LENGTH)}`}>
-                            {trifoldData.page2.section1.description.length}/{MAX_DESCRIPTION_LENGTH} characters
-                        </p>
-                    </div>
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 mb-4 mt-3">
-                    <div className="space-y-2">
-                        <label className="text-sm font-semibold text-gray-700 flex items-center space-x-2">
-                            <span className='text-sm sm:text-base'>Background Image 1 (Page 2 - Section 1)</span>
-                        </label>
-                        <div className="flex flex-col items-start gap-3 sm:gap-4">
-                            <button
-                                onClick={() => handleOpenGallery('page2.section1.bgImg1')}
-                                className="px-3 sm:px-4 py-2 bg-gradient-to-r from-blue-500 to-indigo-600 text-white rounded-md hover:bg-blue-600 transition-colors text-sm sm:text-base"
-                            >
-                                Select Image 1
-                            </button>
-                            {trifoldData.page2.section1.bgImg1 && (
-                                <div className="w-full max-w-[280px] sm:max-w-[350px] h-[150px] sm:h-[200px] bg-blue-50 rounded-md border border-blue-100">
-                                    {/* Selected: {trifoldData.page2.section1.bgImg1.substring(0, 30)}... */}
-                                    <Image
-                                        src={trifoldData.page2.section1.bgImg1}
-                                        alt="Selected Background 1"
-                                        width={50}
-                                        height={50}
-                                        className="inline-block w-full h-full object-contain rounded"
-                                    />
-                                </div>
-                            )}
-                        </div>
-                    </div>
-                    <div className="space-y-2">
-                        <label className="text-sm font-semibold text-gray-700 flex items-center space-x-2">
-                            <span className='text-sm sm:text-base'>Background Image 2 (Page 2 - Section 1)</span>
-                        </label>
-                        <div className="flex flex-col items-start gap-3 sm:gap-4 mt-2">
-                            <button
-                                onClick={() => handleOpenGallery('page2.section1.bgImg2')}
-                                className="px-3 sm:px-4 py-2 bg-gradient-to-r from-blue-500 to-indigo-600 text-white rounded-md hover:bg-blue-600 transition-colors text-sm sm:text-base"
-                            >
-                                Select Image 2
-                            </button>
-                            {trifoldData.page2.section1.bgImg2 && (
-                                <div className="w-full max-w-[280px] sm:max-w-[350px] h-[150px] sm:h-[200px] bg-blue-50 rounded-md border border-blue-100">
-                                    {/* Selected: {trifoldData.page2.section1.bgImg2.substring(0, 30)}... */}
-                                    <Image
-                                        src={trifoldData.page2.section1.bgImg2}
-                                        alt="Selected Background 2"
-                                        width={50}
-                                        height={50}
-                                        className="inline-block object-contain w-full h-full rounded"
-                                    />
-                                </div>
-                            )}
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div className="bg-blue-50/40 p-3 sm:p-4 rounded-lg shadow-md mb-3 sm:mb-4 md:mb-6 border border-blue-100">
-                <h2 className="text-lg sm:text-xl font-semibold text-gray-700 mb-3 sm:mb-4">Page 2 - Section 2: Family Acknowledgments (Inside Right Panel)</h2>
-                <div className='!space-y-3'>
-                    <div className='w-full'>
-                        <InputWithLabel
-                            label="Heading"
-                            type="text"
-                            value={trifoldData.page2?.section2?.heading || ''}
-                            onChange={(e) => handleInputChange(e, 'page2.section2.heading')}
-                            placeholder="Celebrating a Beautiful Life"
-                        />
-                        <p className={`text-right text-xs ${getCounterColor(trifoldData.page2.section2.heading.length, MAX_HEADING_LENGTH)}`}>
-                            {trifoldData.page2.section2.heading.length}/{MAX_HEADING_LENGTH} characters
-                        </p>
-                    </div>
-                    <div className='w-full'>
-                        <label className="text-sm font-semibold text-gray-700 mb-2 block">Description</label>
-                        <textarea
-                            value={trifoldData.page2?.section2?.description || ''}
-                            onChange={(e) => handleInputChange(e, 'page2.section2.description')}
-                            placeholder="Enter a beautiful description about the deceased's life"
-                            className="w-full px-3 sm:px-4 py-2 sm:py-3 bg-blue-50/40 border border-gray-300 rounded-lg sm:rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm sm:text-base"
-                            rows={4}
-                        />
-                        <p className={`text-right text-xs mt-1 ${getCounterColor((trifoldData.page2?.section2?.description || '').length, MAX_DESCRIPTION_LENGTH)}`}>
-                            {(trifoldData.page2?.section2?.description || '').length}/{MAX_DESCRIPTION_LENGTH} characters
-                        </p>
-                    </div>
-                </div>
-                <div className="space-y-2 col-span-full mb-4 mt-3">
-                    <label className="text-sm font-semibold text-gray-700 flex items-center space-x-2">
-                        <span className='text-sm sm:text-base'>Photo (Page 2 - Section 2)</span>
-                    </label>
-                    <div className="flex flex-col items-start gap-3 sm:gap-4">
-                        <button
-                            onClick={() => handleOpenGallery('page2.section2.bgImg')}
-                            className="px-3 sm:px-4 py-2 bg-gradient-to-r from-blue-500 to-indigo-600 text-white rounded-md hover:bg-blue-600 transition-colors text-sm sm:text-base"
-                        >
-                            Select Image
-                        </button>
-                        {trifoldData.page2.section2.bgImg && (
-                            <div className="w-full max-w-[280px] sm:max-w-[350px] h-[150px] sm:h-[200px] bg-blue-50 rounded-md border border-blue-100">
-                                <Image
-                                    src={trifoldData.page2.section2.bgImg}
-                                    alt="Selected Photo"
-                                    width={50}
-                                    height={50}
-                                    className="inline-block w-full h-full object-contain rounded"
-                                />
                             </div>
+                        </div>
                         )}
-                    </div>
-                </div>
-            </div>
-
-            <div className="bg-blue-50/40 p-3 sm:p-4 rounded-lg shadow-md mb-3 sm:mb-4 md:mb-6 border border-blue-100">
-                <h2 className="text-lg sm:text-xl font-semibold text-gray-700 mb-3 sm:mb-4">Page 2 - Section 3: Poem / Scripture (Outside Center Panel - Back Middle)</h2>
-                <div className='space-y-3 sm:space-y-4'>
-                    <div className='w-full'>
-                        <InputWithLabel
-                            label="Title"
-                            type="text"
-                            value={trifoldData.page2?.section3?.title || ''}
-                            onChange={(e) => handleInputChange(e, 'page2.section3.title')}
-                            placeholder="e.g., A Life Well Lived"
-                        />
-                        <p className={`text-right text-xs ${getCounterColor((trifoldData.page2?.section3?.title || '').length, MAX_POEM_TITLE_LENGTH)}`}>
-                            {(trifoldData.page2?.section3?.title || '').length}/{MAX_POEM_TITLE_LENGTH} characters
-                        </p>
-                    </div>
-                    <div className='w-full'>
-                        <label className="text-sm font-semibold text-gray-700 mb-2 block">Poem or Scripture Content</label>
-                        <textarea
-                            value={trifoldData.page2?.section3?.content || ''}
-                            onChange={(e) => handleInputChange(e, 'page2.section3.content')}
-                            placeholder="Enter the full poem, scripture passage, or hymn lyrics"
-                            className="w-full px-3 sm:px-4 py-2 sm:py-3 bg-blue-50/40 border border-gray-300 rounded-lg sm:rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm sm:text-base"
-                            rows={8}
-                        />
-                        <p className={`text-right text-xs mt-1 ${getCounterColor((trifoldData.page2?.section3?.content || '').length, MAX_POEM_CONTENT_LENGTH)}`}>
-                            {(trifoldData.page2?.section3?.content || '').length}/{MAX_POEM_CONTENT_LENGTH} characters
-                        </p>
-                    </div>
-                    <div className='w-full'>
-                        <InputWithLabel
-                            label="Author (Optional)"
-                            type="text"
-                            value={trifoldData.page2?.section3?.author || ''}
-                            onChange={(e) => handleInputChange(e, 'page2.section3.author')}
-                            placeholder="e.g., Author name or Bible reference"
-                        />
-                        <p className={`text-right text-xs ${getCounterColor((trifoldData.page2?.section3?.author || '').length, MAX_POEM_AUTHOR_LENGTH)}`}>
-                            {(trifoldData.page2?.section3?.author || '').length}/{MAX_POEM_AUTHOR_LENGTH} characters
-                        </p>
-                    </div>
-                </div>
-            </div>
-
-
-            {/* Save Button */}
-            <div className="flex flex-col sm:flex-row justify-end mb-4 gap-3 sm:gap-4">
-                {/* Test Button - Temporary for debugging */}
-                {/* <button
-                    onClick={async () => {
-                        console.log('Testing API connection...');
-                        try {
-                            const res = await appServiceInstance.getObituaryContent('trifold');
-                            console.log('API Test Success:', res);
-                            toast.success('API connection working!');
-                        } catch (err: any) {
-                            console.error('API Test Failed:', err);
-                            toast.error('API connection failed!');
+            
+            {/* Floating Toolbar - Positioned just below header */}
+            <div className={`relative w-full flex justify-center py-2 z-40 ${isFullScreen ? 'pt-6' : ''}`}>
+                <FloatingToolbar
+                    onSave={createObituary}
+                    onPreview={() => {
+                        window.open(`/my-preview/obituary?type=trifold`, '_blank');
+                    }}
+                    selectedTemplate={selectedTemplate}
+                    onTemplateChange={handleTemplateSelection}
+                    onImageSelect={(field) => handleOpenGallery(field)}
+                    activeTool={activeTool}
+                    onToolChange={setActiveTool}
+                    isSaving={isSaving}
+                    activeField={activeField}
+                    currentFormatting={activeField ? formatting[activeField] : {}}
+                    onFontFamilyChange={(fontFamily) => {
+                        if (activeField) {
+                            setFormatting(prev => ({
+                                ...prev,
+                                [activeField]: { ...prev[activeField], fontFamily },
+                            }));
                         }
                     }}
-                    className="px-3 sm:px-4 py-2 bg-gray-500 text-white rounded-md hover:bg-gray-600 text-sm sm:text-base order-2 sm:order-1"
-                >
-                    Test API
-                </button> */}
-                
-                <button
-                    onClick={createObituary}
-                    className="px-4 sm:px-6 py-2 sm:py-3 bg-indigo-600 text-white font-semibold rounded-md hover:bg-indigo-700 transition-colors text-sm sm:text-base order-1 sm:order-2"
-                    disabled={isSaving}
-                >       {
-                        isSaving ? (obituaryId ? 'Updating...' : 'Creating...') : (
-                            obituaryId ? 'Update Trifold Data' : 'Save Trifold Data'
-                        )}
-                </button>
+                    onFontSizeChange={(fontSize) => {
+                        if (activeField) {
+                            setFormatting(prev => ({
+                                ...prev,
+                                [activeField]: { ...prev[activeField], fontSize },
+                            }));
+                        }
+                    }}
+                    onFontColorChange={(color) => {
+                        if (activeField) {
+                            setFormatting(prev => ({
+                                ...prev,
+                                [activeField]: { ...prev[activeField], fontColor: color },
+                            }));
+                        }
+                    }}
+                    onLineHeightChange={(lineHeight) => {
+                        if (activeField) {
+                            setFormatting(prev => ({
+                                ...prev,
+                                [activeField]: { ...prev[activeField], lineHeight },
+                            }));
+                        }
+                    }}
+                    onLetterSpacingChange={(letterSpacing) => {
+                        if (activeField) {
+                            setFormatting(prev => ({
+                                ...prev,
+                                [activeField]: { ...prev[activeField], letterSpacing },
+                            }));
+                        }
+                    }}
+                    onElementBackgroundColorChange={(color) => {
+                        if (activeField) {
+                            setFormatting(prev => ({
+                                ...prev,
+                                [activeField]: { ...prev[activeField], backgroundColor: color },
+                            }));
+                        }
+                    }}
+                    onCloseField={() => setActiveField(null)}
+                    selectedBackgroundColor={trifoldData.backgroundColor}
+                    onBackgroundColorChange={(color) => {
+                        setTrifoldData(prev => ({
+                            ...prev,
+                            backgroundColor: color || undefined
+                        }));
+                    }}
+                    customTemplateData={customTemplateData}
+                    // History and Fullscreen props
+                    onUndo={undo}
+                    onRedo={redo}
+                    canUndo={historyIndex > 0}
+                    canRedo={historyIndex < history.length - 1}
+                    isFullScreen={isFullScreen}
+                    onToggleFullScreen={() => setIsFullScreen(!isFullScreen)}
+                    selectedImageFrame={imageFrame}
+
+                    onImageFrameChange={setImageFrame}
+                    onAddGraphic={handleAddGraphic}
+                />
             </div>
 
-            {/* Gallery Dialog */}
-            <SimpleImageSelector
-                open={openGalleryDialog}
-                onClose={() => setOpenGalleryDialog(false)}
-                onImageSelect={handleImageSelect}
-            />
-        </div>
+            {/* Drag and Drop Instruction Banner */}
+            {showDragInstruction && !isFullScreen && (
+                <div className="mx-4 mt-4 mb-2 bg-blue-50 border border-blue-200 rounded-lg p-3 flex items-start gap-3 shadow-sm">
+                    <Info className="w-5 h-5 text-blue-600 shrink-0 mt-0.5" />
+                    <div className="flex-1">
+                        <p className="text-sm text-blue-900 font-medium mb-1">
+                            Drag & Drop to Reorder Fields
+                        </p>
+                        <p className="text-xs text-blue-700">
+                            Hover over any text field to see the drag handle icon (<GripVertical className="w-3 h-3 inline mx-1" />). 
+                            Click and drag to reorder fields within each section.
+                        </p>
+                    </div>
+                    <button
+                        onClick={() => {
+                            setShowDragInstruction(false);
+                            if (typeof window !== 'undefined') {
+                                localStorage.setItem('trifold-drag-instruction-dismissed', 'true');
+                            }
+                        }}
+                        className="text-blue-600 hover:text-blue-800 transition-colors flex-shrink-0"
+                        aria-label="Dismiss instruction"
+                    >
+                        <X className="w-4 h-4" />
+                    </button>
+                </div>
+            )}
+
+                        {/* Canvas Area */}
+                        <div className="flex-1 overflow-auto bg-gray-100 px-2 py-6">
+                            <div className="bg-white rounded-lg shadow-lg p-2 mx-auto" data-editor-section style={{ maxWidth: '100%', width: '100%' }}>
+                                {/* Editable Template */}
+                                <div className="bg-gray-50 p-2 rounded-lg" style={{ minHeight: '600px', overflow: 'auto' }}>
+                                    {isCustomTemplate(selectedTemplate) && customTemplateData ? (
+                                        // Use EditableCustomTemplate for custom templates
+                                        <div className="flex justify-center min-w-full">
+                                            <EditableCustomTemplate
+                                                template={customTemplateData}
+                                                content={previewContent}
+                                                backgroundColor={trifoldData.backgroundColor}
+                                                imageFrame={imageFrame}
+                                                onImageClick={(fieldPath) => handleOpenGallery(fieldPath)}
+                                                onContentChange={(path, value) => {
+                                                    const pathParts = path.split('.');
+                                                    setTrifoldData((prevData) => {
+                                                        const newData = JSON.parse(JSON.stringify(prevData)); // Deep clone
+                                                        let currentLevel: any = newData;
+                                                        for (let i = 0; i < pathParts.length - 1; i++) {
+                                                            if (!currentLevel[pathParts[i]]) {
+                                                                currentLevel[pathParts[i]] = {};
+                                                            }
+                                                            currentLevel = currentLevel[pathParts[i]];
+                                                        }
+                                                        // Handle special cases
+                                                        if (path === 'page1.section2.eventList' && Array.isArray(value)) {
+                                                            currentLevel[pathParts[pathParts.length - 1]] = value;
+                                                        } else if (path === 'page1.section2.pallbearers' && Array.isArray(value)) {
+                                                            currentLevel[pathParts[pathParts.length - 1]] = value;
+                                                        } else {
+                                                            currentLevel[pathParts[pathParts.length - 1]] = value;
+                                                        }
+                                                        return newData;
+                                                    });
+                                                }}
+                                                onFormattingChange={(path, format) => {
+                                                    setFormatting(prev => ({
+                                                        ...prev,
+                                                        [path]: format,
+                                                    }));
+                                                }}
+                                                onFieldFocus={(fieldPath) => {
+                                                    setActiveField(fieldPath);
+                                                }}
+                                                formatting={formatting}
+                                                showPage={previewView}
+                                                activeField={activeField}
+                                                fieldOrder={fieldOrder}
+                                                onFieldOrderChange={handleFieldOrderChange}
+                                                onMoveElement={handleMoveElement}
+                                    onResizeElement={handleResizeElement}
+                                    onDeleteElement={handleDeleteElement}
+                                            />
+                                        </div>
+                                    ) : isCustomTemplate(selectedTemplate) && !customTemplateData ? (
+                                        // Loading state for custom template
+                                        <div className="flex items-center justify-center p-20">
+                                            <div className="text-center">
+                                                <Loader2 className="w-8 h-8 animate-spin mx-auto text-blue-600 mb-4" />
+                                                <p className="text-gray-600">Loading custom template...</p>
+                                            </div>
+                                        </div>
+                                    ) : (
+                                        // Use EditableTrifoldTemplate for predefined templates
+                                        <EditableTrifoldTemplate
+                                            template={selectedTemplate}
+                                            content={previewContent}
+                                            backgroundColor={trifoldData.backgroundColor}
+                                            imageFrame={imageFrame}
+                                            fieldOrder={fieldOrder}
+                                            onFieldOrderChange={handleFieldOrderChange}
+                                            onImageClick={(fieldPath) => handleOpenGallery(fieldPath)}
+                                            onAddEvent={addEventListItem}
+                                            onRemoveEvent={removeEventListItem}
+                                            onAddPallbearer={addPallbearer}
+                                            onRemovePallbearer={removePallbearer}
+                                            onContentChange={(path, value) => {
+                                                const pathParts = path.split('.');
+                                                setTrifoldData((prevData) => {
+                                                    const newData = JSON.parse(JSON.stringify(prevData)); // Deep clone
+                                                    let currentLevel: any = newData;
+                                                    for (let i = 0; i < pathParts.length - 1; i++) {
+                                                        if (!currentLevel[pathParts[i]]) {
+                                                            currentLevel[pathParts[i]] = {};
+                                                        }
+                                                        currentLevel = currentLevel[pathParts[i]];
+                                                    }
+                                                    // Handle special cases
+                                                    if (path === 'page1.section2.eventList' && Array.isArray(value)) {
+                                                        currentLevel[pathParts[pathParts.length - 1]] = value;
+                                                    } else if (path === 'page1.section2.pallbearers' && Array.isArray(value)) {
+                                                        currentLevel[pathParts[pathParts.length - 1]] = value;
+                                                    } else {
+                                                        currentLevel[pathParts[pathParts.length - 1]] = value;
+                                                    }
+                                                    return newData;
+                                                });
+                                            }}
+                                            onFormattingChange={(path, format) => {
+                                                setFormatting(prev => ({
+                                                    ...prev,
+                                                    [path]: format,
+                                                }));
+                                            }}
+                                            onFieldFocus={(fieldPath) => {
+                                                setActiveField(fieldPath);
+                                            }}
+                                            formatting={formatting}
+                                            showPage={previewView}
+                                        />
+                                    )}
+                    </div>
+                    </div>
+                </div>
+            </div>
+
+                    {/* Gallery Dialog */}
+                    <SimpleImageSelector
+                        open={openGalleryDialog}
+                        onClose={() => setOpenGalleryDialog(false)}
+                        onImageSelect={handleImageSelect}
+                    />
+
+                    {/* Reset Confirmation Dialog */}
+                    {showResetConfirm && (
+                        <div className="fixed inset-0 z-100 flex items-center justify-center  bg-opacity-30 backdrop-blur-sm">
+                            <div className="bg-white rounded-lg shadow-xl max-w-md w-full mx-4 p-6">
+                                <div className="flex items-start gap-4 mb-4">
+                                    <div className="shrink-0 w-10 h-10 rounded-full bg-orange-100 flex items-center justify-center">
+                                        <AlertTriangle className="w-5 h-5 text-orange-600" />
+                                    </div>
+                                    <div className="flex-1">
+                                        <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                                            Reset to Default?
+                                        </h3>
+                                        <p className="text-sm text-gray-600">
+                                            This will reset the following to their default values:
+                                        </p>
+                                        <ul className="text-sm text-gray-600 mt-2 ml-4 list-disc space-y-1">
+                                            <li>Field order (drag & drop positions)</li>
+                                            <li>All text formatting (fonts, colors, sizes)</li>
+                                            <li>Background color</li>
+                                        </ul>
+                                        <p className="text-sm text-gray-600 mt-3 font-medium">
+                                            Your content and images will not be affected.
+                                        </p>
+                                    </div>
+                                </div>
+                                <div className="flex items-center justify-end gap-3 mt-6">
+                                    <button
+                                        onClick={() => setShowResetConfirm(false)}
+                                        className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors"
+                                    >
+                                        Cancel
+                                    </button>
+                                    <button
+                                        onClick={handleResetToDefault}
+                                        className="px-4 py-2 text-sm font-medium text-white bg-orange-600 rounded-lg hover:bg-orange-700 transition-colors flex items-center gap-2"
+                                    >
+                                        <RotateCcw className="w-4 h-4" />
+                                        Reset to Default
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                    </div>
             )}
 
             {activePanel === 'preview' && (
@@ -1625,72 +1946,55 @@ const TrifoldObituaryPage = () => {
                                 <div>
                                     <h3 className="text-lg font-semibold text-gray-800">Live Preview</h3>
                                     <p className="text-sm text-gray-500">Template: {activeTemplateDetails?.name}</p>
-                                </div>
-                                <div className="flex items-center gap-3">
-                                    <div className="flex flex-wrap items-center gap-2 bg-blue-50/80 p-1 rounded-full">
-                                        {previewOptions.map((option) => (
-                                            <button
-                                                key={option.id}
-                                                type="button"
-                                                onClick={() => setPreviewView(option.id)}
-                                                className={`px-3 py-1 text-xs sm:text-sm rounded-full transition-all duration-200 ${
-                                                    previewView === option.id
-                                                        ? 'bg-white shadow-md border border-purple-200 text-purple-700'
-                                                        : 'text-gray-600 hover:text-purple-600'
-                                                }`}
-                                            >
-                                                {option.label}
-                                            </button>
-                                        ))}
-                                    </div>
-                                    <button
-                                        type="button"
+                    </div>
+                                <div className="flex items-center gap-2">
+                            <button
                                         onClick={closePreview}
-                                        className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-blue-100 bg-white text-gray-600 hover:text-blue-700 hover:border-blue-200 transition-colors"
-                                    >
-                                        <X className="w-4 h-4" />
-                                    </button>
-                                </div>
-                            </div>
-                            {isTemplateSaving && (
-                                <div className="px-4 py-2 text-xs font-medium text-purple-600 bg-purple-50/60 border-b border-purple-100 flex items-center gap-2">
-                                    <Loader2 className="w-4 h-4 animate-spin" />
-                                    <span>Saving template...</span>
-                                </div>
+                                        className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors text-sm font-medium flex items-center justify-center gap-2"
+                            >
+                                        <ArrowLeft className="w-4 h-4" />
+                                        Back to Editor
+                            </button>
+                                    {obituaryId && trifoldData.page1.section3.name.trim() && (
+                            <button
+                                            onClick={() => window.open(`/my-preview/obituary?type=trifold`, '_blank')}
+                                            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium flex items-center justify-center gap-2"
+                            >
+                                            <ExternalLink className="w-4 h-4" />
+                                            Open in New Tab
+                            </button>
                             )}
-                            <div className="bg-blue-50/60 p-3 sm:p-4 max-h-[70vh] overflow-y-auto overflow-x-auto">
-                                {isLoading ? (
-                                    <div className="flex flex-col items-center justify-center py-12 text-blue-600">
-                                        <Loader2 className="w-8 h-8 animate-spin" />
-                                        <p className="mt-3 text-sm font-medium">Loading preview...</p>
-                                    </div>
-                                ) : (
-                                    <div className="flex justify-center items-start w-full">
-                                        <div style={previewScaleStyle} className="flex-shrink-0 scale-95 -ml-[150px]">
-                                            <TrifoldTemplateRenderer
-                                                template={previewTemplate}
-                                                content={previewContent}
-                                                type="trifold"
-                                                showPage={previewView}
-                                            />
-                                        </div>
-                                    </div>
-                                )}
-                            </div>
-                            <div className="flex justify-end gap-2 p-4 border-t border-blue-100 bg-white">
-                                <button
-                                    type="button"
-                                    onClick={closePreview}
-                                    className="inline-flex items-center rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 transition-colors"
-                                >
-                                    Back to Editor
-                                </button>
-                            </div>
                         </div>
                     </div>
+                            <div className="p-4 sm:p-6 lg:p-8 overflow-auto max-h-[calc(100vh-150px)]">
+                                <div className="bg-gray-50 p-4 rounded-lg">
+                                    {isCustomTemplate(previewTemplate) && customTemplateData ? (
+                                        // Use CustomTemplateRenderer for custom templates
+                                        <CustomTemplateRenderer
+                                            template={customTemplateData}
+                                            content={previewContent}
+                                            showPage={previewView}
+                                            backgroundColor={trifoldData.backgroundColor || undefined}
+                                        />
+                                    ) : (
+                                        // Use TrifoldTemplateRenderer for predefined templates
+                                        <TrifoldTemplateRenderer
+                                            template={previewTemplate}
+                                            content={previewContent}
+                                            publicSlug={obituaryId || 'preview'}
+                                            type="trifold"
+                                            showPage={previewView}
+                                            backgroundColor={trifoldData.backgroundColor || undefined}
+                                        />
+                                    )}
+                    </div>
+                    </div>
                 </div>
+                            </div>
+                    </div>
             )}
-        </div>
+
+        </>
     );
 };
 

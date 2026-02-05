@@ -42,8 +42,11 @@ const SidebarItem: React.FC<SidebarItemProps> = ({
     setShowUpgradeDialog(false);
   };
 
+  const lockReason = item?.lockReason || (item?.subItems?.find((s: any) => s.isLocked)?.lockReason);
+  const isPermissionLocked = lockReason === "permission_required";
+
   console.log(`Item:::`, item);
-  
+
 
   // Check if item is locked due to plan requirement or feature requirement
   const isItemLocked = item?.isLocked || (item?.requiredFeature && !canUse(item?.requiredFeature as any));
@@ -52,8 +55,8 @@ const SidebarItem: React.FC<SidebarItemProps> = ({
 
   return (
     <div>
-      <Tooltip 
-        title={isCollapsed ? item.label : (isItemLocked ? "Upgrade your plan to access this feature" : "")}
+      <Tooltip
+        title={isCollapsed ? item.label : (isItemLocked ? (isPermissionLocked ? "Access Restricted" : "Upgrade your plan to access this feature") : "")}
         placement="right"
         arrow
       >
@@ -91,7 +94,7 @@ const SidebarItem: React.FC<SidebarItemProps> = ({
             const isSubItemLocked =
               subItem?.isLocked || (subItem?.requiredFeature && !canUse(subItem.requiredFeature));
             return (
-              <Tooltip 
+              <Tooltip
                 key={subItem.id}
                 title={isSubItemLocked ? "Upgrade your plan to access this feature" : ""}
                 placement="right"
@@ -128,17 +131,21 @@ const SidebarItem: React.FC<SidebarItemProps> = ({
         </div>
       )}
 
-      <Dialog open={showUpgradeDialog}  onClose={setShowUpgradeDialog}>
+      <Dialog open={showUpgradeDialog} onClose={() => setShowUpgradeDialog(false)}>
         <DialogContent>
-            <DialogTitle className="!px-0 !text-[24px] md:!text-[28px] !font-semibold ">Upgrade Required</DialogTitle>
+          <DialogTitle className="!px-0 !text-[24px] md:!text-[28px] !font-semibold ">
+            {isPermissionLocked ? "Access Restricted" : "Upgrade Required"}
+          </DialogTitle>
           <p className="text-sm text-gray-600">
-            This feature is not available in your current plan. Please upgrade your plan to access it.
+            {isPermissionLocked
+              ? "You do not have permission to access this module. Please contact the main administrator to request access."
+              : "This feature is not available in your current plan. Please upgrade your plan to access it."}
           </p>
           <DialogActions className="mt-4">
             <Button variant="outline" onClick={() => setShowUpgradeDialog(false)}>
-              Cancel
+              {isPermissionLocked ? "Close" : "Cancel"}
             </Button>
-            <Button onClick={handleUpgrade}>Go to Plans</Button>
+            {!isPermissionLocked && <Button onClick={handleUpgrade}>Go to Plans</Button>}
           </DialogActions>
         </DialogContent>
       </Dialog>

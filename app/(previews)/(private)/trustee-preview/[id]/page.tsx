@@ -7,7 +7,7 @@ import FooterEnhanced from "@/app/components/frontend/common-components/FooterEn
 import appServiceInstance from "@/app/services/AppServices"
 import { Skeleton } from "@mui/material"
 import AudioPlayer from "@/app/components/slideshow/AudioPlayer"
-import { 
+import {
   MoveLeft, MoveRight, X, Heart, MessageCircle, Share2, Calendar, MapPin, Users, Star, Play, Pause, Camera, Music, Clock, Quote, Sparkles, ChevronDown, Volume2, VolumeX, Film, Image as ImageIcon, Mic, BookOpen, Award, Globe, Mail, Link2, Download, Printer, QrCode, Eye,
   Home, Info, Grid3x3, PlayCircle, Headphones, Presentation, Menu, ChevronUp, Facebook, Twitter, Linkedin, Instagram, Youtube, Send, ArrowUp, Zap, TrendingUp, Target, Trophy, Briefcase, GraduationCap, Baby, Plane, Building2, Cake, Flower2, User
 } from "lucide-react"
@@ -18,9 +18,10 @@ import { toast } from "sonner"
 import { memorialMessageService, type MemorialMessage } from "@/app/services/memorialMessageService"
 import dynamic from 'next/dynamic'
 import { urlService } from '@/app/utils/urlService'
+import LazyImg from '@/app/components/shared/LazyImg'
 
 // Dynamically import QRCode to avoid SSR issues
-const QRCode = dynamic(() => import('react-qr-code'), { 
+const QRCode = dynamic(() => import('react-qr-code'), {
   ssr: false,
   loading: () => (
     <div className="w-[150px] h-[150px] bg-gray-100 rounded flex items-center justify-center">
@@ -54,7 +55,7 @@ const DateInfo = ({
 const PostCard = ({ post, profileData }: { post: any, profileData: any }) => (
   <div className="bg-[#E6E8EE24] border border-[#EFEFEF] rounded-lg sm:rounded-xl shadow p-3 sm:p-4 space-y-3 sm:space-y-4 hover:shadow-[lightgrey_1px_13px_27px_-5px,lightgrey_1px_8px_16px_-8px]">
     <div className="flex items-start gap-2 sm:gap-3">
-      <img src={profileData?.profileImage?.downloadUrl} alt="avatar" className="w-8 h-8 sm:w-10 sm:h-10 rounded-full object-cover" />
+      <LazyImg src={profileData?.profileImage?.downloadUrl} alt="avatar" className="w-8 h-8 sm:w-10 sm:h-10 rounded-full object-cover" />
       <div>
         <p className="text-sm sm:text-base text-black font-semibold [overflow-wrap:anywhere] line-clamp-2 float-left flex flex-wrap gap-1 mb-1 sm:mb-2">
           {post.name}{" "}
@@ -70,7 +71,7 @@ const PostCard = ({ post, profileData }: { post: any, profileData: any }) => (
     {post.title && <h3 className="font-bold font-custom-sans text-sm sm:text-base text-black">{post.title}</h3>}
     <p className="text-[#0F1419] text-sm sm:text-base font-custom-sans whitespace-pre-line">{post.textContent}</p>
 
-    {post.image && <img src={post.image || "/placeholder.svg"} alt="post" className="w-full h-auto rounded-lg" />}
+    {post.image && <LazyImg src={post.image || "/placeholder.svg"} alt="post" className="w-full h-auto rounded-lg" />}
 
   </div>
 )
@@ -211,7 +212,7 @@ const MediaPopup = ({
               className="w-full h-full object-contain"
             />
           ) : (
-            <img
+            <LazyImg
               src={mediaItems[currentIndex]}
               alt={`Media ${currentIndex + 1}`}
               className="w-full h-full object-contain"
@@ -274,7 +275,7 @@ export default function MemorialPage() {
     mediaItems: [],
     initialIndex: 0,
   })
-  
+
   // Handle scroll event
   useEffect(() => {
     const handleScroll = () => {
@@ -283,7 +284,7 @@ export default function MemorialPage() {
     window.addEventListener('scroll', handleScroll)
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
-  
+
   // Load view count and like status
   useEffect(() => {
     const profileId = profileData?.id || profileData?._id || params.id
@@ -294,15 +295,15 @@ export default function MemorialPage() {
       const newViews = currentViews + 1
       localStorage.setItem(viewKey, newViews.toString())
       setViewCount(newViews)
-      
+
       // Load like count and status
       const likeKey = `likeCount_${profileId}`
       const savedLikes = parseInt(localStorage.getItem(likeKey) || '0')
       setLikeCount(savedLikes || profileData?.likeCount || 0)
-      
+
       const likedProfiles = JSON.parse(localStorage.getItem('likedProfiles') || '{}')
       setIsLiked(!!likedProfiles[profileId])
-      
+
       // Load memorial messages
       const loadMessages = async () => {
         const messages = await memorialMessageService.getMessages(profileId)
@@ -329,9 +330,9 @@ export default function MemorialPage() {
       viewCount: 567,
       likeCount: 134
     };
-    
+
     setProfileData(mockProfile);
-    
+
     // Mock timeline data with nursing/healthcare theme
     const mockTimeline = [
       { _id: '1', year: 1945, title: 'Born in Boston', description: 'Beginning of a life dedicated to service' },
@@ -344,7 +345,7 @@ export default function MemorialPage() {
       { _id: '8', year: 2024, title: 'Peaceful Rest', description: 'Passed peacefully surrounded by family' }
     ];
     setTimelineData(mockTimeline);
-    
+
     // Mock gallery data
     const mockGallery = [
       { _id: '1', fileType: 'image', downloadUrl: '/img/gallery-1.png', title: 'Nursing Graduation' },
@@ -354,7 +355,7 @@ export default function MemorialPage() {
       { _id: '5', fileType: 'video', downloadUrl: '/img/5962205-hd_2048_1080_25fps.mp4', title: 'Memorial Video' }
     ];
     setGalleryData(mockGallery);
-    
+
     // Mock slideshow
     setSlideshowData({
       title: 'Life Memories',
@@ -371,7 +372,7 @@ export default function MemorialPage() {
 
       if (response?.status === 200 && response.data?.data?.profile) {
         const profile = response.data?.data?.profile;
-        
+
         // Check if we have valid profile data
         if (profile && profile.name) {
           setProfileData(profile);
@@ -446,19 +447,19 @@ export default function MemorialPage() {
     const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || ''
     return `${baseUrl}/memorial/${profileData?._id || 'preview'}`
   }
-  
+
   const handleShare = (platform: string) => {
     const shareUrl = generateShareUrl()
     const shareTitle = `Remembering ${profileData?.name || 'Memorial'}`
     const shareText = profileData?.bio || 'View this beautiful memorial tribute'
-    
+
     const urls: Record<string, string> = {
       facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`,
       twitter: `https://twitter.com/intent/tweet?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(shareTitle)}`,
       linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`,
       email: `mailto:?subject=${encodeURIComponent(shareTitle)}&body=${encodeURIComponent(shareText + '\n\n' + shareUrl)}`,
     }
-    
+
     if (urls[platform]) {
       window.open(urls[platform], '_blank', 'width=600,height=400')
     }
@@ -480,7 +481,7 @@ export default function MemorialPage() {
   const handleLike = async () => {
     const newLikedState = !isLiked
     const profileId = profileData?.id || profileData?._id || params.id
-    
+
     // Optimistic update
     setIsLiked(newLikedState)
     setLikeCount(prev => {
@@ -491,7 +492,7 @@ export default function MemorialPage() {
       }
       return newCount
     })
-    
+
     try {
       // Store in localStorage as fallback for now
       if (profileId) {
@@ -519,13 +520,13 @@ export default function MemorialPage() {
         toast.error('Unable to add message: Profile not found')
         return
       }
-      
+
       const newMsg = await memorialMessageService.createMessage({
         profileId: profileId as string,
         name: newMessage.name.trim(),
         message: newMessage.message.trim()
       })
-      
+
       if (newMsg) {
         setMemorialMessages([newMsg, ...(Array.isArray(memorialMessages) ? memorialMessages : [])])
         setNewMessage({ name: '', message: '' })
@@ -579,7 +580,7 @@ export default function MemorialPage() {
                   <div className="inline-block">
                     {/* Memorial Header Design - Responsive */}
                     <div className="flex items-center justify-center gap-3 sm:gap-4 md:gap-6 mb-4 sm:mb-6">
-                      <motion.div 
+                      <motion.div
                         initial={{ width: 0 }}
                         animate={{ width: '60px' }}
                         transition={{ duration: 0.8, delay: 0.2 }}
@@ -603,7 +604,7 @@ export default function MemorialPage() {
                         className="h-0.5 bg-gradient-to-l from-transparent via-[#425586]/30 to-[#425586] sm:w-[80px] md:w-[100px]"
                       />
                     </div>
-                    
+
                     <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-800 mb-2">
                       A Life Worth Remembering
                     </h2>
@@ -617,11 +618,11 @@ export default function MemorialPage() {
                         return yearSpan > 0 ? ` spanning ${yearSpan} beautiful years` : '';
                       })()}
                     </p>
-                    
+
                     {/* Memorial Quote - Responsive */}
                     <div className="max-w-2xl mx-auto mt-4 sm:mt-6 px-4 sm:px-6 md:px-8">
                       <p className="text-xs sm:text-sm text-gray-500 text-center italic">
-                        "Every moment captured here represents a chapter in a remarkable journey, 
+                        "Every moment captured here represents a chapter in a remarkable journey,
                         a legacy of love, laughter, and memories that will forever inspire those who follow."
                       </p>
                     </div>
@@ -637,18 +638,18 @@ export default function MemorialPage() {
                       .map((item: any, idx: number) => {
                         const eventColor = getEventColor(item.title || '', item.description || '');
                         const eventIcon = getEventIcon(item.title || '', item.description || '');
-                        
+
                         // Use theme colors for connectors
                         const connectorGradient = { from: '#425586', to: '#7B68EE' };
-                        
+
                         return (
                           <motion.div
                             key={item._id || idx}
                             initial={{ opacity: 0, scale: 0.5 }}
                             whileInView={{ opacity: 1, scale: 1 }}
                             viewport={{ once: true, margin: "-50px" }}
-                            transition={{ 
-                              duration: 0.6, 
+                            transition={{
+                              duration: 0.6,
                               delay: idx * 0.15,
                               type: "spring",
                               stiffness: 100
@@ -656,7 +657,7 @@ export default function MemorialPage() {
                             className={`relative flex flex-col lg:flex-row items-center ${idx === timelineData.length - 1 ? 'mb-6' : 'mb-8 lg:mb-12'}`}
                           >
                             {/* Content Card - Mobile: Full width, Desktop: 5/12 */}
-                            <motion.div 
+                            <motion.div
                               className="w-full lg:w-5/12 text-center lg:text-left mb-4 lg:mb-0"
                               whileHover={{ x: 0, y: -5 }}
                               transition={{ type: "spring", stiffness: 300 }}
@@ -674,17 +675,17 @@ export default function MemorialPage() {
                                       {item.year || 'Timeless'}
                                     </span>
                                   </div>
-                                  
+
                                   {/* Title */}
                                   <h3 className="text-sm sm:text-base font-bold text-gray-800 mb-1 sm:mb-1.5">
                                     {item.title || 'A Cherished Memory'}
                                   </h3>
-                                  
+
                                   {/* Description */}
                                   <p className="text-gray-600 text-xs sm:text-sm leading-relaxed italic">
                                     {item.description || item.content || 'A beautiful moment that touched hearts and created lasting memories'}
                                   </p>
-                                  
+
                                   {/* Memorial Tags - Responsive */}
                                   <div className="flex flex-wrap gap-1 sm:gap-1.5 mt-2 sm:mt-3 justify-center lg:justify-start">
                                     {item.location && (
@@ -720,7 +721,7 @@ export default function MemorialPage() {
                                   viewport={{ once: true }}
                                   transition={{ delay: idx * 0.15 + 0.3, duration: 0.8, ease: "easeInOut" }}
                                   className="hidden lg:block absolute top-full left-1/2 transform -translate-x-1/2 w-0.5 h-12"
-                                  style={{ 
+                                  style={{
                                     background: `linear-gradient(180deg, ${connectorGradient.from} 0%, ${connectorGradient.to} 100%)`,
                                     zIndex: 0,
                                     transformOrigin: 'top'
@@ -734,19 +735,19 @@ export default function MemorialPage() {
                                 className="relative z-10"
                               >
                                 {/* Outer dashed circle - Smaller on mobile */}
-                                <div 
+                                <div
                                   className="absolute -inset-2 sm:-inset-3 lg:-inset-4 rounded-full border-2 border-dashed border-[#7B68EE]/30"
                                   style={{
                                     animation: 'rotate 20s linear infinite'
                                   }}
                                 />
-                                
+
                                 {/* Main circle - Responsive sizing */}
                                 <motion.div
                                   initial={{ scale: 0 }}
                                   whileInView={{ scale: 1 }}
                                   viewport={{ once: true }}
-                                  transition={{ 
+                                  transition={{
                                     delay: idx * 0.15 + 0.1,
                                     type: "spring",
                                     stiffness: 200
@@ -755,7 +756,7 @@ export default function MemorialPage() {
                                 >
                                   {/* Background gradient on hover */}
                                   <div className={`absolute inset-0 bg-gradient-to-br ${eventColor} opacity-0 group-hover:opacity-10 transition-opacity duration-300`} />
-                                  
+
                                   {/* Icon - Responsive sizing */}
                                   <motion.div
                                     whileHover={{ rotate: 360 }}
@@ -775,7 +776,7 @@ export default function MemorialPage() {
                           </motion.div>
                         );
                       })}
-                    
+
                     {/* End Node */}
                     <motion.div
                       initial={{ opacity: 0, scale: 0 }}
@@ -787,24 +788,24 @@ export default function MemorialPage() {
                       <div className="relative">
                         {/* Eternal Light Effect */}
                         <motion.div
-                          animate={{ 
+                          animate={{
                             scale: [1, 1.15, 1],
                             rotate: [0, 180, 360]
                           }}
-                          transition={{ 
+                          transition={{
                             duration: 8,
                             repeat: Infinity,
                             ease: "linear"
                           }}
                           className="absolute -inset-8 bg-gradient-to-r from-[#425586]/20 via-[#7B68EE]/20 to-[#425586]/20 rounded-full blur-2xl"
                         />
-                        
+
                         {/* Memorial Circle */}
                         <motion.div
-                          animate={{ 
+                          animate={{
                             scale: [1, 1.05, 1],
                           }}
-                          transition={{ 
+                          transition={{
                             duration: 3,
                             repeat: Infinity,
                             repeatType: "reverse"
@@ -817,7 +818,7 @@ export default function MemorialPage() {
                           </div>
                         </motion.div>
                       </div>
-                      
+
                       {/* Memorial Message */}
                       <motion.div
                         initial={{ opacity: 0, y: 20 }}
@@ -830,7 +831,7 @@ export default function MemorialPage() {
                           A Legacy That Lives On
                         </h3>
                         <p className="text-gray-600 italic text-sm leading-relaxed px-4">
-                          Though this timeline has reached its end, the impact of this beautiful life continues 
+                          Though this timeline has reached its end, the impact of this beautiful life continues
                           to ripple through time, touching hearts and inspiring generations to come.
                         </p>
                         <div className="flex items-center justify-center gap-2 mt-4">
@@ -859,7 +860,7 @@ export default function MemorialPage() {
                   <h3 className="text-xl sm:text-2xl font-bold text-gray-800 mb-2 sm:mb-4">Shared Stories</h3>
                   <p className="text-sm sm:text-base text-gray-600 px-4">Personal thoughts and memories shared over time</p>
                 </div>
-                
+
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
                   {galleryData
                     .filter((item: any) => item?.fileType === "text")
@@ -875,20 +876,20 @@ export default function MemorialPage() {
                               <p className="text-xs text-gray-500">{post.date}</p>
                             </div>
                           </div>
-                          
+
                           {post.title && (
                             <h4 className="font-bold text-gray-800 mb-2 sm:mb-3 text-sm sm:text-base">{post.title}</h4>
                           )}
-                          
+
                           <p className="text-gray-700 leading-relaxed text-xs sm:text-sm">
                             {post.textContent}
                           </p>
-                          
+
                           {post.image && (
-                            <img 
-                              src={post.image} 
-                              alt="Story" 
-                              className="w-full h-32 sm:h-40 md:h-48 object-cover rounded-lg sm:rounded-xl mt-3 sm:mt-4" 
+                            <img
+                              src={post.image}
+                              alt="Story"
+                              className="w-full h-32 sm:h-40 md:h-48 object-cover rounded-lg sm:rounded-xl mt-3 sm:mt-4"
                             />
                           )}
                         </div>
@@ -925,7 +926,7 @@ export default function MemorialPage() {
           <>
             <div className="grid grid-cols-1 lg:grid-cols-[60%_40%] gap-3 sm:gap-4 mb-4 sm:mb-6">
               <div className="w-full" onDoubleClick={() => openPopup("image", 0)}>
-                <img
+                <LazyImg
                   src={
                     galleryData.filter((item: any) => item?.fileType === "image")[0]?.downloadUrl ||
                     "/placeholder.svg"
@@ -940,7 +941,7 @@ export default function MemorialPage() {
                   .slice(1, 7)
                   .map((item, idx) => (
                     <div key={`gallery-top-${idx + 1}`} onDoubleClick={() => openPopup("image", idx + 1)}>
-                      <img
+                      <LazyImg
                         src={item?.downloadUrl}
                         alt={`Gallery Image ${idx + 2}`}
                         className="w-full h-24 sm:h-32 md:h-40 lg:h-48 object-cover rounded-lg sm:rounded-xl shadow-lg transform transition duration-300 hover:scale-105 hover:shadow-xl"
@@ -955,7 +956,7 @@ export default function MemorialPage() {
                 .slice(7)
                 .map((src, idx) => (
                   <div key={`gallery-bottom-${idx + 7}`} onDoubleClick={() => openPopup("image", idx + 7)}>
-                    <img
+                    <LazyImg
                       src={src.downloadUrl || "/placeholder.svg"}
                       alt={`Gallery Image ${idx + 8}`}
                       className="w-full h-24 sm:h-32 md:h-40 lg:h-48 xl:h-56 object-cover rounded-lg sm:rounded-xl shadow-lg transform transition duration-300 hover:scale-105 hover:shadow-xl"
@@ -1017,13 +1018,13 @@ export default function MemorialPage() {
           <Info className="w-16 h-16 text-gray-400 mx-auto mb-4" />
           <p className="text-gray-600 mb-6 text-lg">No profile data available</p>
           <div className="flex gap-3 justify-center">
-            <button 
+            <button
               onClick={() => router.push('/dashboard')}
               className="px-6 py-3 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-xl hover:shadow-lg transition-all"
             >
               Go to Dashboard
             </button>
-            <button 
+            <button
               onClick={() => window.location.reload()}
               className="px-6 py-3 bg-gray-200 text-gray-700 rounded-xl hover:bg-gray-300 transition-all"
             >
@@ -1041,7 +1042,7 @@ export default function MemorialPage() {
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-blue-50/30">
       {/* Enhanced Navigation */}
       <NavEnhanced className="bg-white shadow-sm" menuColorClass="!text-[#0F1419]" />
-      
+
       {/* Floating Action Bar - Responsive */}
       <div className={`fixed top-20 sm:top-24 right-2 sm:right-4 lg:right-6 z-40 flex flex-col sm:flex-row items-end sm:items-center gap-2 sm:gap-3 transition-all duration-500 ${scrolled ? 'translate-y-0 opacity-100' : '-translate-y-full opacity-0'}`}>
         {/* View Counter */}
@@ -1049,18 +1050,17 @@ export default function MemorialPage() {
           <Eye className="w-4 h-4 sm:w-5 sm:h-5 text-gray-600" />
           <span className="text-xs sm:text-sm font-semibold text-gray-700">{viewCount.toLocaleString()} views</span>
         </div>
-        
+
         {/* Like Button */}
         <button
           onClick={handleLike}
-          className={`bg-white/95 backdrop-blur-sm px-3 sm:px-5 py-2 sm:py-3 rounded-full shadow-xl flex items-center gap-1 sm:gap-2 transition-all border border-gray-100 hover:scale-105 ${
-            isLiked ? 'text-red-500' : 'text-gray-600 hover:text-red-500'
-          }`}
+          className={`bg-white/95 backdrop-blur-sm px-3 sm:px-5 py-2 sm:py-3 rounded-full shadow-xl flex items-center gap-1 sm:gap-2 transition-all border border-gray-100 hover:scale-105 ${isLiked ? 'text-red-500' : 'text-gray-600 hover:text-red-500'
+            }`}
         >
           <Heart className={`w-4 h-4 sm:w-5 sm:h-5 ${isLiked ? 'fill-current' : ''}`} />
           <span className="text-xs sm:text-sm font-semibold">{likeCount}</span>
         </button>
-        
+
         {/* Share Button */}
         <div className="relative">
           <button
@@ -1070,7 +1070,7 @@ export default function MemorialPage() {
             <Share2 className="w-4 h-4 sm:w-5 sm:h-5" />
             <span className="text-xs sm:text-sm font-semibold hidden sm:inline">Share</span>
           </button>
-          
+
           {showShareMenu && (
             <div className="absolute top-12 sm:top-14 right-0 bg-white rounded-xl shadow-2xl p-2 min-w-[200px] sm:min-w-[220px] animate-fadeIn border border-gray-100">
               <button
@@ -1106,16 +1106,16 @@ export default function MemorialPage() {
           )}
         </div>
       </div>
-      
+
       {/* Hero Section with Parallax Effect - Responsive */}
       <div className="relative pt-16 sm:pt-20">
-        <div 
+        <div
           className="relative h-[400px] sm:h-[450px] md:h-[500px] lg:h-[550px] w-full overflow-hidden bg-gradient-to-b from-[#425586] to-[#2a3654]"
           style={{ transform: `translateY(${scrolled ? '0' : '0'}px)` }}
         >
           {hasBackgroundImages ? (
             <>
-              <img 
+              <img
                 src={profileData.backgroundImages[0]?.downloadUrl}
                 alt="Cover"
                 className="w-full h-full object-cover opacity-90"
@@ -1132,7 +1132,7 @@ export default function MemorialPage() {
               </div>
             </div>
           )}
-          
+
           {/* Profile Section Overlay - Responsive */}
           <div className="absolute bottom-0 left-0 right-0 p-4 sm:p-6 lg:p-8">
             <div className="max-w-7xl mx-auto">
@@ -1142,7 +1142,7 @@ export default function MemorialPage() {
                   <div className="absolute -inset-1 bg-gradient-to-r from-[#425586] to-[#7B68EE] rounded-full blur opacity-75 group-hover:opacity-100 transition duration-1000 group-hover:duration-200"></div>
                   <div className="relative w-24 h-24 sm:w-32 sm:h-32 md:w-36 md:h-36 lg:w-44 lg:h-44 rounded-full border-2 sm:border-4 border-white shadow-2xl overflow-hidden bg-white">
                     {(profileData?.profileImage?.downloadUrl || profileData?.profile?.avatar) ? (
-                      <img 
+                      <LazyImg
                         src={profileData?.profileImage?.downloadUrl || profileData?.profile?.avatar}
                         alt={profileData?.name}
                         className="w-full h-full object-cover"
@@ -1156,7 +1156,7 @@ export default function MemorialPage() {
                     )}
                   </div>
                 </div>
-                
+
                 {/* Profile Info - Responsive */}
                 <div className="text-center sm:text-left flex-1">
                   <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-bold text-white mb-2 sm:mb-3 drop-shadow-2xl">
@@ -1167,10 +1167,10 @@ export default function MemorialPage() {
                       <div className="flex items-center gap-2">
                         <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6" />
                         <p className="text-center sm:text-left">
-                          {new Date(profileData.dateOfBirth).toLocaleDateString('en-US', { 
-                            month: 'long', 
-                            day: 'numeric', 
-                            year: 'numeric' 
+                          {new Date(profileData.dateOfBirth).toLocaleDateString('en-US', {
+                            month: 'long',
+                            day: 'numeric',
+                            year: 'numeric'
                           })} - {profileData?.dateOfDeath ? new Date(profileData.dateOfDeath).toLocaleDateString('en-US', {
                             month: 'long',
                             day: 'numeric',
@@ -1188,7 +1188,7 @@ export default function MemorialPage() {
                   )}
                 </div>
               </div>
-              
+
               {/* Stats Bar - Responsive */}
               <div className="flex flex-wrap items-center gap-3 sm:gap-4 md:gap-6 mt-4 sm:mt-6 justify-center sm:justify-start">
                 <div className="flex items-center gap-1 sm:gap-2 bg-white/20 backdrop-blur-sm px-2 sm:px-3 md:px-4 py-1 sm:py-2 rounded-full">
@@ -1224,7 +1224,7 @@ export default function MemorialPage() {
                 <p className="text-gray-600 leading-relaxed text-sm sm:text-base">
                   {profileData?.bio || profileData?.description || profileData?.profile?.bio || 'No description available'}
                 </p>
-                
+
                 {profileData?.dateOfBirth && (
                   <div className="mt-4 sm:mt-6 space-y-2 sm:space-y-3">
                     <div className="flex items-center gap-2 sm:gap-3">
@@ -1249,7 +1249,7 @@ export default function MemorialPage() {
                 </h3>
                 <div className="text-center">
                   <div className="inline-block p-3 sm:p-4 bg-gray-50 rounded-lg sm:rounded-xl">
-                    <QRCode 
+                    <QRCode
                       value={generateShareUrl()}
                       size={150}
                       level="H"
@@ -1274,11 +1274,10 @@ export default function MemorialPage() {
                   <button
                     key={tab.id}
                     onClick={() => setActiveTab(tab.id)}
-                    className={`group px-3 sm:px-4 md:px-6 py-2 sm:py-3 rounded-lg sm:rounded-xl font-semibold transition-all duration-300 flex items-center gap-1 sm:gap-2 text-xs sm:text-sm md:text-base ${
-                      activeTab === tab.id
+                    className={`group px-3 sm:px-4 md:px-6 py-2 sm:py-3 rounded-lg sm:rounded-xl font-semibold transition-all duration-300 flex items-center gap-1 sm:gap-2 text-xs sm:text-sm md:text-base ${activeTab === tab.id
                         ? `bg-gradient-to-r ${tab.color} text-white shadow-lg scale-105`
                         : 'bg-gray-100 text-gray-600 hover:bg-gray-200 hover:scale-105'
-                    }`}
+                      }`}
                   >
                     <span className={`transition-transform duration-300 ${activeTab === tab.id ? 'scale-110' : 'group-hover:scale-110'}`}>
                       {tab.icon}
@@ -1407,7 +1406,7 @@ export default function MemorialPage() {
         mediaItems={popupState.mediaItems}
         initialIndex={popupState.initialIndex}
       />
-      
+
       {/* Enhanced Footer */}
       <FooterEnhanced useEnhancedDesign={true} />
     </div>

@@ -131,7 +131,7 @@ export default function FooterEnhanced({ useEnhancedDesign = true }: any) {
                       {userInfo.name}
                     </span>
                     <span className="text-[#0F1419] text-sm font-light">
-                      {userInfo.role}
+                      {typeof userInfo.role === 'string' ? userInfo.role : (userInfo.role as any)?.name}
                     </span>
                   </div>
                 </div>
@@ -158,9 +158,9 @@ export default function FooterEnhanced({ useEnhancedDesign = true }: any) {
             </div>
             <div className="flex gap-3 items-center">
               {data?.section1?.socialMedia?.map((item: any, idx: number) => (
-                <div 
-                  key={idx} 
-                  onClick={() => { window.open(item.url, '_blank') }} 
+                <div
+                  key={idx}
+                  onClick={() => { window.open(item.url, '_blank') }}
                   className="w-[50px] h-[50px] bg-white rounded-full cursor-pointer shadow-md flex items-center justify-center transform transition duration-300 hover:scale-105 hover:shadow-xl"
                 >
                   {item.platform === 'facebook' && <FaFacebook />}
@@ -256,7 +256,7 @@ export default function FooterEnhanced({ useEnhancedDesign = true }: any) {
               </div>
               <div className="flex items-start gap-2 text-sm text-gray-600">
                 <MapPin size={16} className="text-red-500 flex-shrink-0 mt-0.5" />
-                <span>Available Nationwide<br/>United States</span>
+                <span>Available Nationwide<br />United States</span>
               </div>
             </div>
           </div>
@@ -292,7 +292,9 @@ export default function FooterEnhanced({ useEnhancedDesign = true }: any) {
                 />
                 <div>
                   <div className="font-medium text-gray-900 text-sm">{userInfo.name}</div>
-                  <div className="text-xs text-gray-600 capitalize">{userInfo.role.replace('_', ' ')}</div>
+                  <div className="text-xs text-gray-600 capitalize">
+                    {(typeof userInfo.role === 'string' ? userInfo.role : (userInfo.role as any)?.name || '').replace('_', ' ')}
+                  </div>
                 </div>
               </div>
               <button

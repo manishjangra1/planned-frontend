@@ -8,8 +8,14 @@ import QRCode from 'react-qr-code';
 import TrifoldPDFGenerator from './TrifoldPDFGenerator';
 import TrackedPDFDownload from './TrackedPDFDownload';
 import { urlService } from '@/app/utils/urlService';
-import TrifoldTemplateRenderer from '@/app/components/obituary/templates/TrifoldTemplateRenderer';
+import EditableTrifoldTemplate from '@/app/components/obituary/templates/EditableTrifoldTemplate';
+import EditableCustomTemplate from '@/app/components/obituary/templates/EditableCustomTemplate';
+import CustomTemplateRenderer from '@/app/components/obituary/templates/CustomTemplateRenderer';
 import { TrifoldTemplateType, DEFAULT_TEMPLATE, TRIFOLD_TEMPLATES } from '@/app/components/obituary/templates/trifoldTemplates';
+import { FieldOrder, getDefaultFieldOrder, validateFieldOrder } from '@/app/utils/trifoldFieldOrder';
+import { isCustomTemplate } from '@/app/utils/templateConverter';
+import appServiceInstance from '@/app/services/AppServices';
+import { CustomTemplateData } from '@/app/components/admin/TemplateBuilder/types';
 
 export default function EnhancedTrifold({ data, loading }: any) {
     const printRef = useRef<HTMLDivElement>(null);
@@ -20,6 +26,8 @@ export default function EnhancedTrifold({ data, loading }: any) {
     const [currentPanel, setCurrentPanel] = useState(0); // 0, 1, 2 for panels within a page
     const [isMobile, setIsMobile] = useState(false);
     const [isTablet, setIsTablet] = useState(false);
+    const [customTemplateData, setCustomTemplateData] = useState<CustomTemplateData | null>(null);
+    const [isLoadingCustomTemplate, setIsLoadingCustomTemplate] = useState(false);
     
     // Screen size detection
     useEffect(() => {
@@ -76,10 +84,133 @@ export default function EnhancedTrifold({ data, loading }: any) {
         );
 
     // Get template from data or use default
-    const template: TrifoldTemplateType = (data?.content?.template && 
+    console.log('🟢 [PREVIEW] Raw data received:', data);
+    console.log('🟢 [PREVIEW] Template from data.content.template:', data?.content?.template);
+    
+    const templateId = data?.content?.template || '';
+    const isCustom = isCustomTemplate(templateId);
+    console.log('🟢 [PREVIEW] Is custom template:', isCustom, 'Template ID:', templateId);
+    
+    // Fetch custom template if needed
+    useEffect(() => {
+        const fetchCustomTemplate = async () => {
+            // We should always try to fetch the latest design for custom templates
+            if (isCustom && templateId) {
+                // Mark loading
+                setIsLoadingCustomTemplate(true);
+                try {
+                    console.log('🟢 [PREVIEW] Fetching latest custom template definition:', templateId);
+                    const response = await appServiceInstance.getCustomTemplateById(templateId);
+                    if (response?.status === 200) {
+                        const templateData = response?.data?.data?.customTemplate || response?.data?.customTemplate;
+                        if (templateData) {
+                            console.log('🟢 [PREVIEW] Custom template loaded from API:', templateData.name);
+                            
+                            // Merge with user's saved snapshot to preserve manual moves
+                            const userSnapshot = data?.content?.customTemplateData;
+                            if (userSnapshot && userSnapshot.panels) {
+                                console.log('🟢 [PREVIEW] Merging API template with user snapshot positions');
+                                const merged = JSON.parse(JSON.stringify(templateData));
+                                
+                                Object.keys(merged.panels).forEach(panelKey => {
+                                    const apiPanel = merged.panels[panelKey];
+                                    const userPanel = userSnapshot.panels[panelKey];
+                                    
+                                    if (userPanel && userPanel.elements && apiPanel.elements) {
+                                        // Only keep elements that exist in user snapshot (respects deletions)
+                                        // AND filter out elements marked as deleted
+                                        apiPanel.elements = apiPanel.elements
+                                            .filter((apiEl: any) => {
+                                                // Check if this element exists in user's snapshot
+                                                const userEl = userPanel.elements.find((e: any) => e.id === apiEl.id);
+                                                
+                                                // If element doesn't exist in user snapshot, it was deleted (old style)
+                                                if (!userEl) {
+                                                    return false;
+                                                }
+                                                
+                                                // If element is marked as deleted (new style)
+                                                if (userEl._deleted) {
+                                                    return false;
+                                                }
+                                                
+                                                return true;
+                                            })
+                                            .map((apiEl: any) => {
+                                                const userEl = userPanel.elements.find((e: any) => e.id === apiEl.id);
+                                                
+                                                // Preserve user customizations
+                                                if (userEl && userEl.position) {
+                                                    const hasMoved = userEl._userMoved;
+                                                    const hasResized = userEl._userResized;
+                                                    
+                                                    return {
+                                                        ...apiEl,
+                                                        _userMoved: hasMoved,
+                                                        _userResized: hasResized,
+                                                        position: {
+                                                            ...apiEl.position,
+                                                            // Override with user values if applicable
+                                                            x: hasMoved ? userEl.position.x : apiEl.position.x,
+                                                            y: hasMoved ? userEl.position.y : apiEl.position.y,
+                                                            width: hasResized ? userEl.position.width : apiEl.position.width,
+                                                            height: hasResized ? userEl.position.height : apiEl.position.height,
+                                                        }
+                                                    };
+                                                }
+                                                return apiEl;
+                                            });
+                                    }
+                                });
+                                setCustomTemplateData(merged);
+                            } else {
+                                setCustomTemplateData(templateData);
+                            }
+                        }
+                    } else {
+                        console.error('🟢 [PREVIEW] Failed to load custom template from API, falling back to snapshot if available');
+                        // If API fails, fallback to snapshot
+                        if (data?.content?.customTemplateData) {
+                          setCustomTemplateData(data.content.customTemplateData);
+                        }
+                    }
+                } catch (error) {
+                    console.error('🟢 [PREVIEW] Error loading custom template:', error);
+                } finally {
+                    setIsLoadingCustomTemplate(false);
+                }
+            } else if (data?.content?.customTemplateData) {
+              // Fallback to snapshot if isCustom check is weird but data is present
+              setCustomTemplateData(data.content.customTemplateData);
+            }
+        };
+        
+        fetchCustomTemplate();
+    }, [isCustom, templateId]); // Removed customTemplateData from dependencies to avoid loop
+    
+    const template: TrifoldTemplateType = (!isCustom && data?.content?.template && 
         Object.keys(TRIFOLD_TEMPLATES).includes(data.content.template)) 
         ? data.content.template 
         : DEFAULT_TEMPLATE;
+    console.log('🟢 [PREVIEW] Final template selected:', template);
+    console.log('🟢 [PREVIEW] Template config:', TRIFOLD_TEMPLATES[template]);
+
+    // Extract formatting from saved data
+    const formatting = data?.content?.formatting || {};
+    console.log('🟢 [PREVIEW] Formatting loaded:', formatting);
+
+    // Extract fieldOrder from saved data
+    const savedFieldOrder = data?.content?.fieldOrder || data?.fieldOrder;
+    const defaultFieldOrder = getDefaultFieldOrder(template);
+    const fieldOrder: FieldOrder = savedFieldOrder 
+        ? validateFieldOrder(savedFieldOrder, defaultFieldOrder)
+        : defaultFieldOrder;
+    console.log('🟢 [PREVIEW] FieldOrder loaded:', fieldOrder);
+    console.log('🟢 [PREVIEW] Saved fieldOrder:', savedFieldOrder);
+
+    // Extract backgroundColor from saved data
+    const backgroundColor = data?.content?.backgroundColor;
+    console.log('🟢 [PREVIEW] BackgroundColor loaded:', backgroundColor);
 
     // Use actual data without demo fallbacks for new users
     const defaultContent = {
@@ -97,7 +228,9 @@ export default function EnhancedTrifold({ data, loading }: any) {
                 visitation: data?.content?.page1?.section2?.visitation || "",
                 service: data?.content?.page1?.section2?.service || "",
                 location: data?.content?.page1?.section2?.location || "",
-                eventList: data?.content?.page1?.section2?.eventList?.length > 0 ? data?.content?.page1?.section2?.eventList : [],
+                eventList: (data?.content?.page1?.section2?.eventList && data.content.page1.section2.eventList.length > 0)
+                    ? data.content.page1.section2.eventList
+                    : [{ label: '', description: '' }],
                 pallbearers: data?.content?.page1?.section2?.pallbearers || [],
                 survivedBy: data?.content?.page1?.section2?.survivedBy || "",
                 precededBy: data?.content?.page1?.section2?.precededBy || "",
@@ -145,6 +278,18 @@ export default function EnhancedTrifold({ data, loading }: any) {
             section3: data?.content?.page2?.section3 || defaultContent.page2.section3
         }
     };
+    
+    console.log('🟢 [PREVIEW] Content structure prepared:', content);
+    console.log('🟢 [PREVIEW] Passing to EditableTrifoldTemplate:', {
+        template,
+        content,
+        formatting,
+        fieldOrder,
+        publicSlug: data?.publicSlug,
+        type: data?.type || 'trifold',
+        showPage: (isMobile || isTablet) ? (currentPage === 0 ? 'outside' : 'inside') : 'both',
+        readOnly: true
+    });
 
     return (
         <>
@@ -182,37 +327,69 @@ export default function EnhancedTrifold({ data, loading }: any) {
 
             {/* Content wrapper for PDF generation */}
             <div ref={contentRef}>
-                {/* Use Template Renderer - handle page navigation for mobile/tablet */}
-                {(isMobile || isTablet) ? (
-                    <>
-                        {currentPage === 0 && (
-                            <TrifoldTemplateRenderer
-                                template={template}
-                                content={content}
-                                publicSlug={data?.publicSlug}
-                                type={data?.type}
-                                showPage="outside"
-                            />
-                        )}
-                        {currentPage === 1 && (
-                            <TrifoldTemplateRenderer
-                                template={template}
-                                content={content}
-                                publicSlug={data?.publicSlug}
-                                type={data?.type}
-                                showPage="inside"
-                            />
-                        )}
-                    </>
-                ) : (
-                    <TrifoldTemplateRenderer
-                        template={template}
-                        content={content}
-                        publicSlug={data?.publicSlug}
-                        type={data?.type}
-                        showPage="both"
-                    />
+                {/* Show loading state while fetching custom template */}
+                {isCustom && isLoadingCustomTemplate && (
+                    <div className="flex justify-center items-center py-8">
+                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#425586]" />
+                    </div>
                 )}
+                
+                {/* Render custom template if available */}
+                {isCustom && customTemplateData && !isLoadingCustomTemplate ? (
+                    <EditableCustomTemplate
+                        template={customTemplateData}
+                        content={content}
+                        formatting={formatting}
+                        fieldOrder={fieldOrder}
+                        backgroundColor={backgroundColor}
+                        showPage={(isMobile || isTablet) ? (currentPage === 0 ? 'outside' : 'inside') : 'both'}
+                        readOnly={true}
+                    />
+                ) : !isCustom ? (
+                    /* Use Editable Template in read-only mode - handle page navigation for mobile/tablet */
+                    (isMobile || isTablet) ? (
+                        <>
+                            {currentPage === 0 && (
+                                <EditableTrifoldTemplate
+                                    template={template}
+                                    content={content}
+                                    formatting={formatting}
+                                    fieldOrder={fieldOrder}
+                                    backgroundColor={backgroundColor}
+                                    publicSlug={data?.publicSlug}
+                                    type={data?.type || 'trifold'}
+                                    showPage="outside"
+                                    readOnly={true}
+                                />
+                            )}
+                            {currentPage === 1 && (
+                                <EditableTrifoldTemplate
+                                    template={template}
+                                    content={content}
+                                    formatting={formatting}
+                                    fieldOrder={fieldOrder}
+                                    backgroundColor={backgroundColor}
+                                    publicSlug={data?.publicSlug}
+                                    type={data?.type || 'trifold'}
+                                    showPage="inside"
+                                    readOnly={true}
+                                />
+                            )}
+                        </>
+                    ) : (
+                        <EditableTrifoldTemplate
+                            template={template}
+                            content={content}
+                            formatting={formatting}
+                            fieldOrder={fieldOrder}
+                            backgroundColor={backgroundColor}
+                            publicSlug={data?.publicSlug}
+                            type={data?.type || 'trifold'}
+                            showPage="both"
+                            readOnly={true}
+                        />
+                    )
+                ) : null}
                 {/* Legacy rendering for reference - can be removed after testing */}
                 {false && (
                 <div 

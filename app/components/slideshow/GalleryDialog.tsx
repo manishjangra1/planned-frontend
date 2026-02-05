@@ -3,6 +3,7 @@ import { Image, Play, FileText, Music, Check, ChevronLeft, ChevronRight } from '
 import { formatFileSize } from '@/app/utils/helpers';
 import CustomTabs from './CustomTabs';
 import { toast } from 'sonner';
+import LazyImg from '@/app/components/shared/LazyImg';
 
 interface MediaItem {
   _id: string;
@@ -104,7 +105,7 @@ const GalleryDialog: React.FC<GalleryDialogProps> = ({
                         }`}
                       >
                         {item.fileType === 'image' && (
-                          <img src={item.downloadUrl} alt={item.title} className="w-full z-20 h-full object-cover" />
+                          <LazyImg src={item.downloadUrl} alt={item.title} className="w-full z-20 h-full object-cover" />
                         )}
                         {item.fileType === 'video' && <Play className="w-16 h-16 text-white/80" />}
                         {item.fileType === 'text' && <FileText className="w-16 h-16 text-white/80" />}

@@ -4,12 +4,12 @@ import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { z } from 'zod';
-import { 
-  Mail, 
-  Lock, 
-  Eye, 
-  EyeOff, 
-  ArrowRight, 
+import {
+  Mail,
+  Lock,
+  Eye,
+  EyeOff,
+  ArrowRight,
   CheckCircle,
   AlertCircle,
   Loader2,
@@ -92,7 +92,7 @@ const LoginEnhanced = () => {
   const handleBlur = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { id, value } = e.target;
     setFocusedField(null);
-    
+
     try {
       (LoginSchema.shape as any)[id as keyof LoginData].parse(value);
       setLoginError((prev) => ({
@@ -134,7 +134,7 @@ const LoginEnhanced = () => {
 
       if (response?.status === 200) {
         const userData = response?.data?.data;
-        
+
         // Save email if remember me is checked
         if (rememberMe) {
           localStorage.setItem('rememberedEmail', loginData.email);
@@ -143,7 +143,7 @@ const LoginEnhanced = () => {
         }
 
         setSuccessMessage('Login successful! Redirecting...');
-        
+
         // Add a small delay for the success message to be visible
         setTimeout(() => {
           Promise.resolve()
@@ -155,9 +155,9 @@ const LoginEnhanced = () => {
             })
             .then(() => {
               const redirectPath =
-                userData.user?.role === 'legacy_creator'
+                (userData.user?.role === 'legacy_creator')
                   ? '/dashboard'
-                  : userData.user?.role === 'admin'
+                  : (userData.user?.role === 'admin' || userData.user?.role === 'sub_admin')
                     ? '/content-manage'
                     : userData.user?.role === 'trusted_contact'
                       ? '/legacy-creators'
@@ -204,17 +204,15 @@ const LoginEnhanced = () => {
           <label htmlFor="email" className="block text-sm font-semibold text-gray-700">
             Email Address
           </label>
-          <div className={`relative group transition-all duration-300 ${
-            focusedField === 'email' ? 'scale-[1.02]' : ''
-          }`}>
+          <div className={`relative group transition-all duration-300 ${focusedField === 'email' ? 'scale-[1.02]' : ''
+            }`}>
             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-              <Mail className={`h-5 w-5 transition-colors duration-300 ${
-                focusedField === 'email' 
-                  ? 'text-[#425586]' 
-                  : loginError.email 
-                    ? 'text-red-400' 
+              <Mail className={`h-5 w-5 transition-colors duration-300 ${focusedField === 'email'
+                  ? 'text-[#425586]'
+                  : loginError.email
+                    ? 'text-red-400'
                     : 'text-gray-400'
-              }`} />
+                }`} />
             </div>
             <input
               id="email"
@@ -224,13 +222,12 @@ const LoginEnhanced = () => {
               onFocus={() => setFocusedField('email')}
               onBlur={handleBlur}
               placeholder="you@example.com"
-              className={`block w-full pl-10 pr-3 py-3 border-2 rounded-xl transition-all duration-300 ${
-                loginError.email
+              className={`block w-full pl-10 pr-3 py-3 border-2 rounded-xl transition-all duration-300 ${loginError.email
                   ? 'border-red-300 focus:border-red-500 focus:ring-red-500'
                   : focusedField === 'email'
                     ? 'border-[#425586] ring-2 ring-[#425586]/20'
                     : 'border-gray-200 hover:border-gray-300 focus:border-[#425586]'
-              } focus:outline-none focus:ring-2 focus:ring-[#425586]/20`}
+                } focus:outline-none focus:ring-2 focus:ring-[#425586]/20`}
             />
             {loginError.email && (
               <div className="absolute inset-y-0 right-0 pr-3 flex items-center">
@@ -248,17 +245,15 @@ const LoginEnhanced = () => {
           <label htmlFor="password" className="block text-sm font-semibold text-gray-700">
             Password
           </label>
-          <div className={`relative group transition-all duration-300 ${
-            focusedField === 'password' ? 'scale-[1.02]' : ''
-          }`}>
+          <div className={`relative group transition-all duration-300 ${focusedField === 'password' ? 'scale-[1.02]' : ''
+            }`}>
             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-              <Lock className={`h-5 w-5 transition-colors duration-300 ${
-                focusedField === 'password'
+              <Lock className={`h-5 w-5 transition-colors duration-300 ${focusedField === 'password'
                   ? 'text-[#425586]'
                   : loginError.password
                     ? 'text-red-400'
                     : 'text-gray-400'
-              }`} />
+                }`} />
             </div>
             <input
               id="password"
@@ -268,13 +263,12 @@ const LoginEnhanced = () => {
               onFocus={() => setFocusedField('password')}
               onBlur={handleBlur}
               placeholder="Enter your password"
-              className={`block w-full pl-10 pr-12 py-3 border-2 rounded-xl transition-all duration-300 ${
-                loginError.password
+              className={`block w-full pl-10 pr-12 py-3 border-2 rounded-xl transition-all duration-300 ${loginError.password
                   ? 'border-red-300 focus:border-red-500 focus:ring-red-500'
                   : focusedField === 'password'
                     ? 'border-[#425586] ring-2 ring-[#425586]/20'
                     : 'border-gray-200 hover:border-gray-300 focus:border-[#425586]'
-              } focus:outline-none focus:ring-2 focus:ring-[#425586]/20`}
+                } focus:outline-none focus:ring-2 focus:ring-[#425586]/20`}
             />
             <button
               type="button"
@@ -302,11 +296,10 @@ const LoginEnhanced = () => {
               onChange={(e) => setRememberMe(e.target.checked)}
               className="sr-only"
             />
-            <div className={`w-5 h-5 border-2 rounded transition-all duration-300 flex items-center justify-center ${
-              rememberMe
+            <div className={`w-5 h-5 border-2 rounded transition-all duration-300 flex items-center justify-center ${rememberMe
                 ? 'bg-[#425586] border-[#425586]'
                 : 'bg-white border-gray-300 group-hover:border-gray-400'
-            }`}>
+              }`}>
               {rememberMe && (
                 <CheckCircle className="w-3 h-3 text-white" />
               )}
@@ -346,11 +339,10 @@ const LoginEnhanced = () => {
         <button
           type="submit"
           disabled={loading || !!successMessage}
-          className={`w-full flex items-center justify-center gap-2 py-3.5 px-4 rounded-xl font-semibold text-white transition-all duration-300 transform ${
-            loading || successMessage
+          className={`w-full flex items-center justify-center gap-2 py-3.5 px-4 rounded-xl font-semibold text-white transition-all duration-300 transform ${loading || successMessage
               ? 'bg-gray-400 cursor-not-allowed'
               : 'bg-gradient-to-r from-[#425586] to-[#7B68EE] hover:from-[#7B68EE] hover:to-[#425586] hover:shadow-lg hover:scale-[1.02] active:scale-[0.98]'
-          }`}
+            }`}
         >
           {loading ? (
             <>

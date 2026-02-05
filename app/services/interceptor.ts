@@ -2,7 +2,7 @@
 import axios from "axios";
 import Cookies from "js-cookie";
 
-const baseURL = process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_BASE_URL+ "/api/v1";
+const baseURL = process.env.NEXT_PUBLIC_API_URL || (process.env.NEXT_PUBLIC_BASE_URL ? `${process.env.NEXT_PUBLIC_BASE_URL}/api/v1` : "/api/v1");
 
 // Allowlist of valid redirect paths to prevent open redirect vulnerabilities
 const ALLOWED_REDIRECT_PATHS = [
@@ -44,13 +44,27 @@ const instance = axios.create({
   },
 });
 
-// Request interceptor to attach token
+// Request interceptor to attach token and handle upload progress
 instance.interceptors.request.use(
   (config) => {
     const token = Cookies.get("token");
     if (token) {
       config.headers["Authorization"] = `Bearer ${token}`;
     }
+    
+    // Add upload progress tracking for FormData requests
+    if (config.data instanceof FormData && !config.onUploadProgress) {
+      config.onUploadProgress = (progressEvent) => {
+        if (progressEvent.total) {
+          const percentCompleted = Math.round(
+            (progressEvent.loaded * 100) / progressEvent.total
+          );
+          // Progress is available via config.metadata if needed
+          // Components can access this through custom progress handlers
+        }
+      };
+    }
+    
     return config;
   },
   (error) => {

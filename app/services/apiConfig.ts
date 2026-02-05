@@ -24,8 +24,13 @@ const ApiConfig = {
   // get User profile
   getUserInfo: `${apiURL}/profile`,
 
-  // Media
+  // Media (legacy file-manager)
   media: `${apiURL}/file-manager/media`,
+
+  // Global Media (MinIO-based)
+  globalMedia: `${apiURL}/media`,
+  globalMediaUpload: `${apiURL}/media/upload`,
+  globalMediaUploadMultiple: `${apiURL}/media/upload-multiple`,
 
   // add trusted contacts
   trustedContacts: `${apiURL}/trusted-contacts`,
@@ -89,7 +94,28 @@ const ApiConfig = {
   // transaction
   adminTransaction: `${apiURL}/admin/transactions`,
 
-  usreTransaction:  `${apiURL}/transactions`
+  usreTransaction: `${apiURL}/transactions`,
+
+  // Financial Advisor
+  financialAdvisor: `${apiURL}/invite-financial-advisor`,
+
+  // Mass Mail
+  massMail: `${apiURL}/mass-mail`,
+  massMailStats: `${apiURL}/mass-mail/stats`,
+
+  // Sub Admins
+  subAdmins: `${apiURL}/admin/subadmins`,
+
+  // Compliance Dashboard (admin audit & analytics)
+  compliance: `${apiURL}/admin/compliance`,
+
+  // Templates (predefined templates)
+  templates: `${apiURL}/templates`,
+  templatesActive: `${apiURL}/templates/active`,
+
+  // Custom Templates (separate from predefined templates)
+  customTemplates: `${apiURL}/custom-templates`,
+  customTemplatesActive: `${apiURL}/custom-templates/active`,
 };
 
 export default ApiConfig;

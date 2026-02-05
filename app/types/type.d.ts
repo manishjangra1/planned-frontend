@@ -131,9 +131,10 @@ declare global {
   interface UserInfo {
     role: string;
     name?: string;
+    permissions?: string[];
   }
 
-  type UserRole = "admin" | "legacy_creator" | "trusted_contact";
+  type UserRole = "admin" | "sub_admin" | "legacy_creator" | "trusted_contact";
 
   interface SidebarState {
     isLoggingOut: boolean;
@@ -148,4 +149,4 @@ declare global {
   }
 }
 
-export {};
+export { };

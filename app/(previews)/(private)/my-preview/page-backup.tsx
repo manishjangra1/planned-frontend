@@ -14,6 +14,7 @@ import { useAppSelector } from "@/app/store/hooks"
 import { getUserPlan } from "@/app/store/reducers/life.selector"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
+import LazyImg from "@/app/components/shared/LazyImg"
 
 const TABS_CONFIG = [
   { id: "tab1", label: "Timeline", position: "left" },
@@ -41,7 +42,7 @@ const DateInfo = ({
 const PostCard = ({ post, profileData }: { post: any, profileData: any }) => (
   <div className="bg-[#E6E8EE24] border border-[#EFEFEF] rounded-xl shadow p-4 space-y-4 hover:shadow-[lightgrey_1px_13px_27px_-5px,lightgrey_1px_8px_16px_-8px]">
     <div className="flex items-start gap-3">
-      <img src={profileData?.profileImage?.downloadUrl} alt="avatar" className="w-10 h-10 rounded-full object-cover" />
+      <LazyImg src={profileData?.profileImage?.downloadUrl} alt="avatar" className="w-10 h-10 rounded-full object-cover" />
       <div>
         <p className="text-[16px] text-black font-semibold [overflow-wrap:anywhere] line-clamp-2 float-left flex flex-wrap md:gap-1 mb-2 md:mb-0">
           {post.name}{" "}
@@ -57,7 +58,7 @@ const PostCard = ({ post, profileData }: { post: any, profileData: any }) => (
     {post.title && <h3 className="font-bold font-custom-sans text-[16px] text-black">{post.title}</h3>}
     <p className="text-[#0F1419] text-[16px] font-custom-sans whitespace-pre-line">{post.textContent}</p>
 
-    {post.image && <img src={post.image || "/placeholder.svg"} alt="post" className="w-full h-auto rounded-lg" />}
+    {post.image && <LazyImg src={post.image || "/placeholder.svg"} alt="post" className="w-full h-auto rounded-lg" />}
 
     {/* <div className="flex justify-between items-center text-sm text-[#536471] pt-3 border-t border-[#EFF3F4]">
       <div className="flex items-center space-x-6">

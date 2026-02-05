@@ -15,6 +15,10 @@ const protectedPaths = [
   "/user-transactions",
   "/legacy-creators",
   "/request",
+  "/vault",
+  "/financial-advisors",
+  "/financial-advisor-requests",
+  "/invite-financial-advisor"
 ];
 
 // Routes that require a plan to be purchased (locked when no active plan)
@@ -38,7 +42,11 @@ const alwaysAccessibleRoutes = [
   "/user-transactions",
   "/support-tickets",
   "/legacy-creators",
-  "/request"
+  "/request",
+  "/vault",
+  "/financial-advisors",
+  "/financial-advisor-requests",
+  "/invite-financial-advisor"
 ];
 
 const adminPaths = [
@@ -53,9 +61,12 @@ const adminPaths = [
 ];
 
 const trustedContactsPath = [
-  "/trusted", 
-  "/legacy-creators", 
-  "/request"
+  "/trusted",
+  "/legacy-creators",
+  "/request",
+  "/financial-advisors",
+  "/financial-advisor-requests",
+  "/invite-financial-advisor"
 ];
 
 // Paths that should only be accessible to legacy creators
@@ -196,10 +207,10 @@ const refreshToken = async (
           newToken: data.data.accessToken,
           expiryTime: data.data.expiresIn,
         };
-        
+
         // Cache the result
         tokenRefreshCache.set(token, { ...result, timestamp: Date.now() });
-        
+
         return result;
       }
 
@@ -225,21 +236,21 @@ const TRUSTED_ACCESS_CACHE_DURATION = 10 * 60 * 1000; // 10 minutes
 // Cache cleanup function to prevent memory leaks
 const cleanupCache = () => {
   const now = Date.now();
-  
+
   // Cleanup user plan cache
   for (const [key, value] of userPlanCache.entries()) {
     if (now - value.timestamp > CACHE_DURATION) {
       userPlanCache.delete(key);
     }
   }
-  
+
   // Cleanup token refresh cache
   for (const [key, value] of tokenRefreshCache.entries()) {
     if (now - value.timestamp > TOKEN_REFRESH_CACHE_DURATION) {
       tokenRefreshCache.delete(key);
     }
   }
-  
+
   // Cleanup trusted contact access cache
   for (const [key, value] of trustedContactAccessCache.entries()) {
     if (now - value.timestamp > TRUSTED_ACCESS_CACHE_DURATION) {
@@ -254,6 +265,10 @@ setInterval(cleanupCache, 5 * 60 * 1000);
 // Function to validate if trusted contact has access to a specific legacy creator (with caching)
 const validateTrustedContactAccess = async (token: string, creatorId: string): Promise<boolean> => {
   try {
+    console.log('🔍 validateTrustedContactAccess: Starting validation');
+    console.log('🔍 validateTrustedContactAccess: Creator ID:', creatorId);
+    console.log('🔍 validateTrustedContactAccess: Token length:', token?.length);
+
     const cacheKey = `${token}:${creatorId}`;
 
     // Check cache first
@@ -263,6 +278,7 @@ const validateTrustedContactAccess = async (token: string, creatorId: string): P
     }
 
     const baseURL = process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_BASE_URL;
+    console.log('🔍 validateTrustedContactAccess: Base URL:', baseURL);
 
     if (!baseURL) {
       return false;
@@ -309,6 +325,9 @@ const validateTrustedContactAccess = async (token: string, creatorId: string): P
       return false;
     }
 
+    console.log('📡 validateTrustedContactAccess: Response status:', response.status);
+    console.log('📡 validateTrustedContactAccess: Response ok:', response.ok);
+
     const hasAccess = response.ok;
 
     // Cache the result
@@ -328,16 +347,16 @@ export async function middleware(request: NextRequest) {
   const role = request.cookies.get("role")?.value;
 
   // Early return for public paths - no authentication needed
-  const isPublicPath = pathname.startsWith('/public/') || 
-                      pathname.startsWith('/about-us') || 
-                      pathname.startsWith('/contact-us') || 
-                      pathname.startsWith('/faqs') || 
-                      pathname.startsWith('/how-it-works') || 
-                      pathname.startsWith('/pricing') || 
-                      pathname.startsWith('/privacy-policy') || 
-                      pathname.startsWith('/terms-and-conditions') ||
-                      pathname === '/';
-  
+  const isPublicPath = pathname.startsWith('/public/') ||
+    pathname.startsWith('/about-us') ||
+    pathname.startsWith('/contact-us') ||
+    pathname.startsWith('/faqs') ||
+    pathname.startsWith('/how-it-works') ||
+    pathname.startsWith('/pricing') ||
+    pathname.startsWith('/privacy-policy') ||
+    pathname.startsWith('/terms-and-conditions') ||
+    pathname === '/';
+
   if (isPublicPath) {
     return NextResponse.next();
   }
@@ -397,10 +416,16 @@ export async function middleware(request: NextRequest) {
   }
 
   // Role-based access control
-  if (isAdminPath && role !== "admin") {
+  if (isAdminPath && role !== "admin" && role !== "sub_admin" && role !== "subadmin") {
     // Redirect to appropriate default page based on role
     const redirectUrl = role === "trusted_contact" ? "/legacy-creators" :
-                       role === "legacy_creator" ? "/dashboard" : "/";
+      (role === "admin" || role === "sub_admin" || role === "subadmin") ? "/content-manage" :
+        role === "legacy_creator" ? "/dashboard" : "/";
+    console.log('🚫 Unauthorized blocked from admin path, redirecting:', {
+      pathname,
+      role,
+      redirectUrl
+    });
     return NextResponse.redirect(new URL(redirectUrl, request.url));
   }
 
@@ -410,7 +435,7 @@ export async function middleware(request: NextRequest) {
   }
 
   // Check if this is a legacy creator only path
-  const isLegacyCreatorOnlyPath = legacyCreatorOnlyPaths.some(path => 
+  const isLegacyCreatorOnlyPath = legacyCreatorOnlyPaths.some(path =>
     pathname === path || pathname.startsWith(`${path}/`)
   );
 
@@ -438,10 +463,22 @@ export async function middleware(request: NextRequest) {
     const pathSegments = pathname.split('/');
     const creatorId = pathSegments[2]; // /legacy-creators/[id] -> pathSegments[2] is the ID
 
-    if (creatorId) {
+    console.log('🔍 Middleware: Validating trusted contact access');
+    console.log('🔍 Middleware: Pathname:', pathname);
+    console.log('🔍 Middleware: Creator ID:', creatorId);
+    console.log('🔍 Middleware: Token exists:', !!token);
+
+    // Temporary bypass for debugging - set to false to enable validation
+    const BYPASS_MIDDLEWARE_VALIDATION = false;
+
+    if (BYPASS_MIDDLEWARE_VALIDATION) {
+      console.log('🚨 BYPASSING MIDDLEWARE VALIDATION FOR DEBUGGING');
+      // Allow the request to proceed to client-side validation
+    } else if (creatorId) {
       try {
         // Validate if the trusted contact has access to this specific creator
         const hasAccess = await validateTrustedContactAccess(token, creatorId);
+        console.log('🔍 Middleware: Access result:', hasAccess);
 
         if (!hasAccess) {
           // Redirect to legacy-creators list if no access
@@ -459,18 +496,19 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(new URL("/legacy-creators", request.url));
   }
 
-  // Redirect admin away from dashboard to content-manage
-  if (pathname === "/dashboard" && role === "admin") {
-    return NextResponse.redirect(new URL("/content-manage", request.url));
+  // Redirect admin/sub_admin away from dashboard to appropriate admin page
+  if (pathname === "/dashboard" && (role === "admin" || role === "sub_admin" || role === "subadmin")) {
+    const redirectUrl = role === "admin" ? "/content-manage" : "/admin";
+    return NextResponse.redirect(new URL(redirectUrl, request.url));
   }
 
   // Plan-based access control for legacy_creator role (only when necessary)
   if (token && role === "legacy_creator") {
-    const isPlanRequiredRoute = planRequiredRoutes.some(route => 
+    const isPlanRequiredRoute = planRequiredRoutes.some(route =>
       pathname === route || pathname.startsWith(`${route}/`)
     );
-    
-    const isAlwaysAccessibleRoute = alwaysAccessibleRoutes.some(route => 
+
+    const isAlwaysAccessibleRoute = alwaysAccessibleRoutes.some(route =>
       pathname === route || pathname.startsWith(`${route}/`)
     );
 
@@ -479,12 +517,12 @@ export async function middleware(request: NextRequest) {
       try {
         // Use a shorter timeout for plan checks
         const planCheckPromise = checkUserPlanStatus(token);
-        const timeoutPromise = new Promise<{ hasActivePlan: boolean }>((_, reject) => 
+        const timeoutPromise = new Promise<{ hasActivePlan: boolean }>((_, reject) =>
           setTimeout(() => reject(new Error('Plan check timeout')), 2000)
         );
-        
+
         const { hasActivePlan } = await Promise.race([planCheckPromise, timeoutPromise]);
-        
+
         if (!hasActivePlan) {
           return NextResponse.redirect(new URL("/plans", request.url));
         }
@@ -509,8 +547,20 @@ export async function middleware(request: NextRequest) {
         return res;
       }
     }
-    // Token is valid, redirect to home
-    return NextResponse.redirect(new URL("/", request.url));
+    // Token is valid, redirect to appropriate default page based on role
+    let redirectPath = "/";
+    if (role === "admin" || role === "sub_admin" || role === "subadmin") {
+      // Don't force /content-manage here, as sub-admins might not have permission.
+      // Redirecting to /content-manage by default for full admins,
+      // but for sub-admins we'll let the frontend handle granular redirection.
+      redirectPath = role === "admin" ? "/content-manage" : "/admin";
+    } else if (role === "legacy_creator") {
+      redirectPath = "/dashboard";
+    } else if (role === "trusted_contact") {
+      redirectPath = "/legacy-creators";
+    }
+
+    return NextResponse.redirect(new URL(redirectPath, request.url));
   }
 
   return NextResponse.next();

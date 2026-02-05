@@ -53,9 +53,9 @@ const ProfileFormFields: React.FC<ProfileFormFieldsProps> = ({
           <InputWithLabel
             type="email"
             value={profileData.email}
-            onChange={(e) => onInputChange('email', e.target.value)}
+            readOnly
             placeholder="Enter your Email"
-            className="w-full px-4 py-3 bg-blue-50/40/50 border border-blue-200 rounded-xl focus:outline-none transition-all duration-200 placeholder-gray-400"
+            className="w-full px-4 py-3 bg-gray-100 border border-gray-300 rounded-xl focus:outline-none transition-all duration-200 placeholder-gray-400 cursor-not-allowed"
           />
         </div>
       </div>

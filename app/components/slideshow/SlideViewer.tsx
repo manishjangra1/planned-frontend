@@ -1,11 +1,11 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { 
-  ChevronLeft, 
-  ChevronRight, 
-  ZoomIn, 
-  ZoomOut, 
+import {
+  ChevronLeft,
+  ChevronRight,
+  ZoomIn,
+  ZoomOut,
   RotateCw,
   Image as ImageIcon,
   Type,
@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import AudioPlayer from './AudioPlayer';
 import { Tooltip } from '@mui/material';
+import LazyImg from '@/app/components/shared/LazyImg';
 
 interface SlideViewerProps {
   slides: any[];
@@ -27,6 +28,7 @@ interface SlideViewerProps {
   isPlaying?: boolean;
   transition?: string;
   textBackgroundColor?: string;
+  className?: string;
 }
 
 interface ImageWithTextSlideProps {
@@ -39,18 +41,19 @@ interface ImageWithTextSlideProps {
   rotation: number;
 }
 
-const ImageWithTextSlide: React.FC<ImageWithTextSlideProps & { textBackgroundColor?: string }> = ({ 
-  imageUrl, 
-  alt, 
-  text, 
-  imageLoading, 
-  setImageLoading, 
-  zoom, 
+const ImageWithTextSlide: React.FC<ImageWithTextSlideProps & { textBackgroundColor?: string }> = ({
+  imageUrl,
+  alt,
+  text,
+  imageLoading,
+  setImageLoading,
+  zoom,
   rotation,
   textBackgroundColor = '#0d1324'
 }) => {
   const textRef = React.useRef<HTMLParagraphElement>(null);
   const containerRef = React.useRef<HTMLDivElement>(null);
+  const imageRef = React.useRef<HTMLImageElement>(null);
 
   React.useEffect(() => {
     const adjustFontSize = () => {
@@ -78,18 +81,26 @@ const ImageWithTextSlide: React.FC<ImageWithTextSlideProps & { textBackgroundCol
     return () => window.removeEventListener('resize', adjustFontSize);
   }, [text]);
 
+  // Check if image is already loaded (cached)
+  React.useEffect(() => {
+    if (imageRef.current?.complete && imageRef.current.naturalHeight !== 0) {
+      setImageLoading(false);
+    }
+  }, [imageUrl, setImageLoading]);
+
   const displayZoom = imageLoading ? zoom * 1.05 : zoom;
 
   return (
     <div className="w-full h-full flex min-h-0 rounded-2xl overflow-hidden bg-black">
       <div className="relative flex-[0_0_70%] h-full">
-        {imageLoading && (
+        {/* {imageLoading && (
           <div className="absolute inset-0 flex items-center justify-center z-10 bg-black/40">
             <div className="animate-spin rounded-full h-12 w-12 border-4 border-white/30 border-t-transparent" />
           </div>
-        )}
+        )} */}
 
-        <img
+        <LazyImg
+          ref={imageRef}
           src={imageUrl}
           alt={alt}
           className={`absolute inset-0 w-full h-full object-cover transition-all duration-700 ease-out ${imageLoading ? 'opacity-0' : 'opacity-100'}`}
@@ -98,12 +109,13 @@ const ImageWithTextSlide: React.FC<ImageWithTextSlideProps & { textBackgroundCol
             transition: 'transform 0.3s ease, opacity 0.6s ease'
           }}
           onLoad={() => setImageLoading(false)}
+          onError={() => setImageLoading(false)}
         />
 
         <div className="absolute inset-0 bg-gradient-to-tr from-black/35 via-transparent to-black/20 pointer-events-none" />
       </div>
 
-      <div 
+      <div
         ref={containerRef}
         className="flex-[0_0_30%] h-full flex items-center justify-center p-4 sm:p-6 md:p-8"
         style={{ backgroundColor: textBackgroundColor }}
@@ -137,13 +149,16 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
   viewMode = 'filmstrip',
   isPlaying = false,
   transition = 'fade',
-  textBackgroundColor = '#0d1324'
+  textBackgroundColor = '#0d1324',
+  className = ''
 }) => {
+
   const [zoom, setZoom] = useState(1);
   const [rotation, setRotation] = useState(0);
   const [imageLoading, setImageLoading] = useState(true);
   const [touchStart, setTouchStart] = useState(0);
   const [touchEnd, setTouchEnd] = useState(0);
+  const imageRef = React.useRef<HTMLImageElement>(null);
 
   console.log("slides", slides);
   console.log("currentSlide", currentSlide);
@@ -180,7 +195,7 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
 
   const handleTouchEnd = () => {
     if (!touchStart || !touchEnd) return;
-    
+
     const distance = touchStart - touchEnd;
     const isLeftSwipe = distance > 50;
     const isRightSwipe = distance < -50;
@@ -198,11 +213,21 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
     setZoom(1);
     setRotation(0);
     setImageLoading(true);
+
+    // Check if image is already loaded (cached) when slide changes
+    // Use setTimeout to ensure the image element is rendered
+    const timer = setTimeout(() => {
+      if (imageRef.current?.complete && imageRef.current.naturalHeight !== 0) {
+        setImageLoading(false);
+      }
+    }, 0);
+
+    return () => clearTimeout(timer);
   }, [currentSlide]);
 
   // Get transition class
   const getTransitionClass = () => {
-    switch(transition) {
+    switch (transition) {
       case 'slide':
         return 'transition-transform duration-500 ease-in-out';
       case 'zoom':
@@ -217,7 +242,7 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
 
   // Get slide type icon
   const getSlideTypeIcon = (fileType: string) => {
-    switch(fileType) {
+    switch (fileType) {
       case 'image':
         return <ImageIcon className="w-3 h-3" />;
       case 'text':
@@ -233,8 +258,8 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
 
   return (
     <>
-      <div className="relative h-[500px] md:h-[600px] bg-gray-100 overflow-hidden">
-        <div 
+      <div className={className || "relative h-[500px] md:h-[600px] bg-gray-100 overflow-hidden"}>
+        <div
           className="absolute inset-0 flex items-center justify-center"
           onTouchStart={handleTouchStart}
           onTouchMove={handleTouchMove}
@@ -255,9 +280,9 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
                     }}
                   />
                 )}
-                
+
                 {slides[currentSlide]?.fileType === 'text' && (
-                  <div 
+                  <div
                     className="w-[80%] max-w-4xl h-auto min-h-[300px] flex items-center justify-center bg-gradient-to-br from-white to-gray-100 text-gray-800 p-8 rounded-2xl shadow-2xl"
                     style={{
                       transform: `scale(${zoom}) rotate(${rotation}deg)`,
@@ -269,7 +294,7 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
                     </p>
                   </div>
                 )}
-                
+
                 {slides[currentSlide]?.fileType === 'image' && (
                   <>
                     {imageLoading && (
@@ -289,7 +314,8 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
                         textBackgroundColor={textBackgroundColor}
                       />
                     ) : (
-                      <img
+                      <LazyImg
+                        ref={imageRef}
                         src={slides[currentSlide]?.downloadUrl}
                         alt={slides[currentSlide]?.title || 'Slide'}
                         className={`w-full h-full object-contain rounded-lg shadow-2xl ${imageLoading ? 'opacity-0' : 'opacity-100'}`}
@@ -298,6 +324,7 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
                           transition: 'transform 0.3s ease, opacity 0.5s ease'
                         }}
                         onLoad={() => setImageLoading(false)}
+                        onError={() => setImageLoading(false)}
                       />
                     )}
                   </>
@@ -306,11 +333,11 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
                 {slides[currentSlide]?.fileType === 'audio' && (
                   <div className='w-full h-full gap-4 flex flex-col items-center justify-center'>
                     <div className="bg-white/10 backdrop-blur-md rounded-2xl p-8">
-                      <AudioPlayer 
-                        item={slides[currentSlide]} 
-                        onEdit={() => {}} 
-                        onDelete={() => {}} 
-                        isPlaying={false} 
+                      <AudioPlayer
+                        item={slides[currentSlide]}
+                        onEdit={() => { }}
+                        onDelete={() => { }}
+                        isPlaying={false}
                       />
                     </div>
                   </div>
@@ -332,7 +359,7 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
                 >
                   <ChevronLeft className="w-8 h-8 group-hover:scale-110 transition-transform" />
                 </button>
-                
+
                 <button
                   onClick={onNextSlide}
                   className="absolute right-4 top-1/2 -translate-y-1/2 w-14 h-14 bg-white/10 backdrop-blur-md rounded-full flex items-center justify-center text-white hover:bg-white/20 transition-all group"
@@ -359,11 +386,11 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
                         <ZoomOut className="w-5 h-5" />
                       </button>
                     </Tooltip>
-                    
+
                     <span className="text-white text-sm font-medium px-2">
                       {Math.round(zoom * 100)}%
                     </span>
-                    
+
                     <Tooltip title="Zoom In">
                       <button
                         onClick={handleZoomIn}
@@ -373,9 +400,9 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
                         <ZoomIn className="w-5 h-5" />
                       </button>
                     </Tooltip>
-                    
+
                     <div className="w-px h-6 bg-white/30 mx-1" />
-                    
+
                     <Tooltip title="Rotate">
                       <button
                         onClick={handleRotate}
@@ -385,8 +412,8 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
                         <RotateCw className="w-5 h-5" />
                       </button>
                     </Tooltip>
-                    
-                    <Tooltip title="Reset">
+
+                    {/* <Tooltip title="Reset">
                       <button
                         onClick={handleResetZoom}
                         className="p-2 text-white hover:bg-white/20 rounded-lg transition-colors"
@@ -394,16 +421,10 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
                       >
                         <Maximize2 className="w-5 h-5" />
                       </button>
-                    </Tooltip>
+                    </Tooltip> */}
                   </div>
                 )}
 
-                {/* Slide Title */}
-                {slides[currentSlide]?.title && (
-                  <div className="absolute top-4 left-4 bg-black/50 backdrop-blur-md px-4 py-2 rounded-lg">
-                    <p className="text-white font-medium">{slides[currentSlide].title}</p>
-                  </div>
-                )}
               </>
             )}
           </div>
@@ -418,14 +439,13 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
               <button
                 key={slide._id}
                 onClick={() => onSelectSlide(index)}
-                className={`relative flex-shrink-0 w-32 h-20 md:w-40 md:h-24 rounded-xl overflow-hidden transition-all duration-300 ${
-                  currentSlide === index 
-                    ? 'ring-4 ring-[#425586] shadow-xl scale-105' 
-                    : 'hover:shadow-lg hover:scale-102 opacity-70 hover:opacity-100'
-                }`}
+                className={`relative flex-shrink-0 w-32 h-20 md:w-40 md:h-24 rounded-xl overflow-hidden transition-all duration-300 ${currentSlide === index
+                  ? 'ring-4 ring-[#425586] shadow-xl scale-105'
+                  : 'hover:shadow-lg hover:scale-102 opacity-70 hover:opacity-100'
+                  }`}
               >
                 {slide.fileType === 'image' && (
-                  <img
+                  <LazyImg
                     src={slide.downloadUrl}
                     alt={slide.title || `Slide ${index + 1}`}
                     className="w-full h-full object-cover"
@@ -448,13 +468,13 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
                     <Music className="w-6 h-6 text-gray-600" />
                   </div>
                 )}
-                
+
                 {currentSlide === index && (
                   <div className="absolute inset-0 bg-[#425586]/20 flex items-center justify-center">
                     <div className="w-3 h-3 bg-white rounded-full animate-pulse"></div>
                   </div>
                 )}
-                
+
                 <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-1">
                   <p className="text-white text-xs font-medium text-center">{index + 1}</p>
                 </div>
@@ -469,14 +489,13 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
               <button
                 key={slide._id}
                 onClick={() => onSelectSlide(index)}
-                className={`relative aspect-square rounded-lg overflow-hidden transition-all duration-300 ${
-                  currentSlide === index 
-                    ? 'ring-2 ring-[#425586] shadow-lg scale-105' 
-                    : 'hover:shadow-md hover:scale-102'
-                }`}
+                className={`relative aspect-square rounded-lg overflow-hidden transition-all duration-300 ${currentSlide === index
+                  ? 'ring-2 ring-[#425586] shadow-lg scale-105'
+                  : 'hover:shadow-md hover:scale-102'
+                  }`}
               >
                 {slide.fileType === 'image' && (
-                  <img
+                  <LazyImg
                     src={slide.downloadUrl}
                     alt={slide.title || `Slide ${index + 1}`}
                     className="w-full h-full object-cover"
@@ -497,7 +516,7 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
                     <Music className="w-6 h-6 text-pink-600" />
                   </div>
                 )}
-                
+
                 <div className="absolute top-1 right-1 bg-black/50 rounded px-1 py-0.5">
                   <p className="text-white text-xs font-bold">{index + 1}</p>
                 </div>

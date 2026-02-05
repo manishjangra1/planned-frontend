@@ -88,7 +88,7 @@ const UserManagementPage = () => {
         limit: 10,
         search: '',
         sortBy: 'createdAt',
-        role: '6835b5f2b15cc8f165d996d8' //legacy creator
+        role: 'trusted_contact' // trusted contact
     });
 
     // State for AlertDialog for trusted contact removal
@@ -275,7 +275,7 @@ const UserManagementPage = () => {
                             </div>
                         </div>
                     </div>
-                    
+
                     <div className="bg-white rounded-xl border border-gray-200 p-5 hover:shadow-lg transition-all">
                         <div className="flex items-center justify-between">
                             <div>
@@ -290,7 +290,7 @@ const UserManagementPage = () => {
                             </div>
                         </div>
                     </div>
-                    
+
                     <div className="bg-white rounded-xl border border-gray-200 p-5 hover:shadow-lg transition-all">
                         <div className="flex items-center justify-between">
                             <div>
@@ -305,7 +305,7 @@ const UserManagementPage = () => {
                             </div>
                         </div>
                     </div>
-                    
+
                     <div className="bg-white rounded-xl border border-gray-200 p-5 hover:shadow-lg transition-all">
                         <div className="flex items-center justify-between">
                             <div>
@@ -336,7 +336,7 @@ const UserManagementPage = () => {
                                 ),
                                 className: "rounded-lg"
                             }}
-                            sx={{ 
+                            sx={{
                                 minWidth: 250,
                                 '& .MuiOutlinedInput-root': {
                                     '&:hover fieldset': {
@@ -345,7 +345,7 @@ const UserManagementPage = () => {
                                 }
                             }}
                         />
-                        
+
                         <FormControl size="small" sx={{ minWidth: 140 }}>
                             <Select
                                 value={params.limit.toString()}
@@ -395,8 +395,8 @@ const UserManagementPage = () => {
                                 </TableRow>
                             ) : (
                                 users.map((user, index) => (
-                                    <TableRow 
-                                        key={user.id} 
+                                    <TableRow
+                                        key={user.id}
                                         className="hover:bg-blue-50/30 transition-all duration-300 border-b border-gray-100 group"
                                     >
                                         <TableCell className="!py-4">
@@ -434,7 +434,7 @@ const UserManagementPage = () => {
                                         </TableCell>
                                         <TableCell className="!py-4">
                                             <div className="flex justify-center">
-                                                <button 
+                                                <button
                                                     onClick={() => { setOpenProfileListing(true); setSelectedUserForProfile(user); }}
                                                     className="flex items-center gap-2 px-3 py-1.5 bg-[#425586]/10 text-[#425586] rounded-lg font-semibold text-sm hover:bg-[#425586] hover:text-white transition-all duration-200 group/btn"
                                                 >
@@ -445,9 +445,8 @@ const UserManagementPage = () => {
                                         </TableCell>
                                         <TableCell className="!py-4">
                                             <div className="flex justify-center items-center gap-3">
-                                                <div className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold ${
-                                                    user.isActive ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'
-                                                }`}>
+                                                <div className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold ${user.isActive ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'
+                                                    }`}>
                                                     {user.isActive ? (
                                                         <>
                                                             <CheckCircle className="w-3.5 h-3.5" />
@@ -503,15 +502,14 @@ const UserManagementPage = () => {
                             <button
                                 onClick={handlePrevPage}
                                 disabled={!pagination.hasPrevPage || loading}
-                                className={`px-4 py-2 rounded-lg font-medium transition-all ${
-                                    !pagination.hasPrevPage || loading
+                                className={`px-4 py-2 rounded-lg font-medium transition-all ${!pagination.hasPrevPage || loading
                                         ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
                                         : 'bg-white border border-[#425586]/20 text-[#425586] hover:bg-[#425586]/5'
-                                }`}
+                                    }`}
                             >
                                 Previous
                             </button>
-                            
+
                             <div className="flex items-center gap-2">
                                 <span className="text-sm text-gray-600">Page</span>
                                 <span className="px-3 py-1 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-md font-semibold text-sm">
@@ -519,15 +517,14 @@ const UserManagementPage = () => {
                                 </span>
                                 <span className="text-sm text-gray-600">of {pagination.totalPages}</span>
                             </div>
-                            
+
                             <button
                                 onClick={handleNextPage}
                                 disabled={!pagination.hasNextPage || loading}
-                                className={`px-4 py-2 rounded-lg font-medium transition-all ${
-                                    !pagination.hasNextPage || loading
+                                className={`px-4 py-2 rounded-lg font-medium transition-all ${!pagination.hasNextPage || loading
                                         ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
                                         : 'bg-white border border-[#425586]/20 text-[#425586] hover:bg-[#425586]/5'
-                                }`}
+                                    }`}
                             >
                                 Next
                             </button>

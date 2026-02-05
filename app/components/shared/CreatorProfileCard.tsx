@@ -1,8 +1,18 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { User, Mail, Phone, Calendar, Quote, Info, ShieldX } from 'lucide-react';
 import dayjs from 'dayjs';
 
-const CreatorProfileCard = ({ creator, allLoading }:any) => {
+const CreatorProfileCard = ({ creator, allLoading }: any) => {
+  // State to track image load errors (React-based, no DOM manipulation)
+  const [profileImageError, setProfileImageError] = useState(false);
+  const [bannerImageError, setBannerImageError] = useState(false);
+
+  // Reset error states when creator data changes
+  useEffect(() => {
+    setProfileImageError(false);
+    setBannerImageError(false);
+  }, [creator?._id, creator?.profileImage, creator?.backgroundDisplayImageMediaIds]);
+
   console.log("CreatorProfileCard received:", creator);
   console.log("Profile image data:", {
     profileImage: creator?.profileImage,
@@ -101,35 +111,38 @@ const CreatorProfileCard = ({ creator, allLoading }:any) => {
     );
   }
 
+  const isPublished = creator?.isProfilePublished;
+
   return (
     <div className="relative rounded-[15px] overflow-hidden shadow border border-gray-100 bg-white hover:shadow-3xl transition-all duration-500 group">
       {/* Background Image with Overlay */}
       <div className="relative w-full h-56 bg-gradient-to-br from-[#425586] via-[#7B68EE] to-[#425586]">
         {(() => {
           // Try to get the banner image URL from various possible locations
-          const bannerUrl = 
+          const bannerUrl =
             creator.backgroundDisplayImageMediaIds?.[0]?.downloadUrl ||
             creator.backgroundImages?.[0]?.downloadUrl ||
             (typeof creator.backgroundDisplayImageMediaIds?.[0] === 'string' ? creator.backgroundDisplayImageMediaIds[0] : null) ||
             (typeof creator.backgroundImages?.[0] === 'string' ? creator.backgroundImages[0] : null);
-          
+
           console.log("Banner URL resolved to:", bannerUrl);
-          
-          if (bannerUrl) {
+
+          // Show banner image only if URL exists and no error occurred
+          if (bannerUrl && !bannerImageError) {
             return (
               <img
                 src={bannerUrl}
                 alt="Background"
                 className="w-full h-full object-cover"
-                onError={(e) => {
-                  console.log("Banner image failed to load:", e.currentTarget.src);
-                  e.currentTarget.style.display = 'none';
+                onError={() => {
+                  console.log("Banner image failed to load:", bannerUrl);
+                  setBannerImageError(true);
                 }}
               />
             );
           }
-          
-          // Default gradient background
+
+          // Default gradient background (shown when no banner URL or error occurred)
           return (
             <div className="absolute inset-0 bg-gradient-to-br from-[#425586] via-[#7B68EE] to-[#425586]">
               <div className="absolute inset-0 opacity-10">
@@ -141,16 +154,6 @@ const CreatorProfileCard = ({ creator, allLoading }:any) => {
           );
         })()}
         <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-black/10 to-transparent"></div>
-        
-        {/* Action Buttons */}
-        {/* <div className="absolute top-4 right-4 flex gap-2">
-          <button className="p-2 bg-white/20 backdrop-blur-sm rounded-full text-white hover:bg-white/30 transition-all duration-300 hover:scale-110">
-            <Share2 size={16} />
-          </button>
-          <button className="p-2 bg-white/20 backdrop-blur-sm rounded-full text-white hover:bg-white/30 transition-all duration-300 hover:scale-110">
-            <Heart size={16} />
-          </button>
-        </div> */}
       </div>
 
       {/* Profile Content */}
@@ -160,34 +163,32 @@ const CreatorProfileCard = ({ creator, allLoading }:any) => {
           <div className="relative group/avatar">
             {(() => {
               // Try to get the profile image URL from various possible locations
-              const profileUrl = 
+              const profileUrl =
                 creator.profileImage?.downloadUrl ||
                 creator.profileImageMediaId?.downloadUrl ||
                 creator.profilePicture?.downloadUrl ||
                 (typeof creator.profileImage === 'string' ? creator.profileImage : null) ||
                 (typeof creator.profileImageMediaId === 'string' ? creator.profileImageMediaId : null) ||
                 (typeof creator.profilePicture === 'string' ? creator.profilePicture : null);
-              
+
               console.log("Profile URL resolved to:", profileUrl);
-              
-              if (profileUrl) {
+
+              // Show profile image only if URL exists and no error occurred
+              if (profileUrl && !profileImageError) {
                 return (
                   <img
                     src={profileUrl}
                     alt={creator.name}
                     className="w-32 h-32 rounded-full border-4 border-white shadow-xl object-cover group-hover/avatar:scale-105 transition-transform duration-300"
-                    onError={(e) => {
-                      console.log("Profile image failed to load:", e.currentTarget.src);
-                      const parent = e.currentTarget.parentElement;
-                      if (parent) {
-                        parent.innerHTML = '<div class="w-32 h-32 rounded-full border-4 border-white shadow-xl bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center"><svg class="w-16 h-16 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg></div>';
-                      }
+                    onError={() => {
+                      console.log("Profile image failed to load:", profileUrl);
+                      setProfileImageError(true);
                     }}
                   />
                 );
               }
-              
-              // Default user icon
+
+              // Default user icon (shown when no profile URL or error occurred)
               return (
                 <div className="w-32 h-32 rounded-full border-4 border-white shadow-xl bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center">
                   <User className="w-16 h-16 text-gray-400" />
@@ -202,102 +203,130 @@ const CreatorProfileCard = ({ creator, allLoading }:any) => {
           <h2 className="text-3xl font-bold text-gray-900 mb-2 group-hover:text-blue-600 capitalize transition-colors duration-300">
             {creator.name}
           </h2>
-          <div className="flex items-center justify-center gap-2 text-gray-500 mb-2">
-            <Mail size={16} />
-            <span className="text-sm">{creator.email}</span>
-          </div>
-          <div className="inline-flex items-center px-3 py-1 rounded-full bg-gradient-to-r from-blue-100 to-purple-100 text-blue-800 text-sm font-medium">
-            <div className="w-2 h-2 bg-green-500 rounded-full mr-2 animate-pulse"></div>
-            Active Creator
-          </div>
+
+          {isPublished ? (
+            <>
+              <div className="flex items-center justify-center gap-2 text-gray-500 mb-2">
+                <Mail size={16} />
+                <span className="text-sm">{creator.email}</span>
+              </div>
+              <div className="inline-flex items-center px-3 py-1 rounded-full bg-gradient-to-r from-blue-100 to-purple-100 text-blue-800 text-sm font-medium">
+                <div className="w-2 h-2 bg-green-500 rounded-full mr-2 animate-pulse"></div>
+                Active Creator
+              </div>
+            </>
+          ) : (
+            <div className="inline-flex items-center px-4 py-2 rounded-xl bg-amber-50 border border-amber-100 text-amber-700 text-sm font-medium shadow-sm">
+              <ShieldX className="w-4 h-4 mr-2" />
+              This profile is currently set to Private
+            </div>
+          )}
         </div>
 
-        {/* Info Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-          <div className="space-y-4">
-            <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors duration-200">
-              <div className="p-2 bg-blue-100 rounded-lg">
-                <Phone className="w-5 h-5 text-blue-600" />
-              </div>
-              <div>
-                <p className="text-xs text-gray-500 uppercase tracking-wide font-medium">Phone</p>
-                <p className="text-gray-900 font-medium">{creator.phone}</p>
-              </div>
-            </div>
-            
-            <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors duration-200">
-              <div className="p-2 bg-purple-100 rounded-lg">
-                <Calendar className="w-5 h-5 text-purple-600" />
-              </div>
-              <div>
-                <p className="text-xs text-gray-500 uppercase tracking-wide font-medium">Date of Birth</p>
-                <p className="text-gray-900 font-medium">
-                  {dayjs(creator.dateOfBirth).format("DD MMM YYYY")}
-                </p>
-              </div>
-            </div>
-          </div>
+        {isPublished ? (
+          <>
+            {/* Info Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+              <div className="space-y-4">
+                <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors duration-200">
+                  <div className="p-2 bg-blue-100 rounded-lg">
+                    <Phone className="w-5 h-5 text-blue-600" />
+                  </div>
+                  <div>
+                    <p className="text-xs text-gray-500 uppercase tracking-wide font-medium">Phone</p>
+                    <p className="text-gray-900 font-medium">{creator.phone}</p>
+                  </div>
+                </div>
 
-          <div className="space-y-4">
-           
-            
-            <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors duration-200">
-              <div className="p-2 bg-orange-100 rounded-lg">
-                <User className="w-5 h-5 text-orange-600" />
+                <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors duration-200">
+                  <div className="p-2 bg-purple-100 rounded-lg">
+                    <Calendar className="w-5 h-5 text-purple-600" />
+                  </div>
+                  <div>
+                    <p className="text-xs text-gray-500 uppercase tracking-wide font-medium">Date of Birth</p>
+                    <p className="text-gray-900 font-medium">
+                      {dayjs(creator.dateOfBirth).format("DD MMM YYYY")}
+                    </p>
+                  </div>
+                </div>
               </div>
-              <div>
-                <p className="text-xs text-gray-500 uppercase tracking-wide font-medium">Member Since</p>
-                <p className="text-gray-900 font-medium">
-                  {dayjs(creator.createdAt).format("MMM YYYY")}
-                </p>
-              </div>
-            </div>
-             <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors duration-200">
-              <div className="p-2 bg-green-100 rounded-lg">
-                <ShieldX className="w-5 h-5 text-green-600" />
-              </div>
-              <div>
-                <p className="text-xs text-gray-500 uppercase tracking-wide font-medium">Date of Death</p>
-                <p className="text-gray-900 font-medium">{creator.dateOfDeath ? dayjs(creator.dateOfDeath).format("DD MMM YYYY") : "N/A"}</p>
-              </div>
-            </div>
-          </div>
-        </div>
 
-        {/* Quote Section */}
-        {creator.quote && (
-          <div className="mb-6">
-            <div className="bg-gradient-to-r from-blue-50 to-purple-50 border border-blue-100 rounded-2xl p-6 relative overflow-hidden">
-              <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-500 to-purple-500"></div>
-              <div className="flex items-start gap-4">
-                <div className="p-2 bg-blue-100 rounded-lg flex-shrink-0">
-                  <Quote className="w-5 h-5 text-blue-600" />
+              <div className="space-y-4">
+                <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors duration-200">
+                  <div className="p-2 bg-orange-100 rounded-lg">
+                    <User className="w-5 h-5 text-orange-600" />
+                  </div>
+                  <div>
+                    <p className="text-xs text-gray-500 uppercase tracking-wide font-medium">Member Since</p>
+                    <p className="text-gray-900 font-medium">
+                      {dayjs(creator.createdAt).format("MMM YYYY")}
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <h4 className="font-semibold text-gray-900 mb-2">Personal Quote</h4>
-                  <blockquote className="text-gray-700 italic text-lg leading-relaxed">
-                    &quot;{creator.quote}&quot;
-                  </blockquote>
+                <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-xl hover:bg-gray-100 transition-colors duration-200">
+                  <div className="p-2 bg-green-100 rounded-lg">
+                    <ShieldX className="w-5 h-5 text-green-600" />
+                  </div>
+                  <div>
+                    <p className="text-xs text-gray-500 uppercase tracking-wide font-medium">Date of Death</p>
+                    <p className="text-gray-900 font-medium">{creator.dateOfDeath ? dayjs(creator.dateOfDeath).format("DD MMM YYYY") : "N/A"}</p>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-        )}
 
-        {/* Bio Section */}
-        {creator.profile?.bio && (
-          <div className="mb-6">
-            <div className="bg-gradient-to-r from-gray-50 to-blue-50 border border-gray-100 rounded-2xl p-6 relative overflow-hidden">
-              <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-gray-400 to-blue-400"></div>
-              <div className="flex items-start gap-4">
-                <div className="p-2 bg-gray-100 rounded-lg flex-shrink-0">
-                  <Info className="w-5 h-5 text-gray-600" />
-                </div>
-                <div>
-                  <h4 className="font-semibold text-gray-900 mb-3">About Me</h4>
-                  <p className="text-gray-700 leading-relaxed">{creator.profile.bio}</p>
+            {/* Quote Section */}
+            {creator.quote && (
+              <div className="mb-6">
+                <div className="bg-gradient-to-r from-blue-50 to-purple-50 border border-blue-100 rounded-2xl p-6 relative overflow-hidden">
+                  <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-500 to-purple-500"></div>
+                  <div className="flex items-start gap-4">
+                    <div className="p-2 bg-blue-100 rounded-lg flex-shrink-0">
+                      <Quote className="w-5 h-5 text-blue-600" />
+                    </div>
+                    <div>
+                      <h4 className="font-semibold text-gray-900 mb-2">Personal Quote</h4>
+                      <blockquote className="text-gray-700 italic text-lg leading-relaxed">
+                        &quot;{creator.quote}&quot;
+                      </blockquote>
+                    </div>
+                  </div>
                 </div>
               </div>
+            )}
+
+            {/* Bio Section */}
+            {creator.profile?.bio && (
+              <div className="mb-6">
+                <div className="bg-gradient-to-r from-gray-50 to-blue-50 border border-gray-100 rounded-2xl p-6 relative overflow-hidden">
+                  <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-gray-400 to-blue-400"></div>
+                  <div className="flex items-start gap-4">
+                    <div className="p-2 bg-gray-100 rounded-lg flex-shrink-0">
+                      <Info className="w-5 h-5 text-gray-600" />
+                    </div>
+                    <div>
+                      <h4 className="font-semibold text-gray-900 mb-3">About Me</h4>
+                      <p className="text-gray-700 leading-relaxed">{creator.profile.bio}</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+          </>
+        ) : (
+          <div className="bg-gray-50/50 border-2 border-dashed border-gray-200 rounded-[20px] p-12 text-center group-hover:border-gray-300 transition-colors">
+            <div className="inline-flex p-4 bg-white rounded-2xl shadow-sm mb-4">
+              <ShieldX className="w-10 h-10 text-gray-400" />
+            </div>
+            <h3 className="text-xl font-bold text-gray-800 mb-2">Details are Private</h3>
+            <p className="text-gray-500 max-w-sm mx-auto leading-relaxed">
+              Personal information, quotes, and stories are currently hidden.
+              These details will be visible here and on the public memorial once you publish the profile.
+            </p>
+            <div className="mt-6 flex justify-center gap-2">
+              <div className="w-2 h-2 bg-gray-300 rounded-full"></div>
+              <div className="w-2 h-2 bg-gray-300 rounded-full"></div>
+              <div className="w-2 h-2 bg-gray-300 rounded-full"></div>
             </div>
           </div>
         )}

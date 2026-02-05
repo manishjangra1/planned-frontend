@@ -6,6 +6,8 @@ import { toast } from 'sonner';
 import { useFileValidation } from '@/app/hooks/useFileValidation';
 import FileErrorDisplay from '@/app/components/shared/FileErrorDisplay';
 import { FileValidationResult } from '@/app/utils/fileValidation';
+import AllMediaDialog from '../obituary/AllMediaDialog';
+import LazyImg from '@/app/components/shared/LazyImg';
 
 interface MediaItem {
   _id: string;
@@ -51,6 +53,7 @@ interface CreateSlideshowModalProps {
   handleAddMusic: (item: MediaItem) => void;
   handleSubmit: () => Promise<void>;
   loading: boolean;
+  onRefreshMedia?: () => void;
 }
 
 const CreateSlideshowModal: React.FC<CreateSlideshowModalProps> = ({
@@ -68,12 +71,14 @@ const CreateSlideshowModal: React.FC<CreateSlideshowModalProps> = ({
   handleAddMusic,
   handleSubmit,
   loading,
+  onRefreshMedia,
 }) => {
   const [validationResults, setValidationResults] = useState<FileValidationResult[]>([]);
   const [showValidationErrors, setShowValidationErrors] = useState(false);
   const [showTextInput, setShowTextInput] = useState(false);
   const [selectedImageForText, setSelectedImageForText] = useState<MediaItem | null>(null);
   const [slideText, setSlideText] = useState('');
+  const [openMusicDialog, setOpenMusicDialog] = useState(false);
   
   const { validateSingleFile, getFileSizeInfo } = useFileValidation({
     maxFiles: 20,
@@ -87,6 +92,15 @@ const CreateSlideshowModal: React.FC<CreateSlideshowModalProps> = ({
     // Only allow image and text for slides
     if (item.fileType !== 'image' && item.fileType !== 'text') {
       toast.error('Only images and text can be added as slides');
+      return;
+    }
+
+    // Toggle off (unselect) if already selected
+    if (slideshowData.mediaIds.some((e) => e._id === item._id)) {
+      setSlideshowData((prev) => ({
+        ...prev,
+        mediaIds: prev.mediaIds.filter((e) => e._id !== item._id),
+      }));
       return;
     }
     
@@ -107,13 +121,13 @@ const CreateSlideshowModal: React.FC<CreateSlideshowModalProps> = ({
       }
     }
 
-    // If it's an image and not already selected, show text input dialog
-    if (item.fileType === 'image' && !slideshowData.mediaIds.some((e) => e._id === item._id)) {
+    // If it's an image, show text input dialog (optional)
+    if (item.fileType === 'image') {
       setSelectedImageForText(item);
       setSlideText('');
       setShowTextInput(true);
     } else {
-      // For text items or if already selected, add directly
+      // For text items, add directly
       handleAddSlide(item);
     }
   };
@@ -314,7 +328,7 @@ const CreateSlideshowModal: React.FC<CreateSlideshowModalProps> = ({
                             }`}
                           >
                             {item.fileType === 'image' && (
-                              <img src={item.downloadUrl} alt={item.title} className="w-full z-20 h-full object-cover" />
+                              <LazyImg src={item.downloadUrl} alt={item.title} className="w-full z-20 h-full object-cover" />
                             )}
                             {item.fileType === 'video' && <video src={item.downloadUrl} loop autoPlay muted className="w-full h-full object-cover" />}
                             {item.fileType === 'text' && <div className="italic text-sm text-gray-700">{(item?.textContent || '').slice(0, 80)}...</div>}
@@ -344,136 +358,59 @@ const CreateSlideshowModal: React.FC<CreateSlideshowModalProps> = ({
               Background Music (Optional)
             </h4>
             <div className="border border-gray-200 rounded-xl p-4 bg-blue-50/40">
-              {allMedia.filter((item) => item.fileType === 'audio').length > 0 && (
-                <div className="grid grid-cols-3 gap-4">
-                  {allMedia
-                    .filter((item) => item.fileType === 'audio')
-                    .map((item) => (
-                      <div key={item._id} className="group relative z-10">
-                        <div className="mt-4">
-                          {slideshowData.slideShowMetaData.backgroundMusic.some((e) => e._id === item._id) && (
-                            <div className="bg-blue-400 absolute top-4 z-50 right-1 group-hover:opacity-100 transition-opacity rounded-full">
-                              <Check className="w-5 h-5 text-white" />
-                            </div>
-                          )}
-                          {item.downloadUrl && (
-                            <div
-                              className={`flex items-center border ${
-                                slideshowData.mediaIds.some((e) => e._id === item._id) ? 'border-blue-500' : 'border-gray-300'
-                              } bg-gray-100 rounded-xl p-3 cursor-pointer`}
-                              onClick={() => handleAddMusicWithValidation(item)}
-                            >
-                              <audio
-                                src={item.downloadUrl}
-                                className="hidden"
-                                id={`audio-${item._id}`}
-                                onTimeUpdate={(e) => {
-                                  const audio = e.currentTarget;
-                                  setAudioStates((prev) => ({
-                                    ...prev,
-                                    [item._id]: {
-                                      ...prev[item._id],
-                                      currentTime: audio.currentTime,
-                                    },
-                                  }));
-                                }}
-                                onLoadedMetadata={(e) => {
-                                  const audio = e.currentTarget;
-                                  setAudioStates((prev) => ({
-                                    ...prev,
-                                    [item._id]: {
-                                      ...prev[item._id],
-                                      duration: audio.duration,
-                                    },
-                                  }));
-                                }}
-                                onEnded={() => {
-                                  setAudioStates((prev) => ({
-                                    ...prev,
-                                    [item._id]: {
-                                      ...prev[item._id],
-                                      isPlaying: false,
-                                    },
-                                  }));
-                                }}
-                              />
-                              <button
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  const audio = document.getElementById(`audio-${item._id}`) as HTMLAudioElement;
-                                  if (!audio) return;
-                                  const isPlaying = audioStates[item._id]?.isPlaying;
-                                  if (isPlaying) {
-                                    audio.pause();
-                                  } else {
-                                    audio.play();
-                                  }
-                                  setAudioStates((prev) => ({
-                                    ...prev,
-                                    [item._id]: {
-                                      ...prev[item._id] || { isMuted: false, currentTime: 0, duration: 0 },
-                                      isPlaying: !isPlaying,
-                                    },
-                                  }));
-                                }}
-                                className="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center text-white mr-3 hover:bg-blue-600 transition-colors"
-                                aria-label={audioStates[item._id]?.isPlaying ? 'Pause audio' : 'Play audio'}
-                              >
-                                {audioStates[item._id]?.isPlaying ? (
-                                  <Pause className="w-5 h-5" />
-                                ) : (
-                                  <Play className="w-5 h-5 ml-0.5" />
-                                )}
-                              </button>
-                              <div className="flex-1 mx-2">
-                                <div className="w-full bg-gray-300 h-2 rounded-full overflow-hidden">
-                                  <div
-                                    className="bg-blue-500 h-full"
-                                    style={{
-                                      width: `${
-                                        audioStates[item._id]?.duration
-                                          ? (audioStates[item._id]?.currentTime / audioStates[item._id]?.duration) * 100
-                                          : 0
-                                      }%`,
-                                    }}
-                                  ></div>
-                                </div>
-                                <div className="flex justify-between text-xs text-gray-500 mt-1">
-                                  <span>{formatTime(audioStates[item._id]?.currentTime || 0)}</span>
-                                  <span>{formatTime(audioStates[item._id]?.duration || 0)}</span>
-                                </div>
-                              </div>
-                              <button
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  const audio = document.getElementById(`audio-${item._id}`) as HTMLAudioElement;
-                                  if (!audio) return;
-                                  const isMuted = !audioStates[item._id]?.isMuted;
-                                  audio.muted = isMuted;
-                                  setAudioStates((prev) => ({
-                                    ...prev,
-                                    [item._id]: {
-                                      ...prev[item._id] || { isPlaying: false, currentTime: 0, duration: 0 },
-                                      isMuted,
-                                    },
-                                  }));
-                                }}
-                                className="w-8 h-8 flex items-center justify-center text-gray-600 hover:bg-gray-200 rounded-full transition-colors"
-                                aria-label={audioStates[item._id]?.isMuted ? 'Unmute audio' : 'Mute audio'}
-                              >
-                                {audioStates[item._id]?.isMuted ? (
-                                  <VolumeX className="w-4 h-4" />
-                                ) : (
-                                  <Volume2 className="w-4 h-4" />
-                                )}
-                              </button>
-                            </div>
-                          )}
-                        </div>
+              {slideshowData.slideShowMetaData.backgroundMusic.length > 0 && (
+                <div className="mb-4 p-3 bg-white rounded-lg border border-blue-200">
+                  <div className="flex items-center justify-between mb-2">
+                    <div className="flex items-center space-x-2">
+                      <Music className="w-4 h-4 text-gray-500" />
+                      <div className="flex-1">
+                        <h5 className="font-medium text-gray-800 text-sm">
+                          {slideshowData.slideShowMetaData.backgroundMusic[0]?.title ||
+                            slideshowData.slideShowMetaData.backgroundMusic[0]?.fileName ||
+                            'Background Music'}
+                        </h5>
+                        <p className="text-xs text-gray-500">
+                          {slideshowData.slideShowMetaData.backgroundMusic[0]?.fileType || 'audio'}
+                        </p>
                       </div>
-                    ))}
+                    </div>
+                    <button
+                      onClick={() => {
+                        setSlideshowData((prev) => ({
+                          ...prev,
+                          slideShowMetaData: {
+                            ...prev.slideShowMetaData,
+                            backgroundMusic: []
+                          },
+                        }));
+                      }}
+                      className="text-red-500 hover:text-red-700 p-1"
+                      aria-label="Remove background music"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+                  {slideshowData.slideShowMetaData.backgroundMusic[0]?.downloadUrl && (
+                    <audio
+                      controls
+                      className="w-full h-8"
+                      style={{ height: '32px' }}
+                    >
+                      <source
+                        src={slideshowData.slideShowMetaData.backgroundMusic[0].downloadUrl}
+                        type="audio/mpeg"
+                      />
+                      Your browser does not support the audio element.
+                    </audio>
+                  )}
                 </div>
               )}
+              <button
+                className="w-full text-blue-600 border-2 border-dashed border-blue-300 font-medium hover:text-blue-700 hover:bg-blue-50 p-2 rounded-lg transition-all mt-4"
+                onClick={() => setOpenMusicDialog(true)}
+              >
+                {slideshowData.slideShowMetaData.backgroundMusic.length > 0 ? 'Change Background Music' : 'Select Background Music'}
+              </button>
               <p className="text-xs text-gray-500 mt-2">Supported formats: MP3, WAV (Max 50MB)</p>
             </div>
           </div>
@@ -525,7 +462,7 @@ const CreateSlideshowModal: React.FC<CreateSlideshowModalProps> = ({
           <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6">
             <h3 className="text-xl font-bold text-gray-800 mb-4">Add Text to Image (Optional)</h3>
             <div className="mb-4">
-              <img
+              <LazyImg
                 src={selectedImageForText.downloadUrl}
                 alt={selectedImageForText.title}
                 className="w-full h-32 object-cover rounded-lg mb-4"
@@ -561,6 +498,30 @@ const CreateSlideshowModal: React.FC<CreateSlideshowModalProps> = ({
           </div>
         </div>
       )}
+
+      {/* AllMediaDialog for selecting background music */}
+      <AllMediaDialog
+        open={openMusicDialog}
+        setOpen={(open) => {
+          setOpenMusicDialog(open);
+          // Refresh media list when dialog closes
+          if (!open && onRefreshMedia) {
+            onRefreshMedia();
+          }
+        }}
+        setSelectedMediaId={(media: any) => {
+          if (media && media._id) {
+            handleAddMusicWithValidation(media);
+            setOpenMusicDialog(false);
+            // Refresh media list after selection
+            if (onRefreshMedia) {
+              onRefreshMedia();
+            }
+          }
+        }}
+        allowedTabs={['audio']}
+        forSlideshow={true}
+      />
     </>
   );
 };

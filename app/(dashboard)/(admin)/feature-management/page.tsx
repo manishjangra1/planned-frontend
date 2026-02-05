@@ -1,5 +1,7 @@
 'use client';
 
+export const dynamic = 'force-dynamic';
+
 import React, { useEffect, useState } from 'react';
 import {
   Box,
@@ -44,6 +46,7 @@ import {
   Database,
   HeadphonesIcon,
   Star,
+  X,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import appServiceInstance from '@/app/services/AppServices';
@@ -102,7 +105,7 @@ const FeatureManagementPage = () => {
       const response = await appServiceInstance.getPackages();
       if (response && response.status === 200) {
         const packagesData = response.data?.data || response.data || [];
-        
+
         // Store the raw package data with features
         const plansData = packagesData.map((pkg: any) => ({
           _id: pkg._id,
@@ -112,7 +115,7 @@ const FeatureManagementPage = () => {
           isActive: pkg.isActive,
           rawPackage: pkg // Store complete package data
         }));
-        
+
         setPlans(plansData);
         if (plansData.length > 0 && !selectedPlan) {
           const firstPlan = plansData[0];
@@ -137,7 +140,7 @@ const FeatureManagementPage = () => {
     ALL_SYSTEM_FEATURES.forEach(feature => {
       states[feature.id] = false;
     });
-    
+
     // Map package features to feature states (convert camelCase to snake_case)
     if (pkg.features) {
       // Direct mappings from package features to UI feature IDs
@@ -149,11 +152,11 @@ const FeatureManagementPage = () => {
       states['qr_code'] = pkg.features.qrCode === true;
       states['memorial_page'] = pkg.features.memorialPageYears > 0;
       states['timeline'] = pkg.features.timeline === true;
-      
+
       // Additional features that might be enabled by default
       states['gallery'] = true; // Media gallery is available to all
       // states['timeline'] = true; // Timeline is available to all
-      
+
       // Set storage based on package tier
       if (pkg.name === 'Tier Four') {
         states['premium_storage'] = true;
@@ -163,22 +166,22 @@ const FeatureManagementPage = () => {
         states['basic_storage'] = true;
       }
     }
-    
+
     console.log('Package features:', pkg.features);
     console.log('Initialized states:', states);
-    
+
     setFeatureStates(states);
   };
 
   // Initialize feature states for selected plan
   const initializeFeatureStates = (plan: Plan) => {
     const states: Record<string, boolean> = {};
-    
+
     // Initialize all features as disabled
     ALL_SYSTEM_FEATURES.forEach(feature => {
       states[feature.id] = false;
     });
-    
+
     // Enable features that are in the plan
     if (plan.enabledFeatures) {
       plan.enabledFeatures.forEach(featureId => {
@@ -190,14 +193,14 @@ const FeatureManagementPage = () => {
       plan.features.forEach(featureText => {
         const matchedFeature = ALL_SYSTEM_FEATURES.find(
           f => f.name.toLowerCase() === featureText.toLowerCase() ||
-               f.id === featureText
+            f.id === featureText
         );
         if (matchedFeature) {
           states[matchedFeature.id] = true;
         }
       });
     }
-    
+
     setFeatureStates(states);
   };
 
@@ -214,11 +217,11 @@ const FeatureManagementPage = () => {
   const toggleCategoryFeatures = (categoryId: string, enable: boolean) => {
     const categoryFeatures = getFeaturesByCategory(categoryId as any);
     const newStates = { ...featureStates };
-    
+
     categoryFeatures.forEach(feature => {
       newStates[feature.id] = enable;
     });
-    
+
     setFeatureStates(newStates);
     setUnsavedChanges(true);
   };
@@ -226,7 +229,7 @@ const FeatureManagementPage = () => {
   // Save feature changes
   const handleSaveChanges = async () => {
     if (!selectedPlan) return;
-    
+
     try {
       // Map feature states to package feature format (convert snake_case to camelCase)
       const packageFeatures = {
@@ -239,16 +242,16 @@ const FeatureManagementPage = () => {
         memorialPageYears: featureStates['memorial_page'] ? 2 : 0, // 5 years if enabled
         timeline: featureStates['timeline'] || false,
       };
-      
+
       // Update package with new features
       const updatedPackage = {
         features: packageFeatures,
       };
-      
+
       console.log('Saving package features:', packageFeatures);
-      
+
       const response = await appServiceInstance.updatePackage(selectedPlan._id, updatedPackage);
-      
+
       if (response && response.status === 200) {
         toast.success('Package features updated successfully');
         setUnsavedChanges(false);
@@ -268,7 +271,7 @@ const FeatureManagementPage = () => {
       return;
     }
     setSelectedPlan(plan);
-    
+
     // Use the stored raw package data or fetch if needed
     if (plan.rawPackage) {
       initializePackageFeatureStates(plan.rawPackage);
@@ -319,7 +322,7 @@ const FeatureManagementPage = () => {
     const config = Object.entries(featureStates)
       .filter(([_, enabled]) => enabled)
       .map(([featureId, _]) => featureId);
-    
+
     navigator.clipboard.writeText(JSON.stringify(config, null, 2));
     toast.success('Feature configuration copied to clipboard');
   };
@@ -434,11 +437,10 @@ const FeatureManagementPage = () => {
                   <div
                     key={plan._id}
                     onClick={() => handlePlanSelect(plan)}
-                    className={`p-3 rounded-lg border cursor-pointer transition-all ${
-                      selectedPlan?._id === plan._id
+                    className={`p-3 rounded-lg border cursor-pointer transition-all ${selectedPlan?._id === plan._id
                         ? 'border-[#425586] bg-[#425586]/5'
                         : 'border-gray-200 hover:border-gray-300'
-                    }`}
+                      }`}
                   >
                     <div className="flex justify-between items-center">
                       <div>
@@ -520,7 +522,18 @@ const FeatureManagementPage = () => {
                   InputProps={{
                     startAdornment: (
                       <InputAdornment position="start">
-                        <Search className="w-4 h-4" />
+                        <Search className="w-4 h-4 text-gray-400" />
+                      </InputAdornment>
+                    ),
+                    endAdornment: searchTerm && (
+                      <InputAdornment position="end">
+                        <IconButton
+                          size="small"
+                          onClick={() => setSearchTerm('')}
+                          className="hover:text-red-500 transition-colors"
+                        >
+                          <X className="w-4 h-4" />
+                        </IconButton>
                       </InputAdornment>
                     ),
                   }}

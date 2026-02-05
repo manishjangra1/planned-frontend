@@ -40,7 +40,7 @@ const VoiceObituaryPage = () => {
   const [selectedMedia, setSelectedMedia] = useState<any>(null);
   const [bio, setBio] = useState<string>('');
   const [description, setDescription] = useState<string>('');
-  const [profileImage, setProfileImage] = useState<string | null>(null);
+  const [profileImage, setProfileImage] = useState<string | null | { downloadUrl?: string }>(null);
   const [obituaryId, setObituaryId] = useState<string | null>(null);
   const [voiceObituary, setVoiceObituary] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -91,7 +91,13 @@ const VoiceObituaryPage = () => {
           setSelectedMedia(content.selectedMedia || null);
           setBio(content.bio || '');
           setDescription(content.description || '');
-          setProfileImage(content.profileImage || null);
+          // Handle profileImage: convert empty string to null, keep object or valid string
+          const profileImg = content.profileImage;
+          if (typeof profileImg === 'string' && profileImg.trim() === '') {
+            setProfileImage(null);
+          } else {
+            setProfileImage(profileImg || null);
+          }
           setObituaryId(voiceObituaryData[0]._id);
           
           // Set the complete obituary data including publicSlug and type
@@ -310,6 +316,19 @@ const VoiceObituaryPage = () => {
     }
   };
 
+  // Helper function to get profile image URL
+  const getProfileImageUrl = (): string | null => {
+    if (!profileImage) return null;
+    if (typeof profileImage === 'string') {
+      return profileImage.trim() || null;
+    }
+    if (typeof profileImage === 'object' && profileImage?.downloadUrl) {
+      const url = profileImage.downloadUrl.trim();
+      return url || null;
+    }
+    return null;
+  };
+
   return (
     <FeatureGate feature="voiceRecording">
       <>
@@ -520,10 +539,10 @@ const VoiceObituaryPage = () => {
                 Profile Image
               </h2>
               <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-4">
-                {profileImage ? (
+                {getProfileImageUrl() ? (
                   <div className="relative group">
                     <Image
-                      src={profileImage}
+                      src={getProfileImageUrl()!}
                       alt="Profile"
                       width={100}
                       height={100}
@@ -557,7 +576,7 @@ const VoiceObituaryPage = () => {
                     }}
                     className="w-full sm:w-auto px-4 sm:px-5 py-2.5 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-lg hover:shadow-lg transition-all duration-300 text-sm sm:text-base min-h-[44px] touch-manipulation"
                   >
-                    {profileImage ? 'Change Image' : 'Select Image'}
+                    {getProfileImageUrl() ? 'Change Image' : 'Select Image'}
                   </button>
                 </div>
               </div>
@@ -632,9 +651,9 @@ const VoiceObituaryPage = () => {
             {/* Mini Preview */}
             <div className="bg-gradient-to-br from-gray-50 to-white rounded-xl p-3 sm:p-4 mb-3 sm:mb-4">
               <div className="text-center mb-3 sm:mb-4">
-                {profileImage ? (
+                {getProfileImageUrl() ? (
                   <Image
-                    src={profileImage}
+                    src={getProfileImageUrl()!}
                     alt="Profile"
                     width={80}
                     height={80}
@@ -740,11 +759,11 @@ const VoiceObituaryPage = () => {
             <div className="p-4 sm:p-6 lg:p-8 overflow-y-auto max-h-[calc(95vh-80px)] sm:max-h-[calc(90vh-120px)]">
               <div className="text-center">
                 {/* Profile Image */}
-                {profileImage && (
+                {getProfileImageUrl() && (
                   <div className="relative inline-block mb-4 sm:mb-6">
                     <div className="absolute -inset-1 sm:-inset-2 bg-gradient-to-r from-[#425586] to-[#7B68EE] rounded-full blur-lg opacity-30"></div>
                     <Image
-                      src={profileImage}
+                      src={getProfileImageUrl()!}
                       alt="Profile"
                       width={120}
                       height={120}
@@ -797,7 +816,7 @@ const VoiceObituaryPage = () => {
                 )}
                 
                 {/* No Content Message */}
-                {!profileImage && !selectedMedia && !recordedAudioUrl && !bio && !description && (
+                {!getProfileImageUrl() && !selectedMedia && !recordedAudioUrl && !bio && !description && (
                   <div className="py-8 sm:py-12">
                     <AlertCircle className="w-12 h-12 sm:w-16 sm:h-16 text-gray-300 mx-auto mb-3 sm:mb-4" />
                     <p className="text-gray-500 text-sm sm:text-base">No content added yet. Add audio, image, bio, and description to see preview.</p>

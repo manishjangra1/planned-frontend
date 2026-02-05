@@ -1,14 +1,14 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
-import { 
-  Plus, 
-  Edit2, 
-  Eye, 
-  Trash2, 
-  Play, 
-  Pause, 
-  SkipForward, 
+import React, { useEffect, useState, useRef } from 'react';
+import {
+  Plus,
+  Edit2,
+  Eye,
+  Trash2,
+  Play,
+  Pause,
+  SkipForward,
   SkipBack,
   Settings,
   Music,
@@ -101,6 +101,8 @@ const SlideshowPage: React.FC = () => {
   const [isMuted, setIsMuted] = useState(false);
   const [backgroundAudioRef, setBackgroundAudioRef] = useState<HTMLAudioElement | null>(null);
   const [hasUserInteracted, setHasUserInteracted] = useState(false);
+  const currentSlideRef = useRef(0);
+  const slideshowContainerRef = useRef<HTMLDivElement>(null);
 
   // Transition options
   const transitions = [
@@ -112,40 +114,56 @@ const SlideshowPage: React.FC = () => {
 
   // Navigation handlers
   const handlePrevSlide = () => {
+    if (currentSlides.length === 0) return;
     setCurrentSlide((prev) => {
-      const imageSlides = currentSlides;
-      return prev === 0 ? imageSlides.length - 1 : prev - 1;
+      const newIndex = prev === 0 ? currentSlides.length - 1 : prev - 1;
+      currentSlideRef.current = newIndex;
+      return newIndex;
     });
     setSlideProgress(0);
   };
 
   const handleNextSlide = () => {
+    if (currentSlides.length === 0) return;
     setCurrentSlide((prev) => {
-      const imageSlides = currentSlides;
-      return prev === imageSlides.length - 1 ? 0 : prev + 1;
+      const newIndex = prev === currentSlides.length - 1 ? 0 : prev + 1;
+      currentSlideRef.current = newIndex;
+      return newIndex;
     });
     setSlideProgress(0);
   };
 
   const togglePlayPause = () => {
-    setIsPlaying(!isPlaying);
+    const willPlay = !isPlaying;
+    setIsPlaying(willPlay);
     setHasUserInteracted(true); // Mark user interaction for autoplay
-    if (!isPlaying) {
+
+    // When starting the slideshow, ensure we start from the first slide
+    if (willPlay && currentSlides.length > 0) {
+      setCurrentSlide(0);
+      currentSlideRef.current = 0;
+      setSlideProgress(0);
       toast.success('Slideshow started');
-    } else {
+    } else if (!willPlay) {
       toast.info('Slideshow paused');
     }
   };
 
   const toggleFullscreen = () => {
     if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen();
-      setIsFullscreen(true);
+      slideshowContainerRef.current?.requestFullscreen();
     } else {
       document.exitFullscreen();
-      setIsFullscreen(false);
     }
   };
+
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+      setIsFullscreen(!!document.fullscreenElement);
+    };
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
+    return () => document.removeEventListener('fullscreenchange', handleFullscreenChange);
+  }, []);
 
   // const handleKeyPress = (e: KeyboardEvent) => {
   //   switch(e.key) {
@@ -211,8 +229,9 @@ const SlideshowPage: React.FC = () => {
   };
 
   const handleViewSlideshow = () => {
+    // Open full preview and stop inline slideshow/audio to avoid double playback
     setShowPreviewModal(true);
-    setIsPlaying(true);
+    setIsPlaying(false);
   };
 
   const deleteSlide = (index: number) => {
@@ -306,16 +325,16 @@ const SlideshowPage: React.FC = () => {
           const mediaWithText = (slideshow.mediaIds || []).map((media: MediaItem) => {
             // Find the corresponding media entry in slideshowMetaData.media
             const mediaMeta = slideshow.slideshowMetaData?.media?.find(
-              (m: any) => m.mediaId?.toString() === media._id?.toString() || 
-                         m.mediaId?._id?.toString() === media._id?.toString() ||
-                         (typeof m.mediaId === 'string' && m.mediaId === media._id?.toString())
+              (m: any) => m.mediaId?.toString() === media._id?.toString() ||
+                m.mediaId?._id?.toString() === media._id?.toString() ||
+                (typeof m.mediaId === 'string' && m.mediaId === media._id?.toString())
             );
             return {
               ...media,
               slideText: mediaMeta?.text || media.slideText || '',
             };
           });
-          
+
           setCurrentSlides(mediaWithText);
           setSlideshowId(slideshow._id || '');
           setSlideshowData((prev) => ({
@@ -400,11 +419,16 @@ const SlideshowPage: React.FC = () => {
     const videoCount = currentSlides.filter(s => s.fileType === 'video').length;
     const audioCount = currentSlides.filter(s => s.fileType === 'audio').length;
     const totalDuration = currentSlides.length * parseInt(slideshowData.slideShowMetaData.duration);
-    
+
     return { imageCount, textCount, videoCount, audioCount, totalDuration };
   };
 
   const stats = getStatistics();
+
+  // Update ref when currentSlide changes
+  useEffect(() => {
+    currentSlideRef.current = currentSlide;
+  }, [currentSlide]);
 
   // Effects
   useEffect(() => {
@@ -420,23 +444,51 @@ const SlideshowPage: React.FC = () => {
 
   // Auto-play functionality with progress
   useEffect(() => {
-    if (isPlaying && currentSlides.length > 0) {
-      const duration = parseInt(slideshowData.slideShowMetaData.duration) * 1000;
-      const progressInterval = setInterval(() => {
-        setSlideProgress((prev) => {
-          if (prev >= 100) {
-            handleNextSlide();
-            return 0;
-          }
-          return prev + (100 / (duration / 100));
-        });
-      }, 100);
-
-      return () => clearInterval(progressInterval);
-    } else {
+    if (!isPlaying || currentSlides.length === 0) {
       setSlideProgress(0);
+      return;
     }
-  }, [isPlaying, currentSlide, slideshowData.slideShowMetaData.duration]);
+
+    const duration = parseInt(slideshowData.slideShowMetaData.duration) * 1000;
+    const intervalTime = 50; // Update progress every 50ms for smoother animation
+
+    let slideStartTime = Date.now();
+    let currentSlideIndex = currentSlideRef.current;
+
+    // Progress update interval
+    const progressInterval = setInterval(() => {
+      // Check if slide has changed externally (manual navigation)
+      if (currentSlideRef.current !== currentSlideIndex) {
+        currentSlideIndex = currentSlideRef.current;
+        slideStartTime = Date.now();
+        setSlideProgress(0);
+        return;
+      }
+
+      const elapsed = Date.now() - slideStartTime;
+      const newProgress = Math.min((elapsed / duration) * 100, 100);
+      setSlideProgress(newProgress);
+
+      // When we reach 100%, advance to next slide
+      if (newProgress >= 100) {
+        // Calculate next slide index
+        const nextIndex = currentSlideIndex === currentSlides.length - 1 ? 0 : currentSlideIndex + 1;
+
+        // Update both state and ref
+        currentSlideIndex = nextIndex;
+        currentSlideRef.current = nextIndex;
+        setCurrentSlide(nextIndex);
+        setSlideProgress(0);
+
+        // Reset the timer for the next slide
+        slideStartTime = Date.now();
+      }
+    }, intervalTime);
+
+    return () => {
+      clearInterval(progressInterval);
+    };
+  }, [isPlaying, currentSlides.length, slideshowData.slideShowMetaData.duration]);
 
   // Initialize audio states
   useEffect(() => {
@@ -513,7 +565,7 @@ const SlideshowPage: React.FC = () => {
               </div>
             )}
           </div>
-          
+
           {!slideshowId ? (
             <button
               onClick={handleCreateSlideshow}
@@ -553,7 +605,7 @@ const SlideshowPage: React.FC = () => {
 
         {/* Stats Cards */}
         {slideshowId && (
-          <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4 mt-4 sm:mt-6">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mt-4 sm:mt-6">
             <div className="bg-white rounded-lg sm:rounded-xl border border-gray-200 p-3 sm:p-4 hover:shadow-md transition-all">
               <div className="flex items-center justify-between">
                 <div>
@@ -565,19 +617,7 @@ const SlideshowPage: React.FC = () => {
                 </div>
               </div>
             </div>
-            
-            <div className="bg-white rounded-lg sm:rounded-xl border border-gray-200 p-3 sm:p-4 hover:shadow-md transition-all">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-xs text-gray-500 uppercase tracking-wider font-medium">Videos</p>
-                  <p className="text-lg sm:text-2xl font-bold text-gray-900 mt-1">{stats.videoCount}</p>
-                </div>
-                <div className="p-2 rounded-lg bg-green-50">
-                  <Film className="w-4 h-4 sm:w-5 sm:h-5 text-green-500" />
-                </div>
-              </div>
-            </div>
-            
+
             <div className="bg-white rounded-lg sm:rounded-xl border border-gray-200 p-3 sm:p-4 hover:shadow-md transition-all">
               <div className="flex items-center justify-between">
                 <div>
@@ -589,7 +629,7 @@ const SlideshowPage: React.FC = () => {
                 </div>
               </div>
             </div>
-            
+
             <div className="bg-white rounded-lg sm:rounded-xl border border-gray-200 p-3 sm:p-4 hover:shadow-md transition-all">
               <div className="flex items-center justify-between">
                 <div>
@@ -603,7 +643,7 @@ const SlideshowPage: React.FC = () => {
                 </div>
               </div>
             </div>
-            
+
             <div className="bg-white rounded-lg sm:rounded-xl border border-gray-200 p-3 sm:p-4 hover:shadow-md transition-all">
               <div className="flex items-center justify-between">
                 <div>
@@ -645,7 +685,11 @@ const SlideshowPage: React.FC = () => {
       ) : (
         <div className="flex-1 w-full">
           {/* Slideshow Container */}
-          <div className="bg-white rounded-lg sm:rounded-xl shadow-sm overflow-hidden border border-gray-200 max-w-7xl mx-auto">
+          <div
+            ref={slideshowContainerRef}
+            className={`bg-white rounded-lg sm:rounded-xl shadow-sm overflow-hidden border border-gray-200 max-w-7xl mx-auto ${isFullscreen ? 'w-full h-full flex flex-col rounded-none max-w-none border-0 fixed inset-0 z-50' : ''
+              }`}
+          >
             {/* Playback Controls Bar */}
             {currentSlides.length > 0 && (
               <div className="bg-gray-50 p-3 sm:p-4 border-b border-gray-200">
@@ -672,9 +716,9 @@ const SlideshowPage: React.FC = () => {
                     >
                       <SkipForward className="w-4 h-4 text-[#425586]" />
                     </button>
-                    
+
                     <div className="h-6 w-px bg-gray-300 mx-2 hidden sm:block"></div>
-                    
+
                     <button
                       onClick={() => setIsMuted(!isMuted)}
                       className="p-2 bg-white border border-gray-200 rounded-lg hover:shadow-md transition-all duration-200"
@@ -682,7 +726,7 @@ const SlideshowPage: React.FC = () => {
                     >
                       {isMuted ? <VolumeX className="w-4 h-4 text-gray-400" /> : <Volume2 className="w-4 h-4 text-[#425586]" />}
                     </button>
-                    
+
                     <span className="text-xs sm:text-sm text-gray-600 ml-2">
                       Slide {currentSlide + 1} / {currentSlides.length}
                     </span>
@@ -707,16 +751,16 @@ const SlideshowPage: React.FC = () => {
                         </button>
                       </Tooltip>
                     </div>
-                    
+
                     <div className="flex items-center gap-1">
-                      <button
+                      {/* <button
                         onClick={handleShareSlideshow}
                         className="p-2 bg-white border border-gray-200 rounded-lg hover:shadow-md transition-all duration-200"
                         aria-label="Share"
                       >
                         <Share2 className="w-4 h-4 text-[#425586]" />
-                      </button>
-                      
+                      </button> */}
+
                       <button
                         onClick={handleDownloadSlideshow}
                         className="p-2 bg-white border border-gray-200 rounded-lg hover:shadow-md transition-all duration-200"
@@ -738,9 +782,9 @@ const SlideshowPage: React.FC = () => {
 
                 {/* Progress Bar */}
                 {isPlaying && (
-                  <LinearProgress 
-                    variant="determinate" 
-                    value={slideProgress} 
+                  <LinearProgress
+                    variant="determinate"
+                    value={slideProgress}
                     className="rounded-full"
                     sx={{
                       height: 4,
@@ -760,11 +804,18 @@ const SlideshowPage: React.FC = () => {
               currentSlide={currentSlide}
               onPrevSlide={handlePrevSlide}
               onNextSlide={handleNextSlide}
-              onSelectSlide={setCurrentSlide}
+              onSelectSlide={(index) => {
+                if (index >= 0 && index < currentSlides.length) {
+                  setCurrentSlide(index);
+                  currentSlideRef.current = index;
+                  setSlideProgress(0);
+                }
+              }}
               viewMode={viewMode}
               isPlaying={isPlaying}
               transition={slideshowData.slideShowMetaData.transition}
               textBackgroundColor={slideshowData.slideShowMetaData.textBackgroundColor}
+              className={isFullscreen ? "relative flex-1 bg-black overflow-hidden" : ""}
             />
           </div>
 
@@ -817,6 +868,7 @@ const SlideshowPage: React.FC = () => {
         handleAddMusic={handleAddMusic}
         handleSubmit={handleSubmitSlideshow}
         loading={loading}
+        onRefreshMedia={getAllMedia}
       />
 
       <EditSlideshowModal

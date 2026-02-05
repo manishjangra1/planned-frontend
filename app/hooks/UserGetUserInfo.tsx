@@ -3,7 +3,7 @@
 import { useEffect, useState, useCallback } from 'react'
 import appServiceInstance from '../services/AppServices';
 import { useAppDispatch } from '../store/hooks';
-import { setUserInfo } from '../store/reducers/life.reducer';
+import { setUserInfo, setRole } from '../store/reducers/life.reducer';
 import Cookies from 'js-cookie';
 
 const UserGetUserInfo = () => {
@@ -19,8 +19,16 @@ const UserGetUserInfo = () => {
             const response = await appServiceInstance.getUserInfo();
 
             if (response?.status === 200) {
-                setData(response.data.data);
-                dispatch(setUserInfo(response.data?.data));
+                const latestData = response.data?.data;
+                setData(latestData);
+                dispatch(setUserInfo(latestData));
+
+                // Also update the role string in Redux
+                const userRoleObject = latestData?.role;
+                const roleName = typeof userRoleObject === 'string' ? userRoleObject : userRoleObject?.name;
+                if (roleName) {
+                    dispatch(setRole(roleName));
+                }
             } else if (response?.status === 401) {
                 // Handle unauthorized - clear cookies and localStorage
                 Object.keys(Cookies.get()).forEach(cookieName => {

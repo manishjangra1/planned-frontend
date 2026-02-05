@@ -58,7 +58,7 @@ export default function DeathNotification({
     const formData = new FormData();
     formData.append('file', deathCertificate);
     formData.append('type', 'death_certificate');
-    
+
     try {
       const response = await appServiceInstance.addMedia(formData);
       if (response && response.data) {
@@ -86,15 +86,15 @@ export default function DeathNotification({
     try {
       // Upload death certificate first
       const certificateUrl = await uploadDeathCertificate();
-      
+
       // Submit death notification
       await packageServiceInstance.submitDeathNotification(userId, certificateUrl);
-      
+
       toast.success('Death notification submitted successfully');
-      
+
       // The memorial page will now be active for 2 years
       setStep(4); // Success step
-      
+
       if (onSuccess) {
         setTimeout(onSuccess, 3000);
       }
@@ -163,7 +163,7 @@ export default function DeathNotification({
             className="space-y-6"
           >
             <h3 className="text-xl font-bold text-gray-800 mb-4">Upload Documentation</h3>
-            
+
             {/* Death Date */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -258,7 +258,7 @@ export default function DeathNotification({
             className="space-y-6"
           >
             <h3 className="text-xl font-bold text-gray-800 mb-4">Acknowledgements</h3>
-            
+
             <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
               <div className="flex gap-3">
                 <AlertCircle className="w-5 h-5 text-yellow-600 flex-shrink-0 mt-0.5" />
@@ -387,9 +387,8 @@ export default function DeathNotification({
             {[1, 2, 3].map((s) => (
               <div
                 key={s}
-                className={`flex-1 h-2 rounded-full mx-1 transition-colors ${
-                  s <= step ? 'bg-gradient-to-r from-gray-600 to-gray-800' : 'bg-gray-200'
-                }`}
+                className={`flex-1 h-2 rounded-full mx-1 transition-colors ${s <= step ? 'bg-gradient-to-r from-gray-600 to-gray-800' : 'bg-gray-200'
+                  }`}
               />
             ))}
           </div>

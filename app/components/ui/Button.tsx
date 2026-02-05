@@ -49,7 +49,8 @@ const Button: React.FC<ButtonProps> = ({
   return (
     <button 
       className={combinedClasses.trim()} 
-      disabled={isLoading || props.disabled} 
+      disabled={isLoading || props.disabled}
+      suppressHydrationWarning
       {...props}
     >
       {isLoading && (

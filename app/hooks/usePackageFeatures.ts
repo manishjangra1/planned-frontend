@@ -20,21 +20,59 @@ const featureMapping: FeatureMapping = {
   'memorial_page': 'memorialPageYears'
 };
 
-export function usePackageFeatures() {
-  const [features, setFeatures] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
-  const [packageName, setPackageName] = useState<string>('');
+// Simple in-memory cache to avoid duplicate API calls across multiple hook users
+let cachedFeatures: any | null = null;
+let cachedPackageName = '';
+let cachedStatus = '';
+let cachedPromise: Promise<void> | null = null;
+
+export function usePackageFeatures(userId?: string) {
+  const [features, setFeatures] = useState<any>(cachedFeatures);
+  const [loading, setLoading] = useState(!cachedFeatures);
+  const [packageName, setPackageName] = useState<string>(cachedPackageName);
+  const [status, setStatus] = useState<string>(cachedStatus);
 
   useEffect(() => {
-    fetchSubscriptionFeatures();
-  }, []);
+    const load = async () => {
+      // If another component already started the request with same userId, reuse it
+      // (Simplification: only cache current active request)
+      if (cachedPromise) {
+        await cachedPromise;
+        setFeatures(cachedFeatures);
+        setPackageName(cachedPackageName);
+        setStatus(cachedStatus);
+        setLoading(false);
+        return;
+      }
 
-  const fetchSubscriptionFeatures = async () => {
+      // If we already have data, just hydrate state
+      if (cachedFeatures && !userId) {
+        setLoading(false);
+        return;
+      }
+
+      cachedPromise = fetchSubscriptionFeatures(userId);
+      await cachedPromise;
+      cachedPromise = null;
+      setFeatures(cachedFeatures);
+      setPackageName(cachedPackageName);
+      setStatus(cachedStatus);
+      setLoading(false);
+    };
+
+    load();
+  }, [userId]);
+
+  const fetchSubscriptionFeatures = async (id?: string) => {
     try {
-      const subscription = await packageServiceInstance.getCurrentSubscription();
-      if (subscription?.subscription?.package?.features) {
-        setFeatures(subscription.subscription.package.features);
-        setPackageName(subscription.subscription.packageName || '');
+      const subscription = await packageServiceInstance.getCurrentSubscription(id);
+      if (subscription?.subscription) {
+        cachedFeatures = subscription.subscription.package?.features || {};
+        cachedPackageName = subscription.subscription.packageName || '';
+        cachedStatus = subscription.subscription.status || '';
+        setFeatures(cachedFeatures);
+        setPackageName(cachedPackageName);
+        setStatus(cachedStatus);
       }
     } catch (error) {
       console.error('Error fetching subscription features:', error);
@@ -44,31 +82,40 @@ export function usePackageFeatures() {
   };
 
   const canUse = (feature?: string): boolean => {
+    // Global bypass for deceased status - unlock everything
+    if (status === 'deceased') return true;
+
     if (!feature) return true;
     if (!features) return false;
-    
+
     // Map the UI feature name to the package feature key
     const packageFeatureKey = featureMapping[feature] || feature;
-    
+
     // Special handling for memorial page
     if (packageFeatureKey === 'memorialPageYears') {
       return features.memorialPageYears > 0;
     }
-    
+
     // Check boolean features
     return features[packageFeatureKey] === true;
   };
 
   // Force refresh features (useful after package updates)
   const refreshFeatures = async () => {
-    await fetchSubscriptionFeatures();
+    cachedFeatures = null;
+    cachedPackageName = '';
+    cachedStatus = '';
+    cachedPromise = null;
+    setLoading(true);
+    await fetchSubscriptionFeatures(userId);
   };
 
-  return { 
-    canUse, 
-    currentPlan: packageName, 
+  return {
+    canUse,
+    currentPlan: packageName,
+    status,
     loading,
     refreshFeatures,
-    features 
+    features
   };
 }

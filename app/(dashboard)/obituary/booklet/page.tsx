@@ -1,931 +1,696 @@
 'use client';
 
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import dynamic from 'next/dynamic';
-import InputWithLabel from '@/app/components/ui/InputWithLabel';
 import appServiceInstance from '@/app/services/AppServices';
 import { usePageAccess } from '@/app/hooks/usePageAccess';
-import { 
-    ExternalLink, User, Plus, Trash2, QrCode, FileText, 
-    Upload, Image as ImageIcon, X, BookOpen, Eye, Calendar,
-} from 'lucide-react';
+import { Save, Eye, ArrowLeft, Layout, Plus, Trash2, FileText, Sparkles, BookOpen, X, ArrowRight } from 'lucide-react';
 import { toast } from 'sonner';
-import QRCode from 'react-qr-code';
-import { urlService } from '@/app/utils/urlService';
+import EditableBookletTemplate, {
+  BookletTemplateData,
+  BookletElement,
+  BookletPage,
+  PAGE_SIZES,
+} from '@/app/components/obituary/templates/booklet/EditableBookletTemplate';
+import BookletFloatingToolbar from '@/app/components/obituary/templates/booklet/BookletFloatingToolbar';
+import PageManager from '@/app/components/obituary/templates/booklet/PageManager';
+import GraphicsLibrary from '@/app/components/obituary/templates/booklet/GraphicsLibrary';
+import { migrateBookletData, isOldFormat, isTemplateFormat } from '@/app/utils/bookletMigration';
 
 // Dynamically import BookletView to avoid SSR issues
-const BookletView = dynamic(() => import('./BookletView'), { 
-    ssr: false,
-    loading: () => (
-        <div className="flex justify-center items-center min-h-[400px]">
-            <div className="text-center">
-                <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-600 mx-auto mb-4"></div>
-                <p className="text-gray-600">Loading booklet preview...</p>
-            </div>
-        </div>
-    )
+const BookletView = dynamic(() => import('./BookletView'), {
+  ssr: false,
+  loading: () => (
+    <div className="flex justify-center items-center min-h-[400px]">
+      <div className="text-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-600 mx-auto mb-4"></div>
+        <p className="text-gray-600">Loading booklet preview...</p>
+      </div>
+    </div>
+  ),
 });
 
-interface BookletData {
-    section1: {
-        heading: string;
-        tagline: string;
-        image: string;
-        name: string;
-        DOB: string;
-        DOD: string;
-    };
-    section2: {
-        label: string;
-        image: string;
-        description: string;
-        pageNumber?: number;
-    }[];
-    section3: {
-        image: string;
-        label: string;
-        description: string;
-        service?: {
-            churchName: string;
-            serviceDate: string; 
-            serviceTime: string; 
-        };
-    };
-    qrCodeUrl?: string;
-    showPageNumbers?: boolean;
-    publicSlug?: string;
-    type?: string;
-}
-
 const BookletObituaryPage = () => {
-    usePageAccess(); // This will handle the access check and redirect
+  usePageAccess();
 
-    const router = useRouter();
-    const searchParams = useSearchParams();
-    const editingUserId = searchParams.get('userId'); // Get userId from query params for trustee editing
-    const [obituaryId, setObituaryId] = useState<string | null>(null);
-    const [showPreview, setShowPreview] = useState(false);
-    const [uploadingImages, setUploadingImages] = useState<{ [key: string]: boolean }>({});
-    const [isLoading, setIsLoading] = useState(false);
-    const [isSaving, setIsSaving] = useState(false);
-    const [dobDateValue, setDobDateValue] = useState('');
-    const [dodDateValue, setDodDateValue] = useState('');
-    
-    // Format date from YYYY-MM-DD to readable format
-    const formatDateForDisplay = (dateString: string) => {
-        if (!dateString) return '';
-        // If already in readable format, return as is
-        if (!dateString.match(/^\d{4}-\d{2}-\d{2}$/)) return dateString;
-        
-        const date = new Date(dateString + 'T00:00:00');
-        return date.toLocaleDateString('en-US', { 
-            year: 'numeric', 
-            month: 'long', 
-            day: 'numeric' 
-        });
-    };
-    
-    // Convert readable date format to YYYY-MM-DD for date picker
-    const parseDateForPicker = (dateString: string) => {
-        if (!dateString) return '';
-        // If already in YYYY-MM-DD format, return it
-        if (dateString.match(/^\d{4}-\d{2}-\d{2}$/)) return dateString;
-        
-        // Try to parse readable format (e.g., "January 28, 2024")
-        try {
-            const date = new Date(dateString);
-            if (!isNaN(date.getTime())) {
-                const year = date.getFullYear();
-                const month = String(date.getMonth() + 1).padStart(2, '0');
-                const day = String(date.getDate()).padStart(2, '0');
-                return `${year}-${month}-${day}`;
-            }
-        } catch (e) {
-            // If parsing fails, return empty
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const editingUserId = searchParams.get('userId');
+  
+  const [obituaryId, setObituaryId] = useState<string | null>(null);
+  const [showPreview, setShowPreview] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [selectedElementId, setSelectedElementId] = useState<string | null>(null);
+  const [currentPageIndex, setCurrentPageIndex] = useState(0);
+  const [showTemplateModal, setShowTemplateModal] = useState(false);
+  const [templates, setTemplates] = useState<any[]>([]);
+  const [adminTemplates, setAdminTemplates] = useState<any[]>([]);
+  const [templateTab, setTemplateTab] = useState<'admin' | 'local'>('admin');
+
+  // Initialize with default template data
+  const [bookletData, setBookletData] = useState<BookletTemplateData>({
+    pages: [
+      // Cover page
+      {
+        id: 'page-cover',
+        type: 'cover',
+        elements: [],
+        backgroundColor: '#FFFFFF',
+      },
+      // First content page
+      {
+        id: 'page-content-1',
+        type: 'content',
+        elements: [],
+        backgroundColor: '#FFFFFF',
+        pageNumber: 2,
+      },
+      // Back page
+      {
+        id: 'page-back',
+        type: 'back',
+        elements: [],
+        backgroundColor: '#FFFFFF',
+      },
+    ],
+    pageSize: 'A4',
+    showPageNumbers: true,
+  });
+
+  // Fetch existing booklet data
+  const fetchData = async () => {
+    try {
+      setIsLoading(true);
+
+      if (!appServiceInstance || !appServiceInstance.getObituaryContent) {
+        console.error('AppService instance not properly initialized');
+        return;
+      }
+
+      let response;
+      if (editingUserId) {
+        response = await appServiceInstance.getObituaryContentByTrustee(editingUserId);
+      } else {
+        response = await appServiceInstance.getObituaryContent('booklet');
+      }
+
+      if (response?.status === 200) {
+        const obituaries = response?.data?.data?.obituaries;
+        const booklet = editingUserId
+          ? obituaries?.filter((obit: any) => obit.type === 'booklet')
+          : obituaries;
+
+        if (booklet && booklet.length > 0 && booklet[0]?.content) {
+          const loadedData = booklet[0].content;
+
+          // Check if data needs migration
+          if (isOldFormat(loadedData)) {
+            console.log('Migrating old booklet data to new template format...');
+            const migratedData = migrateBookletData(loadedData);
+            migratedData.publicSlug = booklet[0].publicSlug || '';
+            migratedData.type = booklet[0].type || 'booklet';
+            setBookletData(migratedData);
+            toast.info('Your booklet has been upgraded to the new template editor!');
+          } else if (isTemplateFormat(loadedData)) {
+            setBookletData({
+              ...loadedData,
+              publicSlug: booklet[0].publicSlug || '',
+              type: booklet[0].type || 'booklet',
+            });
+          }
+
+          setObituaryId(booklet[0]._id);
         }
-        return '';
-    };
+      }
+    } catch (err: any) {
+      if (err?.response?.status === 404) {
+        console.log('No existing booklet found - ready to create new one');
+      } else if (err?.response) {
+        console.warn('Error fetching booklet:', err?.response?.status, err?.response?.data?.message);
+      }
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // Fetch admin-created booklet templates
+  const fetchAdminTemplates = async () => {
+    try {
+      // Use active custom templates for users
+      const response = await appServiceInstance.getActiveCustomTemplates();
+      if (response?.status === 200) {
+        const allTemplates = response.data?.data?.customTemplates || response.data?.customTemplates || [];
+        
+        // Filter for booklets (containing templateData or BOOKLET_DATA_MARKER or type 'booklet')
+        const booklets = allTemplates.filter((temp: any) => {
+            if (temp.type === 'booklet' || temp.templateData) return true;
+            if (temp.panels?.backCover?.elements?.some((el: any) => el.id === 'BOOKLET_DATA_MARKER')) return true;
+            return false;
+        });
+
+        setAdminTemplates(booklets);
+      }
+    } catch (error) {
+      console.error('Error fetching admin templates:', error);
+    }
+  };
+
+  useEffect(() => {
+    fetchData();
+    fetchAdminTemplates();
+  }, []);
+
+  // Load local templates from localStorage
+  useEffect(() => {
+    const savedTemplates = localStorage.getItem('bookletTemplates');
+    if (savedTemplates) {
+      try {
+        setTemplates(JSON.parse(savedTemplates));
+      } catch (error) {
+        console.error('Error loading templates:', error);
+      }
+    }
+  }, []);
+
+  // Apply a template (admin or local)
+  const applyTemplate = (template: any, isLocal: boolean = false) => {
+    try {
+      if (isLocal) {
+        setBookletData(JSON.parse(JSON.stringify(template.data)));
+        setShowTemplateModal(false);
+        toast.success(`Template "${template.name}" applied!`);
+        return;
+      }
+
+      // Handle Admin Template
+      let extractedData: BookletTemplateData | null = null;
+      if (template.templateData) {
+        extractedData = typeof template.templateData === 'string' 
+          ? JSON.parse(template.templateData) 
+          : template.templateData;
+      } else if (template.panels?.backCover?.elements) {
+        const marker = template.panels.backCover.elements.find((el: any) => el.id === 'BOOKLET_DATA_MARKER');
+        if (marker && marker.content) {
+          try { extractedData = JSON.parse(marker.content); } catch(e) {}
+        }
+      }
+
+      if (extractedData) {
+        setBookletData(extractedData);
+        setShowTemplateModal(false);
+        toast.success(`Professional template "${template.name}" applied!`);
+      } else {
+        toast.error('This template format is not supported');
+      }
+    } catch (error) {
+      console.error('Error applying template:', error);
+      toast.error('Failed to apply template');
+    }
+  };
+
+  // Save booklet
+  const saveBooklet = async () => {
+    try {
+      setIsSaving(true);
+
+      const payload = { type: 'booklet', content: bookletData };
+
+      let response;
+      if (editingUserId) {
+        if (obituaryId) {
+          response = await appServiceInstance.updateObituaryByTrustee(editingUserId, obituaryId, payload);
+        } else {
+          response = await appServiceInstance.createObituaryByTrustee(editingUserId, payload);
+        }
+      } else {
+        if (obituaryId) {
+          response = await appServiceInstance.updateObituary(obituaryId, payload);
+        } else {
+          response = await appServiceInstance.createObituary(payload);
+        }
+      }
+
+      if (response?.status === 200 || response?.status === 201) {
+        toast.success(obituaryId ? 'Booklet updated successfully!' : 'Booklet created successfully!');
+        if (!obituaryId && response?.data?.data?.obituary?._id) {
+          setObituaryId(response.data.data.obituary._id);
+          
+          // Update booklet data with publicSlug and type from response
+          if (response.data.data.obituary.publicSlug) {
+            setBookletData(prev => ({
+              ...prev,
+              publicSlug: response.data.data.obituary.publicSlug,
+              type: response.data.data.obituary.type || 'booklet',
+            }));
+          }
+        }
+      } else {
+        toast.error('Failed to save booklet');
+      }
+    } catch (err: any) {
+      console.error('Error saving booklet:', err);
+      toast.error('Failed to save booklet');
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  // Add element to current page
+  const addElement = (type: BookletElement['type']) => {
+    const pageSize = PAGE_SIZES[bookletData.pageSize];
+    const currentPage = bookletData.pages[currentPageIndex];
     
-    // Initialize with empty data for new users instead of demo data
-    const [bookletData, setBookletData] = useState<BookletData>({
-        section1: {
-            heading: '',
-            tagline: '',
-            image: '',
-            name: '',
-            DOB: '',
-            DOD: ''
-        },
-        section2: [
-            { 
-                label: '', 
-                image: '', 
-                description: '' 
-            },
-        ],
-        section3: {
-            image: '',
-            label: '',
-            description: '',
-            service:{
-                churchName: '',
-                serviceDate: '',
-            serviceTime: '',
-            },
-        },
-        showPageNumbers: true,
-        publicSlug: '',
-        type: ''
+    let newElement: BookletElement;
+    const elementId = `element-${Date.now()}-${Math.random()}`;
+    const maxZIndex = Math.max(...currentPage.elements.map(el => el.zIndex), 0);
+
+    switch (type) {
+      case 'text':
+        newElement = {
+          id: elementId,
+          type: 'text',
+          content: 'Double-click to edit text',
+          position: { x: 100, y: 100 },
+          size: { width: 400, height: 100 },
+          style: {
+            fontSize: 16,
+            color: '#000000',
+            textAlign: 'left',
+            padding: '10px',
+          },
+          pageIndex: currentPageIndex,
+          zIndex: maxZIndex + 1,
+        };
+        break;
+
+      case 'heading':
+        newElement = {
+          id: elementId,
+          type: 'heading',
+          content: 'Heading Text',
+          position: { x: 100, y: 50 },
+          size: { width: pageSize.pixelWidth - 200, height: 80 },
+          style: {
+            fontSize: 32,
+            fontWeight: 'bold',
+            color: '#000000',
+            textAlign: 'center',
+          },
+          pageIndex: currentPageIndex,
+          zIndex: maxZIndex + 1,
+        };
+        break;
+
+      case 'image':
+        newElement = {
+          id: elementId,
+          type: 'image',
+          content: '/img/placeholder.png',
+          position: { x: pageSize.pixelWidth / 2 - 150, y: 200 },
+          size: { width: 300, height: 300 },
+          style: {
+            border: '1px solid #ddd',
+          },
+          pageIndex: currentPageIndex,
+          zIndex: maxZIndex + 1,
+        };
+        break;
+
+      case 'graphic':
+        // No longer using modal
+        return;
+
+      default:
+        return;
+    }
+
+    const updatedPages = bookletData.pages.map((page, idx) => {
+      if (idx === currentPageIndex) {
+        return {
+          ...page,
+          elements: [...page.elements, newElement],
+        };
+      }
+      return page;
     });
 
-    // Generate unique QR code URL
-    const uniqueQrUrl = useMemo(() => {
-        const baseUrl = typeof window !== 'undefined' ? window.location.origin : '';
-        const uniqueId = obituaryId || `temp-${Date.now()}`;
-        console.log(`bookletData`, bookletData);
-        return bookletData?.publicSlug && bookletData?.type 
-            ? urlService.getObituaryUrl(bookletData.publicSlug, bookletData.type)
-            : `${baseUrl}/memorial/${uniqueId}`;
-    }, [obituaryId, bookletData]);
+    setBookletData({ ...bookletData, pages: updatedPages });
+    setSelectedElementId(newElement.id);
+    toast.success('Element added');
+  };
 
-    const createObituary = async () => {
-        const token = document.cookie.split('; ').find(row => row.startsWith('token='));
-        if (!token) {
-            toast.error('You are not logged in. Please login and try again.');
-            return;
-        }
-        
-        if (!bookletData.section1?.name?.trim()) {
-            toast.error('Please enter the person\'s name in Section 1');
-            return;
-        }
-        
-        const enhancedBookletData = {
-            ...bookletData,
-            qrCodeUrl: uniqueQrUrl,
-            section2: (bookletData.section2 || []).map((item, index) => ({
-                ...item,
-                pageNumber: index + 2
-            }))
+  // Handle graphic selection from library
+  const handleSelectGraphic = (url: string) => {
+    const pageSize = PAGE_SIZES[bookletData.pageSize];
+    const currentPage = bookletData.pages[currentPageIndex];
+    const maxZIndex = Math.max(...currentPage.elements.map(el => el.zIndex), 0);
+
+    const newElement: BookletElement = {
+      id: `element-${Date.now()}-${Math.random()}`,
+      type: 'graphic',
+      content: url,
+      position: { x: pageSize.pixelWidth / 2 - 100, y: 200 },
+      size: { width: 200, height: 200 },
+      style: {},
+      pageIndex: currentPageIndex,
+      zIndex: maxZIndex + 1,
+    };
+
+    const updatedPages = bookletData.pages.map((page, idx) => {
+      if (idx === currentPageIndex) {
+        return {
+          ...page,
+          elements: [...page.elements, newElement],
         };
-        
-        const payload = { type: 'booklet', content: enhancedBookletData };
-        
-        try {
-            setIsSaving(true);
-            let response;
+      }
+      return page;
+    });
 
-            // Check if editing as trustee
-            if (editingUserId) {
-                // Trustee editing another user's obituary
-                if (obituaryId) {
-                    response = await appServiceInstance.updateObituaryByTrustee(editingUserId, obituaryId, payload);
-                } else {
-                    response = await appServiceInstance.createObituaryByTrustee(editingUserId, payload);
-                }
-            } else {
-                // User editing their own obituary
-                if (obituaryId) {
-                    response = await appServiceInstance.updateObituary(obituaryId, payload);
-                } else {
-                    response = await appServiceInstance.createObituary(payload);
-                }
-            }
-            
-            if (response?.status === 200 || response?.status === 201) {
-                toast.success(obituaryId ? 'Booklet updated successfully!' : 'Booklet created successfully!');
-                if (!obituaryId && response?.data?.data?.obituary?._id) {
-                    setObituaryId(response.data.data.obituary._id);
-                }
-            } else {
-                toast.error('Failed to save booklet');
-            }
-        } catch (err: any) {
-            console.error('Error saving booklet:', err);
-            toast.error('Failed to save booklet');
-        } finally {
-            setIsSaving(false);
-        }
-    };
+    setBookletData({ ...bookletData, pages: updatedPages });
+    setSelectedElementId(newElement.id);
+    toast.success('Graphic added');
+  };
 
-    const fetchData = async () => {
-        try {
-            setIsLoading(true);
-            
-            if (!appServiceInstance || !appServiceInstance.getObituaryContent) {
-                console.error('AppService instance not properly initialized');
-                return;
-            }
-            
-            let response;
-            // Check if editing as trustee
-            if (editingUserId) {
-                response = await appServiceInstance.getObituaryContentByTrustee(editingUserId);
-            } else {
-                response = await appServiceInstance.getObituaryContent('booklet');
-            }
-            
-            if (response?.status === 200) {
-                const obituaries = response?.data?.data?.obituaries;
-                // Filter for booklet type if editing as trustee (since trustee API returns all types)
-                const booklet = editingUserId 
-                    ? obituaries?.filter((obit: any) => obit.type === 'booklet')
-                    : obituaries;
-                if (booklet && booklet.length > 0 && booklet[0]?.content) {
-                    const loadedData = booklet[0].content;
-                    
-                    // Ensure section1 exists with all required fields
-                    if (!loadedData.section1 || typeof loadedData.section1 !== 'object') {
-                        loadedData.section1 = {
-                            heading: '',
-                            tagline: '',
-                            image: '',
-                            name: '',
-                            DOB: '',
-                            DOD: ''
-                        };
-                    } else {
-                        loadedData.section1 = {
-                            heading: loadedData.section1.heading || '',
-                            tagline: loadedData.section1.tagline || '',
-                            image: loadedData.section1.image || '',
-                            name: loadedData.section1.name || '',
-                            DOB: loadedData.section1.DOB || '',
-                            DOD: loadedData.section1.DOD || ''
-                        };
-                    }
-                    
-                    // Ensure section2 is a valid array
-                    if (!Array.isArray(loadedData.section2)) {
-                        loadedData.section2 = [{ label: '', image: '', description: '' }];
-                    } else {
-                        // Ensure each item in section2 is a valid object
-                        loadedData.section2 = loadedData.section2.map(item => 
-                            item && typeof item === 'object' 
-                                ? { label: item.label || '', image: item.image || '', description: item.description || '' }
-                                : { label: '', image: '', description: '' }
-                        );
-                    }
-                    
-                    // Ensure section3 exists with all required fields
-                    if (!loadedData.section3 || typeof loadedData.section3 !== 'object') {
-                        loadedData.section3 = {
-                            label: '',
-                            description: '',
-                            service: {
-                                churchName: '',
-                                serviceDate: '',
-                                serviceTime: '',
-                            },
-                        };
-                    } else {
-                        loadedData.section3 = {
-                            label: loadedData.section3.label || '',
-                            description: loadedData.section3.description || '',
-                            service: {
-                                churchName:
-                                    loadedData.section3.service?.churchName || '',
-                                serviceDate:
-                                    loadedData.section3.service?.serviceDate || '',
-                                serviceTime:
-                                    loadedData.section3.service?.serviceTime || '',
-                            },
-                        };
-                    }
-                    
-                    // Include publicSlug and type from the API response
-                    const enhancedData = {
-                        ...loadedData,
-                        publicSlug: booklet[0].publicSlug || '',
-                        type: booklet[0].type || 'booklet'
-                    };
-                    
-                    setBookletData(enhancedData);
-                    setObituaryId(booklet[0]._id);
-                }
-            }
-        } catch (err: any) {
-            // Handle error silently for 404 (no obituary found - expected case)
-            if (err?.response?.status === 404) {
-                console.log('No existing booklet found - ready to create new one');
-            } else if (err?.response) {
-                // Only log actual errors
-                console.warn('Error fetching booklet:', err?.response?.status, err?.response?.data?.message);
-            }
-        } finally {
-            setIsLoading(false);
-        }
-    };
+  // Handle page size change
+  const handlePageSizeChange = (size: 'A4' | 'A5') => {
+    setBookletData({ ...bookletData, pageSize: size });
+    toast.success(`Page size changed to ${size}`);
+  };
 
-    useEffect(() => {
-        fetchData();
-    }, []);
-
-    const handleInputChange = (
-        e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
-        path: string
-    ) => {
-        const { value } = e.target;
-        setBookletData((prevData) => {
-            const newData: any = { ...prevData };
-            const pathParts = path.split('.');
-            let currentLevel = newData;
-
-            for (let i = 0; i < pathParts.length - 1; i++) {
-                const key = pathParts[i];
-                // ensure nested object exists
-                if (currentLevel[key] === undefined) {
-                    currentLevel[key] = {};
-                }
-                currentLevel = currentLevel[key];
-            }
-            currentLevel[pathParts[pathParts.length - 1]] = value;
-            return newData;
-        });
-    };
-
-    const handleSection2Change = (index: number, field: 'label' | 'description', value: string) => {
-        setBookletData((prevData) => {
-            if (!prevData.section2 || !Array.isArray(prevData.section2)) {
-                return prevData;
-            }
-            const newSection2 = [...prevData.section2];
-            if (newSection2[index]) {
-                newSection2[index] = { ...newSection2[index], [field]: value };
-            }
-            return { ...prevData, section2: newSection2 };
-        });
-    };
-
-    const addSection2Item = () => {
-        setBookletData((prevData) => ({
-            ...prevData,
-            section2: [...(prevData.section2 || []), { label: '', image: '', description: '' }]
-        }));
-    };
-
-    const removeSection2Item = (index: number) => {
-        if (bookletData.section2 && bookletData.section2.length > 1) {
-            setBookletData((prevData) => ({
-                ...prevData,
-                section2: (prevData.section2 || []).filter((_, i) => i !== index)
-            }));
-        }
-    };
-
-    const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>, path: string) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-
-        if (file.size > 5 * 1024 * 1024) {
-            toast.error('Image size should be less than 5MB');
-            return;
-        }
-
-        if (!file.type.startsWith('image/')) {
-            toast.error('Please upload an image file');
-            return;
-        }
-
-        setUploadingImages(prev => ({ ...prev, [path]: true }));
-
-        try {
-            const reader = new FileReader();
-            reader.onloadend = () => {
-                const base64String = reader.result as string;
-                
-                if (path.startsWith('section2.')) {
-                    const match = path.match(/section2\.(\d+)\.image/);
-                    if (match) {
-                        const index = parseInt(match[1]);
-                        setBookletData((prevData) => {
-                            const newSection2 = [...(prevData.section2 || [])];
-                            newSection2[index] = { ...newSection2[index], image: base64String };
-                            return { ...prevData, section2: newSection2 };
-                        });
-                    }
-                } else {
-                    handleInputChange({ target: { value: base64String } } as any, path);
-                }
-                
-                toast.success('Image uploaded successfully');
-            };
-            reader.readAsDataURL(file);
-        } catch (error) {
-            console.error('Error uploading image:', error);
-            toast.error('Failed to upload image');
-        } finally {
-            setUploadingImages(prev => ({ ...prev, [path]: false }));
-        }
-    };
-
-    const handleSection2ImageChange = (index: number, value: string) => {
-        setBookletData((prevData) => {
-            if (!prevData.section2 || !Array.isArray(prevData.section2)) {
-                return prevData;
-            }
-            const newSection2 = [...prevData.section2];
-            if (newSection2[index]) {
-                newSection2[index] = { ...newSection2[index], image: value };
-            }
-            return { ...prevData, section2: newSection2 };
-        });
-    };
-
-    const clearImage = (path: string) => {
-        if (path.startsWith('section2.')) {
-            const match = path.match(/section2\.(\d+)\.image/);
-            if (match) {
-                const index = parseInt(match[1]);
-                handleSection2ImageChange(index, '');
-            }
-        } else {
-            handleInputChange({ target: { value: '' } } as any, path);
-        }
-    };
-
-    if (isLoading) {
-        return (
-            <div className="w-full flex justify-center items-center mt-20">
-                <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-[#00AFE5]"></div>
-            </div>
-        );
-    }
-
-    // Show preview if requested
-    if (showPreview) {
-        return (
-            <div>
-                <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 mb-4">
-                    <button
-                        onClick={() => setShowPreview(false)}
-                        className="flex items-center gap-2 px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700"
-                    >
-                        ← Back to Editor
-                    </button>
-                </div>
-                <BookletView 
-                    bookletData={bookletData} 
-                    obituaryId={obituaryId || 'temp'} 
-                    publicSlug={bookletData.publicSlug}
-                    type={bookletData.type}
-                />
-            </div>
-        );
-    }
-
+  if (isLoading) {
     return (
-        <div className="max-w-7xl mx-auto p-3 sm:p-4 md:p-6">
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 sm:p-6 mb-4 sm:mb-6">
-                <div className='flex w-full justify-between flex-wrap gap-3 sm:gap-4 items-center'>
-                    <div className="text-start sm:text-left">
-                        <h1 className="text-xl sm:text-2xl font-bold text-gray-800">Booklet Obituary</h1>
-                        <p className="text-xs sm:text-sm text-gray-600 mt-1">Create a beautiful booklet-style memorial</p>
-                    </div>
-                    <button 
-                        className='flex items-center gap-2 px-3 sm:px-4 py-2 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-lg font-medium hover:shadow-lg transition-all duration-300 text-sm sm:text-base' 
-                        onClick={() => setShowPreview(true)}
-                    >
-                        <BookOpen className="w-4 h-4" />
-                        <span className="hidden sm:inline">Book Preview</span>
-                        <span className="sm:hidden">Preview</span>
-                    </button>
-                </div>
-            </div>
-
-            {/* Section 1 - Cover Page */}
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 sm:p-6 mb-4 sm:mb-6">
-                <h2 className="text-base sm:text-lg font-semibold text-gray-800 mb-3 sm:mb-4 flex items-center gap-2">
-                    <span className="w-6 h-6 sm:w-8 sm:h-8 bg-[#425586] text-white rounded-lg flex items-center justify-center text-xs sm:text-sm font-bold">1</span>
-                    <span className="text-sm sm:text-base">Cover Page (Page 1)</span>
-                </h2>
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
-                    <InputWithLabel
-                        label="Heading"
-                        type="text"
-                        value={bookletData?.section1?.heading || ''}
-                        onChange={(e) => handleInputChange(e, 'section1.heading')}
-                        placeholder="Enter heading"
-                    />
-
-                    <InputWithLabel
-                        label="Tagline"
-                        type="text"
-                        value={bookletData?.section1?.tagline || ''}
-                        onChange={(e) => handleInputChange(e, 'section1.tagline')}
-                        placeholder="Enter tagline"
-                    />
-
-                    <div className="space-y-2">
-                        <label className="text-xs sm:text-sm font-semibold text-gray-700 flex items-center space-x-2">
-                            <User className="w-3 h-3 sm:w-4 sm:h-4 text-blue-500" />
-                            <span className='text-sm sm:text-base'>Deceased's Name</span>
-                        </label>
-                        <InputWithLabel
-                            type="text"
-                            value={bookletData?.section1?.name || ''}
-                            onChange={(e) => handleInputChange(e, 'section1.name')}
-                            placeholder="Enter Deceased's Name"
-                            className="w-full px-3 sm:px-4 py-2 sm:py-3 bg-blue-50/40 border border-blue-200 rounded-xl focus:outline-none transition-all duration-200 placeholder-gray-400 text-sm sm:text-base"
-                        />
-                    </div>
-
-                    <div className="space-y-2">
-                        <label className="text-xs sm:text-sm font-semibold text-gray-700 flex items-center gap-2">
-                            <Calendar className="w-3 h-3 sm:w-4 sm:h-4 text-blue-500" />
-                            <span className="text-sm sm:text-base">Date of Birth (DOB)</span>
-                        </label>
-                        <input
-                            type="date"
-                            value={parseDateForPicker(bookletData?.section1?.DOB || '')}
-                            onChange={(e) => {
-                                const selectedDate = e.target.value;
-                                const formattedDate = formatDateForDisplay(selectedDate);
-                                setDobDateValue(selectedDate);
-                                handleInputChange({ target: { value: formattedDate } } as any, 'section1.DOB');
-                                
-                                // If DOD is set and is before the new DOB, clear it
-                                const dodDatePicker = parseDateForPicker(bookletData?.section1?.DOD || '');
-                                if (dodDatePicker && selectedDate && dodDatePicker < selectedDate) {
-                                    handleInputChange({ target: { value: '' } } as any, 'section1.DOD');
-                                    setDodDateValue('');
-                                    toast.warning('Date of Death has been cleared as it cannot be before Date of Birth');
-                                }
-                            }}
-                            className="w-full px-3 sm:px-4 py-2 sm:py-3 bg-gray-50 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 text-sm sm:text-base"
-                            max={new Date().toISOString().split('T')[0]}
-                        />
-                        {bookletData?.section1?.DOB && (
-                            <p className="text-xs text-gray-600 mt-1">Display format: {bookletData.section1.DOB}</p>
-                        )}
-                    </div>
-
-                    <div className="space-y-2">
-                        <label className="text-xs sm:text-sm font-semibold text-gray-700 flex items-center gap-2">
-                            <Calendar className="w-3 h-3 sm:w-4 sm:h-4 text-blue-500" />
-                            <span className="text-sm sm:text-base">Date of Death (DOD)</span>
-                        </label>
-                        <input
-                            type="date"
-                            value={parseDateForPicker(bookletData?.section1?.DOD || '')}
-                            onChange={(e) => {
-                                const selectedDate = e.target.value;
-                                const dobDate = parseDateForPicker(bookletData?.section1?.DOB || '');
-                                
-                                // Check if DOD is after DOB
-                                if (dobDate && selectedDate && selectedDate < dobDate) {
-                                    toast.error('Date of Death must be after Date of Birth');
-                                    return;
-                                }
-                                
-                                const formattedDate = formatDateForDisplay(selectedDate);
-                                setDodDateValue(selectedDate);
-                                handleInputChange({ target: { value: formattedDate } } as any, 'section1.DOD');
-                            }}
-                            className="w-full px-3 sm:px-4 py-2 sm:py-3 bg-gray-50 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 text-sm sm:text-base"
-                            min={parseDateForPicker(bookletData?.section1?.DOB || '') || undefined}
-                            max={new Date().toISOString().split('T')[0]}
-                        />
-                        {bookletData?.section1?.DOD && (
-                            <p className="text-xs text-gray-600 mt-1">Display format: {bookletData.section1.DOD}</p>
-                        )}
-                        {parseDateForPicker(bookletData?.section1?.DOB || '') && !bookletData?.section1?.DOD && (
-                            <p className="text-xs text-blue-600 mt-1">Must be after {bookletData.section1.DOB}</p>
-                        )}
-                    </div>
-
-                    <div className="space-y-2 col-span-full">
-                        <label className="text-xs sm:text-sm font-semibold text-gray-700 flex items-center gap-2">
-                            <ImageIcon className="w-3 h-3 sm:w-4 sm:h-4 text-blue-500" />
-                            <span className="text-sm sm:text-base">Cover Image</span>
-                        </label>
-                        <div className="space-y-3">
-                            <div className="flex flex-col sm:flex-row gap-2">
-                                <InputWithLabel
-                                    type="text"
-                                    value={bookletData?.section1?.image || ''}
-                                    onChange={(e) => handleInputChange(e, 'section1.image')}
-                                    placeholder="Enter image URL"
-                                    className="flex-1"
-                                />
-                                {bookletData?.section1?.image && (
-                                    <button
-                                        onClick={() => clearImage('section1.image')}
-                                        className="p-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors self-start sm:self-auto"
-                                    >
-                                        <X className="w-4 h-4" />
-                                    </button>
-                                )}
-                            </div>
-                            
-                            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2">
-                                <span className="text-xs sm:text-sm text-gray-500">OR</span>
-                                <label className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors cursor-pointer text-sm">
-                                    <Upload className="w-3 h-3 sm:w-4 sm:h-4" />
-                                    <span className="text-xs sm:text-sm">Upload Image</span>
-                                    <input
-                                        type="file"
-                                        accept="image/*"
-                                        onChange={(e) => handleImageUpload(e, 'section1.image')}
-                                        className="hidden"
-                                    />
-                                </label>
-                                {uploadingImages['section1.image'] && (
-                                    <span className="text-xs sm:text-sm text-gray-500">Uploading...</span>
-                                )}
-                            </div>
-                        </div>
-                        
-                        {bookletData?.section1?.image && (
-                            <div className="mt-3">
-                                <p className="text-xs sm:text-sm text-gray-600 mb-2">Preview:</p>
-                                <div className="w-full max-w-[250px] sm:max-w-[350px] h-[150px] sm:h-[200px] bg-gray-100 rounded-lg border border-gray-200 p-2 shadow-sm">
-                                    <img
-                                        src={bookletData?.section1?.image || ''}
-                                        alt="Header"
-                                        className="w-full h-full object-contain rounded"
-                                        onError={(e) => {
-                                            (e.target as HTMLImageElement).src = '/img/placeholder.png';
-                                        }}
-                                    />
-                                </div>
-                            </div>
-                        )}
-                    </div>
-                </div>
-            </div>
-
-            {/* Section 2 - Content Pages */}
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 sm:p-6 mb-4 sm:mb-6">
-                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-3 sm:gap-4">
-                    <h2 className="text-base sm:text-lg font-semibold text-gray-800 flex items-center gap-2">
-                        <span className="w-6 h-6 sm:w-8 sm:h-8 bg-[#425586] text-white rounded-lg flex items-center justify-center text-xs sm:text-sm font-bold">2</span>
-                        <span className="text-sm sm:text-base">Content Pages (Pages 2-{(bookletData.section2?.length || 0) + 1})</span>
-                    </h2>
-                    <button
-                        onClick={addSection2Item}
-                        className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-green-500 text-white rounded-lg font-medium hover:bg-green-600 transition-colors text-sm sm:text-base self-start sm:self-auto"
-                    >
-                        <Plus className="w-3 h-3 sm:w-4 sm:h-4" />
-                        <span className="hidden sm:inline">Add Page</span>
-                        <span className="sm:hidden">Add</span>
-                    </button>
-                </div>
-
-                {(() => {
-                    // Safely render section2 items
-                    if (!bookletData?.section2 || !Array.isArray(bookletData.section2) || bookletData.section2.length === 0) {
-                        return null;
-                    }
-                    
-                    return bookletData.section2.map((item, index) => {
-                        // Skip invalid items
-                        if (!item || typeof item !== 'object') {
-                            return null;
-                        }
-                        
-                        // Ensure item has all required properties
-                        const safeItem = {
-                            label: item.label || '',
-                            description: item.description || '',
-                            image: item.image || ''
-                        };
-                        
-                        return (
-                    <div key={`section2-${index}`} className="mb-4 p-3 sm:p-4 bg-gray-50 rounded-lg">
-                        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-3 gap-2">
-                            <h3 className="text-base sm:text-lg font-medium text-gray-700">
-                                Page {index + 2}: {safeItem.label || 'Untitled'}
-                            </h3>
-                            {bookletData.section2 && bookletData.section2.length > 1 && (
-                                <button
-                                    onClick={() => removeSection2Item(index)}
-                                    className="p-2 bg-red-500 text-white rounded-full hover:bg-red-600 transition-colors self-start sm:self-auto"
-                                >
-                                    <Trash2 className="w-3 h-3 sm:w-4 sm:h-4" />
-                                </button>
-                            )}
-                        </div>
-
-                        <div className="space-y-4">
-                            <div className="space-y-2">
-                                <label className="text-xs sm:text-sm font-semibold text-gray-700">Page Title</label>
-                                <input
-                                    type="text"
-                                    value={safeItem.label}
-                                    onChange={(e) => handleSection2Change(index, 'label', e.target.value)}
-                                    placeholder="Enter page title"
-                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm sm:text-base"
-                                />
-                            </div>
-
-                            <div className="space-y-2">
-                                <label className="text-xs sm:text-sm font-semibold text-gray-700">Content</label>
-                                <textarea
-                                    value={safeItem.description}
-                                    onChange={(e) => handleSection2Change(index, 'description', e.target.value)}
-                                    placeholder="Enter page content"
-                                    rows={3}
-                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm sm:text-base"
-                                />
-                            </div>
-
-                            <div className="space-y-2">
-                                <label className="text-xs sm:text-sm font-semibold text-gray-700 flex items-center gap-2">
-                                    <ImageIcon className="w-3 h-3 sm:w-4 sm:h-4 text-blue-500" />
-                                    <span className="text-sm sm:text-base">Page Image</span>
-                                </label>
-                                <div className="space-y-3">
-                                    <div className="flex flex-col sm:flex-row gap-2">
-                                        <input
-                                            type="text"
-                                            value={safeItem.image}
-                                            onChange={(e) => handleSection2ImageChange(index, e.target.value)}
-                                            placeholder="Enter image URL"
-                                            className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm sm:text-base"
-                                        />
-                                        {safeItem.image && (
-                                            <button
-                                                onClick={() => handleSection2ImageChange(index, '')}
-                                                className="p-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors self-start sm:self-auto"
-                                            >
-                                                <X className="w-3 h-3 sm:w-4 sm:h-4" />
-                                            </button>
-                                        )}
-                                    </div>
-                                    
-                                    <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2">
-                                        <span className="text-xs sm:text-sm text-gray-500">OR</span>
-                                        <label className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors cursor-pointer text-sm">
-                                            <Upload className="w-3 h-3 sm:w-4 sm:h-4" />
-                                            <span className="text-xs sm:text-sm">Upload Image</span>
-                                            <input
-                                                type="file"
-                                                accept="image/*"
-                                                onChange={(e) => handleImageUpload(e, `section2.${index}.image`)}
-                                                className="hidden"
-                                            />
-                                        </label>
-                                        {uploadingImages[`section2.${index}.image`] && (
-                                            <span className="text-xs sm:text-sm text-gray-500">Uploading...</span>
-                                        )}
-                                    </div>
-                                </div>
-                                
-                                {safeItem.image && (
-                                    <div className="mt-3">
-                                        <p className="text-xs sm:text-sm text-gray-600 mb-2">Preview:</p>
-                                        <div className="w-full max-w-[200px] sm:max-w-[250px] h-[120px] sm:h-[150px] bg-gray-100 rounded-lg border border-gray-200 p-2">
-                                            <img
-                                                src={safeItem.image}
-                                                alt={`Page ${index + 2}`}
-                                                className="w-full h-full object-contain rounded"
-                                                onError={(e) => {
-                                                    (e.target as HTMLImageElement).src = '/img/placeholder.png';
-                                                }}
-                                            />
-                                        </div>
-                                    </div>
-                                )}
-                            </div>
-                        </div>
-                    </div>
-                        );
-                    });
-                })()}
-            </div>
-
-            {/* Section 3 - Back Page */}
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 sm:p-6 mb-4 sm:mb-6">
-                <h2 className="text-base sm:text-lg font-semibold text-gray-800 mb-3 sm:mb-4 flex items-center gap-2">
-                    <span className="w-6 h-6 sm:w-8 sm:h-8 bg-[#425586] text-white rounded-lg flex items-center justify-center text-xs sm:text-sm font-bold">3</span>
-                    <span className="text-sm sm:text-base">Back Page (Page {bookletData.section2.length + 2})</span>
-                </h2>
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
-                    <InputWithLabel
-                        label="Final Message Title"
-                        type="text"
-                        value={bookletData?.section3?.label || ''}
-                        onChange={(e) => handleInputChange(e, 'section3.label')}
-                        placeholder="Enter title"
-                    />
-
-                    <InputWithLabel
-                        label="Final Message"
-                        type="textarea"
-                        value={bookletData?.section3?.description || ''}
-                        onChange={(e) => handleInputChange(e, 'section3.description')}
-                        placeholder="Enter final message"
-                    />
-
-                    {/* Church Name */}
-                    <InputWithLabel
-                        label="Church / Venue Name"
-                        type="text"
-                        value={bookletData?.section3?.service?.churchName || ''}
-                        onChange={(e) => handleInputChange(e, 'section3.service.churchName')}
-                        placeholder="Enter church or venue name"
-                    />
-
-                    {/* Service Date */}
-                    <div>
-                        <label className="text-xs sm:text-sm font-semibold text-gray-700 flex items-center gap-2">
-                            <Calendar className="w-3 h-3 sm:w-4 sm:h-4 text-blue-500" />
-                            <span className="text-sm sm:text-base">Service Date</span>
-                        </label>
-                        <input
-                            type="date"
-                            value={bookletData?.section3?.service?.serviceDate || ''}
-                            onChange={(e) => {
-                                const selectedDate = e.target.value;
-                                const today = new Date().toISOString().split('T')[0];
-                                
-                                // Check if selected date is in the past
-                                if (selectedDate && selectedDate < today) {
-                                    toast.error('Service date cannot be in the past');
-                                    return;
-                                }
-                                
-                                handleInputChange(e, 'section3.service.serviceDate');
-                            }}
-                            min={new Date().toISOString().split('T')[0]}
-                            className="w-full px-3 sm:px-4 py-2 sm:py-3 bg-gray-50 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 text-sm sm:text-base"
-                        />
-                        {bookletData?.section3?.service?.serviceDate && (
-                            <p className="text-xs text-gray-600 mt-1">Service date: {new Date(bookletData.section3.service.serviceDate).toLocaleDateString('en-US', { 
-                                year: 'numeric', 
-                                month: 'long', 
-                                day: 'numeric' 
-                            })}</p>
-                        )}
-                    </div>
-
-                    {/* Service Time */}
-                    <div>
-                        <label className="text-xs sm:text-sm font-semibold text-gray-700 flex items-center gap-2">
-                            {/* <Clock className="w-3 h-3 sm:w-4 sm:h-4 text-blue-500" /> */}
-                            <span className="text-sm sm:text-base">Service Time</span>
-                        </label>
-                        <input
-                            type="time"
-                            value={bookletData?.section3?.service?.serviceTime || ''}
-                            onChange={(e) =>
-                                handleInputChange(e, 'section3.service.serviceTime')
-                            }
-                            className="w-full px-3 sm:px-4 py-2 sm:py-3 bg-gray-50 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 text-sm sm:text-base"
-                        />
-                    </div>
-                </div>
-            </div>
-
-            {/* QR Code Preview */}
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 sm:p-6 mb-4 sm:mb-6">
-                <h2 className="text-base sm:text-lg font-semibold text-gray-800 mb-3 sm:mb-4 flex items-center gap-2">
-                    <QrCode className="w-5 h-5 sm:w-6 sm:h-6 text-[#425586]" />
-                    <span className="text-sm sm:text-base">Memorial QR Code (Auto-generated)</span>
-                </h2>
-                <div className="flex flex-col lg:flex-row items-start gap-4 sm:gap-6">
-                    <div className="bg-gray-50 p-3 sm:p-4 rounded-lg mx-auto lg:mx-0">
-                        <QRCode 
-                            value={uniqueQrUrl} 
-                            size={120}
-                            style={{ height: "auto", maxWidth: "100%", width: "100%" }}
-                            viewBox={`0 0 256 256`}
-                            fgColor="#425586"
-                            bgColor="#ffffff"
-                        />
-                    </div>
-                    <div className="flex-1 w-full">
-                        <p className="text-xs sm:text-sm text-gray-600 mb-2">
-                            This QR code will appear on the back page of your booklet.
-                        </p>
-                        <div className="bg-gray-50 p-2 sm:p-3 rounded-md">
-                            <p className="text-xs font-mono text-gray-700 break-all">{uniqueQrUrl}</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            {/* Save Button */}
-            <div className="flex flex-col sm:flex-row justify-end gap-3 mb-4">
-                <button
-                    onClick={createObituary}
-                    disabled={isSaving}
-                    className="px-4 sm:px-6 py-2 sm:py-3 bg-indigo-600 text-white font-semibold rounded-md hover:bg-indigo-700 transition-colors disabled:opacity-50 text-sm sm:text-base"
-                >
-                    {isSaving ? 'Saving...' : (obituaryId ? 'Update Booklet' : 'Save Booklet')}
-                </button>
-                <button
-                    onClick={() => setShowPreview(true)}
-                    className="px-4 sm:px-6 py-2 sm:py-3 bg-green-600 text-white font-semibold rounded-md hover:bg-green-700 transition-colors text-sm sm:text-base"
-                >
-                    <span className="hidden sm:inline">Preview & Export PDF</span>
-                    <span className="sm:hidden">Preview & Export</span>
-                </button>
-            </div>
-        </div>
+      <div className="w-full flex justify-center items-center mt-20">
+        <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-[#00AFE5]"></div>
+      </div>
     );
+  }
+
+  // Show preview if requested
+  if (showPreview) {
+    return (
+      <BookletView
+        bookletData={bookletData}
+        obituaryId={obituaryId || 'temp'}
+        publicSlug={bookletData.publicSlug}
+        type={bookletData.type}
+        onBack={() => setShowPreview(false)}
+        onChange={setBookletData}
+      />
+    );
+  }
+
+  return (
+    <div className="h-screen flex flex-col bg-gray-50">
+      {/* Header */}
+      <div className="bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-800">Booklet Template Editor</h1>
+          <p className="text-sm text-gray-600 mt-1">Create a beautiful booklet-style memorial</p>
+        </div>
+        <div className="flex items-center gap-3">
+          <button
+            onClick={() => setShowTemplateModal(true)}
+            className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
+          >
+            <Layout className="w-4 h-4" />
+            <span>Templates</span>
+          </button>
+          <button
+            onClick={saveBooklet}
+            disabled={isSaving}
+            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
+          >
+            <Save className="w-4 h-4" />
+            <span>{isSaving ? 'Saving...' : (obituaryId ? 'Save Changes' : 'Save Booklet')}</span>
+          </button>
+          <button
+            onClick={() => setShowPreview(true)}
+            className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+          >
+            <Eye className="w-4 h-4" />
+            <span>Preview & Export</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Toolbar Section */}
+      <div className="bg-white border-b border-gray-200 px-6 py-2">
+        <BookletFloatingToolbar
+          data={bookletData}
+          onChange={setBookletData}
+          selectedElementId={selectedElementId}
+          currentPageIndex={currentPageIndex}
+          onAddElement={addElement}
+          onAddGraphic={handleSelectGraphic}
+          onPageSizeChange={handlePageSizeChange}
+          onSave={saveBooklet}
+          onPreview={() => setShowPreview(true)}
+          onOpenTemplates={() => setShowTemplateModal(true)}
+          isSaving={isSaving}
+        />
+      </div>
+
+      {/* Main Content */}
+      <div className="flex-1 flex overflow-hidden">
+        {/* Page Manager Sidebar */}
+        <PageManager
+          data={bookletData}
+          onChange={setBookletData}
+          currentPageIndex={currentPageIndex}
+          onPageChange={setCurrentPageIndex}
+        />
+
+        {/* Canvas Area */}
+        <div className="flex-1 overflow-hidden">
+          <EditableBookletTemplate
+            data={bookletData}
+            onChange={setBookletData}
+            selectedElementId={selectedElementId}
+            onSelectElement={setSelectedElementId}
+            currentPageIndex={currentPageIndex}
+            onPageChange={setCurrentPageIndex}
+          />
+        </div>
+      </div>
+
+      {/* Graphics Library Modal Removed */}
+
+      {/* Template Management Modal - Studio UI */}
+      {showTemplateModal && (
+        <div className="fixed inset-0 bg-[#405280]/60 backdrop-blur-sm flex items-center justify-center z-[100] p-4 transition-all duration-300 animate-in fade-in">
+          <div className="bg-white rounded-[2rem] shadow-[0_30px_60px_rgba(0,0,0,0.25)] max-w-6xl w-full h-[85vh] overflow-hidden flex flex-col border border-white/20 animate-in zoom-in-95 duration-300">
+            
+            {/* Split View Layout */}
+            <div className="flex-1 flex overflow-hidden">
+              
+              {/* Left Navigation Sidebar */}
+              <div className="w-64 bg-slate-50 border-r border-slate-100 flex flex-col p-6">
+                <div className="mb-10">
+                  <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#425586] to-[#4A90E2] flex items-center justify-center shadow-lg mb-4">
+                    <Layout className="w-6 h-6 text-white" />
+                  </div>
+                  <h2 className="text-xl font-black text-[#425586] tracking-tight leading-tight">Studio<br/>Library</h2>
+                </div>
+
+                <nav className="space-y-2 flex-1">
+                  <button
+                    onClick={() => setTemplateTab('admin')}
+                    className={`w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-bold transition-all ${
+                      templateTab === 'admin'
+                        ? 'bg-white text-[#4A90E2] shadow-sm ring-1 ring-slate-200'
+                        : 'text-slate-500 hover:bg-slate-100'
+                    }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <Sparkles className={`w-4 h-4 ${templateTab === 'admin' ? 'text-[#4A90E2]' : 'text-slate-400'}`} />
+                      Professional
+                    </div>
+                    <span className="text-[10px] bg-slate-200 text-slate-500 px-2 py-0.5 rounded-full">{adminTemplates.length}</span>
+                  </button>
+
+                  <button
+                    onClick={() => setTemplateTab('local')}
+                    className={`w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-bold transition-all ${
+                      templateTab === 'local'
+                        ? 'bg-white text-[#425586] shadow-sm ring-1 ring-slate-200'
+                        : 'text-slate-500 hover:bg-slate-100'
+                    }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <BookOpen className={`w-4 h-4 ${templateTab === 'local' ? 'text-[#425586]' : 'text-slate-400'}`} />
+                      My Library
+                    </div>
+                    <span className="text-[10px] bg-slate-200 text-slate-500 px-2 py-0.5 rounded-full">{templates.length}</span>
+                  </button>
+                </nav>
+
+                <div className="pt-6 border-t border-slate-200">
+                   <button
+                    onClick={() => setShowTemplateModal(false)}
+                    className="w-full px-4 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl transition-all font-bold text-xs"
+                  >
+                    Close Studio
+                  </button>
+                </div>
+              </div>
+
+              {/* Main Content Area */}
+              <div className="flex-1 flex flex-col bg-white overflow-hidden">
+                {/* Header with Search & Global Save */}
+                <div className="px-10 py-6 flex items-center justify-between border-b border-slate-50">
+                  <div>
+                    <h3 className="text-2xl font-bold text-[#425586]">
+                      {templateTab === 'admin' ? 'Featured Layouts' : 'Your Saved Creations'}
+                    </h3>
+                    <p className="text-sm text-slate-400">Select a design to start or continue editing</p>
+                  </div>
+
+                  <div className="flex items-center gap-4">
+                    {/* Search Bar Placeholder */}
+                    <div className="hidden md:flex items-center bg-slate-100 rounded-xl px-4 py-2 w-64 border border-transparent focus-within:border-blue-200 focus-within:bg-white transition-all">
+                      <svg className="w-4 h-4 text-slate-400 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                      </svg>
+                      <input type="text" placeholder="Search templates..." className="bg-transparent border-none text-sm focus:ring-0 w-full placeholder:text-slate-400" />
+                    </div>
+
+                    <button
+                      onClick={() => {
+                        const templateName = prompt('Name your current design:');
+                        if (templateName) {
+                          const newTemplate = {
+                            id: `template-${Date.now()}`,
+                            name: templateName,
+                            data: JSON.parse(JSON.stringify(bookletData)),
+                            createdAt: new Date().toISOString(),
+                            thumbnail: null,
+                          };
+                          const updated = [...templates, newTemplate];
+                          setTemplates(updated);
+                          localStorage.setItem('bookletTemplates', JSON.stringify(updated));
+                          setTemplateTab('local');
+                          toast.success('Design saved to library');
+                        }
+                      }}
+                      className="flex items-center gap-2 px-6 py-2.5 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-xl hover:shadow-lg hover:scale-[1.02] active:scale-95 transition-all text-sm font-bold"
+                    >
+                      <Plus className="w-4 h-4" />
+                      Save Current
+                    </button>
+                  </div>
+                </div>
+
+                {/* Templates Grid Container */}
+                <div className="flex-1 overflow-y-auto px-10 py-8 custom-scrollbar">
+                  {templateTab === 'admin' ? (
+                    adminTemplates.length === 0 ? (
+                      <div className="flex flex-col items-center justify-center h-full text-center">
+                        <Layout className="w-16 h-16 text-slate-100 mb-4" />
+                        <h4 className="text-xl font-bold text-slate-300">No professional layouts available</h4>
+                      </div>
+                    ) : (
+                      <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+                        {adminTemplates.map((template) => (
+                          <div key={template.id || template._id} className="group flex flex-col">
+                            <div className="relative aspect-[3/4] bg-slate-50 rounded-2xl border-2 border-slate-100 overflow-hidden group-hover:border-[#4A90E2] group-hover:shadow-[0_20px_40px_rgba(66,144,226,0.15)] transition-all duration-500 cursor-pointer">
+                              {template.previewImage ? (
+                                <img src={template.previewImage} alt={template.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
+                              ) : (
+                                <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
+                                  <BookOpen className="w-10 h-10 text-[#4A90E2]/20 mb-3" />
+                                  <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest leading-tight">Master Template</span>
+                                </div>
+                              )}
+                              
+                              {/* Hover Actions Overlay */}
+                              <div className="absolute inset-0 bg-black/60 backdrop-blur-[2px] opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center p-4">
+                                <button
+                                  onClick={() => applyTemplate(template)}
+                                  className="w-full py-3 bg-white text-[#425586] rounded-xl font-bold text-sm shadow-xl hover:bg-[#4A90E2] hover:text-white transition-all transform translate-y-4 group-hover:translate-y-0 duration-300"
+                                >
+                                  Use Layout
+                                </button>
+                              </div>
+                            </div>
+                            <h4 className="mt-4 font-bold text-[#425586] truncate px-1">{template.name}</h4>
+                            <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest px-1 mt-1">Professional</p>
+                          </div>
+                        ))}
+                      </div>
+                    )
+                  ) : (
+                    templates.length === 0 ? (
+                      <div className="flex flex-col items-center justify-center h-full text-center">
+                        <div className="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center mb-6">
+                           <Save className="w-8 h-8 text-slate-200" />
+                        </div>
+                        <h4 className="text-xl font-bold text-slate-700 mb-2">Your library is empty</h4>
+                        <p className="text-sm text-slate-400 max-w-xs">Save your current progress to reuse it later as a custom template.</p>
+                      </div>
+                    ) : (
+                      <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+                        {templates.map((template) => (
+                          <div key={template.id} className="group flex flex-col">
+                            <div className="relative aspect-[3/4] bg-slate-50 rounded-2xl border-2 border-slate-100 overflow-hidden group-hover:border-[#425586] group-hover:shadow-[0_20px_40px_rgba(66,85,134,0.15)] transition-all duration-500 cursor-pointer">
+                              <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
+                                <BookOpen className="w-10 h-10 text-[#425586]/20 mb-3" />
+                                <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest leading-tight">Your Work</span>
+                              </div>
+
+                              {/* Hover Actions Overlay */}
+                              <div className="absolute inset-0 bg-[#425586]/80 backdrop-blur-[2px] opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col items-center justify-center gap-3 p-6">
+                                <button
+                                  onClick={() => applyTemplate(template, true)}
+                                  className="w-full py-3 bg-white text-[#425586] rounded-xl font-bold text-sm shadow-xl hover:bg-[#4A90E2] hover:text-white transition-all"
+                                >
+                                  Open Design
+                                </button>
+                                <button
+                                  onClick={() => {
+                                    if (confirm(`Delete "${template.name}"?`)) {
+                                      const updatedTemplates = templates.filter(t => t.id !== template.id);
+                                      setTemplates(updatedTemplates);
+                                      localStorage.setItem('bookletTemplates', JSON.stringify(updatedTemplates));
+                                      toast.success('Design removed');
+                                    }
+                                  }}
+                                  className="flex items-center gap-2 text-white/70 hover:text-white text-xs font-bold transition-colors"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                  Delete Design
+                                </button>
+                              </div>
+                            </div>
+                            <h4 className="mt-4 font-bold text-[#425586] truncate px-1">{template.name}</h4>
+                            <p className="text-[10px] text-[#4A90E2] font-black uppercase tracking-widest px-1 mt-1">
+                              {new Date(template.createdAt).toLocaleDateString()}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    )
+                  )}
+                </div>
+              </div>
+            </div>
+            
+            {/* Modal Footer - Minimal Branding */}
+            <div className="px-10 py-4 bg-slate-50/50 border-t border-slate-100 flex justify-between items-center">
+               <p className="text-[9px] font-black text-slate-300 uppercase tracking-[0.3em]">
+                 Design Library &copy; 2026 Studio Engine
+               </p>
+               <div className="flex gap-2">
+                 <div className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
+                 <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Library System Active</span>
+               </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
 };
 
 export default BookletObituaryPage;

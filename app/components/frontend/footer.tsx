@@ -85,7 +85,7 @@ const Footer = () => {
                       {userInfo.name}
                     </span>
                     <span className={` 'text-[#0F1419] text-sm font-light`}>
-                      {userInfo.role}
+                      {typeof userInfo.role === 'string' ? userInfo.role : (userInfo.role as any)?.name}
                     </span>
                   </div>
                 </div>

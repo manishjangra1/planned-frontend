@@ -13,6 +13,7 @@ import relativeTime from 'dayjs/plugin/relativeTime';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAppSelector } from '@/app/store/hooks';
 import { getUserInfoData } from '@/app/store/reducers/life.selector';
+import { useDebounce } from '@/app/hooks/useDebounce';
 
 dayjs.extend(relativeTime);
 
@@ -34,6 +35,7 @@ const RequestPage: React.FC = () => {
   const [actionLoading, setActionLoading] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState<'all' | 'pending' | 'accepted' | 'rejected' | 'expired'>('all');
+  const debouncedSearchTerm = useDebounce(searchTerm, 500);
 
   // Helper function to determine the display status of an invitation
   const getDisplayStatus = (user: LegacyCreator) => {
@@ -47,17 +49,20 @@ const RequestPage: React.FC = () => {
   };
 
   // Function to fetch data based on user role
+  // NOTE: This page shows TRUSTED CONTACT invitations for legacy creators
   const fetchData = async () => {
     setLoading(true);
     try {
       let response;
       
       if (userInfo?.role === 'legacy_creator') {
-        // For legacy creators, fetch received invitations
+        // For legacy creators, fetch TRUSTED CONTACT received invitations
+        // IMPORTANT: Using getReceivedInvitations to get TRUSTED CONTACT invitations
+        // This calls /trusted-contacts/received-invitations endpoint
         response = await appServiceInstance.getReceivedInvitations();
-        console.log('Received invitations:', response);
+        console.log('Received trusted contact invitations:', response);
         if (response?.status === 200) {
-          console.log('Received invitations:', response.data.data.receivedInvitations);
+          console.log('Received trusted contact invitations:', response.data.data.receivedInvitations);
           const receivedInvitations = response.data.data.receivedInvitations || [];
           // Transform received invitations to match the interface
           const transformedData = receivedInvitations.map((invitation: any) => ({
@@ -152,8 +157,8 @@ const RequestPage: React.FC = () => {
   // Filter and search functionality
   const filteredUsers = usersData.filter(user => {
     const displayStatus = getDisplayStatus(user);
-    const matchesSearch = user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                          user.email.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesSearch = user.name.toLowerCase().includes(debouncedSearchTerm.toLowerCase()) ||
+                          user.email.toLowerCase().includes(debouncedSearchTerm.toLowerCase());
     const matchesFilter = filterStatus === 'all' || displayStatus === filterStatus;
     return matchesSearch && matchesFilter;
   });

@@ -14,6 +14,7 @@ import { useAppSelector } from "@/app/store/hooks"
 import { getUserPlan } from "@/app/store/reducers/life.selector"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
+import LazyImg from "@/app/components/shared/LazyImg"
 
 const TABS_CONFIG = [
   { id: "tab1", label: "Timeline", position: "left" },
@@ -45,7 +46,7 @@ const PostCard = ({ post, profileData }: { post: any, profileData: any }) => (
     <div className="p-6">
       <div className="flex items-start gap-4">
         <div className="relative">
-          <img src={profileData?.profileImage?.downloadUrl} alt="avatar" className="w-14 h-14 rounded-full object-cover ring-2 ring-gray-100 shadow-md" />
+          <LazyImg src={profileData?.profileImage?.downloadUrl} alt="avatar" className="w-14 h-14 rounded-full object-cover ring-2 ring-gray-100 shadow-md" />
           <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-[#425586] rounded-full border-2 border-white flex items-center justify-center">
             <Heart className="w-2.5 h-2.5 text-white" />
           </div>
@@ -76,7 +77,7 @@ const PostCard = ({ post, profileData }: { post: any, profileData: any }) => (
 
         {post.image && (
           <div className="relative rounded-xl overflow-hidden">
-            <img src={post.image || "/placeholder.svg"} alt="post" className="w-full h-auto transition-transform duration-300 group-hover:scale-105" />
+            <LazyImg src={post.image || "/placeholder.svg"} alt="post" className="w-full h-auto transition-transform duration-300 group-hover:scale-105" />
             <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
           </div>
         )}

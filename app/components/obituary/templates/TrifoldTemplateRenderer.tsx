@@ -10,8 +10,22 @@
 import React from 'react';
 import Image from 'next/image';
 import QRCode from 'react-qr-code';
-import { TrifoldTemplateType, TRIFOLD_TEMPLATES } from './trifoldTemplates';
+import { TrifoldTemplateType, TRIFOLD_TEMPLATES, TrifoldTemplateConfig } from './trifoldTemplates';
 import { urlService } from '@/app/utils/urlService';
+import {
+  ClassicLayout,
+  ElegantLayout,
+  ModernLayout,
+  TraditionalLayout,
+  MinimalistLayout,
+  FloralLayout,
+  PatternLayout,
+  RedLayout,
+  PinkLayout,
+  LightGoldLayout
+} from './layouts';
+import { CustomTemplateData } from '@/app/components/admin/TemplateBuilder/types';
+import CustomTemplateRenderer from './CustomTemplateRenderer';
 
 const sanitizeHex = (hex: string): string => {
   if (!hex) return '000000';
@@ -188,7 +202,6 @@ const TRIFOLD_GLOBAL_STYLES = `
     max-width: 11in;
     aspect-ratio: 11 / 8.5;
     margin: 0 auto 2rem;
-    background-color: #ffffff;
     box-sizing: border-box;
     position: relative;
   }
@@ -254,18 +267,24 @@ const TRIFOLD_GLOBAL_STYLES = `
 
   @media (min-width: 1024px) {
     .trifold-responsive {
-      width: 11in !important;
-      height: 8.5in !important;
+      width: 1098px !important;
+      height: 850px !important;
+      min-width: 1098px !important;
+      min-height: 850px !important;
+      overflow: hidden !important;
     }
 
     .trifold-panel {
-      height: 100% !important;
-      min-height: 100% !important;
+      height: 850px !important;
+      min-height: 850px !important;
+      overflow: hidden !important;
     }
 
     .trifold-grid {
       display: grid !important;
-      grid-template-columns: 1fr 1fr 1fr !important;
+      grid-template-columns: 366px 366px 366px !important;
+      height: 850px !important;
+      width: 1098px !important;
     }
   }
 
@@ -315,7 +334,7 @@ const TRIFOLD_GLOBAL_STYLES = `
   }
 `;
 
-const TrifoldGlobalStyles = React.memo(() => (
+export const TrifoldGlobalStyles = React.memo(() => (
   <style jsx global>{TRIFOLD_GLOBAL_STYLES}</style>
 ));
 
@@ -347,7 +366,7 @@ interface TrifoldContent {
       name: string;
       bibleVerse?: string;
       bibleVerseReference?: string;
-      bgImg: string;
+      bgImg?: string;
       DOB: string;
       DOD: string;
     };
@@ -357,14 +376,15 @@ interface TrifoldContent {
       // Life Story / Obituary (Inside Center Panel)
       heading: string;
       description: string;
-      bgImg1: string;
-      bgImg2: string;
+      bgImg1?: string;
+      bgImg2?: string;
     };
     section2: {
       // Family Acknowledgments (Inside Right Panel)
       heading: string;
       description: string;
-      bgImg: string;
+      bgImg?: string;
+      bgImg2?: string;  // Optional second photo
     };
     section3: {
       // Poem / Scripture (Outside Center Panel - Back Middle)
@@ -376,11 +396,14 @@ interface TrifoldContent {
 }
 
 interface TrifoldTemplateRendererProps {
-  template: TrifoldTemplateType;
+  template: TrifoldTemplateType | string; // Allow string for custom template IDs
   content: TrifoldContent;
   publicSlug?: string;
   type?: string;
   showPage?: 'outside' | 'inside' | 'both'; // For mobile/tablet navigation
+  backgroundColor?: string; // Optional background color override
+  customTemplateConfig?: TrifoldTemplateConfig; // Optional custom template config (for backward compatibility)
+  customTemplateData?: CustomTemplateData; // Optional raw custom template data (preferred for custom templates)
 }
 
 const TrifoldTemplateRenderer: React.FC<TrifoldTemplateRendererProps> = ({
@@ -389,8 +412,50 @@ const TrifoldTemplateRenderer: React.FC<TrifoldTemplateRendererProps> = ({
   publicSlug,
   type = 'trifold',
   showPage = 'both',
+  backgroundColor,
+  customTemplateConfig,
+  customTemplateData,
 }) => {
-  const config = TRIFOLD_TEMPLATES[template] || TRIFOLD_TEMPLATES.classic;
+  console.log('🔵 [RENDERER] TrifoldTemplateRenderer called with:', {
+    template,
+    type,
+    showPage,
+    hasContent: !!content,
+    publicSlug,
+    backgroundColor: backgroundColor,
+    backgroundColorType: typeof backgroundColor,
+    hasCustomConfig: !!customTemplateConfig,
+    hasCustomData: !!customTemplateData
+  });
+  
+  // If customTemplateData is provided, use CustomTemplateRenderer directly
+  if (customTemplateData) {
+    console.log('🔵 [RENDERER] Using CustomTemplateRenderer for custom template:', customTemplateData.name);
+    return (
+      <>
+        <TrifoldGlobalStyles />
+        <CustomTemplateRenderer
+          template={customTemplateData}
+          content={content}
+          showPage={showPage}
+          backgroundColor={backgroundColor}
+        />
+      </>
+    );
+  }
+  
+  // Use custom template config if provided, otherwise look up in TRIFOLD_TEMPLATES
+  const config = customTemplateConfig || (template in TRIFOLD_TEMPLATES ? TRIFOLD_TEMPLATES[template as TrifoldTemplateType] : TRIFOLD_TEMPLATES.classic);
+  console.log('🔵 [RENDERER] Template config:', config?.name, config?.id);
+
+  // Override background color if provided
+  const finalConfig = backgroundColor ? {
+    ...config,
+    colorScheme: {
+      ...config.colorScheme,
+      background: backgroundColor,
+    }
+  } : config;
 
   const generateMemorialUrl = () => {
     if (publicSlug && type) {
@@ -404,32 +469,54 @@ const TrifoldTemplateRenderer: React.FC<TrifoldTemplateRendererProps> = ({
 
   const templateProps = {
     content,
-    config,
+    config: finalConfig,
     memorialUrl,
     showPage,
+    backgroundColor,
   };
 
   let templateComponent: React.ReactElement;
 
-  // Render based on template type
-  switch (template) {
+  // If custom template config is provided, use ClassicLayout with custom config
+  // (This is for backward compatibility - customTemplateData is preferred)
+  if (customTemplateConfig) {
+    console.log('🔵 [RENDERER] Rendering custom template with ClassicLayout (legacy mode)');
+    templateComponent = <ClassicLayout {...templateProps} />;
+  } else {
+    // Render based on template type using new layout components
+    console.log('🔵 [RENDERER] Selecting template component for:', template);
+    switch (template) {
     case 'classic':
-      templateComponent = <ClassicTemplate {...templateProps} />;
+      templateComponent = <ClassicLayout {...templateProps} />;
       break;
     case 'elegant':
-      templateComponent = <ElegantTemplate {...templateProps} />;
+      console.log('🔵 [RENDERER] Rendering ElegantLayout');
+      templateComponent = <ElegantLayout {...templateProps} />;
       break;
     case 'modern':
-      templateComponent = <ModernTemplate {...templateProps} />;
+      console.log('🔵 [RENDERER] Rendering ModernLayout');
+      templateComponent = <ModernLayout {...templateProps} />;
       break;
     case 'traditional':
-      templateComponent = <TraditionalTemplate {...templateProps} />;
+      templateComponent = <TraditionalLayout {...templateProps} />;
       break;
     case 'minimalist':
-      templateComponent = <MinimalistTemplate {...templateProps} />;
+      templateComponent = <MinimalistLayout {...templateProps} />;
       break;
     case 'floral':
-      templateComponent = <FloralTemplate {...templateProps} />;
+      templateComponent = <FloralLayout {...templateProps} />;
+      break;
+    case 'red':
+      templateComponent = <RedLayout {...templateProps} />;
+      break;
+    case 'pink':
+      templateComponent = <PinkLayout {...templateProps} />;
+      break;
+    case 'lavender':
+      templateComponent = <ElegantLayout {...templateProps} />;
+      break;
+    case 'light-gold':
+      templateComponent = <LightGoldLayout {...templateProps} />;
       break;
     // Graphics templates with patterns
     case 'floral-roses':
@@ -438,17 +525,31 @@ const TrifoldTemplateRenderer: React.FC<TrifoldTemplateRendererProps> = ({
     case 'geometric-diamonds':
     case 'ornamental-scrolls':
     case 'ornamental-leaves':
-      templateComponent = <PatternTemplate {...templateProps} template={template} />;
+      templateComponent = <PatternLayout {...templateProps} template={template} />;
       break;
     default:
-      templateComponent = <ClassicTemplate {...templateProps} />;
+      console.log('🔵 [RENDERER] Using default ClassicLayout for template:', template);
+      templateComponent = <ClassicLayout {...templateProps} />;
       break;
+    }
   }
+
+  const componentName = templateComponent?.type && typeof templateComponent.type !== 'string' && 'name' in templateComponent.type 
+    ? (templateComponent.type as { name?: string }).name 
+    : typeof templateComponent?.type === 'string' 
+      ? templateComponent.type 
+      : 'Unknown';
+  console.log('🔵 [RENDERER] Returning template component:', componentName);
+
+  // Apply background color to the main container if provided
+  const containerStyle = backgroundColor ? { backgroundColor } : {};
 
   return (
     <>
       <TrifoldGlobalStyles />
-      {templateComponent}
+      <div style={containerStyle}>
+        {templateComponent}
+      </div>
     </>
   );
 };

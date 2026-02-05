@@ -20,25 +20,42 @@ import {
   HelpCircle,
   ToggleLeft,
   LayoutDashboard,
+  Archive,
+  Mail,
+  ShieldCheck,
 } from "lucide-react";
 
 // Route roles configuration
 export const clientRouteRoles: Record<string, string[]> = {
-  "/admin": ["admin"],
+  "/admin": ["admin", "sub_admin", "subadmin"],
   "/trusted-contacts": ["trusted_contact", "legacy_creator"],
-  "/update-password": ["admin", "trusted_contact", "legacy_creator"],
-  "/payment-settings": ["admin", "trusted_contact", "legacy_creator"],
-  "/plans": ["admin", "trusted_contact", "legacy_creator"],
+  "/update-password": ["admin", "sub_admin", "subadmin", "trusted_contact", "legacy_creator"],
+  "/payment-settings": ["admin", "sub_admin", "subadmin", "trusted_contact", "legacy_creator"],
+  "/plans": ["admin", "sub_admin", "subadmin", "trusted_contact", "legacy_creator"],
   "/profile-settings": ["legacy_creator"],
-  "/my-preview": ["admin", "trusted_contact", "legacy_creator"],
+  "/my-preview": ["admin", "sub_admin", "subadmin", "trusted_contact", "legacy_creator"],
   "/slideshow": ["legacy_creator"],
   "/timeline": ["legacy_creator"],
-  "/gallery": ["legacy_creator", "admin"],
+  "/gallery": ["legacy_creator", "admin", "sub_admin", "subadmin"],
   "/dashboard": ["legacy_creator"],
   "/legacy-creators": ["trusted_contact", "legacy_creator"],
   "/request": ["trusted_contact", "legacy_creator"],
-  "/content-manage": ["admin"],
-  "/support-tickets": ["admin", "trusted_contact", "legacy_creator"],
+  "/content-manage": ["admin", "sub_admin", "subadmin"],
+  "/mass-mail": ["admin", "sub_admin", "subadmin"],
+  "/support-tickets": ["admin", "sub_admin", "subadmin", "trusted_contact", "legacy_creator"],
+  "/vault": ["legacy_creator"],
+  "/financial-advisors": ["legacy_creator", "trusted_contact"],
+  "/financial-advisor-requests": ["legacy_creator", "trusted_contact"],
+  "/manage-subadmins": ["admin", "sub_admin", "subadmin"],
+  "/users": ["admin", "sub_admin", "subadmin"],
+  "/manage-plan": ["admin", "sub_admin", "subadmin"],
+  "/feature-management": ["admin", "sub_admin", "subadmin"],
+  "/all-transactions": ["admin", "sub_admin", "subadmin"],
+  "/reports": ["admin", "sub_admin", "subadmin"],
+  "/compliance-dashboard": ["admin", "sub_admin", "subadmin"],
+  "/template-builder": ["admin", "sub_admin", "subadmin"],
+  "/template-builder/create": ["admin", "sub_admin", "subadmin"],
+  "/template-builder/edit": ["admin", "sub_admin", "subadmin"],
 };
 
 // Legacy Creator sidebar items
@@ -61,6 +78,12 @@ export const legacyCreatorItems: SidebarItem[] = [
     label: "Gallery",
     icon: Images,
     url: "/gallery",
+  },
+  {
+    id: "vault",
+    label: "Vault",
+    icon: Archive,
+    url: "/vault",
   },
   {
     id: "slideshow",
@@ -130,6 +153,25 @@ export const legacyCreatorItems: SidebarItem[] = [
     ],
   },
   {
+    id: "financial-advisors",
+    label: "Financial Advisors",
+    icon: BadgeDollarSign,
+    subItems: [
+      {
+        id: "financial-advisors-list",
+        label: "legacy Advisors",
+        icon: Users,
+        url: "/financial-advisors",
+      },
+      {
+        id: "financial-advisor-requests",
+        label: "My Invitations",
+        icon: Timer,
+        url: "/financial-advisor-requests",
+      },
+    ],
+  },
+  {
     id: "trustee",
     label: "Trusted Contacts",
     icon: UserRoundSearch,
@@ -172,14 +214,26 @@ export const legacyCreatorItems: SidebarItem[] = [
 // Admin sidebar items
 export const adminItems: SidebarItem[] = [
   {
-    id: "content",
+    id: "manage_content",
     label: "Content Management",
     icon: Users,
     url: "/content-manage",
   },
-  { id: "gallery", label: "Gallery", icon: Images, url: "/gallery" },
   {
-    id: "Legacy Creators",
+    id: "compliance_dashboard",
+    label: "Compliance Dashboard",
+    icon: ShieldCheck,
+    url: "/compliance-dashboard",
+  },
+  {
+    id: "manage_templates",
+    label: "Manage Templates",
+    icon: LayoutDashboard,
+    url: "/manage-templates",
+  },
+  { id: "manage_gallery", label: "Gallery", icon: Images, url: "/gallery" },
+  {
+    id: "manage_users",
     label: "All Legacy Creators",
     icon: Users,
     url: "/users",
@@ -191,35 +245,47 @@ export const adminItems: SidebarItem[] = [
   //   url: "/trustees",
   // },
   {
-    id: "mangae-plan",
+    id: "manage_plans",
     label: "Manage Plans",
     icon: BadgeDollarSign,
     url: "/manage-plan",
   },
   {
-    id: "feature-management",
+    id: "manage_features",
     label: "Feature Management",
     icon: ToggleLeft,
     url: "/feature-management",
   },
   {
-    id: "allTransaction",
-    label: "All Transaction",
+    id: "manage_transactions",
+    label: "All Transactions",
     icon: HandCoins,
     url: "/all-transactions",
   },
   {
-    id: "reports",
+    id: "manage_reports",
     label: "All Reports",
     icon: MessageSquareWarning,
     url: "/reports",
   },
+  // {
+  //   id: "compliance_dashboard",
+  //   label: "Compliance Dashboard",
+  //   icon: ShieldCheck,
+  //   url: "/compliance-dashboard",
+  // },
   {
-    id: "support-tickets",
-    label: "Support Tickets",
-    icon: HelpCircle,
-    url: "/support-tickets",
+    id: "manage_campaigns",
+    label: "Campaigns",
+    icon: Mail,
+    url: "/mass-mail",
   },
+  // {
+  //   id: "manage_support_tickets",
+  //   label: "Support Tickets",
+  //   icon: HelpCircle,
+  //   url: "/support-tickets",
+  // },
   {
     id: "settings",
     label: "Settings",
@@ -230,6 +296,12 @@ export const adminItems: SidebarItem[] = [
         label: "Update Password",
         icon: Lock,
         url: "/update-password",
+      },
+      {
+        id: "manage_subadmins",
+        label: "Manage Sub-Admins",
+        icon: Users,
+        url: "/manage-subadmins",
       },
     ],
   },
@@ -256,6 +328,25 @@ export const trustedContactItems: SidebarItem[] = [
     url: "/support-tickets",
   },
   {
+    id: "financial-advisors",
+    label: "Financial Advisors",
+    icon: BadgeDollarSign,
+    subItems: [
+      {
+        id: "financial-advisors-list",
+        label: "legacy Advisors",
+        icon: Users,
+        url: "/financial-advisors",
+      },
+      {
+        id: "financial-advisor-requests",
+        label: "My Invitations",
+        icon: Timer,
+        url: "/financial-advisor-requests",
+      },
+    ],
+  },
+  {
     id: "settings",
     label: "Settings",
     icon: Settings,
@@ -273,6 +364,8 @@ export const trustedContactItems: SidebarItem[] = [
 // Default routes for different roles
 export const defaultRoutes = {
   admin: "/content-manage",
+  sub_admin: "/content-manage",
+  subadmin: "/content-manage",
   trusted_contact: "/legacy-creators",
   legacy_creator: "/dashboard",
 };

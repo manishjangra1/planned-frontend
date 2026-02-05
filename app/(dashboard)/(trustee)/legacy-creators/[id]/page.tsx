@@ -96,22 +96,28 @@ const CreatorDetailPage = () => {
     deleteLoading: false,
     publishLoading: false,
   });
-  
+
   // Track if we've made local changes to prevent unnecessary re-fetches
   const [hasLocalChanges, setHasLocalChanges] = useState(false);
-  
+
   // Ref to store timeout ID for cleanup
   const syncTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  
+
   // Add a ref to track if component is mounted to prevent state updates after unmount
   const isMountedRef = useRef(true);
   // Data Fetching
-  const fetchCreatorDetails = async () => {
+  const fetchCreatorDetails = async (isRefreshing = false) => {
     if (!params.id) return;
-    setAllLoading((prev) => ({ ...prev, fetchLoading: true }));
+
+    // Only set fetchLoading to true if we don't have creator data yet OR if explicitly requested
+    if (!creator || !isRefreshing) {
+      setAllLoading((prev) => ({ ...prev, fetchLoading: true }));
+    }
+
     try {
       const response = await appServiceInstance.getCreatorDetail(
-        params.id as string
+        params.id as string,
+        true
       );
 
       if (response?.status !== 200) {
@@ -122,10 +128,10 @@ const CreatorDetailPage = () => {
 
       const responseData = response.data.data;
       console.log("Full API response data:", responseData);
-      
+
       let fetchedCreator = responseData.profile || responseData.legacyCreator || responseData.creator;
       console.log("Fetched creator data:", fetchedCreator);
-      
+
       // If no creator data or missing essential fields, use mock data
       if (!fetchedCreator || !fetchedCreator.name) {
         console.log("Using mock data for demonstration");
@@ -155,7 +161,7 @@ const CreatorDetailPage = () => {
           }
         };
       }
-      
+
       // Ensure the data structure matches what components expect
       if (fetchedCreator) {
         // Normalize the image fields
@@ -165,7 +171,7 @@ const CreatorDetailPage = () => {
         if (!fetchedCreator.backgroundDisplayImageMediaIds && fetchedCreator.backgroundImages) {
           fetchedCreator.backgroundDisplayImageMediaIds = fetchedCreator.backgroundImages;
         }
-        
+
         // Preserve current publication status if we have local changes or if it differs from fetched data
         setCreator((prevCreator) => {
           if (prevCreator && (hasLocalChanges || prevCreator.isProfilePublished !== fetchedCreator.isProfilePublished)) {
@@ -197,32 +203,34 @@ const CreatorDetailPage = () => {
     } catch (err: any) {
       console.error("Error fetching creator details:", err);
       // Use mock data on error for demonstration
-      const mockCreator = {
-        _id: params.id as string,
-        name: "John Anderson",
-        email: "john.anderson@example.com",
-        phone: "+1 (555) 123-4567",
-        dateOfBirth: "1960-03-15",
-        dateOfDeath: null,
-        description: "A loving father, devoted husband, and respected community leader.",
-        quote: "Life is not measured by the breaths we take, but by the moments that take our breath away.",
-        createdAt: "2024-01-15",
-        isProfilePublished: false,
-        publicProfileSlug: "john-anderson-memorial",
-        // Using data URLs for guaranteed display
-        profileImageMediaId: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400' viewBox='0 0 400 400'%3E%3Cdefs%3E%3ClinearGradient id='grad1' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' style='stop-color:%23425586;stop-opacity:1' /%3E%3Cstop offset='100%25' style='stop-color:%237B68EE;stop-opacity:1' /%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='400' height='400' fill='url(%23grad1)' /%3E%3Ccircle cx='200' cy='200' r='80' fill='white' opacity='0.9'/%3E%3Cpath d='M200 160 C180 160 160 180 160 200 C160 210 165 220 175 225 L175 240 C175 250 185 260 200 260 C215 260 225 250 225 240 L225 225 C235 220 240 210 240 200 C240 180 220 160 200 160 Z' fill='%23425586'/%3E%3C/svg%3E",
-        profileImage: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400' viewBox='0 0 400 400'%3E%3Cdefs%3E%3ClinearGradient id='grad1' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' style='stop-color:%23425586;stop-opacity:1' /%3E%3Cstop offset='100%25' style='stop-color:%237B68EE;stop-opacity:1' /%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='400' height='400' fill='url(%23grad1)' /%3E%3Ccircle cx='200' cy='200' r='80' fill='white' opacity='0.9'/%3E%3Cpath d='M200 160 C180 160 160 180 160 200 C160 210 165 220 175 225 L175 240 C175 250 185 260 200 260 C215 260 225 250 225 240 L225 225 C235 220 240 210 240 200 C240 180 220 160 200 160 Z' fill='%23425586'/%3E%3C/svg%3E",
-        backgroundDisplayImageMediaIds: [
-          "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='400' viewBox='0 0 1200 400'%3E%3Cdefs%3E%3ClinearGradient id='grad2' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' style='stop-color:%23425586;stop-opacity:1' /%3E%3Cstop offset='50%25' style='stop-color:%237B68EE;stop-opacity:1' /%3E%3Cstop offset='100%25' style='stop-color:%23425586;stop-opacity:1' /%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='400' fill='url(%23grad2)' /%3E%3Cpath d='M0 200 Q300 100 600 200 T1200 200 L1200 400 L0 400 Z' fill='white' opacity='0.1'/%3E%3C/svg%3E"
-        ],
-        backgroundImages: [
-          "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='400' viewBox='0 0 1200 400'%3E%3Cdefs%3E%3ClinearGradient id='grad2' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' style='stop-color:%23425586;stop-opacity:1' /%3E%3Cstop offset='50%25' style='stop-color:%237B68EE;stop-opacity:1' /%3E%3Cstop offset='100%25' style='stop-color:%23425586;stop-opacity:1' /%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='400' fill='url(%23grad2)' /%3E%3Cpath d='M0 200 Q300 100 600 200 T1200 200 L1200 400 L0 400 Z' fill='white' opacity='0.1'/%3E%3C/svg%3E"
-        ],
-        profile: {
-          bio: "John Anderson was born in Springfield and spent his life dedicated to his family and community. He worked as a teacher for 35 years, touching the lives of thousands of students. John was known for his kindness, wisdom, and unwavering dedication to helping others. He enjoyed reading, hiking, and spending quality time with his grandchildren. His legacy lives on through the many lives he touched and the values he instilled in his family."
-        }
-      };
-      setCreator(mockCreator as any);
+      if (!creator) {
+        const mockCreator = {
+          _id: params.id as string,
+          name: "John Anderson",
+          email: "john.anderson@example.com",
+          phone: "+1 (555) 123-4567",
+          dateOfBirth: "1960-03-15",
+          dateOfDeath: null,
+          description: "A loving father, devoted husband, and respected community leader.",
+          quote: "Life is not measured by the breaths we take, but by the moments that take our breath away.",
+          createdAt: "2024-01-15",
+          isProfilePublished: false,
+          publicProfileSlug: "john-anderson-memorial",
+          // Using data URLs for guaranteed display
+          profileImageMediaId: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400' viewBox='0 0 400 400'%3E%3Cdefs%3E%3ClinearGradient id='grad1' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' style='stop-color:%23425586;stop-opacity:1' /%3E%3Cstop offset='100%25' style='stop-color:%237B68EE;stop-opacity:1' /%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='400' height='400' fill='url(%23grad1)' /%3E%3Ccircle cx='200' cy='200' r='80' fill='white' opacity='0.9'/%3E%3Cpath d='M200 160 C180 160 160 180 160 200 C160 210 165 220 175 225 L175 240 C175 250 185 260 200 260 C215 260 225 250 225 240 L225 225 C235 220 240 210 240 200 C240 180 220 160 200 160 Z' fill='%23425586'/%3E%3C/svg%3E",
+          profileImage: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400' viewBox='0 0 400 400'%3E%3Cdefs%3E%3ClinearGradient id='grad1' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' style='stop-color:%23425586;stop-opacity:1' /%3E%3Cstop offset='100%25' style='stop-color:%237B68EE;stop-opacity:1' /%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='400' height='400' fill='url(%23grad1)' /%3E%3Ccircle cx='200' cy='200' r='80' fill='white' opacity='0.9'/%3E%3Cpath d='M200 160 C180 160 160 180 160 200 C160 210 165 220 175 225 L175 240 C175 250 185 260 200 260 C215 260 225 250 225 240 L225 225 C235 220 240 210 240 200 C240 180 220 160 200 160 Z' fill='%23425586'/%3E%3C/svg%3E",
+          backgroundDisplayImageMediaIds: [
+            "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='400' viewBox='0 0 1200 400'%3E%3Cdefs%3E%3ClinearGradient id='grad2' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' style='stop-color:%23425586;stop-opacity:1' /%3E%3Cstop offset='50%25' style='stop-color:%237B68EE;stop-opacity:1' /%3E%3Cstop offset='100%25' style='stop-color:%23425586;stop-opacity:1' /%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='400' fill='url(%23grad2)' /%3E%3Cpath d='M0 200 Q300 100 600 200 T1200 200 L1200 400 L0 400 Z' fill='white' opacity='0.1'/%3E%3C/svg%3E"
+          ],
+          backgroundImages: [
+            "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='400' viewBox='0 0 1200 400'%3E%3Cdefs%3E%3ClinearGradient id='grad2' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' style='stop-color:%23425586;stop-opacity:1' /%3E%3Cstop offset='50%25' style='stop-color:%237B68EE;stop-opacity:1' /%3E%3Cstop offset='100%25' style='stop-color:%23425586;stop-opacity:1' /%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1200' height='400' fill='url(%23grad2)' /%3E%3Cpath d='M0 200 Q300 100 600 200 T1200 200 L1200 400 L0 400 Z' fill='white' opacity='0.1'/%3E%3C/svg%3E"
+          ],
+          profile: {
+            bio: "John Anderson was born in Springfield and spent his life dedicated to his family and community. He worked as a teacher for 35 years, touching the lives of thousands of students. John was known for his kindness, wisdom, and unwavering dedication to helping others. He enjoyed reading, hiking, and spending quality time with his grandchildren. His legacy lives on through the many lives he touched and the values he instilled in his family."
+          }
+        };
+        setCreator(mockCreator as any);
+      }
       setDateOfDeath("");
       setError(null);
     } finally {
@@ -230,7 +238,8 @@ const CreatorDetailPage = () => {
     }
   };
   const fetchAllMedia = async () => {
-    setAllLoading((prev) => ({ ...prev, fetchLoading: true }));
+    // Media fetching should not trigger the main fetchLoading skeleton
+    setAllLoading((prev) => ({ ...prev, uploadLoading: true })); // Borrowing uploadLoading or we should add mediaLoading
     try {
       const response = await appServiceInstance.getAllMedia();
       if (response?.status === 200) {
@@ -245,7 +254,7 @@ const CreatorDetailPage = () => {
         toast.error(error?.message || "Failed to fetch media");
       }
     } finally {
-      setAllLoading((prev) => ({ ...prev, fetchLoading: false }));
+      setAllLoading((prev) => ({ ...prev, uploadLoading: false }));
     }
   };
   // Form Handlers
@@ -328,27 +337,33 @@ const CreatorDetailPage = () => {
   const handlePublishProfile = async (): Promise<void> => {
     const isPublished = creator?.isProfilePublished;
     let response;
-    
+
     if (!params.id) {
       const error = new Error("Creator ID is missing.");
       toast.error("Creator ID is missing.");
       throw error;
     }
-    
+
     console.log('🔄 Starting publish/unpublish operation:', { isPublished, creatorId: params.id });
-    
+
     setAllLoading((prev) => {
       console.log('🔄 Setting publishLoading to true');
       return { ...prev, publishLoading: true };
     });
-    
+
     // Set a timeout to ensure loading state is always reset
     const loadingTimeout = setTimeout(() => {
       console.log('⏰ Loading timeout reached, resetting loading state');
       setAllLoading((prev) => ({ ...prev, publishLoading: false }));
     }, 30000); // 30 second timeout
-    
+
     try {
+      if (!isPublished && !creator?.deathCertificateMediaId) {
+        toast.error("You must upload a death certificate before publishing the profile.");
+        setAllLoading((prev) => ({ ...prev, publishLoading: false }));
+        return;
+      }
+
       if (isPublished) {
         console.log('📤 Unpublishing profile...');
         response = await appServiceInstance.handleUnPublish(params.id as string);
@@ -356,13 +371,13 @@ const CreatorDetailPage = () => {
         console.log('📤 Publishing profile...');
         response = await appServiceInstance.handlePublish(params.id as string);
       }
-      
+
       console.log('📥 Publish/Unpublish response:', response);
-      
+
       // Check if response exists and has the expected structure
       if (response && response.status === 200) {
         console.log('✅ Publish/Unpublish successful');
-        
+
         // Directly update the creator state to reflect the new publication status
         setCreator((prevCreator) => {
           if (prevCreator) {
@@ -379,32 +394,32 @@ const CreatorDetailPage = () => {
           }
           return prevCreator;
         });
-        
+
         // Mark that we have local changes to prevent unnecessary re-fetches
         setHasLocalChanges(true);
-        
+
         // Clear any existing timeout
         if (syncTimeoutRef.current) {
           clearTimeout(syncTimeoutRef.current);
         }
-        
+
         // Schedule a sync with server after 5 seconds to ensure data consistency
         syncTimeoutRef.current = setTimeout(() => {
           console.log('🔄 Syncing with server after local changes...');
           setHasLocalChanges(false);
-          fetchCreatorDetails();
+          fetchCreatorDetails(true);
         }, 5000);
-        
+
         console.log('✅ Creator state updated with new publication status:', !isPublished);
-        
+
         // Don't show toast here as it will be handled by the child component
         // Don't trigger a re-fetch as we've already updated the state
         return;
       } else {
         // Handle different error scenarios
-        const errorMessage = response?.data?.message || 
-                           response?.message || 
-                           `Failed to ${isPublished ? 'unpublish' : 'publish'} profile`;
+        const errorMessage = response?.data?.message ||
+          response?.message ||
+          `Failed to ${isPublished ? 'unpublish' : 'publish'} profile`;
         console.error('❌ Publish/Unpublish error:', response);
         const error = new Error(errorMessage);
         toast.error(errorMessage);
@@ -412,9 +427,9 @@ const CreatorDetailPage = () => {
       }
     } catch (error: any) {
       console.error('❌ Publish/Unpublish API error:', error);
-      const errorMessage = error?.response?.data?.message || 
-                          error?.message || 
-                          `Failed to ${isPublished ? 'unpublish' : 'publish'} profile`;
+      const errorMessage = error?.response?.data?.message ||
+        error?.message ||
+        `Failed to ${isPublished ? 'unpublish' : 'publish'} profile`;
       const apiError = new Error(errorMessage);
       toast.error(errorMessage);
       throw apiError;
@@ -431,8 +446,9 @@ const CreatorDetailPage = () => {
   };
   // Effects
   useEffect(() => {
-    // Reset local changes flag when component mounts or params change
+    // Reset state when switching between creators
     setHasLocalChanges(false);
+    setCreator(null);
     fetchCreatorDetails();
     fetchAllMedia();
   }, [params.id]);
@@ -460,8 +476,8 @@ const CreatorDetailPage = () => {
   // Error boundary effect to catch any DOM-related errors
   useEffect(() => {
     const handleError = (event: ErrorEvent) => {
-      if (event.error?.message?.includes('removeChild') || 
-          event.error?.message?.includes('DOMException')) {
+      if (event.error?.message?.includes('removeChild') ||
+        event.error?.message?.includes('DOMException')) {
         console.error('🚨 DOM Error caught:', event.error);
         // Prevent the error from crashing the app
         event.preventDefault();
@@ -470,8 +486,8 @@ const CreatorDetailPage = () => {
     };
 
     const handleUnhandledRejection = (event: PromiseRejectionEvent) => {
-      if (event.reason?.message?.includes('removeChild') || 
-          event.reason?.message?.includes('DOMException')) {
+      if (event.reason?.message?.includes('removeChild') ||
+        event.reason?.message?.includes('DOMException')) {
         console.error('🚨 DOM Promise Rejection caught:', event.reason);
         // Prevent the error from crashing the app
         event.preventDefault();
@@ -487,7 +503,7 @@ const CreatorDetailPage = () => {
     };
   }, []);
   // Helper Components
-  const Breadcrumbs = () => (
+  const breadcrumbs = (
     <div className="text-sm text-gray-600 flex items-center gap-2">
       <button
         onClick={() => router.push("/legacy-creators")}
@@ -505,14 +521,13 @@ const CreatorDetailPage = () => {
       </div>
     </div>
   );
-  const MediaItem = ({ item }: { item: Media }) => (
+  const renderMediaItem = (item: Media) => (
     <div key={item._id} className="group relative z-10">
       <div
-        className={`bg-white rounded-lg sm:rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 cursor-pointer overflow-hidden transform hover:scale-105 ${
-          selectedFileId === item._id 
-            ? "border-2 border-[#425586] bg-gradient-to-br from-[#425586]/5 to-[#7B68EE]/5" 
-            : "border-2 border-gray-200 hover:border-gray-300"
-        }`}
+        className={`bg-white rounded-lg sm:rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 cursor-pointer overflow-hidden transform hover:scale-105 ${selectedFileId === item._id
+          ? "border-2 border-[#425586] bg-gradient-to-br from-[#425586]/5 to-[#7B68EE]/5"
+          : "border-2 border-gray-200 hover:border-gray-300"
+          }`}
         onClick={() => setSelectedFileId(item._id)}
       >
         <div className="h-24 sm:h-32 md:h-36 flex items-center justify-center overflow-hidden bg-gradient-to-br from-gray-50 to-gray-100">
@@ -573,7 +588,7 @@ const CreatorDetailPage = () => {
       </div>
     </div>
   );
-  const UploadModal = () => (
+  const uploadModal = (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-3 sm:p-4">
       <div className="bg-white rounded-xl sm:rounded-2xl w-full max-w-[700px] max-h-[90vh] p-4 sm:p-6 md:p-8 shadow-2xl border border-gray-100 overflow-y-auto">
         <div className="flex items-center gap-2 sm:gap-3 mb-4 sm:mb-6">
@@ -630,7 +645,7 @@ const CreatorDetailPage = () => {
           {allMedia?.length > 0 && (
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
               {allMedia.map((item) => (
-                <MediaItem key={item._id} item={item} />
+                renderMediaItem(item)
               ))}
             </div>
           )}
@@ -665,7 +680,7 @@ const CreatorDetailPage = () => {
       </div>
     </div>
   );
-  const PreviewModal = () => (
+  const previewModalContent = (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-3 sm:p-4">
       <div className="bg-white rounded-xl sm:rounded-2xl w-full max-w-4xl max-h-[90vh] p-4 sm:p-6 md:p-8 shadow-2xl flex flex-col border border-gray-100">
         <div className="flex justify-between items-center mb-3 sm:mb-4 flex-wrap gap-3 sm:gap-4">
@@ -709,7 +724,7 @@ const CreatorDetailPage = () => {
       </div>
     </div>
   );
-  const DeathCertificateForm = () => (
+  const deathCertificateForm = (
     <div className="w-full rounded-[15px] pt-12 sm:pt-16 px-3 sm:px-4">
       <div className="flex items-center gap-2 sm:gap-3 mb-4 sm:mb-6">
         <div className="p-2 bg-gradient-to-r from-[#425586] to-[#7B68EE] rounded-lg flex-shrink-0">
@@ -803,7 +818,7 @@ const CreatorDetailPage = () => {
         {/* Enhanced Header Section */}
         <div className="bg-gradient-to-r from-[#425586]/5 via-[#7B68EE]/5 to-[#425586]/5 rounded-xl sm:rounded-2xl p-4 sm:p-6 mb-6 sm:mb-8 border border-gray-100">
           <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 items-start sm:items-center justify-between w-full">
-            <Breadcrumbs />
+            {breadcrumbs}
             <button
               className="group flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-lg sm:rounded-xl font-semibold hover:shadow-xl transition-all duration-300 transform hover:scale-105 w-full sm:w-auto"
               onClick={() => setOpen(true)}
@@ -827,13 +842,13 @@ const CreatorDetailPage = () => {
               >
                 <X className="w-4 h-4 sm:w-5 sm:h-5 text-gray-700 group-hover:rotate-90 transition-transform" />
               </button>
-              <DeathCertificateForm />
+              {deathCertificateForm}
             </div>
           </div>
           <div className="h-fit space-y-4 sm:space-y-6">
-            <ProfilePublicationCard 
-              obituaries={obituaries} 
-              creator={creator} 
+            <ProfilePublicationCard
+              obituaries={obituaries}
+              creator={creator}
               handlePublishProfile={handlePublishProfile}
               isLoading={allLoading.publishLoading}
             />
@@ -848,8 +863,8 @@ const CreatorDetailPage = () => {
           </div>
         )}
       </div>
-      {isModalOpen && <UploadModal />}
-      {previewModal && previewUrl && <PreviewModal />}
+      {isModalOpen && uploadModal}
+      {previewModal && previewUrl && previewModalContent}
     </>
   );
 };

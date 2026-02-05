@@ -5,6 +5,8 @@ import { Toaster } from "sonner";
 import { Suspense } from "react";
 import StoreProvider from "./StoreProvider";
 import MainLoading from "./loading";
+import ServiceWorkerRegister from "./components/ServiceWorkerRegister";
+
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -38,6 +40,14 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "My Life My Story",
   description: "",
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/favicon.ico", type: "image/x-icon" },
+    ],
+    shortcut: "/favicon.ico",
+    apple: "/favicon.ico",
+  },
 };
 
 export default function RootLayout({
@@ -56,6 +66,7 @@ export default function RootLayout({
             {children}
           </Suspense>
           <Toaster position="top-center" richColors />
+          <ServiceWorkerRegister />
         </StoreProvider>
       </body>
     </html>

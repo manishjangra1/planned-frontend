@@ -4,7 +4,7 @@ import Image from "next/image"
 import appServiceInstance from "@/app/services/AppServices"
 import { Skeleton } from "@mui/material"
 import AudioPlayer from "@/app/components/slideshow/AudioPlayer"
-import { 
+import {
   MoveLeft, MoveRight, X, Heart, MessageCircle, Share2, Calendar, MapPin, Users, Star, Play, Pause, Camera, Music, Clock, Quote, Sparkles, ChevronDown, Volume2, VolumeX, Film, Image as ImageIcon, Mic, BookOpen, Award, Globe, Mail, Link2, Download, Printer, QrCode, Eye,
   Home, Info, Grid3x3, PlayCircle, Headphones, Presentation, Menu, ChevronUp, Facebook, Twitter, Linkedin, Instagram, Youtube, Send, ArrowUp, Zap, TrendingUp, Target, Trophy, Briefcase, GraduationCap, Baby, Plane, Building2, Cake, Flower2, FileText, Video, AudioLines, Book
 } from "lucide-react"
@@ -78,7 +78,7 @@ const FORMAT_CONFIG: Record<string, any> = {
 const AudioCard: React.FC<{ audio: any; index: number }> = ({ audio, index }) => {
   const [isPlaying, setIsPlaying] = React.useState(false);
   const audioRef = React.useRef<HTMLAudioElement>(null);
-  
+
   // Different audio card styles for variety
   const getAudioStyle = (idx: number) => {
     const styles = [
@@ -91,9 +91,9 @@ const AudioCard: React.FC<{ audio: any; index: number }> = ({ audio, index }) =>
     ];
     return styles[idx % styles.length];
   };
-  
+
   const style = getAudioStyle(index);
-  
+
   const togglePlay = () => {
     if (audioRef.current) {
       if (isPlaying) {
@@ -104,7 +104,7 @@ const AudioCard: React.FC<{ audio: any; index: number }> = ({ audio, index }) =>
       setIsPlaying(!isPlaying);
     }
   };
-  
+
   // Generate static waveform bars
   const waveformBars = Array.from({ length: 20 }, (_, i) => ({
     x: i * 5,
@@ -112,9 +112,9 @@ const AudioCard: React.FC<{ audio: any; index: number }> = ({ audio, index }) =>
     height: Math.random() * 60,
     delay: i * 0.05
   }));
-  
+
   return (
-    <motion.div 
+    <motion.div
       initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
@@ -140,7 +140,7 @@ const AudioCard: React.FC<{ audio: any; index: number }> = ({ audio, index }) =>
             ))}
           </svg>
         </div>
-        
+
         {/* Content */}
         <div className="relative h-full flex flex-col justify-between p-3 sm:p-4 lg:p-6">
           {/* Top Section */}
@@ -154,7 +154,7 @@ const AudioCard: React.FC<{ audio: any; index: number }> = ({ audio, index }) =>
                 </span>
               </div>
             )}
-            
+
             {/* Title and Description */}
             <h4 className="text-white font-bold text-sm sm:text-base lg:text-lg mb-1 sm:mb-2 line-clamp-2">
               {audio.title || 'Audio Memory'}
@@ -165,7 +165,7 @@ const AudioCard: React.FC<{ audio: any; index: number }> = ({ audio, index }) =>
               </p>
             )}
           </div>
-          
+
           {/* Center Play Button */}
           <div className="flex-1 flex items-center justify-center">
             <motion.button
@@ -181,14 +181,14 @@ const AudioCard: React.FC<{ audio: any; index: number }> = ({ audio, index }) =>
               )}
             </motion.button>
           </div>
-          
+
           {/* Bottom Section */}
           <div className="flex items-center justify-between">
             {/* Audio Icon */}
             <div className={`w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 bg-gradient-to-br ${style.icon} rounded-lg sm:rounded-xl flex items-center justify-center shadow-lg`}>
               <Music className="w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 text-white" />
             </div>
-            
+
             {/* Date */}
             {audio.date && (
               <span className="text-white/70 text-xs flex items-center gap-1">
@@ -199,14 +199,14 @@ const AudioCard: React.FC<{ audio: any; index: number }> = ({ audio, index }) =>
             )}
           </div>
         </div>
-        
+
         {/* Hidden Audio Element */}
         <audio
           ref={audioRef}
           src={audio.downloadUrl || audio.filePath || audio.location || audio.url}
           onEnded={() => setIsPlaying(false)}
         />
-        
+
         {/* Hover Overlay */}
         <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
       </div>
@@ -236,14 +236,14 @@ export default function EnhancedMemorialPage() {
   const [showMobileMenu, setShowMobileMenu] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [showBackToTop, setShowBackToTop] = useState(false);
-  
+
   // Social sharing states
   const [showShareMenu, setShowShareMenu] = useState(false);
   const [showQRCode, setShowQRCode] = useState(false);
   const [likeCount, setLikeCount] = useState(0);
   const [isLiked, setIsLiked] = useState(false);
   const [viewCount, setViewCount] = useState(0);
-  
+
   // Memorial messages states
   const [showAddMessage, setShowAddMessage] = useState(false);
   const [showAllMessages, setShowAllMessages] = useState(false);
@@ -251,11 +251,11 @@ export default function EnhancedMemorialPage() {
   const [memorialMessages, setMemorialMessages] = useState<MemorialMessage[]>([]);
 
   const userPlan = useAppSelector(getUserPlan);
-  
+
   // Generate share URL using centralized service
   const shareUrl = useMemo(() => {
     if (typeof window !== 'undefined') {
-      
+
       // Try to use public profile URL if available
       if (profileData?.publicProfileSlug) {
         return urlService.getProfileUrl(profileData.publicProfileSlug);
@@ -265,7 +265,7 @@ export default function EnhancedMemorialPage() {
     }
     return '';
   }, [profileData]);
-  
+
   // Filter tabs based on user's plan features
   const TABS_CONFIG = React.useMemo(() => {
     return ALL_TABS.filter(tab => {
@@ -274,7 +274,7 @@ export default function EnhancedMemorialPage() {
       return userPlan.features[tab.requiresFeature] === true;
     });
   }, [userPlan]);
-  
+
   // Update activeTab if current tab is not available
   useEffect(() => {
     const validTabIds = TABS_CONFIG.map(tab => tab.id);
@@ -285,13 +285,13 @@ export default function EnhancedMemorialPage() {
 
   useEffect(() => {
     fetchUserData();
-    
+
     // Scroll listener for effects
     const handleScroll = () => {
       setScrolled(window.scrollY > 100);
       setShowBackToTop(window.scrollY > 500);
     };
-    
+
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
@@ -313,11 +313,11 @@ export default function EnhancedMemorialPage() {
       viewCount: 342,
       likeCount: 89
     };
-    
+
     setProfileData(mockData);
     setViewCount(mockData.viewCount);
     setLikeCount(mockData.likeCount);
-    
+
     // Mock timeline data
     const mockTimeline = [
       { _id: '1', year: 1950, title: 'Born in San Francisco', description: 'Started a journey that would touch many lives' },
@@ -330,7 +330,7 @@ export default function EnhancedMemorialPage() {
       { _id: '8', year: 2023, title: 'Peaceful Passing', description: 'Surrounded by loved ones, left a lasting legacy' }
     ];
     setTimelineData(mockTimeline);
-    
+
     // Mock gallery data
     const mockGallery = [
       { _id: '1', fileType: 'image', downloadUrl: '/img/gallery-1.png', title: 'Family Gathering' },
@@ -341,7 +341,7 @@ export default function EnhancedMemorialPage() {
       { _id: '6', fileType: 'audio', downloadUrl: '/music/sample.mp3', title: 'Favorite Song', name: 'Amazing Grace' }
     ];
     setGalleryData(mockGallery);
-    
+
     // Mock slideshow data
     const mockSlideshow = [{
       _id: 'slide1',
@@ -355,9 +355,9 @@ export default function EnhancedMemorialPage() {
   const fetchUserData = async () => {
     try {
       setLoading(true);
-      
+
       const timestamp = new Date().getTime();
-      
+
       const [profileRes, mediaRes, timelineRes, contentRes, obetuaryRes] = await Promise.allSettled([
         appServiceInstance.getUserInfo(),
         appServiceInstance.getAllMedia({}),
@@ -385,7 +385,7 @@ export default function EnhancedMemorialPage() {
       if (profileResult && profileResult.status === 200) {
         const userData = profileResult.data?.data || profileResult.data?.user || profileResult.data;
         console.log('User Data:', userData);
-        
+
         // Check if userData is valid
         if (userData && Object.keys(userData).length > 0 && userData.name) {
           setProfileData(userData);
@@ -398,12 +398,12 @@ export default function EnhancedMemorialPage() {
       } else {
         console.warn('Profile API request failed or returned no response');
       }
-      
+
       // Continue with userData even if it's null
       const userData = profileData || profileResult?.data?.data || profileResult?.data?.user || profileResult?.data;
-      
+
       if (userData) {
-        
+
         // Set view count and like data from profile
         if (userData?.viewCount !== undefined) {
           setViewCount(userData.viewCount);
@@ -412,7 +412,7 @@ export default function EnhancedMemorialPage() {
           const storedViews = localStorage.getItem(`viewCount_${userData?.id || userData?._id}`);
           setViewCount(storedViews ? parseInt(storedViews) : 0);
         }
-        
+
         if (userData?.likeCount !== undefined) {
           setLikeCount(userData.likeCount);
         } else {
@@ -420,7 +420,7 @@ export default function EnhancedMemorialPage() {
           const storedLikes = localStorage.getItem(`likeCount_${userData?.id || userData?._id}`);
           setLikeCount(storedLikes ? parseInt(storedLikes) : 0);
         }
-        
+
         // Check if current user has liked this profile
         const profileId = userData?.id || userData?._id;
         if (userData?.isLikedByCurrentUser !== undefined) {
@@ -430,11 +430,11 @@ export default function EnhancedMemorialPage() {
           const likedProfiles = JSON.parse(localStorage.getItem('likedProfiles') || '{}');
           setIsLiked(!!likedProfiles[profileId]);
         }
-        
+
         // Track view on profile load (increment view count)
         if (userData?.id || userData?._id) {
           const profileId = userData.id || userData._id;
-          
+
           // Track page view (could be an API call to increment view count)
           try {
             // Check if this view was already counted in this session
@@ -442,7 +442,7 @@ export default function EnhancedMemorialPage() {
             if (!viewedProfiles[profileId]) {
               // Increment view count in database
               // await appServiceInstance.trackProfileView(profileId);
-              
+
               // Update view count
               setViewCount(prev => {
                 const newCount = prev + 1;
@@ -450,7 +450,7 @@ export default function EnhancedMemorialPage() {
                 localStorage.setItem(`viewCount_${profileId}`, newCount.toString());
                 return newCount;
               });
-              
+
               // Mark as viewed in this session
               viewedProfiles[profileId] = true;
               sessionStorage.setItem('viewedProfiles', JSON.stringify(viewedProfiles));
@@ -458,10 +458,10 @@ export default function EnhancedMemorialPage() {
           } catch (error) {
             console.error('Failed to track view:', error);
           }
-          
+
           // Fetch memorial messages for this profile
           const messagesRes = await memorialMessageService.getMessages(profileId);
-          
+
           // Ensure each message has the correct structure
           const validMessages = Array.isArray(messagesRes) ? messagesRes.map(msg => ({
             _id: msg._id || Math.random().toString(),
@@ -476,11 +476,11 @@ export default function EnhancedMemorialPage() {
           setMemorialMessages(validMessages);
         }
       }
-      
+
       // Handle media data
       if (mediaResult) {
         let mediaData = [];
-        
+
         if (mediaResult.data?.data?.files) {
           mediaData = mediaResult.data.data.files;
         } else if (mediaResult.data?.files) {
@@ -492,11 +492,11 @@ export default function EnhancedMemorialPage() {
         } else if (Array.isArray(mediaResult.data)) {
           mediaData = mediaResult.data;
         }
-        
+
         const processedMedia = Array.isArray(mediaData) ? mediaData : [];
         setGalleryData(processedMedia);
       }
-      
+
       // Handle timeline data
       if (timelineResult && timelineResult.data) {
         let timeline = [];
@@ -513,11 +513,11 @@ export default function EnhancedMemorialPage() {
         } else if (timelineResult.data.data) {
           timeline = timelineResult.data.data;
         }
-        
+
         const processedTimeline = Array.isArray(timeline) ? timeline : [];
         setTimelineData(processedTimeline);
       }
-      
+
       // Handle content data
       if (contentResult && contentResult.data) {
         let content = [];
@@ -534,7 +534,7 @@ export default function EnhancedMemorialPage() {
         } else if (contentResult.data.data) {
           content = contentResult.data.data;
         }
-        
+
         const processedContent = Array.isArray(content) ? content : [content].filter(Boolean);
         setSlideshowData(processedContent);
       }
@@ -577,7 +577,7 @@ export default function EnhancedMemorialPage() {
       }
     } catch (error: any) {
       console.error("Error fetching data:", error);
-      
+
       // Always use mock data as fallback instead of redirecting
       loadMockData();
     } finally {
@@ -586,7 +586,7 @@ export default function EnhancedMemorialPage() {
   };
 
   const openPopup = (mediaType: string, initialIndex: number) => {
-    const mediaItems = galleryData.filter((item: any) => 
+    const mediaItems = galleryData.filter((item: any) =>
       item?.fileType === (mediaType === "image" ? "image" : "video")
     );
     setPopupState({
@@ -664,7 +664,7 @@ export default function EnhancedMemorialPage() {
                   <div className="inline-block">
                     {/* Memorial Header Design */}
                     <div className="flex items-center justify-center gap-3 sm:gap-6 mb-4 sm:mb-6">
-                      <motion.div 
+                      <motion.div
                         initial={{ width: 0 }}
                         animate={{ width: '60px' }}
                         transition={{ duration: 0.8, delay: 0.2 }}
@@ -688,7 +688,7 @@ export default function EnhancedMemorialPage() {
                         className="h-0.5 bg-gradient-to-l from-transparent via-[#425586]/30 to-[#425586] sm:w-[100px]"
                       />
                     </div>
-                    
+
                     <h2 className="text-xl sm:text-2xl lg:text-3xl font-playfair font-bold text-gray-800 mb-2">
                       A Life Worth Remembering
                     </h2>
@@ -702,11 +702,11 @@ export default function EnhancedMemorialPage() {
                         return yearSpan > 0 ? ` spanning ${yearSpan} beautiful years` : '';
                       })()}
                     </p>
-                    
+
                     {/* Memorial Quote */}
                     <div className="max-w-2xl mx-auto mt-4 sm:mt-6 px-4 sm:px-8">
                       <p className="text-xs sm:text-sm text-gray-500 text-center italic">
-                        "Every moment captured here represents a chapter in a remarkable journey, 
+                        "Every moment captured here represents a chapter in a remarkable journey,
                         a legacy of love, laughter, and memories that will forever inspire those who follow."
                       </p>
                     </div>
@@ -723,18 +723,18 @@ export default function EnhancedMemorialPage() {
                         const isEven = idx % 2 === 0;
                         const eventColor = getEventColor(item.title || '', item.description || '');
                         const eventIcon = getEventIcon(item.title || '', item.description || '');
-                        
+
                         // Use theme colors for connectors
                         const connectorGradient = { from: '#425586', to: '#7B68EE' };
-                        
+
                         return (
                           <motion.div
                             key={item._id || idx}
                             initial={{ opacity: 0, scale: 0.5 }}
                             whileInView={{ opacity: 1, scale: 1 }}
                             viewport={{ once: true, margin: "-50px" }}
-                            transition={{ 
-                              duration: 0.6, 
+                            transition={{
+                              duration: 0.6,
                               delay: idx * 0.15,
                               type: "spring",
                               stiffness: 100
@@ -742,7 +742,7 @@ export default function EnhancedMemorialPage() {
                             className={`relative flex flex-col sm:flex-row items-center ${idx === timelineData.length - 1 ? 'mb-6' : 'mb-8 sm:mb-12'} ${isEven ? 'sm:flex-row' : 'sm:flex-row-reverse'}`}
                           >
                             {/* Content Card */}
-                            <motion.div 
+                            <motion.div
                               className={`w-full sm:w-5/12 ${isEven ? 'sm:text-right sm:pr-4 lg:pr-8' : 'sm:text-left sm:pl-4 lg:pl-8'}`}
                               whileHover={{ x: isEven ? -10 : 10 }}
                               transition={{ type: "spring", stiffness: 300 }}
@@ -766,20 +766,20 @@ export default function EnhancedMemorialPage() {
                                     </div>
                                   </motion.div>
                                 </div>
-                                
+
                                 {/* Memorial Card Content - Compact */}
                                 <div className={`bg-white/80 backdrop-blur-sm rounded-lg p-3 sm:p-4 shadow-md border border-gray-100 hover:shadow-lg transition-all duration-300 ${isEven ? 'sm:ml-auto' : 'sm:mr-auto'} max-w-sm mx-auto sm:mx-0`}>
-                                  
+
                                   {/* Title */}
                                   <h3 className="text-sm sm:text-base font-bold text-gray-800 mb-1 sm:mb-1.5 font-playfair text-center sm:text-left">
                                     {item.title || 'A Cherished Memory'}
                                   </h3>
-                                  
+
                                   {/* Description */}
                                   <p className="text-gray-600 text-xs leading-relaxed italic text-center sm:text-left">
                                     {item.description || item.content || 'A beautiful moment that touched hearts and created lasting memories'}
                                   </p>
-                                  
+
                                   {/* Memorial Tags - Compact */}
                                   <div className={`flex flex-wrap gap-1 sm:gap-1.5 mt-2 sm:mt-3 justify-center sm:${isEven ? 'justify-end' : 'justify-start'}`}>
                                     {item.location && (
@@ -815,7 +815,7 @@ export default function EnhancedMemorialPage() {
                                   viewport={{ once: true }}
                                   transition={{ delay: idx * 0.15 + 0.3, duration: 0.8, ease: "easeInOut" }}
                                   className="absolute top-full left-1/2 transform -translate-x-1/2 w-0.5 h-8 sm:h-12"
-                                  style={{ 
+                                  style={{
                                     background: `linear-gradient(180deg, ${connectorGradient.from} 0%, ${connectorGradient.to} 100%)`,
                                     zIndex: 0,
                                     transformOrigin: 'top'
@@ -829,28 +829,28 @@ export default function EnhancedMemorialPage() {
                                 className="relative z-10"
                               >
                                 {/* Outer dashed circle */}
-                                <div 
+                                <div
                                   className="absolute -inset-2 sm:-inset-4 rounded-full border-2 border-dashed border-[#7B68EE]/30"
                                   style={{
                                     animation: 'rotate 20s linear infinite'
                                   }}
                                 />
-                                
+
                                 {/* Main circle */}
                                 <motion.div
                                   initial={{ scale: 0 }}
                                   whileInView={{ scale: 1 }}
                                   viewport={{ once: true }}
-                                  transition={{ 
+                                  transition={{
                                     delay: idx * 0.15 + 0.1,
                                     type: "spring",
                                     stiffness: 200
                                   }}
-                                  className="w-12 h-12 sm:w-16 sm:h-16 bg-white rounded-full shadow-lg border-2 border-gray-100 flex items-center justify-center relative overflow-hidden group cursor-pointer"
+                                  className="w-12 h-12 sm:w-16 sm:h-16 bg-white rounded-full shadow-lg border-2 border-gray-100 flex items-center justify-center relative overflow-visible group cursor-pointer"
                                 >
                                   {/* Background gradient on hover */}
-                                  <div className={`absolute inset-0 bg-gradient-to-br ${eventColor} opacity-0 group-hover:opacity-10 transition-opacity duration-300`} />
-                                  
+                                  <div className={`absolute inset-0 bg-gradient-to-br ${eventColor} opacity-0 group-hover:opacity-10 transition-opacity duration-300 rounded-full`} />
+
                                   {/* Icon */}
                                   <motion.div
                                     whileHover={{ rotate: 360 }}
@@ -861,6 +861,17 @@ export default function EnhancedMemorialPage() {
                                       {eventIcon}
                                     </div>
                                   </motion.div>
+
+                                  {/* Highlight Star */}
+                                  {item.isHighlight && (
+                                    <motion.div
+                                      animate={{ scale: [1, 1.2, 1] }}
+                                      transition={{ duration: 2, repeat: Infinity }}
+                                      className="absolute -top-0.5 -right-0.5 sm:-top-1 sm:-right-1 bg-yellow-400 rounded-full p-0.5 sm:p-1 shadow-lg z-20"
+                                    >
+                                      <Star className="w-2.5 h-2.5 sm:w-3 sm:h-3 md:w-3.5 md:h-3.5 text-white fill-white" />
+                                    </motion.div>
+                                  )}
                                 </motion.div>
                               </motion.div>
                             </div>
@@ -870,7 +881,7 @@ export default function EnhancedMemorialPage() {
                           </motion.div>
                         );
                       })}
-                    
+
                     {/* End Node */}
                     <motion.div
                       initial={{ opacity: 0, scale: 0 }}
@@ -882,24 +893,24 @@ export default function EnhancedMemorialPage() {
                       <div className="relative">
                         {/* Eternal Light Effect */}
                         <motion.div
-                          animate={{ 
+                          animate={{
                             scale: [1, 1.15, 1],
                             rotate: [0, 180, 360]
                           }}
-                          transition={{ 
+                          transition={{
                             duration: 8,
                             repeat: Infinity,
                             ease: "linear"
                           }}
                           className="absolute -inset-8 bg-gradient-to-r from-[#425586]/20 via-[#7B68EE]/20 to-[#425586]/20 rounded-full blur-2xl"
                         />
-                        
+
                         {/* Memorial Circle */}
                         <motion.div
-                          animate={{ 
+                          animate={{
                             scale: [1, 1.05, 1],
                           }}
-                          transition={{ 
+                          transition={{
                             duration: 3,
                             repeat: Infinity,
                             repeatType: "reverse"
@@ -912,7 +923,7 @@ export default function EnhancedMemorialPage() {
                           </div>
                         </motion.div>
                       </div>
-                      
+
                       {/* Memorial Message */}
                       <motion.div
                         initial={{ opacity: 0, y: 20 }}
@@ -925,7 +936,7 @@ export default function EnhancedMemorialPage() {
                           A Legacy That Lives On
                         </h3>
                         <p className="text-gray-600 italic text-sm leading-relaxed px-4">
-                          Though this timeline has reached its end, the impact of this beautiful life continues 
+                          Though this timeline has reached its end, the impact of this beautiful life continues
                           to ripple through time, touching hearts and inspiring generations to come.
                         </p>
                         <div className="flex items-center justify-center gap-2 mt-4">
@@ -962,17 +973,21 @@ export default function EnhancedMemorialPage() {
                 >
                   {[
                     { icon: TrendingUp, color: 'from-[#425586] to-[#7B68EE]', bgColor: 'from-[#425586]/5 to-[#7B68EE]/5', value: timelineData.length, label: 'Life Events' },
-                    { icon: Zap, color: 'from-[#425586] to-[#7B68EE]', bgColor: 'from-[#425586]/5 to-[#7B68EE]/5', value: (() => {
-                      if (timelineData.length === 0) return 0;
-                      const years = timelineData.map((t: any) => t.year || new Date().getFullYear());
-                      return Math.max(...years) - Math.min(...years);
-                    })(), label: 'Years Covered' },
+                    {
+                      icon: Zap, color: 'from-[#425586] to-[#7B68EE]', bgColor: 'from-[#425586]/5 to-[#7B68EE]/5', value: (() => {
+                        if (timelineData.length === 0) return 0;
+                        const years = timelineData.map((t: any) => t.year || new Date().getFullYear());
+                        return Math.max(...years) - Math.min(...years);
+                      })(), label: 'Years Covered'
+                    },
                     { icon: Target, color: 'from-[#425586] to-[#7B68EE]', bgColor: 'from-[#425586]/5 to-[#7B68EE]/5', value: timelineData.filter((t: any) => t.media && t.media.length > 0).length, label: 'With Media' },
-                    { icon: Trophy, color: 'from-[#425586] to-[#7B68EE]', bgColor: 'from-[#425586]/5 to-[#7B68EE]/5', value: (() => {
-                      if (timelineData.length === 0) return new Date().getFullYear();
-                      const years = timelineData.map((t: any) => t.year || new Date().getFullYear());
-                      return Math.min(...years);
-                    })(), label: 'Journey Start' }
+                    {
+                      icon: Trophy, color: 'from-[#425586] to-[#7B68EE]', bgColor: 'from-[#425586]/5 to-[#7B68EE]/5', value: (() => {
+                        if (timelineData.length === 0) return new Date().getFullYear();
+                        const years = timelineData.map((t: any) => t.year || new Date().getFullYear());
+                        return Math.min(...years);
+                      })(), label: 'Journey Start'
+                    }
                   ].map((stat, idx) => (
                     <motion.div
                       key={idx}
@@ -1016,19 +1031,19 @@ export default function EnhancedMemorialPage() {
 
       case "tab2":
         const videos = galleryData.filter((item: any) => item?.fileType === "video");
-        
+
         // Assign random heights for masonry effect
         const getVideoHeight = (idx: number) => {
           const heights = ['h-64', 'h-72', 'h-80', 'h-96', 'h-56'];
           return heights[idx % heights.length];
         };
-        
+
         return (
           <div className="w-full">
             {videos.length > 0 ? (
               <div className="columns-1 sm:columns-2 lg:columns-3 xl:columns-4 gap-2 sm:gap-3 lg:gap-4 space-y-2 sm:space-y-3 lg:space-y-4">
                 {videos.map((video: any, idx: number) => (
-                  <motion.div 
+                  <motion.div
                     key={video._id || idx}
                     initial={{ opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}
@@ -1036,25 +1051,25 @@ export default function EnhancedMemorialPage() {
                     transition={{ duration: 0.5, delay: idx * 0.05 }}
                     className="break-inside-avoid"
                   >
-                    <div 
+                    <div
                       className="group relative cursor-pointer bg-white rounded-xl sm:rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 hover:scale-[1.02]"
                       onClick={() => openPopup("video", idx)}
                     >
                       <div className={`relative ${getVideoHeight(idx)} bg-gradient-to-br from-gray-100 to-gray-200`}>
-                        <video 
+                        <video
                           src={video.downloadUrl || video.filePath || video.location || video.url}
                           className="w-full h-full object-cover"
                           muted
                           playsInline
                           onMouseEnter={(e) => {
-                            e.currentTarget.play().catch(() => {});
+                            e.currentTarget.play().catch(() => { });
                           }}
                           onMouseLeave={(e) => {
                             e.currentTarget.pause();
                             e.currentTarget.currentTime = 0;
                           }}
                         />
-                        
+
                         {/* Overlay on hover */}
                         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-all duration-300">
                           <div className="absolute inset-0 flex items-center justify-center">
@@ -1065,7 +1080,7 @@ export default function EnhancedMemorialPage() {
                               <Play className="w-5 h-5 sm:w-7 sm:h-7 text-gray-900 ml-1" />
                             </motion.div>
                           </div>
-                          
+
                           {/* Bottom info */}
                           <div className="absolute bottom-0 left-0 right-0 p-2 sm:p-4">
                             <h4 className="text-white font-bold text-xs sm:text-sm truncate">
@@ -1078,7 +1093,7 @@ export default function EnhancedMemorialPage() {
                             )}
                           </div>
                         </div>
-                        
+
                         {/* Duration badge */}
                         {video.duration && (
                           <div className="absolute top-1 sm:top-2 right-1 sm:right-2 bg-black/60 backdrop-blur-sm px-1 sm:px-2 py-0.5 sm:py-1 rounded-md">
@@ -1104,19 +1119,19 @@ export default function EnhancedMemorialPage() {
 
       case "tab3":
         const images = galleryData.filter((item: any) => item?.fileType === "image");
-        
+
         // Assign random heights for masonry effect
         const getImageHeight = (idx: number) => {
           const heights = ['h-48', 'h-64', 'h-72', 'h-56', 'h-80', 'h-60', 'h-96'];
           return heights[idx % heights.length];
         };
-        
+
         return (
           <div className="w-full">
             {images.length > 0 ? (
               <div className="columns-1 sm:columns-2 md:columns-3 lg:columns-4 xl:columns-5 gap-2 sm:gap-3 lg:gap-4 space-y-2 sm:space-y-3 lg:space-y-4">
                 {images.map((img: any, idx: number) => (
-                  <motion.div 
+                  <motion.div
                     key={img._id || idx}
                     initial={{ opacity: 0, scale: 0.9 }}
                     whileInView={{ opacity: 1, scale: 1 }}
@@ -1124,12 +1139,12 @@ export default function EnhancedMemorialPage() {
                     transition={{ duration: 0.4, delay: idx * 0.03 }}
                     className="break-inside-avoid"
                   >
-                    <div 
+                    <div
                       className="group relative cursor-pointer rounded-xl sm:rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 hover:scale-[1.02]"
                       onClick={() => openPopup("image", idx)}
                     >
                       <div className={`relative ${getImageHeight(idx)} bg-gray-100`}>
-                        <img 
+                        <img
                           src={img.downloadUrl || img.filePath || img.location || img.url}
                           alt={img.title || img.fileName || ""}
                           className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
@@ -1138,7 +1153,7 @@ export default function EnhancedMemorialPage() {
                             e.currentTarget.src = 'https://via.placeholder.com/400x300?text=Image+Not+Found';
                           }}
                         />
-                        
+
                         {/* Hover overlay */}
                         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-300">
                           {/* Top actions */}
@@ -1154,7 +1169,7 @@ export default function EnhancedMemorialPage() {
                               <Heart className="w-4 h-4 sm:w-5 sm:h-5 text-gray-700" />
                             </motion.button>
                           </div>
-                          
+
                           {/* Bottom info */}
                           <div className="absolute bottom-0 left-0 right-0 p-2 sm:p-4">
                             <p className="text-white font-bold text-xs sm:text-sm truncate drop-shadow-lg">
@@ -1192,7 +1207,7 @@ export default function EnhancedMemorialPage() {
 
       case "tab4":
         const audios = galleryData.filter((item: any) => item?.fileType === "audio");
-        
+
         return (
           <div className="w-full">
             {audios.length > 0 ? (
@@ -1215,7 +1230,7 @@ export default function EnhancedMemorialPage() {
 
       case "tab5":
         const hasSlideshow = slideshowData && (Array.isArray(slideshowData) ? slideshowData.length > 0 : slideshowData.mediaIds?.length > 0);
-        
+
         return (
           <div className="w-full">
             {!hasSlideshow ? (
@@ -1245,7 +1260,7 @@ export default function EnhancedMemorialPage() {
                     </button>
                   </div>
                 </div>
-                
+
                 <div className="bg-white rounded-xl sm:rounded-2xl shadow-xl overflow-hidden">
                   <SlideShowPreview
                     slideshowData={Array.isArray(slideshowData) ? slideshowData[0] : slideshowData}
@@ -1284,13 +1299,13 @@ export default function EnhancedMemorialPage() {
           <Info className="w-12 h-12 sm:w-16 sm:h-16 text-gray-400 mx-auto mb-4" />
           <p className="text-gray-600 mb-4 sm:mb-6 text-sm sm:text-base lg:text-lg">No profile data available</p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <button 
+            <button
               onClick={() => router.push('/dashboard')}
               className="px-4 sm:px-6 py-2 sm:py-3 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-lg sm:rounded-xl hover:shadow-lg transition-all text-sm sm:text-base"
             >
               Go to Dashboard
             </button>
-            <button 
+            <button
               onClick={() => window.location.reload()}
               className="px-4 sm:px-6 py-2 sm:py-3 bg-gray-200 text-gray-700 rounded-lg sm:rounded-xl hover:bg-gray-300 transition-all text-sm sm:text-base"
             >
@@ -1313,7 +1328,7 @@ export default function EnhancedMemorialPage() {
       linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`,
       email: `mailto:?subject=${encodeURIComponent(shareTitle)}&body=${encodeURIComponent(shareText + '\n\n' + shareUrl)}`,
     };
-    
+
     if (urls[platform]) {
       window.open(urls[platform], '_blank', 'width=600,height=400');
     }
@@ -1334,7 +1349,7 @@ export default function EnhancedMemorialPage() {
   const handleLike = async () => {
     const newLikedState = !isLiked;
     const profileId = profileData?.id || profileData?._id;
-    
+
     // Optimistic update
     setIsLiked(newLikedState);
     setLikeCount(prev => {
@@ -1345,12 +1360,12 @@ export default function EnhancedMemorialPage() {
       }
       return newCount;
     });
-    
+
     try {
       // Save like/unlike to database
       // This would be an API call to toggle like status
       // await appServiceInstance.toggleProfileLike(profileId, newLikedState);
-      
+
       // Store in localStorage as fallback for now
       if (profileId) {
         const likedProfiles = JSON.parse(localStorage.getItem('likedProfiles') || '{}');
@@ -1377,13 +1392,13 @@ export default function EnhancedMemorialPage() {
         toast.error('Unable to add message: Profile not found');
         return;
       }
-      
+
       const newMsg = await memorialMessageService.createMessage({
         profileId,
         name: newMessage.name.trim(),
         message: newMessage.message.trim()
       });
-      
+
       if (newMsg) {
         // Ensure we have the correct message format
         const messageToAdd = {
@@ -1396,7 +1411,7 @@ export default function EnhancedMemorialPage() {
           createdAt: newMsg.createdAt,
           formattedDate: newMsg.formattedDate || 'Just now'
         };
-        
+
         setMemorialMessages([messageToAdd, ...(Array.isArray(memorialMessages) ? memorialMessages : [])]);
         setNewMessage({ name: '', message: '' });
         setShowAddMessage(false);
@@ -1413,7 +1428,7 @@ export default function EnhancedMemorialPage() {
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-blue-50/30">
       {/* Enhanced Navigation */}
       <NavEnhanced className="bg-white shadow-sm" menuColorClass="!text-[#0F1419]" />
-      
+
       {/* Floating Action Bar */}
       <div className={`fixed top-20 sm:top-24 right-2 sm:right-4 lg:right-6 z-40 flex flex-col sm:flex-row items-end sm:items-center gap-2 sm:gap-3 transition-all duration-500 ${scrolled ? 'translate-y-0 opacity-100' : '-translate-y-full opacity-0'}`}>
         {/* View Counter - Hidden on mobile, shown on tablet+ */}
@@ -1421,19 +1436,18 @@ export default function EnhancedMemorialPage() {
           <Eye className="w-4 lg:w-5 h-4 lg:h-5 text-gray-600" />
           <span className="text-xs lg:text-sm font-semibold text-gray-700">{viewCount.toLocaleString()} views</span>
         </div>
-        
+
         {/* Like Button */}
         <button
           onClick={handleLike}
-          className={`hidden bg-white/95 backdrop-blur-sm px-3 lg:px-5 py-2 lg:py-3 rounded-full shadow-xl items-center gap-1 sm:gap-2 transition-all border border-gray-100 hover:scale-105 ${
-            isLiked ? 'text-red-500' : 'text-gray-600 hover:text-red-500'
-          }`}
+          className={`hidden bg-white/95 backdrop-blur-sm px-3 lg:px-5 py-2 lg:py-3 rounded-full shadow-xl items-center gap-1 sm:gap-2 transition-all border border-gray-100 hover:scale-105 ${isLiked ? 'text-red-500' : 'text-gray-600 hover:text-red-500'
+            }`}
         >
           <Heart className={`w-4 lg:w-5 h-4 lg:h-5 ${isLiked ? 'fill-current' : ''}`} />
           <span className="text-xs lg:text-sm font-semibold hidden sm:inline">{likeCount}</span>
           <span className="text-xs font-semibold sm:hidden">{likeCount}</span>
         </button>
-        
+
         {/* Share Button */}
         <div className="relative">
           <button
@@ -1443,7 +1457,7 @@ export default function EnhancedMemorialPage() {
             <Share2 className="w-4 lg:w-5 h-4 lg:h-5" />
             <span className="text-xs lg:text-sm font-semibold hidden sm:inline">Share</span>
           </button>
-          
+
           {showShareMenu && (
             <div className="absolute top-12 sm:top-14 right-0 bg-white rounded-xl shadow-2xl p-2 min-w-[200px] sm:min-w-[220px] animate-fadeIn border border-gray-100">
               <button
@@ -1486,16 +1500,16 @@ export default function EnhancedMemorialPage() {
           )}
         </div>
       </div>
-      
+
       {/* Hero Section with Parallax Effect */}
       <div className="relative pt-16 sm:pt-20">
-        <div 
+        <div
           className="relative h-[400px] sm:h-[450px] md:h-[500px] lg:h-[550px] w-full overflow-hidden bg-gradient-to-b from-[#425586] to-[#2a3654]"
           style={{ transform: `translateY(${scrolled ? '0' : '0'}px)` }}
         >
           {hasBackgroundImages ? (
             <>
-              <img 
+              <img
                 src={profileData.backgroundImages[0]?.downloadUrl}
                 alt="Cover"
                 className="w-full h-full object-cover opacity-90"
@@ -1512,7 +1526,7 @@ export default function EnhancedMemorialPage() {
               </div>
             </div>
           )}
-          
+
           {/* Profile Section Overlay */}
           <div className="absolute bottom-0 left-0 right-0 p-4 sm:p-6 lg:p-8">
             <div className="max-w-7xl mx-auto">
@@ -1522,7 +1536,7 @@ export default function EnhancedMemorialPage() {
                   <div className="absolute -inset-1 bg-gradient-to-r from-[#425586] to-[#7B68EE] rounded-full blur opacity-75 group-hover:opacity-100 transition duration-1000 group-hover:duration-200"></div>
                   <div className="relative w-24 h-24 sm:w-32 sm:h-32 md:w-36 md:h-36 lg:w-44 lg:h-44 rounded-full border-2 sm:border-4 border-white shadow-2xl overflow-hidden bg-white">
                     {(profileData?.profileImage?.downloadUrl || profileData?.profile?.avatar) ? (
-                      <img 
+                      <img
                         src={profileData?.profileImage?.downloadUrl || profileData?.profile?.avatar}
                         alt={profileData?.name}
                         className="w-full h-full object-cover"
@@ -1536,7 +1550,7 @@ export default function EnhancedMemorialPage() {
                     )}
                   </div>
                 </div>
-                
+
                 {/* Profile Info */}
                 <div className="text-center sm:text-left flex-1">
                   <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-bold text-white mb-2 sm:mb-3 drop-shadow-2xl">
@@ -1547,10 +1561,10 @@ export default function EnhancedMemorialPage() {
                       <div className="flex items-center gap-2">
                         <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6" />
                         <p className="text-center sm:text-left">
-                          {new Date(profileData.dateOfBirth).toLocaleDateString('en-US', { 
-                            month: 'long', 
-                            day: 'numeric', 
-                            year: 'numeric' 
+                          {new Date(profileData.dateOfBirth).toLocaleDateString('en-US', {
+                            month: 'long',
+                            day: 'numeric',
+                            year: 'numeric'
                           })} - {profileData?.dateOfDeath ? new Date(profileData.dateOfDeath).toLocaleDateString('en-US', {
                             month: 'long',
                             day: 'numeric',
@@ -1568,7 +1582,7 @@ export default function EnhancedMemorialPage() {
                   )}
                 </div>
               </div>
-              
+
               {/* Stats Bar */}
               <div className="flex flex-wrap items-center gap-2 sm:gap-4 lg:gap-6 mt-4 sm:mt-6 justify-center sm:justify-start">
                 <div className="flex items-center gap-1 sm:gap-2 bg-white/20 backdrop-blur-sm px-2 sm:px-3 lg:px-4 py-1 sm:py-2 rounded-full">
@@ -1604,7 +1618,7 @@ export default function EnhancedMemorialPage() {
                 <p className="text-gray-600 leading-relaxed text-sm sm:text-base">
                   {profileData?.description || profileData?.profile?.bio || 'No description available'}
                 </p>
-                
+
                 {profileData?.dateOfBirth && (
                   <div className="mt-4 sm:mt-6 space-y-2 sm:space-y-3">
                     <div className="flex items-center gap-2 sm:gap-3">
@@ -1620,17 +1634,17 @@ export default function EnhancedMemorialPage() {
                   </div>
                 )}
               </div>
-              
+
               {/* Memorial & Obituary Formats Card */}
               {/* <div className="bg-white rounded-2xl shadow-xl p-6"> */}
-                {/* <h3 className="text-xl font-bold mb-4 text-[#425586] flex items-center gap-2">
+              {/* <h3 className="text-xl font-bold mb-4 text-[#425586] flex items-center gap-2">
                   <FileText className="w-5 h-5" />
                   Memorial Formats
                 </h3> */}
-                {/* <p className="text-gray-600 text-sm mb-4">Choose a format to view your memorial</p> */}
-                {/* <div className="space-y-3"> */}
-                  {/* Trifold */}
-                  {/* <a
+              {/* <p className="text-gray-600 text-sm mb-4">Choose a format to view your memorial</p> */}
+              {/* <div className="space-y-3"> */}
+              {/* Trifold */}
+              {/* <a
                     href="/my-preview/obituary?type=trifold"
                     className="group flex items-center gap-3 p-3 rounded-lg bg-gray-50 hover:bg-gradient-to-r hover:from-blue-50 hover:to-indigo-50 transition-all duration-300 hover:shadow-md"
                   >
@@ -1643,9 +1657,9 @@ export default function EnhancedMemorialPage() {
                     </div>
                     <MoveRight className="w-4 h-4 text-gray-400 group-hover:text-blue-600 group-hover:translate-x-1 transition-all" />
                   </a> */}
-                  
-                  {/* Booklet */}
-                  {/* <a
+
+              {/* Booklet */}
+              {/* <a
                     href="/my-preview/obituary?type=booklet"
                     className="group flex items-center gap-3 p-3 rounded-lg bg-gray-50 hover:bg-gradient-to-r hover:from-green-50 hover:to-teal-50 transition-all duration-300 hover:shadow-md"
                   >
@@ -1658,9 +1672,9 @@ export default function EnhancedMemorialPage() {
                     </div>
                     <MoveRight className="w-4 h-4 text-gray-400 group-hover:text-green-600 group-hover:translate-x-1 transition-all" />
                   </a> */}
-                  
-                  {/* Video - Show only if user has video recording feature */}
-                  {/* {userPlan?.features?.videoRecording && (
+
+              {/* Video - Show only if user has video recording feature */}
+              {/* {userPlan?.features?.videoRecording && (
                     <a
                       href="/my-preview/obituary?type=video"
                       className="group flex items-center gap-3 p-3 rounded-lg bg-gray-50 hover:bg-gradient-to-r hover:from-red-50 hover:to-pink-50 transition-all duration-300 hover:shadow-md"
@@ -1675,9 +1689,9 @@ export default function EnhancedMemorialPage() {
                       <MoveRight className="w-4 h-4 text-gray-400 group-hover:text-red-600 group-hover:translate-x-1 transition-all" />
                     </a>
                   )} */}
-                  
-                  {/* Audio - Show only if user has voice recording feature */}
-                  {/* {userPlan?.features?.voiceRecording && (
+
+              {/* Audio - Show only if user has voice recording feature */}
+              {/* {userPlan?.features?.voiceRecording && (
                     <a
                       href="/my-preview/obituary?type=audio"
                       className="group flex items-center gap-3 p-3 rounded-lg bg-gray-50 hover:bg-gradient-to-r hover:from-purple-50 hover:to-violet-50 transition-all duration-300 hover:shadow-md"
@@ -1692,7 +1706,7 @@ export default function EnhancedMemorialPage() {
                     <MoveRight className="w-4 h-4 text-gray-400 group-hover:text-purple-600 group-hover:translate-x-1 transition-all" />
                   </a>
                   )} */}
-                {/* </div> */}
+              {/* </div> */}
               {/* </div> */}
 
               <div className="bg-white rounded-xl sm:rounded-2xl shadow-xl p-4 sm:p-6">
@@ -1750,11 +1764,11 @@ export default function EnhancedMemorialPage() {
                   <QrCode className="w-4 sm:w-5 h-4 sm:h-5" />
                   Share This Profile
                 </h3>
-                
+
                 <div className="flex flex-col items-center space-y-3 sm:space-y-4">
                   <div className="bg-gray-100 p-3 sm:p-4 rounded-lg">
                     <div className="qr-code">
-                      <QRCode 
+                      <QRCode
                         value={shareUrl}
                         size={100}
                         style={{ height: "auto", maxWidth: "100%", width: "100%" }}
@@ -1764,9 +1778,9 @@ export default function EnhancedMemorialPage() {
                       />
                     </div>
                   </div>
-                  
+
                   <div className="flex gap-2 w-full">
-                    <button 
+                    <button
                       onClick={() => {
                         // Create a temporary canvas to download the QR code
                         const canvas = document.createElement('canvas');
@@ -1793,7 +1807,7 @@ export default function EnhancedMemorialPage() {
                       Download
                     </button>
                   </div>
-                  
+
                   <p className="text-xs text-gray-500 text-center">
                     Share this QR code to let others easily access this profile page
                   </p>
@@ -1812,11 +1826,10 @@ export default function EnhancedMemorialPage() {
                     <button
                       key={tab.id}
                       onClick={() => setActiveTab(tab.id)}
-                      className={`group px-3 sm:px-4 lg:px-6 py-2 sm:py-3 rounded-lg sm:rounded-xl font-semibold transition-all duration-300 flex items-center gap-1 sm:gap-2 text-xs sm:text-sm ${
-                        activeTab === tab.id
+                      className={`group px-3 sm:px-4 lg:px-6 py-2 sm:py-3 rounded-lg sm:rounded-xl font-semibold transition-all duration-300 flex items-center gap-1 sm:gap-2 text-xs sm:text-sm ${activeTab === tab.id
                           ? `bg-gradient-to-r ${tab.color} text-white shadow-lg scale-105`
                           : 'bg-gray-100 text-gray-600 hover:bg-gray-200 hover:scale-105'
-                      }`}
+                        }`}
                     >
                       <span className={`transition-transform duration-300 ${activeTab === tab.id ? 'scale-110' : 'group-hover:scale-110'}`}>
                         {tab.icon}
@@ -1851,7 +1864,7 @@ export default function EnhancedMemorialPage() {
               Memorial Messages
               <span className="text-sm sm:text-base lg:text-lg font-normal text-gray-600">({Array.isArray(memorialMessages) ? memorialMessages.length : 0})</span>
             </h2>
-            <button 
+            <button
               onClick={() => setShowAddMessage(true)}
               className="px-4 sm:px-6 py-2 sm:py-3 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-lg sm:rounded-xl hover:shadow-lg transition-all flex items-center gap-2 text-sm sm:text-base"
             >
@@ -1859,7 +1872,7 @@ export default function EnhancedMemorialPage() {
               Leave a Message
             </button>
           </div>
-          
+
           <div className="space-y-3 sm:space-y-4">
             {(Array.isArray(memorialMessages) ? memorialMessages : []).slice(0, 3).map((msg) => (
               <div key={msg._id} className="border-l-4 border-[#425586] pl-4 sm:pl-6 py-3 sm:py-4 hover:bg-gray-50 transition-colors rounded-r-xl">
@@ -1870,10 +1883,10 @@ export default function EnhancedMemorialPage() {
                 <p className="text-gray-600 leading-relaxed text-sm sm:text-base">{msg.message}</p>
               </div>
             ))}
-            
+
             {Array.isArray(memorialMessages) && memorialMessages.length > 3 && (
               <div className="text-center py-4 sm:py-6">
-                <button 
+                <button
                   onClick={() => setShowAllMessages(true)}
                   className="text-[#425586] hover:text-[#7B68EE] font-semibold text-base sm:text-lg transition-colors"
                 >
@@ -1881,7 +1894,7 @@ export default function EnhancedMemorialPage() {
                 </button>
               </div>
             )}
-            
+
             {(!Array.isArray(memorialMessages) || memorialMessages.length === 0) && (
               <div className="text-center py-8 sm:py-12 text-gray-500">
                 <MessageCircle className="w-12 h-12 sm:w-16 sm:h-16 mx-auto mb-3 sm:mb-4 text-gray-300" />
@@ -1916,7 +1929,7 @@ export default function EnhancedMemorialPage() {
                 <X className="w-5 h-5 sm:w-6 sm:h-6" />
               </button>
             </div>
-            
+
             <div className="space-y-4 sm:space-y-5">
               <div>
                 <label className="block text-sm font-semibold text-gray-700 mb-2">Your Name</label>
@@ -1928,7 +1941,7 @@ export default function EnhancedMemorialPage() {
                   placeholder="Enter your name"
                 />
               </div>
-              
+
               <div>
                 <label className="block text-sm font-semibold text-gray-700 mb-2">Your Message</label>
                 <textarea
@@ -1938,7 +1951,7 @@ export default function EnhancedMemorialPage() {
                   placeholder="Share your memories and thoughts..."
                 />
               </div>
-              
+
               <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
                 <button
                   onClick={() => setShowAddMessage(false)}
@@ -1968,7 +1981,7 @@ export default function EnhancedMemorialPage() {
                 <X className="w-5 h-5 sm:w-6 sm:h-6" />
               </button>
             </div>
-            
+
             <div className="flex-1 overflow-y-auto">
               <div className="space-y-3 sm:space-y-4 pr-1 sm:pr-2">
                 {(Array.isArray(memorialMessages) ? memorialMessages : []).map((msg) => (
@@ -1982,7 +1995,7 @@ export default function EnhancedMemorialPage() {
                 ))}
               </div>
             </div>
-            
+
             <div className="mt-4 sm:mt-6 pt-4 sm:pt-6 border-t">
               <button
                 onClick={() => {
@@ -2023,34 +2036,34 @@ export default function EnhancedMemorialPage() {
                 </button>
               </div>
             </div>
-            
+
             {/* Main Content */}
             <div className="flex-1 flex items-center justify-center px-2 sm:px-4 py-16 sm:py-20 lg:py-24">
               {popupState.mediaType === "image" ? (
                 <div className="relative max-w-full max-h-full">
-                  <img 
-                    src={popupState.mediaItems[popupState.initialIndex]?.downloadUrl || 
-                         popupState.mediaItems[popupState.initialIndex]?.filePath ||
-                         popupState.mediaItems[popupState.initialIndex]?.location || 
-                         popupState.mediaItems[popupState.initialIndex]?.url}
+                  <img
+                    src={popupState.mediaItems[popupState.initialIndex]?.downloadUrl ||
+                      popupState.mediaItems[popupState.initialIndex]?.filePath ||
+                      popupState.mediaItems[popupState.initialIndex]?.location ||
+                      popupState.mediaItems[popupState.initialIndex]?.url}
                     alt={popupState.mediaItems[popupState.initialIndex]?.title || ''}
                     className="max-w-full max-h-[70vh] sm:max-h-[80vh] w-auto h-auto object-contain rounded-xl sm:rounded-2xl"
                   />
                 </div>
               ) : (
                 <div className="relative w-full max-w-4xl">
-                  <video 
-                    src={popupState.mediaItems[popupState.initialIndex]?.downloadUrl || 
-                         popupState.mediaItems[popupState.initialIndex]?.filePath ||
-                         popupState.mediaItems[popupState.initialIndex]?.location || 
-                         popupState.mediaItems[popupState.initialIndex]?.url}
+                  <video
+                    src={popupState.mediaItems[popupState.initialIndex]?.downloadUrl ||
+                      popupState.mediaItems[popupState.initialIndex]?.filePath ||
+                      popupState.mediaItems[popupState.initialIndex]?.location ||
+                      popupState.mediaItems[popupState.initialIndex]?.url}
                     controls
                     autoPlay
                     className="w-full max-h-[70vh] sm:max-h-[80vh] rounded-xl sm:rounded-2xl"
                   />
                 </div>
               )}
-              
+
               {/* Navigation Arrows */}
               {popupState.mediaItems.length > 1 && (
                 <>
@@ -2077,7 +2090,7 @@ export default function EnhancedMemorialPage() {
                 </>
               )}
             </div>
-            
+
             {/* Bottom Controls */}
             <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-3 sm:p-4 lg:p-6">
               <div className="max-w-7xl mx-auto">
@@ -2090,9 +2103,8 @@ export default function EnhancedMemorialPage() {
                           e.stopPropagation();
                           setPopupState(prev => ({ ...prev, initialIndex: idx }));
                         }}
-                        className={`transition-all ${
-                          idx === popupState.initialIndex ? 'w-6 sm:w-8 lg:w-10 h-1 sm:h-1.5 lg:h-2 bg-white' : 'w-1.5 sm:w-2 h-1 sm:h-1.5 lg:h-2 bg-white/50 hover:bg-white/70'
-                        } rounded-full`}
+                        className={`transition-all ${idx === popupState.initialIndex ? 'w-6 sm:w-8 lg:w-10 h-1 sm:h-1.5 lg:h-2 bg-white' : 'w-1.5 sm:w-2 h-1 sm:h-1.5 lg:h-2 bg-white/50 hover:bg-white/70'
+                          } rounded-full`}
                       />
                     ))}
                   </div>
@@ -2136,10 +2148,10 @@ export default function EnhancedMemorialPage() {
                 <X className="w-5 h-5 sm:w-6 sm:h-6" />
               </button>
             </div>
-            
+
             <div className="bg-gray-100 p-4 sm:p-6 lg:p-8 rounded-lg flex items-center justify-center mb-3 sm:mb-4">
               <div className="qr-code">
-                <QRCode 
+                <QRCode
                   value={shareUrl}
                   size={100}
                   style={{ height: "auto", maxWidth: "100%", width: "100%" }}
@@ -2149,11 +2161,11 @@ export default function EnhancedMemorialPage() {
                 />
               </div>
             </div>
-            
+
             <p className="text-center text-gray-600 mb-3 sm:mb-4 text-sm sm:text-base">Scan this QR code to view your profile</p>
-            
+
             <div className="flex gap-2">
-              <button 
+              <button
                 onClick={() => {
                   // Create a temporary canvas to download the QR code
                   const canvas = document.createElement('canvas');

@@ -85,7 +85,9 @@ const Footer = () => {
                />
                <div>
                   <div className="text-sm font-medium text-gray-900">{userInfo.name}</div>
-                  <div className="text-xs text-gray-600 capitalize">{userInfo.role?.replace('_', ' ')}</div>
+                  <div className="text-xs text-gray-600 capitalize">
+                     {(typeof userInfo.role === 'string' ? userInfo.role : (userInfo.role as any)?.name || 'User').replace('_', ' ')}
+                  </div>
                </div>
             </div>
             <button
@@ -100,13 +102,13 @@ const Footer = () => {
 
    const SocialLinks = () => {
       if (!data?.section1?.socialMedia?.length) return null;
-      
+
       return (
          <div className="flex gap-2">
             {data.section1.socialMedia.map((item: any, idx: number) => {
                const IconComponent = socialIcons[item.platform as keyof typeof socialIcons];
                if (!IconComponent) return null;
-               
+
                return (
                   <button
                      key={idx}
@@ -126,7 +128,7 @@ const Footer = () => {
          <div className="max-w-6xl mx-auto px-5 py-6">
             <div className="flex flex-col md:flex-row items-center justify-between gap-6 md:gap-8">
                <UserSection />
-               
+
                <Link href="/" className="flex-shrink-0">
                   <Image
                      src="/img/logo.png"
@@ -136,15 +138,15 @@ const Footer = () => {
                      className="w-20 h-20 hover:opacity-90 transition-opacity"
                   />
                </Link>
-               
+
                <SocialLinks />
             </div>
-            
+
             <div className="mt-6 pt-4 border-t border-gray-200 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-gray-600">
                <span className="text-center md:text-left">
                   {data?.section3?.copyrightText || 'Copyright © 2025. mylifeismyStory'}
                </span>
-               
+
                <div className="flex items-center gap-4">
                   <Link href="/privacy-policy" className="hover:text-[#425586] transition-colors">
                      Privacy Policy
@@ -154,7 +156,7 @@ const Footer = () => {
                      Terms & Conditions
                   </Link>
                </div>
-               
+
                <span className="text-center md:text-right">
                   {data?.section3?.additionalText || 'Obituary Services'}
                </span>

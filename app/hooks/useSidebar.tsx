@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect, useCallback, useMemo } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useAppDispatch, useAppSelector } from "@/app/store/hooks";
 import { getUserInfoData, getUserPlan } from "@/app/store/reducers/life.selector";
@@ -7,7 +7,7 @@ import { setRole, setUserInfo } from "@/app/store/reducers/life.reducer";
 import { toast } from "sonner";
 import Cookies from "js-cookie";
 import appServiceInstance from "@/app/services/AppServices";
-import { clearAuthData, getSidebarItemsByRole, handleRouteRedirection } from "../helper/sidebar.helper";
+import { clearAuthData, getSidebarItemsByRole, handleRouteRedirection, getDefaultRouteForRole } from "../helper/sidebar.helper";
 
 
 export const useSidebar = (setShowLogoutDialog: (show: boolean) => void) => {
@@ -37,7 +37,7 @@ export const useSidebar = (setShowLogoutDialog: (show: boolean) => void) => {
   // Update active section based on current pathname
   useEffect(() => {
     if (!state.isHydrated) return;
-    
+
     // Map pathnames to sidebar sections
     const pathToSection: Record<string, { section: string; subSection?: string }> = {
       '/dashboard': { section: 'dashboard' },
@@ -48,11 +48,14 @@ export const useSidebar = (setShowLogoutDialog: (show: boolean) => void) => {
       '/plans': { section: 'plans' },
       '/user-transactions': { section: 'trancations' },
       '/support-tickets': { section: 'support-tickets' },
+      '/vault': { section: 'vault' },
       '/obituary/trifold': { section: 'obituary', subSection: 'trifold-obituary' },
       '/obituary/booklet': { section: 'obituary', subSection: 'booklet' },
       '/obituary/voice': { section: 'obituary', subSection: 'voice-obituary' },
       '/obituary/video': { section: 'obituary', subSection: 'video-obituary' },
-      '/trusted-contacts': { section: 'settings', subSection: 'contacts' },
+      '/trusted-contacts': { section: 'trustee', subSection: 'trusted_contacts' },
+      '/legacy-creators': { section: 'trustee', subSection: 'legacy_creators' },
+      '/request': { section: 'trustee', subSection: 'requests' },
       '/update-password': { section: 'settings', subSection: 'password' },
       // Admin routes
       '/content-manage': { section: 'content' },
@@ -61,11 +64,12 @@ export const useSidebar = (setShowLogoutDialog: (show: boolean) => void) => {
       '/manage-plan': { section: 'mangae-plan' },
       '/all-transactions': { section: 'allTransaction' },
       '/reports': { section: 'reports' },
-      // Trusted contact routes
-      '/legacy-creators': { section: 'legacy_creator' },
-      '/request': { section: 'request' },
+      '/manage-subadmins': { section: 'manage-subadmins' },
+      // Financial advisors routes
+      '/financial-advisors': { section: 'financial-advisors', subSection: 'financial-advisors-list' },
+      '/financial-advisor-requests': { section: 'financial-advisors', subSection: 'financial-advisor-requests' },
     };
-    
+
     const mapping = pathToSection[pathname];
     if (mapping) {
       setState(prev => ({
@@ -80,9 +84,21 @@ export const useSidebar = (setShowLogoutDialog: (show: boolean) => void) => {
   const displayItems = useMemo(() => {
     console.log("User plan:", userPlan);
     console.log("Has active plan:", hasActivePlan);
-    console.log("User role:", userInfo?.role);
-    return getSidebarItemsByRole(userInfo?.role, userPlan?.name, hasActivePlan);
-  }, [userInfo?.role, userPlan, hasActivePlan]);
+    const userRoleStr = typeof userInfo?.role === 'string' ? userInfo?.role : userInfo?.role?.name;
+
+    // Combine role-based permissions and direct user permissions
+    const rolePermissions = (userInfo?.role as any)?.permissions || [];
+    const directPermissions = userInfo?.permissions || [];
+
+    // For sub-admins, we prioritize direct permissions (assigned via UI)
+    // over role permissions (defaults from seeder) to ensure granular control.
+    const normalizedRole = userRoleStr?.toLowerCase();
+    const isSubAdmin = normalizedRole === "sub_admin" || normalizedRole === "subadmin";
+
+    const allPermissions = isSubAdmin ? directPermissions : [...rolePermissions, ...directPermissions];
+
+    return getSidebarItemsByRole(userRoleStr, userPlan?.name, hasActivePlan, allPermissions);
+  }, [userInfo?.role, userPlan, hasActivePlan, userInfo?.permissions]);
 
   // Update state helper
   const updateState = useCallback((updates: Partial<SidebarState>) => {
@@ -166,34 +182,96 @@ export const useSidebar = (setShowLogoutDialog: (show: boolean) => void) => {
     if (!state.isHydrated) return;
 
     // Pages that are always accessible even without a plan
-    const alwaysAccessiblePages = ['/dashboard', '/request', '/legacy-creators', '/profile-settings', '/plans', '/trusted-contacts', '/update-password', '/user-transactions', '/support-tickets'];
-    
+    const alwaysAccessiblePages = ['/dashboard', '/request', '/legacy-creators', '/profile-settings', '/plans', '/trusted-contacts', '/update-password', '/user-transactions', '/support-tickets', '/vault', '/financial-advisors', '/financial-advisor-requests', '/invite-financial-advisor'];
+
     // Check if the current pathname matches any always accessible route (including dynamic routes)
-    const isAlwaysAccessible = alwaysAccessiblePages.some(route => 
+    const isAlwaysAccessible = alwaysAccessiblePages.some(route =>
       pathname === route || pathname.startsWith(`${route}/`)
     );
-    
-    if (userInfo?.role === "legacy_creator" && !hasActivePlan && !isAlwaysAccessible) {
+
+    const currentUserRole = typeof userInfo?.role === 'string' ? userInfo?.role : userInfo?.role?.name;
+    const normalizedRole = currentUserRole?.toLowerCase();
+
+    if (normalizedRole === "legacy_creator" && !hasActivePlan && !isAlwaysAccessible) {
       console.log("Redirecting to plans - no active plan");
-      // Disable plans redirection for local development
-      if (process.env.NODE_ENV === 'development') {
-        console.log("Plans redirection disabled for local development");
-        return;
+      if (process.env.NODE_ENV !== 'development') {
+        router.push('/plans');
+        toast.info('Please upgrade your plan to access this feature.');
       }
-      router.push('/plans');
-      console.log("Redirecting to plans - no active plan");
-      toast.info('Please upgrade your plan to access this feature.');
     }
 
-    handleRouteRedirection(pathname, userInfo?.role, router);
-    
-    // Additional redirect logic for dashboard access
-    if (pathname === "/dashboard" && userInfo?.role === "trusted_contact") {
+    handleRouteRedirection(pathname, currentUserRole, router, userInfo?.permissions || []);
+
+    const isAdmin = normalizedRole === "admin" || normalizedRole === "sub_admin" || normalizedRole === "subadmin";
+    if (pathname === "/dashboard" && normalizedRole === "trusted_contact") {
       router.push("/legacy-creators");
-    } else if (pathname === "/dashboard" && userInfo?.role === "admin") {
-      router.push("/content-manage");
+    } else if ((pathname === "/dashboard" || pathname === "/admin") && isAdmin) {
+      // For admins/subadmins, redirect to their default permitted route
+      const defaultRoute = getDefaultRouteForRole(currentUserRole, userInfo?.permissions || []);
+      router.push(defaultRoute);
     }
-  }, [pathname, userInfo?.role, router, state.isHydrated, hasActivePlan]);
+  }, [pathname, userInfo?.role, userInfo?.permissions, router, state.isHydrated, hasActivePlan]);
+
+  // Memoize the user role string to avoid unnecessary effect triggers
+  const userRoleStr = useMemo(() => {
+    return typeof userInfo?.role === 'string' ? userInfo?.role : userInfo?.role?.name;
+  }, [userInfo?.role]);
+
+  // Track last sync to prevent loops
+  const lastSyncRef = useRef<{ path: string; dataHash: string | null }>({
+    path: '',
+    dataHash: null
+  });
+
+  // Synchronize permissions and role info on navigation (especially for sub-admins)
+  useEffect(() => {
+    const normalizedRole = userRoleStr?.toLowerCase();
+    if (!state.isHydrated || !userInfo || (normalizedRole !== "sub_admin" && normalizedRole !== "subadmin")) return;
+
+    // Prevent syncing if we just synced this specific pathname and data combo
+    const currentDataHash = JSON.stringify(userInfo?.permissions || []);
+    if (lastSyncRef.current.path === pathname && lastSyncRef.current.dataHash === currentDataHash) {
+      return;
+    }
+
+    const syncUserData = async () => {
+      try {
+        console.log("Checking for sub-admin data updates...");
+        const response = await appServiceInstance.getUserInfo();
+        if (response?.status === 200) {
+          const latestData = response.data?.data;
+
+          // Compare only relevant fields to determine if update is needed
+          const latestPermissions = latestData?.permissions || [];
+          const currentPermissions = userInfo?.permissions || [];
+
+          const hasPermissionsChanged = JSON.stringify(latestPermissions) !== JSON.stringify(currentPermissions);
+          const hasNameChanged = latestData?.name !== userInfo?.name;
+          const hasEmailChanged = latestData?.email !== userInfo?.email;
+
+          // Update ref regardless of whether we dispatch, to mark this path as checked
+          lastSyncRef.current = {
+            path: pathname,
+            dataHash: JSON.stringify(latestPermissions)
+          };
+
+          if (hasPermissionsChanged || hasNameChanged || hasEmailChanged) {
+            console.log("Sub-admin data changed, updating state");
+            dispatch(setUserInfo(latestData));
+
+            const nextRoleName = typeof latestData?.role === 'string' ? latestData.role : latestData?.role?.name;
+            if (nextRoleName && nextRoleName !== userRoleStr) {
+              dispatch(setRole(nextRoleName));
+            }
+          }
+        }
+      } catch (error) {
+        console.error("Failed to sync sub-admin data:", error);
+      }
+    };
+
+    syncUserData();
+  }, [pathname, state.isHydrated, userRoleStr, userInfo?.permissions, userInfo?.name, userInfo?.email]);
 
   // Ensure expanded on small screens
   useEffect(() => {

@@ -73,7 +73,7 @@ const Nav = ({ profileData, loading, login = true }: { profileData?: any, loadin
                       {userInfo?.name?.toUpperCase() ?? 'User'}
                     </div>
                     <div className="text-xs text-gray-500 line-clamp-1 max-w-[145px] leading-tight break-words">
-                      {userInfo.role || userInfo?.role?.name}
+                      {typeof userInfo.role === 'string' ? userInfo.role : (userInfo.role as any)?.name}
                     </div>
                   </div>
                 </div>
@@ -128,7 +128,7 @@ const Nav = ({ profileData, loading, login = true }: { profileData?: any, loadin
                           {userInfo?.name?.toUpperCase() ?? 'USER'}
                         </div>
                         <div className="text-xs text-gray-500 line-clamp-1 max-w-[145px] leading-tight break-words">
-                          {userInfo?.role || userInfo?.role?.name}
+                          {typeof userInfo.role === 'string' ? userInfo.role : (userInfo.role as any)?.name}
                         </div>
                       </div>
                     </div>

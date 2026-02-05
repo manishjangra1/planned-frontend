@@ -91,7 +91,13 @@ const AlertDialog = ({
                     <Button
                         variant='danger'
                         className='flex-1 bg-red-600 hover:bg-red-700 text-white flex items-center justify-center gap-2'
-                        onClick={handleConfirm}
+                        onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            if (!isLoading) {
+                                handleConfirm();
+                            }
+                        }}
                         isLoading={isLoading}
                         disabled={isLoading}
                     >

@@ -512,7 +512,7 @@ export default function ComplianceDashboardPage() {
           {/* Financial Insights */}
           <SectionHeader title="Financial Activity" icon={CreditCard} />
           <Grid container spacing={4} mb={8}>
-            <Grid size={{ xs: 12, md: 5 }}>
+            <Grid size={{ xs: 12, lg: 4 }}>
               <Paper elevation={0} sx={{ p: 4, borderRadius: '24px', border: '1px solid', borderColor: 'divider', height: '100%' }}>
                 <Typography variant="h6" fontWeight={700} mb={4}>Revenue Distribution</Typography>
                 {revenueChart && (
@@ -525,7 +525,7 @@ export default function ComplianceDashboardPage() {
                 )}
               </Paper>
             </Grid>
-            <Grid size={{ xs: 12, md: 7 }}>
+            <Grid size={{ xs: 12, lg: 4 }}>
               <Paper elevation={0} sx={{ p: 4, borderRadius: '24px', border: '1px solid', borderColor: 'divider', height: '100%' }}>
                 <Typography variant="h6" fontWeight={700} mb={4}>Transaction Performance</Typography>
                 {transactionSummaryChart && (
@@ -536,6 +536,68 @@ export default function ComplianceDashboardPage() {
                     height={350}
                   />
                 )}
+              </Paper>
+            </Grid>
+            {/* Detailed System Activity Column */}
+            <Grid size={{ xs: 12, lg: 4 }}>
+              <Paper elevation={0} sx={{ p: 4, borderRadius: '24px', border: '1px solid', borderColor: 'divider', height: '100%', display: 'flex', flexDirection: 'column' }}>
+                <Typography variant="h6" fontWeight={700} mb={4}>Detailed System Activity</Typography>
+                <Box sx={{ flex: 1, overflowY: 'auto', mb: 0, maxHeight: '350px' }}>
+                  {!data?.systemLogs || data.systemLogs.length === 0 ? (
+                    <Box display="flex" flexDirection="column" alignItems="center" justifyContent="center" height="100%" color="text.secondary">
+                      <Activity size={48} strokeWidth={1} style={{ opacity: 0.2 }} />
+                      <Typography mt={1}>No system activity logs</Typography>
+                    </Box>
+                  ) : (
+                    <Box display="flex" flexDirection="column" gap={2}>
+                      {data.systemLogs.map((log) => (
+                        <Box
+                          key={log._id}
+                          sx={{
+                            p: 2,
+                            borderRadius: '16px',
+                            border: '1px solid',
+                            borderColor: 'divider',
+                            display: 'flex',
+                            gap: 2,
+                            '&:hover': { bgcolor: '#F8FAFC' }
+                          }}
+                        >
+                          <Box sx={{ mt: 0.5 }}>
+                            <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: '#10B981' }} />
+                          </Box>
+                          <Box sx={{ flex: 1 }}>
+                            <Box display="flex" justifyContent="space-between">
+                              <Typography variant="body2" fontWeight={700}>{log.actionType}</Typography>
+                              <Typography variant="caption" color="text.secondary">
+                                {new Date(log.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                              </Typography>
+                            </Box>
+                            <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.5 }}>
+                              {log.userName || 'System'} • {log.logType}
+                            </Typography>
+                            {log.metadata && Object.keys(log.metadata).length > 0 && (
+                              <Box sx={{ mt: 0.5, p: 1, bgcolor: '#f1f5f9', borderRadius: 1, fontSize: '0.75rem', color: '#475569', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 1 }}>
+                                {Object.entries(log.metadata).map(([key, value]) => {
+                                  if (key === 'status' || key === 'relationship') return null;
+                                  let displayKey = key;
+                                  if (key === 'targetUser' || key === 'targetUserEmail') displayKey = 'Target';
+                                  else displayKey = key.replace(/([A-Z])/g, ' $1').toLowerCase();
+
+                                  return (
+                                    <div key={key} style={{ wordBreak: 'break-all' }}>
+                                      <strong>{displayKey}:</strong> {String(value)}
+                                    </div>
+                                  );
+                                })}
+                              </Box>
+                            )}
+                          </Box>
+                        </Box>
+                      ))}
+                    </Box>
+                  )}
+                </Box>
               </Paper>
             </Grid>
           </Grid>
@@ -658,6 +720,7 @@ export default function ComplianceDashboardPage() {
                             <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.5 }}>
                               {log.userName || 'System'} • {log.logType}
                             </Typography>
+
                           </Box>
                         </Box>
                       ))}
@@ -677,6 +740,7 @@ export default function ComplianceDashboardPage() {
                 )}
               </Paper>
             </Grid>
+
           </Grid>
 
           {/* Legal Pages Table */}

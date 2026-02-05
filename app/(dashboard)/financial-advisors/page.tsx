@@ -19,6 +19,7 @@ import {
   useLegalFinancialInfo,
 } from '@/app/hooks/useVaultData';
 import { getVaultField } from '@/app/utils/vaultDisplayHelper';
+import FinancialAdvisorGuidance from '@/app/components/trusted/FinancialAdvisorGuidance';
 
 interface FinancialAdvisor {
   id: string;
@@ -77,6 +78,7 @@ const FinancialAdvisorsPage = () => {
 
   // Legacy advisor invitation modal state
   const [showInviteModal, setShowInviteModal] = useState(false);
+  const [guidanceOpen, setGuidanceOpen] = useState(false);
   const [inviteLoading, setInviteLoading] = useState(false);
   const [legacyAdvisor, setLegacyAdvisor] = useState<LegacyAdvisorType>({
     name: '',
@@ -198,7 +200,7 @@ const FinancialAdvisorsPage = () => {
     // Initialize with advisor's existing shared documents
     setSelectedDocumentIds(advisor.sharedDocuments || []);
     setShowPermissionsModal(true);
-    
+
     // Fetch all vault documents when modal opens
     try {
       await Promise.all([
@@ -406,6 +408,15 @@ const FinancialAdvisorsPage = () => {
     }));
   };
 
+  const handleGuidanceClose = () => {
+    setGuidanceOpen(false);
+  }
+
+  const handleGuidanceContinue = () => {
+    setGuidanceOpen(false);
+    handleOpenInviteModal();
+  }
+
   const handleInviteInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { id, value } = e.target;
     setLegacyAdvisor((prev) => ({
@@ -485,7 +496,7 @@ const FinancialAdvisorsPage = () => {
               },
             }
           );
-          
+
           setTimeout(() => {
             toast.info(
               `You can track the status of ${legacyAdvisor.name}'s invitation in the advisors list.`,
@@ -501,7 +512,7 @@ const FinancialAdvisorsPage = () => {
               }
             );
           }, 1000);
-          
+
           handleCloseInviteModal();
           fetchAdvisors(); // Refresh the advisors list
         } else {
@@ -557,7 +568,7 @@ const FinancialAdvisorsPage = () => {
     setViewingAdvisor(advisor);
     setShowViewModal(true);
     setViewLoading(true);
-    
+
     // Fetch all vault documents to match with shared documents
     try {
       await Promise.all([
@@ -633,7 +644,7 @@ const FinancialAdvisorsPage = () => {
             </p>
           </div>
           <button
-            onClick={handleOpenInviteModal}
+            onClick={() => setGuidanceOpen(true)}
             className="group flex items-center justify-center gap-2 px-4 py-2 bg-gradient-to-r from-[#425586] via-[#4A90E2] to-[#7B68EE] hover:from-[#4A90E2] hover:via-[#5BA3F5] hover:to-[#8B7DFF] text-white rounded-lg font-semibold text-sm transition-all duration-300 shadow-md hover:shadow-lg transform hover:scale-105 active:scale-95"
           >
             <UserPlus className="w-4 h-4 group-hover:rotate-90 transition-transform duration-300" />
@@ -644,41 +655,41 @@ const FinancialAdvisorsPage = () => {
         {/* Statistics Cards */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
           {[
-            { 
-              label: 'PENDING REQUESTS', 
-              value: stats.pending, 
-              icon: Clock, 
+            {
+              label: 'PENDING REQUESTS',
+              value: stats.pending,
+              icon: Clock,
               iconBg: 'bg-blue-100',
               iconColor: 'text-blue-600',
               numberColor: 'text-gray-900'
             },
-            { 
-              label: 'ACCEPTED', 
-              value: stats.accepted, 
-              icon: UserCheck, 
+            {
+              label: 'ACCEPTED',
+              value: stats.accepted,
+              icon: UserCheck,
               iconBg: 'bg-green-100',
               iconColor: 'text-green-600',
               numberColor: 'text-gray-900'
             },
-            { 
-              label: 'REJECTED', 
-              value: stats.rejected, 
-              icon: X, 
+            {
+              label: 'REJECTED',
+              value: stats.rejected,
+              icon: X,
               iconBg: 'bg-red-100',
               iconColor: 'text-red-600',
               numberColor: 'text-gray-900'
             },
-            { 
-              label: 'EXPIRED', 
-              value: 0, 
-              icon: FileText, 
+            {
+              label: 'EXPIRED',
+              value: 0,
+              icon: FileText,
               iconBg: 'bg-purple-100',
               iconColor: 'text-purple-600',
               numberColor: 'text-gray-900'
             }
           ].map((stat) => (
-            <div 
-              key={stat.label} 
+            <div
+              key={stat.label}
               className="bg-white rounded-xl px-2 py-2 sm:px-3 sm:py-2.5 md:px-4 md:py-3 border border-gray-200 shadow-sm hover:shadow-md hover:border-gray-300 transition-all opacity-100 transform-none flex flex-col items-start justify-start text-left w-full relative"
             >
               <div className="flex items-start justify-between w-full mb-2">
@@ -749,13 +760,13 @@ const FinancialAdvisorsPage = () => {
                 {searchQuery || selectedFilter !== 'all' ? 'No Advisors Found' : 'No Advisors Yet'}
               </h3>
               <p className="text-gray-600 mb-8 max-w-md mx-auto">
-                {searchQuery || selectedFilter !== 'all' 
-                  ? 'Try adjusting your search or filter criteria' 
+                {searchQuery || selectedFilter !== 'all'
+                  ? 'Try adjusting your search or filter criteria'
                   : 'You don\'t have any financial advisors yet. Invite advisors to get started.'}
               </p>
               {!searchQuery && selectedFilter === 'all' && (
                 <button
-                  onClick={handleOpenInviteModal}
+                  onClick={() => setGuidanceOpen(true)}
                   className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-[#425586] to-[#4A90E2] hover:from-[#4A90E2] hover:to-[#5BA3F5] text-white rounded-xl font-semibold transition-all duration-200 shadow-lg hover:shadow-xl transform hover:scale-105"
                 >
                   <UserPlus className="w-5 h-5" />
@@ -783,13 +794,12 @@ const FinancialAdvisorsPage = () => {
                     >
                       <td className="py-4 px-4">
                         <div className="flex items-center gap-3">
-                          <div className={`relative w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 shadow-sm ${
-                            advisor.status === 'accepted' 
-                              ? 'bg-gradient-to-br from-[#425586] to-[#4A90E2]' 
+                          <div className={`relative w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 shadow-sm ${advisor.status === 'accepted'
+                              ? 'bg-gradient-to-br from-[#425586] to-[#4A90E2]'
                               : advisor.status === 'pending'
-                              ? 'bg-gradient-to-br from-amber-400 to-yellow-500'
-                              : 'bg-gradient-to-br from-gray-400 to-gray-500'
-                          }`}>
+                                ? 'bg-gradient-to-br from-amber-400 to-yellow-500'
+                                : 'bg-gradient-to-br from-gray-400 to-gray-500'
+                            }`}>
                             {advisor.status === 'accepted' ? (
                               <UserCheck className="w-5 h-5 text-white" />
                             ) : advisor.status === 'pending' ? (
@@ -957,7 +967,7 @@ const FinancialAdvisorsPage = () => {
 
             <div className="bg-blue-50 border border-blue-200 rounded-md p-2 flex-shrink-0">
               <p className="text-[10px] text-blue-800">
-                Select the documents you want to share with this financial advisor. 
+                Select the documents you want to share with this financial advisor.
                 They will only be able to access the documents you select.
               </p>
             </div>
@@ -1024,15 +1034,14 @@ const FinancialAdvisorsPage = () => {
                               {documents.map((doc) => {
                                 const isSelected = selectedDocumentIds.includes(doc._id);
                                 const docTitle = getDocumentTitle(doc, category);
-                                
+
                                 return (
                                   <label
                                     key={doc._id}
-                                    className={`flex items-center gap-2.5 p-2.5 rounded-lg border-2 cursor-pointer transition-all ${
-                                      isSelected
+                                    className={`flex items-center gap-2.5 p-2.5 rounded-lg border-2 cursor-pointer transition-all ${isSelected
                                         ? 'bg-blue-50 border-blue-500'
                                         : 'bg-white border-gray-200 hover:border-gray-300'
-                                    }`}
+                                      }`}
                                   >
                                     <input
                                       type="checkbox"
@@ -1041,9 +1050,8 @@ const FinancialAdvisorsPage = () => {
                                       className="w-4 h-4 text-[#425586] border-gray-300 rounded focus:ring-[#425586] focus:ring-2 flex-shrink-0"
                                     />
                                     <div className="flex-1 min-w-0">
-                                      <span className={`text-sm font-medium block truncate ${
-                                        isSelected ? 'text-blue-900' : 'text-gray-700'
-                                      }`}>
+                                      <span className={`text-sm font-medium block truncate ${isSelected ? 'text-blue-900' : 'text-gray-700'
+                                        }`}>
                                         {docTitle}
                                       </span>
                                       {doc.fileName && (
@@ -1123,7 +1131,7 @@ const FinancialAdvisorsPage = () => {
         <div className="relative bg-gradient-to-br from-[#425586] via-[#4A90E2] to-[#7B68EE] p-6 sm:p-8">
           <div className="absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-full -mr-16 -mt-16"></div>
           <div className="absolute bottom-0 left-0 w-24 h-24 bg-white/5 rounded-full -ml-12 -mb-12"></div>
-          
+
           <div className="relative flex items-start justify-between gap-4">
             <div className="flex items-start gap-4 flex-1">
               <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center flex-shrink-0 shadow-lg">
@@ -1198,7 +1206,7 @@ const FinancialAdvisorsPage = () => {
               </div>
               <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
                 <p className="text-xs text-blue-800">
-                  Select the documents you want to share with this financial advisor. 
+                  Select the documents you want to share with this financial advisor.
                   They will only be able to access the documents you select.
                 </p>
               </div>
@@ -1264,15 +1272,14 @@ const FinancialAdvisorsPage = () => {
                               {documents.map((doc) => {
                                 const isSelected = inviteSelectedDocumentIds.includes(doc._id);
                                 const docTitle = getDocumentTitle(doc, category);
-                                
+
                                 return (
                                   <label
                                     key={doc._id}
-                                    className={`flex items-center gap-2.5 p-2.5 rounded-lg border-2 cursor-pointer transition-all ${
-                                      isSelected
+                                    className={`flex items-center gap-2.5 p-2.5 rounded-lg border-2 cursor-pointer transition-all ${isSelected
                                         ? 'bg-blue-50 border-blue-500'
                                         : 'bg-white border-gray-200 hover:border-gray-300'
-                                    }`}
+                                      }`}
                                   >
                                     <input
                                       type="checkbox"
@@ -1281,9 +1288,8 @@ const FinancialAdvisorsPage = () => {
                                       className="w-4 h-4 text-[#425586] border-gray-300 rounded focus:ring-[#425586] focus:ring-2 flex-shrink-0"
                                     />
                                     <div className="flex-1 min-w-0">
-                                      <span className={`text-sm font-medium block truncate ${
-                                        isSelected ? 'text-blue-900' : 'text-gray-700'
-                                      }`}>
+                                      <span className={`text-sm font-medium block truncate ${isSelected ? 'text-blue-900' : 'text-gray-700'
+                                        }`}>
                                         {docTitle}
                                       </span>
                                       {doc.fileName && (
@@ -1423,12 +1429,12 @@ const FinancialAdvisorsPage = () => {
                   <Shield className="w-5 h-5 text-[#425586]" />
                   <h4 className="text-lg font-semibold text-gray-800">Shared Documents</h4>
                 </div>
-                
+
                 {viewingAdvisor.sharedDocuments && viewingAdvisor.sharedDocuments.length > 0 ? (
                   <div className="space-y-3">
                     {allDocuments.map(({ category, documents }) => {
                       const CategoryIcon = getCategoryIcon(category);
-                      const sharedDocsInCategory = documents.filter(doc => 
+                      const sharedDocsInCategory = documents.filter(doc =>
                         viewingAdvisor.sharedDocuments?.includes(doc._id)
                       );
 
@@ -1515,6 +1521,12 @@ const FinancialAdvisorsPage = () => {
         description={`Are you sure you want to delete ${selectedAdvisorName || 'this financial advisor'}? This action cannot be undone.`}
         isLoading={deleting}
         icon={<Trash2 className="w-8 h-8 text-red-600" />}
+      />
+
+      <FinancialAdvisorGuidance
+        open={guidanceOpen}
+        onClose={handleGuidanceClose}
+        onContinue={handleGuidanceContinue}
       />
     </div>
   );

@@ -3,9 +3,6 @@
 export const dynamic = 'force-dynamic';
 
 import React, { useEffect, useState } from 'react';
-import Datetime from 'react-datetime';
-import 'react-datetime/css/react-datetime.css';
-import moment from 'moment';
 import { z } from 'zod';
 import Button from '@/app/components/ui/Button';
 import InputWithLabel from '@/app/components/ui/InputWithLabel';
@@ -16,12 +13,14 @@ import { AlertCircle, Check, CheckCircle, Mail, MoreVertical, Plus, Search, Send
 import AlertDialog from '@/app/components/popups/AlertDialog';
 import { useAppSelector } from '@/app/store/hooks';
 import { getUserInfoData } from '@/app/store/reducers/life.selector';
+import TrustedContactGuidance from '@/app/components/trusted/TrustedContactGuidance';
 
 // Schema with datetime as string
 const contactsSchema = z.object({
-  name: z.string().min(1, 'Name is required'),
+  firstName: z.string().min(1, 'First name is required'),
+  lastName: z.string().min(1, 'Last name is required'),
   email: z.string().min(1, 'Email is required').email('Invalid email'),
-  datetime: z.string().min(1, 'Date and Time is required'),
+  mobile: z.string().optional(),
 });
 
 type ContactsType = z.infer<typeof contactsSchema>;
@@ -30,15 +29,18 @@ const Page = () => {
   const userInfo = useAppSelector(getUserInfoData);
   const [open, setOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [guidanceOpen, setGuidanceOpen] = useState(false);
   const [contacts, setContacts] = useState<ContactsType>({
-    name: '',
+    firstName: '',
+    lastName: '',
     email: '',
-    datetime: '',
+    mobile: '',
   });
   const [errors, setErrors] = useState({
-    name: '',
+    firstName: '',
+    lastName: '',
     email: '',
-    datetime: '',
+    mobile: '',
     api: '',
   });
   const [loading, setLoading] = useState(true);
@@ -53,15 +55,15 @@ const Page = () => {
 
   const handleEmailClick = async (email: string) => {
     if (emailCheckLoading) return; // Prevent multiple clicks while loading
-    
+
     setEmailCheckLoading(email);
-    
+
     try {
       const response = await appServiceInstance.checkEmailRegistration(email);
-      
+
       if (response?.status === 200) {
         const isRegistered = response.data?.data?.isRegistered;
-        
+
         if (isRegistered) {
           // Email is registered, redirect to login
           toast.info(`Redirecting to login for ${email}...`);
@@ -109,6 +111,15 @@ const Page = () => {
     setOpen(false);
   }
 
+  const handleGuidanceClose = () => {
+    setGuidanceOpen(false);
+  }
+
+  const handleGuidanceContinue = () => {
+    setGuidanceOpen(false);
+    setOpen(true);
+  }
+
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { id, value } = e.target;
     setContacts((prev) => ({
@@ -124,75 +135,26 @@ const Page = () => {
     }
   };
 
-  const handleDateChange = (val: moment.Moment | string) => {
-    if (typeof val !== 'string' && val.toISOString) {
-      const selectedDate = val;
-      const now = moment();
-      
-      // Check if selected date/time is in the past
-      if (selectedDate.isBefore(now)) {
-        setErrors((prev) => ({
-          ...prev,
-          datetime: 'Please select a future date and time',
-        }));
-        return;
-      }
-      
-      setContacts((prev) => ({
-        ...prev,
-        datetime: val.toISOString(),
-      }));
-      
-      // Clear datetime error if valid future date is selected
-      if (errors.datetime) {
-        setErrors((prev) => ({
-          ...prev,
-          datetime: '',
-        }));
-      }
-    }
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
-    // Prevent self-invitation
-    if (userInfo?.email && contacts.email.toLowerCase() === userInfo.email.toLowerCase()) {
-      setErrors((prev) => ({
-        ...prev,
-        email: 'You cannot send an invitation to yourself',
-        api: 'You cannot send an invitation to yourself'
-      }));
-      toast.error('You cannot send an invitation to yourself');
-      return;
-    }
-
-    // Check if datetime is in the past
-    if (contacts.datetime) {
-      const selectedDate = moment(contacts.datetime);
-      const now = moment();
-      
-      if (selectedDate.isBefore(now)) {
-        setErrors((prev) => ({
-          ...prev,
-          datetime: 'Please select a future date and time',
-        }));
-        return;
-      }
-    }
 
     const result = contactsSchema.safeParse(contacts);
     if (!result.success) {
       console.log('Validation errors:', result.error.format());
-      setErrors((prev: any) => ({
+      const formattedErrors: any = {};
+      result.error.issues.forEach((issue) => {
+        formattedErrors[issue.path[0]] = issue.message;
+      });
+      setErrors((prev) => ({
         ...prev,
-        datetime: result?.error?.format()?.datetime?._errors?.[0] || 'Invalid datetime',
+        ...formattedErrors,
       }));
     } else {
       setLoading(true);
       const payload = {
-        name: contacts.name,
+        name: `${contacts.firstName} ${contacts.lastName}`,
         email: contacts.email,
+        mobile: contacts.mobile,
       };
 
       try {
@@ -200,7 +162,7 @@ const Page = () => {
         if (response?.status === 201) {
           // Enhanced success message with contact details
           toast.success(
-            `Invitation sent successfully to ${contacts.name} (${contacts.email})! They will receive an email invitation and must accept it to become an active trusted contact.`,
+            `Invitation sent successfully to ${contacts.firstName} ${contacts.lastName} (${contacts.email})! They will receive an email invitation and must accept it to become an active trusted contact.`,
             {
               duration: 6000, // Show for 6 seconds to allow reading
               style: {
@@ -212,11 +174,11 @@ const Page = () => {
               },
             }
           );
-          
+
           // Show additional info toast
           setTimeout(() => {
             toast.info(
-              `You can track the status of ${contacts.name}'s invitation in the contacts list below.`,
+              `You can track the status of ${contacts.firstName} ${contacts.lastName}'s invitation in the contacts list below.`,
               {
                 duration: 4000,
                 style: {
@@ -229,7 +191,7 @@ const Page = () => {
               }
             );
           }, 1000);
-          
+
           handleClose();
           getTrustedContacts(); // Refresh the list
         } else {
@@ -241,9 +203,10 @@ const Page = () => {
         setLoading(false);
         handleClose();
         setContacts({
-          name: '',
+          firstName: '',
+          lastName: '',
           email: '',
-          datetime: '',
+          mobile: '',
         });
       }
     }
@@ -252,9 +215,9 @@ const Page = () => {
   // Normalize status values from API to match filter options
   const normalizeStatus = (status: string | undefined): string => {
     if (!status) return 'pending';
-    
+
     const normalized = status.toLowerCase().trim();
-    
+
     // Map various status values to standard ones
     switch (normalized) {
       case 'active':
@@ -436,7 +399,7 @@ const Page = () => {
         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 sm:gap-0 mb-6 sm:mb-8">
           <h2 className="text-[20px] sm:text-[24px] md:text-[30px] font-semibold text-gray-800 text-center sm:text-left">Add Trusted Contacts</h2>
           <button
-            onClick={() => setOpen(true)}
+            onClick={() => setGuidanceOpen(true)}
             className="flex items-center justify-center gap-2 px-4 sm:px-6 py-2 sm:py-3 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-xl font-medium hover:scale-105 hover:[box-shadow:-1px_-1px_0_#000,0px_1px_0_#000,1px_0px_0_#000,-1px_3px_0_#000,0px_5px_0_#000] transition-all duration-300 shadow-lg cursor-pointer w-full sm:w-auto"
           >
             Add
@@ -498,9 +461,8 @@ const Page = () => {
                     <button
                       onClick={() => handleEmailClick(contact.email)}
                       disabled={emailCheckLoading === contact.email}
-                      className={`text-gray-600 hover:text-[#425586] hover:underline transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed truncate flex-1 text-left ${
-                        emailCheckLoading === contact.email ? 'animate-pulse' : ''
-                      }`}
+                      className={`text-gray-600 hover:text-[#425586] hover:underline transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed truncate flex-1 text-left ${emailCheckLoading === contact.email ? 'animate-pulse' : ''
+                        }`}
                       title="Click to check registration status and redirect to login/signup"
                     >
                       {emailCheckLoading === contact.email ? 'Checking...' : contact.email}
@@ -630,16 +592,29 @@ const Page = () => {
           className="flex flex-col gap-3 sm:gap-4 md:rounded-3xl rounded-[15px] p-4 sm:p-6"
         >
 
-          <InputWithLabel
-            id="name"
-            label="Name"
-            placeholder="John Doe"
-            type="text"
-            onChange={handleInputChange}
-            onBlur={handleBlur}
-            value={contacts.name}
-            error={errors?.name}
-          />
+          <div className="flex gap-4">
+            <InputWithLabel
+              id="firstName"
+              label="First Name"
+              placeholder="John"
+              type="text"
+              onChange={handleInputChange}
+              onBlur={handleBlur}
+              value={contacts.firstName}
+              error={errors?.firstName}
+            />
+
+            <InputWithLabel
+              id="lastName"
+              label="Last Name"
+              placeholder="Doe"
+              type="text"
+              onChange={handleInputChange}
+              onBlur={handleBlur}
+              value={contacts.lastName}
+              error={errors?.lastName}
+            />
+          </div>
 
           <InputWithLabel
             id="email"
@@ -652,22 +627,16 @@ const Page = () => {
             error={errors?.email}
           />
 
-          <label className="text-sm font-medium text-gray-700 mb-2">Select Date & Time</label>
-          <div className='relative'>
-            <Datetime
-              value={contacts.datetime ? new Date(contacts.datetime) : undefined}
-              onChange={handleDateChange}
-              className="custom-datetime-input"
-              isValidDate={(current) => {
-                return current.isAfter(moment(), 'day') || current.isSame(moment(), 'day');
-              }}
-              inputProps={{
-                placeholder: "--Select a date and time.--",
-                className: "w-full border border-gray-300 rounded-xl py-3 px-4"
-              }}
-            />
-            {errors?.datetime && <p className="text-red-500 mt-1">{errors?.datetime}</p>}
-          </div>
+          <InputWithLabel
+            id="mobile"
+            label="Mobile Number (Optional)"
+            placeholder="+1 (555) 000-0000"
+            type="tel"
+            onChange={handleInputChange}
+            onBlur={handleBlur}
+            value={contacts.mobile}
+            error={errors?.mobile}
+          />
 
           <div className='flex flex-col sm:flex-row justify-end gap-3 sm:gap-4 mt-3'>
             <Button variant='secondary' className='w-full sm:w-auto' onClick={handleClose} >Cancel</Button>
@@ -677,6 +646,12 @@ const Page = () => {
           {/* <Button type="submit" isLoading={loading} >Add Person</Button> */}
         </form>
       </Dialog>
+
+      <TrustedContactGuidance
+        open={guidanceOpen}
+        onClose={handleGuidanceClose}
+        onContinue={handleGuidanceContinue}
+      />
 
       {/* delete Dialog */}
       <AlertDialog

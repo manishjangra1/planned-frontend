@@ -82,6 +82,7 @@ export interface ComplianceData {
   executorActivity: ExecutorActivityItem[];
   subscriptionAndTransactions: SubscriptionAndTransactions;
   documentAccessLogs: DocumentAccessLogItem[];
+  systemLogs: DocumentAccessLogItem[];
   staticCompliancePages: StaticCompliancePage[];
 }
 

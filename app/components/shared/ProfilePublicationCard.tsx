@@ -21,6 +21,7 @@ interface CreatorType {
   id?: string;
   isProfilePublished: boolean;
   publicProfileSlug?: string;
+  deathCertificateMediaId?: { _id: string; fileName: string; downloadUrl?: string } | string;
 }
 
 interface ProfilePublicationCardProps {
@@ -51,39 +52,39 @@ const ProfilePublicationCard: React.FC<ProfilePublicationCardProps> = ({
   }, [creator]);
 
 
-const handleCopy = async (slug?: string, type?: string) => {
-  try {
-    const url = slug && type
-      ? urlService.getObituaryUrl(slug, type)
-      : publicUrl;
+  const handleCopy = async (slug?: string, type?: string) => {
+    try {
+      const url = slug && type
+        ? urlService.getObituaryUrl(slug, type)
+        : publicUrl;
 
-    if (!url) throw new Error("Invalid URL");
+      if (!url) throw new Error("Invalid URL");
 
-    console.log('📋 Copying URL to clipboard:', url);
-    await urlService.copyToClipboard(url);
-    toast.success("Copied to clipboard!");
-  } catch (error) {
-    console.error("❌ Clipboard copy failed", error);
-    toast.error("Copy failed. Please try manually.");
-  }
-};
-
-const handleEditObituary = (type: string, userId: string) => {
-  // Map obituary types to their edit routes
-  const routeMap: Record<string, string> = {
-    'trifold': '/obituary/trifold',
-    'booklet': '/obituary/booklet',
-    'video': '/obituary/video',
-    'audio': '/obituary/voice',
-    'voice': '/obituary/voice',
-    'professional': '/obituary/booklet/page-professional'
+      console.log('📋 Copying URL to clipboard:', url);
+      await urlService.copyToClipboard(url);
+      toast.success("Copied to clipboard!");
+    } catch (error) {
+      console.error("❌ Clipboard copy failed", error);
+      toast.error("Copy failed. Please try manually.");
+    }
   };
 
-  const route = routeMap[type] || '/obituary/trifold';
-  
-  // Navigate to the edit page with userId query parameter for trustee editing
-  router.push(`${route}?userId=${userId}`);
-};
+  const handleEditObituary = (type: string, userId: string) => {
+    // Map obituary types to their edit routes
+    const routeMap: Record<string, string> = {
+      'trifold': '/obituary/trifold',
+      'booklet': '/obituary/booklet',
+      'video': '/obituary/video',
+      'audio': '/obituary/voice',
+      'voice': '/obituary/voice',
+      'professional': '/obituary/booklet/page-professional'
+    };
+
+    const route = routeMap[type] || '/obituary/trifold';
+
+    // Navigate to the edit page with userId query parameter for trustee editing
+    router.push(`${route}?userId=${userId}`);
+  };
 
 
   const handleUnpublish = async () => {
@@ -97,23 +98,23 @@ const handleEditObituary = (type: string, userId: string) => {
       console.log('🔄 ProfilePublicationCard: Starting publish/unpublish operation');
       setError(null);
       setSuccessMessage(null);
-      
+
       // Call the parent's publish handler
       await handlePublishProfile();
-      
+
       // Close dialog after successful operation
       setOpen(false);
-      
+
       // Show success message
       const message = `Profile ${isPublished ? 'unpublished' : 'published'} successfully!`;
       setSuccessMessage(message);
       toast.success(message);
-      
+
       // Clear success message after 3 seconds
       timeoutRef.current = setTimeout(() => {
         setSuccessMessage(null);
       }, 3000);
-      
+
     } catch (error: any) {
       console.error('❌ ProfilePublicationCard: Error in handleUnpublish:', error);
       const errorMessage = error?.message || 'An error occurred. Please try again.';
@@ -150,6 +151,10 @@ const handleEditObituary = (type: string, userId: string) => {
     creatorId: creator?._id || creator?.id,
     isLoading: isLoading
   });
+
+  const hasDeathCertificate = useMemo(() => {
+    return !!creator?.deathCertificateMediaId;
+  }, [creator]);
 
   return (
     <div className="relative w-full p-4 bg-gradient-to-br from-white to-gray-50 border border-gray-200 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 lg:sticky top-26 self-start">
@@ -192,8 +197,8 @@ const handleEditObituary = (type: string, userId: string) => {
           Your profile is currently{" "}
           <span
             className={`font-semibold px-3 py-1 rounded-full text-sm ${isPublished
-                ? "bg-green-100 text-green-800"
-                : "bg-amber-100 text-amber-800"
+              ? "bg-green-100 text-green-800"
+              : "bg-amber-100 text-amber-800"
               }`}
           >
             {isPublished ? "Published" : "Not Published"}
@@ -211,13 +216,17 @@ const handleEditObituary = (type: string, userId: string) => {
         {!isPublished ? (
           <div className="text-center">
             <button
-              className={`group relative px-8 py-3 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-xl font-semibold transition-all duration-300 shadow-lg focus:outline-none focus:ring-4 focus:ring-[#425586]/30 ${
-                isLoading 
-                  ? 'opacity-50 cursor-not-allowed' 
+              className={`group relative px-8 py-3 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-xl font-semibold transition-all duration-300 shadow-lg focus:outline-none focus:ring-4 focus:ring-[#425586]/30 ${isLoading || !hasDeathCertificate
+                  ? 'opacity-50 cursor-not-allowed'
                   : 'hover:shadow-xl transform hover:scale-105'
-              }`}
-              onClick={() => setOpen(true)}
-              disabled={isLoading}
+                }`}
+              onClick={() => {
+                if (hasDeathCertificate) {
+                  setOpen(true);
+                }
+              }}
+              disabled={isLoading || !hasDeathCertificate}
+              title={!hasDeathCertificate ? "Please upload death certificate first" : "Make Profile Public"}
             >
               <div className="flex items-center gap-2">
                 {isLoading ? (
@@ -227,12 +236,19 @@ const handleEditObituary = (type: string, userId: string) => {
                 )}
                 <span>{isLoading ? 'Processing...' : 'Make Profile Public'}</span>
               </div>
-              {!isLoading && (
+              {!isLoading && hasDeathCertificate && (
                 <div className="absolute inset-0 bg-white opacity-0 group-hover:opacity-20 rounded-xl transition-opacity duration-300"></div>
               )}
             </button>
             <p className="text-xs text-gray-500 mt-2">
-              Click to make your profile visible to everyone
+              {!hasDeathCertificate ? (
+                <span className="text-red-500 font-medium flex items-center justify-center gap-1">
+                  <AlertCircle className="w-3 h-3" />
+                  Death certificate required to publish
+                </span>
+              ) : (
+                "Click to make your profile visible to everyone"
+              )}
             </p>
           </div>
         ) : (
@@ -261,11 +277,10 @@ const handleEditObituary = (type: string, userId: string) => {
                   Need to make changes?
                 </h4>
                 <button
-                  className={`group flex items-center justify-center gap-2 px-4 py-2.5 bg-gradient-to-r from-red-500 to-red-600 text-white rounded-xl font-semibold transition-all duration-300 shadow-lg focus:outline-none focus:ring-4 focus:ring-red-300 mx-auto ${
-                    isLoading 
-                      ? 'opacity-50 cursor-not-allowed' 
-                      : 'hover:from-red-600 hover:to-red-700 hover:shadow-xl transform hover:-translate-y-0.5'
-                  }`}
+                  className={`group flex items-center justify-center gap-2 px-4 py-2.5 bg-gradient-to-r from-red-500 to-red-600 text-white rounded-xl font-semibold transition-all duration-300 shadow-lg focus:outline-none focus:ring-4 focus:ring-red-300 mx-auto ${isLoading
+                    ? 'opacity-50 cursor-not-allowed'
+                    : 'hover:from-red-600 hover:to-red-700 hover:shadow-xl transform hover:-translate-y-0.5'
+                    }`}
                   onClick={() => setOpen(true)}
                   disabled={isLoading}
                 >
@@ -318,10 +333,10 @@ const handleEditObituary = (type: string, userId: string) => {
               // Group obituaries by type to avoid duplicates
               const uniqueObituaries = obituaries?.reduce((acc: any[], obituary: any) => {
                 if (!obituary?.type) return acc;
-                
+
                 // Check if we already have an obituary with this type
                 const existingIndex = acc.findIndex(o => o.type === obituary.type);
-                
+
                 if (existingIndex === -1) {
                   // Add new type
                   acc.push(obituary);
@@ -329,12 +344,12 @@ const handleEditObituary = (type: string, userId: string) => {
                   // Keep the most recent one (or first one found)
                   // You can modify this logic based on your needs
                 }
-                
+
                 return acc;
               }, []) || [];
-              
+
               console.log("Unique obituaries:", uniqueObituaries);
-              
+
               return uniqueObituaries.map((obituary: any) => (
                 <div
                   key={`${obituary.type}-${obituary._id}`}
@@ -448,7 +463,7 @@ const handleEditObituary = (type: string, userId: string) => {
         }
         icon={isPublished ? <EyeOff className="w-8 h-8 text-red-600" /> : <Globe className="w-8 h-8 text-red-600" />}
         isLoading={isLoading}
-      /> 
+      />
 
     </div>
   );

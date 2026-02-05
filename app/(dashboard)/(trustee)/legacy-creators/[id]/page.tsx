@@ -358,6 +358,12 @@ const CreatorDetailPage = () => {
     }, 30000); // 30 second timeout
 
     try {
+      if (!isPublished && !creator?.deathCertificateMediaId) {
+        toast.error("You must upload a death certificate before publishing the profile.");
+        setAllLoading((prev) => ({ ...prev, publishLoading: false }));
+        return;
+      }
+
       if (isPublished) {
         console.log('📤 Unpublishing profile...');
         response = await appServiceInstance.handleUnPublish(params.id as string);

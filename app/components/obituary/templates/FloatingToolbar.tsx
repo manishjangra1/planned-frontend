@@ -22,7 +22,11 @@ import {
   Circle,
   CircleDot,
   PlusCircle,
-  ArrowLeft
+  ArrowLeft,
+  ChevronLeft,
+  ChevronRight,
+  PanelLeftClose,
+  PanelLeft,
 } from 'lucide-react';
 import { GRAPHIC_ASSETS, GraphicAsset } from '../assets/GraphicAssets';
 import { TrifoldTemplateType, TRIFOLD_TEMPLATES } from './trifoldTemplates';
@@ -77,6 +81,30 @@ interface FloatingToolbarProps {
   selectedImageFrame?: 'square' | 'rectangle' | 'oval' | 'circle';
   onImageFrameChange?: (frame: 'square' | 'rectangle' | 'oval' | 'circle') => void;
   onAddGraphic?: (graphic: GraphicAsset, location: { page: 'outside' | 'inside', section: 'left' | 'center' | 'right' }) => void;
+  mode?: 'floating' | 'sidebar';
+}
+
+// Sidebar tool definitions
+const SIDEBAR_TOOLS = [
+  { id: 'text' as const, panel: 'text' as const, icon: Type, label: 'Text' },
+  { id: 'images' as const, panel: 'images' as const, icon: ImageIcon, label: 'Photos' },
+  { id: 'frames' as const, panel: 'frames' as const, icon: Square, label: 'Frames' },
+  { id: 'colors' as const, panel: 'colors' as const, icon: Palette, label: 'Colors' },
+  { id: 'templates' as const, panel: 'templates' as const, icon: Grid3x3, label: 'Layouts' },
+  { id: 'customTemplates' as const, panel: 'customTemplates' as const, icon: Sparkles, label: 'Custom' },
+];
+
+// Hook for responsive breakpoint
+function useIsMobile(breakpoint = 768) {
+  const [isMobile, setIsMobile] = useState(false);
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const check = () => setIsMobile(window.innerWidth < breakpoint);
+    check();
+    window.addEventListener('resize', check);
+    return () => window.removeEventListener('resize', check);
+  }, [breakpoint]);
+  return isMobile;
 }
 
 export type ImageFrameType = 'square' | 'rectangle' | 'oval' | 'circle';
@@ -192,7 +220,16 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
   selectedImageFrame = 'rectangle',
   onImageFrameChange,
   onAddGraphic,
+  mode = 'floating',
 }) => {
+  const isMobile = useIsMobile();
+  const [isCollapsed, setIsCollapsed] = useState(() => {
+    if (typeof window === 'undefined') return true;
+    const stored = localStorage.getItem('trifold-sidebar-collapsed');
+    // Default to collapsed if user has never toggled
+    return stored === null ? true : stored === 'true';
+  });
+  const [mobilePanel, setMobilePanel] = useState<'text' | 'images' | 'frames' | 'colors' | 'templates' | 'customTemplates' | null>(null);
   const [activePanel, setActivePanel] = useState<'text' | 'images' | 'frames' | 'colors' | 'templates' | 'customTemplates' | null>(null);
   const [customTemplates, setCustomTemplates] = useState<CustomTemplateData[]>([]);
   const [isLoadingCustomTemplates, setIsLoadingCustomTemplates] = useState(false);
@@ -258,6 +295,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
 
   // Fetch custom templates when custom templates panel is opened
   useEffect(() => {
+    let cancelled = false;
     if (activePanel === 'customTemplates' && !isLoadingCustomTemplates) {
       // Always fetch when panel opens to ensure fresh data
       const fetchTemplates = async () => {
@@ -265,38 +303,24 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
         try {
           // Use dedicated custom templates API (separate from predefined templates)
           const response = await appServiceInstance.getActiveCustomTemplates();
-          
+
+          if (cancelled) return;
           if (response?.status === 200) {
             // Custom templates API returns: { customTemplates: [...] }
             const templatesData = response.data?.data?.customTemplates || response.data?.customTemplates || [];
-            console.log('📦 Raw custom templates from API:', templatesData);
-            console.log('📦 Response structure:', {
-              hasData: !!response.data,
-              hasDataData: !!response.data?.data,
-              hasCustomTemplates: !!response.data?.data?.customTemplates,
-              templatesCount: templatesData.length,
-              firstTemplate: templatesData[0]
-            });
-            
             // Custom templates come exactly as created in admin - no conversion needed
             // They already have: name, description, category, panels, colorScheme, fonts, etc.
             const templates = templatesData
               .filter((t: any) => {
                 // EXCLUDE BOOKLETS: They should only appear in the Booklet editor
-                const isBooklet = t.type === 'booklet' || 
-                                 t.templateData != null || 
+                const isBooklet = t.type === 'booklet' ||
+                                 t.templateData != null ||
                                  t.panels?.backCover?.elements?.some((el: any) => el.id === 'BOOKLET_DATA_MARKER');
-                
+
                 if (isBooklet) return false;
 
                 // Filter: must have panels (required for rendering)
                 const hasPanels = t.panels && typeof t.panels === 'object' && Object.keys(t.panels).length > 0;
-                if (!hasPanels) {
-                  console.warn('⚠️ Filtered out template (no panels):', {
-                    id: t._id || t.id,
-                    name: t.name,
-                  });
-                }
                 return hasPanels;
               })
               .map((t: any) => {
@@ -318,25 +342,17 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
                 };
               });
             setCustomTemplates(templates);
-            console.log('✅ Loaded custom templates:', templates.length);
-            if (templates.length > 0) {
-              console.log('✅ Template names:', templates.map((t: any) => t.name));
-              console.log('✅ Template structure preserved:', templates[0]);
-            } else {
-              console.warn('⚠️ No templates found after filtering. Raw count:', templatesData.length);
-            }
-          } else {
-            console.warn('⚠️ Failed to fetch custom templates:', response?.status, response?.data);
           }
         } catch (error) {
-          console.error('❌ Failed to fetch custom templates:', error);
+          if (!cancelled) console.error('Failed to fetch custom templates:', error);
         } finally {
-          setIsLoadingCustomTemplates(false);
+          if (!cancelled) setIsLoadingCustomTemplates(false);
         }
       };
 
       fetchTemplates();
     }
+    return () => { cancelled = true; };
   }, [activePanel]);
 
   // Sync activePanel with activeTool (only if not from user interaction)
@@ -365,21 +381,23 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
     }
   }, [activeTool, isUserInteraction]);
 
-  // Close panels when clicking outside
+  // Close panels when clicking outside (disabled in sidebar mode — panels stay open until tab switch)
   useEffect(() => {
+    if (mode === 'sidebar') return;
+
     const handleClickOutside = (event: MouseEvent) => {
       const target = event.target as HTMLElement;
-      
+
       // Don't close if clicking inside toolbar or panel
       if (toolbarRef.current?.contains(target) || panelRef.current?.contains(target)) {
         return;
       }
-      
+
       // Don't close if clicking inside formatting dropdowns
       if (target.closest('.formatting-dropdown')) {
         return;
       }
-      
+
       setActivePanel(null);
       setShowFontFamily(false);
       setShowFontSize(false);
@@ -390,7 +408,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
       document.addEventListener('mousedown', handleClickOutside);
       return () => document.removeEventListener('mousedown', handleClickOutside);
     }
-  }, [activePanel]);
+  }, [activePanel, mode]);
 
   const handleToolClick = (panel: 'text' | 'images' | 'frames' | 'colors' | 'templates' | 'customTemplates') => {
     // Mark as user interaction to prevent sync effect from interfering
@@ -1274,13 +1292,6 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
   // Render Custom Templates Panel
   const renderCustomTemplatesPanel = () => {
     // Debug log to see what's happening
-    console.log('🎨 Rendering custom templates panel:', {
-      isLoading: isLoadingCustomTemplates,
-      templatesCount: customTemplates.length,
-      templateIds: customTemplates.map(t => t.id || t._id),
-      templateNames: customTemplates.map(t => t.name),
-    });
-
     if (isLoadingCustomTemplates) {
       return (
         <div className="space-y-4 p-4">
@@ -1681,165 +1692,364 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
     </div>
   );
 
+  // Persist sidebar collapsed state
+  const handleToggleCollapse = () => {
+    const next = !isCollapsed;
+    setIsCollapsed(next);
+    try { localStorage.setItem('trifold-sidebar-collapsed', String(next)); } catch {}
+  };
+
+  // -- Mobile bottom-sheet handlers --
+  const handleMobileToolClick = (panel: typeof mobilePanel) => {
+    if (mobilePanel === panel) {
+      setMobilePanel(null);
+    } else {
+      setMobilePanel(panel);
+      // Also sync the activePanel / tool so panel content data loads
+      setActivePanel(panel);
+      if (onToolChange) {
+        if (panel === 'templates') onToolChange('settings');
+        else if (panel === 'customTemplates') onToolChange('customTemplates');
+        else if (panel) onToolChange(panel);
+        else onToolChange('');
+      }
+    }
+  };
+
+  // ─── Sidebar mode ───────────────────────────────────────────────────────────
+  if (mode === 'sidebar') {
+
+    // ── MOBILE: Fixed bottom tab bar + slide-up panel ──
+    if (isMobile) {
+      return (
+        <>
+          {/* Slide-up panel */}
+          {mobilePanel && (
+            <div className="fixed bottom-14 left-0 right-0 z-[9998] bg-white border-t border-stone-200/80 rounded-t-2xl shadow-2xl shadow-stone-300/40 max-h-[60vh] overflow-y-auto">
+              <div className="sticky top-0 z-10 flex items-center justify-between px-4 py-2.5 bg-white/95 backdrop-blur-sm border-b border-stone-100">
+                <span className="text-sm font-semibold text-stone-700">
+                  {SIDEBAR_TOOLS.find(t => t.panel === mobilePanel)?.label}
+                </span>
+                <button
+                  onClick={() => setMobilePanel(null)}
+                  className="p-1.5 rounded-lg hover:bg-stone-100 text-stone-400 hover:text-stone-600 transition-colors"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              {mobilePanel === 'text' && renderTextPanel()}
+              {mobilePanel === 'images' && renderImagesPanel()}
+              {mobilePanel === 'frames' && renderFramesPanel()}
+              {mobilePanel === 'colors' && renderColorsPanel()}
+              {mobilePanel === 'templates' && renderTemplatesPanel()}
+              {mobilePanel === 'customTemplates' && renderCustomTemplatesPanel()}
+            </div>
+          )}
+
+          {/* Fixed bottom tab bar */}
+          <div className="fixed bottom-0 left-0 right-0 z-[9999] bg-white/95 backdrop-blur-md border-t border-stone-200/80 shadow-lg shadow-stone-200/50">
+            <div className="flex items-center justify-around px-1 py-1.5">
+              {SIDEBAR_TOOLS.map((tool) => {
+                const Icon = tool.icon;
+                const isActive = mobilePanel === tool.panel;
+                return (
+                  <button
+                    key={tool.id}
+                    onClick={() => handleMobileToolClick(tool.panel)}
+                    className={`flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-xl transition-all duration-200 min-w-0 flex-1 ${
+                      isActive
+                        ? 'bg-amber-50 text-amber-700'
+                        : 'text-stone-500'
+                    }`}
+                  >
+                    <Icon className="w-4 h-4" />
+                    <span className="text-[9px] font-medium leading-none truncate">{tool.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </>
+      );
+    }
+
+    // ── DESKTOP: Persistent sidebar ──
+    return (
+      <aside
+        ref={toolbarRef}
+        className={`h-full flex flex-col bg-white/95 backdrop-blur-md border-r border-stone-200/80 transition-[width] duration-300 ease-in-out overflow-hidden ${
+          isCollapsed ? 'w-14' : 'w-80'
+        }`}
+      >
+        {/* Sidebar header */}
+        <div className={`flex items-center border-b border-stone-100 shrink-0 ${isCollapsed ? 'justify-center py-3' : 'justify-between px-4 py-3'}`}>
+          {!isCollapsed && (
+            <span className="text-sm font-semibold text-stone-700 tracking-tight">Edit Tools</span>
+          )}
+          <button
+            onClick={handleToggleCollapse}
+            className="p-1.5 rounded-lg text-stone-400 hover:text-amber-600 hover:bg-amber-50 transition-colors"
+            title={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          >
+            {isCollapsed ? <PanelLeft className="w-4 h-4" /> : <PanelLeftClose className="w-4 h-4" />}
+          </button>
+        </div>
+
+        {/* Collapsed: icon strip */}
+        {isCollapsed ? (
+          <div className="flex flex-col items-center gap-1 py-2">
+            {SIDEBAR_TOOLS.map((tool) => {
+              const Icon = tool.icon;
+              const isActive = activePanel === tool.panel;
+              return (
+                <button
+                  key={tool.id}
+                  onClick={() => {
+                    setIsCollapsed(false);
+                    try { localStorage.setItem('trifold-sidebar-collapsed', 'false'); } catch {}
+                    handleToolClick(tool.panel);
+                  }}
+                  className={`p-2.5 rounded-xl transition-all duration-200 ${
+                    isActive
+                      ? 'bg-amber-50 text-amber-700 shadow-sm shadow-amber-100'
+                      : 'text-stone-500 hover:text-stone-700 hover:bg-stone-50'
+                  }`}
+                  title={tool.label}
+                >
+                  <Icon className="w-[18px] h-[18px]" />
+                </button>
+              );
+            })}
+          </div>
+        ) : (
+          <>
+            {/* Tab navigation */}
+            <div className="flex border-b border-stone-100 shrink-0 overflow-x-auto">
+              {SIDEBAR_TOOLS.map((tool) => {
+                const Icon = tool.icon;
+                const isActive = activePanel === tool.panel;
+                return (
+                  <button
+                    key={tool.id}
+                    onClick={() => handleToolClick(tool.panel)}
+                    className={`flex flex-col items-center gap-0.5 px-3 py-2.5 flex-1 min-w-0 transition-all duration-200 border-b-2 ${
+                      isActive
+                        ? 'border-amber-500 text-amber-700 bg-white'
+                        : 'border-transparent text-stone-500 hover:text-stone-700 hover:bg-stone-50'
+                    }`}
+                    title={tool.label}
+                  >
+                    <Icon className="w-4 h-4" />
+                    <span className="text-[9px] font-medium leading-none truncate">{tool.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Panel content (scrollable) */}
+            <div ref={panelRef} className="flex-1 overflow-y-auto">
+              {activePanel === 'text' && renderTextPanel()}
+              {activePanel === 'images' && renderImagesPanel()}
+              {activePanel === 'frames' && renderFramesPanel()}
+              {activePanel === 'colors' && renderColorsPanel()}
+              {activePanel === 'templates' && renderTemplatesPanel()}
+              {activePanel === 'customTemplates' && renderCustomTemplatesPanel()}
+              {!activePanel && (
+                <div className="flex flex-col items-center justify-center h-full text-center px-6 py-12">
+                  <div className="w-12 h-12 rounded-xl bg-stone-100 flex items-center justify-center mb-3">
+                    <Type className="w-5 h-5 text-stone-400" />
+                  </div>
+                  <p className="text-sm text-stone-500 font-medium mb-1">Select a tool</p>
+                  <p className="text-xs text-stone-400 leading-relaxed">Choose a tab above to start editing your trifold memorial.</p>
+                </div>
+              )}
+            </div>
+          </>
+        )}
+      </aside>
+    );
+  }
+
+  // ─── Floating mode (original) ───────────────────────────────────────────────
   return (
     <div className="sticky top-0 flex justify-center py-2 z-[9999]" ref={toolbarRef}>
       {/* Toolbar */}
-      <div className="flex items-center gap-2 bg-gray-900 rounded-full px-6 py-2.5 shadow-2xl border border-gray-800">
-        {/* Text Button */}
-        <button
-          onClick={() => handleToolClick('text')}
-          className={`p-2.5 rounded-lg transition-all duration-200 ${
-            activePanel === 'text'
-              ? 'bg-gray-800 text-white'
-              : 'text-gray-300 hover:text-white hover:bg-gray-800'
-          }`}
-          title="Text Formatting"
-        >
-          <Type className="w-5 h-5" />
-        </button>
+      <div className="flex items-center bg-white/95 backdrop-blur-md rounded-2xl px-2 sm:px-3 py-1.5 shadow-lg shadow-stone-200/50 border border-stone-200/80 gap-0.5">
+        {/* --- Editing tools group --- */}
+        <div className="flex items-center gap-0.5">
+          {/* Text Button */}
+          <button
+            onClick={() => handleToolClick('text')}
+            className={`group flex flex-col items-center gap-0.5 px-2.5 sm:px-3 py-1.5 rounded-xl transition-all duration-200 ${
+              activePanel === 'text'
+                ? 'bg-amber-50 text-amber-700 shadow-sm shadow-amber-100'
+                : 'text-stone-500 hover:text-stone-700 hover:bg-stone-50'
+            }`}
+            title="Text Formatting"
+          >
+            <Type className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
+            <span className="text-[9px] sm:text-[10px] font-medium leading-none">Text</span>
+          </button>
 
-        {/* Images Button */}
-        <button
-          onClick={() => handleToolClick('images')}
-          className={`p-2.5 rounded-lg transition-all duration-200 ${
-            activePanel === 'images'
-              ? 'bg-gray-800 text-white'
-              : 'text-gray-300 hover:text-white hover:bg-gray-800'
-          }`}
-          title="Images"
-        >
-          <ImageIcon className="w-5 h-5" />
-        </button>
+          {/* Images Button */}
+          <button
+            onClick={() => handleToolClick('images')}
+            className={`group flex flex-col items-center gap-0.5 px-2.5 sm:px-3 py-1.5 rounded-xl transition-all duration-200 ${
+              activePanel === 'images'
+                ? 'bg-amber-50 text-amber-700 shadow-sm shadow-amber-100'
+                : 'text-stone-500 hover:text-stone-700 hover:bg-stone-50'
+            }`}
+            title="Images"
+          >
+            <ImageIcon className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
+            <span className="text-[9px] sm:text-[10px] font-medium leading-none">Photos</span>
+          </button>
 
-        {/* Frames Button */}
-        <button
-          onClick={() => handleToolClick('frames')}
-          className={`p-2.5 rounded-lg transition-all duration-200 ${
-            activePanel === 'frames'
-              ? 'bg-gray-800 text-white'
-              : 'text-gray-300 hover:text-white hover:bg-gray-800'
-          }`}
-          title="Image Frames"
-        >
-          <Square className="w-5 h-5" />
-        </button>
+          {/* Frames Button */}
+          <button
+            onClick={() => handleToolClick('frames')}
+            className={`group flex flex-col items-center gap-0.5 px-2.5 sm:px-3 py-1.5 rounded-xl transition-all duration-200 ${
+              activePanel === 'frames'
+                ? 'bg-amber-50 text-amber-700 shadow-sm shadow-amber-100'
+                : 'text-stone-500 hover:text-stone-700 hover:bg-stone-50'
+            }`}
+            title="Image Frames"
+          >
+            <Square className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
+            <span className="text-[9px] sm:text-[10px] font-medium leading-none">Frames</span>
+          </button>
 
-        {/* Colors Button */}
-        <button
-          onClick={() => handleToolClick('colors')}
-          className={`p-2.5 rounded-lg transition-all duration-200 ${
-            activePanel === 'colors'
-              ? 'bg-gray-800 text-white'
-              : 'text-gray-300 hover:text-white hover:bg-gray-800'
-          }`}
-          title="Background Colors"
-        >
-          <Palette className="w-5 h-5" />
-        </button>
+          {/* Colors Button */}
+          <button
+            onClick={() => handleToolClick('colors')}
+            className={`group flex flex-col items-center gap-0.5 px-2.5 sm:px-3 py-1.5 rounded-xl transition-all duration-200 ${
+              activePanel === 'colors'
+                ? 'bg-amber-50 text-amber-700 shadow-sm shadow-amber-100'
+                : 'text-stone-500 hover:text-stone-700 hover:bg-stone-50'
+            }`}
+            title="Background Colors"
+          >
+            <Palette className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
+            <span className="text-[9px] sm:text-[10px] font-medium leading-none">Colors</span>
+          </button>
 
-        {/* Templates Button */}
-        <button
-          onClick={() => handleToolClick('templates')}
-          className={`p-2.5 rounded-lg transition-all duration-200 ${
-            activePanel === 'templates'
-              ? 'bg-gray-800 text-white'
-              : 'text-gray-300 hover:text-white hover:bg-gray-800'
-          }`}
-          title="Templates"
-        >
-          <Grid3x3 className="w-5 h-5" />
-        </button>
+          {/* Templates Button */}
+          <button
+            onClick={() => handleToolClick('templates')}
+            className={`group flex flex-col items-center gap-0.5 px-2.5 sm:px-3 py-1.5 rounded-xl transition-all duration-200 ${
+              activePanel === 'templates'
+                ? 'bg-amber-50 text-amber-700 shadow-sm shadow-amber-100'
+                : 'text-stone-500 hover:text-stone-700 hover:bg-stone-50'
+            }`}
+            title="Templates"
+          >
+            <Grid3x3 className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
+            <span className="text-[9px] sm:text-[10px] font-medium leading-none">Layouts</span>
+          </button>
 
-        {/* Custom Templates Button */}
-        <button
-          onClick={() => handleToolClick('customTemplates')}
-          className={`p-2.5 rounded-lg transition-all duration-200 ${
-            activePanel === 'customTemplates'
-              ? 'bg-gray-800 text-white'
-              : 'text-gray-300 hover:text-white hover:bg-gray-800'
-          }`}
-          title="Custom Templates"
-        >
-          <Sparkles className="w-5 h-5" />
-        </button>
-
-        {/* Divider */}
-        <div className="w-px h-7 bg-gray-700 mx-2" />
-
-        {/* Undo Button */}
-        <button
-          onClick={onUndo}
-          disabled={!canUndo}
-          className={`p-2.5 rounded-lg transition-all duration-200 ${
-            !canUndo
-              ? 'text-gray-600 cursor-not-allowed'
-              : 'text-gray-300 hover:text-white hover:bg-gray-800'
-          }`}
-          title="Undo"
-        >
-          <Undo2 className="w-5 h-5" />
-        </button>
-
-        {/* Redo Button */}
-        <button
-          onClick={onRedo}
-          disabled={!canRedo}
-          className={`p-2.5 rounded-lg transition-all duration-200 ${
-            !canRedo
-              ? 'text-gray-600 cursor-not-allowed'
-              : 'text-gray-300 hover:text-white hover:bg-gray-800'
-          }`}
-          title="Redo"
-        >
-          <Redo2 className="w-5 h-5" />
-        </button>
-
-        {/* Full Screen Button */}
-        <button
-          onClick={onToggleFullScreen}
-          className="p-2.5 rounded-lg transition-all duration-200 text-gray-300 hover:text-white hover:bg-gray-800"
-          title={isFullScreen ? "Exit Full Screen" : "Full Screen"}
-        >
-          {isFullScreen ? <Minimize2 className="w-5 h-5" /> : <Maximize2 className="w-5 h-5" />}
-        </button>
+          {/* Custom Templates Button */}
+          <button
+            onClick={() => handleToolClick('customTemplates')}
+            className={`group flex flex-col items-center gap-0.5 px-2.5 sm:px-3 py-1.5 rounded-xl transition-all duration-200 ${
+              activePanel === 'customTemplates'
+                ? 'bg-amber-50 text-amber-700 shadow-sm shadow-amber-100'
+                : 'text-stone-500 hover:text-stone-700 hover:bg-stone-50'
+            }`}
+            title="Custom Templates"
+          >
+            <Sparkles className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
+            <span className="text-[9px] sm:text-[10px] font-medium leading-none">Custom</span>
+          </button>
+        </div>
 
         {/* Divider */}
-        <div className="w-px h-7 bg-gray-700 mx-2" />
+        <div className="w-px h-8 bg-stone-200 mx-1 sm:mx-2" />
 
-        {/* Save Button */}
-        <button
-          onClick={handleSaveClick}
-          disabled={isSaving}
-          className={`p-2.5 rounded-lg transition-all duration-200 ${
-            isSaving
-              ? 'text-gray-500 cursor-not-allowed'
-              : 'text-gray-300 hover:text-white hover:bg-gray-800'
-          }`}
-          title="Save"
-        >
-          <Save className="w-5 h-5" />
-        </button>
+        {/* --- History / view group --- */}
+        <div className="flex items-center gap-0.5">
+          {/* Undo Button */}
+          <button
+            onClick={onUndo}
+            disabled={!canUndo}
+            className={`flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-xl transition-all duration-200 ${
+              !canUndo
+                ? 'text-stone-300 cursor-not-allowed'
+                : 'text-stone-500 hover:text-stone-700 hover:bg-stone-50'
+            }`}
+            title="Undo"
+          >
+            <Undo2 className="w-4 h-4" />
+            <span className="text-[9px] font-medium leading-none hidden sm:block">Undo</span>
+          </button>
 
-        {/* Preview Button */}
-        <button
-          onClick={handlePreviewClick}
-          className="p-2.5 rounded-lg transition-all duration-200 text-gray-300 hover:text-white hover:bg-gray-800"
-          title="Preview"
-        >
-          <Eye className="w-5 h-5" />
-        </button>
+          {/* Redo Button */}
+          <button
+            onClick={onRedo}
+            disabled={!canRedo}
+            className={`flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-xl transition-all duration-200 ${
+              !canRedo
+                ? 'text-stone-300 cursor-not-allowed'
+                : 'text-stone-500 hover:text-stone-700 hover:bg-stone-50'
+            }`}
+            title="Redo"
+          >
+            <Redo2 className="w-4 h-4" />
+            <span className="text-[9px] font-medium leading-none hidden sm:block">Redo</span>
+          </button>
+
+          {/* Full Screen Button */}
+          <button
+            onClick={onToggleFullScreen}
+            className="flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-xl transition-all duration-200 text-stone-500 hover:text-stone-700 hover:bg-stone-50"
+            title={isFullScreen ? "Exit Full Screen" : "Full Screen"}
+          >
+            {isFullScreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+            <span className="text-[9px] font-medium leading-none hidden sm:block">{isFullScreen ? 'Exit' : 'Expand'}</span>
+          </button>
+        </div>
+
+        {/* Divider */}
+        <div className="w-px h-8 bg-stone-200 mx-1 sm:mx-2" />
+
+        {/* --- Save / Preview group --- */}
+        <div className="flex items-center gap-0.5">
+          {/* Save Button */}
+          <button
+            onClick={handleSaveClick}
+            disabled={isSaving}
+            className={`flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-xl transition-all duration-200 ${
+              isSaving
+                ? 'text-stone-300 cursor-not-allowed'
+                : 'text-amber-600 hover:text-amber-700 hover:bg-amber-50'
+            }`}
+            title="Save"
+          >
+            <Save className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
+            <span className="text-[9px] sm:text-[10px] font-medium leading-none">Save</span>
+          </button>
+
+          {/* Preview Button */}
+          <button
+            onClick={handlePreviewClick}
+            className="flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-xl transition-all duration-200 text-stone-500 hover:text-stone-700 hover:bg-stone-50"
+            title="Preview"
+          >
+            <Eye className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
+            <span className="text-[9px] sm:text-[10px] font-medium leading-none">Preview</span>
+          </button>
+        </div>
       </div>
 
       {/* Popover Panel */}
       {activePanel && (
         <div
           ref={panelRef}
-          className="absolute top-full left-1/2 -translate-x-1/2 mt-2 bg-white rounded-lg shadow-2xl border border-gray-200 min-w-[320px] max-w-md max-h-[80vh] overflow-y-auto z-[10000]"
+          className="absolute top-full left-1/2 -translate-x-1/2 mt-3 bg-white rounded-xl shadow-xl shadow-stone-200/40 border border-stone-200/80 min-w-[320px] max-w-md max-h-[80vh] overflow-y-auto z-[10000]"
           style={{ width: (activePanel === 'templates' || activePanel === 'customTemplates') ? '420px' : 'auto' }}
         >
           {/* Arrow pointing up */}
-          <div className="absolute -top-2 left-1/2 -translate-x-1/2 w-4 h-4 bg-white border-l border-t border-gray-200 transform rotate-45" />
-          
+          <div className="absolute -top-2 left-1/2 -translate-x-1/2 w-4 h-4 bg-white border-l border-t border-stone-200/80 transform rotate-45" />
+
           {activePanel === 'text' && renderTextPanel()}
           {activePanel === 'images' && renderImagesPanel()}
           {activePanel === 'frames' && renderFramesPanel()}

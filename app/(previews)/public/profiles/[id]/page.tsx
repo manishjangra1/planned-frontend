@@ -388,8 +388,6 @@ export default function MemorialPage() {
     mediaItems: [],
     initialIndex: 0,
   })
-  // console.log(params.id)
-
   const fetchAllData = async () => {
     setLoading({ profile: true, timeline: true, gallery: true, obituaries: true });
     try {
@@ -420,7 +418,6 @@ export default function MemorialPage() {
             setObituariesData(obituariesResponse.data?.data?.obituaries || []);
           }
         } catch (obituaryError) {
-          console.log("No obituaries found for this profile:", obituaryError);
           setObituariesData([]);
         }
       } else if (response?.status === 404) {

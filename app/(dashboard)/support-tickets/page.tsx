@@ -50,7 +50,6 @@ const SupportTicketsPage: React.FC = () => {
   const isStaff = userRole === 'admin' || userRole === 'subadmin';
   const isAdmin = userRole === 'admin'; // Keep isAdmin for specific admin-only UI if any
 
-
   const [tickets, setTickets] = useState<Ticket[]>([]);
 
   // Mock data for testing - remove this when API is working
@@ -81,30 +80,13 @@ const SupportTicketsPage: React.FC = () => {
       const response = isStaff
         ? await appServiceInstance.getSupportTickets()
         : await appServiceInstance.getUserTickets();
-      console.log('Support tickets response:', response); // Debug log
 
       if (response?.status === 200) {
-        // Check different possible response structures
-        let ticketsData = [];
-
-        // Try different possible data structures
-        if (response.data?.data?.reports) {
-          ticketsData = response.data.data.reports;
-        } else if (response.data?.data?.tickets) {
-          ticketsData = response.data.data.tickets;
-        } else if (Array.isArray(response.data?.data)) {
-          ticketsData = response.data.data;
-        } else if (response.data?.reports) {
-          ticketsData = response.data.reports;
-        } else if (response.data?.tickets) {
-          ticketsData = response.data.tickets;
-        }
-
-        console.log('Extracted tickets data:', ticketsData); // Debug log
-        setTickets(Array.isArray(ticketsData) ? ticketsData : []);
-
-        if (!Array.isArray(ticketsData) || ticketsData.length === 0) {
-          console.log('No tickets found in response');
+        const ticketsData = response?.data?.data;
+        if (Array.isArray(ticketsData)) {
+          setTickets(ticketsData);
+        } else {
+          setTickets([]);
         }
       } else {
         console.error('Failed response status:', response?.status);

@@ -62,8 +62,6 @@ const PredefinedFieldsPanel: React.FC = () => {
   };
 
   const handleSectionClick = (section: PredefinedSection) => {
-    console.log('🔵 Adding section:', section.label, 'with', section.elements.length, 'elements');
-    
     // Add each element in the section
     const timestamp = Date.now();
     
@@ -77,8 +75,6 @@ const PredefinedFieldsPanel: React.FC = () => {
     // If maxY is too large, start fresh at a reasonable position
     const baseOffset = maxY > 600 ? 50 : maxY + 20;
     
-    console.log('🔵 Base offset for section:', baseOffset, 'Current elements:', activeElements.length, 'MaxY was:', maxY);
-
     const addedElementIds: string[] = [];
 
     section.elements.forEach((el, index) => {
@@ -101,7 +97,6 @@ const PredefinedFieldsPanel: React.FC = () => {
         contentPath: el.contentPath,
       };
       
-      console.log('🔵 Adding element:', newElement.label, 'at position:', newElement.position);
       actions.addElement(state.activePanel, newElement);
       addedElementIds.push(newElement.id);
     });

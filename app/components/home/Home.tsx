@@ -37,7 +37,6 @@ const Home = () => {
         setPageData(fetchedContent);
       } else {
         // Use default data if API fails
-        console.log("Using default content");
         setPageData({});
       }
     } catch (err: any) {

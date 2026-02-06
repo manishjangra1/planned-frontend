@@ -1,9 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import Datetime from 'react-datetime';
-import 'react-datetime/css/react-datetime.css';
-import moment from 'moment';
+import dayjs from 'dayjs';
 import { z } from 'zod';
 import Button from '@/app/components/ui/Button';
 import InputWithLabel from '@/app/components/ui/InputWithLabel';
@@ -117,30 +115,29 @@ const InviteFinancialAdvisorPage = () => {
     }
   };
 
-  const handleDateChange = (val: moment.Moment | string) => {
-    if (typeof val !== 'string' && val.toISOString) {
-      const selectedDate = val;
-      const now = moment();
+  const handleDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const val = e.target.value;
+    if (!val) return;
 
-      if (selectedDate.isBefore(now)) {
-        setErrors((prev) => ({
-          ...prev,
-          datetime: 'Please select a future date and time',
-        }));
-        return;
-      }
-
-      setAdvisor((prev) => ({
+    const selected = dayjs(val);
+    if (selected.isBefore(dayjs())) {
+      setErrors((prev) => ({
         ...prev,
-        datetime: val.toISOString(),
+        datetime: 'Please select a future date and time',
       }));
+      return;
+    }
 
-      if (errors.datetime) {
-        setErrors((prev) => ({
-          ...prev,
-          datetime: '',
-        }));
-      }
+    setAdvisor((prev) => ({
+      ...prev,
+      datetime: selected.toISOString(),
+    }));
+
+    if (errors.datetime) {
+      setErrors((prev) => ({
+        ...prev,
+        datetime: '',
+      }));
     }
   };
 
@@ -158,8 +155,8 @@ const InviteFinancialAdvisorPage = () => {
     }
 
     if (advisor.datetime) {
-      const selectedDate = moment(advisor.datetime);
-      const now = moment();
+      const selectedDate = dayjs(advisor.datetime);
+      const now = dayjs();
 
       if (selectedDate.isBefore(now)) {
         setErrors((prev) => ({
@@ -172,7 +169,6 @@ const InviteFinancialAdvisorPage = () => {
 
     const result = financialAdvisorSchema.safeParse(advisor);
     if (!result.success) {
-      console.log('Validation errors:', result.error.format());
       setErrors((prev: any) => ({
         ...prev,
         datetime: result?.error?.format()?.datetime?._errors?.[0] || 'Invalid datetime',
@@ -592,14 +588,14 @@ const InviteFinancialAdvisorPage = () => {
               <label htmlFor="datetime" className="block text-sm font-medium text-gray-700 mb-2">
                 Scheduled Date & Time *
               </label>
-              <Datetime
-                value={advisor.datetime ? moment(advisor.datetime) : null}
+              <input
+                type="datetime-local"
+                value={advisor.datetime ? dayjs(advisor.datetime).format('YYYY-MM-DDTHH:mm') : ''}
                 onChange={handleDateChange}
-                inputProps={{
-                  placeholder: "Select date and time",
-                  className: `w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#425586] focus:border-transparent ${errors.datetime ? 'border-red-500' : 'border-gray-300'
-                    }`
-                }}
+                min={dayjs().format('YYYY-MM-DDTHH:mm')}
+                placeholder="Select date and time"
+                className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#425586] focus:border-transparent ${errors.datetime ? 'border-red-500' : 'border-gray-300'
+                  }`}
               />
               {errors.datetime && (
                 <p className="mt-1 text-sm text-red-600">{errors.datetime}</p>

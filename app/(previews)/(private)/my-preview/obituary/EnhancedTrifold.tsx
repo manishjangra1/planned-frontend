@@ -76,46 +76,32 @@ export default function EnhancedTrifold({ data, loading }: any) {
         window.print();
     };
 
-    if (loading)
-        return (
-            <div className="flex justify-center items-center py-8">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#425586]" />
-            </div>
-        );
-
     // Get template from data or use default
-    console.log('🟢 [PREVIEW] Raw data received:', data);
-    console.log('🟢 [PREVIEW] Template from data.content.template:', data?.content?.template);
-    
     const templateId = data?.content?.template || '';
     const isCustom = isCustomTemplate(templateId);
-    console.log('🟢 [PREVIEW] Is custom template:', isCustom, 'Template ID:', templateId);
-    
     // Fetch custom template if needed
     useEffect(() => {
+        let cancelled = false;
         const fetchCustomTemplate = async () => {
             // We should always try to fetch the latest design for custom templates
             if (isCustom && templateId) {
                 // Mark loading
                 setIsLoadingCustomTemplate(true);
                 try {
-                    console.log('🟢 [PREVIEW] Fetching latest custom template definition:', templateId);
                     const response = await appServiceInstance.getCustomTemplateById(templateId);
+                    if (cancelled) return;
                     if (response?.status === 200) {
                         const templateData = response?.data?.data?.customTemplate || response?.data?.customTemplate;
                         if (templateData) {
-                            console.log('🟢 [PREVIEW] Custom template loaded from API:', templateData.name);
-                            
                             // Merge with user's saved snapshot to preserve manual moves
                             const userSnapshot = data?.content?.customTemplateData;
                             if (userSnapshot && userSnapshot.panels) {
-                                console.log('🟢 [PREVIEW] Merging API template with user snapshot positions');
                                 const merged = JSON.parse(JSON.stringify(templateData));
-                                
+
                                 Object.keys(merged.panels).forEach(panelKey => {
                                     const apiPanel = merged.panels[panelKey];
                                     const userPanel = userSnapshot.panels[panelKey];
-                                    
+
                                     if (userPanel && userPanel.elements && apiPanel.elements) {
                                         // Only keep elements that exist in user snapshot (respects deletions)
                                         // AND filter out elements marked as deleted
@@ -123,27 +109,27 @@ export default function EnhancedTrifold({ data, loading }: any) {
                                             .filter((apiEl: any) => {
                                                 // Check if this element exists in user's snapshot
                                                 const userEl = userPanel.elements.find((e: any) => e.id === apiEl.id);
-                                                
+
                                                 // If element doesn't exist in user snapshot, it was deleted (old style)
                                                 if (!userEl) {
                                                     return false;
                                                 }
-                                                
+
                                                 // If element is marked as deleted (new style)
                                                 if (userEl._deleted) {
                                                     return false;
                                                 }
-                                                
+
                                                 return true;
                                             })
                                             .map((apiEl: any) => {
                                                 const userEl = userPanel.elements.find((e: any) => e.id === apiEl.id);
-                                                
+
                                                 // Preserve user customizations
                                                 if (userEl && userEl.position) {
                                                     const hasMoved = userEl._userMoved;
                                                     const hasResized = userEl._userResized;
-                                                    
+
                                                     return {
                                                         ...apiEl,
                                                         _userMoved: hasMoved,
@@ -168,50 +154,49 @@ export default function EnhancedTrifold({ data, loading }: any) {
                             }
                         }
                     } else {
-                        console.error('🟢 [PREVIEW] Failed to load custom template from API, falling back to snapshot if available');
+                        console.error('[PREVIEW] Failed to load custom template from API, falling back to snapshot if available');
                         // If API fails, fallback to snapshot
                         if (data?.content?.customTemplateData) {
                           setCustomTemplateData(data.content.customTemplateData);
                         }
                     }
                 } catch (error) {
-                    console.error('🟢 [PREVIEW] Error loading custom template:', error);
+                    if (cancelled) return;
+                    console.error('[PREVIEW] Error loading custom template:', error);
                 } finally {
-                    setIsLoadingCustomTemplate(false);
+                    if (!cancelled) setIsLoadingCustomTemplate(false);
                 }
             } else if (data?.content?.customTemplateData) {
               // Fallback to snapshot if isCustom check is weird but data is present
               setCustomTemplateData(data.content.customTemplateData);
             }
         };
-        
+
         fetchCustomTemplate();
+        return () => { cancelled = true; };
     }, [isCustom, templateId]); // Removed customTemplateData from dependencies to avoid loop
-    
+
+    if (loading)
+        return (
+            <div className="flex justify-center items-center py-8">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#425586]" />
+            </div>
+        );
+
     const template: TrifoldTemplateType = (!isCustom && data?.content?.template && 
         Object.keys(TRIFOLD_TEMPLATES).includes(data.content.template)) 
         ? data.content.template 
         : DEFAULT_TEMPLATE;
-    console.log('🟢 [PREVIEW] Final template selected:', template);
-    console.log('🟢 [PREVIEW] Template config:', TRIFOLD_TEMPLATES[template]);
-
     // Extract formatting from saved data
     const formatting = data?.content?.formatting || {};
-    console.log('🟢 [PREVIEW] Formatting loaded:', formatting);
-
     // Extract fieldOrder from saved data
     const savedFieldOrder = data?.content?.fieldOrder || data?.fieldOrder;
     const defaultFieldOrder = getDefaultFieldOrder(template);
     const fieldOrder: FieldOrder = savedFieldOrder 
         ? validateFieldOrder(savedFieldOrder, defaultFieldOrder)
         : defaultFieldOrder;
-    console.log('🟢 [PREVIEW] FieldOrder loaded:', fieldOrder);
-    console.log('🟢 [PREVIEW] Saved fieldOrder:', savedFieldOrder);
-
     // Extract backgroundColor from saved data
     const backgroundColor = data?.content?.backgroundColor;
-    console.log('🟢 [PREVIEW] BackgroundColor loaded:', backgroundColor);
-
     // Use actual data without demo fallbacks for new users
     const defaultContent = {
         page1: {
@@ -279,18 +264,6 @@ export default function EnhancedTrifold({ data, loading }: any) {
         }
     };
     
-    console.log('🟢 [PREVIEW] Content structure prepared:', content);
-    console.log('🟢 [PREVIEW] Passing to EditableTrifoldTemplate:', {
-        template,
-        content,
-        formatting,
-        fieldOrder,
-        publicSlug: data?.publicSlug,
-        type: data?.type || 'trifold',
-        showPage: (isMobile || isTablet) ? (currentPage === 0 ? 'outside' : 'inside') : 'both',
-        readOnly: true
-    });
-
     return (
         <>
             {/* Print/Download Controls */}
@@ -335,6 +308,9 @@ export default function EnhancedTrifold({ data, loading }: any) {
                 )}
                 
                 {/* Render custom template if available */}
+                {/* showPage uses 'outside'/'inside' on mobile to visually hide the inactive panel,
+                    but the layout components keep both panels in the DOM (positioned off-screen)
+                    so PDF capture can find them via querySelector */}
                 {isCustom && customTemplateData && !isLoadingCustomTemplate ? (
                     <EditableCustomTemplate
                         template={customTemplateData}
@@ -346,49 +322,17 @@ export default function EnhancedTrifold({ data, loading }: any) {
                         readOnly={true}
                     />
                 ) : !isCustom ? (
-                    /* Use Editable Template in read-only mode - handle page navigation for mobile/tablet */
-                    (isMobile || isTablet) ? (
-                        <>
-                            {currentPage === 0 && (
-                                <EditableTrifoldTemplate
-                                    template={template}
-                                    content={content}
-                                    formatting={formatting}
-                                    fieldOrder={fieldOrder}
-                                    backgroundColor={backgroundColor}
-                                    publicSlug={data?.publicSlug}
-                                    type={data?.type || 'trifold'}
-                                    showPage="outside"
-                                    readOnly={true}
-                                />
-                            )}
-                            {currentPage === 1 && (
-                                <EditableTrifoldTemplate
-                                    template={template}
-                                    content={content}
-                                    formatting={formatting}
-                                    fieldOrder={fieldOrder}
-                                    backgroundColor={backgroundColor}
-                                    publicSlug={data?.publicSlug}
-                                    type={data?.type || 'trifold'}
-                                    showPage="inside"
-                                    readOnly={true}
-                                />
-                            )}
-                        </>
-                    ) : (
-                        <EditableTrifoldTemplate
-                            template={template}
-                            content={content}
-                            formatting={formatting}
-                            fieldOrder={fieldOrder}
-                            backgroundColor={backgroundColor}
-                            publicSlug={data?.publicSlug}
-                            type={data?.type || 'trifold'}
-                            showPage="both"
-                            readOnly={true}
-                        />
-                    )
+                    <EditableTrifoldTemplate
+                        template={template}
+                        content={content}
+                        formatting={formatting}
+                        fieldOrder={fieldOrder}
+                        backgroundColor={backgroundColor}
+                        publicSlug={data?.publicSlug}
+                        type={data?.type || 'trifold'}
+                        showPage={(isMobile || isTablet) ? (currentPage === 0 ? 'outside' : 'inside') : 'both'}
+                        readOnly={true}
+                    />
                 ) : null}
                 {/* Legacy rendering for reference - can be removed after testing */}
                 {false && (

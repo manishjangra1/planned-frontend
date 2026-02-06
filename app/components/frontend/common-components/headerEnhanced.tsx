@@ -63,7 +63,8 @@ const NavEnhanced = ({ className = '', menuColorClass = '' }: NavProps) => {
   const toggleMenu = () => setMenuOpen(!menuOpen);
 
   const handleNavigateDashboard = () => {
-    const role = userInfo?.role;
+    const roleValue = userInfo?.role;
+    const role = typeof roleValue === 'string' ? roleValue : roleValue?.name;
     if (role === 'legacy_creator') {
       router.push('/dashboard');
     } else if (role === 'admin' || role === 'sub_admin') {
@@ -204,7 +205,6 @@ const NavEnhanced = ({ className = '', menuColorClass = '' }: NavProps) => {
                     }`}>
                     <button
                       onClick={() => {
-                        console.log('Login button clicked');
                         router.push('/login');
                       }}
                       className={`rounded-full font-semibold inline-flex items-center gap-1.5 border-2 transition-all duration-300 hover:scale-105 shadow-sm hover:shadow-md cursor-pointer ${isScrolled
@@ -217,7 +217,6 @@ const NavEnhanced = ({ className = '', menuColorClass = '' }: NavProps) => {
                     </button>
                     <button
                       onClick={() => {
-                        console.log('Signup button clicked');
                         router.push('/signup');
                       }}
                       className={`rounded-full font-bold text-white inline-flex items-center gap-1.5 bg-gradient-to-r from-[#425586] via-[#4A90E2] to-[#7B68EE] hover:from-[#7B68EE] hover:via-[#4A90E2] hover:to-[#425586] shadow-md hover:shadow-lg transition-all duration-300 hover:scale-105 cursor-pointer ${isScrolled

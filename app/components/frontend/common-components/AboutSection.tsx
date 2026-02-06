@@ -5,7 +5,6 @@ import { Pen, Heart, BookOpen, Gift, CalendarCheck, CheckCircle } from 'lucide-r
 import PrimaryButton from '../ButtonHoverEffect';
 
 const AboutSection = ({data, section4}:any) => {
-  console.log(section4);
   const leftFeatures = [
     {
       icon: <Pen className="w-6 h-6 text-[#425586]" />,
@@ -41,7 +40,6 @@ const AboutSection = ({data, section4}:any) => {
       desc:   data?.feature6?.description || 'Share your memorial pages privately or publicly, with easy controls for privacy and collaboration.',
     },
   ];
-
 
   return (
     <section className=" bg-white py-16 md:py-20">

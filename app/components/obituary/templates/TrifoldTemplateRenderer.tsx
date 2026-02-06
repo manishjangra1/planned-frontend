@@ -416,21 +416,8 @@ const TrifoldTemplateRenderer: React.FC<TrifoldTemplateRendererProps> = ({
   customTemplateConfig,
   customTemplateData,
 }) => {
-  console.log('🔵 [RENDERER] TrifoldTemplateRenderer called with:', {
-    template,
-    type,
-    showPage,
-    hasContent: !!content,
-    publicSlug,
-    backgroundColor: backgroundColor,
-    backgroundColorType: typeof backgroundColor,
-    hasCustomConfig: !!customTemplateConfig,
-    hasCustomData: !!customTemplateData
-  });
-  
   // If customTemplateData is provided, use CustomTemplateRenderer directly
   if (customTemplateData) {
-    console.log('🔵 [RENDERER] Using CustomTemplateRenderer for custom template:', customTemplateData.name);
     return (
       <>
         <TrifoldGlobalStyles />
@@ -446,8 +433,6 @@ const TrifoldTemplateRenderer: React.FC<TrifoldTemplateRendererProps> = ({
   
   // Use custom template config if provided, otherwise look up in TRIFOLD_TEMPLATES
   const config = customTemplateConfig || (template in TRIFOLD_TEMPLATES ? TRIFOLD_TEMPLATES[template as TrifoldTemplateType] : TRIFOLD_TEMPLATES.classic);
-  console.log('🔵 [RENDERER] Template config:', config?.name, config?.id);
-
   // Override background color if provided
   const finalConfig = backgroundColor ? {
     ...config,
@@ -480,21 +465,17 @@ const TrifoldTemplateRenderer: React.FC<TrifoldTemplateRendererProps> = ({
   // If custom template config is provided, use ClassicLayout with custom config
   // (This is for backward compatibility - customTemplateData is preferred)
   if (customTemplateConfig) {
-    console.log('🔵 [RENDERER] Rendering custom template with ClassicLayout (legacy mode)');
     templateComponent = <ClassicLayout {...templateProps} />;
   } else {
     // Render based on template type using new layout components
-    console.log('🔵 [RENDERER] Selecting template component for:', template);
     switch (template) {
     case 'classic':
       templateComponent = <ClassicLayout {...templateProps} />;
       break;
     case 'elegant':
-      console.log('🔵 [RENDERER] Rendering ElegantLayout');
       templateComponent = <ElegantLayout {...templateProps} />;
       break;
     case 'modern':
-      console.log('🔵 [RENDERER] Rendering ModernLayout');
       templateComponent = <ModernLayout {...templateProps} />;
       break;
     case 'traditional':
@@ -528,7 +509,6 @@ const TrifoldTemplateRenderer: React.FC<TrifoldTemplateRendererProps> = ({
       templateComponent = <PatternLayout {...templateProps} template={template} />;
       break;
     default:
-      console.log('🔵 [RENDERER] Using default ClassicLayout for template:', template);
       templateComponent = <ClassicLayout {...templateProps} />;
       break;
     }
@@ -539,8 +519,6 @@ const TrifoldTemplateRenderer: React.FC<TrifoldTemplateRendererProps> = ({
     : typeof templateComponent?.type === 'string' 
       ? templateComponent.type 
       : 'Unknown';
-  console.log('🔵 [RENDERER] Returning template component:', componentName);
-
   // Apply background color to the main container if provided
   const containerStyle = backgroundColor ? { backgroundColor } : {};
 

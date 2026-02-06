@@ -21,19 +21,8 @@ const Page = () => {
         setLoading(true);
         try{
             const response = await appServiceInstance.getAllLeagcyCreator();
-            console.log('API Response:', response);
             if(response.status === 200) {
-                console.log("Legacy creators data:", response.data.data.legacyCreators);
                 const users = response.data.data.legacyCreators;
-                console.log('Users array length:', users?.length);
-                if (users && users.length > 0) {
-                    console.log('First user structure:', users[0]);
-                    console.log('User ID fields in first user:', {
-                        _id: users[0]._id,
-                        id: users[0].id,
-                        hasValidId: !!(users[0]._id || users[0].id)
-                    });
-                }
                 setUsersData(users);
             } else {
                 console.error('API Error:', response);

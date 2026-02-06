@@ -181,19 +181,16 @@ const EnhancedUserManagementPage = () => {
 
     // Bulk action handlers
     function handleBulkActivate(userIds: string[]) {
-        console.log('Bulk activate:', userIds);
         toast.success(`Activated ${userIds.length} users`);
         setSelectedUsers([]);
     }
 
     function handleBulkDeactivate(userIds: string[]) {
-        console.log('Bulk deactivate:', userIds);
         toast.success(`Deactivated ${userIds.length} users`);
         setSelectedUsers([]);
     }
 
     function handleBulkDelete(userIds: string[]) {
-        console.log('Bulk delete:', userIds);
         toast.success(`Deleted ${userIds.length} users`);
         setSelectedUsers([]);
     }

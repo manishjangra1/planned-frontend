@@ -177,7 +177,6 @@ export const handleRouteRedirection = (
 ): void => {
   if (!isRouteAllowedForRole(pathname, role, permissions)) {
     const defaultRoute = getDefaultRouteForRole(role, permissions);
-    console.log(`🚫 Route ${pathname} not allowed for ${role}, redirecting to ${defaultRoute}`);
     router.push(defaultRoute);
   }
 };

@@ -88,10 +88,8 @@ const Page = () => {
           section3: { ...defaultContent.section3, ...fetchedContent.section3 }
         });
       } else {
-        console.log("Using default content");
       }
     } catch (err: any) {
-      console.log("Using default content due to:", err.message);
       // Keep default content
     } finally {
       setLoading(false);

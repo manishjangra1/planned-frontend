@@ -235,8 +235,6 @@ export const useMediaManagement = () => {
       if (response?.status === 200) {
         const files = response?.data?.data?.files || []
         setAllMedia(files);
-        console.log(`Media is:`, files);
-
         // apply tab + filters client-side
         let data = [...files];
         if (activeTab) {
@@ -273,8 +271,6 @@ export const useMediaManagement = () => {
     try {
       const response = await appServiceInstance.getMediaStats();
       if (response?.status === 200) {
-        console.log(`Response stats:`, response);
-
         setMediaStats(response?.data?.data || { totalFiles: 0, totalSize: 0, byFileType: [] });
       } else if (response?.status !== 401 && response?.status !== 403) {
         toast.error(response?.data?.message || "Failed to fetch media stats");
@@ -305,16 +301,6 @@ export const useMediaManagement = () => {
     };
 
     // Log for debugging
-    console.log("Media upload debug:", {
-      selectedContentType,
-      hasFile: !!filesToUpload[0],
-      hasFiles: filesToUpload.length > 0,
-      filesCount: filesToUpload.length,
-      hasTextContent: !!contentData.textContent,
-      title: contentData.title,
-      description: contentData.description
-    });
-
     // Validate form data first (before setting loading state)
     try {
       contentDataSchema.parse(updatedContentData);
@@ -327,7 +313,6 @@ export const useMediaManagement = () => {
             newErrors[path] = err.message;
           }
         });
-        console.log("Validation errors:", newErrors);
         toast.error("Please check the form for errors");
         return false;
       }
@@ -340,8 +325,6 @@ export const useMediaManagement = () => {
         return false;
       }
       // For text content, we don't need any files - skip all file validations
-      console.log("Text content validation passed, skipping file validations");
-      console.log("Text content:", contentData.textContent);
     }
 
     // Validate file size and storage limits for non-text content (only for legacy_creator)
@@ -389,23 +372,8 @@ export const useMediaManagement = () => {
     setAllLoading((prev) => ({ ...prev, uploadLoading: true }));
 
     try {
-      console.log("Starting upload logic:", {
-        selectedContentType,
-        filesToUploadLength: filesToUpload.length,
-        hasTextContent: !!contentData.textContent,
-        textContentLength: contentData.textContent?.length || 0
-      });
-
       // Handle text content separately - NO FILES NEEDED
       if (selectedContentType === "text") {
-        console.log("Processing text content...");
-        console.log("Text content details:", {
-          title: contentData?.title,
-          description: contentData.description,
-          textContent: contentData.textContent,
-          textContentLength: contentData.textContent?.length || 0
-        });
-
         const formData = new FormData();
         formData.append("title", contentData?.title ?? "");
         formData.append("description", contentData.description ?? "");
@@ -413,17 +381,10 @@ export const useMediaManagement = () => {
         formData.append("textContent", contentData.textContent ?? "");
 
         // Log FormData contents for debugging
-        console.log("Text content FormData being sent:");
         for (const [key, value] of formData.entries()) {
-          console.log(`${key}:`, value instanceof File ? `File: ${value.name}` : value);
         }
 
-        console.log("Sending text content to backend...");
         const response = await appServiceInstance.addMedia(formData);
-        console.log("Text content upload response:", response);
-        console.log("Response status:", response?.status);
-        console.log("Response data:", response?.data);
-
         if (response?.status === 201 || response?.status === 200) {
           toast.success("Text content added successfully!");
           setContentData({
@@ -448,7 +409,6 @@ export const useMediaManagement = () => {
       }
       // If multiple files, upload them using the multiple upload endpoint
       else if (filesToUpload.length > 1) {
-        console.log("Processing multiple files...");
         const formData = new FormData();
         formData.append("title", contentData?.title ?? "");
         formData.append("description", contentData.description ?? "");
@@ -460,17 +420,10 @@ export const useMediaManagement = () => {
         });
 
         // Log FormData contents for debugging
-        console.log("Multiple files FormData being sent:");
         for (const [key, value] of formData.entries()) {
-          console.log(`${key}:`, value instanceof File ? `File: ${value.name}` : value);
         }
 
-        console.log("Sending multiple files to backend...");
         const response = await appServiceInstance.addMultipleMedia(formData);
-        console.log("Multiple files upload response:", response);
-        console.log("Response status:", response?.status);
-        console.log("Response data:", response?.data);
-
         if (response?.status === 201 || response?.status === 200) {
           toast.success(`${filesToUpload.length} file${filesToUpload.length > 1 ? 's' : ''} uploaded successfully!`);
 
@@ -495,7 +448,6 @@ export const useMediaManagement = () => {
           return false;
         }
       } else if (filesToUpload.length === 1) {
-        console.log("Processing single file...");
         // Single file upload
         const formData = new FormData();
         formData.append("title", contentData?.title ?? "");
@@ -504,17 +456,10 @@ export const useMediaManagement = () => {
         formData.append("file", filesToUpload[0]);
 
         // Log FormData contents for debugging
-        console.log("Single file FormData being sent:");
         for (const [key, value] of formData.entries()) {
-          console.log(`${key}:`, value instanceof File ? `File: ${value.name}` : value);
         }
 
-        console.log("Sending single file to backend...");
         const response = await appServiceInstance.addMedia(formData);
-        console.log("Single file upload response:", response);
-        console.log("Response status:", response?.status);
-        console.log("Response data:", response?.data);
-
         if (response?.status === 201 || response?.status === 200) {
           toast.success("File uploaded successfully!");
           setContentData({
@@ -537,14 +482,6 @@ export const useMediaManagement = () => {
           return false;
         }
       } else {
-        console.log("No valid content found - showing error");
-        console.log("Debug info:", {
-          selectedContentType,
-          filesToUploadLength: filesToUpload.length,
-          hasTextContent: !!contentData.textContent,
-          textContentValue: contentData.textContent
-        });
-
         // Provide appropriate error message based on content type
         if (selectedContentType === "text" as any) {
           toast.error("Please enter some text content");

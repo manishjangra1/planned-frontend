@@ -67,9 +67,6 @@ const PricingPlans: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const subscriptionStatus = useSubscriptionStatus();
 
-  console.log(`Packages data:`, packagesData);
-  
-
   const fetchPackages = async () => {
     try {
       const packages = await packageServiceInstance.getPackages();
@@ -108,7 +105,6 @@ const PricingPlans: React.FC = () => {
         dispatch(setUserPlan(planData?.activePlan));
       }
     } catch (err) {
-      console.log('Error fetching user plan details:', err);
     } finally {
       setLoading(false);
     }

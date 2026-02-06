@@ -1,11 +1,11 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Bold, Italic, Underline, AlignLeft, AlignCenter, AlignRight,
   Type, Image as ImageIcon, Plus, Trash2, Copy, Layout,
   ZoomIn, ZoomOut, FileImage, Palette, Upload, X, Sparkles,
-  Sticker, Save, Eye
+  Sticker, Save, Eye, ChevronLeft, ChevronRight, PanelLeftClose, PanelLeft
 } from 'lucide-react';
 import { BookletElement, BookletTemplateData, PAGE_SIZES, ImageFrameType } from './EditableBookletTemplate';
 import { toast } from 'sonner';
@@ -24,6 +24,28 @@ interface BookletFloatingToolbarProps {
   onPreview?: () => void;
   onOpenTemplates?: () => void;
   isSaving?: boolean;
+  mode?: 'floating' | 'sidebar';
+}
+
+const BOOKLET_SIDEBAR_TOOLS = [
+  { id: 'elements', panel: 'elements' as const, icon: Plus, label: 'Elements' },
+  { id: 'formatting', panel: 'formatting' as const, icon: Type, label: 'Format' },
+  { id: 'images', panel: 'images' as const, icon: ImageIcon, label: 'Images' },
+  { id: 'colors', panel: 'colors' as const, icon: Palette, label: 'Colors' },
+  { id: 'graphics', panel: 'graphics' as const, icon: Sparkles, label: 'Graphics' },
+  { id: 'pagesize', panel: 'pagesize' as const, icon: Layout, label: 'Page' },
+];
+
+function useIsMobile(breakpoint = 768) {
+  const [isMobile, setIsMobile] = useState(false);
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const check = () => setIsMobile(window.innerWidth < breakpoint);
+    check();
+    window.addEventListener('resize', check);
+    return () => window.removeEventListener('resize', check);
+  }, [breakpoint]);
+  return isMobile;
 }
 
 const BookletFloatingToolbar: React.FC<BookletFloatingToolbarProps> = ({
@@ -38,12 +60,24 @@ const BookletFloatingToolbar: React.FC<BookletFloatingToolbarProps> = ({
   onPreview,
   onOpenTemplates,
   isSaving = false,
+  mode = 'floating',
 }) => {
   const [showColorPicker, setShowColorPicker] = useState(false);
   const [showBgColorPicker, setShowBgColorPicker] = useState(false);
   const [showImageSelector, setShowImageSelector] = useState(false);
   const [showGraphicsDropdown, setShowGraphicsDropdown] = useState(false);
   const [showFrameSelector, setShowFrameSelector] = useState(false);
+
+  // Sidebar-specific state
+  const [activePanel, setActivePanel] = useState<string | null>(null);
+  const [isCollapsed, setIsCollapsed] = useState(() => {
+    if (typeof window === 'undefined') return true;
+    const stored = localStorage.getItem('booklet-sidebar-collapsed');
+    return stored === null ? true : stored === 'true';
+  });
+  const [mobilePanel, setMobilePanel] = useState<string | null>(null);
+  const isMobile = useIsMobile();
+  const toolbarRef = React.useRef<HTMLDivElement>(null);
 
   const currentPage = data.pages?.[currentPageIndex];
   const selectedElement = currentPage?.elements.find(el => el.id === selectedElementId);
@@ -136,6 +170,402 @@ const BookletFloatingToolbar: React.FC<BookletFloatingToolbarProps> = ({
     '#FFFF00', '#FF00FF', '#00FFFF', '#FFA500', '#800080',
     '#008000', '#000080', '#808080', '#C0C0C0', '#800000'
   ];
+
+  // Sidebar helper functions
+  const handleToolClick = (panel: string) => {
+    setActivePanel(prev => prev === panel ? null : panel);
+  };
+
+  const handleMobileToolClick = (panel: string) => {
+    setMobilePanel(prev => prev === panel ? null : panel);
+  };
+
+  const handleToggleCollapse = () => {
+    setIsCollapsed(prev => {
+      const next = !prev;
+      try { localStorage.setItem('booklet-sidebar-collapsed', String(next)); } catch {}
+      return next;
+    });
+  };
+
+  // Sidebar panel render functions
+  const renderElementsPanel = () => (
+    <div className="p-4 space-y-4">
+      <p className="text-xs font-semibold text-stone-500 uppercase tracking-wider mb-3">Add to Page</p>
+      <div className="grid grid-cols-2 gap-2">
+        <button onClick={() => onAddElement('text')} className="flex flex-col items-center gap-2 p-3 rounded-xl border border-stone-200 hover:border-amber-300 hover:bg-amber-50/50 transition-all">
+          <Type className="w-5 h-5 text-stone-600" />
+          <span className="text-xs font-medium text-stone-600">Text</span>
+        </button>
+        <button onClick={() => onAddElement('heading')} className="flex flex-col items-center gap-2 p-3 rounded-xl border border-stone-200 hover:border-amber-300 hover:bg-amber-50/50 transition-all">
+          <Type className="w-5 h-5 text-stone-600 font-bold" />
+          <span className="text-xs font-medium text-stone-600">Heading</span>
+        </button>
+        <button onClick={() => onAddElement('image')} className="flex flex-col items-center gap-2 p-3 rounded-xl border border-stone-200 hover:border-amber-300 hover:bg-amber-50/50 transition-all">
+          <ImageIcon className="w-5 h-5 text-stone-600" />
+          <span className="text-xs font-medium text-stone-600">Image</span>
+        </button>
+      </div>
+    </div>
+  );
+
+  const renderFormattingPanel = () => {
+    const isTextSelected = selectedElement && selectedElement.style && (selectedElement.type === 'text' || selectedElement.type === 'heading' || selectedElement.type === 'name' || selectedElement.type === 'date');
+
+    if (!isTextSelected) {
+      return (
+        <div className="flex flex-col items-center justify-center py-12 px-6 text-center">
+          <Type className="w-8 h-8 text-stone-300 mb-3" />
+          <p className="text-sm text-stone-500 font-medium mb-1">No text selected</p>
+          <p className="text-xs text-stone-400">Click a text or heading element on the canvas to format it.</p>
+        </div>
+      );
+    }
+
+    return (
+      <div className="p-4 space-y-4">
+        <p className="text-xs font-semibold text-stone-500 uppercase tracking-wider mb-2">Style</p>
+        <div className="flex items-center gap-1">
+          <button onClick={toggleBold} className={`p-2 rounded-lg transition-colors ${selectedElement?.style?.fontWeight === 'bold' ? 'bg-amber-100 text-amber-700' : 'hover:bg-stone-100 text-stone-600'}`} title="Bold"><Bold className="w-4 h-4" /></button>
+          <button onClick={toggleItalic} className={`p-2 rounded-lg transition-colors ${selectedElement?.style?.fontStyle === 'italic' ? 'bg-amber-100 text-amber-700' : 'hover:bg-stone-100 text-stone-600'}`} title="Italic"><Italic className="w-4 h-4" /></button>
+          <button onClick={toggleUnderline} className={`p-2 rounded-lg transition-colors ${selectedElement?.style?.textDecoration === 'underline' ? 'bg-amber-100 text-amber-700' : 'hover:bg-stone-100 text-stone-600'}`} title="Underline"><Underline className="w-4 h-4" /></button>
+        </div>
+
+        <p className="text-xs font-semibold text-stone-500 uppercase tracking-wider mb-2">Alignment</p>
+        <div className="flex items-center gap-1">
+          <button onClick={() => setAlignment('left')} className={`p-2 rounded-lg transition-colors ${selectedElement?.style.textAlign === 'left' ? 'bg-amber-100 text-amber-700' : 'hover:bg-stone-100 text-stone-600'}`}><AlignLeft className="w-4 h-4" /></button>
+          <button onClick={() => setAlignment('center')} className={`p-2 rounded-lg transition-colors ${selectedElement?.style.textAlign === 'center' ? 'bg-amber-100 text-amber-700' : 'hover:bg-stone-100 text-stone-600'}`}><AlignCenter className="w-4 h-4" /></button>
+          <button onClick={() => setAlignment('right')} className={`p-2 rounded-lg transition-colors ${selectedElement?.style.textAlign === 'right' ? 'bg-amber-100 text-amber-700' : 'hover:bg-stone-100 text-stone-600'}`}><AlignRight className="w-4 h-4" /></button>
+        </div>
+
+        <p className="text-xs font-semibold text-stone-500 uppercase tracking-wider mb-2">Font Size</p>
+        <div className="flex items-center gap-2">
+          <button onClick={() => changeFontSize(-2)} className="px-3 py-1.5 rounded-lg hover:bg-stone-100 text-sm font-medium text-stone-600 border border-stone-200">A-</button>
+          <span className="text-sm font-semibold text-stone-700 min-w-[48px] text-center">{selectedElement?.style.fontSize || 16}px</span>
+          <button onClick={() => changeFontSize(2)} className="px-3 py-1.5 rounded-lg hover:bg-stone-100 text-sm font-medium text-stone-600 border border-stone-200">A+</button>
+        </div>
+      </div>
+    );
+  };
+
+  const renderImagesPanel = () => {
+    const isImageSelected = selectedElement && selectedElement.type === 'image';
+
+    if (!isImageSelected) {
+      return (
+        <div className="flex flex-col items-center justify-center py-12 px-6 text-center">
+          <ImageIcon className="w-8 h-8 text-stone-300 mb-3" />
+          <p className="text-sm text-stone-500 font-medium mb-1">No image selected</p>
+          <p className="text-xs text-stone-400">Click an image element on the canvas to change its source or frame.</p>
+        </div>
+      );
+    }
+
+    return (
+      <div className="p-4 space-y-4">
+        <p className="text-xs font-semibold text-stone-500 uppercase tracking-wider mb-2">Image Source</p>
+        <button
+          onClick={() => setShowImageSelector(true)}
+          className="w-full flex items-center gap-2 px-3 py-2.5 bg-amber-50 hover:bg-amber-100 rounded-xl transition-colors border border-amber-200"
+        >
+          <Upload className="w-4 h-4 text-amber-600" />
+          <span className="text-sm font-medium text-amber-700">Choose from Gallery</span>
+        </button>
+
+        <p className="text-xs font-semibold text-stone-500 uppercase tracking-wider mb-2 mt-4">Frame Shape</p>
+        <div className="space-y-1 max-h-64 overflow-y-auto">
+          {([
+            { value: 'none', label: 'None', description: 'Default style', icon: '□' },
+            { value: 'square', label: 'Square', description: 'Sharp corners', icon: '▪' },
+            { value: 'rounded', label: 'Rounded', description: 'Soft edges', icon: '▢' },
+            { value: 'roundedRectangle', label: 'Rounded Rectangle', description: 'Gentle, modern', icon: '▭' },
+            { value: 'oval', label: 'Oval', description: 'Elliptical', icon: '⬭' },
+            { value: 'circle', label: 'Circle', description: 'Perfect round', icon: '●' },
+            { value: 'vignette', label: 'Vignette', description: 'Soft fade edges', icon: '◉' },
+            { value: 'featheredEdge', label: 'Feathered Edge', description: 'Peaceful', icon: '◎' },
+            { value: 'arched', label: 'Arched', description: 'Traditional', icon: '⌒' },
+            { value: 'cathedral', label: 'Cathedral Window', description: 'Sacred', icon: '⛪' },
+            { value: 'cross', label: 'Cross', description: 'Christian symbol', icon: '✝' },
+            { value: 'halo', label: 'Halo Light', description: 'Heavenly', icon: '◯' },
+          ] as const).map((frame) => (
+            <button
+              key={frame.value}
+              onClick={() => { handleFrameChange(frame.value); }}
+              className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg transition-all text-left ${
+                selectedElement.frameShape === frame.value
+                  ? 'bg-amber-100 text-amber-700 border border-amber-300'
+                  : 'hover:bg-stone-50 text-stone-600'
+              }`}
+            >
+              <span className="text-lg flex-shrink-0">{frame.icon}</span>
+              <div className="flex-1 min-w-0">
+                <div className="text-xs font-semibold">{frame.label}</div>
+                <div className="text-[10px] text-stone-400 truncate">{frame.description}</div>
+              </div>
+            </button>
+          ))}
+        </div>
+
+        <SimpleImageSelector
+          open={showImageSelector}
+          onClose={() => setShowImageSelector(false)}
+          onImageSelect={handleImageSelect}
+        />
+      </div>
+    );
+  };
+
+  const renderColorsPanel = () => {
+    const isTextSelected = selectedElement && selectedElement.style && (selectedElement.type === 'text' || selectedElement.type === 'heading' || selectedElement.type === 'name' || selectedElement.type === 'date');
+
+    if (!isTextSelected) {
+      return (
+        <div className="flex flex-col items-center justify-center py-12 px-6 text-center">
+          <Palette className="w-8 h-8 text-stone-300 mb-3" />
+          <p className="text-sm text-stone-500 font-medium mb-1">No text selected</p>
+          <p className="text-xs text-stone-400">Select a text element to change its colors.</p>
+        </div>
+      );
+    }
+
+    return (
+      <div className="p-4 space-y-4">
+        <div>
+          <p className="text-xs font-semibold text-stone-500 uppercase tracking-wider mb-2">Text Color</p>
+          <div className="grid grid-cols-5 gap-2 mb-2">
+            {commonColors.map(color => (
+              <button
+                key={color}
+                onClick={() => changeTextColor(color)}
+                className={`w-8 h-8 rounded-lg border-2 transition-all ${
+                  selectedElement?.style.color === color
+                    ? 'border-amber-500 scale-110 shadow-sm'
+                    : 'border-stone-200 hover:border-amber-300'
+                }`}
+                style={{ backgroundColor: color }}
+              />
+            ))}
+          </div>
+          <input
+            type="color"
+            value={selectedElement?.style.color || '#000000'}
+            onChange={(e) => changeTextColor(e.target.value)}
+            className="w-full h-8 rounded-lg cursor-pointer border border-stone-200"
+          />
+        </div>
+
+        <div>
+          <p className="text-xs font-semibold text-stone-500 uppercase tracking-wider mb-2">Background</p>
+          <div className="grid grid-cols-5 gap-2 mb-2">
+            <button
+              onClick={() => changeBackgroundColor('transparent')}
+              className={`w-8 h-8 rounded-lg border-2 transition-all bg-white relative ${
+                !selectedElement?.style.backgroundColor || selectedElement?.style.backgroundColor === 'transparent'
+                  ? 'border-amber-500 scale-110 shadow-sm'
+                  : 'border-stone-200 hover:border-amber-300'
+              }`}
+            >
+              <X className="w-full h-full text-red-400 p-1" />
+            </button>
+            {commonColors.map(color => (
+              <button
+                key={color}
+                onClick={() => changeBackgroundColor(color)}
+                className={`w-8 h-8 rounded-lg border-2 transition-all ${
+                  selectedElement?.style.backgroundColor === color
+                    ? 'border-amber-500 scale-110 shadow-sm'
+                    : 'border-stone-200 hover:border-amber-300'
+                }`}
+                style={{ backgroundColor: color }}
+              />
+            ))}
+          </div>
+          <input
+            type="color"
+            value={selectedElement?.style.backgroundColor || '#FFFFFF'}
+            onChange={(e) => changeBackgroundColor(e.target.value)}
+            className="w-full h-8 rounded-lg cursor-pointer border border-stone-200"
+          />
+        </div>
+      </div>
+    );
+  };
+
+  const renderGraphicsPanel = () => (
+    <div className="p-4 space-y-3">
+      <p className="text-xs font-semibold text-stone-500 uppercase tracking-wider mb-2">Decorative Graphics</p>
+      <div className="grid grid-cols-3 gap-2 max-h-[60vh] overflow-y-auto pr-1">
+        {GRAPHIC_ASSETS.map((graphic) => (
+          <button
+            key={graphic.name}
+            onClick={() => onAddGraphic(graphic.path)}
+            className="flex flex-col items-center p-2 bg-stone-50 border border-stone-200 rounded-xl hover:border-amber-300 hover:bg-amber-50/50 transition-all aspect-square justify-center"
+            title={graphic.name}
+          >
+            <img src={graphic.path} alt={graphic.name} className="max-w-full max-h-full object-contain" />
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+
+  const renderPageSizePanel = () => (
+    <div className="p-4 space-y-4">
+      <p className="text-xs font-semibold text-stone-500 uppercase tracking-wider mb-3">Page Size</p>
+      <div className="space-y-2">
+        <button
+          onClick={() => onPageSizeChange('A4')}
+          className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl border transition-all ${
+            data.pageSize === 'A4'
+              ? 'bg-amber-50 border-amber-300 text-amber-700'
+              : 'border-stone-200 text-stone-600 hover:bg-stone-50'
+          }`}
+        >
+          <div className={`w-8 h-10 rounded border-2 ${data.pageSize === 'A4' ? 'border-amber-400' : 'border-stone-300'}`} />
+          <div className="text-left">
+            <div className="text-sm font-semibold">A4</div>
+            <div className="text-[10px] text-stone-400">210 x 297 mm</div>
+          </div>
+        </button>
+        <button
+          onClick={() => onPageSizeChange('A5')}
+          className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl border transition-all ${
+            data.pageSize === 'A5'
+              ? 'bg-amber-50 border-amber-300 text-amber-700'
+              : 'border-stone-200 text-stone-600 hover:bg-stone-50'
+          }`}
+        >
+          <div className={`w-6 h-8 rounded border-2 ${data.pageSize === 'A5' ? 'border-amber-400' : 'border-stone-300'}`} />
+          <div className="text-left">
+            <div className="text-sm font-semibold">A5</div>
+            <div className="text-[10px] text-stone-400">148 x 210 mm</div>
+          </div>
+        </button>
+      </div>
+
+      <div className="border-t border-stone-100 pt-4 mt-4">
+        <p className="text-xs font-semibold text-stone-500 uppercase tracking-wider mb-2">Selected Element</p>
+        {selectedElement ? (
+          <div className="text-sm text-stone-600 bg-stone-50 rounded-lg px-3 py-2 border border-stone-200">
+            <span className="font-medium">{selectedElement.type.charAt(0).toUpperCase() + selectedElement.type.slice(1)}</span> selected
+          </div>
+        ) : (
+          <p className="text-xs text-stone-400">Click an element on the canvas to select it</p>
+        )}
+      </div>
+    </div>
+  );
+
+  // Sidebar render path
+  if (mode === 'sidebar') {
+    // MOBILE: Fixed bottom tab bar + slide-up panel
+    if (isMobile) {
+      return (
+        <>
+          {mobilePanel && (
+            <div className="fixed bottom-14 left-0 right-0 z-[9998] bg-white border-t border-stone-200/80 rounded-t-2xl shadow-2xl shadow-stone-300/40 max-h-[60vh] overflow-y-auto">
+              <div className="sticky top-0 z-10 flex items-center justify-between px-4 py-2.5 bg-white/95 backdrop-blur-sm border-b border-stone-100">
+                <span className="text-sm font-semibold text-stone-700">
+                  {BOOKLET_SIDEBAR_TOOLS.find(t => t.panel === mobilePanel)?.label}
+                </span>
+                <button onClick={() => setMobilePanel(null)} className="p-1.5 rounded-lg hover:bg-stone-100 text-stone-400 hover:text-stone-600 transition-colors">
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              {mobilePanel === 'elements' && renderElementsPanel()}
+              {mobilePanel === 'formatting' && renderFormattingPanel()}
+              {mobilePanel === 'images' && renderImagesPanel()}
+              {mobilePanel === 'colors' && renderColorsPanel()}
+              {mobilePanel === 'graphics' && renderGraphicsPanel()}
+              {mobilePanel === 'pagesize' && renderPageSizePanel()}
+            </div>
+          )}
+          <div className="fixed bottom-0 left-0 right-0 z-[9999] bg-white/95 backdrop-blur-md border-t border-stone-200/80 shadow-lg shadow-stone-200/50">
+            <div className="flex items-center justify-around px-1 py-1.5">
+              {BOOKLET_SIDEBAR_TOOLS.map((tool) => {
+                const Icon = tool.icon;
+                const isActive = mobilePanel === tool.panel;
+                return (
+                  <button key={tool.id} onClick={() => handleMobileToolClick(tool.panel)}
+                    className={`flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-xl transition-all duration-200 min-w-0 flex-1 ${isActive ? 'bg-amber-50 text-amber-700' : 'text-stone-500'}`}>
+                    <Icon className="w-4 h-4" />
+                    <span className="text-[9px] font-medium leading-none truncate">{tool.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </>
+      );
+    }
+
+    // DESKTOP: Persistent sidebar
+    return (
+      <aside
+        ref={toolbarRef}
+        className={`h-full flex flex-col bg-white/95 backdrop-blur-md border-r border-stone-200/80 transition-[width] duration-300 ease-in-out overflow-hidden ${isCollapsed ? 'w-14' : 'w-80'}`}
+      >
+        <div className={`flex items-center border-b border-stone-100 shrink-0 ${isCollapsed ? 'justify-center py-3' : 'justify-between px-4 py-3'}`}>
+          {!isCollapsed && <span className="text-sm font-semibold text-stone-700 tracking-tight">Edit Tools</span>}
+          <button onClick={handleToggleCollapse} className="p-1.5 rounded-lg text-stone-400 hover:text-amber-600 hover:bg-amber-50 transition-colors" title={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}>
+            {isCollapsed ? <PanelLeft className="w-4 h-4" /> : <PanelLeftClose className="w-4 h-4" />}
+          </button>
+        </div>
+
+        {isCollapsed ? (
+          <div className="flex flex-col items-center gap-1 py-2">
+            {BOOKLET_SIDEBAR_TOOLS.map((tool) => {
+              const Icon = tool.icon;
+              const isActive = activePanel === tool.panel;
+              return (
+                <button key={tool.id}
+                  onClick={() => { setIsCollapsed(false); try { localStorage.setItem('booklet-sidebar-collapsed', 'false'); } catch {} handleToolClick(tool.panel); }}
+                  className={`p-2.5 rounded-xl transition-all duration-200 ${isActive ? 'bg-amber-50 text-amber-700 shadow-sm shadow-amber-100' : 'text-stone-500 hover:text-stone-700 hover:bg-stone-50'}`}
+                  title={tool.label}>
+                  <Icon className="w-[18px] h-[18px]" />
+                </button>
+              );
+            })}
+          </div>
+        ) : (
+          <>
+            <div className="flex border-b border-stone-100 shrink-0 overflow-x-auto">
+              {BOOKLET_SIDEBAR_TOOLS.map((tool) => {
+                const Icon = tool.icon;
+                const isActive = activePanel === tool.panel;
+                return (
+                  <button key={tool.id} onClick={() => handleToolClick(tool.panel)}
+                    className={`flex flex-col items-center gap-0.5 px-3 py-2.5 flex-1 min-w-0 transition-all duration-200 border-b-2 ${isActive ? 'border-amber-500 text-amber-700 bg-white' : 'border-transparent text-stone-500 hover:text-stone-700 hover:bg-stone-50'}`}
+                    title={tool.label}>
+                    <Icon className="w-4 h-4" />
+                    <span className="text-[9px] font-medium leading-none truncate">{tool.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex-1 overflow-y-auto">
+              {activePanel === 'elements' && renderElementsPanel()}
+              {activePanel === 'formatting' && renderFormattingPanel()}
+              {activePanel === 'images' && renderImagesPanel()}
+              {activePanel === 'colors' && renderColorsPanel()}
+              {activePanel === 'graphics' && renderGraphicsPanel()}
+              {activePanel === 'pagesize' && renderPageSizePanel()}
+              {!activePanel && (
+                <div className="flex flex-col items-center justify-center h-full text-center px-6 py-12">
+                  <div className="w-12 h-12 rounded-xl bg-stone-100 flex items-center justify-center mb-3">
+                    <Plus className="w-5 h-5 text-stone-400" />
+                  </div>
+                  <p className="text-sm text-stone-500 font-medium mb-1">Select a tool</p>
+                  <p className="text-xs text-stone-400 leading-relaxed">Choose a tab above to start editing your booklet.</p>
+                </div>
+              )}
+            </div>
+          </>
+        )}
+      </aside>
+    );
+  }
 
   return (
     <div className="flex items-center gap-2 flex-wrap justify-center">

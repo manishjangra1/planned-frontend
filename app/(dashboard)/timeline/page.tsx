@@ -8,10 +8,8 @@ import {
   Book, Trophy, Users, Flag, Rocket, Building, Car, Globe, Diamond, Palette, Film,
   Image as ImageIcon, Video, Upload, ChevronLeft, ChevronRight, Play
 } from 'lucide-react';
-import Datetime from 'react-datetime';
-import 'react-datetime/css/react-datetime.css';
 import React, { useEffect, useState, useMemo, useRef } from 'react';
-import moment from 'moment';
+import dayjs from 'dayjs';
 import { toast } from 'sonner';
 import appServiceInstance from '@/app/services/AppServices';
 import AlertDialog from '@/app/components/popups/AlertDialog';
@@ -62,7 +60,7 @@ const Page = () => {
   const [updateOpen, setUpdateOpen] = useState(false);
   const [editData, setEditData] = useState<Partial<TimelineItem>>({});
   const [selectedId, setSelectedId] = useState('');
-  const [selectedDate, setSelectedDate] = useState<moment.Moment | null>(null);
+  const [selectedDate, setSelectedDate] = useState<string>('');
   const [formData, setFormData] = useState({
     heading: '',
     title: '',
@@ -149,20 +147,22 @@ const Page = () => {
     setConfirmedGalleryItems(prev => prev.filter((_, i) => i !== index));
   };
 
-  const handleDateChange = (value: moment.Moment | string) => {
-    if (moment.isMoment(value)) {
-      const year = value.year();
-      const month = value.format("MMMM"); // e.g., "August"
+  const handleDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    if (value) {
+      const date = dayjs(value + '-01'); // input type="month" gives "YYYY-MM"
+      const year = date.year();
+      const month = date.format("MMMM"); // e.g., "August"
 
       setFormData(prev => ({
         ...prev,
         year,
-        month, // store month in schema
+        month,
       }));
 
-      setSelectedDate(value); // keep actual selected month+year
+      setSelectedDate(value);
     } else {
-      setSelectedDate(null);
+      setSelectedDate('');
     }
   };
 
@@ -381,7 +381,7 @@ const Page = () => {
       formDataToSend.append('heading', formData.heading);
       formDataToSend.append('title', formData.title);
       formDataToSend.append('description', formData.description);
-      formDataToSend.append('year', selectedDate.year().toString());
+      formDataToSend.append('year', dayjs(selectedDate + '-01').year().toString());
       formDataToSend.append('month', formData.month);
       formDataToSend.append('category', formData.category);
       formDataToSend.append('isHighlight', formData.isHighlight.toString());
@@ -409,7 +409,7 @@ const Page = () => {
 
         // Reset form
         setFormData({ heading: '', title: '', description: '', year: null, month: '', category: 'personal', isHighlight: false });
-        setSelectedDate(null);
+        setSelectedDate('');
 
         // Cleanup and reset media
         imagePreviews.forEach(url => URL.revokeObjectURL(url));
@@ -999,16 +999,12 @@ const Page = () => {
                     <label className="block text-sm font-semibold text-gray-700 mb-1 sm:mb-2">
                       Month & Year *
                     </label>
-                    <Datetime
-                      value={selectedDate || undefined}
+                    <input
+                      type="month"
+                      value={selectedDate}
                       onChange={handleDateChange}
-                      timeFormat={false}
-                      dateFormat="MMMM YYYY"
-                      closeOnSelect={true}
-                      inputProps={{
-                        placeholder: 'Select month &  year',
-                        className: 'w-full px-3 sm:px-4 py-2.5 sm:py-3 rounded-lg sm:rounded-xl border border-gray-200 focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 transition-all duration-300 text-sm sm:text-base'
-                      }}
+                      placeholder="Select month & year"
+                      className="w-full px-3 sm:px-4 py-2.5 sm:py-3 rounded-lg sm:rounded-xl border border-gray-200 focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 transition-all duration-300 text-sm sm:text-base"
                     />
                   </div>
                 </div>

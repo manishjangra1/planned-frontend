@@ -51,7 +51,6 @@ const ProfilePublicationCard: React.FC<ProfilePublicationCardProps> = ({
     return "";
   }, [creator]);
 
-
   const handleCopy = async (slug?: string, type?: string) => {
     try {
       const url = slug && type
@@ -60,7 +59,6 @@ const ProfilePublicationCard: React.FC<ProfilePublicationCardProps> = ({
 
       if (!url) throw new Error("Invalid URL");
 
-      console.log('📋 Copying URL to clipboard:', url);
       await urlService.copyToClipboard(url);
       toast.success("Copied to clipboard!");
     } catch (error) {
@@ -86,16 +84,13 @@ const ProfilePublicationCard: React.FC<ProfilePublicationCardProps> = ({
     router.push(`${route}?userId=${userId}`);
   };
 
-
   const handleUnpublish = async () => {
     // Prevent multiple simultaneous operations
     if (isLoading) {
-      console.log('⚠️ Operation already in progress, ignoring request');
       return;
     }
 
     try {
-      console.log('🔄 ProfilePublicationCard: Starting publish/unpublish operation');
       setError(null);
       setSuccessMessage(null);
 
@@ -144,13 +139,6 @@ const ProfilePublicationCard: React.FC<ProfilePublicationCardProps> = ({
       }
     };
   }, []);
-
-  console.log('ProfilePublicationCard - Creator state:', {
-    isProfilePublished: creator?.isProfilePublished,
-    publicProfileSlug: creator?.publicProfileSlug,
-    creatorId: creator?._id || creator?.id,
-    isLoading: isLoading
-  });
 
   const hasDeathCertificate = useMemo(() => {
     return !!creator?.deathCertificateMediaId;
@@ -347,8 +335,6 @@ const ProfilePublicationCard: React.FC<ProfilePublicationCardProps> = ({
 
                 return acc;
               }, []) || [];
-
-              console.log("Unique obituaries:", uniqueObituaries);
 
               return uniqueObituaries.map((obituary: any) => (
                 <div

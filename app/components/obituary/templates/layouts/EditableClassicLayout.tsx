@@ -411,13 +411,13 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
 
   return (
     <>
-      {/* OUTSIDE PANELS */}
-      {showOutside && (
-        <div 
-          className="print-container trifold-outside-panel trifold-responsive mx-auto mb-8 trifold-page-container" 
-          style={{ 
+      {/* OUTSIDE PANELS - always rendered for PDF capture; hidden off-screen when not active on mobile */}
+        <div
+          className="print-container trifold-outside-panel trifold-responsive mx-auto mb-8 trifold-page-container"
+          style={{
             backgroundColor: config?.colorScheme?.background || '#ffffff',
             boxShadow: '0 20px 60px rgba(0,0,0,0.15), 0 0 1px rgba(0,0,0,0.1)',
+            ...(!showOutside ? { position: 'absolute' as const, left: '-9999px', pointerEvents: 'none' as const } : {}),
             width: `${TOTAL_WIDTH}px`,
             height: `${PANEL_HEIGHT}px`,
             minWidth: `${TOTAL_WIDTH}px`,
@@ -1432,14 +1432,13 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
             </div>
           </div>
         </div>
-      )}
 
-      {/* INSIDE PANELS */}
-      {showInside && (
-        <div 
-          className="print-container trifold-inside-panel trifold-responsive mx-auto shadow-xl trifold-page-container" 
-          style={{ 
+      {/* INSIDE PANELS - always rendered for PDF capture; hidden off-screen when not active on mobile */}
+        <div
+          className="print-container trifold-inside-panel trifold-responsive mx-auto shadow-xl trifold-page-container"
+          style={{
             backgroundColor: config?.colorScheme?.background || '#ffffff',
+            ...(!showInside ? { position: 'absolute' as const, left: '-9999px', pointerEvents: 'none' as const } : {}),
             width: `${TOTAL_WIDTH}px`,
             height: `${PANEL_HEIGHT}px`,
             minWidth: `${TOTAL_WIDTH}px`,
@@ -1958,7 +1957,6 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
             </div>
           </div>
         </div>
-      )}
     </>
   );
 };

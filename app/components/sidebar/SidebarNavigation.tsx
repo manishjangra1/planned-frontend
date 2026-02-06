@@ -51,15 +51,12 @@ const SidebarNavigation: React.FC<SidebarNavigationProps> = ({
     if (!userPlan && status !== 'deceased' && !isEditingAsTrustee && pathname !== '/plans') {
       // Disable plans redirection for local development
       if (process.env.NODE_ENV === 'development') {
-        console.log("Plans redirection disabled for local development");
         return;
       }
       toast.info('Please upgrade your plan to access this feature.');
       router.push('/plans');
     }
   }, [userPlan, userRole, router, pathname, status]);
-
-
 
   return (
     <nav

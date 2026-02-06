@@ -12,10 +12,6 @@ export default function TestTrifoldPage() {
     // This simulates what happens when media is selected
     React.useEffect(() => {
         if (selectedMediaId) {
-            console.log('=== TEST PAGE: Media Selected ===');
-            console.log('Selected Media:', selectedMediaId);
-            console.log('Type:', typeof selectedMediaId);
-            
             try {
                 // Handle both string (URL) and object (media object) cases
                 const imageUrl = typeof selectedMediaId === 'string' 
@@ -52,7 +48,6 @@ export default function TestTrifoldPage() {
 
             <button
                 onClick={() => {
-                    console.log('Opening gallery dialog...');
                     setOpenGalleryDialog(true);
                 }}
                 className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600"

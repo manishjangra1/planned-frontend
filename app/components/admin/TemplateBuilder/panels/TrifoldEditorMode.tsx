@@ -161,7 +161,6 @@ const TrifoldEditorMode: React.FC = () => {
   const handleImageClick = useCallback((fieldPath: string) => {
     // In admin mode, we could show an image selector
     // For now, just log it
-    console.log('Image clicked:', fieldPath);
   }, []);
 
   // Auto-fit effect similar to CanvasPanel

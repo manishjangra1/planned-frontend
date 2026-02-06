@@ -97,7 +97,6 @@ const Waveform: React.FC<WaveformProps> = ({ src = typeSafeSrc }) => {
     const secs = Math.floor(time % 60);
     return `${mins}:${secs.toString().padStart(2, "0")}`;
   };
-console.log("first", src)
   return (
     <WaveformContainer>
       <IconButton onClick={(e) => onPlayPause(e)}>

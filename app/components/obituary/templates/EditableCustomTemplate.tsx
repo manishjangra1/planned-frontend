@@ -116,6 +116,7 @@ interface EditableCustomTemplateProps {
   onMoveElement?: (panelKey: string, elementId: string, x: number, y: number) => void;
   onResizeElement?: (panelKey: string, elementId: string, width: number, height: number, x?: number, y?: number) => void;
   onDeleteElement?: (panelKey: string, elementId: string) => void;
+  onAddGraphic?: (graphic: any, location: { page: 'outside' | 'inside', section: 'left' | 'center' | 'right' }, position?: { x: number, y: number }) => void;
 }
 
 type ImageFrameType = 'square' | 'rectangle' | 'oval' | 'circle';
@@ -855,6 +856,50 @@ const renderEditablePanel = (
       key={panelKey}
       style={panelStyle}
       className="custom-panel-container"
+      onDragOver={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+      }}
+      onDrop={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        
+        try {
+          const data = JSON.parse(e.dataTransfer.getData('application/json'));
+          if (data && data.type === 'graphic') {
+             const rect = e.currentTarget.getBoundingClientRect();
+             const relativeX = e.clientX - rect.left;
+             const relativeY = e.clientY - rect.top;
+             
+             // Convert to coordinates (assuming 100x100 graphic size centered)
+             // But handleAddGraphic in page.tsx expects relative coords if we want it to be smart?
+             // Actually, page.tsx just sets x=50, y=50 hardcoded right now.
+             // We want to pass this exact position back.
+             
+             if (props.onAddGraphic) {
+                 // Determine page and section for onAddGraphic structure
+                 let page: 'outside' | 'inside' = 'outside';
+                 let section: 'left' | 'center' | 'right' = 'center';
+                 
+                 // Map panelKey to simplistic page/section for the existing handler signature
+                 // Must match visual order: Back | Order | Front (Outside) and Obit | Ack | Poem (Inside)
+                 switch (panelKey) {
+                    case 'backCover': page = 'outside'; section = 'left'; break;
+                    case 'orderOfService': page = 'outside'; section = 'center'; break;
+                    case 'frontCover': page = 'outside'; section = 'right'; break;
+                    
+                    case 'obituary': page = 'inside'; section = 'left'; break;
+                    case 'familyAcknowledgments': page = 'inside'; section = 'center'; break;
+                    case 'poemScripture': page = 'inside'; section = 'right'; break;
+                 }
+
+                 props.onAddGraphic(data.graphic, { page, section }, { x: relativeX, y: relativeY });
+             }
+          }
+        } catch (err) {
+          console.error("Failed to parse drop data", err);
+        }
+      }}
     >
       <div className="relative w-full h-full" style={{ padding: normalizedPanel.styles?.padding || '24px' }}>
         {sortedElements && sortedElements.length > 0 ? (
@@ -876,8 +921,8 @@ const renderEditablePanel = (
             ))}
           </DndContext>
         ) : (
-          <div className="flex items-center justify-center h-full text-gray-400 text-sm">
-            No elements in this panel
+          <div className="flex items-center justify-center h-full text-gray-400 text-sm pointer-events-none">
+            Drop elements here
           </div>
         )}
       </div>
@@ -911,6 +956,7 @@ const EditableCustomTemplate: React.FC<EditableCustomTemplateProps> = ({
   onMoveElement,
   onResizeElement, // Added to props
   onDeleteElement,
+  onAddGraphic,
 }) => {
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -991,6 +1037,7 @@ const EditableCustomTemplate: React.FC<EditableCustomTemplateProps> = ({
     sensors,
     onDragEnd: handleDragEnd,
     onDeleteElement,
+    onAddGraphic,
   };
 
   // Determine which panels to show

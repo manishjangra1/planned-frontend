@@ -17,6 +17,7 @@ import { CustomTemplateData } from '@/app/components/admin/TemplateBuilder/types
 import EditableCustomTemplate from '@/app/components/obituary/templates/EditableCustomTemplate';
 import CustomTemplateRenderer from '@/app/components/obituary/templates/CustomTemplateRenderer';
 import { GraphicAsset } from '@/app/components/obituary/assets/GraphicAssets';
+import TrifoldSkeletonLoader from '@/app/components/obituary/TrifoldSkeletonLoader';
 
 type TrifoldRendererProps = React.ComponentProps<typeof TrifoldTemplateRenderer>;
 
@@ -180,7 +181,7 @@ const TrifoldObituaryPage = () => {
         },
     });
     const [isSaving, setIsSaving] = useState(false);
-    const [isLoading, setIsLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(true);
     const [isTemplateSaving, setIsTemplateSaving] = useState(false);
     const [previewView, setPreviewView] = useState<'both' | 'outside' | 'inside'>('both');
     const [activePanel, setActivePanel] = useState<'editor' | 'preview'>('editor');
@@ -1424,87 +1425,100 @@ const TrifoldObituaryPage = () => {
     }));
 };
 
-const handleAddGraphic = useCallback((graphic: GraphicAsset, location: { page: 'outside' | 'inside', section: 'left' | 'center' | 'right' }) => {
-    if (isCustomTemplate(selectedTemplate) && customTemplateData) {
-        // Custom Template Logic: Add as an element to the specific panel
-        setCustomTemplateData((prev: any) => {
-            if (!prev) return prev;
-            const newData = JSON.parse(JSON.stringify(prev));
-            
-            // Map location to panel keys (Standard Trifold Mapping)
-            let targetPanelKey = '';
-            
-            if (location.page === 'outside') {
-                if (location.section === 'right') targetPanelKey = 'frontCover';       // Front
-                else if (location.section === 'center') targetPanelKey = 'backCover';  // Back
-                else targetPanelKey = 'poemScripture';                                 // Flap (Left)
-            } else {
-                if (location.section === 'center') targetPanelKey = 'obituary';                  // Center
-                else if (location.section === 'right') targetPanelKey = 'familyAcknowledgments'; // Right
-                else targetPanelKey = 'orderOfService';                                          // Left
-            }
-            
-            // Fallback: If mapped panel doesn't exist, default to main panels
-            if (!newData.panels[targetPanelKey]) {
-                if (location.page === 'outside') targetPanelKey = 'frontCover';
-                else targetPanelKey = 'obituary';
+    // Pass onAddGraphic to EditableCustomTemplate
+    const handleAddGraphic = useCallback((graphic: GraphicAsset, location: { page: 'outside' | 'inside', section: 'left' | 'center' | 'right' }, position?: { x: number, y: number }) => {
+        if (isCustomTemplate(selectedTemplate) && customTemplateData) {
+            setCustomTemplateData((prevData) => {
+                if (!prevData) return prevData;
+                const newData = JSON.parse(JSON.stringify(prevData));
                 
-                // If defaults don't exist, use first available
+                // Determine target panel key
+                // Must match the visual render order in EditableCustomTemplate
+                let targetPanelKey = 'backCover'; // Default
+                
+                if (location.page === 'outside') {
+                    // Visual Order: Back Cover | Order of Service | Front Cover
+                    if (location.section === 'left') targetPanelKey = 'backCover';
+                    else if (location.section === 'center') targetPanelKey = 'orderOfService';
+                    else if (location.section === 'right') targetPanelKey = 'frontCover';
+                } else {
+                    // Visual Order: Obituary | Family Acknowledgments | Poem/Scripture
+                    if (location.section === 'left') targetPanelKey = 'obituary';
+                    else if (location.section === 'center') targetPanelKey = 'familyAcknowledgments';
+                    else if (location.section === 'right') targetPanelKey = 'poemScripture';
+                }
+
+                // Verify panel exists (some custom templates might differ)
                 if (!newData.panels[targetPanelKey]) {
-                    targetPanelKey = Object.keys(newData.panels)[0];
+                    // Fallback logic
+                    if (location.page === 'outside') targetPanelKey = 'frontCover';
+                    else targetPanelKey = 'obituary';
+                    
+                    if (!newData.panels[targetPanelKey]) {
+                        targetPanelKey = Object.keys(newData.panels)[0];
+                    }
                 }
-            }
 
-            const newElement = {
-                id: `graphic-${Date.now()}`,
-                type: 'image',
-                label: graphic.name,
-                content: graphic.path,
-                position: { x: 50, y: 50, z: 10 }, // Center of the panel
-                size: { width: 100, height: 100 },
-                styles: { 
-                    borderRadius: '0px', 
-                    backgroundColor: 'transparent',
-                    opacity: 1
-                },
-                _deleted: false
-            };
+                const newElement = {
+                    id: `graphic-${Date.now()}`,
+                    type: 'image',
+                    label: graphic.name,
+                    content: graphic.path,
+                    position: position ? { 
+                        x: position.x, 
+                        y: position.y, 
+                        width: 100, 
+                        height: 100 
+                    } : { 
+                        x: 50,  // Default x
+                        y: 50,  // Default y
+                        width: 100, 
+                        height: 100 
+                    },
+                    styles: { 
+                        borderRadius: '0px', 
+                        backgroundColor: 'transparent',
+                        opacity: 1,
+                        zIndex: 10
+                    },
+                    _deleted: false
+                };
 
-            if (newData.panels[targetPanelKey]) {
-                newData.panels[targetPanelKey].elements = [
-                    ...(newData.panels[targetPanelKey].elements || []),
-                    newElement
-                ];
-            }
-            return newData;
-        });
-        toast.success(`${graphic.name} added to ${location.page === 'outside' ? 'Outside' : 'Inside'} ${location.section}`);
-    } else {
-        // Predefined Template Logic (Store in TrifoldData with position)
-        
-        // Calculate X position based on section (assuming 3 panels per page)
-        let xPos = 50;
-        if (location.section === 'left') xPos = 16.5;
-        else if (location.section === 'right') xPos = 83.5;
-        // center stays 50
-        
-        setTrifoldData((prev) => ({
-            ...prev,
-            graphics: [
-                ...(prev.graphics || []),
-                {
-                    id: `g-${Date.now()}`,
-                    name: graphic.name,
-                    url: graphic.path,
-                    position: { x: xPos, y: 50 },
-                    size: { width: 100, height: 100 },
-                    page: location.page === 'inside' ? 'page2' : 'page1'
+                if (newData.panels[targetPanelKey]) {
+                    newData.panels[targetPanelKey].elements = [
+                        ...(newData.panels[targetPanelKey].elements || []),
+                        newElement
+                    ];
                 }
-            ]
-        }));
-        toast.success(`${graphic.name} added to ${location.page === 'outside' ? 'Outside' : 'Inside'} ${location.section}`);
-    }
-}, [selectedTemplate, customTemplateData]);
+                return newData;
+            });
+            toast.success(`${graphic.name} added`);
+        } else {
+            // Predefined Template Logic (Unchanged mostly, but ignore position because predefined are strict)
+            
+            // Calculate X position based on section (assuming 3 panels per page)
+            let xPos = 50;
+            if (location.section === 'left') xPos = 16.5;
+            else if (location.section === 'right') xPos = 83.5;
+            // center stays 50
+            
+            setTrifoldData((prev) => ({
+                ...prev,
+                graphics: [
+                    ...(prev.graphics || []),
+                    {
+                        id: `g-${Date.now()}`,
+                        name: graphic.name,
+                        url: graphic.path,
+                        position: { x: xPos, y: 50 },
+                        size: { width: 100, height: 100 },
+                        page: location.page === 'inside' ? 'page2' : 'page1'
+                    }
+                ]
+            }));
+            toast.success(`${graphic.name} added`);
+        }
+    }, [activeTemplateDetails, customTemplateData]);
 
     const handlePallbearerChange = (index: number, value: string) => {
         setTrifoldData((prevData) => {
@@ -1583,6 +1597,11 @@ const handleAddGraphic = useCallback((graphic: GraphicAsset, location: { page: '
 
 
 
+
+    // Show skeleton loader while loading
+    if (isLoading) {
+        return <TrifoldSkeletonLoader />;
+    }
 
     // Only show loading if data is somehow not initialized (shouldn't happen with default values)
     if (!trifoldData || !trifoldData.page1 || !trifoldData.page2) {
@@ -1778,6 +1797,7 @@ const handleAddGraphic = useCallback((graphic: GraphicAsset, location: { page: '
                                                 backgroundColor={trifoldData.backgroundColor}
                                                 imageFrame={imageFrame}
                                                 onImageClick={(fieldPath) => handleOpenGallery(fieldPath)}
+                                                onAddGraphic={handleAddGraphic}
                                                 onContentChange={(path, value) => {
                                                     const pathParts = path.split('.');
                                                     setTrifoldData((prevData) => {

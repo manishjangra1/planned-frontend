@@ -930,7 +930,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
               <ImageIcon className="w-4 h-4 text-blue-600" />
-              Template Graphics
+              Template Photos
             </h3>
           </div>
           <p className="text-[11px] text-gray-500 leading-tight">
@@ -986,7 +986,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
       <div className="space-y-4 p-4">
         <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
           <Shapes className="w-4 h-4 text-purple-600" />
-          Images & Symbols
+          Graphics & Symbols
         </h3>
         <p className="text-[11px] text-gray-500 leading-tight">
           <strong>Drag and drop</strong> a graphic onto any page section to place it.
@@ -1597,7 +1597,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
               ? 'bg-gray-800 text-white'
               : 'text-gray-300 hover:text-white hover:bg-gray-800'
           }`}
-          title={isCustom ? "Images" : "Graphics"}
+          title={isCustom ? "Graphics" : "Images"}
         >
           {isCustom ? <Shapes className="w-5 h-5" /> : <ImageIcon className="w-5 h-5" />}
         </button>

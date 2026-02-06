@@ -224,10 +224,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
 }) => {
   const isMobile = useIsMobile();
   const [isCollapsed, setIsCollapsed] = useState(() => {
-    if (typeof window === 'undefined') return true;
-    const stored = localStorage.getItem('trifold-sidebar-collapsed');
-    // Default to collapsed if user has never toggled
-    return stored === null ? true : stored === 'true';
+    return true;
   });
   const [mobilePanel, setMobilePanel] = useState<'text' | 'images' | 'frames' | 'colors' | 'templates' | 'customTemplates' | null>(null);
   const [activePanel, setActivePanel] = useState<'text' | 'images' | 'frames' | 'colors' | 'templates' | 'customTemplates' | null>(null);

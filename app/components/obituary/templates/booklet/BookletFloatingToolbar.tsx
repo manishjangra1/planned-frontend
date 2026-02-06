@@ -71,9 +71,7 @@ const BookletFloatingToolbar: React.FC<BookletFloatingToolbarProps> = ({
   // Sidebar-specific state
   const [activePanel, setActivePanel] = useState<string | null>(null);
   const [isCollapsed, setIsCollapsed] = useState(() => {
-    if (typeof window === 'undefined') return true;
-    const stored = localStorage.getItem('booklet-sidebar-collapsed');
-    return stored === null ? true : stored === 'true';
+    return true;
   });
   const [mobilePanel, setMobilePanel] = useState<string | null>(null);
   const isMobile = useIsMobile();
@@ -187,6 +185,31 @@ const BookletFloatingToolbar: React.FC<BookletFloatingToolbarProps> = ({
       return next;
     });
   };
+
+  // Auto-switch sidebar panel when an element is selected on canvas
+  useEffect(() => {
+    if (mode !== 'sidebar' || !selectedElement) return;
+
+    const isText = selectedElement.type === 'text' || selectedElement.type === 'heading' || selectedElement.type === 'name' || selectedElement.type === 'date';
+    const isImage = selectedElement.type === 'image';
+
+    let targetPanel: string | null = null;
+    if (isText) targetPanel = 'formatting';
+    else if (isImage) targetPanel = 'images';
+
+    if (!targetPanel) return;
+
+    if (isMobile) {
+      setMobilePanel(targetPanel);
+    } else {
+      // Expand sidebar if collapsed
+      if (isCollapsed) {
+        setIsCollapsed(false);
+        try { localStorage.setItem('booklet-sidebar-collapsed', 'false'); } catch {}
+      }
+      setActivePanel(targetPanel);
+    }
+  }, [selectedElementId, mode]);
 
   // Sidebar panel render functions
   const renderElementsPanel = () => (
@@ -517,12 +540,16 @@ const BookletFloatingToolbar: React.FC<BookletFloatingToolbarProps> = ({
             {BOOKLET_SIDEBAR_TOOLS.map((tool) => {
               const Icon = tool.icon;
               const isActive = activePanel === tool.panel;
+              const isTextEl = selectedElement && (selectedElement.type === 'text' || selectedElement.type === 'heading' || selectedElement.type === 'name' || selectedElement.type === 'date');
+              const isImageEl = selectedElement && selectedElement.type === 'image';
+              const hasContent = (tool.panel === 'formatting' && isTextEl) || (tool.panel === 'images' && isImageEl) || (tool.panel === 'colors' && isTextEl);
               return (
                 <button key={tool.id}
                   onClick={() => { setIsCollapsed(false); try { localStorage.setItem('booklet-sidebar-collapsed', 'false'); } catch {} handleToolClick(tool.panel); }}
-                  className={`p-2.5 rounded-xl transition-all duration-200 ${isActive ? 'bg-amber-50 text-amber-700 shadow-sm shadow-amber-100' : 'text-stone-500 hover:text-stone-700 hover:bg-stone-50'}`}
+                  className={`relative p-2.5 rounded-xl transition-all duration-200 ${isActive ? 'bg-amber-50 text-amber-700 shadow-sm shadow-amber-100' : 'text-stone-500 hover:text-stone-700 hover:bg-stone-50'}`}
                   title={tool.label}>
                   <Icon className="w-[18px] h-[18px]" />
+                  {hasContent && <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-amber-400" />}
                 </button>
               );
             })}
@@ -533,12 +560,17 @@ const BookletFloatingToolbar: React.FC<BookletFloatingToolbarProps> = ({
               {BOOKLET_SIDEBAR_TOOLS.map((tool) => {
                 const Icon = tool.icon;
                 const isActive = activePanel === tool.panel;
+                // Show relevance dot for panels that have controls for the selected element
+                const isTextEl = selectedElement && (selectedElement.type === 'text' || selectedElement.type === 'heading' || selectedElement.type === 'name' || selectedElement.type === 'date');
+                const isImageEl = selectedElement && selectedElement.type === 'image';
+                const hasContent = (tool.panel === 'formatting' && isTextEl) || (tool.panel === 'images' && isImageEl) || (tool.panel === 'colors' && isTextEl);
                 return (
                   <button key={tool.id} onClick={() => handleToolClick(tool.panel)}
-                    className={`flex flex-col items-center gap-0.5 px-3 py-2.5 flex-1 min-w-0 transition-all duration-200 border-b-2 ${isActive ? 'border-amber-500 text-amber-700 bg-white' : 'border-transparent text-stone-500 hover:text-stone-700 hover:bg-stone-50'}`}
+                    className={`relative flex flex-col items-center gap-0.5 px-3 py-2.5 flex-1 min-w-0 transition-all duration-200 border-b-2 ${isActive ? 'border-amber-500 text-amber-700 bg-white' : 'border-transparent text-stone-500 hover:text-stone-700 hover:bg-stone-50'}`}
                     title={tool.label}>
                     <Icon className="w-4 h-4" />
                     <span className="text-[9px] font-medium leading-none truncate">{tool.label}</span>
+                    {hasContent && !isActive && <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-amber-400" />}
                   </button>
                 );
               })}

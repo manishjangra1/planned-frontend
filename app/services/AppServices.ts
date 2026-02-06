@@ -389,7 +389,10 @@ class AppService {
       const response = await instance.get(ApiConfig.media, { params });
       return response;
     } catch (error: any) {
-      return error.response;
+      if (error.response) {
+        return error.response;
+      }
+      throw error;
     }
   }
 
@@ -425,7 +428,7 @@ class AppService {
   }
 
   // createSlideshow
-  async createSlideshow(payload: any) {
+  async createSlideshow(payload: Record<string, unknown>) {
     try {
       const response = await instance.post(
         `${ApiConfig.createSlideshow}`,
@@ -433,7 +436,10 @@ class AppService {
       );
       return response;
     } catch (error: any) {
-      return error.response;
+      if (error.response) {
+        return error.response;
+      }
+      throw error;
     }
   }
 
@@ -443,11 +449,14 @@ class AppService {
       const response = await instance.get(`${ApiConfig.content}`);
       return response;
     } catch (error: any) {
-      return error.response;
+      if (error.response) {
+        return error.response;
+      }
+      throw error;
     }
   }
 
-  async updateContent(id: string, payload: any) {
+  async updateContent(id: string, payload: Record<string, unknown>) {
     try {
       const response = await instance.put(
         `${ApiConfig.content}/${id}`,
@@ -455,7 +464,10 @@ class AppService {
       );
       return response;
     } catch (error: any) {
-      return error.response;
+      if (error.response) {
+        return error.response;
+      }
+      throw error;
     }
   }
 
@@ -464,7 +476,10 @@ class AppService {
       const response = await instance.delete(`${ApiConfig.content}/${id}`);
       return response;
     } catch (error: any) {
-      return error.response;
+      if (error.response) {
+        return error.response;
+      }
+      throw error;
     }
   }
 

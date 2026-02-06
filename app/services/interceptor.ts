@@ -39,6 +39,7 @@ const safeRedirect = (path: string): void => {
 
 const instance = axios.create({
   baseURL,
+  timeout: 30000, // 30 second timeout
   headers: {
     Accept: "*/*",
   },
@@ -84,7 +85,6 @@ instance.interceptors.response.use(
     
     // Remove console.log to avoid Next.js warnings
     // if (status >= 400) {
-    //   console.log(`API Error: ${status} on ${url}`);
     // }
     
     // Only logout for 401 errors that are NOT related to login attempts, support tickets, or public endpoints

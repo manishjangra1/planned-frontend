@@ -48,12 +48,21 @@ const EditSlideshowModal: React.FC<EditSlideshowModalProps> = ({
 }) => {
     // All hooks must be called before any early returns
     const [open, setOpen] = useState(false);
-    const [selectedBackground, setSelectedBackground] = useState('');
+    const [selectedBackground, setSelectedBackground] = useState<any>(null);
     const [editingTextIndex, setEditingTextIndex] = useState<number | null>(null);
     const [editTextValue, setEditTextValue] = useState('');
 
     useEffect(() => {
-        if (selectedBackground) {
+        if (!isOpen) {
+            setEditingTextIndex(null);
+            setEditTextValue('');
+            setSelectedBackground(null);
+        }
+    }, [isOpen]);
+
+    useEffect(() => {
+        if (selectedBackground && typeof selectedBackground === 'object' && selectedBackground._id) {
+            // AllMediaDialog passes a full media object when forSlideshow=true
             setAllData((prev: any) => ({
                 ...prev,
                 slideShowMetaData: {
@@ -85,7 +94,7 @@ const EditSlideshowModal: React.FC<EditSlideshowModalProps> = ({
                 backgroundMusic: []
             },
         }));
-        setSelectedBackground('');
+        setSelectedBackground(null);
     };
 
     // Function to handle text editing for images
@@ -98,16 +107,16 @@ const EditSlideshowModal: React.FC<EditSlideshowModalProps> = ({
     };
 
     const handleSaveText = () => {
-        if (editingTextIndex !== null) {
+        if (editingTextIndex !== null && editingTextIndex < editSlides.length) {
             const updatedSlides = [...editSlides];
             updatedSlides[editingTextIndex] = {
                 ...updatedSlides[editingTextIndex],
                 slideText: editTextValue.trim() || undefined,
             };
             setEditSlides(updatedSlides);
-            setEditingTextIndex(null);
-            setEditTextValue('');
         }
+        setEditingTextIndex(null);
+        setEditTextValue('');
     };
 
     const handleCancelEditText = () => {
@@ -120,9 +129,9 @@ const EditSlideshowModal: React.FC<EditSlideshowModalProps> = ({
 
     return (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 flex items-center justify-center p-4">
-            <div className="bg-white md:rounded-3xl rounded-[15px] shadow-2xl max-w-4xl w-full overflow-hidden flex flex-col">
+            <div className="bg-white md:rounded-3xl rounded-[15px] shadow-2xl max-w-4xl w-full overflow-hidden flex flex-col" role="dialog" aria-modal="true" aria-labelledby="edit-slideshow-title">
                 <div className="md:p-6 p-4 border-b border-gray-200 flex items-center justify-between">
-                    <h3 className="text-2xl font-bold text-gray-800">Edit Slideshow</h3>
+                    <h3 id="edit-slideshow-title" className="text-2xl font-bold text-gray-800">Edit Slideshow</h3>
                     <button
                         onClick={onClose}
                         className="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center hover:bg-gray-200 transition-colors"
@@ -184,7 +193,7 @@ const EditSlideshowModal: React.FC<EditSlideshowModalProps> = ({
                                         }
                                         className="w-full px-4 py-3 bg-blue-50/40 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all"
                                     >
-                                        <option value="bounce">Bounce</option>
+                                        <option value="fade">Fade</option>
                                         <option value="slide">Slide</option>
                                         <option value="zoom">Zoom</option>
                                         <option value="flip">Flip</option>
@@ -352,7 +361,17 @@ const EditSlideshowModal: React.FC<EditSlideshowModalProps> = ({
                                                                             <GripVertical className="w-4 h-4 text-gray-600 cursor-pointer" />
                                                                         </div>
                                                                         <button
-                                                                            onClick={() => deleteSlide(index)}
+                                                                            onClick={() => {
+                                                                                if (editingTextIndex !== null) {
+                                                                                    if (editingTextIndex === index) {
+                                                                                        setEditingTextIndex(null);
+                                                                                        setEditTextValue('');
+                                                                                    } else if (editingTextIndex > index) {
+                                                                                        setEditingTextIndex(editingTextIndex - 1);
+                                                                                    }
+                                                                                }
+                                                                                deleteSlide(index);
+                                                                            }}
                                                                             className="w-8 h-8 bg-red-50 rounded-lg flex items-center justify-center hover:bg-red-100 transition-all"
                                                                             aria-label="Delete slide"
                                                                         >
@@ -367,10 +386,12 @@ const EditSlideshowModal: React.FC<EditSlideshowModalProps> = ({
                                                                             <textarea
                                                                                 value={editTextValue}
                                                                                 onChange={(e) => setEditTextValue(e.target.value)}
+                                                                                maxLength={200}
                                                                                 placeholder="Enter text to display with this image..."
                                                                                 rows={3}
                                                                                 className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all resize-none text-sm"
                                                                             />
+                                                                            <p className="text-xs text-gray-400 text-right mt-1">{editTextValue.length}/200</p>
                                                                             <div className="flex justify-end gap-2 mt-2">
                                                                                 <button
                                                                                     onClick={handleCancelEditText}

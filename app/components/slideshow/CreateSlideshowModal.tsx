@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Image, Music, Type, Palette, Timer, Check, Play, Pause, Volume2, VolumeX, X, AlertTriangle } from 'lucide-react';
 import { formatFileSize, formatTime } from '@/app/utils/helpers';
 import CustomTabs from './CustomTabs';
@@ -8,30 +8,11 @@ import FileErrorDisplay from '@/app/components/shared/FileErrorDisplay';
 import { FileValidationResult } from '@/app/utils/fileValidation';
 import AllMediaDialog from '../obituary/AllMediaDialog';
 import LazyImg from '@/app/components/shared/LazyImg';
-
-interface MediaItem {
-  _id: string;
-  downloadUrl: string;
-  title: string;
-  fileType: 'image' | 'audio' | 'video' | 'text';
-  fileSize?: number;
-  fileName?: string;
-  slideText?: string; // Optional text for image slides
-}
-
-interface SlideshowMetaData {
-  duration: string;
-  transition: string;
-  backgroundMusic: MediaItem[];
-  textBackgroundColor?: string;
-}
-
-interface SlideshowData {
-  title: string;
-  description: string;
-  mediaIds: MediaItem[];
-  slideShowMetaData: SlideshowMetaData;
-}
+import {
+  SlideshowMediaItem as MediaItem,
+  SlideshowMetaData,
+  SlideshowData,
+} from '@/app/types/slideshow.types';
 
 interface TransitionOption {
   value: string;
@@ -76,6 +57,17 @@ const CreateSlideshowModal: React.FC<CreateSlideshowModalProps> = ({
   const [slideText, setSlideText] = useState('');
   const [openMusicDialog, setOpenMusicDialog] = useState(false);
   
+  // Bug 1 & 2: Reset transient state when modal closes / opens
+  useEffect(() => {
+    if (!isOpen) {
+      setShowTextInput(false);
+      setSelectedImageForText(null);
+      setSlideText('');
+    } else {
+      setValidationResults([]);
+    }
+  }, [isOpen]);
+
   const { validateSingleFile, getFileSizeInfo } = useFileValidation({
     maxFiles: 20,
     showToast: false, // Disable automatic toasts - we handle custom error messages
@@ -165,9 +157,9 @@ const CreateSlideshowModal: React.FC<CreateSlideshowModalProps> = ({
   return (
     <>
       <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 flex items-center justify-center p-4">
-        <div className="bg-white rounded-3xl shadow-2xl max-w-4xl w-full overflow-hidden">
+        <div className="bg-white rounded-3xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-hidden" role="dialog" aria-modal="true" aria-labelledby="create-slideshow-title">
         <div className="p-6 border-b border-gray-200 flex items-center justify-between sticky top-0 bg-white">
-          <h3 className="text-2xl font-bold text-gray-800">Create New Slideshow</h3>
+          <h3 id="create-slideshow-title" className="text-2xl font-bold text-gray-800">Create New Slideshow</h3>
           <button
             onClick={onClose}
             className="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center hover:bg-gray-200 transition-colors"
@@ -188,6 +180,7 @@ const CreateSlideshowModal: React.FC<CreateSlideshowModalProps> = ({
                 <label className="block text-sm font-medium text-gray-700 mb-2">Slideshow Title</label>
                 <input
                   type="text"
+                  required
                   value={slideshowData.title}
                   onChange={(e) => setSlideshowData({ ...slideshowData, title: e.target.value })}
                   placeholder="Enter slideshow title"
@@ -244,12 +237,17 @@ const CreateSlideshowModal: React.FC<CreateSlideshowModalProps> = ({
                 <input
                   type="number"
                   value={slideshowData.slideShowMetaData.duration}
-                  onChange={(e) =>
+                  onChange={(e) => {
+                    let val = e.target.value;
+                    const num = parseInt(val);
+                    if (!isNaN(num)) {
+                      val = String(Math.min(30, Math.max(1, num)));
+                    }
                     setSlideshowData((prev) => ({
                       ...prev,
-                      slideShowMetaData: { ...prev.slideShowMetaData, duration: e.target.value },
-                    }))
-                  }
+                      slideShowMetaData: { ...prev.slideShowMetaData, duration: val },
+                    }));
+                  }}
                   min="1"
                   max="30"
                   className="w-full px-4 py-3 bg-blue-50/40 border border-gray-200 rounded-xl focus:outline-none transition-all"
@@ -272,6 +270,7 @@ const CreateSlideshowModal: React.FC<CreateSlideshowModalProps> = ({
                     }))
                   }
                   className="w-16 h-12 rounded-lg border border-gray-300 cursor-pointer"
+                  aria-label="Select text background color"
                 />
                 <input
                   type="text"
@@ -284,6 +283,7 @@ const CreateSlideshowModal: React.FC<CreateSlideshowModalProps> = ({
                   }
                   placeholder="#0d1324"
                   className="flex-1 px-4 py-3 bg-blue-50/40 border border-gray-200 rounded-xl focus:outline-none transition-all"
+                  aria-label="Text background color hex value"
                 />
               </div>
               <p className="text-xs text-gray-500 mt-2">
@@ -301,7 +301,7 @@ const CreateSlideshowModal: React.FC<CreateSlideshowModalProps> = ({
             <CustomTabs activeTab={selectMedia} setActiveTab={setSelectMedia} isAdd={false} />
             <div className="rounded-xl p-4 pt-0 text-center transition-colors bg-blue-50/30">
               {allMedia.length > 0 && (
-                <div className="grid grid-cols-3 gap-4">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                   {allMedia
                     .filter((item) => item.fileType === selectMedia && (item.fileType === 'image' || item.fileType === 'text'))
                     .map((item:any) => (
@@ -455,8 +455,8 @@ const CreateSlideshowModal: React.FC<CreateSlideshowModalProps> = ({
       {/* Text Input Dialog */}
       {showTextInput && selectedImageForText && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6">
-            <h3 className="text-xl font-bold text-gray-800 mb-4">Add Text to Image (Optional)</h3>
+          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6" role="dialog" aria-modal="true" aria-labelledby="add-text-title">
+            <h3 id="add-text-title" className="text-xl font-bold text-gray-800 mb-4">Add Text to Image (Optional)</h3>
             <div className="mb-4">
               <LazyImg
                 src={selectedImageForText.downloadUrl}

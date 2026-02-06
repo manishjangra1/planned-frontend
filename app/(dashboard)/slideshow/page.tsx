@@ -24,7 +24,8 @@ import {
   Film,
   Volume2,
   VolumeX,
-  Loader2
+  Loader2,
+  Save
 } from 'lucide-react';
 import { GRAPHIC_ASSETS } from '@/app/components/obituary/assets/GraphicAssets';
 import appServiceInstance from '@/app/services/AppServices';
@@ -39,55 +40,16 @@ import PreviewSlideshowModal from '@/app/components/slideshow/PreviewSlideshowMo
 import GalleryDialog from '@/app/components/slideshow/GalleryDialog';
 import DeleteConfirmationDialog from '@/app/components/slideshow/DeleteConfirmationDialog';
 import { usePageAccess } from '@/app/hooks/usePageAccess';
-
-// Graphic interface for slideshow
-interface SlideGraphic {
-  id: string;
-  url: string;
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-  rotation?: number;
-}
-
-interface MediaItem {
-  _id: string;
-  downloadUrl: string;
-  title: string;
-  fileType: 'image' | 'audio' | 'video' | 'text';
-  fileSize?: number;
-  fileName?: string;
-  textContent?: string;
-  slideText?: string; // Optional text for image slides
-  frameShape?: string; // Optional frame shape
-  graphics?: SlideGraphic[]; // Graphics/stickers on the slide
-  imageSettings?: {
-    zoom: number;
-    rotation: number;
-    pan: { x: number; y: number };
-  };
-}
-
-interface SlideshowMetaData {
-  duration: string;
-  transition: string;
-  backgroundMusic: MediaItem[];
-  textBackgroundColor?: string; // Global background color for text slides
-}
-
-interface SlideshowData {
-  title: string;
-  description: string;
-  mediaIds: MediaItem[];
-  slideShowMetaData: SlideshowMetaData;
-}
+import {
+  SlideshowMediaItem as MediaItem,
+  SlideshowMetaData,
+  SlideshowData,
+} from '@/app/types/slideshow.types';
 
 const SlideshowPage: React.FC = () => {
   usePageAccess(); // This will handle the access check and redirect
 
   // State declarations
-  const [isMounted, setIsMounted] = useState(false);
   const [currentSlide, setCurrentSlide] = useState(0);
   const [currentSlides, setCurrentSlides] = useState<MediaItem[]>([]);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -95,6 +57,8 @@ const SlideshowPage: React.FC = () => {
   const [showEditModal, setShowEditModal] = useState(false);
   const [showPreviewModal, setShowPreviewModal] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [mediaLoading, setMediaLoading] = useState(false);
+  const [slideshowLoading, setSlideshowLoading] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   // Error handling state
   const [hasError, setHasError] = useState(false);
@@ -112,6 +76,7 @@ const SlideshowPage: React.FC = () => {
   });
   const [slideshowId, setSlideshowId] = useState('');
   const [editSlides, setEditSlides] = useState<MediaItem[]>([]);
+  const [editMetadataSnapshot, setEditMetadataSnapshot] = useState<SlideshowMetaData | null>(null);
   const [selectMedia, setSelectMedia] = useState('image');
   const [allMedia, setAllMedia] = useState<MediaItem[]>([]);
   const [openGalleryDialog, setOpenGalleryDialog] = useState(false);
@@ -125,6 +90,7 @@ const SlideshowPage: React.FC = () => {
   const [activeShortcut, setActiveShortcut] = useState<string | null>(null);
   const currentSlideRef = useRef(0);
   const slideshowContainerRef = useRef<HTMLDivElement>(null);
+  const initialLoadRef = useRef(false);
 
   // Transition options - memoized since it's static and doesn't need to be recreated on every render
   const transitions = useMemo(() => [
@@ -134,8 +100,8 @@ const SlideshowPage: React.FC = () => {
     { value: 'flip', label: 'Flip', icon: Film },
   ], []);
 
-  // Navigation handlers
-  const handlePrevSlide = () => {
+  // Navigation handlers - wrapped in useCallback to avoid stale closures in handleKeyPress
+  const handlePrevSlide = useCallback(() => {
     if (currentSlides.length === 0) return;
     setCurrentSlide((prev) => {
       const newIndex = prev === 0 ? currentSlides.length - 1 : prev - 1;
@@ -143,9 +109,9 @@ const SlideshowPage: React.FC = () => {
       return newIndex;
     });
     setSlideProgress(0);
-  };
+  }, [currentSlides.length]);
 
-  const handleNextSlide = () => {
+  const handleNextSlide = useCallback(() => {
     if (currentSlides.length === 0) return;
     setCurrentSlide((prev) => {
       const newIndex = prev === currentSlides.length - 1 ? 0 : prev + 1;
@@ -153,25 +119,26 @@ const SlideshowPage: React.FC = () => {
       return newIndex;
     });
     setSlideProgress(0);
-  };
+  }, [currentSlides.length]);
 
-  const togglePlayPause = () => {
-    const willPlay = !isPlaying;
-    setIsPlaying(willPlay);
-    setHasUserInteracted(true); // Mark user interaction for autoplay
+  const togglePlayPause = useCallback(() => {
+    setIsPlaying((prevIsPlaying) => {
+      const willPlay = !prevIsPlaying;
+      setHasUserInteracted(true);
 
-    // When starting the slideshow, ensure we start from the first slide
-    if (willPlay && currentSlides.length > 0) {
-      setCurrentSlide(0);
-      currentSlideRef.current = 0;
-      setSlideProgress(0);
-      toast.success('Slideshow started');
-    } else if (!willPlay) {
-      toast.info('Slideshow paused');
-    }
-  };
+      if (willPlay && currentSlides.length > 0) {
+        setCurrentSlide(0);
+        currentSlideRef.current = 0;
+        setSlideProgress(0);
+        toast.success('Slideshow started');
+      } else if (!willPlay) {
+        toast.info('Slideshow paused');
+      }
+      return willPlay;
+    });
+  }, [currentSlides.length]);
 
-  const toggleFullscreen = async () => {
+  const toggleFullscreen = useCallback(async () => {
     try {
       if (!document.fullscreenElement) {
         await slideshowContainerRef.current?.requestFullscreen();
@@ -182,7 +149,7 @@ const SlideshowPage: React.FC = () => {
       logger.error('Fullscreen API error:', error);
       toast.error('Fullscreen mode is not supported or was blocked by your browser');
     }
-  };
+  }, []);
 
   useEffect(() => {
     const handleFullscreenChange = () => {
@@ -254,7 +221,7 @@ const SlideshowPage: React.FC = () => {
         triggerShortcutFeedback("m");
         break;
     }
-  }, [currentSlides.length, triggerShortcutFeedback]);
+  }, [currentSlides.length, triggerShortcutFeedback, handlePrevSlide, handleNextSlide, togglePlayPause, toggleFullscreen]);
 
   // Modal handlers
   const handleCreateSlideshow = () => {
@@ -263,6 +230,8 @@ const SlideshowPage: React.FC = () => {
 
   const handleEditSlideshow = () => {
     setEditSlides([...currentSlides]);
+    // Snapshot metadata so we can revert on cancel
+    setEditMetadataSnapshot(JSON.parse(JSON.stringify(slideshowData.slideShowMetaData)));
     setShowEditModal(true);
   };
 
@@ -321,7 +290,7 @@ const SlideshowPage: React.FC = () => {
 
   // API calls
   const getAllMedia = async () => {
-    setLoading(true);
+    setMediaLoading(true);
     try {
       const response = await appServiceInstance.getAllMedia({ limit: 1000 });
       if (response?.status === 200) {
@@ -334,21 +303,30 @@ const SlideshowPage: React.FC = () => {
         setHasError(true);
         setErrorMessage(errorMsg);
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       // Don't show error for authentication issues (handled by interceptor)
-      if (err?.response?.status !== 401 && err?.response?.status !== 403) {
-        const errorMsg = err.message || 'Failed to fetch media';
+      const axiosErr = err as { response?: { status?: number } };
+      if (axiosErr?.response?.status !== 401 && axiosErr?.response?.status !== 403) {
+        const errorMsg = err instanceof Error ? err.message : 'Failed to fetch media';
         toast.error(errorMsg);
         setHasError(true);
         setErrorMessage(errorMsg);
       }
-      logger.error(err.message || 'Something went wrong');
+      logger.error(err instanceof Error ? err.message : 'Something went wrong');
     } finally {
-      setLoading(false);
+      setMediaLoading(false);
     }
   };
 
   const handleSubmitSlideshow = async () => {
+    if (!slideshowData.title.trim()) {
+      toast.error('Please enter a slideshow title');
+      return;
+    }
+    if (slideshowData.mediaIds.length === 0) {
+      toast.error('Please add at least one slide to your slideshow');
+      return;
+    }
     setLoading(true);
     const payload = {
       title: slideshowData.title,
@@ -375,16 +353,17 @@ const SlideshowPage: React.FC = () => {
         toast.error(errorMsg);
         logger.error('handleSubmitSlideshow non-200 response:', response?.status, errorMsg);
       }
-    } catch (err: any) {
-      toast.error(err.message || 'Failed to create slideshow');
-      logger.error(err.message || 'Something went wrong');
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Failed to create slideshow';
+      toast.error(message);
+      logger.error(err instanceof Error ? err.message : 'Something went wrong');
     } finally {
       setLoading(false);
     }
   };
 
   const handleGetSlideShow = async () => {
-    setLoading(true);
+    setSlideshowLoading(true);
     try {
       const response = await appServiceInstance.getContent();
       if (response?.status === 200) {
@@ -419,22 +398,24 @@ const SlideshowPage: React.FC = () => {
         setHasError(true);
         setErrorMessage(errorMsg);
       }
-    } catch (err: any) {
-      const errorMsg = err.message || 'Failed to fetch slideshow';
+    } catch (err: unknown) {
+      const errorMsg = err instanceof Error ? err.message : 'Failed to fetch slideshow';
       toast.error(errorMsg);
       logger.error(errorMsg || 'Something went wrong');
       setHasError(true);
       setErrorMessage(errorMsg);
     } finally {
-      setLoading(false);
+      setSlideshowLoading(false);
     }
   };
 
   const handleUpdateSlideShow = async () => {
     if (!slideshowId) return;
     setLoading(true);
+    // Use editSlides (from edit modal) if available, otherwise fall back to currentSlides
+    const slidesToSave = editSlides.length > 0 ? editSlides : currentSlides;
     const payload = {
-      mediaIds: currentSlides.map((e) => ({
+      mediaIds: slidesToSave.map((e) => ({
         _id: e._id,
         slideText: e.slideText || undefined,
         frameShape: e.frameShape || undefined,
@@ -443,12 +424,12 @@ const SlideshowPage: React.FC = () => {
       })),
       type: 'slideshow',
       slideshowMetaData: slideshowData.slideShowMetaData,
-
     };
     try {
       const response = await appServiceInstance.updateContent(slideshowId, payload);
       if (response?.status === 200) {
         toast.success('Slideshow updated successfully!');
+        setEditMetadataSnapshot(null);
         await handleGetSlideShow();
         setShowEditModal(false);
         clearError();
@@ -457,9 +438,10 @@ const SlideshowPage: React.FC = () => {
         toast.error(errorMsg);
         logger.error('handleUpdateSlideShow non-200 response:', response?.status, errorMsg);
       }
-    } catch (err: any) {
-      toast.error(err.message || 'Failed to update slideshow');
-      logger.error(err.message || 'Something went wrong');
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Failed to update slideshow';
+      toast.error(message);
+      logger.error(err instanceof Error ? err.message : 'Something went wrong');
     } finally {
       setLoading(false);
     }
@@ -473,6 +455,8 @@ const SlideshowPage: React.FC = () => {
       if (response?.status === 200) {
         toast.success('Slideshow deleted successfully!');
         setShowDeleteDialog(false);
+        setShowEditModal(false);
+        setEditMetadataSnapshot(null);
         // Reset state instead of reloading the page
         setSlideshowId('');
         setCurrentSlides([]);
@@ -494,9 +478,10 @@ const SlideshowPage: React.FC = () => {
         toast.error(errorMsg);
         logger.error('handleDeleteSlideshow non-200 response:', response?.status, errorMsg);
       }
-    } catch (err: any) {
-      toast.error(err.message || 'Failed to delete slideshow');
-      logger.error(err.message || 'Something went wrong');
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Failed to delete slideshow';
+      toast.error(message);
+      logger.error(err instanceof Error ? err.message : 'Something went wrong');
     } finally {
       setLoading(false);
     }
@@ -512,13 +497,32 @@ const SlideshowPage: React.FC = () => {
     toast.info('Download functionality coming soon!');
   };
 
+  const handleUpdateGraphics = (graphics: any[]) => {
+    // Update graphics for current slide
+    if (currentSlides[currentSlide]) {
+      const updatedSlides = [...currentSlides];
+      updatedSlides[currentSlide] = { ...updatedSlides[currentSlide], graphics };
+      setCurrentSlides(updatedSlides);
+    }
+  };
+
+  const handleUpdateImageSettings = (settings: { zoom: number; rotation: number; pan: { x: number; y: number } }) => {
+    // Update image display settings for current slide
+    if (currentSlides[currentSlide]) {
+      const updatedSlides = [...currentSlides];
+      updatedSlides[currentSlide] = { ...updatedSlides[currentSlide], imageSettings: settings };
+      setCurrentSlides(updatedSlides);
+    }
+  };
+
   // Calculate statistics - memoized to prevent recalculation on every render
   const stats = useMemo(() => {
     const imageCount = currentSlides.filter(s => s.fileType === 'image').length;
     const textCount = currentSlides.filter(s => s.fileType === 'text').length;
     const videoCount = currentSlides.filter(s => s.fileType === 'video').length;
     const audioCount = currentSlides.filter(s => s.fileType === 'audio').length;
-    const totalDuration = currentSlides.length * parseInt(slideshowData.slideShowMetaData.duration);
+    const parsedDuration = parseInt(slideshowData.slideShowMetaData.duration) || 5;
+    const totalDuration = currentSlides.length * parsedDuration;
 
     return { imageCount, textCount, videoCount, audioCount, totalDuration };
   }, [currentSlides, slideshowData.slideShowMetaData.duration]);
@@ -546,11 +550,33 @@ const SlideshowPage: React.FC = () => {
     return () => mediaQuery.removeEventListener('change', handleChange);
   }, []);
 
+  // Derive combined loading state from individual loaders
+  useEffect(() => {
+    setLoading(mediaLoading || slideshowLoading);
+  }, [mediaLoading, slideshowLoading]);
+
   // Effects
   useEffect(() => {
-    getAllMedia();
-    handleGetSlideShow();
-    setIsMounted(true);
+    if (initialLoadRef.current) return;
+    initialLoadRef.current = true;
+
+    let cancelled = false;
+
+    const loadData = async () => {
+      try {
+        await Promise.all([getAllMedia(), handleGetSlideShow()]);
+      } catch (err) {
+        if (!cancelled) {
+          console.error('Failed to load slideshow data:', err);
+        }
+      }
+    };
+
+    loadData();
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {
@@ -565,17 +591,18 @@ const SlideshowPage: React.FC = () => {
       return;
     }
 
-    const duration = parseInt(slideshowData.slideShowMetaData.duration) * 1000;
-    const intervalTime = 100; // Update progress every 100ms (same visual smoothness, less CPU usage)
+    const duration = (parseInt(slideshowData.slideShowMetaData.duration) || 5) * 1000;
+    const intervalTime = 100;
 
     let slideStartTime = Date.now();
-    let currentSlideIndex = currentSlideRef.current;
+    let lastKnownSlide = currentSlideRef.current;
 
-    // Progress update interval
     const progressInterval = setInterval(() => {
-      // Check if slide has changed externally (manual navigation)
-      if (currentSlideRef.current !== currentSlideIndex) {
-        currentSlideIndex = currentSlideRef.current;
+      const currentRefSlide = currentSlideRef.current;
+
+      // Detect manual navigation: ref changed externally
+      if (currentRefSlide !== lastKnownSlide) {
+        lastKnownSlide = currentRefSlide;
         slideStartTime = Date.now();
         setSlideProgress(0);
         return;
@@ -585,18 +612,13 @@ const SlideshowPage: React.FC = () => {
       const newProgress = Math.min((elapsed / duration) * 100, 100);
       setSlideProgress(newProgress);
 
-      // When we reach 100%, advance to next slide
       if (newProgress >= 100) {
-        // Calculate next slide index
-        const nextIndex = currentSlideIndex === currentSlides.length - 1 ? 0 : currentSlideIndex + 1;
+        const nextIndex = currentRefSlide === currentSlides.length - 1 ? 0 : currentRefSlide + 1;
 
-        // Update both state and ref
-        currentSlideIndex = nextIndex;
         currentSlideRef.current = nextIndex;
+        lastKnownSlide = nextIndex;
         setCurrentSlide(nextIndex);
         setSlideProgress(0);
-
-        // Reset the timer for the next slide
         slideStartTime = Date.now();
       }
     }, intervalTime);
@@ -662,9 +684,11 @@ const SlideshowPage: React.FC = () => {
       }
     }
 
-    // Cleanup: remove references to allow garbage collection
+    // Cleanup: remove references and callbacks to allow garbage collection
     return () => {
       preloadedImages.forEach(img => {
+        img.onload = null;
+        img.onerror = null;
         img.src = ''; // Clear the source to stop any pending downloads
       });
       preloadedImages.length = 0;
@@ -675,7 +699,7 @@ const SlideshowPage: React.FC = () => {
     <div className="min-h-screen bg-gray-50 p-3 sm:p-4 md:p-6">
       {/* Error Banner with Retry Button */}
       {hasError && (
-        <div className="bg-red-50 border border-red-200 rounded-lg p-4 mb-4 max-w-7xl mx-auto">
+        <div role="alert" aria-live="assertive" className="bg-red-50 border border-red-200 rounded-lg p-4 mb-4 max-w-7xl mx-auto">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <div className="flex items-start gap-3">
               <div className="p-2 bg-red-100 rounded-full flex-shrink-0">
@@ -1045,7 +1069,7 @@ const SlideshowPage: React.FC = () => {
                     <Settings className="w-4 h-4 text-gray-500" />
                     <span className="text-sm font-medium text-gray-700">Keyboard Shortcuts</span>
                   </div>
-                  <div className="grid grid-cols-2 sm:flex gap-2 sm:gap-4 text-xs text-gray-600 w-full sm:w-auto">
+                  <div className="hidden sm:flex gap-2 sm:gap-4 text-xs text-gray-600 w-full sm:w-auto">
                     <span className="flex items-center gap-1">
                       <kbd className={`px-1.5 py-0.5 rounded border transition-all duration-150 ${activeShortcut === 'ArrowLeft' ? 'bg-[#425586] text-white border-[#425586] scale-110' : 'bg-gray-100 border-gray-300'}`}>←</kbd> Previous
                     </span>
@@ -1092,7 +1116,17 @@ const SlideshowPage: React.FC = () => {
 
       <EditSlideshowModal
         isOpen={showEditModal}
-        onClose={() => setShowEditModal(false)}
+        onClose={() => {
+          // Revert metadata changes on cancel
+          if (editMetadataSnapshot) {
+            setSlideshowData((prev) => ({
+              ...prev,
+              slideShowMetaData: editMetadataSnapshot,
+            }));
+            setEditMetadataSnapshot(null);
+          }
+          setShowEditModal(false);
+        }}
         editSlides={editSlides}
         setEditSlides={setEditSlides}
         deleteSlide={deleteSlide}

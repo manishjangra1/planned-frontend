@@ -310,6 +310,8 @@ const SlideshowPage: React.FC = () => {
         setErrorMessage(errorMsg);
       }
     } catch (err: unknown) {
+      // Ignore aborted requests (component unmount / StrictMode cleanup)
+      if (err instanceof Error && err.name === 'CanceledError') return;
       // Don't show error for authentication issues (handled by interceptor)
       const axiosErr = err as { response?: { status?: number } };
       if (axiosErr?.response?.status !== 401 && axiosErr?.response?.status !== 403) {
@@ -405,6 +407,8 @@ const SlideshowPage: React.FC = () => {
         setErrorMessage(errorMsg);
       }
     } catch (err: unknown) {
+      // Ignore aborted requests (component unmount / StrictMode cleanup)
+      if (err instanceof Error && err.name === 'CanceledError') return;
       const errorMsg = err instanceof Error ? err.message : 'Failed to fetch slideshow';
       toast.error(errorMsg);
       logger.error(errorMsg || 'Something went wrong');

@@ -425,7 +425,7 @@ const ImageWithTextSlide = React.memo<ImageWithTextSlideProps & { textBackground
               height: 'auto',
               transform: `translate(calc(-50% + ${pan.x}px), calc(-50% + ${pan.y}px)) scale(${displayZoom}) rotate(${rotation}deg)`,
               transition: isDragging ? 'none' : 'transform 0.3s ease',
-              objectFit: 'contain' // Fallback, though layout sizing overrides mostly
+              objectFit: 'contain'
             }}
             onLoad={onImageLoad}
             onError={onImageLoad}
@@ -790,12 +790,11 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
                         onSelectGraphic={handleSelectGraphic}
                       />
                     ) : (
-                      <>
-                        <div 
-                           className="relative w-full h-full overflow-hidden flex items-center justify-center"
-                        >
-                           {/* Render Graphics */}
-                           {slides[currentSlide]?.graphics?.map((g: SlideGraphic) => (
+                      <div 
+                         className="relative w-full h-full overflow-hidden flex items-center justify-center bg-black rounded-2xl"
+                      >
+                         {/* Render Graphics */}
+                         {slides[currentSlide]?.graphics?.map((g: SlideGraphic) => (
                               <DraggableGraphic 
                                 key={g.id} 
                                 graphic={g} 
@@ -824,7 +823,7 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
                               ref={imageRef}
                               src={slides[currentSlide]?.downloadUrl}
                               alt={slides[currentSlide]?.title || 'Slide'}
-                              className={`transition-all duration-700 ease-out ${imageLoading ? 'opacity-0' : 'opacity-100'} ${isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
+                              className={`transition-all duration-700 ease-out ${isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
                               style={{
                                 position: 'absolute',
                                 top: '50%',
@@ -835,19 +834,19 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
                                 maxHeight: 'none',
                                 width: 'auto',
                                 height: 'auto',
-                                transform: `translate(calc(-50% + ${pan.x}px), calc(-50% + ${pan.y}px)) scale(${zoom}) rotate(${rotation}deg)`,
-                                transition: isDragging ? 'none' : 'transform 0.3s ease, opacity 0.5s ease'
+                               transform: `translate(calc(-50% + ${pan.x}px), calc(-50% + ${pan.y}px)) scale(${zoom}) rotate(${rotation}deg)`,
+                                transition: isDragging ? 'none' : 'transform 0.3s ease'
                               }}
-                              onLoad={() => setImageLoading(false)}
-                              onError={() => setImageLoading(false)}
+                              onLoad={handleImageLoad}
+                              onError={handleImageLoad}
                               crossOrigin="anonymous"
                               referrerPolicy="no-referrer"
                               draggable={false}
                             />
                           </div>
                         </div>
-                      </>
-                    )}
+                      )
+                    }
                   </>
                 )}
                 {slides[currentSlide]?.fileType === 'audio' && (

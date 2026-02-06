@@ -5,7 +5,7 @@ import {
   Bold, Italic, Underline, AlignLeft, AlignCenter, AlignRight,
   Type, Image as ImageIcon, Plus, Trash2, Copy, Layout,
   ZoomIn, ZoomOut, FileImage, Palette, Upload, X, Sparkles,
-  Sticker, Save, Eye
+  Sticker, Save, Eye, QrCode
 } from 'lucide-react';
 import { BookletElement, BookletTemplateData, PAGE_SIZES, ImageFrameType } from './EditableBookletTemplate';
 import { toast } from 'sonner';
@@ -187,6 +187,13 @@ const BookletFloatingToolbar: React.FC<BookletFloatingToolbarProps> = ({
           title="Add Image"
         >
           <ImageIcon className="w-5 h-5 text-gray-700" />
+        </button>
+        <button
+          onClick={() => onAddElement('qrcode')}
+          className="p-2 hover:bg-blue-50 rounded transition-colors"
+          title="Add QR Code"
+        >
+          <QrCode className="w-5 h-5 text-gray-700" />
         </button>
         <div className="relative">
           <button

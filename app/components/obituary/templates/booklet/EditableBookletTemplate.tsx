@@ -2,6 +2,7 @@
 
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { Trash2, Copy, MoveVertical, Image as ImageIcon, Type, Lock, Unlock, AlignHorizontalDistributeCenter, AlignVerticalDistributeCenter, ChevronLeft, ChevronRight } from 'lucide-react';
+import QRCode from 'react-qr-code';
 import { toast } from 'sonner';
 
 // Page size configurations
@@ -606,8 +607,18 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
           />
           </div>
         ) : element.type === 'qrcode' ? (
-          <div className="flex items-center justify-center w-full h-full bg-white p-2">
-            <div className="text-xs text-gray-500 text-center pointer-events-none">QR Code<br/>{element.content}</div>
+          <div className="flex items-center justify-center w-full h-full bg-white p-2"
+            style={{
+               // Allow click to pass through to underlying div for selection
+               pointerEvents: 'none'
+            }}
+          >
+             <QRCode 
+              value={element.content || (data.publicSlug ? `${typeof window !== 'undefined' ? window.location.origin : ''}/memorial/${data.publicSlug}` : 'https://myliifemystory.com')} 
+              size={Math.min(element.size.width, element.size.height) - 10}
+              fgColor="#425586"
+              style={{ height: "auto", maxWidth: "100%", width: "100%" }}
+            />
           </div>
         ) : null}
 

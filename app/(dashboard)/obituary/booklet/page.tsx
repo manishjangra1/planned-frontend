@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import appServiceInstance from '@/app/services/AppServices';
 import { usePageAccess } from '@/app/hooks/usePageAccess';
-import { Save, Eye, ArrowLeft, Layout, Plus, Trash2, FileText, Sparkles, BookOpen, X, ArrowRight } from 'lucide-react';
+import { Save, Eye, ArrowLeft, Layout, Plus, Trash2, FileText, Sparkles, BookOpen, X, ArrowRight, Lock } from 'lucide-react';
 import { toast } from 'sonner';
 import EditableBookletTemplate, {
   BookletTemplateData,
@@ -162,16 +162,171 @@ const BookletObituaryPage = () => {
     fetchAdminTemplates();
   }, []);
 
+  // Default Library Template (Always present)
+  const DEFAULT_BOOKLET_LIBRARY_TEMPLATE = {
+    id: 'builtin-default',
+    name: 'Classic Booklet Standard',
+    data: {
+      pages: [
+        // Cover page
+        {
+          id: 'page-cover',
+          type: 'cover',
+          elements: [
+            {
+               id: 'def-heading-1',
+               type: 'heading',
+               content: 'In Loving Memory',
+               position: { x: 197, y: 80 }, // Centered roughly on A4
+               size: { width: 400, height: 60 },
+               style: { fontSize: 36, fontWeight: 'bold', color: '#1F2937', textAlign: 'center', fontFamily: "'Playfair Display', serif" },
+               pageIndex: 0,
+               zIndex: 10
+            },
+            {
+               id: 'def-image-1',
+               type: 'image',
+               content: '', // Empty placeholder
+               position: { x: 197, y: 180 },
+               size: { width: 400, height: 500 },
+               style: { border: 'none' },
+               frameShape: 'oval',
+               pageIndex: 0,
+               zIndex: 5
+            },
+            {
+               id: 'def-text-name',
+               type: 'heading',
+               content: '[Enter Name]',
+               position: { x: 197, y: 720 },
+               size: { width: 400, height: 50 },
+               style: { fontSize: 28, fontWeight: 'bold', color: '#374151', textAlign: 'center' },
+               pageIndex: 0,
+               zIndex: 10
+            },
+            {
+               id: 'def-text-dates',
+               type: 'text',
+               content: 'Sunrise: Jan 1, 1950 - Sunset: Dec 31, 2025',
+               position: { x: 197, y: 780 },
+               size: { width: 400, height: 40 },
+               style: { fontSize: 18, color: '#4B5563', textAlign: 'center', fontStyle: 'italic' },
+               pageIndex: 0,
+               zIndex: 10
+            }
+          ],
+          backgroundColor: '#FFFFFF',
+        },
+        // First content page
+        {
+          id: 'page-content-1',
+          type: 'content',
+          elements: [
+               {
+               id: 'def-order-heading',
+               type: 'heading',
+               content: 'Order of Service',
+               position: { x: 50, y: 50 },
+               size: { width: 694, height: 50 },
+               style: { fontSize: 24, fontWeight: 'bold', color: '#1F2937', textAlign: 'center', borderBottom: '2px solid #E5E7EB' },
+               pageIndex: 1,
+               zIndex: 10
+            },
+          ],
+          backgroundColor: '#FFFFFF',
+          pageNumber: 2,
+        },
+        // Back page
+        {
+          id: 'page-back',
+          type: 'back',
+          elements: [
+            {
+               id: 'def-ack-heading',
+               type: 'heading',
+               content: 'Acknowledgments',
+               position: { x: 100, y: 100 },
+               size: { width: 594, height: 50 },
+               style: { fontSize: 24, fontWeight: 'bold', color: '#1F2937', textAlign: 'center' },
+               pageIndex: 2,
+               zIndex: 10
+            },
+            {
+               id: 'def-ack-text',
+               type: 'text',
+               content: 'The family wishes to acknowledge with deep appreciation the many expressions of love, concern and kindness shown to them during this hour of bereavement.',
+               position: { x: 150, y: 170 },
+               size: { width: 494, height: 200 },
+               style: { fontSize: 16, color: '#4B5563', textAlign: 'center', lineHeight: '1.6' },
+               pageIndex: 2,
+               zIndex: 10
+            },
+            {
+               id: 'def-pall-heading',
+               type: 'heading',
+               content: 'Pallbearers',
+               position: { x: 100, y: 500 },
+               size: { width: 594, height: 50 },
+               style: { fontSize: 22, fontWeight: 'bold', color: '#1F2937', textAlign: 'center' },
+               pageIndex: 2,
+               zIndex: 10
+            },
+             {
+               id: 'def-pall-text',
+               type: 'text',
+               content: 'Family & Friends',
+               position: { x: 150, y: 560 },
+               size: { width: 494, height: 50 },
+               style: { fontSize: 16, color: '#4B5563', textAlign: 'center' },
+               pageIndex: 2,
+               zIndex: 10
+            },
+            {
+               id: 'def-qrcode',
+               type: 'qrcode',
+               content: '',
+               position: { x: 347, y: 650 },
+               size: { width: 100, height: 100 },
+               style: { },
+               pageIndex: 2,
+               zIndex: 10
+            },
+            {
+               id: 'def-qrcode-text',
+               type: 'text',
+               content: 'Scan to visit online memorial',
+               position: { x: 197, y: 760 },
+               size: { width: 400, height: 30 },
+               style: { fontSize: 12, color: '#6B7280', textAlign: 'center' },
+               pageIndex: 2,
+               zIndex: 10
+            }
+          ],
+          backgroundColor: '#FFFFFF',
+        },
+      ],
+      pageSize: 'A4',
+      showPageNumbers: true,
+    },
+    createdAt: new Date().toISOString(),
+  };
+
   // Load local templates from localStorage
   useEffect(() => {
     const savedTemplates = localStorage.getItem('bookletTemplates');
+    let loadedTemplates = [];
     if (savedTemplates) {
       try {
-        setTemplates(JSON.parse(savedTemplates));
+        loadedTemplates = JSON.parse(savedTemplates);
+        // Clean out duplicates of the default if they accidentally got saved with different properties but same ID logic in past
+        loadedTemplates = loadedTemplates.filter((t: any) => t.id !== 'builtin-default');
       } catch (error) {
         console.error('Error loading templates:', error);
       }
     }
+    
+    // Always preach the default template at the top
+    setTemplates([DEFAULT_BOOKLET_LIBRARY_TEMPLATE, ...loadedTemplates]);
   }, []);
 
   // Apply a template (admin or local)
@@ -321,6 +476,19 @@ const BookletObituaryPage = () => {
       case 'graphic':
         // No longer using modal
         return;
+
+      case 'qrcode':
+        newElement = {
+          id: elementId,
+          type: 'qrcode',
+          content: '',
+          position: { x: pageSize.pixelWidth / 2 - 50, y: pageSize.pixelHeight / 2 - 50 },
+          size: { width: 100, height: 100 },
+          style: {},
+          pageIndex: currentPageIndex,
+          zIndex: maxZIndex + 1,
+        };
+        break;
 
       default:
         return;
@@ -647,20 +815,27 @@ const BookletObituaryPage = () => {
                                 >
                                   Open Design
                                 </button>
-                                <button
-                                  onClick={() => {
-                                    if (confirm(`Delete "${template.name}"?`)) {
-                                      const updatedTemplates = templates.filter(t => t.id !== template.id);
-                                      setTemplates(updatedTemplates);
-                                      localStorage.setItem('bookletTemplates', JSON.stringify(updatedTemplates));
-                                      toast.success('Design removed');
-                                    }
-                                  }}
-                                  className="flex items-center gap-2 text-white/70 hover:text-white text-xs font-bold transition-colors"
-                                >
-                                  <Trash2 className="w-3.5 h-3.5" />
-                                  Delete Design
-                                </button>
+                                {template.id !== 'builtin-default' ? (
+                                  <button
+                                    onClick={() => {
+                                      if (confirm(`Delete "${template.name}"?`)) {
+                                        const updatedTemplates = templates.filter(t => t.id !== template.id && t.id !== 'builtin-default');
+                                        setTemplates([templates.find(t => t.id === 'builtin-default'), ...updatedTemplates]);
+                                        localStorage.setItem('bookletTemplates', JSON.stringify(updatedTemplates));
+                                        toast.success('Design removed');
+                                      }
+                                    }}
+                                    className="flex items-center gap-2 text-white/70 hover:text-white text-xs font-bold transition-colors"
+                                  >
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                    Delete Design
+                                  </button>
+                                ) : (
+                                  <div className="flex items-center gap-2 text-white/50 text-xs font-bold cursor-not-allowed">
+                                    <Lock className="w-3.5 h-3.5" />
+                                    Studio Default
+                                  </div>
+                                )}
                               </div>
                             </div>
                             <h4 className="mt-4 font-bold text-[#425586] truncate px-1">{template.name}</h4>

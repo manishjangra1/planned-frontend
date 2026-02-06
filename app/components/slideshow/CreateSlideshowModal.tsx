@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Image, Music, Type, Palette, Timer, Check, Play, Pause, Volume2, VolumeX, X, AlertTriangle } from 'lucide-react';
+import { Image, Music, Type, Palette, Timer, Check, Play, Pause, Volume2, VolumeX, X, AlertTriangle, ChevronLeft, ChevronRight } from 'lucide-react';
 import { formatFileSize, formatTime } from '@/app/utils/helpers';
 import CustomTabs from './CustomTabs';
 import { toast } from 'sonner';
@@ -56,17 +56,25 @@ const CreateSlideshowModal: React.FC<CreateSlideshowModalProps> = ({
   const [selectedImageForText, setSelectedImageForText] = useState<MediaItem | null>(null);
   const [slideText, setSlideText] = useState('');
   const [openMusicDialog, setOpenMusicDialog] = useState(false);
-  
+  const [mediaPage, setMediaPage] = useState(1);
+  const MEDIA_ITEMS_PER_PAGE = 12;
+
   // Bug 1 & 2: Reset transient state when modal closes / opens
   useEffect(() => {
     if (!isOpen) {
       setShowTextInput(false);
       setSelectedImageForText(null);
       setSlideText('');
+      setMediaPage(1);
     } else {
       setValidationResults([]);
     }
   }, [isOpen]);
+
+  // Reset media page when tab changes
+  useEffect(() => {
+    setMediaPage(1);
+  }, [selectMedia]);
 
   const { validateSingleFile, getFileSizeInfo } = useFileValidation({
     maxFiles: 20,
@@ -300,50 +308,84 @@ const CreateSlideshowModal: React.FC<CreateSlideshowModalProps> = ({
             </h4>
             <CustomTabs activeTab={selectMedia} setActiveTab={setSelectMedia} isAdd={false} />
             <div className="rounded-xl p-4 pt-0 text-center transition-colors bg-blue-50/30">
-              {allMedia.length > 0 && (
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-                  {allMedia
-                    .filter((item) => item.fileType === selectMedia && (item.fileType === 'image' || item.fileType === 'text'))
-                    .map((item:any) => (
-                      <div key={item._id} className="group relative z-10">
-                        <div
-                          className={`bg-gray-100 border-2 cursor-pointer ${
-                            slideshowData.mediaIds.some((e) => e._id === item._id) ? 'border-blue-500' : 'border-gray-300'
-                          } rounded-2xl z-10 overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02]`}
-                          onClick={() => handleAddSlideWithValidation(item)}
-                        >
+              {(() => {
+                const filteredMedia = allMedia.filter((item) => item.fileType === selectMedia && (item.fileType === 'image' || item.fileType === 'text'));
+                const totalMediaPages = Math.ceil(filteredMedia.length / MEDIA_ITEMS_PER_PAGE);
+                const mediaStartIndex = (mediaPage - 1) * MEDIA_ITEMS_PER_PAGE;
+                const paginatedMedia = filteredMedia.slice(mediaStartIndex, mediaStartIndex + MEDIA_ITEMS_PER_PAGE);
+
+                return filteredMedia.length > 0 ? (
+                  <>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                      {paginatedMedia.map((item: any) => (
+                        <div key={item._id} className="group relative z-10">
                           <div
-                            className={`h-22 flex items-center justify-center overflow-hidden ${
-                              item.fileType === 'image'
-                                ? 'bg-gradient-to-br from-blue-200 to-indigo-200'
-                                : item.fileType === 'video'
-                                ? 'bg-gradient-to-br from-red-200 to-pink-200'
-                                : item.fileType === 'text'
-                                ? 'bg-gradient-to-br from-gray-200 to-gray-300'
-                                : 'bg-gradient-to-br from-purple-200 to-pink-200'
-                            }`}
+                            className={`bg-gray-100 border-2 cursor-pointer ${
+                              slideshowData.mediaIds.some((e) => e._id === item._id) ? 'border-blue-500' : 'border-gray-300'
+                            } rounded-2xl z-10 overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02]`}
+                            onClick={() => handleAddSlideWithValidation(item)}
                           >
-                            {item.fileType === 'image' && (
-                              <LazyImg src={item.downloadUrl} alt={item.title} className="w-full z-20 h-full object-cover" />
-                            )}
-                            {item.fileType === 'video' && <video src={item.downloadUrl} loop autoPlay muted className="w-full h-full object-cover" />}
-                            {item.fileType === 'text' && <div className="italic text-sm text-gray-700">{(item?.textContent || '').slice(0, 80)}...</div>}
-                            {item.fileType === 'audio' && <audio src={item.downloadUrl} controls className="w-full h-full" />}
-                          </div>
-                          <div className="text-center p-3 flex justify-between">
-                            <span>{item.title.length > 10 ? `${item.title.slice(0, 10)}...` : item.title}</span>
-                            <span className="pl-2 text-sm text-amber-600">{formatFileSize(item.fileSize)}</span>
-                          </div>
-                          {slideshowData.mediaIds.some((e) => e._id === item._id) && (
-                            <div className="bg-blue-400 absolute top-2 z-50 right-2 text-white flex justify-center items-center h-7 w-7 group-hover:opacity-100 transition-opacity rounded-full text-sm font-semibold">
-                              {slideshowData.mediaIds.findIndex((e) => e._id === item._id) + 1}
+                            <div
+                              className={`h-22 flex items-center justify-center overflow-hidden ${
+                                item.fileType === 'image'
+                                  ? 'bg-gradient-to-br from-blue-200 to-indigo-200'
+                                  : item.fileType === 'video'
+                                  ? 'bg-gradient-to-br from-red-200 to-pink-200'
+                                  : item.fileType === 'text'
+                                  ? 'bg-gradient-to-br from-gray-200 to-gray-300'
+                                  : 'bg-gradient-to-br from-purple-200 to-pink-200'
+                              }`}
+                            >
+                              {item.fileType === 'image' && (
+                                <LazyImg src={item.downloadUrl} alt={item.title} className="w-full z-20 h-full object-cover" />
+                              )}
+                              {item.fileType === 'video' && <video src={item.downloadUrl} loop autoPlay muted className="w-full h-full object-cover" />}
+                              {item.fileType === 'text' && <div className="italic text-sm text-gray-700">{(item?.textContent || '').slice(0, 80)}...</div>}
+                              {item.fileType === 'audio' && <audio src={item.downloadUrl} controls className="w-full h-full" />}
                             </div>
-                          )}
+                            <div className="text-center p-3 flex justify-between">
+                              <span>{item.title.length > 10 ? `${item.title.slice(0, 10)}...` : item.title}</span>
+                              <span className="pl-2 text-sm text-amber-600">{formatFileSize(item.fileSize)}</span>
+                            </div>
+                            {slideshowData.mediaIds.some((e) => e._id === item._id) && (
+                              <div className="bg-blue-400 absolute top-2 z-50 right-2 text-white flex justify-center items-center h-7 w-7 group-hover:opacity-100 transition-opacity rounded-full text-sm font-semibold">
+                                {slideshowData.mediaIds.findIndex((e) => e._id === item._id) + 1}
+                              </div>
+                            )}
+                          </div>
                         </div>
+                      ))}
+                    </div>
+                    {totalMediaPages > 1 && (
+                      <div className="flex justify-between items-center mt-4">
+                        <button
+                          onClick={() => setMediaPage((prev) => Math.max(prev - 1, 1))}
+                          disabled={mediaPage === 1}
+                          className="flex items-center px-3 py-1.5 text-sm text-gray-600 bg-white border border-gray-300 rounded-lg font-medium hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                        >
+                          <ChevronLeft className="w-4 h-4 mr-1" />
+                          Previous
+                        </button>
+                        <span className="text-xs text-gray-500">
+                          Page {mediaPage} of {totalMediaPages} ({filteredMedia.length} items)
+                        </span>
+                        <button
+                          onClick={() => setMediaPage((prev) => Math.min(prev + 1, totalMediaPages))}
+                          disabled={mediaPage === totalMediaPages}
+                          className="flex items-center px-3 py-1.5 text-sm text-gray-600 bg-white border border-gray-300 rounded-lg font-medium hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                        >
+                          Next
+                          <ChevronRight className="w-4 h-4 ml-1" />
+                        </button>
                       </div>
-                    ))}
-                </div>
-              )}
+                    )}
+                  </>
+                ) : (
+                  <div className="py-8 text-gray-500">
+                    No {selectMedia} files found
+                  </div>
+                );
+              })()}
             </div>
           </div>
 

@@ -91,6 +91,7 @@ const SlideshowPage: React.FC = () => {
   const currentSlideRef = useRef(0);
   const slideshowContainerRef = useRef<HTMLDivElement>(null);
   const initialLoadRef = useRef(false);
+  const abortControllerRef = useRef<AbortController | null>(null);
 
   // Transition options - memoized since it's static and doesn't need to be recreated on every render
   const transitions = useMemo(() => [
@@ -292,7 +293,9 @@ const SlideshowPage: React.FC = () => {
   const getAllMedia = async () => {
     setMediaLoading(true);
     try {
-      const response = await appServiceInstance.getAllMedia({ limit: 1000 });
+      // NOTE: Server-side pagination should be implemented in the API for better scalability.
+      // For now, we fetch a reasonable batch and rely on client-side pagination in the modals.
+      const response = await appServiceInstance.getAllMedia({ limit: 200 });
       if (response?.status === 200) {
         setAllMedia(response?.data?.data?.files || []);
         clearError();
@@ -560,13 +563,16 @@ const SlideshowPage: React.FC = () => {
     if (initialLoadRef.current) return;
     initialLoadRef.current = true;
 
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+
     let cancelled = false;
 
     const loadData = async () => {
       try {
         await Promise.all([getAllMedia(), handleGetSlideShow()]);
-      } catch (err) {
-        if (!cancelled) {
+      } catch (err: unknown) {
+        if (!cancelled && !controller.signal.aborted) {
           console.error('Failed to load slideshow data:', err);
         }
       }
@@ -576,6 +582,16 @@ const SlideshowPage: React.FC = () => {
 
     return () => {
       cancelled = true;
+      controller.abort();
+    };
+  }, []);
+
+  // Abort in-flight requests on unmount
+  useEffect(() => {
+    return () => {
+      if (abortControllerRef.current) {
+        abortControllerRef.current.abort();
+      }
     };
   }, []);
 

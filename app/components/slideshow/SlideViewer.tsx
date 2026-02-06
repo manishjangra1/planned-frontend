@@ -86,19 +86,43 @@ const DraggableGraphic = ({
     setIsResizing(true);
     resizeHandleRef.current = handle;
     dragStartRef.current = { x: e.clientX, y: e.clientY };
-    graphicStartRef.current = { 
-      x: graphic.x, 
-      y: graphic.y, 
-      width: graphic.width, 
-      height: graphic.height 
+    graphicStartRef.current = {
+      x: graphic.x,
+      y: graphic.y,
+      width: graphic.width,
+      height: graphic.height
     };
   };
+
+  // Touch version of resize start for mobile
+  const handleResizeTouchStart = (e: React.TouchEvent, handle: string) => {
+    e.stopPropagation();
+    onSelect(graphic.id);
+    setIsResizing(true);
+    resizeHandleRef.current = handle;
+    dragStartRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    graphicStartRef.current = { x: graphic.x, y: graphic.y, width: graphic.width, height: graphic.height };
+  };
+
+  // Touch version of drag start for mobile
+  const handleDragTouchStart = (e: React.TouchEvent) => {
+    e.stopPropagation();
+    onSelect(graphic.id);
+    setIsDragging(true);
+    dragStartRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    graphicStartRef.current = { x: graphic.x, y: graphic.y, width: graphic.width, height: graphic.height };
+  };
+
+  const handleTouchMoveRef = React.useRef<((e: TouchEvent) => void)>(() => {});
+  const handleTouchEndRef = React.useRef<(() => void)>(() => {});
 
   // Force cleanup on unmount to prevent lingering listeners mid-drag
   React.useEffect(() => {
     return () => {
       window.removeEventListener('mousemove', handleMouseMoveRef.current);
       window.removeEventListener('mouseup', handleMouseUpRef.current);
+      window.removeEventListener('touchmove', handleTouchMoveRef.current);
+      window.removeEventListener('touchend', handleTouchEndRef.current);
     };
   }, []);
 
@@ -189,18 +213,36 @@ const DraggableGraphic = ({
       resizeHandleRef.current = null;
     };
 
+    // Touch equivalents: extract touch coordinates and delegate to mouse logic
+    const handleTouchMove = (e: TouchEvent) => {
+      if (e.touches.length > 0) {
+        e.preventDefault();
+        const fakeMouseEvent = { clientX: e.touches[0].clientX, clientY: e.touches[0].clientY } as MouseEvent;
+        handleMouseMove(fakeMouseEvent);
+      }
+    };
+    const handleTouchEnd = () => {
+      handleMouseUp();
+    };
+
     // Store in refs so unmount cleanup can reliably remove them
     handleMouseMoveRef.current = handleMouseMove;
     handleMouseUpRef.current = handleMouseUp;
+    handleTouchMoveRef.current = handleTouchMove;
+    handleTouchEndRef.current = handleTouchEnd;
 
     if (isDragging || isResizing) {
       window.addEventListener('mousemove', handleMouseMove);
       window.addEventListener('mouseup', handleMouseUp);
+      window.addEventListener('touchmove', handleTouchMove, { passive: false });
+      window.addEventListener('touchend', handleTouchEnd);
     }
 
     return () => {
       window.removeEventListener('mousemove', handleMouseMove);
       window.removeEventListener('mouseup', handleMouseUp);
+      window.removeEventListener('touchmove', handleTouchMove);
+      window.removeEventListener('touchend', handleTouchEnd);
     };
   }, [isDragging, isResizing, graphic, onUpdate, parentRef]);
 
@@ -244,6 +286,7 @@ const DraggableGraphic = ({
         zIndex: isSelected ? 30 : 20, // High z-index when selected
       }}
       onMouseDown={handleMouseDown}
+      onTouchStart={handleDragTouchStart}
       onKeyDown={handleKeyDown}
       tabIndex={0}
       role="img"
@@ -287,6 +330,7 @@ const DraggableGraphic = ({
                 ${handle === 'se' ? '-bottom-1.5 -right-1.5 cursor-se-resize' : ''}
               `}
               onMouseDown={(e) => handleResizeStart(e, handle)}
+              onTouchStart={(e) => handleResizeTouchStart(e, handle)}
             />
           ))}
         </>
@@ -563,9 +607,18 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
   const [imageLoading, setImageLoading] = useState(true);
   const touchStartRef = React.useRef<number | null>(null);
   const touchEndRef = React.useRef<number | null>(null);
+  const pinchStartDistRef = React.useRef<number | null>(null);
+  const pinchStartZoomRef = React.useRef<number>(1);
   const imageRef = React.useRef<HTMLImageElement>(null);
   const containerRef = React.useRef<HTMLDivElement>(null); // Main viewer container
   const dragRef = React.useRef<{ startX: number, startY: number, initialPanX: number, initialPanY: number } | null>(null);
+
+  // Helper to calculate distance between two touch points (for pinch-to-zoom)
+  const getTouchDistance = (touches: React.TouchList) => {
+    const dx = touches[0].clientX - touches[1].clientX;
+    const dy = touches[0].clientY - touches[1].clientY;
+    return Math.sqrt(dx * dx + dy * dy);
+  };
 
   // Accessibility: respect prefers-reduced-motion
   const prefersReducedMotion = React.useMemo(() => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches, []);
@@ -704,6 +757,12 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
     touchStartRef.current = e.targetTouches[0].clientX;
     touchEndRef.current = null;
 
+    // Pinch-to-zoom: track initial distance between two fingers
+    if (e.touches.length === 2) {
+      pinchStartDistRef.current = getTouchDistance(e.touches);
+      pinchStartZoomRef.current = zoom;
+    }
+
     // Touch-based panning when zoomed in
     if (zoom > 1 && e.touches.length === 1) {
       setIsDragging(true);
@@ -719,6 +778,15 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
   const handleTouchMove = (e: React.TouchEvent) => {
     touchEndRef.current = e.targetTouches[0].clientX;
 
+    // Pinch-to-zoom: calculate new zoom from finger distance ratio
+    if (e.touches.length === 2 && pinchStartDistRef.current !== null) {
+      e.preventDefault();
+      const currentDist = getTouchDistance(e.touches);
+      const scale = currentDist / pinchStartDistRef.current;
+      const newZoom = Math.min(3, Math.max(0.5, pinchStartZoomRef.current * scale));
+      setZoom(newZoom);
+    }
+
     // Touch-based panning when zoomed in
     if (isDragging && dragRef.current && e.touches.length === 1) {
       const dx = (e.touches[0].clientX - dragRef.current.startX) / zoom;
@@ -727,9 +795,14 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
     }
   };
 
-  const handleTouchEnd = () => {
+  const handleTouchEnd = (e: React.TouchEvent) => {
     // End touch-based panning
     if (isDragging) setIsDragging(false);
+
+    // Reset pinch state when fewer than 2 fingers remain
+    if (e.touches.length < 2) {
+      pinchStartDistRef.current = null;
+    }
 
     if (touchStartRef.current === null || touchEndRef.current === null) return;
 
@@ -939,6 +1012,12 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
                                 }
                               }}
                               onTouchStart={(e) => {
+                                // Pinch-to-zoom: track initial distance between two fingers
+                                if (e.touches.length === 2) {
+                                  pinchStartDistRef.current = getTouchDistance(e.touches);
+                                  pinchStartZoomRef.current = zoom;
+                                }
+                                // Touch-based panning when zoomed in
                                 if (zoom > 1 && e.touches.length === 1) {
                                   setIsDragging(true);
                                   dragRef.current = {
@@ -950,14 +1029,27 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
                                 }
                               }}
                               onTouchMove={(e) => {
+                                // Pinch-to-zoom: calculate new zoom from finger distance ratio
+                                if (e.touches.length === 2 && pinchStartDistRef.current !== null) {
+                                  e.preventDefault();
+                                  const currentDist = getTouchDistance(e.touches);
+                                  const scale = currentDist / pinchStartDistRef.current;
+                                  const newZoom = Math.min(3, Math.max(0.5, pinchStartZoomRef.current * scale));
+                                  setZoom(newZoom);
+                                }
+                                // Touch-based panning when zoomed in
                                 if (isDragging && dragRef.current && e.touches.length === 1) {
                                   const dx = (e.touches[0].clientX - dragRef.current.startX) / zoom;
                                   const dy = (e.touches[0].clientY - dragRef.current.startY) / zoom;
                                   setPan({ x: dragRef.current.initialPanX + dx, y: dragRef.current.initialPanY + dy });
                                 }
                               }}
-                              onTouchEnd={() => {
+                              onTouchEnd={(e) => {
                                 if (isDragging) setIsDragging(false);
+                                // Reset pinch state when fewer than 2 fingers remain
+                                if (e.touches.length < 2) {
+                                  pinchStartDistRef.current = null;
+                                }
                               }}
                            >
                             <img

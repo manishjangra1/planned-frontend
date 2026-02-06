@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { ArrowLeft, Building2, Home, Shield, Bandage, Gavel, Loader2, AlertCircle, Eye } from "lucide-react";
+import { ArrowLeft, Building2, Home, Shield, Bandage, Gavel, Loader2, AlertCircle, Eye, EyeOff, X, Lock } from "lucide-react";
 import appServiceInstance from "@/app/services/AppServices";
 import VaultSection from "@/app/components/vault/sections/VaultSection";
 import SectionContent from "@/app/components/vault/sections/SectionContent";
@@ -31,6 +31,17 @@ const AdvisorVaultViewPage = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [legacyCreator, setLegacyCreator] = useState<LegacyCreator | null>(null);
+  // Password protection state
+  const [requirePassword, setRequirePassword] = useState(false);
+  const [isPasswordSet, setIsPasswordSet] = useState(false);
+  const [passwordInput, setPasswordInput] = useState("");
+  const [confirmPasswordInput, setConfirmPasswordInput] = useState("");
+  const [passwordError, setPasswordError] = useState("");
+  const [submittingPassword, setSubmittingPassword] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
+
   const [vaultData, setVaultData] = useState<VaultData>({
     bankDetails: [],
     propertyDocuments: [],
@@ -50,35 +61,108 @@ const AdvisorVaultViewPage = () => {
 
   useEffect(() => {
     if (legacyCreatorId) {
-      fetchVaultData();
+      if (!requirePassword) {
+        fetchVaultData();
+      }
     }
   }, [legacyCreatorId]);
 
-  const fetchVaultData = async () => {
+  const fetchVaultData = async (password?: string) => {
     setLoading(true);
     setError(null);
+    setPasswordError("");
 
     try {
-      const response = await appServiceInstance.getLegacyCreatorVaultForAdvisor(legacyCreatorId);
+      const response = await appServiceInstance.getLegacyCreatorVaultForAdvisor(legacyCreatorId, password);
 
       if (response?.status === 200 && response?.data?.success) {
         const data = response.data.data;
+
+        // Handle password requirement
+        if (data.requirePassword) {
+          setLegacyCreator(data.legacyCreator);
+          setRequirePassword(true);
+          setIsPasswordSet(data.isPasswordSet);
+          // If we provided a password but it still requires password, it might mean we failed or just status check?
+          // Actually, if we provide password and it is correct, requirePassword should be false (or data returned).
+          // My backend logic: if password correct -> returns data (with implicit success).
+          // If password incorrect -> returns 401 Unauthorized.
+
+          setLoading(false);
+          return;
+        }
+
         setLegacyCreator(data.legacyCreator);
         setVaultData(data.vault);
         setPermissions(data.permissions || []);
+        setRequirePassword(false); // Unlock if successful
       } else {
+        // Handle explicit errors
         const errorMessage = response?.data?.message || "Failed to load vault data";
         setError(errorMessage);
         toast.error(errorMessage);
       }
     } catch (err: any) {
-      const errorMessage = err?.response?.data?.message || err?.message || "An error occurred while loading vault data";
-      setError(errorMessage);
-      toast.error(errorMessage);
+      // Check for 401 Unauthorized (Invalid Password)
+      if (err?.response?.status === 401 || err?.message?.includes("401")) {
+        setPasswordError("Invalid password");
+        toast.error("Invalid password");
+        // Stay in require password state
+        setRequirePassword(true);
+      } else {
+        const errorMessage = err?.response?.data?.message || err?.message || "An error occurred while loading vault data";
+        setError(errorMessage);
+        toast.error(errorMessage);
+      }
     } finally {
       setLoading(false);
     }
   };
+
+  const handlePasswordSubmit = async () => {
+    if (!passwordInput) {
+      setPasswordError("Please enter password");
+      return;
+    }
+
+    setSubmittingPassword(true);
+    // We call fetchVaultData with the password
+    // Note: fetchVaultData handles loading state
+    await fetchVaultData(passwordInput);
+    setSubmittingPassword(false);
+  };
+
+  const handleSetPassword = async () => {
+    if (!passwordInput || passwordInput.length < 4) {
+      setPasswordError("Password must be at least 4 characters");
+      return;
+    }
+    if (passwordInput !== confirmPasswordInput) {
+      setPasswordError("Passwords do not match");
+      return;
+    }
+
+    setSubmittingPassword(true);
+    try {
+      const response = await appServiceInstance.setLegacyCreatorVaultPassword(legacyCreatorId, passwordInput);
+      if (response?.status === 200 && response?.data?.success) {
+        toast.success("Password set successfully");
+        // Now fetch data with the new password to unlock
+        await fetchVaultData(passwordInput);
+      } else {
+        const msg = response?.data?.message || "Failed to set password";
+        setPasswordError(msg);
+        toast.error(msg);
+      }
+    } catch (err: any) {
+      const msg = err?.response?.data?.message || err?.message || "Error setting password";
+      setPasswordError(msg);
+      toast.error(msg);
+    } finally {
+      setSubmittingPassword(false);
+    }
+  };
+
 
   const toggleSection = (section: string) => {
     setExpandedSections((prev) => ({
@@ -111,12 +195,132 @@ const AdvisorVaultViewPage = () => {
     legal: vaultData.legalFinancialInfo.length,
   };
 
-  if (loading) {
+  if (loading && !requirePassword) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4">
         <div className="text-center">
           <Loader2 className="w-12 h-12 animate-spin text-[#425586] mx-auto mb-4" />
           <p className="text-gray-600">Loading vault data...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Password Protection UI
+  if (requirePassword) {
+    return (
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+        <div className="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden animate-in fade-in zoom-in duration-200">
+          {/* Header */}
+          <div className="p-6 pb-0 flex items-start justify-between">
+            <div className="flex gap-4">
+              <div className="w-12 h-12 bg-blue-600 rounded-xl flex items-center justify-center shrink-0 shadow-sm">
+                <Lock className="w-6 h-6 text-white" />
+              </div>
+              <div>
+                <h2 className="text-xl font-bold text-gray-900">
+                  {isPasswordSet ? "Unlock Vault" : "Set Vault Password"}
+                </h2>
+                <p className="text-gray-500 text-sm mt-1">
+                  {isPasswordSet
+                    ? "Enter your password to access the vault"
+                    : "Create a password to lock your vault"}
+                </p>
+              </div>
+            </div>
+            <button
+              onClick={() => router.push("/financial-advisor-requests")}
+              className="text-gray-400 hover:text-gray-600 transition-colors p-1"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+
+          {/* Body */}
+          <div className="p-6 space-y-4">
+            {/* Password Input */}
+            <div className="space-y-1.5">
+              <label className="block text-sm font-semibold text-gray-700">
+                {isPasswordSet ? "Enter Password" : "Create Password"}
+              </label>
+              <div className="relative">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  value={passwordInput}
+                  onChange={(e) => setPasswordInput(e.target.value)}
+                  className="w-full pl-4 pr-10 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all placeholder:text-gray-400"
+                  placeholder={isPasswordSet ? "Enter your password" : "Enter new password"}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+            </div>
+
+            {/* Confirm Password Input (Only when setting password) */}
+            {!isPasswordSet && (
+              <div className="space-y-1.5">
+                <label className="block text-sm font-semibold text-gray-700">
+                  Confirm Password
+                </label>
+                <div className="relative">
+                  <input
+                    type={showConfirmPassword ? "text" : "password"}
+                    value={confirmPasswordInput}
+                    onChange={(e) => setConfirmPasswordInput(e.target.value)}
+                    className="w-full pl-4 pr-10 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all placeholder:text-gray-400"
+                    placeholder="Re-enter password"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
+                  >
+                    {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* Error Message */}
+            {passwordError && (
+              <div className="text-red-500 text-sm flex items-center gap-2 bg-red-50 px-3 py-2 rounded-lg border border-red-100">
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                {passwordError}
+              </div>
+            )}
+          </div>
+
+          {/* Footer */}
+          <div className="p-6 pt-0 flex items-center justify-end gap-3">
+            <button
+              onClick={() => router.push("/financial-advisor-requests")}
+              className="px-5 py-2.5 text-gray-700 font-medium hover:bg-gray-50 rounded-xl transition-colors border border-gray-200"
+            >
+              Cancel
+            </button>
+            <button
+              onClick={isPasswordSet ? handlePasswordSubmit : handleSetPassword}
+              disabled={submittingPassword}
+              className="px-5 py-2.5 bg-blue-600 text-white font-medium rounded-xl hover:bg-blue-700 transition-all flex items-center gap-2 shadow-sm shadow-blue-600/20 disabled:opacity-70 disabled:cursor-not-allowed"
+            >
+              {submittingPassword ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <span>Processing...</span>
+                </>
+              ) : (
+                <>
+                  <Lock className="w-4 h-4" />
+                  <span>{isPasswordSet ? "Unlock Vault" : "Save & Lock"}</span>
+                </>
+              )}
+            </button>
+          </div>
         </div>
       </div>
     );
@@ -252,8 +456,8 @@ const AdvisorVaultViewPage = () => {
             isLocked={false}
             isExpanded={expandedSections.bank}
             onToggleExpand={() => toggleSection("bank")}
-            onAdd={() => {}}
-            onUnlock={() => {}}
+            onAdd={() => { }}
+            onUnlock={() => { }}
             addButtonText=""
           >
             <SectionContent
@@ -261,9 +465,9 @@ const AdvisorVaultViewPage = () => {
               data={filterData(vaultData.bankDetails, searchQuery)}
               loading={false}
               isLocked={false}
-              onEdit={() => {}}
-              onDelete={() => {}}
-              onAdd={() => {}}
+              onEdit={() => { }}
+              onDelete={() => { }}
+              onAdd={() => { }}
               emptyIcon={Building2}
               emptyTitle="No bank accounts found"
               emptyDescription="This legacy creator has not added any bank details yet."
@@ -280,8 +484,8 @@ const AdvisorVaultViewPage = () => {
             isLocked={false}
             isExpanded={expandedSections.property}
             onToggleExpand={() => toggleSection("property")}
-            onAdd={() => {}}
-            onUnlock={() => {}}
+            onAdd={() => { }}
+            onUnlock={() => { }}
             addButtonText=""
           >
             <SectionContent
@@ -289,9 +493,9 @@ const AdvisorVaultViewPage = () => {
               data={filterData(vaultData.propertyDocuments, searchQuery)}
               loading={false}
               isLocked={false}
-              onEdit={() => {}}
-              onDelete={() => {}}
-              onAdd={() => {}}
+              onEdit={() => { }}
+              onDelete={() => { }}
+              onAdd={() => { }}
               emptyIcon={Home}
               emptyTitle="No property documents found"
               emptyDescription="This legacy creator has not added any property documents yet."
@@ -308,8 +512,8 @@ const AdvisorVaultViewPage = () => {
             isLocked={false}
             isExpanded={expandedSections.insurance}
             onToggleExpand={() => toggleSection("insurance")}
-            onAdd={() => {}}
-            onUnlock={() => {}}
+            onAdd={() => { }}
+            onUnlock={() => { }}
             addButtonText=""
           >
             <SectionContent
@@ -317,9 +521,9 @@ const AdvisorVaultViewPage = () => {
               data={filterData(vaultData.insurancePolicies, searchQuery)}
               loading={false}
               isLocked={false}
-              onEdit={() => {}}
-              onDelete={() => {}}
-              onAdd={() => {}}
+              onEdit={() => { }}
+              onDelete={() => { }}
+              onAdd={() => { }}
               emptyIcon={Shield}
               emptyTitle="No insurance policies found"
               emptyDescription="This legacy creator has not added any insurance policies yet."
@@ -336,8 +540,8 @@ const AdvisorVaultViewPage = () => {
             isLocked={false}
             isExpanded={expandedSections.healthcare}
             onToggleExpand={() => toggleSection("healthcare")}
-            onAdd={() => {}}
-            onUnlock={() => {}}
+            onAdd={() => { }}
+            onUnlock={() => { }}
             addButtonText=""
           >
             <SectionContent
@@ -345,9 +549,9 @@ const AdvisorVaultViewPage = () => {
               data={filterData(vaultData.healthcareDirectives, searchQuery)}
               loading={false}
               isLocked={false}
-              onEdit={() => {}}
-              onDelete={() => {}}
-              onAdd={() => {}}
+              onEdit={() => { }}
+              onDelete={() => { }}
+              onAdd={() => { }}
               emptyIcon={Bandage}
               emptyTitle="No healthcare directives found"
               emptyDescription="This legacy creator has not added any healthcare directives yet."
@@ -364,8 +568,8 @@ const AdvisorVaultViewPage = () => {
             isLocked={false}
             isExpanded={expandedSections.legal}
             onToggleExpand={() => toggleSection("legal")}
-            onAdd={() => {}}
-            onUnlock={() => {}}
+            onAdd={() => { }}
+            onUnlock={() => { }}
             addButtonText=""
           >
             <SectionContent
@@ -373,9 +577,9 @@ const AdvisorVaultViewPage = () => {
               data={filterData(vaultData.legalFinancialInfo, searchQuery)}
               loading={false}
               isLocked={false}
-              onEdit={() => {}}
-              onDelete={() => {}}
-              onAdd={() => {}}
+              onEdit={() => { }}
+              onDelete={() => { }}
+              onAdd={() => { }}
               emptyIcon={Gavel}
               emptyTitle="No legal documents found"
               emptyDescription="This legacy creator has not added any legal documents yet."

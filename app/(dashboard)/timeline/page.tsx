@@ -340,6 +340,7 @@ const Page = () => {
     setVideoPreview(null);
     setDeletedImages([]);
     setDeleteVideo(false);
+    setConfirmedGalleryItems([]);
   };
 
   // Cleanup preview URLs on unmount
@@ -420,6 +421,7 @@ const Page = () => {
         setSelectedVideo(null);
         setImagePreviews([]);
         setVideoPreview(null);
+        setConfirmedGalleryItems([]);
 
         setShowForm(false);
       } else {
@@ -578,6 +580,7 @@ const Page = () => {
         setVideoPreview(null);
         setDeletedImages([]); // Reset deleted images after successful update
         setDeleteVideo(false); // Reset delete video flag after successful update
+        setConfirmedGalleryItems([]); // Reset gallery items after successful update
 
         setIsEdit(null);
         setEditData({});
@@ -685,6 +688,21 @@ const Page = () => {
   useEffect(() => {
     getTimeLine();
   }, []);
+
+  // Populate confirmedGalleryItems when opening edit modal with existing media
+  useEffect(() => {
+    if (updateOpen && editData && editData.media && Array.isArray(editData.media)) {
+      // Extract media items that are linked from gallery
+      const galleryItems = editData.media
+        .filter((m: any) => m.mediaId)
+        .map((m: any) => m.mediaId);
+
+      setConfirmedGalleryItems(galleryItems);
+    } else if (!updateOpen) {
+      // Clear confirmed gallery items when modal closes
+      setConfirmedGalleryItems([]);
+    }
+  }, [updateOpen, editData]);
 
   // Scroll to media section when opening update form if requested
   useEffect(() => {

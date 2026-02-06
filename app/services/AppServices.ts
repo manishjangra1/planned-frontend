@@ -208,6 +208,8 @@ class AppService {
     }
   }
 
+
+
   // get UserInfo
   async getUserInfo() {
     try {
@@ -1332,9 +1334,19 @@ class AppService {
     }
   }
 
-  async getLegacyCreatorVaultForAdvisor(legacyCreatorId: string) {
+  async getLegacyCreatorVaultForAdvisor(legacyCreatorId: string, password?: string) {
     try {
-      const response = await instance.get(`${ApiConfig.financialAdvisor}/vault/${legacyCreatorId}`);
+      const config = password ? { headers: { 'x-vault-password': password } } : {};
+      const response = await instance.get(`${ApiConfig.financialAdvisor}/vault/${legacyCreatorId}`, config);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async setLegacyCreatorVaultPassword(legacyCreatorId: string, password: string) {
+    try {
+      const response = await instance.post(`${ApiConfig.financialAdvisor}/vault/${legacyCreatorId}/password`, { password });
       return response;
     } catch (error: any) {
       return error.response;

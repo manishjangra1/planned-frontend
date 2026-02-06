@@ -226,7 +226,7 @@ interface SlideViewerProps {
   onPrevSlide: () => void;
   onNextSlide: () => void;
   onSelectSlide: (index: number) => void;
-  viewMode?: 'grid' | 'list' | 'filmstrip';
+  viewMode?: 'grid' | 'list' | 'filmstrip' | 'none';
   isPlaying?: boolean;
   transition?: string;
   textBackgroundColor?: string;
@@ -950,104 +950,105 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
         </div>
       </div>
 
-      {/* Thumbnail Strip */}
-      <div className="bg-gradient-to-b from-gray-100 to-gray-50 p-4">
-        {viewMode === 'filmstrip' && (
-          <div className="flex items-center space-x-4 overflow-x-auto pb-2 px-2">
-            {slides && slides.map((slide, index) => (
-              <button
-                key={slide._id}
-                onClick={() => onSelectSlide(index)}
-                className={`relative flex-shrink-0 w-32 h-20 md:w-40 md:h-24 rounded-xl overflow-hidden transition-all duration-300 ${currentSlide === index
-                  ? 'ring-4 ring-[#425586] shadow-xl scale-105'
-                  : 'hover:shadow-lg hover:scale-102 opacity-70 hover:opacity-100'
-                  }`}
-              >
-                {slide.fileType === 'image' && (
-                  <img
-                    src={slide.downloadUrl}
-                    alt={slide.title || `Slide ${index + 1}`}
-                    className="w-full h-full object-cover"
-                    crossOrigin="anonymous"
-                    referrerPolicy="no-referrer"
-                  />
-                )}
-                {slide.fileType === 'video' && (
-                  <video
-                    src={slide.downloadUrl}
-                    muted
-                    className="w-full h-full object-cover"
-                  />
-                )}
-                {slide.fileType === 'text' && (
-                  <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-blue-100 to-purple-100 p-2">
-                    <Type className="w-6 h-6 text-gray-600" />
-                  </div>
-                )}
-                {slide.fileType === 'audio' && (
-                  <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-pink-100 to-orange-100 p-2">
-                    <Music className="w-6 h-6 text-gray-600" />
-                  </div>
-                )}
+      {viewMode !== 'none' && (
+        <div className="bg-gradient-to-b from-gray-100 to-gray-50 p-4">
+          {viewMode === 'filmstrip' && (
+            <div className="flex items-center space-x-4 overflow-x-auto pb-2 px-2">
+              {slides && slides.map((slide, index) => (
+                <button
+                  key={slide._id}
+                  onClick={() => onSelectSlide(index)}
+                  className={`relative flex-shrink-0 w-32 h-20 md:w-40 md:h-24 rounded-xl overflow-hidden transition-all duration-300 ${currentSlide === index
+                    ? 'ring-4 ring-[#425586] shadow-xl scale-105'
+                    : 'hover:shadow-lg hover:scale-102 opacity-70 hover:opacity-100'
+                    }`}
+                >
+                  {slide.fileType === 'image' && (
+                    <img
+                      src={slide.downloadUrl}
+                      alt={slide.title || `Slide ${index + 1}`}
+                      className="w-full h-full object-cover"
+                      crossOrigin="anonymous"
+                      referrerPolicy="no-referrer"
+                    />
+                  )}
+                  {slide.fileType === 'video' && (
+                    <video
+                      src={slide.downloadUrl}
+                      muted
+                      className="w-full h-full object-cover"
+                    />
+                  )}
+                  {slide.fileType === 'text' && (
+                    <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-blue-100 to-purple-100 p-2">
+                      <Type className="w-6 h-6 text-gray-600" />
+                    </div>
+                  )}
+                  {slide.fileType === 'audio' && (
+                    <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-pink-100 to-orange-100 p-2">
+                      <Music className="w-6 h-6 text-gray-600" />
+                    </div>
+                  )}
 
-                {currentSlide === index && (
-                  <div className="absolute inset-0 bg-[#425586]/20 flex items-center justify-center">
-                    <div className="w-3 h-3 bg-white rounded-full animate-pulse"></div>
-                  </div>
-                )}
+                  {currentSlide === index && (
+                    <div className="absolute inset-0 bg-[#425586]/20 flex items-center justify-center">
+                      <div className="w-3 h-3 bg-white rounded-full animate-pulse"></div>
+                    </div>
+                  )}
 
-                <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-1">
-                  <p className="text-white text-xs font-medium text-center">{index + 1}</p>
-                </div>
-              </button>
-            ))}
-          </div>
-        )}
+                  <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-1">
+                    <p className="text-white text-xs font-medium text-center">{index + 1}</p>
+                  </div>
+                </button>
+              ))}
+            </div>
+          )}
 
-        {viewMode === 'grid' && (
-          <div className="grid grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-3 p-2">
-            {slides && slides.map((slide, index) => (
-              <button
-                key={slide._id}
-                onClick={() => onSelectSlide(index)}
-                className={`relative aspect-square rounded-lg overflow-hidden transition-all duration-300 ${currentSlide === index
-                  ? 'ring-2 ring-[#425586] shadow-lg scale-105'
-                  : 'hover:shadow-md hover:scale-102'
-                  }`}
-              >
-                {slide.fileType === 'image' && (
-                  <img
-                    src={slide.downloadUrl}
-                    alt={slide.title || `Slide ${index + 1}`}
-                    className="w-full h-full object-cover"
-                    crossOrigin="anonymous"
-                    referrerPolicy="no-referrer"
-                  />
-                )}
-                {slide.fileType === 'video' && (
-                  <div className="w-full h-full flex items-center justify-center bg-gray-200">
-                    <Film className="w-6 h-6 text-gray-500" />
-                  </div>
-                )}
-                {slide.fileType === 'text' && (
-                  <div className="w-full h-full flex items-center justify-center bg-blue-100">
-                    <Type className="w-6 h-6 text-blue-600" />
-                  </div>
-                )}
-                {slide.fileType === 'audio' && (
-                  <div className="w-full h-full flex items-center justify-center bg-pink-100">
-                    <Music className="w-6 h-6 text-pink-600" />
-                  </div>
-                )}
+          {viewMode === 'grid' && (
+            <div className="grid grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-3 p-2">
+              {slides && slides.map((slide, index) => (
+                <button
+                  key={slide._id}
+                  onClick={() => onSelectSlide(index)}
+                  className={`relative aspect-square rounded-lg overflow-hidden transition-all duration-300 ${currentSlide === index
+                    ? 'ring-2 ring-[#425586] shadow-lg scale-105'
+                    : 'hover:shadow-md hover:scale-102'
+                    }`}
+                >
+                  {slide.fileType === 'image' && (
+                    <img
+                      src={slide.downloadUrl}
+                      alt={slide.title || `Slide ${index + 1}`}
+                      className="w-full h-full object-cover"
+                      crossOrigin="anonymous"
+                      referrerPolicy="no-referrer"
+                    />
+                  )}
+                  {slide.fileType === 'video' && (
+                    <div className="w-full h-full flex items-center justify-center bg-gray-200">
+                      <Film className="w-6 h-6 text-gray-500" />
+                    </div>
+                  )}
+                  {slide.fileType === 'text' && (
+                    <div className="w-full h-full flex items-center justify-center bg-blue-100">
+                      <Type className="w-6 h-6 text-blue-600" />
+                    </div>
+                  )}
+                  {slide.fileType === 'audio' && (
+                    <div className="w-full h-full flex items-center justify-center bg-pink-100">
+                      <Music className="w-6 h-6 text-pink-600" />
+                    </div>
+                  )}
 
-                <div className="absolute top-1 right-1 bg-black/50 rounded px-1 py-0.5">
-                  <p className="text-white text-xs font-bold">{index + 1}</p>
-                </div>
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
+                  <div className="absolute top-1 right-1 bg-black/50 rounded px-1 py-0.5">
+                    <p className="text-white text-xs font-bold">{index + 1}</p>
+                  </div>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
     </>
   );
 };

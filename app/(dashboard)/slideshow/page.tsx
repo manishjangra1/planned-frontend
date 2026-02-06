@@ -118,7 +118,7 @@ const SlideshowPage: React.FC = () => {
   }>>({});
   const [allMedia, setAllMedia] = useState<MediaItem[]>([]);
   const [openGalleryDialog, setOpenGalleryDialog] = useState(false);
-  const [viewMode, setViewMode] = useState<'grid' | 'list' | 'filmstrip'>('filmstrip');
+  const [viewMode, setViewMode] = useState<'grid' | 'list' | 'filmstrip' | 'none'>('filmstrip');
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [slideProgress, setSlideProgress] = useState(0);
   const [isMuted, setIsMuted] = useState(false);
@@ -955,22 +955,6 @@ const SlideshowPage: React.FC = () => {
                         )}
                       </div>
                       <div className="w-px h-4 bg-gray-200 mx-1"></div>
-                      <Tooltip title="Filmstrip view">
-                        <button
-                          onClick={() => setViewMode('filmstrip')}
-                          className={`p-1.5 rounded ${viewMode === 'filmstrip' ? 'bg-[#425586] text-white' : 'text-gray-600 hover:bg-gray-100'}`}
-                        >
-                          <Film className="w-4 h-4" />
-                        </button>
-                      </Tooltip>
-                      <Tooltip title="Grid view">
-                        <button
-                          onClick={() => setViewMode('grid')}
-                          className={`p-1.5 rounded ${viewMode === 'grid' ? 'bg-[#425586] text-white' : 'text-gray-600 hover:bg-gray-100'}`}
-                        >
-                          <Grid className="w-4 h-4" />
-                        </button>
-                      </Tooltip>
                     </div>
 
                     <div className="flex items-center gap-1">
@@ -990,13 +974,7 @@ const SlideshowPage: React.FC = () => {
                         <Share2 className="w-4 h-4 text-[#425586]" />
                       </button> */}
 
-                      <button
-                        onClick={handleDownloadSlideshow}
-                        className="p-2 bg-white border border-gray-200 rounded-lg hover:shadow-md transition-all duration-200"
-                        aria-label="Download"
-                      >
-                        <Download className="w-4 h-4 text-[#425586]" />
-                      </button>
+
 
                       <button
                         onClick={toggleFullscreen}

@@ -1,6 +1,6 @@
 'use client';
 import React, { useState } from 'react';
-import { Music, Play, Pause, Volume2, VolumeX, Trash2 } from 'lucide-react'; // Assuming you're using lucide-react for icons
+import { FileMusic, Play, Pause, Volume2, VolumeX, Trash2 } from 'lucide-react'; // Assuming you're using lucide-react for icons
 import PlatformBranding from '@/app/components/common/PlatformBranding';
 import { formatDate } from '@/app/utils/helpers';
 import { getAccessibleImageUrl } from '@/app/utils/imageUtils';
@@ -74,129 +74,138 @@ const AudioPlayer = ({ item, onEdit, onDelete, isPlaying = false, className, isD
       {/* Audio Player Preview Area - Matching Image/Video card height */}
       <div className="h-32 sm:h-40 lg:h-48 bg-gradient-to-br from-purple-200 to-indigo-200 flex items-end justify-center p-4 relative">
         {item?.downloadUrl && (
-          <div className="w-full">
-            <audio
-              src={getAccessibleImageUrl(item.downloadUrl) || ''}
-              className="hidden"
-              autoPlay={isPlaying}
-              id={`audio-${item._id}`}
-              onTimeUpdate={(e) => {
-                const audio = e.currentTarget;
-                setAudioStates((prev) => ({
-                  ...prev,
-                  [item._id]: {
-                    ...prev[item._id],
-                    currentTime: audio.currentTime,
-                  },
-                }));
-              }}
-              onLoadedMetadata={(e) => {
-                const audio = e.currentTarget;
-                setAudioStates((prev) => ({
-                  ...prev,
-                  [item._id]: {
-                    ...prev[item._id],
-                    duration: audio.duration,
-                  },
-                }));
-              }}
-              onEnded={() => {
-                setAudioStates((prev) => ({
-                  ...prev,
-                  [item._id]: {
-                    ...prev[item._id],
-                    isPlaying: false,
-                  },
-                }));
-              }}
-            />
-
-            <div className="flex items-center gap-2 sm:gap-3">
-              {/* Play/Pause Button */}
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  const audio: any = document.getElementById(`audio-${item._id}`);
-                  if (!audio) return;
-
-                  const isPlaying = audioStates[item._id]?.isPlaying;
-                  if (isPlaying) {
-                    audio.pause();
-                  } else {
-                    if (onPlay) {
-                      onPlay(item._id);
-                    }
-                    audio.play();
-                  }
-
-                  setAudioStates((prev) => ({
-                    ...prev,
-                    [item._id]: {
-                      ...prev[item._id] || { isMuted: false, currentTime: 0, duration: 0 },
-                      isPlaying: !isPlaying,
-                    },
-                  }));
-                }}
-                className={`w-8 h-8 sm:w-10 sm:h-10 bg-purple-600 rounded-full flex items-center justify-center text-white hover:bg-purple-700 transition-colors flex-shrink-0 ${className}`}
-              >
-                {audioStates[item._id]?.isPlaying ? (
-                  <Pause className="w-4 h-4 sm:w-5 sm:h-5" />
-                ) : (
-                  <Play className="w-4 h-4 sm:w-5 sm:h-5 ml-0.5" />
-                )}
-              </button>
-
-              {/* Progress Bar */}
-              <div className="flex-1 min-w-0">
-                <div className="w-full bg-white/50 h-1.5 sm:h-2 rounded-full overflow-hidden">
-                  <div
-                    className="bg-purple-600 h-full transition-all"
-                    style={{
-                      width: `${audioStates[item._id]?.duration
-                        ? (audioStates[item._id]?.currentTime / audioStates[item._id]?.duration) * 100
-                        : 0
-                        }%`,
-                    }}
-                  ></div>
-                </div>
-                <div className="flex justify-between text-[10px] sm:text-xs text-purple-800 mt-1">
-                  <span>{formatTime(audioStates[item._id]?.currentTime)}</span>
-                  <span>{formatTime(audioStates[item._id]?.duration || 0)}</span>
-                </div>
+          <>
+            {/* Center Music Icon */}
+            <div className="absolute inset-0 flex items-center justify-center mb-10">
+              <div className="p-3 bg-white/30 backdrop-blur-md rounded-full shadow-lg">
+                <FileMusic className="w-9 h-9 text-white " />
               </div>
+            </div>
 
-              {/* Mute Button */}
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  const audio: any = document.getElementById(`audio-${item._id}`);
-                  if (!audio) return;
-
-                  const isMuted = !audioStates[item._id]?.isMuted;
-                  audio.muted = isMuted;
-
+            <div className="w-full z-10">
+              <audio
+                src={getAccessibleImageUrl(item.downloadUrl) || ''}
+                className="hidden"
+                autoPlay={isPlaying}
+                id={`audio-${item._id}`}
+                onTimeUpdate={(e) => {
+                  const audio = e.currentTarget;
                   setAudioStates((prev) => ({
                     ...prev,
                     [item._id]: {
-                      ...prev[item._id] || { isPlaying: false, currentTime: 0, duration: 0 },
-                      isMuted,
+                      ...prev[item._id],
+                      currentTime: audio.currentTime,
                     },
                   }));
                 }}
-                className="w-6 h-6 sm:w-8 sm:h-8 flex items-center justify-center text-purple-800 hover:bg-white/30 rounded-full transition-colors flex-shrink-0"
-              >
-                {audioStates[item._id]?.isMuted ? (
-                  <VolumeX className="w-3 h-3 sm:w-4 sm:h-4" />
-                ) : (
-                  <Volume2 className="w-3 h-3 sm:w-4 sm:h-4" />
-                )}
-              </button>
+                onLoadedMetadata={(e) => {
+                  const audio = e.currentTarget;
+                  setAudioStates((prev) => ({
+                    ...prev,
+                    [item._id]: {
+                      ...prev[item._id],
+                      duration: audio.duration,
+                    },
+                  }));
+                }}
+                onEnded={() => {
+                  setAudioStates((prev) => ({
+                    ...prev,
+                    [item._id]: {
+                      ...prev[item._id],
+                      isPlaying: false,
+                    },
+                  }));
+                }}
+              />
+
+              <div className="flex items-center gap-2 sm:gap-3">
+                {/* Play/Pause Button */}
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    const audio: any = document.getElementById(`audio-${item._id}`);
+                    if (!audio) return;
+
+                    const isPlaying = audioStates[item._id]?.isPlaying;
+                    if (isPlaying) {
+                      audio.pause();
+                    } else {
+                      if (onPlay) {
+                        onPlay(item._id);
+                      }
+                      audio.play();
+                    }
+
+                    setAudioStates((prev) => ({
+                      ...prev,
+                      [item._id]: {
+                        ...prev[item._id] || { isMuted: false, currentTime: 0, duration: 0 },
+                        isPlaying: !isPlaying,
+                      },
+                    }));
+                  }}
+                  className={`w-8 h-8 sm:w-10 sm:h-10 bg-purple-600 rounded-full flex items-center justify-center text-white hover:bg-purple-700 transition-colors flex-shrink-0 ${className}`}
+                >
+                  {audioStates[item._id]?.isPlaying ? (
+                    <Pause className="w-4 h-4 sm:w-5 sm:h-5" />
+                  ) : (
+                    <Play className="w-4 h-4 sm:w-5 sm:h-5 ml-0.5" />
+                  )}
+                </button>
+
+                {/* Progress Bar */}
+                <div className="flex-1 min-w-0">
+                  <div className="w-full bg-white/50 h-1.5 sm:h-2 rounded-full overflow-hidden">
+                    <div
+                      className="bg-purple-600 h-full transition-all"
+                      style={{
+                        width: `${audioStates[item._id]?.duration
+                          ? (audioStates[item._id]?.currentTime / audioStates[item._id]?.duration) * 100
+                          : 0
+                          }%`,
+                      }}
+                    ></div>
+                  </div>
+                  <div className="flex justify-between text-[10px] sm:text-xs text-purple-800 mt-1">
+                    <span>{formatTime(audioStates[item._id]?.currentTime)}</span>
+                    <span>{formatTime(audioStates[item._id]?.duration || 0)}</span>
+                  </div>
+                </div>
+
+                {/* Mute Button */}
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    const audio: any = document.getElementById(`audio-${item._id}`);
+                    if (!audio) return;
+
+                    const isMuted = !audioStates[item._id]?.isMuted;
+                    audio.muted = isMuted;
+
+                    setAudioStates((prev) => ({
+                      ...prev,
+                      [item._id]: {
+                        ...prev[item._id] || { isPlaying: false, currentTime: 0, duration: 0 },
+                        isMuted,
+                      },
+                    }));
+                  }}
+                  className="w-6 h-6 sm:w-8 sm:h-8 flex items-center justify-center text-purple-800 hover:bg-white/30 rounded-full transition-colors flex-shrink-0"
+                >
+                  {audioStates[item._id]?.isMuted ? (
+                    <VolumeX className="w-3 h-3 sm:w-4 sm:h-4" />
+                  ) : (
+                    <Volume2 className="w-3 h-3 sm:w-4 sm:h-4" />
+                  )}
+                </button>
+              </div>
             </div>
-          </div>
+          </>
         )}
         {!item?.downloadUrl && (
-          <div className="w-full flex items-end justify-center pb-4">
-            <Music className="w-12 h-12 sm:w-16 sm:h-16 text-white/80" />
+          <div className="flex-1 flex items-center justify-center p-4">
+            <FileMusic className="w-12 h-12 sm:w-16 sm:h-16 text-white/80" />
           </div>
         )}
       </div>

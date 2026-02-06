@@ -4,47 +4,49 @@
  * Transforms media URLs to ensure they are accessible
  * Handles the case where backend returns /api/storage URLs that aren't publicly accessible
  */
-export const getAccessibleImageUrl = (downloadUrl: string): string => {
-  if (!downloadUrl) return '';
+export const getAccessibleImageUrl = (downloadUrl: string | null): string | null => {
+  if (!downloadUrl) return null;
 
-  console.log('Original downloadUrl:', downloadUrl);
+  // Handle the backend's API proxy URL format
+  if (downloadUrl.includes('/api/v1/media/file/')) {
+    const segments = downloadUrl.split('/api/v1/media/file/');
+    if (segments.length > 1) {
+      const mediaId = segments[1].split('?')[0]; // Remove any query params
+      return `/api/media/file/${mediaId}`;
+    }
+  }
 
   // If the URL is already a full URL (http/https), use it as is
+  // This supports direct external URLs
   if (downloadUrl.startsWith('http://') || downloadUrl.startsWith('https://')) {
-    console.log('Using full URL as-is:', downloadUrl);
     return downloadUrl;
   }
 
-  // If it's a relative path starting with /api/storage, transform to use our proxy
-  if (downloadUrl.startsWith('/api/storage/')) {
-    // Extract the path after /api/storage/
-    const mediaPath = downloadUrl.replace('/api/storage/', '');
-    // Use our Next.js API proxy route
-    const proxiedUrl = `/api/media/${mediaPath}`;
-    console.log('Transforming /api/storage URL to proxy:', proxiedUrl);
-    return proxiedUrl;
+  // If it's already a relative proxy URL, return as-is
+  if (downloadUrl.startsWith('/api/media/')) {
+    return downloadUrl;
   }
 
-  // If it's a backend media URL pattern, also proxy it
-  if (downloadUrl.includes('/storage/') || downloadUrl.includes('/media/')) {
-    // Try to extract the filename/path
-    const pathSegments = downloadUrl.split('/');
-    const filename = pathSegments[pathSegments.length - 1];
-    const proxiedUrl = `/api/media/${filename}`;
-    console.log('Transforming storage URL to proxy:', proxiedUrl);
-    return proxiedUrl;
+  // Handle relative paths starting with /api/storage
+  if (downloadUrl.startsWith('/api/storage/')) {
+    const mediaPath = downloadUrl.replace('/api/storage/', '');
+    return `/api/media/${mediaPath}`;
+  }
+
+  // Handle other relative storage paths
+  if (downloadUrl.includes('/storage/')) {
+    const segments = downloadUrl.split('/storage/');
+    return `/api/media/${segments[segments.length - 1]}`;
   }
 
   // Handle other relative paths
   if (downloadUrl.startsWith('/')) {
-    console.log('Using relative path as-is:', downloadUrl);
     return downloadUrl;
   }
 
-  // If it's a relative path without leading slash, add the base URL
-  const fullUrl = `${process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_BASE_URL || ''}/${downloadUrl}`;
-  console.log('Adding base URL:', fullUrl);
-  return fullUrl;
+  // Fallback: append base URL if it's a relative path without leading slash
+  const baseUrl = process.env.NEXT_PUBLIC_API_URL || '';
+  return `${baseUrl}/${downloadUrl}`;
 };
 
 /**

@@ -11,12 +11,13 @@ type LazyImgProps = React.ImgHTMLAttributes<HTMLImageElement> & {
 };
 
 const LazyImg = React.forwardRef<HTMLImageElement, LazyImgProps>(
-  ({ eager = false, ...props }, ref) => {
+  ({ eager = false, src, ...props }, ref) => {
     return (
       <img
         ref={ref}
         loading={eager ? 'eager' : 'lazy'}
         decoding="async"
+        src={src || null}
         {...props}
       />
     );

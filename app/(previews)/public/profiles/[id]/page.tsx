@@ -14,9 +14,10 @@ import dynamic from 'next/dynamic'
 import { urlService } from '@/app/utils/urlService'
 import { toast } from "sonner"
 import LazyImg from "@/app/components/shared/LazyImg"
+import { getAccessibleImageUrl } from "@/app/utils/imageUtils"
 
 // Dynamically import QRCode to avoid SSR issues
-const QRCode = dynamic(() => import('react-qr-code'), { 
+const QRCode = dynamic(() => import('react-qr-code'), {
   ssr: false,
   loading: () => (
     <div className="w-[150px] h-[150px] bg-gray-100 rounded flex items-center justify-center">
@@ -53,7 +54,7 @@ const DateInfo = ({
 const PostCard = ({ post, profileData }: { post: any, profileData: any }) => (
   <div className="bg-[#E6E8EE24] border border-[#EFEFEF] rounded-lg sm:rounded-xl shadow p-3 sm:p-4 space-y-3 sm:space-y-4 hover:shadow-[lightgrey_1px_13px_27px_-5px,lightgrey_1px_8px_16px_-8px]">
     <div className="flex items-start gap-2 sm:gap-3">
-      <LazyImg src={profileData?.profileImage?.downloadUrl} alt="avatar" className="w-8 h-8 sm:w-10 sm:h-10 rounded-full object-cover flex-shrink-0" />
+      <LazyImg src={getAccessibleImageUrl(profileData?.profileImage?.downloadUrl)} alt="avatar" className="w-8 h-8 sm:w-10 sm:h-10 rounded-full object-cover flex-shrink-0" />
       <div className="min-w-0 flex-1">
         <p className="text-[14px] sm:text-[16px] text-black font-semibold [overflow-wrap:anywhere] line-clamp-2 float-left flex flex-wrap md:gap-1 mb-1 sm:mb-2 md:mb-0">
           {post.name}{" "}
@@ -67,10 +68,15 @@ const PostCard = ({ post, profileData }: { post: any, profileData: any }) => (
     </div>
 
     {post.title && <h3 className="font-bold font-custom-sans text-[14px] sm:text-[16px] text-black">{post.title}</h3>}
-    <p className="text-[#0F1419] text-[14px] sm:text-[16px] font-custom-sans whitespace-pre-line">{post.textContent}</p>
+    <p className="text-[#0F1419] text-[14px] sm:text-[16px] font-custom-sans whitespace-pre-line">{post.textContent || post.description}</p>
 
-    {post.image && <LazyImg src={post.image || "/placeholder.svg"} alt="post" className="w-full h-auto rounded-lg" />}
-
+    {(post.downloadUrl || post.image) && (
+      <LazyImg
+        src={getAccessibleImageUrl(post.downloadUrl || post.image)}
+        alt="post"
+        className="w-full h-auto rounded-lg"
+      />
+    )}
   </div>
 )
 
@@ -200,7 +206,7 @@ const ObituaryCard = ({ obituary }: { obituary: any }) => {
   };
 
   return (
-    <div 
+    <div
       className="bg-white rounded-lg shadow-md hover:shadow-lg transition-all duration-300 cursor-pointer border border-gray-200 overflow-hidden"
       onClick={handleObituaryClick}
     >
@@ -218,13 +224,13 @@ const ObituaryCard = ({ obituary }: { obituary: any }) => {
             </p>
           </div>
         </div>
-        
+
         {obituary.content?.section1?.heading && (
           <p className="text-sm text-gray-600 mb-3 line-clamp-2">
             {obituary.content.section1.heading}
           </p>
         )}
-        
+
         <div className="flex items-center justify-between">
           <span className="text-xs text-gray-500">
             {obituary.createdAt ? new Date(obituary.createdAt).toLocaleDateString() : 'Recently created'}
@@ -448,10 +454,10 @@ export default function MemorialPage() {
       mediaType === "video"
         ? galleryData
           .filter((item: any) => item?.fileType === "video")
-          .map((item: any) => item.downloadUrl)
+          .map((item: any) => getAccessibleImageUrl(item.downloadUrl))
         : galleryData
           .filter((item: any) => item?.fileType === "image")
-          .map((item: any) => item.downloadUrl || "/placeholder.svg")
+          .map((item: any) => getAccessibleImageUrl(item.downloadUrl) || "/placeholder.svg")
     setPopupState({
       isOpen: true,
       mediaType,
@@ -530,7 +536,7 @@ export default function MemorialPage() {
           <div className="w-full">
             <div onDoubleClick={() => openPopup("video", 0)}>
               <VideoPlayer
-                src={galleryData.filter((item: any) => item?.fileType === "video")[0]?.downloadUrl}
+                src={getAccessibleImageUrl(galleryData.filter((item: any) => item?.fileType === "video")[0]?.downloadUrl)}
                 isMain
               />
             </div>
@@ -540,7 +546,7 @@ export default function MemorialPage() {
                 .slice(1)
                 .map((src: any, index) => (
                   <div key={index} onDoubleClick={() => openPopup("video", index + 1)}>
-                    <VideoPlayer src={src.downloadUrl} />
+                    <VideoPlayer src={getAccessibleImageUrl(src.downloadUrl)} />
                   </div>
                 ))}
             </div>
@@ -550,10 +556,10 @@ export default function MemorialPage() {
         return (
           <>
             <div className="grid xl:grid-cols-[59.6%_auto] md:grid-cols-2 grid-cols-1 md:gap-3 lg:gap-4 gap-2 md:mb-4 lg:mb-5 mb-2 mx-auto">
-            <div className="w-full" onDoubleClick={() => openPopup("image", 0)}>
+              <div className="w-full" onDoubleClick={() => openPopup("image", 0)}>
                 <LazyImg
                   src={
-                    galleryData.filter((item: any) => item?.fileType === "image")[0]?.downloadUrl ||
+                    getAccessibleImageUrl(galleryData.filter((item: any) => item?.fileType === "image")[0]?.downloadUrl) ||
                     "/placeholder.svg"
                   }
                   alt="Gallery Image 1"
@@ -567,7 +573,7 @@ export default function MemorialPage() {
                   .map((item, idx) => (
                     <div key={`gallery-top-${idx + 1}`} onDoubleClick={() => openPopup("image", idx + 1)}>
                       <LazyImg
-                        src={item?.downloadUrl}
+                        src={getAccessibleImageUrl(item?.downloadUrl)}
                         alt={`Gallery Image ${idx + 2}`}
                         className="w-full h-[120px] sm:h-[140px] md:h-[160px] lg:h-[180px] xl:h-[200px] object-cover rounded-[8px] sm:rounded-[10px] shadow-lg transform transition duration-300 hover:scale-103 hover:shadow-xl"
                       />
@@ -582,7 +588,7 @@ export default function MemorialPage() {
                 .map((src, idx) => (
                   <div key={`gallery-bottom-${idx + 7}`} onDoubleClick={() => openPopup("image", idx + 7)}>
                     <LazyImg
-                      src={src.downloadUrl || "/placeholder.svg"}
+                      src={getAccessibleImageUrl(src.downloadUrl) || "/placeholder.svg"}
                       alt={`Gallery Image ${idx + 8}`}
                       className={`w-full object-cover rounded-[8px] sm:rounded-[10px] shadow-lg transform transition duration-300 hover:scale-103 hover:shadow-xl ${idx < 5 ? "h-[120px] sm:h-[140px] md:h-[160px] lg:h-[180px] xl:h-[200px]" : "xl:h-[250px] h-[120px] sm:h-[140px] md:h-[160px] lg:h-[180px]"
                         }`}
@@ -741,7 +747,7 @@ export default function MemorialPage() {
               <div className="w-full aspect-square rounded-full bg-[#425586] flex items-center justify-center overflow-hidden relative">
                 <div className="relative aspect-[1/1] w-full rounded-full overflow-hidden">
                   <LazyImg
-                    src={profileData?.profileImage?.downloadUrl}
+                    src={getAccessibleImageUrl(profileData?.profileImage?.downloadUrl)}
                     alt=""
                     className="object-cover w-full h-full rounded-full"
                   />
@@ -850,10 +856,10 @@ export default function MemorialPage() {
                 <X className="w-5 h-5 sm:w-6 sm:h-6" />
               </button>
             </div>
-            
+
             <div className="bg-gray-100 p-4 sm:p-6 lg:p-8 rounded-lg flex items-center justify-center mb-3 sm:mb-4">
               <div className="qr-code">
-                <QRCode 
+                <QRCode
                   value={generateShareUrl(profileData)}
                   size={150}
                   style={{ height: "auto", maxWidth: "100%", width: "100%" }}
@@ -863,9 +869,9 @@ export default function MemorialPage() {
                 />
               </div>
             </div>
-            
+
             <p className="text-center text-gray-600 mb-3 sm:mb-4 text-sm sm:text-base">Scan this QR code to view this memorial profile</p>
-            
+
             <div className="flex gap-2">
               <button
                 onClick={() => {

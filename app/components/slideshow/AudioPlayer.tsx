@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { Play, Pause, Volume2, VolumeX, Trash2 } from 'lucide-react';
 import PlatformBranding from '@/app/components/common/PlatformBranding';
 import { formatDate } from '@/app/utils/helpers';
+import { getAccessibleImageUrl } from '@/app/utils/imageUtils';
 
 // Utility function to format time
 function formatTime(time: any) {
@@ -93,7 +94,7 @@ const AudioPlayer = ({ item, onEdit, onDelete, isPlaying = false, className, isD
         {item?.downloadUrl && (
           <div className="w-full">
             <audio
-              src={item.downloadUrl}
+              src={getAccessibleImageUrl(item.downloadUrl) || ''}
               className="hidden"
               autoPlay={isPlaying}
               id={`audio-${item._id}`}

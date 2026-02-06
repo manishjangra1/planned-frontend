@@ -368,19 +368,13 @@ const SlideshowPage: React.FC = () => {
       if (response?.status === 200) {
         const slideshow = response?.data?.data?.content?.find((e: any) => e.type === 'slideshow');
         if (slideshow) {
-          // Map mediaIds with their corresponding text from slideshowMetaData.media
-          const mediaWithText = (slideshow.mediaIds || []).map((media: MediaItem) => {
-            // Find the corresponding media entry in slideshowMetaData.media
-            const mediaMeta = slideshow.slideshowMetaData?.media?.find(
-              (m: any) => m.mediaId?.toString() === media._id?.toString() ||
-                m.mediaId?._id?.toString() === media._id?.toString() ||
-                (typeof m.mediaId === 'string' && m.mediaId === media._id?.toString())
-            );
-            return {
-              ...media,
-              slideText: mediaMeta?.text || media.slideText || '',
-            };
-          });
+          // Backend already transforms and adds slideText to mediaIds
+          // No need to re-merge from slideshowMetaData.media
+          const mediaWithText = (slideshow.mediaIds || []).map((media: MediaItem) => ({
+            ...media,
+            // Trust the backend transformation - slideText should already be present
+            slideText: media.slideText || '',
+          }));
 
           setCurrentSlides(mediaWithText);
           setSlideshowId(slideshow._id || '');

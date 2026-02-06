@@ -103,6 +103,76 @@ const animationVariants: Record<string, any> = {
     },
 }
 
+const ImageWithTextAutoSize: React.FC<{ slide: MediaItem; textBackgroundColor?: string }> = ({ slide, textBackgroundColor = '#0d1324' }) => {
+    const textRef = useRef<HTMLParagraphElement>(null);
+    const containerRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        const adjustFontSize = () => {
+            if (!textRef.current || !containerRef.current) return;
+            
+            const container = containerRef.current;
+            const textElement = textRef.current;
+            
+            // Reset to base size
+            textElement.style.fontSize = '';
+            
+            // Get container dimensions
+            const containerHeight = container.clientHeight;
+            const containerWidth = container.clientWidth;
+            
+            // Start with a reasonable font size
+            let fontSize = Math.min(containerWidth * 0.1, containerHeight * 0.5);
+            textElement.style.fontSize = `${fontSize}px`;
+            
+            // Check if text fits, if not, reduce font size
+            while (textElement.scrollHeight > containerHeight && fontSize > 14) {
+                fontSize -= 1;
+                textElement.style.fontSize = `${fontSize}px`;
+            }
+        };
+
+        adjustFontSize();
+        window.addEventListener('resize', adjustFontSize);
+        return () => window.removeEventListener('resize', adjustFontSize);
+    }, [slide.slideText]);
+
+    return (
+        <div className="w-full h-full flex min-h-0 rounded-2xl overflow-hidden bg-black">
+            <div className="relative flex-[0_0_70%] h-full">
+                <img
+                    src={slide.downloadUrl || "/placeholder.svg"}
+                    alt={slide.title || "Slide"}
+                    className="absolute inset-0 w-full h-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-tr from-black/30 via-transparent to-black/25" />
+            </div>
+
+            <div
+                ref={containerRef}
+                className="flex-[0_0_30%] h-full flex items-center justify-center p-4 sm:p-6 md:p-8"
+                style={{ backgroundColor: textBackgroundColor }}
+            >
+                <div className="w-full h-full rounded-2xl p-4 sm:p-6 md:p-8 overflow-hidden">
+                    <p
+                        ref={textRef}
+                        className="text-white font-semibold leading-snug whitespace-pre-wrap break-words text-center tracking-wide drop-shadow-[0_6px_18px_rgba(0,0,0,0.55)]"
+                        style={{
+                            fontFamily: 'var(--font-custom-playfair), "Playfair Display", "Cormorant Garamond", serif',
+                            lineHeight: '1.3',
+                            wordBreak: 'break-word',
+                            overflowWrap: 'break-word',
+                            hyphens: 'auto'
+                        }}
+                    >
+                        {slide.slideText}
+                    </p>
+                </div>
+            </div>
+        </div>
+    );
+};
+
 const PreviewSlideshowModal: React.FC<PreviewSlideshowModalProps> = ({
     isOpen,
     onClose,
@@ -118,9 +188,6 @@ const PreviewSlideshowModal: React.FC<PreviewSlideshowModalProps> = ({
     const audioRef = useRef<HTMLAudioElement | null>(null)
     const videoRef = useRef<HTMLVideoElement | null>(null)
     const intervalRef = useRef<NodeJS.Timeout | null>(null)
-
-    console.log(slideshowData.slideShowMetaData.transition, "transition");
-    console.log(slideshowData.slideShowMetaData.duration, "duration");
 
     // Use transition from API instead of hardcoded animations
     const getTransitionVariant = (transition: string) => {
@@ -144,10 +211,10 @@ const PreviewSlideshowModal: React.FC<PreviewSlideshowModalProps> = ({
     }, [currentSlides, slideshowData.slideShowMetaData])
 
     // Add slides without hardcoded animations - use API transition
-    const enhancedSlides = slidesWithText.map((slide) => ({
+    const enhancedSlides = useMemo(() => slidesWithText.map((slide) => ({
         ...slide,
         animation: slideshowData.slideShowMetaData.transition || 'zoom',
-    }))
+    })), [slidesWithText, slideshowData.slideShowMetaData.transition])
 
     const isFirstSlide = currentSlide === 0
     const isLastSlide = currentSlide === enhancedSlides.length - 1
@@ -277,76 +344,7 @@ const PreviewSlideshowModal: React.FC<PreviewSlideshowModalProps> = ({
     const currentSlideData = enhancedSlides[currentSlide]
     const variant = getTransitionVariant(slideshowData.slideShowMetaData.transition || 'zoom')
 
-    // Component for image with text that auto-adjusts font size
-    const ImageWithTextAutoSize: React.FC<{ slide: MediaItem; textBackgroundColor?: string }> = ({ slide, textBackgroundColor = '#0d1324' }) => {
-        const textRef = useRef<HTMLParagraphElement>(null);
-        const containerRef = useRef<HTMLDivElement>(null);
 
-        useEffect(() => {
-            const adjustFontSize = () => {
-                if (!textRef.current || !containerRef.current) return;
-                
-                const container = containerRef.current;
-                const textElement = textRef.current;
-                
-                // Reset to base size
-                textElement.style.fontSize = '';
-                
-                // Get container dimensions
-                const containerHeight = container.clientHeight;
-                const containerWidth = container.clientWidth;
-                
-                // Start with a reasonable font size
-                let fontSize = Math.min(containerWidth * 0.1, containerHeight * 0.5);
-                textElement.style.fontSize = `${fontSize}px`;
-                
-                // Check if text fits, if not, reduce font size
-                while (textElement.scrollHeight > containerHeight && fontSize > 14) {
-                    fontSize -= 1;
-                    textElement.style.fontSize = `${fontSize}px`;
-                }
-            };
-
-            adjustFontSize();
-            window.addEventListener('resize', adjustFontSize);
-            return () => window.removeEventListener('resize', adjustFontSize);
-        }, [slide.slideText]);
-
-        return (
-            <div className="w-full h-full flex min-h-0 rounded-2xl overflow-hidden bg-black">
-                <div className="relative flex-[0_0_70%] h-full">
-                    <img
-                        src={slide.downloadUrl || "/placeholder.svg"}
-                        alt={slide.title || "Slide"}
-                        className="absolute inset-0 w-full h-full object-cover"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-tr from-black/30 via-transparent to-black/25" />
-                </div>
-
-                <div
-                    ref={containerRef}
-                    className="flex-[0_0_30%] h-full flex items-center justify-center p-4 sm:p-6 md:p-8"
-                    style={{ backgroundColor: textBackgroundColor }}
-                >
-                    <div className="w-full h-full rounded-2xl p-4 sm:p-6 md:p-8 overflow-hidden">
-                        <p
-                            ref={textRef}
-                            className="text-white font-semibold leading-snug whitespace-pre-wrap break-words text-center tracking-wide drop-shadow-[0_6px_18px_rgba(0,0,0,0.55)]"
-                            style={{
-                                fontFamily: 'var(--font-custom-playfair), "Playfair Display", "Cormorant Garamond", serif',
-                                lineHeight: '1.3',
-                                wordBreak: 'break-word',
-                                overflowWrap: 'break-word',
-                                hyphens: 'auto'
-                            }}
-                        >
-                            {slide.slideText}
-                        </p>
-                    </div>
-                </div>
-            </div>
-        );
-    };
 
     const renderMedia = (slide: MediaItem) => {
         switch (slide.fileType) {

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState, useRef, useCallback } from 'react';
 import {
   Plus,
   Edit2,
@@ -22,8 +22,13 @@ import {
   Camera,
   Film,
   Volume2,
-  VolumeX
+  VolumeX,
+  Frame,
+  Palette,
+  X,
+  Save
 } from 'lucide-react';
+import { GRAPHIC_ASSETS } from '@/app/components/obituary/assets/GraphicAssets';
 import appServiceInstance from '@/app/services/AppServices';
 import { toast } from 'sonner';
 import SlideViewer from '@/app/components/slideshow/SlideViewer';
@@ -35,6 +40,17 @@ import GalleryDialog from '@/app/components/slideshow/GalleryDialog';
 import DeleteConfirmationDialog from '@/app/components/slideshow/DeleteConfirmationDialog';
 import { usePageAccess } from '@/app/hooks/usePageAccess';
 
+// Graphic interface for slideshow
+interface SlideGraphic {
+  id: string;
+  url: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  rotation?: number;
+}
+
 interface MediaItem {
   _id: string;
   downloadUrl: string;
@@ -44,13 +60,20 @@ interface MediaItem {
   fileName?: string;
   textContent?: string;
   slideText?: string; // Optional text for image slides
+  frameShape?: string; // Optional frame shape
+  graphics?: SlideGraphic[]; // Graphics/stickers on the slide
+  imageSettings?: {
+    zoom: number;
+    rotation: number;
+    pan: { x: number; y: number };
+  };
 }
 
 interface SlideshowMetaData {
   duration: string;
   transition: string;
   backgroundMusic: MediaItem[];
-  textBackgroundColor?: string;
+  textBackgroundColor?: string; // Global background color for text slides
 }
 
 interface SlideshowData {
@@ -103,6 +126,97 @@ const SlideshowPage: React.FC = () => {
   const [hasUserInteracted, setHasUserInteracted] = useState(false);
   const currentSlideRef = useRef(0);
   const slideshowContainerRef = useRef<HTMLDivElement>(null);
+
+  const [showFrameSelector, setShowFrameSelector] = useState(false);
+  const [showGraphicsDropdown, setShowGraphicsDropdown] = useState(false);
+
+  // Frame options
+  const frameOptions = [
+    { value: 'none', label: 'None', description: 'Default style', icon: '□' },
+    { value: 'square', label: 'Square', description: 'Sharp corners', icon: '▪' },
+    { value: 'rounded', label: 'Rounded', description: 'Soft edges', icon: '▢' },
+    { value: 'roundedRectangle', label: 'Rounded Rectangle', description: 'Gentle, modern', icon: '▭' },
+    { value: 'oval', label: 'Oval', description: 'Elliptical', icon: '⬭' },
+    { value: 'circle', label: 'Circle', description: 'Perfect round', icon: '●' },
+    { value: 'vignette', label: 'Vignette', description: 'Soft fade edges', icon: '◉' },
+    { value: 'featheredEdge', label: 'Feathered Edge', description: 'Peaceful', icon: '◎' },
+    { value: 'arched', label: 'Arched', description: 'Traditional', icon: '⌒' },
+    { value: 'cathedral', label: 'Cathedral', description: 'Sacred', icon: '⛪' },
+    { value: 'cross', label: 'Cross', description: 'Christian symbol', icon: '✝' },
+    { value: 'halo', label: 'Halo', description: 'Heavenly', icon: '◯' },
+  ];
+
+  const handleFrameChange = (frameShape: string) => {
+    if (currentSlides.length === 0) return;
+
+    setCurrentSlides(prev => {
+      const newSlides = [...prev];
+      if (newSlides[currentSlide]) {
+         newSlides[currentSlide] = {
+           ...newSlides[currentSlide],
+           frameShape: frameShape 
+         };
+      }
+      return newSlides;
+    });
+
+    toast.success(`Frame applied: ${frameShape}`);
+    setShowFrameSelector(false);
+  };
+
+  const handleGraphicAdd = (graphicPath: string) => {
+    if (currentSlides.length === 0) return;
+
+    const newGraphic: SlideGraphic = {
+      id: `graphic-${Date.now()}`,
+      url: graphicPath,
+      x: 50, // Center X default (percent or responsive unit handling needs care, using simple pixel offset for now or percent)
+      y: 50, // Center Y default
+      width: 100,
+      height: 100
+    };
+
+    setCurrentSlides(prev => {
+      const newSlides = [...prev];
+      if (newSlides[currentSlide]) {
+        const currentGraphics = newSlides[currentSlide].graphics || [];
+        newSlides[currentSlide] = {
+           ...newSlides[currentSlide],
+           graphics: [...currentGraphics, newGraphic]
+        };
+      }
+      return newSlides;
+    });
+
+    toast.success('Graphic added to slide');
+    setShowGraphicsDropdown(false);
+  };
+
+  const handleUpdateGraphics = (graphics: SlideGraphic[]) => {
+    setCurrentSlides(prev => {
+      const newSlides = [...prev];
+      if (newSlides[currentSlide]) {
+         newSlides[currentSlide] = {
+           ...newSlides[currentSlide],
+           graphics: graphics
+         };
+      }
+      return newSlides;
+    });
+  };
+
+  const handleUpdateImageSettings = useCallback((settings: { zoom: number; rotation: number; pan: { x: number; y: number } }) => {
+    setCurrentSlides(prev => {
+      const newSlides = [...prev];
+      if (newSlides[currentSlide]) {
+         newSlides[currentSlide] = {
+           ...newSlides[currentSlide],
+           imageSettings: settings
+         };
+      }
+      return newSlides;
+    });
+  }, [currentSlide]);
 
   // Transition options
   const transitions = [
@@ -295,6 +409,9 @@ const SlideshowPage: React.FC = () => {
       mediaIds: slideshowData.mediaIds.map((e) => ({
         _id: e._id,
         slideText: e.slideText || undefined,
+        frameShape: e.frameShape || undefined,
+        graphics: e.graphics || undefined,
+        imageSettings: e.imageSettings || undefined,
       })),
       type: 'slideshow',
       slideshowMetaData: slideshowData.slideShowMetaData,
@@ -355,9 +472,12 @@ const SlideshowPage: React.FC = () => {
     if (!slideshowId) return;
     setLoading(true);
     const payload = {
-      mediaIds: editSlides.map((e) => ({
+      mediaIds: currentSlides.map((e) => ({
         _id: e._id,
         slideText: e.slideText || undefined,
+        frameShape: e.frameShape || undefined,
+        graphics: e.graphics || undefined,
+        imageSettings: e.imageSettings || undefined,
       })),
       type: 'slideshow',
       slideshowMetaData: slideshowData.slideShowMetaData,
@@ -757,6 +877,84 @@ const SlideshowPage: React.FC = () => {
 
                   <div className="flex items-center gap-2 w-full sm:w-auto justify-center sm:justify-end">
                     <div className="flex items-center gap-1 bg-white border border-gray-200 rounded-lg p-1">
+                      <div className="relative">
+                        <Tooltip title="Frames">
+                          <button
+                            onClick={() => setShowFrameSelector(!showFrameSelector)}
+                            className={`p-1.5 rounded transition-colors ${showFrameSelector ? 'bg-indigo-100 text-indigo-700' : 'text-gray-600 hover:bg-gray-100'}`}
+                          >
+                            <Frame className="w-4 h-4" />
+                          </button>
+                        </Tooltip>
+                        
+                        {/* Frame Dropdown */}
+                        {showFrameSelector && (
+                          <div className="absolute top-full mt-2 left-0 bg-white rounded-lg shadow-xl p-3 z-50 border border-gray-200 min-w-[250px] max-h-[400px] overflow-hidden flex flex-col">
+                            <div className="flex items-center justify-between mb-2">
+                              <span className="text-xs font-bold text-gray-500 uppercase">Frame Shape</span>
+                              <button onClick={() => setShowFrameSelector(false)}>
+                                <X className="w-4 h-4 text-gray-400" />
+                              </button>
+                            </div>
+                            
+                            <div className="space-y-1 overflow-y-auto pr-1">
+                              {frameOptions.map((frame) => (
+                                <button
+                                  key={frame.value}
+                                  onClick={() => handleFrameChange(frame.value)}
+                                  className="w-full flex items-start gap-2 px-3 py-2 rounded-lg transition-all text-left hover:bg-gray-100 text-gray-700"
+                                >
+                                  <span className="text-lg mt-0.5 flex-shrink-0">{frame.icon}</span>
+                                  <div className="flex-1 min-w-0">
+                                    <div className="text-sm font-semibold">{frame.label}</div>
+                                    <div className="text-xs text-gray-500 truncate">{frame.description}</div>
+                                  </div>
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="relative">
+                        <Tooltip title="Graphics">
+                          <button
+                            onClick={() => setShowGraphicsDropdown(!showGraphicsDropdown)}
+                            className={`p-1.5 rounded transition-colors ${showGraphicsDropdown ? 'bg-indigo-100 text-indigo-700' : 'text-gray-600 hover:bg-gray-100'}`}
+                          >
+                            <Palette className="w-4 h-4" />
+                          </button>
+                        </Tooltip>
+
+                        {/* Graphics Dropdown */}
+                        {showGraphicsDropdown && (
+                          <div className="absolute top-full mt-2 left-0 bg-white rounded-lg shadow-xl p-3 z-50 border border-gray-200 w-64">
+                            <div className="flex items-center justify-between mb-2">
+                              <span className="text-xs font-bold text-gray-500 uppercase">Select Graphic</span>
+                              <button onClick={() => setShowGraphicsDropdown(false)}>
+                                <X className="w-4 h-4 text-gray-400" />
+                              </button>
+                            </div>
+                            <div className="grid grid-cols-3 gap-2 max-h-60 overflow-y-auto pr-1">
+                              {GRAPHIC_ASSETS.map((graphic) => (
+                                <button
+                                  key={graphic.name}
+                                  onClick={() => handleGraphicAdd(graphic.path)}
+                                  className="flex flex-col items-center p-1.5 bg-gray-50 border border-gray-200 rounded hover:border-blue-500 hover:bg-blue-50 transition-all group aspect-square justify-center text-gray-600"
+                                  title={graphic.name}
+                                >
+                                  <img 
+                                    src={graphic.path} 
+                                    alt={graphic.name}
+                                    className="max-w-full max-h-full object-contain"
+                                  />
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                      <div className="w-px h-4 bg-gray-200 mx-1"></div>
                       <Tooltip title="Filmstrip view">
                         <button
                           onClick={() => setViewMode('filmstrip')}
@@ -776,6 +974,14 @@ const SlideshowPage: React.FC = () => {
                     </div>
 
                     <div className="flex items-center gap-1">
+                      <button
+                        onClick={() => slideshowId ? handleUpdateSlideShow() : setShowCreateModal(true)}
+                        className="p-2 bg-white border border-gray-200 rounded-lg hover:shadow-md transition-all duration-200"
+                        title="Save changes"
+                      >
+                         <Save className="w-4 h-4 text-green-600" />
+                      </button>
+
                       {/* <button
                         onClick={handleShareSlideshow}
                         className="p-2 bg-white border border-gray-200 rounded-lg hover:shadow-md transition-all duration-200"
@@ -839,6 +1045,8 @@ const SlideshowPage: React.FC = () => {
               transition={slideshowData.slideShowMetaData.transition}
               textBackgroundColor={slideshowData.slideShowMetaData.textBackgroundColor}
               className={isFullscreen ? "relative flex-1 bg-black overflow-hidden" : ""}
+              onUpdateGraphics={handleUpdateGraphics}
+              onUpdateImageSettings={handleUpdateImageSettings}
             />
           </div>
 

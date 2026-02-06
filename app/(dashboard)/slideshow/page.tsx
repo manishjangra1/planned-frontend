@@ -26,6 +26,7 @@ import {
   VolumeX,
   Loader2
 } from 'lucide-react';
+import { GRAPHIC_ASSETS } from '@/app/components/obituary/assets/GraphicAssets';
 import appServiceInstance from '@/app/services/AppServices';
 import { toast } from 'sonner';
 // NOTE: SlideViewer should be wrapped with React.memo if not already, to prevent unnecessary re-renders
@@ -39,6 +40,17 @@ import GalleryDialog from '@/app/components/slideshow/GalleryDialog';
 import DeleteConfirmationDialog from '@/app/components/slideshow/DeleteConfirmationDialog';
 import { usePageAccess } from '@/app/hooks/usePageAccess';
 
+// Graphic interface for slideshow
+interface SlideGraphic {
+  id: string;
+  url: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  rotation?: number;
+}
+
 interface MediaItem {
   _id: string;
   downloadUrl: string;
@@ -48,13 +60,20 @@ interface MediaItem {
   fileName?: string;
   textContent?: string;
   slideText?: string; // Optional text for image slides
+  frameShape?: string; // Optional frame shape
+  graphics?: SlideGraphic[]; // Graphics/stickers on the slide
+  imageSettings?: {
+    zoom: number;
+    rotation: number;
+    pan: { x: number; y: number };
+  };
 }
 
 interface SlideshowMetaData {
   duration: string;
   transition: string;
   backgroundMusic: MediaItem[];
-  textBackgroundColor?: string;
+  textBackgroundColor?: string; // Global background color for text slides
 }
 
 interface SlideshowData {
@@ -304,7 +323,7 @@ const SlideshowPage: React.FC = () => {
   const getAllMedia = async () => {
     setLoading(true);
     try {
-      const response = await appServiceInstance.getAllMedia();
+      const response = await appServiceInstance.getAllMedia({ limit: 1000 });
       if (response?.status === 200) {
         setAllMedia(response?.data?.data?.files || []);
         clearError();
@@ -337,6 +356,9 @@ const SlideshowPage: React.FC = () => {
       mediaIds: slideshowData.mediaIds.map((e) => ({
         _id: e._id,
         slideText: e.slideText || undefined,
+        frameShape: e.frameShape || undefined,
+        graphics: e.graphics || undefined,
+        imageSettings: e.imageSettings || undefined,
       })),
       type: 'slideshow',
       slideshowMetaData: slideshowData.slideShowMetaData,
@@ -412,9 +434,12 @@ const SlideshowPage: React.FC = () => {
     if (!slideshowId) return;
     setLoading(true);
     const payload = {
-      mediaIds: editSlides.map((e) => ({
+      mediaIds: currentSlides.map((e) => ({
         _id: e._id,
         slideText: e.slideText || undefined,
+        frameShape: e.frameShape || undefined,
+        graphics: e.graphics || undefined,
+        imageSettings: e.imageSettings || undefined,
       })),
       type: 'slideshow',
       slideshowMetaData: slideshowData.slideShowMetaData,
@@ -503,7 +528,7 @@ const SlideshowPage: React.FC = () => {
     return prefersReducedMotion ? 'none' : slideshowData.slideShowMetaData.transition;
   }, [prefersReducedMotion, slideshowData.slideShowMetaData.transition]);
 
-  // Update ref when currentSlide changes
+  // Hydrate slides with fresh URLs from allMedia
   useEffect(() => {
     currentSlideRef.current = currentSlide;
   }, [currentSlide]);
@@ -934,6 +959,14 @@ const SlideshowPage: React.FC = () => {
                     </div>
 
                     <div className="flex items-center gap-1">
+                      <button
+                        onClick={() => slideshowId ? handleUpdateSlideShow() : setShowCreateModal(true)}
+                        className="p-2 bg-white border border-gray-200 rounded-lg hover:shadow-md transition-all duration-200"
+                        title="Save changes"
+                      >
+                         <Save className="w-4 h-4 text-green-600" />
+                      </button>
+
                       {/* <button
                         onClick={handleShareSlideshow}
                         className="p-2 bg-white border border-gray-200 rounded-lg hover:shadow-md transition-all duration-200"
@@ -998,6 +1031,8 @@ const SlideshowPage: React.FC = () => {
               transition={effectiveTransition}
               textBackgroundColor={slideshowData.slideShowMetaData.textBackgroundColor}
               className={isFullscreen ? "relative flex-1 bg-black overflow-hidden" : ""}
+              onUpdateGraphics={handleUpdateGraphics}
+              onUpdateImageSettings={handleUpdateImageSettings}
             />
           </div>
 

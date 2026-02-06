@@ -384,9 +384,9 @@ class AppService {
     startDate?: any;
     endDate?: any;
     search?: any;
-  }) {
+  }, signal?: AbortSignal) {
     try {
-      const response = await instance.get(ApiConfig.media, { params });
+      const response = await instance.get(ApiConfig.media, { params, signal });
       return response;
     } catch (error: any) {
       if (error.response) {
@@ -428,11 +428,12 @@ class AppService {
   }
 
   // createSlideshow
-  async createSlideshow(payload: Record<string, unknown>) {
+  async createSlideshow(payload: Record<string, unknown>, signal?: AbortSignal) {
     try {
       const response = await instance.post(
         `${ApiConfig.createSlideshow}`,
-        payload
+        payload,
+        { signal }
       );
       return response;
     } catch (error: any) {
@@ -444,9 +445,9 @@ class AppService {
   }
 
   // getContent
-  async getContent() {
+  async getContent(signal?: AbortSignal) {
     try {
-      const response = await instance.get(`${ApiConfig.content}`);
+      const response = await instance.get(`${ApiConfig.content}`, { signal });
       return response;
     } catch (error: any) {
       if (error.response) {
@@ -456,11 +457,12 @@ class AppService {
     }
   }
 
-  async updateContent(id: string, payload: Record<string, unknown>) {
+  async updateContent(id: string, payload: Record<string, unknown>, signal?: AbortSignal) {
     try {
       const response = await instance.put(
         `${ApiConfig.content}/${id}`,
-        payload
+        payload,
+        { signal }
       );
       return response;
     } catch (error: any) {
@@ -471,9 +473,9 @@ class AppService {
     }
   }
 
-  async deleteContent(id: string) {
+  async deleteContent(id: string, signal?: AbortSignal) {
     try {
-      const response = await instance.delete(`${ApiConfig.content}/${id}`);
+      const response = await instance.delete(`${ApiConfig.content}/${id}`, { signal });
       return response;
     } catch (error: any) {
       if (error.response) {

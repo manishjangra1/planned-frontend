@@ -1285,4 +1285,4 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
   );
 };
 
-export default SlideViewer;
+export default React.memo(SlideViewer);

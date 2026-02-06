@@ -293,9 +293,12 @@ const SlideshowPage: React.FC = () => {
   const getAllMedia = async () => {
     setMediaLoading(true);
     try {
-      // NOTE: Server-side pagination should be implemented in the API for better scalability.
-      // For now, we fetch a reasonable batch and rely on client-side pagination in the modals.
-      const response = await appServiceInstance.getAllMedia({ limit: 200 });
+      // API supports server-side pagination via page/limit query params.
+      // Backend returns response.data.data.pagination with:
+      //   { currentPage, totalPages, totalFiles, hasNextPage, hasPrevPage }
+      // Currently fetching first page with a large limit. For full pagination,
+      // implement load-more or infinite scroll using response.data.data.pagination.
+      const response = await appServiceInstance.getAllMedia({ limit: 200, page: 1 }, abortControllerRef.current?.signal);
       if (response?.status === 200) {
         setAllMedia(response?.data?.data?.files || []);
         clearError();
@@ -368,7 +371,7 @@ const SlideshowPage: React.FC = () => {
   const handleGetSlideShow = async () => {
     setSlideshowLoading(true);
     try {
-      const response = await appServiceInstance.getContent();
+      const response = await appServiceInstance.getContent(abortControllerRef.current?.signal);
       if (response?.status === 200) {
         const slideshow = response?.data?.data?.content?.find((e: any) => e.type === 'slideshow');
         if (slideshow) {

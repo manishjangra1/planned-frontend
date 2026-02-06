@@ -272,7 +272,7 @@ const SlideshowPage: React.FC = () => {
   const getAllMedia = async () => {
     setLoading(true);
     try {
-      const response = await appServiceInstance.getAllMedia();
+      const response = await appServiceInstance.getAllMedia({ limit: 1000 });
       if (response?.status === 200) {
         setAllMedia(response?.data?.data?.files || []);
       }
@@ -419,12 +419,41 @@ const SlideshowPage: React.FC = () => {
 
   const stats = getStatistics();
 
-  // Update ref when currentSlide changes
+  // Hydrate slides with fresh URLs from allMedia
   useEffect(() => {
-    currentSlideRef.current = currentSlide;
-  }, [currentSlide]);
+    if (allMedia.length > 0 && currentSlides.length > 0) {
+      let changed = false;
+      const hydratedSlides = currentSlides.map((slide) => {
+        const fresh = allMedia.find((m) => m._id === slide._id);
+        if (fresh && fresh.downloadUrl && fresh.downloadUrl !== slide.downloadUrl) {
+          changed = true;
+          return {
+            ...slide,
+            downloadUrl: fresh.downloadUrl,
+            // Preserve other potentially newer fields if needed, but downloadUrl is critical
+          };
+        }
+        return slide;
+      });
 
-  // Effects
+      if (changed) {
+        console.log('Hydrating slides with fresh URLs');
+        setCurrentSlides(hydratedSlides);
+        setSlideshowData((prev) => ({
+          ...prev,
+          mediaIds: hydratedSlides,
+        }));
+        // Note: editSlides is usually ephemeral/modal state, but if it's being used:
+        if (editSlides.length > 0) {
+           setEditSlides(prev => prev.map(slide => {
+              const hydrated = hydratedSlides.find(h => h._id === slide._id);
+              return hydrated ? { ...slide, downloadUrl: hydrated.downloadUrl } : slide;
+           }));
+        }
+      }
+    }
+  }, [allMedia.length, currentSlides.length]); // Check lengths to avoid deep dependency loops, or use JSON.stringify if critical
+
   useEffect(() => {
     getAllMedia();
     handleGetSlideShow();

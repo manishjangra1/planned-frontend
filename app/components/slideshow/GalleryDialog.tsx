@@ -3,7 +3,7 @@ import { Image, Play, FileText, Music, Check, ChevronLeft, ChevronRight } from '
 import { formatFileSize } from '@/app/utils/helpers';
 import CustomTabs from './CustomTabs';
 import { toast } from 'sonner';
-import LazyImg from '@/app/components/shared/LazyImg';
+// import LazyImg from '@/app/components/shared/LazyImg';
 
 interface MediaItem {
   _id: string;
@@ -61,6 +61,7 @@ const GalleryDialog: React.FC<GalleryDialogProps> = ({
   const handleNextPage = () => {
     setCurrentPage((prev) => Math.min(prev + 1, totalPages));
   };
+console.log(allMedia, 'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk');
 
   return (
     <div className="fixed inset-0 flex items-center justify-center bg-black/60 z-50">
@@ -105,7 +106,13 @@ const GalleryDialog: React.FC<GalleryDialogProps> = ({
                         }`}
                       >
                         {item.fileType === 'image' && (
-                          <LazyImg src={item.downloadUrl} alt={item.title} className="w-full z-20 h-full object-cover" />
+                          <img
+                            src={item.downloadUrl}
+                            alt={item.title}
+                            className="w-full z-20 h-full object-cover"
+                            crossOrigin="anonymous"
+                            referrerPolicy="no-referrer"
+                          />
                         )}
                         {item.fileType === 'video' && <Play className="w-16 h-16 text-white/80" />}
                         {item.fileType === 'text' && <FileText className="w-16 h-16 text-white/80" />}

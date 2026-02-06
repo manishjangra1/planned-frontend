@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import AudioPlayer from './AudioPlayer';
 import { Tooltip } from '@mui/material';
-import LazyImg from '@/app/components/shared/LazyImg';
+// import LazyImg from '@/app/components/shared/LazyImg';
 
 interface SlideViewerProps {
   slides: any[];
@@ -88,9 +88,8 @@ const ImageWithTextSlide = React.memo<ImageWithTextSlideProps & { textBackground
       <div className="relative flex-[0_0_70%] h-full">
 
 
-        <LazyImg
+        <img
           ref={imageRef}
-          eager={true}
           src={imageUrl}
           alt={alt}
           className="absolute inset-0 w-full h-full object-cover transition-all duration-700 ease-out"
@@ -100,6 +99,8 @@ const ImageWithTextSlide = React.memo<ImageWithTextSlideProps & { textBackground
           }}
           onLoad={onImageLoad}
           onError={onImageLoad}
+          crossOrigin="anonymous"
+          referrerPolicy="no-referrer"
         />
 
         <div className="absolute inset-0 bg-gradient-to-tr from-black/35 via-transparent to-black/20 pointer-events-none" />
@@ -294,7 +295,7 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
                     ) : (
                       <>
 
-                        <LazyImg
+                        <img
                           ref={imageRef}
                           src={slides[currentSlide]?.downloadUrl}
                           alt={slides[currentSlide]?.title || 'Slide'}
@@ -305,6 +306,8 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
                           }}
                           onLoad={() => setImageLoading(false)}
                           onError={() => setImageLoading(false)}
+                          crossOrigin="anonymous"
+                          referrerPolicy="no-referrer"
                         />
                       </>
                     )}
@@ -426,10 +429,12 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
                   }`}
               >
                 {slide.fileType === 'image' && (
-                  <LazyImg
+                  <img
                     src={slide.downloadUrl}
                     alt={slide.title || `Slide ${index + 1}`}
                     className="w-full h-full object-cover"
+                    crossOrigin="anonymous"
+                    referrerPolicy="no-referrer"
                   />
                 )}
                 {slide.fileType === 'video' && (
@@ -476,10 +481,12 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
                   }`}
               >
                 {slide.fileType === 'image' && (
-                  <LazyImg
+                  <img
                     src={slide.downloadUrl}
                     alt={slide.title || `Slide ${index + 1}`}
                     className="w-full h-full object-cover"
+                    crossOrigin="anonymous"
+                    referrerPolicy="no-referrer"
                   />
                 )}
                 {slide.fileType === 'video' && (

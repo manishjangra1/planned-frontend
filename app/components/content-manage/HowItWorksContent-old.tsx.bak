@@ -1,0 +1,718 @@
+'use client';
+
+import { toast } from "sonner"
+import Button from "../ui/Button"
+import InputWithLabel from "../ui/InputWithLabel"
+import AdminMediaDialog from "./AdminMediaDialog"
+import { useEffect, useState } from "react"
+import appServiceInstance from "@/app/services/AppServices"
+import { X, Wrench, FileText, Image as ImageIcon, List, Share2, Settings } from 'lucide-react';
+import { 
+  EnhancedSection, 
+  EnhancedInput, 
+  EnhancedTextarea, 
+  EnhancedImageUpload, 
+  QuickActions,
+  EnhancedListManager
+} from './EnhancedFormComponents'
+
+// Define a type for your form data
+interface FormData {
+  section1: { // Top Header
+    subHeading: string
+    heading: string
+    btnText: string
+    bgImg: string // Background image for section 1
+  }
+  section2: { // "Create a memory legacy that lasts forever"
+    heading: string
+    description: string
+    features: { title: string; description: string }[] // Array for 3 feature blocks
+  }
+  section3: { // "How it Works?" Visual Section
+    heading: string
+    bgImg: string // Background image for section 3
+    items: { imageUrl: string; title: string; description?: string }[] // Dynamic visual blocks
+  }
+  section4: { // "Share Your Story & Memories"
+    heading: string
+    mainImg: string
+    items: { label: string; description?: string }[] // Dynamic list items
+  }
+  section5: { // "Customize Your Memorial Page"
+    heading: string
+    mainImg: string
+    items: { label: string; description?: string }[] // Dynamic list items
+  }
+  section6: { // "Share & Connect"
+    heading: string
+    mainImg: string
+    items: { label: string; description?: string }[] // Dynamic list items
+  }
+}
+
+const HowItWorksContent = () => {
+  const [open, setOpen] = useState(false)
+  const [selectedMediaId, setSelectedMediaId] = useState<string | null>(null)
+  const [popupType, setPopupType] = useState<string | null>(null) // e.g., '1-bg-img', '3-bg-img', '3-item-img-{index}'
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [pageId, setPageId] = useState<string | null>(null)
+
+  const [formData, setFormData] = useState<FormData>({
+    section1: {
+      subHeading: '',
+      heading: '',
+      btnText: '',
+      bgImg: '',
+    },
+    section2: {
+      heading: '',
+      description: '',
+      features: [
+        { title: '', description: '' },
+        { title: '', description: '' },
+        { title: '', description: '' },
+      ],
+    },
+    section3: {
+      heading: '',
+      bgImg: '',
+      items: [
+        { imageUrl: '', title: '' },
+        { imageUrl: '', title: '' },
+        { imageUrl: '', title: '' },
+      ],
+    },
+    section4: {
+      heading: '', // Emptied this as per your request for 'empty all object'
+      mainImg: '',
+      items: [
+        { label: '' },
+        { label: '' },
+        { label: '' },
+      ],
+    },
+    section5: {
+      heading: '', // Emptied this
+      mainImg: '',
+      items: [
+        { label: '' },
+        { label: '' },
+        { label: '' },
+      ],
+    },
+    section6: {
+      heading: '', // Emptied this
+      mainImg: '',
+      items: [
+        { label: '' },
+        { label: '' },
+        { label: '' },
+      ],
+    },
+  });
+
+  // handleInputChange for nested objects and arrays
+  const handleInputChange = (
+    sectionKey: keyof FormData,
+    fieldPath: string, // e.g., 'heading', 'features[0].title', 'items[1].label'
+    value: string,
+  ) => {
+    setFormData((prev) => {
+      const updatedFormData = { ...prev };
+      // Deep copy the section to avoid direct mutation
+      const currentSection: any = JSON.parse(JSON.stringify(updatedFormData[sectionKey]));
+
+      const pathParts = fieldPath.split('.');
+      let currentPathRef = currentSection;
+ 
+      for (let i = 0; i < pathParts.length; i++) {
+        const part = pathParts[i];
+        const isLastPart = i === pathParts.length - 1;
+
+        // Check for array index pattern: 'arrayName[index]'
+        const arrayMatch = part.match(/(\w+)\[(\d+)\]/);
+        if (arrayMatch) {
+          const arrayName = arrayMatch[1];
+          const index = parseInt(arrayMatch[2]);
+
+          if (!currentPathRef[arrayName]) {
+            currentPathRef[arrayName] = [];
+          }
+          // Ensure the array element exists and is an object if not the last part
+          // or if it's the last part and needs to be an object (e.g., items[0].title)
+          if (!currentPathRef[arrayName][index] || (typeof currentPathRef[arrayName][index] !== 'object' && !isLastPart)) {
+             // If the current array element is not an object and it's not the last part of the path,
+             // or if it simply doesn't exist, initialize it as an object.
+            currentPathRef[arrayName][index] = {};
+          }
+
+
+          if (isLastPart) {
+            // This part is for direct assignment to an array element if the path ends with array[index]
+            // However, your paths are like features[0].title, so this branch might not be hit for those cases
+            currentPathRef[arrayName][index] = value;
+          } else {
+            // Move reference to the next nested level (e.g., features[0])
+            currentPathRef = currentPathRef[arrayName][index];
+          }
+        } else {
+          // Normal object property
+          if (isLastPart) {
+            currentPathRef[part] = value;
+          } else {
+            if (!currentPathRef[part]) {
+              currentPathRef[part] = {};
+            }
+            currentPathRef = currentPathRef[part];
+          }
+        }
+      }
+      updatedFormData[sectionKey] = currentSection;
+      return updatedFormData;
+    });
+  };
+
+  const handleRemoveItem = (sectionKey: keyof FormData, itemIndex: number) => {
+    setFormData((prev) => {
+      const updatedSection = { ...prev[sectionKey] } as any; // Shallow copy the section
+
+      if (updatedSection.items && Array.isArray(updatedSection.items)) {
+        updatedSection.items = updatedSection.items.filter((_, idx) => idx !== itemIndex);
+      } else if (updatedSection.features && Array.isArray(updatedSection.features)) {
+        updatedSection.features = updatedSection.features.filter((_, idx) => idx !== itemIndex);
+      }
+      return {
+        ...prev,
+        [sectionKey]: updatedSection,
+      };
+    });
+  };
+
+  const handleAddItem = (sectionKey: keyof FormData, type: 'feature' | 'item' | 'item-with-image') => {
+    setFormData((prev) => {
+      const updatedSection = { ...prev[sectionKey] } as any;
+      if (type === 'feature') {
+        updatedSection.features = [...(updatedSection.features || []), { title: '', description: '' }];
+      } else if (type === 'item') {
+        updatedSection.items = [...(updatedSection.items || []), { label: '' }]; // For sections 4, 5, 6
+      } else if (type === 'item-with-image') {
+        updatedSection.items = [...(updatedSection.items || []), { imageUrl: '', title: '' }]; // For section 3 items
+      }
+      return {
+        ...prev,
+        [sectionKey]: updatedSection,
+      };
+    });
+  };
+
+
+  const handleSubmit = async () => {
+    // Determine if we need to create or update
+    const payload = {
+      title: 'how-it-works',
+      slug: 'how-it-works',
+      content: formData,
+      pageType: 'other',
+    }
+    try {
+      setLoading(true)
+      let response;
+      if (pageId) {
+        response = await appServiceInstance.updateContentAdmin(pageId, payload)
+      } else {
+        response = await appServiceInstance.addContentAdmin(payload)
+      }
+
+      if (response.status === 200 || response.status === 201) {
+        toast.success('Content updated successfully in How It Works Section!')
+        if (response.data?.data?._id) {
+          setPageId(response.data.data._id); // Set pageId if a new page was created
+        }
+      } else {
+        toast.error(response?.data?.message || 'Failed to update content.')
+      }
+    } catch (err: any) {
+      console.error('Failed to update content:', err.message)
+      toast.error(err.message || 'Failed to update content')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const getContentData = async () => {
+    try {
+      setLoading(true)
+      setError(null)
+      const response = await appServiceInstance.getContentDataBySlug('how-it-works')
+
+      if (response.status === 200 && response.data?.data?.page) {
+        setPageId(response.data.data.page._id)
+        const fetchedContent = response.data.data.page.content || {}
+
+        // Use a more robust merge to ensure nested arrays/objects are handled
+        setFormData((prev: any) => ({
+          ...prev,
+          section1: { ...prev.section1, ...(fetchedContent.section1 || {}) },
+          section2: {
+            ...prev.section2,
+            ...(fetchedContent.section2 || {}),
+            features: fetchedContent.section2?.features || prev.section2.features // Ensure features array is replaced or kept default
+          },
+          section3: {
+            ...prev.section3,
+            ...(fetchedContent.section3 || {}),
+            items: fetchedContent.section3?.items || prev.section3.items // Ensure items array is replaced or kept default
+          },
+          section4: {
+            ...prev.section4,
+            ...(fetchedContent.section4 || {}),
+            items: fetchedContent.section4?.items || prev.section4.items
+          },
+          section5: {
+            ...prev.section5,
+            ...(fetchedContent.section5 || {}),
+            items: fetchedContent.section5?.items || prev.section5.items
+          },
+          section6: {
+            ...prev.section6,
+            ...(fetchedContent.section6 || {}),
+            items: fetchedContent.section6?.items || prev.section6.items
+          },
+        }))
+      } else {
+        setPageId(null);
+        setError('No existing content found for How It Works. Creating new page.');
+        toast.info('No existing content found for How It Works. You can create new content.');
+      }
+    } catch (err: any) {
+      console.error('Error fetching content:', err.message || 'Something went wrong')
+      setError(err.message || 'Something went wrong')
+      toast.error(err.message || 'Error fetching content.')
+      setPageId(null);
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    getContentData()
+  }, [])
+
+  // useEffect for handling media selection
+  useEffect(() => {
+    if (!selectedMediaId || !popupType) return
+
+    const updateImage = (section: keyof FormData, field: string, index?: number) => {
+      setFormData((prev) => {
+        const updatedFormData = { ...prev };
+        // Create a deep copy of the section to ensure immutability for nested arrays/objects
+        const updatedSection = JSON.parse(JSON.stringify(updatedFormData[section]));
+
+        if (index !== undefined && field.includes('item-img')) { // Handle array item images
+          // The issue was here: updatedSection.items[index] is an object, not an array.
+          // We just need to check if the item at the index exists.
+          if (updatedSection.items && updatedSection.items[index]) {
+            updatedSection.items[index] = {
+              ...updatedSection.items[index],
+              imageUrl: selectedMediaId,
+            };
+          }
+        } else { // Handle direct section images (bgImg, mainImg)
+          (updatedSection as any)[field] = selectedMediaId;
+        }
+
+        return {
+          ...prev,
+          [section]: updatedSection,
+        };
+      });
+    };
+
+    if (popupType === '1-bg-img') {
+      updateImage('section1', 'bgImg')
+    } else if (popupType === '3-bg-img') {
+      updateImage('section3', 'bgImg')
+    } else if (popupType.startsWith('3-item-img-')) {
+      const index = parseInt(popupType.split('-')[3]);
+      updateImage('section3', 'item-img', index); // 'item-img' is just a flag, the index is crucial
+    } else if (popupType === '4-main-img') {
+      updateImage('section4', 'mainImg');
+    } else if (popupType === '5-main-img') {
+      updateImage('section5', 'mainImg');
+    } else if (popupType === '6-main-img') {
+      updateImage('section6', 'mainImg');
+    }
+
+    setSelectedMediaId(null)
+    setPopupType(null)
+  }, [selectedMediaId, popupType])
+
+  // Helper to get the value for an input field from formData
+  const getFieldValue = (sectionKey: keyof FormData, fieldPath: string): string => {
+    let value: any = formData[sectionKey];
+    if (!value) return '';
+
+    const pathParts = fieldPath.split('.');
+    for (const part of pathParts) {
+      const arrayMatch = part.match(/(\w+)\[(\d+)\]/);
+      if (arrayMatch) {
+        const arrayName = arrayMatch[1];
+        const index = parseInt(arrayMatch[2]);
+        if (value && typeof value === 'object' && Array.isArray(value[arrayName]) && value[arrayName].length > index) {
+          value = value[arrayName][index];
+        } else {
+          return '';
+        }
+      } else {
+        if (value && typeof value === 'object' && part in value) {
+          value = value[part];
+        } else {
+          return '';
+        }
+      }
+    }
+    return typeof value === 'string' ? value : '';
+  };
+
+  console.log('formData', formData)
+
+
+  return (
+    <>
+      <div className="space-y-3">
+        {/* Quick Actions Bar */}
+        <QuickActions 
+          onSave={handleSubmit}
+          onReset={() => getContentData()}
+          isSaving={loading}
+        />
+        
+        {loading && <div className="text-center text-blue-600 text-sm">Loading content...</div>}
+        {error && <div className="text-red-500 text-center text-sm">{error}</div>}
+
+        {/* Section 1: Header */}
+        <EnhancedSection title="Header Section" icon={FileText}>
+          <EnhancedInput
+            id="1-subHeading"
+            label="SubHeading"
+            value={getFieldValue('section1', 'subHeading')}
+            onChange={(e) => handleInputChange('section1', 'subHeading', e.target.value)}
+            placeholder="Enter subheading text"
+          />
+          <EnhancedInput
+            id="1-heading"
+            label="Main Heading"
+            value={getFieldValue('section1', 'heading')}
+            onChange={(e) => handleInputChange('section1', 'heading', e.target.value)}
+            placeholder="How It Works heading"
+          />
+          <EnhancedInput
+            id="1-btnText"
+            label="Button Text"
+            value={getFieldValue('section1', 'btnText')}
+            onChange={(e) => handleInputChange('section1', 'btnText', e.target.value)}
+          />
+          <ImageSelector
+            label="Background Image for Header"
+            imageUrl={formData.section1.bgImg}
+            onClick={() => { setOpen(true); setPopupType('1-bg-img'); setSelectedMediaId(null); }}
+          />
+        </Section>
+
+        {/* Section 2: "Create a memory legacy that lasts forever" */}
+        <Section title="Section 2: Memory Legacy & Features">
+          <InputWithLabel
+            id="2-heading"
+            placeholder="Heading"
+            label="Heading"
+            value={getFieldValue('section2', 'heading')}
+            onChange={(e) => handleInputChange('section2', 'heading', e.target.value)}
+          />
+          <InputWithLabel
+            id="2-description"
+            placeholder="Description"
+            label="Description"
+            value={getFieldValue('section2', 'description')}
+            onChange={(e) => handleInputChange('section2', 'description', e.target.value)}
+          />
+
+          <LabelLine>Feature Blocks</LabelLine>
+          {formData.section2.features.map((feature, index) => (
+            <div key={index} className="relative grid grid-cols-1 gap-2 rounded-lg border border-gray-200 p-4">
+              <h5 className="font-semibold text-gray-700">Feature {index + 1}</h5>
+              <button
+                type="button"
+                onClick={() => handleRemoveItem('section2', index)}
+                className="absolute top-2 right-2 p-1 rounded-full bg-red-100 text-red-600 hover:bg-red-200 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
+                aria-label={`Remove Feature ${index + 1}`}
+              >
+                <X size={16} />
+              </button>
+              <InputWithLabel
+                id={`2-feature-${index}-title`}
+                placeholder={`Feature ${index + 1} Title`}
+                label={`Title`}
+                value={getFieldValue('section2', `features[${index}].title`)}
+                onChange={(e) => handleInputChange('section2', `features[${index}].title`, e.target.value)}
+              />
+              <InputWithLabel
+                id={`2-feature-${index}-description`}
+                placeholder={`Feature ${index + 1} Description`}
+                label={`Description`}
+                value={getFieldValue('section2', `features[${index}].description`)}
+                onChange={(e) => handleInputChange('section2', `features[${index}].description`, e.target.value)}
+              />
+            </div>
+          ))}
+          <Button onClick={() => handleAddItem('section2', 'feature')} className="w-fit" variant="outline">
+            Add New Feature
+          </Button>
+        </Section>
+
+        {/* Section 3: "How it Works?" Visual Section */}
+        <Section title="Section 3: How it Works? Visuals">
+          <InputWithLabel
+            id="3-heading"
+            placeholder="Heading"
+            label="Heading"
+            value={getFieldValue('section3', 'heading')}
+            onChange={(e) => handleInputChange('section3', 'heading', e.target.value)}
+          />
+          <ImageSelector
+            label="Background Image for Section 3"
+            imageUrl={formData.section3.bgImg}
+            onClick={() => { setOpen(true); setPopupType('3-bg-img'); setSelectedMediaId(null); }}
+          />
+
+          <LabelLine>Visual Items</LabelLine>
+          {formData.section3.items.map((item, index) => (
+            <div key={index} className="relative grid grid-cols-1 gap-2 rounded-lg border border-gray-200 p-4">
+              <h5 className="font-semibold text-gray-700">Visual Item {index + 1}</h5>
+              <button
+                type="button"
+                onClick={() => handleRemoveItem('section3', index)}
+                className="absolute top-2 right-2 p-1 rounded-full bg-red-100 text-red-600 hover:bg-red-200 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
+                aria-label={`Remove Visual Item ${index + 1}`}
+              >
+                <X size={16} />
+              </button>
+              <InputWithLabel
+                id={`3-item-${index}-title`}
+                placeholder={`Item ${index + 1} Title`}
+                label={`Title`}
+                value={getFieldValue('section3', `items[${index}].title`)}
+                onChange={(e) => handleInputChange('section3', `items[${index}].title`, e.target.value)}
+              />
+              <InputWithLabel
+                id={`3-item-${index}-description`}
+                placeholder={`Item ${index + 1} Description (Optional)`}
+                label={`Description`}
+                value={getFieldValue('section3', `items[${index}].description`)}
+                onChange={(e) => handleInputChange('section3', `items[${index}].description`, e.target.value)}
+              />
+              <ImageSelector
+                label={`Image for Item ${index + 1}`}
+                // Ensure `item.imageUrl` is used here, not getFieldValue (which would fetch from state again)
+                // The issue here was not in ImageSelector itself, but the useEffect.
+                imageUrl={item.imageUrl}
+                onClick={() => { setOpen(true); setPopupType(`3-item-img-${index}`); setSelectedMediaId(null); }}
+              />
+            </div>
+          ))}
+          <Button onClick={() => handleAddItem('section3', 'item-with-image')} className="w-fit" variant="outline">
+            Add New Visual Item
+          </Button>
+        </Section>
+
+        {/* Section 4: "Share Your Story & Memories" */}
+        <Section title="Section 4: Share Your Story & Memories">
+          <InputWithLabel
+            id="4-heading"
+            placeholder="Heading"
+            label="Heading"
+            value={getFieldValue('section4', 'heading')}
+            onChange={(e) => handleInputChange('section4', 'heading', e.target.value)}
+          />
+          <ImageSelector
+            label="Main Image for Section 4"
+            imageUrl={formData.section4.mainImg}
+            onClick={() => { setOpen(true); setPopupType('4-main-img'); setSelectedMediaId(null); }}
+          />
+          <LabelLine>List Items</LabelLine>
+          {formData.section4.items.map((item, index) => (
+            <div key={index} className="relative grid grid-cols-1 gap-2 rounded-lg border border-gray-200 p-4">
+              <h5 className="font-semibold text-gray-700">Item {index + 1}</h5>
+              <button
+                type="button"
+                onClick={() => handleRemoveItem('section4', index)}
+                className="absolute top-2 right-2 p-1 rounded-full bg-red-100 text-red-600 hover:bg-red-200 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
+                aria-label={`Remove Item ${index + 1}`}
+              >
+                <X size={16} />
+              </button>
+              <InputWithLabel
+                id={`4-item-${index}-label`}
+                placeholder={`Item ${index + 1} Label`}
+                label={`Label`}
+                value={getFieldValue('section4', `items[${index}].label`)}
+                onChange={(e) => handleInputChange('section4', `items[${index}].label`, e.target.value)}
+              />
+              <InputWithLabel
+                id={`4-item-${index}-description`}
+                placeholder={`Item ${index + 1} Description (Optional)`}
+                label={`Description`}
+                value={getFieldValue('section4', `items[${index}].description`)}
+                onChange={(e) => handleInputChange('section4', `items[${index}].description`, e.target.value)}
+              />
+            </div>
+          ))}
+          <Button onClick={() => handleAddItem('section4', 'item')} className="w-fit" variant="outline">
+            Add New Item
+          </Button>
+        </Section>
+
+        {/* Section 5: "Customize Your Memorial Page" */}
+        <Section title="Section 5: Customize Your Memorial Page">
+          <InputWithLabel
+            id="5-heading"
+            placeholder="Heading"
+            label="Heading"
+            value={getFieldValue('section5', 'heading')}
+            onChange={(e) => handleInputChange('section5', 'heading', e.target.value)}
+          />
+          <ImageSelector
+            label="Main Image for Section 5"
+            imageUrl={formData.section5.mainImg}
+            onClick={() => { setOpen(true); setPopupType('5-main-img'); setSelectedMediaId(null); }}
+          />
+          <LabelLine>List Items</LabelLine>
+          {formData.section5.items.map((item, index) => (
+            <div key={index} className="relative grid grid-cols-1 gap-2 rounded-lg border border-gray-200 p-4">
+              <h5 className="font-semibold text-gray-700">Item {index + 1}</h5>
+              <button
+                type="button"
+                onClick={() => handleRemoveItem('section5', index)}
+                className="absolute top-2 right-2 p-1 rounded-full bg-red-100 text-red-600 hover:bg-red-200 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
+                aria-label={`Remove Item ${index + 1}`}
+              >
+                <X size={16} />
+              </button>
+              <InputWithLabel
+                id={`5-item-${index}-label`}
+                placeholder={`Item ${index + 1} Label`}
+                label={`Label`}
+                value={getFieldValue('section5', `items[${index}].label`)}
+                onChange={(e) => handleInputChange('section5', `items[${index}].label`, e.target.value)}
+              />
+              <InputWithLabel
+                id={`5-item-${index}-description`}
+                placeholder={`Item ${index + 1} Description (Optional)`}
+                label={`Description`}
+                value={getFieldValue('section5', `items[${index}].description`)}
+                onChange={(e) => handleInputChange('section5', `items[${index}].description`, e.target.value)}
+              />
+            </div>
+          ))}
+          <Button onClick={() => handleAddItem('section5', 'item')} className="w-fit" variant="outline">
+            Add New Item
+          </Button>
+        </Section>
+
+        {/* Section 6: "Share & Connect" */}
+        <Section title="Section 6: Share & Connect">
+          <InputWithLabel
+            id="6-heading"
+            placeholder="Heading"
+            label="Heading"
+            value={getFieldValue('section6', 'heading')}
+            onChange={(e) => handleInputChange('section6', 'heading', e.target.value)}
+          />
+          <ImageSelector
+            label="Main Image for Section 6"
+            imageUrl={formData.section6.mainImg}
+            onClick={() => { setOpen(true); setPopupType('6-main-img'); setSelectedMediaId(null); }}
+          />
+          <LabelLine>List Items</LabelLine>
+          {formData.section6.items.map((item, index) => (
+            <div key={index} className="relative grid grid-cols-1 gap-2 rounded-lg border border-gray-200 p-4">
+              <h5 className="font-semibold text-gray-700">Item {index + 1}</h5>
+              <button
+                type="button"
+                onClick={() => handleRemoveItem('section6', index)}
+                className="absolute top-2 right-2 p-1 rounded-full bg-red-100 text-red-600 hover:bg-red-200 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
+                aria-label={`Remove Item ${index + 1}`}
+              >
+                <X size={16} />
+              </button>
+              <InputWithLabel
+                id={`6-item-${index}-label`}
+                placeholder={`Item ${index + 1} Label`}
+                label={`Label`}
+                value={getFieldValue('section6', `items[${index}].label`)}
+                onChange={(e) => handleInputChange('section6', `items[${index}].label`, e.target.value)}
+              />
+              <InputWithLabel
+                id={`6-item-${index}-description`}
+                placeholder={`Item ${index + 1} Description (Optional)`}
+                label={`Description`}
+                value={getFieldValue('section6', `items[${index}].description`)}
+                onChange={(e) => handleInputChange('section6', `items[${index}].description`, e.target.value)}
+              />
+            </div>
+          ))}
+          <Button onClick={() => handleAddItem('section6', 'item')} className="w-fit" variant="outline">
+            Add New Item
+          </Button>
+        </Section>
+
+        <div>
+          <Button className="w-fit" onClick={handleSubmit} disabled={loading}>
+            {pageId ? (loading ? 'Updating...' : 'Update Content') : (loading ? 'Creating...' : 'Create Content')}
+          </Button>
+        </div>
+
+        {/* Select Image/Video Dialog */}
+      </div>
+      {open && (
+        <AdminMediaDialog
+          open={open}
+          setOpen={setOpen}
+          setSelectedMediaId={setSelectedMediaId}
+        />
+      )}
+    </>
+  )
+}
+
+export default HowItWorksContent
+
+// Reusable UI components (no changes needed)
+const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
+  <div className="space-y-4 border-b pb-5 border-blue-100">
+    <div className="text-[18px] font-semibold text-gray-800 md:text-[22px]">{title}</div>
+    <div className="grid gap-4 md:grid-cols-2">{children}</div>
+  </div>
+)
+
+const LabelLine = ({ children }: { children: string }) => (
+  <div className="md:col-span-2 text-lg font-semibold">{children}</div>
+)
+
+// New reusable ImageSelector component
+const ImageSelector = ({ label, imageUrl, onClick }: { label: string; imageUrl: string; onClick: () => void }) => (
+  <div
+    className="cursor-pointer md:col-span-2"
+    onClick={onClick}
+  >
+    <label className="block text-sm font-medium text-gray-700 mb-1">{label}</label>
+    <div className="relative border border-gray-300 rounded-md p-2 flex items-center justify-center h-40 overflow-hidden bg-gray-50">
+      {imageUrl ? (
+        <img src={imageUrl} alt="Selected" className="h-full w-full object-cover rounded-md" />
+      ) : (
+        <span className="text-gray-500">Click to choose image</span>
+      )}
+    </div>
+  </div>
+);

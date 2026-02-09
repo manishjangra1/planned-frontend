@@ -314,6 +314,7 @@ export default function MemorialPage() {
   }, [profileData, params.id])
 
   const loadMockData = () => {
+    console.log("Loading mock data for trustee preview");
     const mockProfile = {
       _id: params.id || 'demo123',
       name: 'Margaret Thompson',
@@ -379,6 +380,7 @@ export default function MemorialPage() {
           setGalleryData(response.data?.data?.gallery || []);
 
           const slideshow = response?.data?.data?.content?.find((e: any) => e.type === 'slideshow');
+          console.log("Slideshow object:", slideshow);
           if (slideshow) {
             setSlideshowData({
               title: slideshow.title || '',

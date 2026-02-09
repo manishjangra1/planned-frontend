@@ -60,7 +60,9 @@ const RequestPage: React.FC = () => {
         // IMPORTANT: Using getReceivedInvitations to get TRUSTED CONTACT invitations
         // This calls /trusted-contacts/received-invitations endpoint
         response = await appServiceInstance.getReceivedInvitations();
+        console.log('Received trusted contact invitations:', response);
         if (response?.status === 200) {
+          console.log('Received trusted contact invitations:', response.data.data.receivedInvitations);
           const receivedInvitations = response.data.data.receivedInvitations || [];
           // Transform received invitations to match the interface
           const transformedData = receivedInvitations.map((invitation: any) => ({

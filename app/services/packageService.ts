@@ -122,6 +122,8 @@ class PackageService {
         packageId,
         paymentMethodId
       });
+      console.log(`Response is:`, response);
+
       return response.data;
     } catch (error: any) {
       // Re-throw with more context - no console.error to avoid Next.js warnings
@@ -134,6 +136,8 @@ class PackageService {
 
   // Change package (upgrade/downgrade)
   async changePackage(newPackageId: string) {
+    console.log(`New package id:`, newPackageId);
+
     try {
       const response = await instance.post(`${ApiConfig.plans}/upgrade`, {
         newPackageId

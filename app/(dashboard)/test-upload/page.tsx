@@ -36,10 +36,14 @@ export default function TestUploadPage() {
       formData.append('textContent', 'This is test text content created at ' + new Date().toLocaleString());
       formData.append('contentType', 'text');
 
+      console.log('Sending FormData:');
       for (const [key, value] of formData.entries()) {
+        console.log(`${key}:`, value);
       }
 
       const response = await appServiceInstance.addMedia(formData);
+      console.log('Response:', response);
+
       if (response?.status === 201 || response?.status === 200) {
         addResult('Text Upload', true, 'Successfully uploaded text content', response.data);
         toast.success('Text uploaded successfully!');
@@ -88,10 +92,14 @@ export default function TestUploadPage() {
       formData.append('file', file);
       formData.append('contentType', 'image');
 
+      console.log('Sending image FormData:');
       for (const [key, value] of formData.entries()) {
+        console.log(`${key}:`, value instanceof File ? `File: ${value.name}` : value);
       }
 
       const response = await appServiceInstance.addMedia(formData);
+      console.log('Image Response:', response);
+
       if (response?.status === 201 || response?.status === 200) {
         addResult('Image Upload', true, 'Successfully uploaded image', response.data);
         toast.success('Image uploaded successfully!');
@@ -150,10 +158,14 @@ export default function TestUploadPage() {
       formData.append('files', file2);
       formData.append('files', file3);
 
+      console.log('Sending multiple images FormData:');
       for (const [key, value] of formData.entries()) {
+        console.log(`${key}:`, value instanceof File ? `File: ${value.name}` : value);
       }
 
       const response = await appServiceInstance.addMultipleMedia(formData);
+      console.log('Multiple Images Response:', response);
+
       if (response?.status === 201 || response?.status === 200) {
         addResult('Multiple Images Upload', true, 'Successfully uploaded 3 images', response.data);
         toast.success('Multiple images uploaded successfully!');

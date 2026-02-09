@@ -22,6 +22,8 @@ const PaymentSuccessPage: React.FC = () => {
   // Immediately update localStorage with the latest data and force refresh
   useEffect(() => {
     const initializePaymentSuccess = async () => {
+      console.log('Payment success page - initializing with latest data');
+      
       // First, try to get fresh data from API
       setIsRefreshing(true);
       try {
@@ -39,13 +41,26 @@ const PaymentSuccessPage: React.FC = () => {
 
   useEffect(() => {
     if (data) {
+      console.log('Payment success - received fresh data:', data);
+      
       // Immediately update localStorage with the fresh data
+      console.log('Payment success - updating localStorage with fresh data:', data);
       const updateSuccess = updateUserDataInLocalStorage(data);
-
+      
       if (updateSuccess) {
+        console.log('Payment success - localStorage updated successfully');
         // Use the fresh data for display
         setDisplayData(data);
         dispatch(setUserPlan(data.activePlan));
+        
+        // Double-check that localStorage has the correct data
+        setTimeout(() => {
+          const verification = localStorage.getItem('userData');
+          if (verification) {
+            const parsedVerification = JSON.parse(verification);
+            console.log('🔍 localStorage verification after update:', parsedVerification.activePlan);
+          }
+        }, 100);
       } else {
         console.error('Payment success - failed to update localStorage');
         // Fallback to the data anyway
@@ -58,10 +73,12 @@ const PaymentSuccessPage: React.FC = () => {
   // If no fresh data is available, use localStorage data immediately
   useEffect(() => {
     if (!data && !loading && !isRefreshing) {
+      console.log('Payment success - using localStorage data as fallback');
       try {
         const localStorageData = localStorage.getItem('userData');
         if (localStorageData) {
           const parsedData = JSON.parse(localStorageData);
+          console.log('Payment success - using localStorage data:', parsedData);
           setDisplayData(parsedData);
           dispatch(setUserPlan(parsedData.activePlan));
         }
@@ -83,7 +100,7 @@ const PaymentSuccessPage: React.FC = () => {
 
   // Use displayData if available, otherwise fall back to data
   const currentData = displayData || data;
-
+  
   if (!currentData) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
@@ -91,7 +108,7 @@ const PaymentSuccessPage: React.FC = () => {
       </div>
     );
   }
-
+  
   const { activePlan, purchaseHistory } = currentData;
   const purchase = purchaseHistory?.[purchaseHistory.length - 1];
 

@@ -45,8 +45,13 @@ const SidebarItem: React.FC<SidebarItemProps> = ({
   const lockReason = item?.lockReason || (item?.subItems?.find((s: any) => s.isLocked)?.lockReason);
   const isPermissionLocked = lockReason === "permission_required";
 
+  console.log(`Item:::`, item);
+
+
   // Check if item is locked due to plan requirement or feature requirement
   const isItemLocked = item?.isLocked || (item?.requiredFeature && !canUse(item?.requiredFeature as any));
+  console.log("isItemLocked:", item.label, isItemLocked, "isLocked:", item?.isLocked, "requiredFeature:", item?.requiredFeature);
+  // console.log("canUse:", canUse(item?.requiredFeature));
 
   return (
     <div>

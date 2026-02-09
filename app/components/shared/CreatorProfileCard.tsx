@@ -13,6 +13,16 @@ const CreatorProfileCard = ({ creator, allLoading }: any) => {
     setBannerImageError(false);
   }, [creator?._id, creator?.profileImage, creator?.backgroundDisplayImageMediaIds]);
 
+  console.log("CreatorProfileCard received:", creator);
+  console.log("Profile image data:", {
+    profileImage: creator?.profileImage,
+    profileImageMediaId: creator?.profileImageMediaId,
+    profilePicture: creator?.profilePicture
+  });
+  console.log("Background image data:", {
+    backgroundDisplayImageMediaIds: creator?.backgroundDisplayImageMediaIds,
+    backgroundImages: creator?.backgroundImages
+  });
   if (allLoading?.fetchLoading) {
     return (
       <div className="relative rounded-3xl overflow-hidden shadow-2xl border border-gray-100 bg-white animate-pulse group">
@@ -89,6 +99,7 @@ const CreatorProfileCard = ({ creator, allLoading }: any) => {
   }
 
   if (!creator) {
+    console.log("CreatorProfileCard: No creator data provided");
     return (
       <div className="relative rounded-[15px] overflow-hidden shadow border border-gray-100 bg-white p-8">
         <div className="text-center text-gray-500">
@@ -114,6 +125,8 @@ const CreatorProfileCard = ({ creator, allLoading }: any) => {
             (typeof creator.backgroundDisplayImageMediaIds?.[0] === 'string' ? creator.backgroundDisplayImageMediaIds[0] : null) ||
             (typeof creator.backgroundImages?.[0] === 'string' ? creator.backgroundImages[0] : null);
 
+          console.log("Banner URL resolved to:", bannerUrl);
+
           // Show banner image only if URL exists and no error occurred
           if (bannerUrl && !bannerImageError) {
             return (
@@ -122,6 +135,7 @@ const CreatorProfileCard = ({ creator, allLoading }: any) => {
                 alt="Background"
                 className="w-full h-full object-cover"
                 onError={() => {
+                  console.log("Banner image failed to load:", bannerUrl);
                   setBannerImageError(true);
                 }}
               />
@@ -157,6 +171,8 @@ const CreatorProfileCard = ({ creator, allLoading }: any) => {
                 (typeof creator.profileImageMediaId === 'string' ? creator.profileImageMediaId : null) ||
                 (typeof creator.profilePicture === 'string' ? creator.profilePicture : null);
 
+              console.log("Profile URL resolved to:", profileUrl);
+
               // Show profile image only if URL exists and no error occurred
               if (profileUrl && !profileImageError) {
                 return (
@@ -165,6 +181,7 @@ const CreatorProfileCard = ({ creator, allLoading }: any) => {
                     alt={creator.name}
                     className="w-32 h-32 rounded-full border-4 border-white shadow-xl object-cover group-hover/avatar:scale-105 transition-transform duration-300"
                     onError={() => {
+                      console.log("Profile image failed to load:", profileUrl);
                       setProfileImageError(true);
                     }}
                   />

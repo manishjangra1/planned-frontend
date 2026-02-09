@@ -2,6 +2,39 @@ import ApiConfig from "./apiConfig";
 import instance from "./interceptor";
 
 class AppService {
+  async getNotifications(params?: { limit?: number; skip?: number; unreadOnly?: boolean }) {
+    try {
+      console.log('[AppService] Fetching notifications with params:', params);
+      const response = await instance.get(`${ApiConfig.notifications}`, { params });
+      console.log('[AppService] GetNotifications Response:', response.data);
+      return response;
+    } catch (error: any) {
+      console.error('[AppService] GetNotifications Error:', error);
+      return error.response;
+    }
+  }
+
+  async markNotificationAsRead(id: string) {
+    try {
+      console.log('[AppService] Marking notification as read:', id);
+      const response = await instance.put(`${ApiConfig.notifications}/${id}/read`);
+      console.log('[AppService] MarkAsRead Response:', response.data);
+      return response;
+    } catch (error: any) {
+      console.error('[AppService] MarkAsRead Error:', error);
+      return error.response;
+    }
+  }
+
+  async markAllNotificationsAsRead() {
+    try {
+      const response = await instance.put(`${ApiConfig.notificationsReadAll}`);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
   async signUp(payload: any) {
     try {
       const response = await instance.post(`${ApiConfig.signup}`, payload);
@@ -208,6 +241,8 @@ class AppService {
     }
   }
 
+
+
   // get UserInfo
   async getUserInfo() {
     try {
@@ -384,15 +419,12 @@ class AppService {
     startDate?: any;
     endDate?: any;
     search?: any;
-  }, signal?: AbortSignal) {
+  }) {
     try {
-      const response = await instance.get(ApiConfig.media, { params, signal });
+      const response = await instance.get(ApiConfig.media, { params });
       return response;
     } catch (error: any) {
-      if (error.response) {
-        return error.response;
-      }
-      throw error;
+      return error.response;
     }
   }
 
@@ -428,60 +460,46 @@ class AppService {
   }
 
   // createSlideshow
-  async createSlideshow(payload: Record<string, unknown>, signal?: AbortSignal) {
+  async createSlideshow(payload: any) {
     try {
       const response = await instance.post(
         `${ApiConfig.createSlideshow}`,
-        payload,
-        { signal }
+        payload
       );
       return response;
     } catch (error: any) {
-      if (error.response) {
-        return error.response;
-      }
-      throw error;
+      return error.response;
     }
   }
 
   // getContent
-  async getContent(signal?: AbortSignal) {
+  async getContent() {
     try {
-      const response = await instance.get(`${ApiConfig.content}`, { signal });
+      const response = await instance.get(`${ApiConfig.content}`);
       return response;
     } catch (error: any) {
-      if (error.response) {
-        return error.response;
-      }
-      throw error;
+      return error.response;
     }
   }
 
-  async updateContent(id: string, payload: Record<string, unknown>, signal?: AbortSignal) {
+  async updateContent(id: string, payload: any) {
     try {
       const response = await instance.put(
         `${ApiConfig.content}/${id}`,
-        payload,
-        { signal }
+        payload
       );
       return response;
     } catch (error: any) {
-      if (error.response) {
-        return error.response;
-      }
-      throw error;
+      return error.response;
     }
   }
 
-  async deleteContent(id: string, signal?: AbortSignal) {
+  async deleteContent(id: string) {
     try {
-      const response = await instance.delete(`${ApiConfig.content}/${id}`, { signal });
+      const response = await instance.delete(`${ApiConfig.content}/${id}`);
       return response;
     } catch (error: any) {
-      if (error.response) {
-        return error.response;
-      }
-      throw error;
+      return error.response;
     }
   }
 
@@ -1349,9 +1367,19 @@ class AppService {
     }
   }
 
-  async getLegacyCreatorVaultForAdvisor(legacyCreatorId: string) {
+  async getLegacyCreatorVaultForAdvisor(legacyCreatorId: string, password?: string) {
     try {
-      const response = await instance.get(`${ApiConfig.financialAdvisor}/vault/${legacyCreatorId}`);
+      const config = password ? { headers: { 'x-vault-password': password } } : {};
+      const response = await instance.get(`${ApiConfig.financialAdvisor}/vault/${legacyCreatorId}`, config);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async setLegacyCreatorVaultPassword(legacyCreatorId: string, password: string) {
+    try {
+      const response = await instance.post(`${ApiConfig.financialAdvisor}/vault/${legacyCreatorId}/password`, { password });
       return response;
     } catch (error: any) {
       return error.response;
@@ -1389,6 +1417,16 @@ class AppService {
       const response = await instance.get(`${ApiConfig.massMail}/${id}`);
       return response;
     } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async getMassMailRecipients(id: string, params?: { page?: number; limit?: number; status?: string; search?: string }) {
+    try {
+      const response = await instance.get(`${ApiConfig.massMail}/${id}/recipients`, { params });
+      return response;
+    } catch (error: any) {
+      console.error("[AppService] getMassMailRecipients error:", error);
       return error.response;
     }
   }

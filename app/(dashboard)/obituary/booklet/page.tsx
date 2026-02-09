@@ -1,14 +1,11 @@
 'use client';
 
-import React, { useEffect, useState, useRef, useCallback } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import appServiceInstance from '@/app/services/AppServices';
 import { usePageAccess } from '@/app/hooks/usePageAccess';
-import { Save, Eye, ArrowLeft, Layout, Plus, Trash2, FileText, Sparkles, BookOpen, X, ArrowRight, Undo2, Redo2, Maximize2, Minimize2, HelpCircle } from 'lucide-react';
-import BookletWelcomeGuideWrapper from '@/app/components/obituary/BookletWelcomeGuide';
-import { BookletTipsProvider, useBookletTips } from '@/app/components/obituary/BookletTips';
-import BookletHelpPanel from '@/app/components/obituary/BookletHelpPanel';
+import { Save, Eye, ArrowLeft, Layout, Plus, Trash2, FileText, Sparkles, BookOpen, X, ArrowRight, Lock } from 'lucide-react';
 import { toast } from 'sonner';
 import EditableBookletTemplate, {
   BookletTemplateData,
@@ -40,9 +37,8 @@ const BookletObituaryPage = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const editingUserId = searchParams.get('userId');
-  const initialObituaryId = searchParams.get('id');
-
-  const [obituaryId, setObituaryId] = useState<string | null>(initialObituaryId);
+  
+  const [obituaryId, setObituaryId] = useState<string | null>(null);
   const [showPreview, setShowPreview] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -52,19 +48,6 @@ const BookletObituaryPage = () => {
   const [templates, setTemplates] = useState<any[]>([]);
   const [adminTemplates, setAdminTemplates] = useState<any[]>([]);
   const [templateTab, setTemplateTab] = useState<'admin' | 'local'>('admin');
-  const [isFullScreen, setIsFullScreen] = useState(false);
-  const [canUndo, setCanUndo] = useState(false);
-  const [canRedo, setCanRedo] = useState(false);
-  const [showHelpPanel, setShowHelpPanel] = useState(false);
-
-  // Tips bridge ref (to trigger tip events from outside the provider)
-  const tipsRef = useRef<{ triggerEvent: (e: any) => void } | null>(null);
-
-  // Undo/Redo history management
-  const historyRef = useRef<string[]>([]);
-  const historyIndexRef = useRef<number>(-1);
-  const isInternalStateChange = useRef(false);
-  const saveTimerRef = useRef<number | undefined>(undefined);
 
   // Initialize with default template data
   const [bookletData, setBookletData] = useState<BookletTemplateData>({
@@ -124,6 +107,7 @@ const BookletObituaryPage = () => {
 
           // Check if data needs migration
           if (isOldFormat(loadedData)) {
+            console.log('Migrating old booklet data to new template format...');
             const migratedData = migrateBookletData(loadedData);
             migratedData.publicSlug = booklet[0].publicSlug || '';
             migratedData.type = booklet[0].type || 'booklet';
@@ -142,6 +126,7 @@ const BookletObituaryPage = () => {
       }
     } catch (err: any) {
       if (err?.response?.status === 404) {
+        console.log('No existing booklet found - ready to create new one');
       } else if (err?.response) {
         console.warn('Error fetching booklet:', err?.response?.status, err?.response?.data?.message);
       }
@@ -173,125 +158,176 @@ const BookletObituaryPage = () => {
   };
 
   useEffect(() => {
-    let cancelled = false;
-    const loadAll = async () => {
-      await Promise.all([fetchData(), fetchAdminTemplates()]);
-    };
-    loadAll();
-    return () => { cancelled = true; };
+    fetchData();
+    fetchAdminTemplates();
   }, []);
+
+  // Default Library Template (Always present)
+  const DEFAULT_BOOKLET_LIBRARY_TEMPLATE = {
+    id: 'builtin-default',
+    name: 'Classic Booklet Standard',
+    data: {
+      pages: [
+        // Cover page
+        {
+          id: 'page-cover',
+          type: 'cover',
+          elements: [
+            {
+               id: 'def-heading-1',
+               type: 'heading',
+               content: 'In Loving Memory',
+               position: { x: 197, y: 80 }, // Centered roughly on A4
+               size: { width: 400, height: 60 },
+               style: { fontSize: 36, fontWeight: 'bold', color: '#1F2937', textAlign: 'center', fontFamily: "'Playfair Display', serif" },
+               pageIndex: 0,
+               zIndex: 10
+            },
+            {
+               id: 'def-image-1',
+               type: 'image',
+               content: '', // Empty placeholder
+               position: { x: 197, y: 180 },
+               size: { width: 400, height: 500 },
+               style: { border: 'none' },
+               frameShape: 'oval',
+               pageIndex: 0,
+               zIndex: 5
+            },
+            {
+               id: 'def-text-name',
+               type: 'heading',
+               content: '[Enter Name]',
+               position: { x: 197, y: 720 },
+               size: { width: 400, height: 50 },
+               style: { fontSize: 28, fontWeight: 'bold', color: '#374151', textAlign: 'center' },
+               pageIndex: 0,
+               zIndex: 10
+            },
+            {
+               id: 'def-text-dates',
+               type: 'text',
+               content: 'Sunrise: Jan 1, 1950 - Sunset: Dec 31, 2025',
+               position: { x: 197, y: 780 },
+               size: { width: 400, height: 40 },
+               style: { fontSize: 18, color: '#4B5563', textAlign: 'center', fontStyle: 'italic' },
+               pageIndex: 0,
+               zIndex: 10
+            }
+          ],
+          backgroundColor: '#FFFFFF',
+        },
+        // First content page
+        {
+          id: 'page-content-1',
+          type: 'content',
+          elements: [
+               {
+               id: 'def-order-heading',
+               type: 'heading',
+               content: 'Order of Service',
+               position: { x: 50, y: 50 },
+               size: { width: 694, height: 50 },
+               style: { fontSize: 24, fontWeight: 'bold', color: '#1F2937', textAlign: 'center', borderBottom: '2px solid #E5E7EB' },
+               pageIndex: 1,
+               zIndex: 10
+            },
+          ],
+          backgroundColor: '#FFFFFF',
+          pageNumber: 2,
+        },
+        // Back page
+        {
+          id: 'page-back',
+          type: 'back',
+          elements: [
+            {
+               id: 'def-ack-heading',
+               type: 'heading',
+               content: 'Acknowledgments',
+               position: { x: 100, y: 100 },
+               size: { width: 594, height: 50 },
+               style: { fontSize: 24, fontWeight: 'bold', color: '#1F2937', textAlign: 'center' },
+               pageIndex: 2,
+               zIndex: 10
+            },
+            {
+               id: 'def-ack-text',
+               type: 'text',
+               content: 'The family wishes to acknowledge with deep appreciation the many expressions of love, concern and kindness shown to them during this hour of bereavement.',
+               position: { x: 150, y: 170 },
+               size: { width: 494, height: 200 },
+               style: { fontSize: 16, color: '#4B5563', textAlign: 'center', lineHeight: '1.6' },
+               pageIndex: 2,
+               zIndex: 10
+            },
+            {
+               id: 'def-pall-heading',
+               type: 'heading',
+               content: 'Pallbearers',
+               position: { x: 100, y: 500 },
+               size: { width: 594, height: 50 },
+               style: { fontSize: 22, fontWeight: 'bold', color: '#1F2937', textAlign: 'center' },
+               pageIndex: 2,
+               zIndex: 10
+            },
+             {
+               id: 'def-pall-text',
+               type: 'text',
+               content: 'Family & Friends',
+               position: { x: 150, y: 560 },
+               size: { width: 494, height: 50 },
+               style: { fontSize: 16, color: '#4B5563', textAlign: 'center' },
+               pageIndex: 2,
+               zIndex: 10
+            },
+            {
+               id: 'def-qrcode',
+               type: 'qrcode',
+               content: '',
+               position: { x: 347, y: 650 },
+               size: { width: 100, height: 100 },
+               style: { },
+               pageIndex: 2,
+               zIndex: 10
+            },
+            {
+               id: 'def-qrcode-text',
+               type: 'text',
+               content: 'Scan to visit online memorial',
+               position: { x: 197, y: 760 },
+               size: { width: 400, height: 30 },
+               style: { fontSize: 12, color: '#6B7280', textAlign: 'center' },
+               pageIndex: 2,
+               zIndex: 10
+            }
+          ],
+          backgroundColor: '#FFFFFF',
+        },
+      ],
+      pageSize: 'A4',
+      showPageNumbers: true,
+    },
+    createdAt: new Date().toISOString(),
+  };
 
   // Load local templates from localStorage
   useEffect(() => {
     const savedTemplates = localStorage.getItem('bookletTemplates');
+    let loadedTemplates = [];
     if (savedTemplates) {
       try {
-        setTemplates(JSON.parse(savedTemplates));
+        loadedTemplates = JSON.parse(savedTemplates);
+        // Clean out duplicates of the default if they accidentally got saved with different properties but same ID logic in past
+        loadedTemplates = loadedTemplates.filter((t: any) => t.id !== 'builtin-default');
       } catch (error) {
         console.error('Error loading templates:', error);
       }
     }
+    
+    // Always preach the default template at the top
+    setTemplates([DEFAULT_BOOKLET_LIBRARY_TEMPLATE, ...loadedTemplates]);
   }, []);
-
-  // ── URL ID Sync ──
-  useEffect(() => {
-    if (obituaryId && typeof window !== 'undefined') {
-      const url = new URL(window.location.href);
-      if (url.searchParams.get('id') !== obituaryId) {
-        url.searchParams.set('id', obituaryId);
-        window.history.replaceState({}, '', url.toString());
-      }
-    }
-  }, [obituaryId]);
-
-  // ── Undo/Redo History ──
-  const updateHistoryFlags = useCallback(() => {
-    setCanUndo(historyIndexRef.current > 0);
-    setCanRedo(historyIndexRef.current < historyRef.current.length - 1);
-  }, []);
-
-  const saveToHistory = useCallback((data: BookletTemplateData) => {
-    if (isInternalStateChange.current) return;
-    if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
-
-    saveTimerRef.current = window.setTimeout(() => {
-      const serialized = JSON.stringify(data);
-      // Don't save if identical to current history entry
-      if (historyRef.current[historyIndexRef.current] === serialized) return;
-
-      // Trim any forward history
-      historyRef.current = historyRef.current.slice(0, historyIndexRef.current + 1);
-      historyRef.current.push(serialized);
-
-      // Limit history to 50 entries
-      if (historyRef.current.length > 50) {
-        historyRef.current = historyRef.current.slice(-50);
-      }
-      historyIndexRef.current = historyRef.current.length - 1;
-      updateHistoryFlags();
-    }, 500);
-  }, [updateHistoryFlags]);
-
-  // Track bookletData changes for history
-  useEffect(() => {
-    saveToHistory(bookletData);
-  }, [bookletData, saveToHistory]);
-
-  const undo = useCallback(() => {
-    if (historyIndexRef.current <= 0) return;
-    historyIndexRef.current -= 1;
-    isInternalStateChange.current = true;
-    try {
-      const data = JSON.parse(historyRef.current[historyIndexRef.current]);
-      setBookletData(data);
-      toast.success('Undo');
-    } catch {}
-    updateHistoryFlags();
-    setTimeout(() => { isInternalStateChange.current = false; }, 100);
-  }, [updateHistoryFlags]);
-
-  const redo = useCallback(() => {
-    if (historyIndexRef.current >= historyRef.current.length - 1) return;
-    historyIndexRef.current += 1;
-    isInternalStateChange.current = true;
-    try {
-      const data = JSON.parse(historyRef.current[historyIndexRef.current]);
-      setBookletData(data);
-      toast.success('Redo');
-    } catch {}
-    updateHistoryFlags();
-    setTimeout(() => { isInternalStateChange.current = false; }, 100);
-  }, [updateHistoryFlags]);
-
-  // ── Keyboard Shortcuts ──
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      // Don't trigger shortcuts when typing in inputs
-      const tag = (e.target as HTMLElement)?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || (e.target as HTMLElement)?.isContentEditable) return;
-
-      const mod = e.metaKey || e.ctrlKey;
-
-      if (mod && e.key === 'z' && !e.shiftKey) {
-        e.preventDefault();
-        undo();
-      } else if (mod && (e.key === 'y' || (e.key === 'z' && e.shiftKey))) {
-        e.preventDefault();
-        redo();
-      } else if (mod && e.key === 's') {
-        e.preventDefault();
-        if (!isSaving) saveBooklet();
-      } else if (mod && e.key === 'p') {
-        e.preventDefault();
-        setShowPreview(true);
-      } else if (e.key === '?' || e.key === 'F1') {
-        e.preventDefault();
-        setShowHelpPanel((prev) => !prev);
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [undo, redo, isSaving]);
 
   // Apply a template (admin or local)
   const applyTemplate = (template: any, isLocal: boolean = false) => {
@@ -312,7 +348,7 @@ const BookletObituaryPage = () => {
       } else if (template.panels?.backCover?.elements) {
         const marker = template.panels.backCover.elements.find((el: any) => el.id === 'BOOKLET_DATA_MARKER');
         if (marker && marker.content) {
-          try { extractedData = JSON.parse(marker.content); } catch(e) { console.error('Failed to parse marker content:', e); }
+          try { extractedData = JSON.parse(marker.content); } catch(e) {}
         }
       }
 
@@ -384,7 +420,7 @@ const BookletObituaryPage = () => {
     
     let newElement: BookletElement;
     const elementId = `element-${Date.now()}-${Math.random()}`;
-    const maxZIndex = currentPage.elements.reduce((max, el) => Math.max(max, el.zIndex ?? 0), 0);
+    const maxZIndex = Math.max(...currentPage.elements.map(el => el.zIndex), 0);
 
     switch (type) {
       case 'text':
@@ -442,6 +478,19 @@ const BookletObituaryPage = () => {
         // No longer using modal
         return;
 
+      case 'qrcode':
+        newElement = {
+          id: elementId,
+          type: 'qrcode',
+          content: '',
+          position: { x: pageSize.pixelWidth / 2 - 50, y: pageSize.pixelHeight / 2 - 50 },
+          size: { width: 100, height: 100 },
+          style: {},
+          pageIndex: currentPageIndex,
+          zIndex: maxZIndex + 1,
+        };
+        break;
+
       default:
         return;
     }
@@ -466,7 +515,7 @@ const BookletObituaryPage = () => {
   const handleSelectGraphic = (url: string) => {
     const pageSize = PAGE_SIZES[bookletData.pageSize];
     const currentPage = bookletData.pages[currentPageIndex];
-    const maxZIndex = currentPage.elements.reduce((max, el) => Math.max(max, el.zIndex ?? 0), 0);
+    const maxZIndex = Math.max(...currentPage.elements.map(el => el.zIndex), 0);
 
     const newElement: BookletElement = {
       id: `element-${Date.now()}-${Math.random()}`,
@@ -532,99 +581,76 @@ const BookletObituaryPage = () => {
   }
 
   return (
-    <BookletTipsProvider>
-    <TipsBridge />
-    <div className={`${isFullScreen ? 'fixed inset-0 z-[50] w-screen h-screen' : 'h-screen min-h-screen relative'} flex flex-col bg-gradient-to-b from-stone-50 to-stone-100/80 transition-all duration-300`}>
+    <div className="h-screen flex flex-col bg-gray-50">
       {/* Header */}
-      {!isFullScreen && (
-        <div className="relative z-10 bg-gradient-to-r from-stone-50 via-white to-stone-50 border-b border-stone-200/80 px-3 sm:px-5 py-1.5">
-          <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-amber-300/0 via-amber-400/60 to-amber-300/0" />
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2 min-w-0">
-              <h1 className="text-sm sm:text-base font-semibold text-stone-800 tracking-tight leading-none whitespace-nowrap">Booklet Editor</h1>
-              <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-700 bg-amber-50 border border-amber-200/60 rounded-md px-1.5 py-0.5">{bookletData.pageSize}</span>
-            </div>
-            <div className="flex items-center gap-1">
-              {/* Undo/Redo */}
-              <button onClick={undo} disabled={!canUndo} className={`flex items-center justify-center w-7 h-7 rounded-md transition-all ${!canUndo ? 'text-stone-300 cursor-not-allowed' : 'text-stone-500 hover:text-stone-700 hover:bg-stone-100'}`} title="Undo (Ctrl+Z)">
-                <Undo2 className="w-3.5 h-3.5" />
-              </button>
-              <button onClick={redo} disabled={!canRedo} className={`flex items-center justify-center w-7 h-7 rounded-md transition-all ${!canRedo ? 'text-stone-300 cursor-not-allowed' : 'text-stone-500 hover:text-stone-700 hover:bg-stone-100'}`} title="Redo (Ctrl+Y)">
-                <Redo2 className="w-3.5 h-3.5" />
-              </button>
-              <div className="w-px h-4 bg-stone-200 mx-0.5" />
-              <button onClick={() => setShowTemplateModal(true)} className="flex items-center justify-center w-7 h-7 rounded-md text-purple-600 hover:bg-purple-50 transition-all" title="Templates"><Layout className="w-3.5 h-3.5" /></button>
-              <button data-tour="booklet-save" onClick={saveBooklet} disabled={isSaving} className={`flex items-center justify-center w-7 h-7 rounded-md transition-all ${isSaving ? 'text-stone-300 cursor-not-allowed' : 'bg-gradient-to-b from-amber-500 to-amber-600 text-white hover:from-amber-600 hover:to-amber-700 shadow-sm shadow-amber-200/50'}`} title={isSaving ? 'Saving...' : 'Save (Ctrl+S)'}>
-                {isSaving ? <div className="w-3.5 h-3.5 border-2 border-current border-t-transparent rounded-full animate-spin" /> : <Save className="w-3.5 h-3.5" />}
-              </button>
-              <button onClick={() => setShowPreview(true)} className="flex items-center justify-center w-7 h-7 rounded-md text-green-600 hover:bg-green-50 transition-all" title="Preview & Export (Ctrl+P)"><Eye className="w-3.5 h-3.5" /></button>
-              <div className="w-px h-4 bg-stone-200 mx-0.5" />
-              <button onClick={() => setShowHelpPanel(true)} className="flex items-center justify-center w-7 h-7 rounded-md text-stone-500 hover:text-stone-700 hover:bg-stone-100 transition-all" title="Help (? or F1)">
-                <HelpCircle className="w-3.5 h-3.5" />
-              </button>
-              <button onClick={() => setIsFullScreen(true)} className="flex items-center justify-center w-7 h-7 rounded-md text-stone-500 hover:text-stone-700 hover:bg-stone-100 transition-all" title="Fullscreen">
-                <Maximize2 className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          </div>
+      <div className="bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-800">Booklet Template Editor</h1>
+          <p className="text-sm text-gray-600 mt-1">Create a beautiful booklet-style memorial</p>
         </div>
-      )}
-
-      {/* Fullscreen floating action strip */}
-      {isFullScreen && (
-        <div className="fixed top-3 right-3 z-[60] flex items-center gap-1 bg-white/90 backdrop-blur-md rounded-xl px-2 py-1 shadow-lg shadow-stone-200/50 border border-stone-200/80">
-          <button onClick={undo} disabled={!canUndo} className={`flex items-center justify-center w-7 h-7 rounded-md transition-all ${!canUndo ? 'text-stone-300' : 'text-stone-500 hover:text-stone-700 hover:bg-stone-100'}`} title="Undo"><Undo2 className="w-3.5 h-3.5" /></button>
-          <button onClick={redo} disabled={!canRedo} className={`flex items-center justify-center w-7 h-7 rounded-md transition-all ${!canRedo ? 'text-stone-300' : 'text-stone-500 hover:text-stone-700 hover:bg-stone-100'}`} title="Redo"><Redo2 className="w-3.5 h-3.5" /></button>
-          <div className="w-px h-4 bg-stone-200 mx-0.5" />
-          <button onClick={saveBooklet} disabled={isSaving} className={`flex items-center justify-center w-7 h-7 rounded-md transition-all ${isSaving ? 'text-stone-300' : 'bg-gradient-to-b from-amber-500 to-amber-600 text-white shadow-sm shadow-amber-200/50'}`} title="Save">
-            {isSaving ? <div className="w-3.5 h-3.5 border-2 border-current border-t-transparent rounded-full animate-spin" /> : <Save className="w-3.5 h-3.5" />}
+        <div className="flex items-center gap-3">
+          <button
+            onClick={() => setShowTemplateModal(true)}
+            className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
+          >
+            <Layout className="w-4 h-4" />
+            <span>Templates</span>
           </button>
-          <button onClick={() => setIsFullScreen(false)} className="flex items-center justify-center w-7 h-7 rounded-md text-stone-500 hover:text-stone-700 hover:bg-stone-100 transition-all" title="Exit Fullscreen">
-            <Minimize2 className="w-3.5 h-3.5" />
+          <button
+            onClick={saveBooklet}
+            disabled={isSaving}
+            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
+          >
+            <Save className="w-4 h-4" />
+            <span>{isSaving ? 'Saving...' : (obituaryId ? 'Save Changes' : 'Save Booklet')}</span>
+          </button>
+          <button
+            onClick={() => setShowPreview(true)}
+            className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+          >
+            <Eye className="w-4 h-4" />
+            <span>Preview & Export</span>
           </button>
         </div>
-      )}
+      </div>
 
-      {/* Sidebar + Canvas flex layout */}
-      <div className="flex flex-1 overflow-hidden">
-        {/* Left: Sidebar Toolbar */}
-        <div data-tour="booklet-toolbar" className="shrink-0 z-40 h-full">
-          <BookletFloatingToolbar
-            mode="sidebar"
+      {/* Toolbar Section */}
+      <div className="bg-white border-b border-gray-200 px-6 py-2">
+        <BookletFloatingToolbar
+          data={bookletData}
+          onChange={setBookletData}
+          selectedElementId={selectedElementId}
+          currentPageIndex={currentPageIndex}
+          onAddElement={addElement}
+          onAddGraphic={handleSelectGraphic}
+          onPageSizeChange={handlePageSizeChange}
+          onSave={saveBooklet}
+          onPreview={() => setShowPreview(true)}
+          onOpenTemplates={() => setShowTemplateModal(true)}
+          isSaving={isSaving}
+        />
+      </div>
+
+      {/* Main Content */}
+      <div className="flex-1 flex overflow-hidden">
+        {/* Page Manager Sidebar */}
+        <PageManager
+          data={bookletData}
+          onChange={setBookletData}
+          currentPageIndex={currentPageIndex}
+          onPageChange={setCurrentPageIndex}
+        />
+
+        {/* Canvas Area */}
+        <div className="flex-1 overflow-hidden">
+          <EditableBookletTemplate
             data={bookletData}
             onChange={setBookletData}
             selectedElementId={selectedElementId}
-            currentPageIndex={currentPageIndex}
-            onAddElement={addElement}
-            onAddGraphic={handleSelectGraphic}
-            onPageSizeChange={handlePageSizeChange}
-            onSave={saveBooklet}
-            onPreview={() => setShowPreview(true)}
-            onOpenTemplates={() => setShowTemplateModal(true)}
-            isSaving={isSaving}
-          />
-        </div>
-
-        {/* Page Manager + Canvas */}
-        <div className="flex-1 flex overflow-hidden">
-          <div data-tour="booklet-pages">
-          <PageManager
-            data={bookletData}
-            onChange={setBookletData}
+            onSelectElement={setSelectedElementId}
             currentPageIndex={currentPageIndex}
             onPageChange={setCurrentPageIndex}
           />
-          </div>
-          <div data-tour="booklet-canvas" className="flex-1 overflow-hidden pb-20 md:pb-0">
-            <EditableBookletTemplate
-              data={bookletData}
-              onChange={setBookletData}
-              selectedElementId={selectedElementId}
-              onSelectElement={setSelectedElementId}
-              currentPageIndex={currentPageIndex}
-              onPageChange={setCurrentPageIndex}
-            />
-          </div>
         </div>
       </div>
 
@@ -800,20 +826,27 @@ const BookletObituaryPage = () => {
                                 >
                                   Open Design
                                 </button>
-                                <button
-                                  onClick={() => {
-                                    if (confirm(`Delete "${template.name}"?`)) {
-                                      const updatedTemplates = templates.filter(t => t.id !== template.id);
-                                      setTemplates(updatedTemplates);
-                                      localStorage.setItem('bookletTemplates', JSON.stringify(updatedTemplates));
-                                      toast.success('Design removed');
-                                    }
-                                  }}
-                                  className="flex items-center gap-2 text-white/70 hover:text-white text-xs font-bold transition-colors"
-                                >
-                                  <Trash2 className="w-3.5 h-3.5" />
-                                  Delete Design
-                                </button>
+                                {template.id !== 'builtin-default' ? (
+                                  <button
+                                    onClick={() => {
+                                      if (confirm(`Delete "${template.name}"?`)) {
+                                        const updatedTemplates = templates.filter(t => t.id !== template.id && t.id !== 'builtin-default');
+                                        setTemplates([templates.find(t => t.id === 'builtin-default'), ...updatedTemplates]);
+                                        localStorage.setItem('bookletTemplates', JSON.stringify(updatedTemplates));
+                                        toast.success('Design removed');
+                                      }
+                                    }}
+                                    className="flex items-center gap-2 text-white/70 hover:text-white text-xs font-bold transition-colors"
+                                  >
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                    Delete Design
+                                  </button>
+                                ) : (
+                                  <div className="flex items-center gap-2 text-white/50 text-xs font-bold cursor-not-allowed">
+                                    <Lock className="w-3.5 h-3.5" />
+                                    Studio Default
+                                  </div>
+                                )}
                               </div>
                             </div>
                             <h4 className="mt-4 font-bold text-[#425586] truncate px-1">{template.name}</h4>

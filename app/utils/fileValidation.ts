@@ -4,28 +4,6 @@ import { ALLOWED_FILE_TYPES } from '@/app/services/constant';
 // Re-export ALLOWED_FILE_TYPES for use in other modules
 export { ALLOWED_FILE_TYPES };
 
-// Magic byte signatures for common file types
-// Used to validate file content matches declared MIME type
-const MAGIC_BYTES: Record<string, number[][]> = {
-  // Images
-  'image/jpeg': [[0xFF, 0xD8, 0xFF]],
-  'image/png': [[0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]],
-  'image/gif': [[0x47, 0x49, 0x46, 0x38, 0x37, 0x61], [0x47, 0x49, 0x46, 0x38, 0x39, 0x61]], // GIF87a, GIF89a
-  'image/webp': [[0x52, 0x49, 0x46, 0x46]], // RIFF (WebP starts with RIFF)
-  'image/bmp': [[0x42, 0x4D]], // BM
-  // Video
-  'video/mp4': [[0x00, 0x00, 0x00], [0x66, 0x74, 0x79, 0x70]], // ftyp at offset 4
-  'video/webm': [[0x1A, 0x45, 0xDF, 0xA3]], // EBML
-  'video/quicktime': [[0x00, 0x00, 0x00]], // Similar to MP4
-  // Audio
-  'audio/mpeg': [[0xFF, 0xFB], [0xFF, 0xFA], [0xFF, 0xF3], [0x49, 0x44, 0x33]], // MP3 or ID3 tag
-  'audio/wav': [[0x52, 0x49, 0x46, 0x46]], // RIFF
-  'audio/ogg': [[0x4F, 0x67, 0x67, 0x53]], // OggS
-  'audio/flac': [[0x66, 0x4C, 0x61, 0x43]], // fLaC
-  // Documents
-  'application/pdf': [[0x25, 0x50, 0x44, 0x46]], // %PDF
-};
-
 // File size limits in MB
 export const FILE_SIZE_LIMITS = {
   image: 10, // 10MB for images
@@ -44,37 +22,6 @@ export const validateFileType = (file: File, expectedType: keyof typeof ALLOWED_
   return allowedTypes.includes(file.type);
 };
 
-/**
- * Validate file content by checking magic bytes (file signature)
- * This prevents MIME type spoofing attacks
- * @param file - File to validate
- * @returns Promise that resolves to true if magic bytes match declared MIME type
- */
-export const validateFileMagicBytes = async (file: File): Promise<boolean> => {
-  const signatures = MAGIC_BYTES[file.type];
-
-  // If we don't have signatures for this type, skip magic byte validation
-  if (!signatures) {
-    return true;
-  }
-
-  try {
-    // Read the first 12 bytes of the file
-    const headerSize = 12;
-    const buffer = await file.slice(0, headerSize).arrayBuffer();
-    const bytes = new Uint8Array(buffer);
-
-    // Check if any signature matches
-    return signatures.some(signature => {
-      return signature.every((byte, index) => bytes[index] === byte);
-    });
-  } catch {
-    // On error, fail open for usability but log warning
-    console.warn('Failed to validate file magic bytes:', file.name);
-    return true;
-  }
-};
-
 // File size validation
 export const validateFileSize = (file: File, fileType: keyof typeof FILE_SIZE_LIMITS = 'default'): boolean => {
   const maxSizeMB = FILE_SIZE_LIMITS[fileType];
@@ -90,14 +37,14 @@ export interface FileValidationResult {
 }
 
 export const validateFile = (
-  file: File,
+  file: File, 
   expectedType: keyof typeof ALLOWED_FILE_TYPES,
   customSizeLimit?: number
 ): FileValidationResult => {
   const errors: string[] = [];
   const warnings: string[] = [];
 
-  // Check file type (MIME type)
+  // Check file type
   if (!validateFileType(file, expectedType)) {
     const allowedTypes = ALLOWED_FILE_TYPES[expectedType];
     errors.push(`Invalid file type. Allowed types: ${allowedTypes.join(', ')}`);
@@ -139,28 +86,6 @@ export const validateFile = (
     errors,
     warnings
   };
-};
-
-/**
- * Async version of validateFile that includes magic byte validation
- * Use this for more thorough file validation that prevents MIME spoofing
- */
-export const validateFileAsync = async (
-  file: File,
-  expectedType: keyof typeof ALLOWED_FILE_TYPES,
-  customSizeLimit?: number
-): Promise<FileValidationResult> => {
-  // First run sync validation
-  const syncResult = validateFile(file, expectedType, customSizeLimit);
-
-  // Then run magic byte validation
-  const magicBytesValid = await validateFileMagicBytes(file);
-  if (!magicBytesValid) {
-    syncResult.errors.push('File content does not match declared file type. Possible file spoofing detected.');
-    syncResult.isValid = false;
-  }
-
-  return syncResult;
 };
 
 // Multiple file validation

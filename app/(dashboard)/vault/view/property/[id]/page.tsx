@@ -152,86 +152,72 @@ const PropertyDocumentViewPage = () => {
               <h2 className="text-lg font-semibold text-gray-900 mb-6">Document Details</h2>
 
               <div className="space-y-4">
-                {document.propertyType && (
-                  <div>
-                    <div className="flex items-center gap-2 text-sm text-gray-500 mb-1">
-                      <Home className="w-4 h-4" />
-                      <span>Property Type</span>
-                    </div>
-                    <p className="text-gray-900 font-medium capitalize">
-                      {safeVaultField(document.propertyType)}
-                    </p>
+                <div>
+                  <div className="flex items-center gap-2 text-sm text-gray-500 mb-1">
+                    <Home className="w-4 h-4" />
+                    <span>Property Type</span>
                   </div>
-                )}
+                  <p className="text-gray-900 font-medium capitalize">
+                    {safeVaultField(document.propertyType)}
+                  </p>
+                </div>
 
-                {document.documentType && (
-                  <div>
-                    <div className="flex items-center gap-2 text-sm text-gray-500 mb-1">
-                      <FileText className="w-4 h-4" />
-                      <span>Document Type</span>
-                    </div>
-                    <p className="text-gray-900 font-medium capitalize">
-                      {safeVaultField(document.documentType)}
-                    </p>
+                <div>
+                  <div className="flex items-center gap-2 text-sm text-gray-500 mb-1">
+                    <FileText className="w-4 h-4" />
+                    <span>Document Type</span>
                   </div>
-                )}
+                  <p className="text-gray-900 font-medium capitalize">
+                    {safeVaultField(document.documentType)}
+                  </p>
+                </div>
 
-                {document.propertyAddress && (
-                  <div>
-                    <div className="flex items-center gap-2 text-sm text-gray-500 mb-1">
-                      <MapPin className="w-4 h-4" />
-                      <span>Property Address</span>
-                    </div>
-                    <p className="text-gray-900">
-                      {safeVaultField(document.propertyAddress)}
-                    </p>
+                <div>
+                  <div className="flex items-center gap-2 text-sm text-gray-500 mb-1">
+                    <MapPin className="w-4 h-4" />
+                    <span>Property Address</span>
                   </div>
-                )}
+                  <p className="text-gray-900">
+                    {safeVaultField(document.propertyAddress)}
+                  </p>
+                </div>
 
-                {document.description && (
-                  <div>
-                    <div className="text-sm text-gray-500 mb-1">Description</div>
-                    <p className="text-gray-900">
-                      {safeVaultField(document.description)}
-                    </p>
-                  </div>
-                )}
+                <div>
+                  <div className="text-sm text-gray-500 mb-1">Description</div>
+                  <p className="text-gray-900">
+                    {safeVaultField(document.description)}
+                  </p>
+                </div>
 
-                {document.purchaseDate && (
-                  <div>
-                    <div className="flex items-center gap-2 text-sm text-gray-500 mb-1">
-                      <Calendar className="w-4 h-4" />
-                      <span>Purchase Date</span>
-                    </div>
-                    <p className="text-gray-900">
-                      {formatVaultDate(document.purchaseDate)}
-                    </p>
+                <div>
+                  <div className="flex items-center gap-2 text-sm text-gray-500 mb-1">
+                    <Calendar className="w-4 h-4" />
+                    <span>Purchase Date</span>
                   </div>
-                )}
+                  <p className="text-gray-900">
+                    {formatVaultDate(document.purchaseDate)}
+                  </p>
+                </div>
 
-                {document.purchasePrice && (
-                  <div>
-                    <div className="flex items-center gap-2 text-sm text-gray-500 mb-1">
-                      <DollarSign className="w-4 h-4" />
-                      <span>Purchase Price</span>
-                    </div>
-                    <p className="text-gray-900 font-medium">
-                      ${safeVaultField(document.purchasePrice)}
-                    </p>
+                <div>
+                  <div className="flex items-center gap-2 text-sm text-gray-500 mb-1">
+                    <DollarSign className="w-4 h-4" />
+                    <span>Purchase Price</span>
                   </div>
-                )}
+                  <p className="text-gray-900 font-medium">
+                    ${safeVaultField(document.purchasePrice)}
+                  </p>
+                </div>
 
-                {document.currentValue && (
-                  <div>
-                    <div className="flex items-center gap-2 text-sm text-gray-500 mb-1">
-                      <DollarSign className="w-4 h-4" />
-                      <span>Current Value</span>
-                    </div>
-                    <p className="text-gray-900 font-medium">
-                      ${safeVaultField(document.currentValue)}
-                    </p>
+                <div>
+                  <div className="flex items-center gap-2 text-sm text-gray-500 mb-1">
+                    <DollarSign className="w-4 h-4" />
+                    <span>Current Value</span>
                   </div>
-                )}
+                  <p className="text-gray-900 font-medium">
+                    ${safeVaultField(document.currentValue)}
+                  </p>
+                </div>
 
                 {document.fileSize && (
                   <div>

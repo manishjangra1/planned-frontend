@@ -19,6 +19,7 @@ const ImageCapture = ({ setOpenCaptureType, setCapturedFile }: CaptureMediaTypes
                 .then(blob => {
                     const file = new File([blob], `captured_${Date.now()}.png`, { type: 'image/png' });
                     setCapturedFile(file);
+                    console.log('Captured file:', file);
                 });
         }
     }, [setCapturedFile]);

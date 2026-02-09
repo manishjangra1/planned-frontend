@@ -59,12 +59,12 @@ const Nav = ({ className = '', menuColorClass = '' }: NavProps) => {
   //   setOpenDropdown((prev) => (prev === label ? null : label));
   // };
 
+  console.log(openDropdown);
+
   const handleNavigateDashboard = () => {
-    const roleValue = userInfo?.role;
-    const role = typeof roleValue === 'string' ? roleValue : roleValue?.name;
-    if (role === 'legacy_creator') {
+    if (userInfo.role === 'legacy_creator') {
       router.push('/dashboard');
-    } else if (role === 'admin' || role === 'sub_admin') {
+    } else if (userInfo.role === 'admin' || userInfo.role === 'sub_admin') {
       router.push('/content-manage');
     } else {
       router.push('/legacy-creators');

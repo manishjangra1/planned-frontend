@@ -15,6 +15,8 @@ export async function GET(
     // Reconstruct the media path
     const mediaPath = resolvedParams.path.join('/');
     const fullUrl = `${backendUrl}/media/${mediaPath}`;
+    
+    console.log('Proxying media request to:', fullUrl);
 
     // Get the auth token from cookies
     const cookieStore = await cookies();
@@ -32,6 +34,7 @@ export async function GET(
     });
 
     if (!response.ok) {
+      console.error(`Failed to fetch media: ${response.status} ${response.statusText}`);
       return NextResponse.json(
         { error: 'Media not found' },
         { status: response.status }
@@ -44,19 +47,17 @@ export async function GET(
     // Stream the response back to the client
     const buffer = await response.arrayBuffer();
     
-    // Use environment variable for allowed origin, fallback to same-origin policy
-    const allowedOrigin = process.env.NEXT_PUBLIC_ALLOWED_ORIGIN || process.env.NEXT_PUBLIC_APP_URL || '';
-
     return new NextResponse(buffer, {
       status: 200,
       headers: {
         'Content-Type': contentType,
         'Cache-Control': 'public, max-age=31536000', // Cache for 1 year
-        ...(allowedOrigin && { 'Access-Control-Allow-Origin': allowedOrigin }),
+        'Access-Control-Allow-Origin': '*',
       },
     });
 
-  } catch {
+  } catch (error) {
+    console.error('Error proxying media request:', error);
     return NextResponse.json(
       { error: 'Internal server error' },
       { status: 500 }

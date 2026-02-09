@@ -27,6 +27,7 @@ const Page = () => {
         setObituaries(response.data.data.obituaries || []);
       }
     } catch (error: any) {
+      console.log(error?.message || 'Something went wrong!');
     } finally {
       setLoading(false);
     }
@@ -37,6 +38,9 @@ const Page = () => {
   }, [userId]);
 
   const matchedObituary = obituaries.find((item: any) => item.type === type);
+  console.log('Admin preview obituaries:', obituaries);
+  console.log('Matched obituary:', matchedObituary);
+
   if (loading || !userId) {
     return (
       <div className="flex justify-center items-center py-8">

@@ -177,10 +177,16 @@ const SlideShowPreview: React.FC<SimpleSlideshowProps> = ({
   const [isPlaying, setIsPlaying] = useState(true);
   const swiperRef = useRef<any>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const videoRefs = useRef<Map<number, HTMLVideoElement>>(new Map());
+  const videoRef = useRef<HTMLVideoElement | null>(null);
   const isFirstSlide = currentSlide === 0;
   const isLastSlide = currentSlide === slidesWithText?.length - 1;
 
+  console.log("ads", slideshowData);
+  console.log("ads", currentSlides);
+  console.log("ads", backgroundMusic);
+
+
+  console.log(currentSlides)
   const togglePlayPause = () => {
     setIsPlaying((prev) => !prev);
   };
@@ -196,24 +202,17 @@ const SlideShowPreview: React.FC<SimpleSlideshowProps> = ({
   }, [isPlaying]);
 
   useEffect(() => {
-    const currentVideo = videoRefs.current.get(currentSlide);
-    if (currentVideo) {
+    if (videoRef.current) {
       if (isPlaying) {
-        currentVideo.play().catch(() => {});
+        videoRef.current.play();
       } else {
-        currentVideo.pause();
+        videoRef.current.pause();
       }
     }
-    // Pause all other videos
-    videoRefs.current.forEach((video, index) => {
-      if (index !== currentSlide) {
-        video.pause();
-      }
-    });
   }, [isPlaying, currentSlide]);
 
   // Single Responsibility Principle: Separate rendering logic for each media type
-  const renderMedia = (slide: MediaItem, slideIndex: number) => {
+  const renderMedia = (slide: MediaItem) => {
     switch (slide.fileType) {
       case 'image':
         // When image has slideText, show unified 70/30 layout
@@ -237,13 +236,10 @@ const SlideShowPreview: React.FC<SimpleSlideshowProps> = ({
       case 'video':
         return (
           <video
-            ref={(el) => {
-              if (el) videoRefs.current.set(slideIndex, el);
-              else videoRefs.current.delete(slideIndex);
-            }}
+            ref={videoRef}
             src={getAccessibleImageUrl(slide.downloadUrl) || ''}
             controls
-            autoPlay={isPlaying && slideIndex === currentSlide}
+            autoPlay={isPlaying}
             onEnded={() => swiperRef.current?.slideNext()}
             className="w-full h-full object-contain"
           />
@@ -314,10 +310,10 @@ const SlideShowPreview: React.FC<SimpleSlideshowProps> = ({
               className="h-full md:rounded-2xl rounded-[12px]"
               onSwiper={(swiper) => (swiperRef.current = swiper)}
             >
-              {slidesWithText.map((slide, index) => (
+              {slidesWithText.map((slide) => (
                 <SwiperSlide key={slide._id} className="!h-full">
                   <div className="w-full h-full bg-gradient-to-br from-blue-400 to-purple-600 md:rounded-2xl rounded-[12px] flex items-center justify-center min-h-0">
-                    {renderMedia(slide, index)}
+                    {renderMedia(slide)}
                     {slide.fileType === 'image' && slide.title && !slide.slideText && (
                       <div className="">
                         <div className="absolute bottom-[100px] w-fit left-1/2  -translate-x-1/2 bg-[#000]/50 rounded-[5px] right-0 flex items-center px-4 py-2">

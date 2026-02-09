@@ -5,7 +5,6 @@ import { toast } from "sonner";
 import appServiceInstance from "@/app/services/AppServices";
 import Nav from '@/app/components/frontend/common-components/headerEnhanced';
 import Footer from '@/app/components/frontend/common-components/FooterEnhanced';
-import { sanitizeHtmlWithSecureLinks } from '@/app/utils/sanitize';
 
 const TermsAndConditionsPage = () => {
   const [loading, setLoading] = useState(false);
@@ -73,7 +72,7 @@ const TermsAndConditionsPage = () => {
             <div
               className="prose max-w-none text-[#0F1419] text-base md:text-[16px] font-custom-sans space-y-3"
               dangerouslySetInnerHTML={{
-                __html: sanitizeHtmlWithSecureLinks(pageData.section2?.content || '<p>Terms and conditions content not available.</p>')
+                __html: pageData.section2?.content || '<p>Terms and conditions content not available.</p>'
               }}
             />
           </div>

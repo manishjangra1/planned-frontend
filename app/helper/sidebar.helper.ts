@@ -52,6 +52,8 @@ export const getSidebarItemsByRole = (
   hasActivePlan?: boolean,
   permissions?: string[]
 ): SidebarItem[] => {
+  console.log("getSidebarItemsByRole - Role:", role, "Plan:", userPlan, "Has Active Plan:", hasActivePlan);
+
   const normalizedRole = role?.toLowerCase();
 
   switch (normalizedRole) {
@@ -177,6 +179,7 @@ export const handleRouteRedirection = (
 ): void => {
   if (!isRouteAllowedForRole(pathname, role, permissions)) {
     const defaultRoute = getDefaultRouteForRole(role, permissions);
+    console.log(`🚫 Route ${pathname} not allowed for ${role}, redirecting to ${defaultRoute}`);
     router.push(defaultRoute);
   }
 };

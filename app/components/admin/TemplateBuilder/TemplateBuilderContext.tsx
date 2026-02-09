@@ -650,13 +650,21 @@ export const TemplateBuilderProvider: React.FC<{ children: React.ReactNode; init
         const templateId = state.template.id || state.template._id;
         if (templateId) {
           // Update existing custom template using dedicated API
+          console.log('🔄 Updating custom template:', templateId);
           response = await appServiceInstance.updateCustomTemplate(templateId, templateToSave);
         } else {
           // Create new custom template using dedicated API
+          console.log('➕ Creating new custom template');
           response = await appServiceInstance.createCustomTemplate(templateToSave);
         }
 
         // Log response for debugging
+        console.log('📦 API Response:', {
+          status: response?.status,
+          statusText: response?.statusText,
+          data: response?.data,
+        });
+
         if (response?.status === 200 || response?.status === 201) {
           // Handle different response structures for custom templates API
           const savedTemplate = response?.data?.data?.customTemplate || response?.data?.customTemplate || response?.data?.template || response?.data;
@@ -672,6 +680,7 @@ export const TemplateBuilderProvider: React.FC<{ children: React.ReactNode; init
               updatedAt: savedTemplate.updatedAt || new Date().toISOString(),
             };
             dispatch({ type: 'LOAD_TEMPLATE', payload: updatedTemplate });
+            console.log('✅ Custom template saved successfully with ID:', savedId);
           } else {
             console.warn('⚠️ Template saved but no template data in response');
           }

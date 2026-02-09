@@ -244,15 +244,18 @@ const ManageTemplatesPage = () => {
 
   // Handle drag start
   const handleDragStart = (event: DragStartEvent) => {
+    console.log('Drag started:', event.active.id);
     setActiveId(event.active.id as string);
   };
 
   // Handle drag end - reorder templates
   const handleDragEnd = async (event: DragEndEvent) => {
     const { active, over } = event;
+    console.log('Drag ended:', { active: active.id, over: over?.id });
     setActiveId(null);
 
     if (!over || active.id === over.id) {
+      console.log('Drag cancelled - no valid drop target');
       return;
     }
 
@@ -590,6 +593,7 @@ const ManageTemplatesPage = () => {
                             key={template.id || template._id || `booklet-${index}`} 
                             template={template} 
                             onEdit={(id) => {
+                                console.log('Editing booklet:', id);
                                 toast.info('Opening booklet editor...');
                                 router.push(`/manage-templates/booklet/${id}/edit`);
                             }}

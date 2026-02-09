@@ -151,50 +151,42 @@ const BankDetailViewPage = () => {
             </div>
 
             {/* IFSC Code */}
-            {bankDetail.ifscCode && safeVaultField(bankDetail.ifscCode) && (
-              <div>
-                <div className="text-sm text-gray-500 mb-2">IFSC Code</div>
-                <p className="text-lg font-mono font-medium text-gray-900">
-                  {safeVaultField(bankDetail.ifscCode)}
-                </p>
-              </div>
-            )}
+            <div>
+              <div className="text-sm text-gray-500 mb-2">IFSC Code</div>
+              <p className="text-lg font-mono font-medium text-gray-900">
+                {safeVaultField(bankDetail.ifscCode)}
+              </p>
+            </div>
 
             {/* Branch Name */}
-            {bankDetail.branchName && safeVaultField(bankDetail.branchName) && (
-              <div>
-                <div className="flex items-center gap-2 text-sm text-gray-500 mb-2">
-                  <MapPin className="w-4 h-4" />
-                  <span>Branch Name</span>
-                </div>
-                <p className="text-lg font-medium text-gray-900">
-                  {safeVaultField(bankDetail.branchName)}
-                </p>
+            <div>
+              <div className="flex items-center gap-2 text-sm text-gray-500 mb-2">
+                <MapPin className="w-4 h-4" />
+                <span>Branch Name</span>
               </div>
-            )}
+              <p className="text-lg font-medium text-gray-900">
+                {safeVaultField(bankDetail.branchName)}
+              </p>
+            </div>
 
             {/* Branch Address */}
-            {bankDetail.branchAddress && safeVaultField(bankDetail.branchAddress) && (
-              <div>
-                <div className="flex items-center gap-2 text-sm text-gray-500 mb-2">
-                  <MapPin className="w-4 h-4" />
-                  <span>Branch Address</span>
-                </div>
-                <p className="text-base text-gray-900">
-                  {safeVaultField(bankDetail.branchAddress)}
-                </p>
+            <div>
+              <div className="flex items-center gap-2 text-sm text-gray-500 mb-2">
+                <MapPin className="w-4 h-4" />
+                <span>Branch Address</span>
               </div>
-            )}
+              <p className="text-base text-gray-900">
+                {safeVaultField(bankDetail.branchAddress)}
+              </p>
+            </div>
 
             {/* Notes */}
-            {bankDetail.notes && safeVaultField(bankDetail.notes) && (
-              <div>
-                <div className="text-sm text-gray-500 mb-2">Notes</div>
-                <p className="text-base text-gray-900 whitespace-pre-wrap">
-                  {safeVaultField(bankDetail.notes)}
-                </p>
-              </div>
-            )}
+            <div>
+              <div className="text-sm text-gray-500 mb-2">Notes</div>
+              <p className="text-base text-gray-900 whitespace-pre-wrap">
+                {safeVaultField(bankDetail.notes)}
+              </p>
+            </div>
 
             {/* Last Updated */}
             {(bankDetail.updatedAt || bankDetail.createdAt) && (

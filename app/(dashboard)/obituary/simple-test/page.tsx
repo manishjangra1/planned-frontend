@@ -8,8 +8,11 @@ export default function SimpleTestPage() {
 
     const testStateUpdate = () => {
         try {
+            console.log('Testing state update...');
             const testUrl = 'https://amitoj-my-life-my-story.s3.us-east-1.amazonaws.com/obituary/test/image.jpg';
+            console.log('Setting URL:', testUrl);
             setTestState(testUrl);
+            console.log('State updated successfully');
         } catch (err: any) {
             console.error('Error updating state:', err);
             setError(err.message);

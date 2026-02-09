@@ -37,7 +37,9 @@ const UserGetUserInfo = () => {
                 localStorage.clear();
                 // Also clear Redux Persist storage
                 localStorage.removeItem('persist:root');
+                console.log("Unauthorized, cleared cookies and localStorage");
             } else {
+                console.log("Unexpected response status:", response?.status);
             }
         } catch (error: any) {
             console.error("Error fetching user info:", error);
@@ -53,6 +55,7 @@ const UserGetUserInfo = () => {
         if (token) {
             fetchUserInfo();
         } else {
+            console.log("No token found, skipping user info fetch");
             setLoading(false);
         }
     }, [fetchUserInfo]);

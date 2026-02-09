@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Navigation Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+        }
+        .button {
+            padding: 10px 20px;
+            margin: 10px;
+            background: #425586;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+    <h1>Navigation Test Page</h1>
+    <p>Testing different navigation methods:</p>
+    
+    <h2>1. Plain HTML Links</h2>
+    <a href="/login" class="button">Login (Plain Link)</a>
+    <a href="/signup" class="button">Signup (Plain Link)</a>
+    
+    <h2>2. JavaScript Navigation</h2>
+    <button onclick="window.location.href='/login'" class="button">Login (JS)</button>
+    <button onclick="window.location.href='/signup'" class="button">Signup (JS)</button>
+    
+    <h2>3. Direct URL Test</h2>
+    <p>Try typing these URLs directly in browser:</p>
+    <ul>
+        <li>http://localhost:3000/login</li>
+        <li>http://localhost:3000/signup</li>
+    </ul>
+</body>
+</html>

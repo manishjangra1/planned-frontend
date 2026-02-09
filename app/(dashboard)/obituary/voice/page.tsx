@@ -62,21 +62,10 @@ const VoiceObituaryPage = () => {
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
-    let cancelled = false;
     fetchVoiceObituaryData();
     return () => {
-      cancelled = true;
       if (recordedAudioUrl) {
         URL.revokeObjectURL(recordedAudioUrl);
-      }
-      // Clean up recording timer on unmount
-      if (timerInterval.current) {
-        clearInterval(timerInterval.current);
-        timerInterval.current = null;
-      }
-      // Stop any active recording on unmount
-      if (mediaRecorder.current && mediaRecorder.current.state !== 'inactive') {
-        mediaRecorder.current.stop();
       }
     };
   }, []);
@@ -138,11 +127,8 @@ const VoiceObituaryPage = () => {
       recorder.onstop = () => {
         const audioBlob = new Blob(audioChunks.current, { type: 'audio/webm' });
         setRecordedAudio(audioBlob);
-        // Revoke previous blob URL before creating new one to prevent memory leak
-        setRecordedAudioUrl(prev => {
-          if (prev) URL.revokeObjectURL(prev);
-          return URL.createObjectURL(audioBlob);
-        });
+        const audioUrl = URL.createObjectURL(audioBlob);
+        setRecordedAudioUrl(audioUrl);
         stream.getTracks().forEach(track => track.stop());
       };
 
@@ -186,16 +172,16 @@ const VoiceObituaryPage = () => {
     setRecordingTime(0);
   };
 
-  const uploadRecording = async (): Promise<any | null> => {
-    if (!recordedAudio) return null;
-
+  const uploadRecording = async () => {
+    if (!recordedAudio) return;
+    
     // Convert blob to file
     const file = new File([recordedAudio], `voice-obituary-${Date.now()}.webm`, { type: 'audio/webm' });
-
+    
     const formData = new FormData();
     formData.append('file', file);
     formData.append('mediaType', 'audio');
-
+    
     try {
       setIsLoading(true);
       const response = await appServiceInstance.addMedia(formData);
@@ -204,13 +190,10 @@ const VoiceObituaryPage = () => {
         setSelectedMedia(uploadedMedia);
         deleteRecording();
         toast.success('Audio recording uploaded successfully!');
-        return uploadedMedia;
       }
-      return null;
     } catch (err: any) {
       console.error('Error uploading recording:', err);
       toast.error('Failed to upload audio recording');
-      return null;
     } finally {
       setIsLoading(false);
     }
@@ -247,20 +230,16 @@ const VoiceObituaryPage = () => {
       return;
     }
 
-    // Upload recording first if it exists and use the result directly
-    let mediaForPayload = selectedMedia;
+    // Upload recording first if it exists
     if (recordedAudio && !selectedMedia) {
-      const uploadedMedia = await uploadRecording();
-      if (!uploadedMedia) {
-        return; // Upload failed, error toast already shown
-      }
-      mediaForPayload = uploadedMedia;
+      await uploadRecording();
+      return;
     }
 
     const payload = {
       type: 'audio',
       content: {
-        selectedMedia: mediaForPayload,
+        selectedMedia,
         bio,
         description,
         profileImage
@@ -289,6 +268,7 @@ const VoiceObituaryPage = () => {
       }
 
       if (response?.status === 200 || response?.status === 201) {
+        console.log('Obituary response:', response?.data);
         toast.success(obituaryId ? 'Voice obituary updated successfully!' : 'Voice obituary created successfully!');
         // Check different possible response structures
         if (!obituaryId) {
@@ -317,18 +297,7 @@ const VoiceObituaryPage = () => {
     }
 
     const audioUrl = selectedMedia?.downloadUrl || recordedAudioUrl;
-
-    // Determine the correct file extension based on the audio source
-    let extension = 'webm'; // default for browser-recorded audio
-    if (selectedMedia?.downloadUrl) {
-      // Gallery audio: parse extension from URL, stripping query params
-      const urlPath = selectedMedia.downloadUrl.split('?')[0];
-      const match = urlPath.match(/\.(\w+)$/);
-      extension = match ? match[1] : 'webm';
-    }
-    // Blob URLs (recordedAudioUrl) are always audio/webm from MediaRecorder
-
-    triggerDownload(audioUrl, `voice-obituary-${Date.now()}.${extension}`);
+    triggerDownload(audioUrl, `voice-obituary-${Date.now()}.mp3`);
     toast.success('Audio obituary downloaded!');
   };
 

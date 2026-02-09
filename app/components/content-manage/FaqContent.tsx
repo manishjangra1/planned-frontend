@@ -105,6 +105,7 @@ const AdminFAQContent = () => {
           }
         } catch (fetchErr) {
           // If fetch fails, we'll try to create (might be a new page)
+          console.log('No existing page found, will create new one');
         }
       }
 

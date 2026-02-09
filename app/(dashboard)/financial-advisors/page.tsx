@@ -464,6 +464,7 @@ const FinancialAdvisorsPage = () => {
 
     const result = legacyAdvisorSchema.safeParse(legacyAdvisor);
     if (!result.success) {
+      console.log('Validation errors:', result.error.format());
       const errors = result.error.format();
       setInviteErrors((prev: any) => ({
         ...prev,

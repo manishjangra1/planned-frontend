@@ -167,6 +167,9 @@ const FeatureManagementPage = () => {
       }
     }
 
+    console.log('Package features:', pkg.features);
+    console.log('Initialized states:', states);
+
     setFeatureStates(states);
   };
 
@@ -244,6 +247,8 @@ const FeatureManagementPage = () => {
       const updatedPackage = {
         features: packageFeatures,
       };
+
+      console.log('Saving package features:', packageFeatures);
 
       const response = await appServiceInstance.updatePackage(selectedPlan._id, updatedPackage);
 

@@ -59,6 +59,7 @@ const FinancialAdvisorRequestsPage: React.FC = () => {
     setLoading(true);
     try {
       const response = await appServiceInstance.getFinancialAdvisorReceivedInvitations();
+      console.log('Received financial advisor invitations:', response);
       if (response?.status === 200) {
         const receivedInvitations = response.data?.data?.receivedInvitations || [];
         const transformedData = receivedInvitations.map((invitation: any) => ({

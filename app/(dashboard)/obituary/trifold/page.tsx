@@ -3,7 +3,7 @@
 import { usePageAccess } from '@/app/hooks/usePageAccess';
 import SimpleImageSelector from '@/app/components/obituary/SimpleImageSelector';
 import appServiceInstance from '@/app/services/AppServices';
-import { ExternalLink, Palette, Loader2, ArrowLeft, Check, X, User, Calendar, Save, Eye, GripVertical, Info, RotateCcw, AlertTriangle, Undo2, Redo2, Maximize2, Minimize2 } from 'lucide-react';
+import { ExternalLink, Palette, Loader2, ArrowLeft, Check, X, User, Calendar, Save, Eye, GripVertical, Info, RotateCcw, AlertTriangle } from 'lucide-react';
 import React, { useCallback, useEffect, useMemo, useState, useRef } from 'react';
 import { toast } from 'sonner';
 import { useSearchParams, useRouter } from 'next/navigation';
@@ -17,13 +17,7 @@ import { CustomTemplateData } from '@/app/components/admin/TemplateBuilder/types
 import EditableCustomTemplate from '@/app/components/obituary/templates/EditableCustomTemplate';
 import CustomTemplateRenderer from '@/app/components/obituary/templates/CustomTemplateRenderer';
 import { GraphicAsset } from '@/app/components/obituary/assets/GraphicAssets';
-import TrifoldWelcomeGuideWrapper from '@/app/components/obituary/TrifoldWelcomeGuide';
-import { PanelSectionHeader } from '@/app/components/obituary/TrifoldPanelLabels';
-import { TrifoldTipsProvider, useTrifoldTips } from '@/app/components/obituary/TrifoldTips';
-import TrifoldChecklist from '@/app/components/obituary/TrifoldChecklist';
-import TrifoldHelpPanel from '@/app/components/obituary/TrifoldHelpPanel';
-import { useTrifoldKeyboardShortcuts } from '@/app/hooks/useTrifoldKeyboardShortcuts';
-import { HelpCircle } from 'lucide-react';
+import TrifoldSkeletonLoader from '@/app/components/obituary/TrifoldSkeletonLoader';
 
 type TrifoldRendererProps = React.ComponentProps<typeof TrifoldTemplateRenderer>;
 
@@ -120,25 +114,15 @@ const getCounterColor = (count: number, maxLength: number) => {
     return 'text-red-600 font-bold animate-pulse';
 };
 
-// Bridge component: connects the tips context to a ref the parent can call
-function TipsBridge({ triggerRef }: { triggerRef: React.MutableRefObject<((event: string) => void) | null> }) {
-    const { triggerEvent } = useTrifoldTips();
-    React.useEffect(() => {
-        triggerRef.current = triggerEvent;
-    }, [triggerEvent, triggerRef]);
-    return null;
-}
-
 const TrifoldObituaryPage = () => {
     usePageAccess(); // This will handle the access check and redirect
     const router = useRouter();
     const searchParams = useSearchParams();
     const editingUserId = searchParams.get('userId'); // Get userId from query params for trustee editing
-    const initialObituaryId = searchParams.get('id'); // Get obituary ID from URL if present
 
     const [openGalleryDialog, setOpenGalleryDialog] = useState(false);
     const [currentImageField, setCurrentImageField] = useState<string>('');
-    const [obituaryId, setObituaryId] = useState<string | null>(initialObituaryId);
+    const [obituaryId, setObituaryId] = useState<string | null>(null);
     const [selectedTemplate, setSelectedTemplate] = useState<string>(DEFAULT_TEMPLATE);
     const [templateCategory, setTemplateCategory] = useState<TrifoldTemplateCategory>('design');
     const [customTemplateData, setCustomTemplateData] = useState<CustomTemplateData | null>(null);
@@ -197,7 +181,7 @@ const TrifoldObituaryPage = () => {
         },
     });
     const [isSaving, setIsSaving] = useState(false);
-    const [isLoading, setIsLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(true);
     const [isTemplateSaving, setIsTemplateSaving] = useState(false);
     const [previewView, setPreviewView] = useState<'both' | 'outside' | 'inside'>('both');
     const [activePanel, setActivePanel] = useState<'editor' | 'preview'>('editor');
@@ -218,7 +202,7 @@ const TrifoldObituaryPage = () => {
         };
     }>({});
     const [activeField, setActiveField] = useState<string | null>(null);
-    const [activeTool, setActiveTool] = useState<string>('');
+    const [activeTool, setActiveTool] = useState<string>('text');
     const [imageFrame, setImageFrame] = useState<ImageFrameType>('rectangle');
     // Initialize fieldOrder with default value immediately to avoid timing issues
     const [fieldOrder, setFieldOrder] = useState<FieldOrder>(() => {
@@ -232,41 +216,20 @@ const TrifoldObituaryPage = () => {
     const [hasUnsavedFieldOrder, setHasUnsavedFieldOrder] = useState(false);
     const [showResetConfirm, setShowResetConfirm] = useState(false);
     const [isFullScreen, setIsFullScreen] = useState(false);
-    const [showHelpPanel, setShowHelpPanel] = useState(false);
-    const tipsTriggerRef = useRef<((event: string) => void) | null>(null);
-
-    // Sync obituary ID into URL so users can bookmark/share the editor link
-    useEffect(() => {
-        if (obituaryId && typeof window !== 'undefined') {
-            const url = new URL(window.location.href);
-            if (url.searchParams.get('id') !== obituaryId) {
-                url.searchParams.set('id', obituaryId);
-                window.history.replaceState({}, '', url.toString());
-            }
-        }
-    }, [obituaryId]);
-
-    // History management - use refs to avoid re-render feedback loops
-    const historyRef = useRef<any[]>([]);
-    const historyIndexRef = useRef(-1);
-    const [canUndo, setCanUndo] = useState(false);
-    const [canRedo, setCanRedo] = useState(false);
+    
+    // History management
+    const [history, setHistory] = useState<any[]>([]);
+    const [historyIndex, setHistoryIndex] = useState(-1);
     const isInternalStateChange = useRef(false);
-    const historySaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const lastSyncedTemplateId = useRef<string | null>(null);
     const templateCache = useRef<Record<string, any>>({});
 
-    // Update UI flags from refs
-    const updateHistoryFlags = useCallback(() => {
-        setCanUndo(historyIndexRef.current > 0);
-        setCanRedo(historyIndexRef.current < historyRef.current.length - 1);
-    }, []);
-
-    // Save state to history (reads/writes refs, no re-render loop)
+    // Save state to history
     const saveToHistory = useCallback((state: any) => {
         if (isInternalStateChange.current) return;
-
-        const currentHistorySlice = historyRef.current.slice(0, historyIndexRef.current + 1);
+        
+        // Use the current history and index directly
+        const currentHistorySlice = history.slice(0, historyIndex + 1);
         const lastState = currentHistorySlice[currentHistorySlice.length - 1];
 
         // Don't save if it's the same as the last state
@@ -276,84 +239,62 @@ const TrifoldObituaryPage = () => {
 
         // Create new history array
         let newHistory = [...currentHistorySlice, JSON.parse(JSON.stringify(state))];
-
+        
         // Limit history size
         if (newHistory.length > 50) {
             newHistory = newHistory.slice(newHistory.length - 50);
         }
 
-        historyRef.current = newHistory;
-        historyIndexRef.current = newHistory.length - 1;
-        updateHistoryFlags();
-    }, [updateHistoryFlags]);
+        setHistory(newHistory);
+        setHistoryIndex(newHistory.length - 1);
+    }, [history, historyIndex]);
 
     // Undo action
     const undo = useCallback(() => {
-        if (historyIndexRef.current > 0) {
+        if (historyIndex > 0) {
             isInternalStateChange.current = true;
-            const prevState = historyRef.current[historyIndexRef.current - 1];
+            const prevState = history[historyIndex - 1];
             setTrifoldData(prevState.trifoldData);
             setCustomTemplateData(prevState.customTemplateData);
             setFormatting(prevState.formatting);
             setFieldOrder(prevState.fieldOrder);
-            historyIndexRef.current = historyIndexRef.current - 1;
-            updateHistoryFlags();
+            setHistoryIndex(historyIndex - 1);
             setTimeout(() => { isInternalStateChange.current = false; }, 0);
             toast.success('Undo successful');
         }
-    }, [updateHistoryFlags]);
+    }, [history, historyIndex]);
 
     // Redo action
     const redo = useCallback(() => {
-        if (historyIndexRef.current < historyRef.current.length - 1) {
+        if (historyIndex < history.length - 1) {
             isInternalStateChange.current = true;
-            const nextState = historyRef.current[historyIndexRef.current + 1];
+            const nextState = history[historyIndex + 1];
             setTrifoldData(nextState.trifoldData);
             setCustomTemplateData(nextState.customTemplateData);
             setFormatting(nextState.formatting);
             setFieldOrder(nextState.fieldOrder);
-            historyIndexRef.current = historyIndexRef.current + 1;
-            updateHistoryFlags();
+            setHistoryIndex(historyIndex + 1);
             setTimeout(() => { isInternalStateChange.current = false; }, 0);
             toast.success('Redo successful');
         }
-    }, [updateHistoryFlags]);
+    }, [history, historyIndex]);
 
-    // Record history whenever important state changes (debounced)
+    // Record history whenever important state changes
     useEffect(() => {
-        if (!isInternalStateChange.current && trifoldData && trifoldData.page1) {
-            // Clear any pending save
-            if (historySaveTimerRef.current) {
-                clearTimeout(historySaveTimerRef.current);
+        if (!isInternalStateChange.current) {
+            const currentState = {
+                trifoldData,
+                customTemplateData,
+                formatting,
+                fieldOrder
+            };
+            
+            // Always save state if we don't have history yet, or if it changed
+            if (trifoldData && trifoldData.page1) {
+               saveToHistory(currentState);
             }
-
-            historySaveTimerRef.current = setTimeout(() => {
-                const currentState = {
-                    trifoldData,
-                    customTemplateData,
-                    formatting,
-                    fieldOrder
-                };
-                saveToHistory(currentState);
-            }, 500);
         }
-
-        return () => {
-            if (historySaveTimerRef.current) {
-                clearTimeout(historySaveTimerRef.current);
-            }
-        };
-    }, [trifoldData, customTemplateData, formatting, fieldOrder, saveToHistory]);
-
-    // Keyboard shortcuts (Ctrl+Z, Ctrl+S, etc.)
-    const { isMac } = useTrifoldKeyboardShortcuts({
-        onUndo: undo,
-        onRedo: redo,
-        onSave: () => { createObituary(); },
-        onPreview: () => window.open('/my-preview/obituary?type=trifold', '_blank'),
-        onHelp: () => setShowHelpPanel(prev => !prev),
-        enabled: !showHelpPanel,
-    });
+    }, [trifoldData, customTemplateData, formatting, fieldOrder, historyIndex, saveToHistory]);
 
     // Update field order when template changes
     useEffect(() => {
@@ -381,6 +322,7 @@ const TrifoldObituaryPage = () => {
             const templateId = customTemplateData.id || customTemplateData._id;
             if (templateId && isCustomTemplate(templateId)) {
                 templateCache.current[templateId] = customTemplateData;
+                console.log('💾 [EDITOR] Cached current template state:', templateId);
             }
         }
     }, [customTemplateData]);
@@ -395,15 +337,18 @@ const TrifoldObituaryPage = () => {
                 // Restore from cache immediately if available to avoid flicker/null state
                 const cached = templateCache.current[templateId];
                 if (cached && !customTemplateData) {
+                    console.log('🚀 [EDITOR] Restoring template from cache:', templateId);
                     setCustomTemplateData(cached);
                 }
 
                 // If we've already synced this template in this session AND we have data, we can skip API fetch
                 if (lastSyncedTemplateId.current === templateId && (customTemplateData || cached)) {
+                    console.log('🔵 [EDITOR] Template already synced this session:', templateId);
                     return;
                 }
                 
                 try {
+                    console.log('🔵 [EDITOR] Fetching custom template:', templateId);
                     // Use dedicated custom templates API
                     const response = await appServiceInstance.getCustomTemplateById(templateId);
                     if (response?.status === 200) {
@@ -411,6 +356,8 @@ const TrifoldObituaryPage = () => {
                         const template = response?.data?.data?.customTemplate || response?.data?.customTemplate;
                         if (template) {
                             // Debug: Log full template structure
+                            console.log('🔍 [EDITOR] Full template response:', template);
+                            
                             // Store raw template data with merge logic
                             setCustomTemplateData((current: any) => {
                                 // Mark as synced
@@ -421,14 +368,17 @@ const TrifoldObituaryPage = () => {
                                 
                                 // If no cache but we have current state for this template, use current as prev
                                 if (!prev && current && (current.id === templateId || current._id === templateId)) {
+                                    console.log('Using currently loaded snapshot as base for merge');
                                     prev = current;
                                 }
 
                                 if (!prev || (prev.id !== templateId && prev._id !== templateId)) {
+                                    console.log('✅ [EDITOR] First load of template (no prev state):', template.name);
                                     // If we have no previous state, just return the API template
                                     return template;
                                 }
                                 
+                                console.log('🔄 [EDITOR] Syncing existing template with latest definition...');
                                 // Merge logic: prefer latest template definition as base
                                 const merged = JSON.parse(JSON.stringify(template));
                                 
@@ -446,6 +396,7 @@ const TrifoldObituaryPage = () => {
                                             ];
                                             
                                             if (allDeletedIds.length > 0) {
+                                                console.log(`🗑️ [MERGE] Panel ${panelKey}: Preserving deletions:`, allDeletedIds);
                                                 apiPanel._deletedElementIds = Array.from(new Set(allDeletedIds));
                                             }
 
@@ -454,6 +405,7 @@ const TrifoldObituaryPage = () => {
                                                 const initialCount = apiPanel.elements.length;
                                                 apiPanel.elements = apiPanel.elements.filter((el: any) => !apiPanel._deletedElementIds.includes(el.id));
                                                 if (apiPanel.elements.length < initialCount) {
+                                                    console.log(`🗑️ [MERGE] Panel ${panelKey}: Filtered out ${initialCount - apiPanel.elements.length} deleted elements`);
                                                 }
                                             }
 
@@ -497,6 +449,7 @@ const TrifoldObituaryPage = () => {
                                                 const userAddedElements = userPanel.elements.filter((e: any) => !currentIds.has(e.id));
                                                 
                                                 if (userAddedElements.length > 0) {
+                                                    console.log(`➕ [MERGE] Panel ${panelKey}: Preserving ${userAddedElements.length} user-added elements`);
                                                     apiPanel.elements = [...apiPanel.elements, ...userAddedElements];
                                                 }
                                             }
@@ -509,6 +462,7 @@ const TrifoldObituaryPage = () => {
                                 
                                 return merged;
                             });
+                            console.log('✅ [EDITOR] Loaded/Synced custom template data:', template.name);
                         } else {
                             console.warn('⚠️ [EDITOR] Template data not found in response');
                             setCustomTemplateData(null);
@@ -805,6 +759,12 @@ const TrifoldObituaryPage = () => {
                 }
             };
         
+        console.log('🔵 [EDITOR] Submitting obituary data:', payload);
+        console.log('🔵 [EDITOR] Selected template:', selectedTemplate);
+        console.log('🔵 [EDITOR] Template in payload:', payload.content.template);
+        console.log('🔵 [EDITOR] Background color in payload:', payload.content.backgroundColor);
+        console.log('🔵 [EDITOR] Auth token present:', !!token);
+        
             // Log image URLs to check their length
             const images = [
                 trifoldData.page1.section3.bgImg,
@@ -847,12 +807,12 @@ const TrifoldObituaryPage = () => {
                 setIsSaving(false);
                 setHasUnsavedFieldOrder(false); // Clear unsaved indicator after successful save
                 toast.success(obituaryId ? 'Obituary updated successfully!' : 'Obituary created successfully!');
-                tipsTriggerRef.current?.('first-save');
                 // Set obituaryId if it was a create operation
                 if (!obituaryId) {
                     // Check different possible response structures
                     const newId = getObituaryIdFromResponse(response);
                     if (newId) {
+                        console.log('Setting obituary ID to:', newId);
                         setObituaryId(newId);
                     }
                 }
@@ -884,6 +844,8 @@ const TrifoldObituaryPage = () => {
     const fetchData = async () => {
         try {
             setIsLoading(true);
+            console.log('Starting to fetch obituary data...');
+            
             if (!appServiceInstance || !appServiceInstance.getObituaryContent) {
                 console.error('AppService instance not properly initialized');
                 return;
@@ -896,6 +858,8 @@ const TrifoldObituaryPage = () => {
             } else {
                 response = await appServiceInstance.getObituaryContent('trifold');
             }
+            console.log('Fetched obituary data:', response?.data);
+            
             if (response?.status === 200) {
                 const obituaries = response?.data?.data?.obituaries;
                 // Filter for trifold type if editing as trustee (since trustee API returns all types)
@@ -903,6 +867,7 @@ const TrifoldObituaryPage = () => {
                     ? obituaries?.filter((obit: any) => obit.type === 'trifold')
                     : obituaries;
                 if (trifold && trifold.length > 0 && trifold[0]?.content) {
+                    console.log('Loading existing obituary:', trifold[0]);
                     // Ensure pallbearers array exists when loading data
                     // fieldOrder might be at the root level or in content
                     const loadedData = trifold[0].content;
@@ -1005,17 +970,22 @@ const TrifoldObituaryPage = () => {
                     // Remove old description field
                     delete loadedData.page1.section3.description;
                     // Set template if it exists, otherwise use default
+                    console.log('🔵 [EDITOR] Loading template from data:', loadedData.template);
                     if (loadedData.template) {
                         // Check if it's a predefined template or custom template
                         if (Object.keys(TRIFOLD_TEMPLATES).includes(loadedData.template)) {
+                            console.log('🔵 [EDITOR] Valid predefined template found, setting to:', loadedData.template);
                             setSelectedTemplate(loadedData.template);
                         } else if (isCustomTemplate(loadedData.template)) {
+                            console.log('🔵 [EDITOR] Custom template found, setting to:', loadedData.template);
                             setSelectedTemplate(loadedData.template);
                         } else {
+                            console.log('🔵 [EDITOR] Invalid template found, using default:', DEFAULT_TEMPLATE);
                             loadedData.template = DEFAULT_TEMPLATE;
                             setSelectedTemplate(DEFAULT_TEMPLATE);
                         }
                     } else {
+                        console.log('🔵 [EDITOR] No template found, using default:', DEFAULT_TEMPLATE);
                         loadedData.template = DEFAULT_TEMPLATE;
                         setSelectedTemplate(DEFAULT_TEMPLATE);
                     }
@@ -1025,28 +995,34 @@ const TrifoldObituaryPage = () => {
                     }
                     // Load custom template data snapshot
                     if (loadedData.customTemplateData) {
+                        console.log('🔵 [EDITOR] Loading custom template snapshot from obituary');
                         setCustomTemplateData(loadedData.customTemplateData);
                         
                         // Mark as synced so we don't re-fetch and overwrite with the original template
                         if (loadedData.template) {
+                            console.log('🔵 [EDITOR] Marking template as synced:', loadedData.template);
                             lastSyncedTemplateId.current = loadedData.template;
                         }
                     }
                     
                     // Load imageFrame if it exists
                     if (loadedData.imageFrame) {
+                        console.log('🔵 [EDITOR] Loading imageFrame:', loadedData.imageFrame);
                         setImageFrame(loadedData.imageFrame);
                     }
                     // Load backgroundColor if it exists
                     if (loadedData.backgroundColor) {
+                        console.log('🔵 [EDITOR] Loading backgroundColor:', loadedData.backgroundColor);
                     }
                     // Load fieldOrder if it exists
+                    console.log('🔵 [EDITOR] Checking for fieldOrder in loadedData:', loadedData.fieldOrder);
                     if (loadedData.fieldOrder) {
                         const template = loadedData.template || DEFAULT_TEMPLATE;
                         const defaultOrder = isCustomTemplate(template)
                             ? getDefaultFieldOrder(DEFAULT_TEMPLATE)
                             : getDefaultFieldOrder(template as TrifoldTemplateType);
                         const validatedOrder = validateFieldOrder(loadedData.fieldOrder, defaultOrder);
+                        console.log('🔵 [EDITOR] Loaded fieldOrder:', validatedOrder);
                         setFieldOrder(validatedOrder);
                         setHasUnsavedFieldOrder(false);
                     } else {
@@ -1054,6 +1030,7 @@ const TrifoldObituaryPage = () => {
                         // This prevents resetting the order after a save if the server doesn't return it
                         const currentFieldOrder = fieldOrder;
                         if (currentFieldOrder && Object.keys(currentFieldOrder).length > 0) {
+                            console.log('🔵 [EDITOR] No fieldOrder in loaded data, preserving current order:', currentFieldOrder);
                             // Keep the current fieldOrder, don't reset it
                         } else {
                             // Initialize with default order only if we don't have a current order
@@ -1061,6 +1038,7 @@ const TrifoldObituaryPage = () => {
                             const defaultOrder = isCustomTemplate(template)
                                 ? getDefaultFieldOrder(DEFAULT_TEMPLATE)
                                 : getDefaultFieldOrder(template as TrifoldTemplateType);
+                            console.log('🔵 [EDITOR] Initializing with default order:', defaultOrder);
                             setFieldOrder(defaultOrder);
                         }
                         setHasUnsavedFieldOrder(false);
@@ -1068,6 +1046,7 @@ const TrifoldObituaryPage = () => {
                     setTrifoldData(loadedData);
                     setObituaryId(trifold[0]._id); // Set the obituary ID for updates
                 } else {
+                    console.log('No existing trifold obituary found');
                     // Keep the default empty state
                 }
             } else if (response?.status === 404) {
@@ -1122,15 +1101,11 @@ const TrifoldObituaryPage = () => {
     }, [searchParams, obituaryId]);
 
     useEffect(() => {
-        let cancelled = false;
-        const loadData = async () => {
-            await fetchData();
-        };
-        loadData();
-        return () => { cancelled = true; };
+        fetchData();
     }, []);
 
     const persistTemplateSelection = useCallback(async (updatedContent: TrifoldData, templateId: string) => {
+        console.log('🔵 [EDITOR] persistTemplateSelection called with template:', templateId);
         setIsTemplateSaving(true);
         const payload = {
             type: 'trifold',
@@ -1139,6 +1114,8 @@ const TrifoldObituaryPage = () => {
                 template: templateId,
             },
         };
+        console.log('🔵 [EDITOR] Template save payload:', payload.content.template);
+
         try {
             let response;
 
@@ -1180,7 +1157,10 @@ const TrifoldObituaryPage = () => {
     }, [editingUserId, obituaryId, getObituaryIdFromResponse]);
 
     const handleTemplateSelection = useCallback(async (templateId: string) => {
+        console.log('🔵 [EDITOR] handleTemplateSelection called with:', templateId);
+        console.log('🔵 [EDITOR] Current selectedTemplate:', selectedTemplate);
         if (isTemplateSaving) {
+            console.log('🔵 [EDITOR] Template save already in progress, skipping');
             return;
         }
 
@@ -1188,6 +1168,7 @@ const TrifoldObituaryPage = () => {
         
         // Cache the current custom template state before switching
         if (isCustomTemplate(previousTemplateId) && customTemplateData) {
+            console.log('Using cache for template:', previousTemplateId);
             templateCache.current[previousTemplateId] = JSON.parse(JSON.stringify(customTemplateData));
         }
 
@@ -1196,11 +1177,13 @@ const TrifoldObituaryPage = () => {
             template: templateId,
         };
 
+        console.log('🔵 [EDITOR] Setting selectedTemplate to:', templateId);
         setSelectedTemplate(templateId);
         setTrifoldData(updatedContent);
-        tipsTriggerRef.current?.('template-change');
 
         const success = await persistTemplateSelection(updatedContent, templateId);
+        console.log('🔵 [EDITOR] Template save result:', success);
+
         // Reset sync flag so we re-fetch/re-sync the new template
         lastSyncedTemplateId.current = null;
 
@@ -1351,6 +1334,7 @@ const TrifoldObituaryPage = () => {
                 // Set the value at the target path
                 currentLevel[pathParts[pathParts.length - 1]] = imageUrl;
                 
+                console.log('🔵 [EDITOR] Updated trifold data for field', currentImageField);
                 return newData;
             });
             
@@ -1441,87 +1425,100 @@ const TrifoldObituaryPage = () => {
     }));
 };
 
-const handleAddGraphic = useCallback((graphic: GraphicAsset, location: { page: 'outside' | 'inside', section: 'left' | 'center' | 'right' }) => {
-    if (isCustomTemplate(selectedTemplate) && customTemplateData) {
-        // Custom Template Logic: Add as an element to the specific panel
-        setCustomTemplateData((prev: any) => {
-            if (!prev) return prev;
-            const newData = JSON.parse(JSON.stringify(prev));
-            
-            // Map location to panel keys (Standard Trifold Mapping)
-            let targetPanelKey = '';
-            
-            if (location.page === 'outside') {
-                if (location.section === 'right') targetPanelKey = 'frontCover';       // Front
-                else if (location.section === 'center') targetPanelKey = 'backCover';  // Back
-                else targetPanelKey = 'poemScripture';                                 // Flap (Left)
-            } else {
-                if (location.section === 'center') targetPanelKey = 'obituary';                  // Center
-                else if (location.section === 'right') targetPanelKey = 'familyAcknowledgments'; // Right
-                else targetPanelKey = 'orderOfService';                                          // Left
-            }
-            
-            // Fallback: If mapped panel doesn't exist, default to main panels
-            if (!newData.panels[targetPanelKey]) {
-                if (location.page === 'outside') targetPanelKey = 'frontCover';
-                else targetPanelKey = 'obituary';
+    // Pass onAddGraphic to EditableCustomTemplate
+    const handleAddGraphic = useCallback((graphic: GraphicAsset, location: { page: 'outside' | 'inside', section: 'left' | 'center' | 'right' }, position?: { x: number, y: number }) => {
+        if (isCustomTemplate(selectedTemplate) && customTemplateData) {
+            setCustomTemplateData((prevData) => {
+                if (!prevData) return prevData;
+                const newData = JSON.parse(JSON.stringify(prevData));
                 
-                // If defaults don't exist, use first available
+                // Determine target panel key
+                // Must match the visual render order in EditableCustomTemplate
+                let targetPanelKey = 'backCover'; // Default
+                
+                if (location.page === 'outside') {
+                    // Visual Order: Back Cover | Order of Service | Front Cover
+                    if (location.section === 'left') targetPanelKey = 'backCover';
+                    else if (location.section === 'center') targetPanelKey = 'orderOfService';
+                    else if (location.section === 'right') targetPanelKey = 'frontCover';
+                } else {
+                    // Visual Order: Obituary | Family Acknowledgments | Poem/Scripture
+                    if (location.section === 'left') targetPanelKey = 'obituary';
+                    else if (location.section === 'center') targetPanelKey = 'familyAcknowledgments';
+                    else if (location.section === 'right') targetPanelKey = 'poemScripture';
+                }
+
+                // Verify panel exists (some custom templates might differ)
                 if (!newData.panels[targetPanelKey]) {
-                    targetPanelKey = Object.keys(newData.panels)[0];
+                    // Fallback logic
+                    if (location.page === 'outside') targetPanelKey = 'frontCover';
+                    else targetPanelKey = 'obituary';
+                    
+                    if (!newData.panels[targetPanelKey]) {
+                        targetPanelKey = Object.keys(newData.panels)[0];
+                    }
                 }
-            }
 
-            const newElement = {
-                id: `graphic-${Date.now()}`,
-                type: 'image',
-                label: graphic.name,
-                content: graphic.path,
-                position: { x: 50, y: 50, z: 10 }, // Center of the panel
-                size: { width: 100, height: 100 },
-                styles: { 
-                    borderRadius: '0px', 
-                    backgroundColor: 'transparent',
-                    opacity: 1
-                },
-                _deleted: false
-            };
+                const newElement = {
+                    id: `graphic-${Date.now()}`,
+                    type: 'image',
+                    label: graphic.name,
+                    content: graphic.path,
+                    position: position ? { 
+                        x: position.x, 
+                        y: position.y, 
+                        width: 100, 
+                        height: 100 
+                    } : { 
+                        x: 50,  // Default x
+                        y: 50,  // Default y
+                        width: 100, 
+                        height: 100 
+                    },
+                    styles: { 
+                        borderRadius: '0px', 
+                        backgroundColor: 'transparent',
+                        opacity: 1,
+                        zIndex: 10
+                    },
+                    _deleted: false
+                };
 
-            if (newData.panels[targetPanelKey]) {
-                newData.panels[targetPanelKey].elements = [
-                    ...(newData.panels[targetPanelKey].elements || []),
-                    newElement
-                ];
-            }
-            return newData;
-        });
-        toast.success(`${graphic.name} added to ${location.page === 'outside' ? 'Outside' : 'Inside'} ${location.section}`);
-    } else {
-        // Predefined Template Logic (Store in TrifoldData with position)
-        
-        // Calculate X position based on section (assuming 3 panels per page)
-        let xPos = 50;
-        if (location.section === 'left') xPos = 16.5;
-        else if (location.section === 'right') xPos = 83.5;
-        // center stays 50
-        
-        setTrifoldData((prev) => ({
-            ...prev,
-            graphics: [
-                ...(prev.graphics || []),
-                {
-                    id: `g-${Date.now()}`,
-                    name: graphic.name,
-                    url: graphic.path,
-                    position: { x: xPos, y: 50 },
-                    size: { width: 100, height: 100 },
-                    page: location.page === 'inside' ? 'page2' : 'page1'
+                if (newData.panels[targetPanelKey]) {
+                    newData.panels[targetPanelKey].elements = [
+                        ...(newData.panels[targetPanelKey].elements || []),
+                        newElement
+                    ];
                 }
-            ]
-        }));
-        toast.success(`${graphic.name} added to ${location.page === 'outside' ? 'Outside' : 'Inside'} ${location.section}`);
-    }
-}, [selectedTemplate, customTemplateData]);
+                return newData;
+            });
+            toast.success(`${graphic.name} added`);
+        } else {
+            // Predefined Template Logic (Unchanged mostly, but ignore position because predefined are strict)
+            
+            // Calculate X position based on section (assuming 3 panels per page)
+            let xPos = 50;
+            if (location.section === 'left') xPos = 16.5;
+            else if (location.section === 'right') xPos = 83.5;
+            // center stays 50
+            
+            setTrifoldData((prev) => ({
+                ...prev,
+                graphics: [
+                    ...(prev.graphics || []),
+                    {
+                        id: `g-${Date.now()}`,
+                        name: graphic.name,
+                        url: graphic.path,
+                        position: { x: xPos, y: 50 },
+                        size: { width: 100, height: 100 },
+                        page: location.page === 'inside' ? 'page2' : 'page1'
+                    }
+                ]
+            }));
+            toast.success(`${graphic.name} added`);
+        }
+    }, [activeTemplateDetails, customTemplateData]);
 
     const handlePallbearerChange = (index: number, value: string) => {
         setTrifoldData((prevData) => {
@@ -1567,6 +1564,7 @@ const handleAddGraphic = useCallback((graphic: GraphicAsset, location: { page: '
     };
 
     const handleOpenGallery = (path: string) => {
+        console.log('Opening gallery for field:', path);
         setCurrentImageField(path);
         setOpenGalleryDialog(true);
     };
@@ -1597,6 +1595,14 @@ const handleAddGraphic = useCallback((graphic: GraphicAsset, location: { page: '
         setShowResetConfirm(false);
     };
 
+
+
+
+    // Show skeleton loader while loading
+    if (isLoading) {
+        return <TrifoldSkeletonLoader />;
+    }
+
     // Only show loading if data is somehow not initialized (shouldn't happen with default values)
     if (!trifoldData || !trifoldData.page1 || !trifoldData.page2) {
         console.error('Trifold data not properly initialized');
@@ -1610,252 +1616,178 @@ const handleAddGraphic = useCallback((graphic: GraphicAsset, location: { page: '
     }
 
     return (
-        <TrifoldTipsProvider enabled={true}>
         <>
-            {/* Bridge to connect tip triggers from outside the provider */}
-            <TipsBridge triggerRef={tipsTriggerRef} />
-
-            {/* Welcome Guide + Tour (first-time users) */}
-            <TrifoldWelcomeGuideWrapper />
-
-            {/* Help Panel (keyboard shortcut ? or F1) */}
-            <TrifoldHelpPanel isOpen={showHelpPanel} onClose={() => setShowHelpPanel(false)} isMac={isMac} />
-
             {activePanel === 'editor' && (
-                <div className={`${isFullScreen ? 'fixed inset-0 z-[50] w-screen h-screen' : 'h-screen min-h-screen relative'} bg-gradient-to-b from-stone-50 to-stone-100/80 transition-all duration-300`}>
+                <div className={`${isFullScreen ? 'fixed inset-0 z-[50] w-screen h-screen' : 'h-screen min-h-screen relative'} bg-gray-50 transition-all duration-300`}>
 
                     {/* Main Canvas Area */}
                     <div className="flex flex-col overflow-hidden h-full relative">
                         {/* Top Header Bar */}
                         {!isFullScreen && (
-                            <div className="relative z-10 bg-gradient-to-r from-stone-50 via-white to-stone-50 border-b border-stone-200/80 px-3 sm:px-5 py-1.5">
-                                {/* Subtle warm accent line at top */}
-                                <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-amber-300/0 via-amber-400/60 to-amber-300/0" />
-
-                                <div className="flex items-center justify-between gap-3">
-                                    {/* Left: Title + template badge inline */}
-                                    <div className="flex items-center gap-2 min-w-0">
-                                        <h1 className="text-sm sm:text-base font-semibold text-stone-800 tracking-tight leading-none whitespace-nowrap">
-                                            Trifold Editor
+                            <div className="bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between z-10 relative">
+                                <div className="flex items-center gap-4">
+                                
+                                        <div>
+                                        <h1 className="text-lg sm:text-xl md:text-[24px] font-semibold text-gray-800">
+                                            TriFold Obituary Editor
                                         </h1>
-                                        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-700 bg-amber-50 border border-amber-200/60 rounded-md px-1.5 py-0.5 truncate max-w-[160px]">
-                                            <Palette className="w-3 h-3 shrink-0" />
-                                            {activeTemplateDetails?.name || 'Template'}
-                                        </span>
+                                        <p className="text-sm text-gray-600 mt-1">
+                                            Template: {activeTemplateDetails?.name || 'Template'}
+                                            </p>
+                                        </div>
                                     </div>
-
-                                    {/* Right: Action buttons */}
-                                    <div className="flex items-center gap-1">
-                                        {/* Undo/Redo */}
-                                        <button
-                                            onClick={undo}
-                                            disabled={!canUndo}
-                                            className={`flex items-center justify-center w-7 h-7 rounded-md transition-all ${
-                                                !canUndo ? 'text-stone-300 cursor-not-allowed' : 'text-stone-500 hover:text-stone-700 hover:bg-stone-100'
-                                            }`}
-                                            title="Undo"
-                                        >
-                                            <Undo2 className="w-3.5 h-3.5" />
-                                        </button>
-                                        <button
-                                            onClick={redo}
-                                            disabled={!canRedo}
-                                            className={`flex items-center justify-center w-7 h-7 rounded-md transition-all ${
-                                                !canRedo ? 'text-stone-300 cursor-not-allowed' : 'text-stone-500 hover:text-stone-700 hover:bg-stone-100'
-                                            }`}
-                                            title="Redo"
-                                        >
-                                            <Redo2 className="w-3.5 h-3.5" />
-                                        </button>
-
-                                        {/* Fullscreen toggle */}
-                                        <button
-                                            onClick={() => setIsFullScreen(!isFullScreen)}
-                                            className="flex items-center justify-center w-7 h-7 text-stone-500 hover:text-stone-700 hover:bg-stone-100 rounded-md transition-all"
-                                            title={isFullScreen ? 'Exit Full Screen' : 'Full Screen'}
-                                        >
-                                            {isFullScreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
-                                        </button>
-
-                                        <div className="w-px h-4 bg-stone-200 mx-0.5 hidden sm:block" />
-
-                                        <button
-                                            onClick={() => setShowResetConfirm(true)}
-                                            className="flex items-center gap-1 px-2 py-1 text-stone-500 hover:text-orange-600 hover:bg-orange-50 rounded-md transition-all text-xs font-medium"
-                                            title="Reset field order, formatting, and background color to default"
-                                        >
-                                            <RotateCcw className="w-3 h-3" />
-                                            <span className="hidden sm:inline">Reset</span>
-                                        </button>
-
-                                        <button
-                                            onClick={createObituary}
-                                            disabled={isSaving}
-                                            data-tour="save-button"
-                                            className="relative flex items-center gap-1 px-3 py-1.5 bg-gradient-to-b from-amber-500 to-amber-600 text-white rounded-md hover:from-amber-600 hover:to-amber-700 active:from-amber-700 active:to-amber-800 transition-all text-xs font-medium shadow-sm shadow-amber-200/50 disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none"
-                                        >
-                                            <Save className="w-3 h-3" />
-                                            {isSaving ? 'Saving...' : 'Save'}
-                                            {hasUnsavedFieldOrder && !isSaving && (
-                                                <span className="absolute -top-1 -right-1 w-2 h-2 bg-red-500 rounded-full animate-pulse ring-2 ring-white" title="Unsaved changes" />
-                                            )}
-                                        </button>
-
-                                        <button
-                                            onClick={() => {
-                                                window.open(`/my-preview/obituary?type=trifold`, '_blank');
-                                            }}
-                                            className="flex items-center gap-1 px-2 py-1.5 bg-stone-100 text-stone-600 rounded-md hover:bg-stone-200 hover:text-stone-800 transition-all text-xs font-medium border border-stone-200/80"
-                                        >
-                                            <Eye className="w-3 h-3" />
-                                            <span className="hidden sm:inline">Preview</span>
-                                        </button>
-
-                                        <button
-                                            onClick={() => setShowHelpPanel(true)}
-                                            className="flex items-center justify-center w-7 h-7 text-stone-400 hover:text-amber-600 hover:bg-amber-50 rounded-md transition-all"
-                                            title="Help & Keyboard Shortcuts (?)"
-                                        >
-                                            <HelpCircle className="w-3.5 h-3.5" />
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                        )}
-            
-            {/* Sidebar + Canvas flex layout */}
-            <div className="flex flex-1 overflow-hidden">
-                {/* Left: Sidebar Toolbar */}
-                <div data-tour="toolbar" className="shrink-0 z-40 h-full">
-                    <FloatingToolbar
-                        mode="sidebar"
-                        onSave={createObituary}
-                        onPreview={() => {
-                            window.open(`/my-preview/obituary?type=trifold`, '_blank');
-                        }}
-                        selectedTemplate={selectedTemplate}
-                        onTemplateChange={handleTemplateSelection}
-                        onImageSelect={(field) => handleOpenGallery(field)}
-                        activeTool={activeTool}
-                        onToolChange={setActiveTool}
-                        isSaving={isSaving}
-                        activeField={activeField}
-                        currentFormatting={activeField ? formatting[activeField] : {}}
-                        onFontFamilyChange={(fontFamily) => {
-                            if (activeField) {
-                                setFormatting(prev => ({
-                                    ...prev,
-                                    [activeField]: { ...prev[activeField], fontFamily },
-                                }));
-                            }
-                        }}
-                        onFontSizeChange={(fontSize) => {
-                            if (activeField) {
-                                setFormatting(prev => ({
-                                    ...prev,
-                                    [activeField]: { ...prev[activeField], fontSize },
-                                }));
-                            }
-                        }}
-                        onFontColorChange={(color) => {
-                            if (activeField) {
-                                setFormatting(prev => ({
-                                    ...prev,
-                                    [activeField]: { ...prev[activeField], fontColor: color },
-                                }));
-                            }
-                        }}
-                        onLineHeightChange={(lineHeight) => {
-                            if (activeField) {
-                                setFormatting(prev => ({
-                                    ...prev,
-                                    [activeField]: { ...prev[activeField], lineHeight },
-                                }));
-                            }
-                        }}
-                        onLetterSpacingChange={(letterSpacing) => {
-                            if (activeField) {
-                                setFormatting(prev => ({
-                                    ...prev,
-                                    [activeField]: { ...prev[activeField], letterSpacing },
-                                }));
-                            }
-                        }}
-                        onElementBackgroundColorChange={(color) => {
-                            if (activeField) {
-                                setFormatting(prev => ({
-                                    ...prev,
-                                    [activeField]: { ...prev[activeField], backgroundColor: color },
-                                }));
-                            }
-                        }}
-                        onCloseField={() => setActiveField(null)}
-                        selectedBackgroundColor={trifoldData.backgroundColor}
-                        onBackgroundColorChange={(color) => {
-                            setTrifoldData(prev => ({
-                                ...prev,
-                                backgroundColor: color || undefined
-                            }));
-                        }}
-                        customTemplateData={customTemplateData}
-                        onUndo={undo}
-                        onRedo={redo}
-                        canUndo={canUndo}
-                        canRedo={canRedo}
-                        isFullScreen={isFullScreen}
-                        onToggleFullScreen={() => setIsFullScreen(!isFullScreen)}
-                        selectedImageFrame={imageFrame}
-                        onImageFrameChange={setImageFrame}
-                        onAddGraphic={handleAddGraphic}
-                    />
-                </div>
-
-                {/* Right: Canvas Area */}
-                <div className="flex-1 overflow-auto px-3 sm:px-6 py-6 pb-20 md:pb-6"
-                    style={{
-                        backgroundImage: 'radial-gradient(circle at 1px 1px, rgba(120,113,108,0.06) 1px, transparent 0)',
-                        backgroundSize: '24px 24px',
-                    }}
-                >
-                    {/* Drag and Drop Instruction Banner */}
-                    {showDragInstruction && !isFullScreen && (
-                        <div className="mb-4 bg-gradient-to-r from-amber-50/80 to-orange-50/60 border border-amber-200/60 rounded-xl p-3 flex items-start gap-3">
-                            <div className="flex items-center justify-center w-7 h-7 rounded-lg bg-amber-100/80 shrink-0 mt-0.5">
-                                <Info className="w-4 h-4 text-amber-600" />
-                            </div>
-                            <div className="flex-1 min-w-0">
-                                <p className="text-sm text-stone-700 font-medium mb-0.5">
-                                    Drag & drop to rearrange fields
-                                </p>
-                                <p className="text-xs text-stone-500 leading-relaxed">
-                                    Hover over any field to see the <GripVertical className="w-3 h-3 inline mx-0.5 text-stone-400" /> handle, then drag to reorder.
-                                </p>
-                            </div>
+                                <div className="flex items-center gap-2">
+                                    <button
+                                        onClick={() => setShowResetConfirm(true)}
+                                        className="flex items-center gap-2 px-4 py-2 bg-orange-100 text-orange-700 rounded-lg hover:bg-orange-200 transition-colors text-sm font-medium border border-orange-300"
+                                        title="Reset field order, formatting, and background color to default"
+                                    >
+                                        <RotateCcw className="w-4 h-4" />
+                                        Reset
+                                    </button>
+                                    <button
+                                        onClick={createObituary}
+                                        disabled={isSaving}
+                                        className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+                                    >
+                                        <Save className="w-4 h-4" />
+                                        {isSaving ? 'Saving...' : 'Save'}
+                                        {hasUnsavedFieldOrder && !isSaving && (
+                                            <span className="ml-2 w-2 h-2 bg-orange-500 rounded-full animate-pulse" title="Field order has unsaved changes" />
+                                        )}
+                                    </button>
                             <button
                                 onClick={() => {
-                                    setShowDragInstruction(false);
-                                    if (typeof window !== 'undefined') {
-                                        localStorage.setItem('trifold-drag-instruction-dismissed', 'true');
-                                    }
+                                    window.open(`/my-preview/obituary?type=trifold`, '_blank');
                                 }}
-                                className="text-stone-400 hover:text-stone-600 transition-colors flex-shrink-0 p-1 hover:bg-stone-100 rounded-md"
-                                aria-label="Dismiss instruction"
+                                className="flex items-center gap-2 px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors text-sm font-medium"
                             >
-                                <X className="w-3.5 h-3.5" />
+                                <Eye className="w-4 h-4" />
+                                Preview
                             </button>
+                            </div>
                         </div>
-                    )}
-                            <div className="bg-white rounded-xl shadow-md shadow-stone-200/60 border border-stone-200/50 p-3 sm:p-4 mx-auto" data-editor-section style={{ maxWidth: '100%', width: '100%' }}>
-                                {/* Panel Section Headers */}
-                                {(previewView === 'outside' || previewView === 'both') && (
-                                    <PanelSectionHeader type="outside" />
-                                )}
-                                {previewView === 'inside' && (
-                                    <PanelSectionHeader type="inside" />
-                                )}
+                        )}
+            
+            {/* Floating Toolbar - Positioned just below header */}
+            <div className={`relative w-full flex justify-center py-2 z-40 ${isFullScreen ? 'pt-6' : ''}`}>
+                <FloatingToolbar
+                    onSave={createObituary}
+                    onPreview={() => {
+                        window.open(`/my-preview/obituary?type=trifold`, '_blank');
+                    }}
+                    selectedTemplate={selectedTemplate}
+                    onTemplateChange={handleTemplateSelection}
+                    onImageSelect={(field) => handleOpenGallery(field)}
+                    activeTool={activeTool}
+                    onToolChange={setActiveTool}
+                    isSaving={isSaving}
+                    activeField={activeField}
+                    currentFormatting={activeField ? formatting[activeField] : {}}
+                    onFontFamilyChange={(fontFamily) => {
+                        if (activeField) {
+                            setFormatting(prev => ({
+                                ...prev,
+                                [activeField]: { ...prev[activeField], fontFamily },
+                            }));
+                        }
+                    }}
+                    onFontSizeChange={(fontSize) => {
+                        if (activeField) {
+                            setFormatting(prev => ({
+                                ...prev,
+                                [activeField]: { ...prev[activeField], fontSize },
+                            }));
+                        }
+                    }}
+                    onFontColorChange={(color) => {
+                        if (activeField) {
+                            setFormatting(prev => ({
+                                ...prev,
+                                [activeField]: { ...prev[activeField], fontColor: color },
+                            }));
+                        }
+                    }}
+                    onLineHeightChange={(lineHeight) => {
+                        if (activeField) {
+                            setFormatting(prev => ({
+                                ...prev,
+                                [activeField]: { ...prev[activeField], lineHeight },
+                            }));
+                        }
+                    }}
+                    onLetterSpacingChange={(letterSpacing) => {
+                        if (activeField) {
+                            setFormatting(prev => ({
+                                ...prev,
+                                [activeField]: { ...prev[activeField], letterSpacing },
+                            }));
+                        }
+                    }}
+                    onElementBackgroundColorChange={(color) => {
+                        if (activeField) {
+                            setFormatting(prev => ({
+                                ...prev,
+                                [activeField]: { ...prev[activeField], backgroundColor: color },
+                            }));
+                        }
+                    }}
+                    onCloseField={() => setActiveField(null)}
+                    selectedBackgroundColor={trifoldData.backgroundColor}
+                    onBackgroundColorChange={(color) => {
+                        setTrifoldData(prev => ({
+                            ...prev,
+                            backgroundColor: color || undefined
+                        }));
+                    }}
+                    customTemplateData={customTemplateData}
+                    // History and Fullscreen props
+                    onUndo={undo}
+                    onRedo={redo}
+                    canUndo={historyIndex > 0}
+                    canRedo={historyIndex < history.length - 1}
+                    isFullScreen={isFullScreen}
+                    onToggleFullScreen={() => setIsFullScreen(!isFullScreen)}
+                    selectedImageFrame={imageFrame}
 
+                    onImageFrameChange={setImageFrame}
+                    onAddGraphic={handleAddGraphic}
+                />
+            </div>
+
+            {/* Drag and Drop Instruction Banner */}
+            {showDragInstruction && !isFullScreen && (
+                <div className="mx-4 mt-4 mb-2 bg-blue-50 border border-blue-200 rounded-lg p-3 flex items-start gap-3 shadow-sm">
+                    <Info className="w-5 h-5 text-blue-600 shrink-0 mt-0.5" />
+                    <div className="flex-1">
+                        <p className="text-sm text-blue-900 font-medium mb-1">
+                            Drag & Drop to Reorder Fields
+                        </p>
+                        <p className="text-xs text-blue-700">
+                            Hover over any text field to see the drag handle icon (<GripVertical className="w-3 h-3 inline mx-1" />). 
+                            Click and drag to reorder fields within each section.
+                        </p>
+                    </div>
+                    <button
+                        onClick={() => {
+                            setShowDragInstruction(false);
+                            if (typeof window !== 'undefined') {
+                                localStorage.setItem('trifold-drag-instruction-dismissed', 'true');
+                            }
+                        }}
+                        className="text-blue-600 hover:text-blue-800 transition-colors flex-shrink-0"
+                        aria-label="Dismiss instruction"
+                    >
+                        <X className="w-4 h-4" />
+                    </button>
+                </div>
+            )}
+
+                        {/* Canvas Area */}
+                        <div className="flex-1 overflow-auto bg-gray-100 px-2 py-6">
+                            <div className="bg-white rounded-lg shadow-lg p-2 mx-auto" data-editor-section style={{ maxWidth: '100%', width: '100%' }}>
                                 {/* Editable Template */}
-                                <div data-tour="text-field" className="bg-stone-50/50 p-2 rounded-lg border border-stone-100" style={{ minHeight: '600px', overflow: 'auto' }}>
+                                <div className="bg-gray-50 p-2 rounded-lg" style={{ minHeight: '600px', overflow: 'auto' }}>
                                     {isCustomTemplate(selectedTemplate) && customTemplateData ? (
                                         // Use EditableCustomTemplate for custom templates
                                         <div className="flex justify-center min-w-full">
@@ -1865,6 +1797,7 @@ const handleAddGraphic = useCallback((graphic: GraphicAsset, location: { page: '
                                                 backgroundColor={trifoldData.backgroundColor}
                                                 imageFrame={imageFrame}
                                                 onImageClick={(fieldPath) => handleOpenGallery(fieldPath)}
+                                                onAddGraphic={handleAddGraphic}
                                                 onContentChange={(path, value) => {
                                                     const pathParts = path.split('.');
                                                     setTrifoldData((prevData) => {
@@ -1895,7 +1828,6 @@ const handleAddGraphic = useCallback((graphic: GraphicAsset, location: { page: '
                                                 }}
                                                 onFieldFocus={(fieldPath) => {
                                                     setActiveField(fieldPath);
-                                                    tipsTriggerRef.current?.('first-edit');
                                                 }}
                                                 formatting={formatting}
                                                 showPage={previewView}
@@ -1911,8 +1843,8 @@ const handleAddGraphic = useCallback((graphic: GraphicAsset, location: { page: '
                                         // Loading state for custom template
                                         <div className="flex items-center justify-center p-20">
                                             <div className="text-center">
-                                                <Loader2 className="w-8 h-8 animate-spin mx-auto text-amber-500 mb-4" />
-                                                <p className="text-stone-500">Loading custom template...</p>
+                                                <Loader2 className="w-8 h-8 animate-spin mx-auto text-blue-600 mb-4" />
+                                                <p className="text-gray-600">Loading custom template...</p>
                                             </div>
                                         </div>
                                     ) : (
@@ -1967,22 +1899,7 @@ const handleAddGraphic = useCallback((graphic: GraphicAsset, location: { page: '
                     </div>
                     </div>
                 </div>
-            </div>{/* end sidebar + canvas flex */}
-            </div>{/* end flex-col */}
-
-                    {/* Fullscreen floating action strip */}
-                    {isFullScreen && (
-                        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] flex items-center gap-1 bg-white/95 backdrop-blur-md rounded-2xl px-3 py-2 shadow-lg shadow-stone-200/50 border border-stone-200/80">
-                            <button onClick={undo} disabled={!canUndo} className={`p-2 rounded-lg transition-all ${!canUndo ? 'text-stone-300 cursor-not-allowed' : 'text-stone-500 hover:text-stone-700 hover:bg-stone-50'}`} title="Undo"><Undo2 className="w-4 h-4" /></button>
-                            <button onClick={redo} disabled={!canRedo} className={`p-2 rounded-lg transition-all ${!canRedo ? 'text-stone-300 cursor-not-allowed' : 'text-stone-500 hover:text-stone-700 hover:bg-stone-50'}`} title="Redo"><Redo2 className="w-4 h-4" /></button>
-                            <div className="w-px h-6 bg-stone-200 mx-1" />
-                            <button onClick={createObituary} disabled={isSaving} className="relative flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-b from-amber-500 to-amber-600 text-white rounded-lg hover:from-amber-600 hover:to-amber-700 transition-all text-xs font-medium shadow-sm disabled:opacity-50">
-                                <Save className="w-3.5 h-3.5" />{isSaving ? 'Saving...' : 'Save'}
-                            </button>
-                            <div className="w-px h-6 bg-stone-200 mx-1" />
-                            <button onClick={() => setIsFullScreen(false)} className="p-2 rounded-lg text-stone-500 hover:text-stone-700 hover:bg-stone-50 transition-all" title="Exit Full Screen"><Minimize2 className="w-4 h-4" /></button>
-                        </div>
-                    )}
+            </div>
 
                     {/* Gallery Dialog */}
                     <SimpleImageSelector
@@ -1993,39 +1910,39 @@ const handleAddGraphic = useCallback((graphic: GraphicAsset, location: { page: '
 
                     {/* Reset Confirmation Dialog */}
                     {showResetConfirm && (
-                        <div className="fixed inset-0 z-100 flex items-center justify-center bg-stone-900/30 backdrop-blur-sm">
-                            <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full mx-4 p-6 border border-stone-200/50">
+                        <div className="fixed inset-0 z-100 flex items-center justify-center  bg-opacity-30 backdrop-blur-sm">
+                            <div className="bg-white rounded-lg shadow-xl max-w-md w-full mx-4 p-6">
                                 <div className="flex items-start gap-4 mb-4">
-                                    <div className="shrink-0 w-10 h-10 rounded-xl bg-gradient-to-br from-amber-50 to-orange-100 border border-amber-200/60 flex items-center justify-center">
-                                        <AlertTriangle className="w-5 h-5 text-amber-600" />
+                                    <div className="shrink-0 w-10 h-10 rounded-full bg-orange-100 flex items-center justify-center">
+                                        <AlertTriangle className="w-5 h-5 text-orange-600" />
                                     </div>
                                     <div className="flex-1">
-                                        <h3 className="text-lg font-semibold text-stone-800 mb-2">
+                                        <h3 className="text-lg font-semibold text-gray-900 mb-2">
                                             Reset to Default?
                                         </h3>
-                                        <p className="text-sm text-stone-500">
+                                        <p className="text-sm text-gray-600">
                                             This will reset the following to their default values:
                                         </p>
-                                        <ul className="text-sm text-stone-500 mt-2 ml-4 list-disc space-y-1">
+                                        <ul className="text-sm text-gray-600 mt-2 ml-4 list-disc space-y-1">
                                             <li>Field order (drag & drop positions)</li>
                                             <li>All text formatting (fonts, colors, sizes)</li>
                                             <li>Background color</li>
                                         </ul>
-                                        <p className="text-sm text-stone-600 mt-3 font-medium">
+                                        <p className="text-sm text-gray-600 mt-3 font-medium">
                                             Your content and images will not be affected.
                                         </p>
                                     </div>
                                 </div>
-                                <div className="flex items-center justify-end gap-3 mt-6 pt-4 border-t border-stone-100">
+                                <div className="flex items-center justify-end gap-3 mt-6">
                                     <button
                                         onClick={() => setShowResetConfirm(false)}
-                                        className="px-4 py-2 text-sm font-medium text-stone-600 bg-stone-100 rounded-lg hover:bg-stone-200 transition-colors"
+                                        className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors"
                                     >
                                         Cancel
                                     </button>
                                     <button
                                         onClick={handleResetToDefault}
-                                        className="px-4 py-2 text-sm font-medium text-white bg-gradient-to-b from-amber-500 to-amber-600 rounded-lg hover:from-amber-600 hover:to-amber-700 transition-all shadow-sm shadow-amber-200/50 flex items-center gap-2"
+                                        className="px-4 py-2 text-sm font-medium text-white bg-orange-600 rounded-lg hover:bg-orange-700 transition-colors flex items-center gap-2"
                                     >
                                         <RotateCcw className="w-4 h-4" />
                                         Reset to Default
@@ -2040,20 +1957,20 @@ const handleAddGraphic = useCallback((graphic: GraphicAsset, location: { page: '
             {activePanel === 'preview' && (
                 <div className="fixed inset-0 z-[60] flex items-center justify-center px-4 py-6">
                     <div
-                        className="absolute inset-0 bg-stone-900/60 backdrop-blur-sm"
+                        className="absolute inset-0 bg-slate-900/70 backdrop-blur-sm"
                         onClick={closePreview}
                     />
                     <div className="relative w-full max-w-7xl">
-                        <div className="bg-white rounded-2xl shadow-2xl border border-stone-200/50 overflow-hidden">
-                            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between p-4 border-b border-stone-100 bg-gradient-to-r from-stone-50 via-white to-stone-50">
+                        <div className="bg-white rounded-2xl shadow-2xl border border-blue-100 overflow-hidden">
+                            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between p-4 border-b border-blue-100">
                                 <div>
-                                    <h3 className="text-lg font-semibold text-stone-800">Live Preview</h3>
-                                    <p className="text-sm text-stone-500">Template: {activeTemplateDetails?.name}</p>
+                                    <h3 className="text-lg font-semibold text-gray-800">Live Preview</h3>
+                                    <p className="text-sm text-gray-500">Template: {activeTemplateDetails?.name}</p>
                     </div>
                                 <div className="flex items-center gap-2">
                             <button
                                         onClick={closePreview}
-                                        className="px-4 py-2 bg-stone-100 text-stone-600 rounded-lg hover:bg-stone-200 transition-colors text-sm font-medium flex items-center justify-center gap-2 border border-stone-200/80"
+                                        className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors text-sm font-medium flex items-center justify-center gap-2"
                             >
                                         <ArrowLeft className="w-4 h-4" />
                                         Back to Editor
@@ -2061,7 +1978,7 @@ const handleAddGraphic = useCallback((graphic: GraphicAsset, location: { page: '
                                     {obituaryId && trifoldData.page1.section3.name.trim() && (
                             <button
                                             onClick={() => window.open(`/my-preview/obituary?type=trifold`, '_blank')}
-                                            className="px-4 py-2 bg-gradient-to-b from-amber-500 to-amber-600 text-white rounded-lg hover:from-amber-600 hover:to-amber-700 transition-all text-sm font-medium flex items-center justify-center gap-2 shadow-sm shadow-amber-200/50"
+                                            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium flex items-center justify-center gap-2"
                             >
                                             <ExternalLink className="w-4 h-4" />
                                             Open in New Tab
@@ -2070,7 +1987,7 @@ const handleAddGraphic = useCallback((graphic: GraphicAsset, location: { page: '
                         </div>
                     </div>
                             <div className="p-4 sm:p-6 lg:p-8 overflow-auto max-h-[calc(100vh-150px)]">
-                                <div className="bg-stone-50/50 p-4 rounded-xl border border-stone-100">
+                                <div className="bg-gray-50 p-4 rounded-lg">
                                     {isCustomTemplate(previewTemplate) && customTemplateData ? (
                                         // Use CustomTemplateRenderer for custom templates
                                         <CustomTemplateRenderer
@@ -2097,14 +2014,7 @@ const handleAddGraphic = useCallback((graphic: GraphicAsset, location: { page: '
                     </div>
             )}
 
-            {/* Completeness Checklist (floating bottom-left) */}
-            <TrifoldChecklist
-                trifoldData={trifoldData}
-                customTemplateData={customTemplateData}
-                isCustomTemplate={isCustomTemplate(selectedTemplate)}
-            />
         </>
-        </TrifoldTipsProvider>
     );
 };
 

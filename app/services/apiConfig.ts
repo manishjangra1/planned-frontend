@@ -116,6 +116,11 @@ const ApiConfig = {
   // Custom Templates (separate from predefined templates)
   customTemplates: `${apiURL}/custom-templates`,
   customTemplatesActive: `${apiURL}/custom-templates/active`,
+
+  // Notifications
+  notifications: `${apiURL}/notifications`,
+  notificationsUnread: `${apiURL}/notifications/unread-count`,
+  notificationsReadAll: `${apiURL}/notifications/read-all`,
 };
 
 export default ApiConfig;

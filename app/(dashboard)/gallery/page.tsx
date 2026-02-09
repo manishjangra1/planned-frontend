@@ -50,6 +50,7 @@ const Page = () => {
   const fileInputRef = React.useRef<HTMLInputElement>(null);
   const [isMounted, setIsMounted] = useState(false);
 
+
   // Dialog states
   const [isSelectContentDialogOpen, setIsSelectContentDialogOpen] = useState(false);
   // const [openSelectedMedia, setOpenSelectedMedia] = useState("");
@@ -66,6 +67,7 @@ const Page = () => {
     return mediaStats?.byFileType?.[type]?.count || 0;
   };
 
+  // console.log(updateData)
   const handleAddNew = () => {
     setIsSelectContentDialogOpen(true);
     setSelectedContentType(activeTab);
@@ -90,6 +92,7 @@ const Page = () => {
     setSelectedFile(null);
     setSelectedFiles([]);
   };
+
 
   const handleAddMediaAndClose = async () => {
     // Call the original handleAddMedia logic first

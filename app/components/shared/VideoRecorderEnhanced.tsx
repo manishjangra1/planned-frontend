@@ -38,6 +38,7 @@ const VideoCaptureEnhanced: React.FC<VideoCaptureProps> = ({ setOpenCaptureType,
         ];
         
         const supported = codecs.filter(codec => MediaRecorder.isTypeSupported(codec));
+        console.log("Supported codecs:", supported);
         return supported;
     }, []);
 
@@ -144,6 +145,7 @@ const VideoCaptureEnhanced: React.FC<VideoCaptureProps> = ({ setOpenCaptureType,
         }, 1000);
     }, []);
 
+
     const stopRecording = useCallback(() => {
         if (mediaRecorderRef.current && isRecording) {
             mediaRecorderRef.current.stop();
@@ -208,6 +210,12 @@ const VideoCaptureEnhanced: React.FC<VideoCaptureProps> = ({ setOpenCaptureType,
         options = { mimeType: selectedCodec };
 
         try {
+            console.log("Attempting to create MediaRecorder with:", selectedCodec);
+            console.log("Stream tracks:", {
+                video: activeStream.getVideoTracks().length,
+                audio: activeStream.getAudioTracks().length
+            });
+            
             const mediaRecorder = new MediaRecorder(activeStream, options);
             mediaRecorderRef.current = mediaRecorder;
             chunksRef.current = [];
@@ -227,6 +235,7 @@ const VideoCaptureEnhanced: React.FC<VideoCaptureProps> = ({ setOpenCaptureType,
                 const url = URL.createObjectURL(blob);
                 setRecordedVideo(url);
                 setRecordedBlob(blob);
+                console.log("Recording completed successfully");
             };
 
             mediaRecorder.onerror = (event) => {
@@ -235,6 +244,7 @@ const VideoCaptureEnhanced: React.FC<VideoCaptureProps> = ({ setOpenCaptureType,
             };
 
             mediaRecorder.start(100); // capture chunks every 100ms
+            console.log("Recording started successfully with codec:", selectedCodec);
             setIsRecording(true);
         } catch (err) {
             console.error("Failed to start MediaRecorder:", err);

@@ -73,10 +73,12 @@ const AllMediaDialog = ({
     useEffect(() => {
         if (open) {
             setSelectedMedia(null);
+            console.log('Dialog opened, selection reset');
         }
     }, [open]);
 
     const handleMediaSelect = (media: any) => {
+        console.log('Media selected:', media);
         setSelectedMedia(media);
         // Don't set the ID immediately - wait for Add button click
     };
@@ -87,6 +89,8 @@ const AllMediaDialog = ({
             return;
         }
         
+        console.log('Adding media:', selectedMedia);
+        
         try {
             if (forSlideshow) {
                 // For slideshow, pass the full media object
@@ -96,6 +100,8 @@ const AllMediaDialog = ({
             } else {
                 // For other components, check if they expect a string (URL) or object
                 if (selectedMedia?.downloadUrl) {
+                    console.log('Setting media object:', selectedMedia);
+                    
                     // Pass the full media object to parent component
                     // The parent component can handle both string and object
                     setSelectedMediaId(selectedMedia);
@@ -176,7 +182,7 @@ const AllMediaDialog = ({
                                             src={media.downloadUrl}
                                             className="w-full h-32 object-cover rounded"
                                             muted
-                                            preload="metadata"
+                                            autoPlay
                                         />
                                     ) : media.fileType === 'audio' ? (
                                         <audio controls className="w-full mt-10">

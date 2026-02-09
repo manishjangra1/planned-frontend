@@ -18,27 +18,6 @@ import { toast } from 'sonner';
 import { motion, AnimatePresence } from 'framer-motion';
 import { urlService } from '@/app/utils/urlService';
 
-function escapeHtml(str: string): string {
-    if (!str) return '';
-    return str
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
-}
-
-function isSafeMediaUrl(url: string | undefined): boolean {
-    if (!url) return false;
-    return (
-        url.startsWith('http://') ||
-        url.startsWith('https://') ||
-        url.startsWith('data:image/') ||
-        url.startsWith('data:video/') ||
-        url.startsWith('data:audio/')
-    );
-}
-
 interface VideoSegment {
     id: string;
     type: 'intro' | 'photo' | 'video' | 'message' | 'outro';
@@ -69,19 +48,6 @@ const VideoPreview = ({ videoObituary, getThemeColors, getSegmentIcon, showLogo,
     const [timeLeft, setTimeLeft] = useState(0);
     const audioRef = useRef<HTMLAudioElement | null>(null);
     const intervalRef = useRef<NodeJS.Timeout | null>(null);
-
-    // Cleanup interval and audio on unmount
-    useEffect(() => {
-        return () => {
-            if (intervalRef.current) {
-                clearInterval(intervalRef.current);
-                intervalRef.current = null;
-            }
-            if (audioRef.current) {
-                audioRef.current.pause();
-            }
-        };
-    }, []);
 
     useEffect(() => {
         if (videoObituary.segments && videoObituary.segments.length > 0) {
@@ -179,6 +145,7 @@ const VideoPreview = ({ videoObituary, getThemeColors, getSegmentIcon, showLogo,
                         // Don't show error toast, just log it
                     }}
                     onLoadedData={() => {
+                        console.log('Audio loaded successfully');
                     }}
                 />
             )}
@@ -341,7 +308,6 @@ const VideoObituaryPage = () => {
     const [activeTab, setActiveTab] = useState<'create' | 'preview'>('create');
     const [isRecording, setIsRecording] = useState(false);
     const [recordedVideoUrl, setRecordedVideoUrl] = useState<string | null>(null);
-    const recordedVideoUrlRef = useRef<string | null>(null);
     const [showMediaDialog, setShowMediaDialog] = useState(false);
     const [currentSegmentIndex, setCurrentSegmentIndex] = useState<number | null>(null);
 
@@ -421,30 +387,7 @@ const VideoObituaryPage = () => {
     }, []);
 
     useEffect(() => {
-        let cancelled = false;
-        const loadData = async () => {
-            await fetchVideoObituaryData();
-        };
-        loadData();
-        return () => {
-            cancelled = true;
-            // Clean up media stream on unmount
-            if (streamRef.current) {
-                streamRef.current.getTracks().forEach(track => track.stop());
-                streamRef.current = null;
-            }
-            if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
-                mediaRecorderRef.current.stop();
-            }
-            if (videoRef.current) {
-                videoRef.current.srcObject = null;
-            }
-            // Revoke blob URL on unmount
-            if (recordedVideoUrlRef.current) {
-                URL.revokeObjectURL(recordedVideoUrlRef.current);
-                recordedVideoUrlRef.current = null;
-            }
-        };
+        fetchVideoObituaryData();
     }, []);
 
     const fetchVideoObituaryData = async () => {
@@ -549,6 +492,7 @@ const VideoObituaryPage = () => {
                 if (MediaRecorder.isTypeSupported(type)) {
                     mimeType = type;
                     supportedType = true;
+                    console.log('Using MIME type:', mimeType);
                     break;
                 }
             }
@@ -572,17 +516,11 @@ const VideoObituaryPage = () => {
 
             mediaRecorder.onstop = () => {
                 const blob = new Blob(chunksRef.current, { type: mimeType });
-                // Revoke previous blob URL before creating new one
-                if (recordedVideoUrlRef.current) {
-                    URL.revokeObjectURL(recordedVideoUrlRef.current);
-                }
                 const url = URL.createObjectURL(blob);
                 setRecordedVideoUrl(url);
-                recordedVideoUrlRef.current = url;
 
                 // Stop all tracks
                 stream.getTracks().forEach(track => track.stop());
-                streamRef.current = null;
                 if (videoRef.current) {
                     videoRef.current.srcObject = null;
                 }
@@ -592,14 +530,6 @@ const VideoObituaryPage = () => {
             setIsRecording(true);
             toast.success('Recording started');
         } catch (err) {
-            // Clean up the stream if MediaRecorder creation or start failed
-            if (streamRef.current) {
-                streamRef.current.getTracks().forEach(track => track.stop());
-                streamRef.current = null;
-            }
-            if (videoRef.current) {
-                videoRef.current.srcObject = null;
-            }
             console.error('Error starting recording:', err);
             toast.error('Failed to start recording. Please check camera permissions.');
         }
@@ -662,7 +592,6 @@ const VideoObituaryPage = () => {
                 toast.dismiss(loadingToast);
                 toast.success('Video uploaded to gallery and added to timeline!');
                 setRecordedVideoUrl(null);
-                recordedVideoUrlRef.current = null;
                 chunksRef.current = [];
             } else {
                 toast.dismiss(loadingToast);
@@ -843,7 +772,7 @@ const VideoObituaryPage = () => {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>${escapeHtml(videoObituary.title)} - ${escapeHtml(videoObituary.subtitle)}</title>
+    <title>${videoObituary.title} - ${videoObituary.subtitle}</title>
     <style>
         * {
             margin: 0;
@@ -987,24 +916,24 @@ const VideoObituaryPage = () => {
         
         <!-- Title Screen -->
         <div class="segment active title-screen" data-duration="5">
-            <h1>${escapeHtml(videoObituary.title)}</h1>
-            <h2>${escapeHtml(videoObituary.subtitle)}</h2>
+            <h1>${videoObituary.title}</h1>
+            <h2>${videoObituary.subtitle}</h2>
         </div>
         
         <!-- Segments -->
         ${processedSegments.map((segment) => `
-        <div class="segment" data-duration="${Number(segment.duration) || 5}">
-            ${segment.type === 'photo' && isSafeMediaUrl(segment.mediaUrl) ?
-                        `<img src="${escapeHtml(segment.mediaUrl!)}" alt="${escapeHtml(segment.title)}">` :
-                        segment.type === 'video' && isSafeMediaUrl(segment.mediaUrl) ?
+        <div class="segment" data-duration="${segment.duration || 5}">
+            ${segment.type === 'photo' && segment.mediaUrl ?
+                        `<img src="${segment.mediaUrl}" alt="${segment.title}">` :
+                        segment.type === 'video' && segment.mediaUrl ?
                             `<video controls autoplay playsinline muted>
-                    <source src="${escapeHtml(segment.mediaUrl!)}" type="${segment.mediaUrl!.startsWith('data:video/webm') ? 'video/webm' : 'video/mp4'}">
+                    <source src="${segment.mediaUrl}" type="${segment.mediaUrl.startsWith('data:video/webm') ? 'video/webm' : 'video/mp4'}">
                     Your browser does not support the video tag.
                 </video>` :
                             ''
                     }
-            <h2>${escapeHtml(segment.title)}</h2>
-            <p>${escapeHtml(segment.content)}</p>
+            <h2>${segment.title}</h2>
+            <p>${segment.content}</p>
         </div>
         `).join('')}
         
@@ -1027,9 +956,9 @@ const VideoObituaryPage = () => {
         </div>
     </div>
     
-    ${videoObituary.backgroundMusic && isSafeMediaUrl(videoObituary.backgroundMusic) ? `
+    ${videoObituary.backgroundMusic ? `
     <audio id="bgMusic" loop>
-        <source src="${escapeHtml(videoObituary.backgroundMusic)}" type="audio/mpeg">
+        <source src="${videoObituary.backgroundMusic}" type="audio/mpeg">
     </audio>
     ` : ''}
     
@@ -1071,7 +1000,7 @@ const VideoObituaryPage = () => {
         function play() {
             isPlaying = true;
             playBtn.textContent = '⏸ Pause';
-            if (bgMusic) bgMusic.play().catch(e => console.error('Audio play failed:', e));
+            if (bgMusic) bgMusic.play().catch(e => console.log('Audio play failed:', e));
             
             const duration = segments[currentSegment].dataset.duration * 1000;
             timer = setTimeout(() => {
@@ -1142,6 +1071,7 @@ const VideoObituaryPage = () => {
         });
         
         // Show instructions on load
+        console.log('Video Controls: Space=Play/Pause, Arrows=Navigate, F=Fullscreen');
     </script>
 </body>
 </html>`;
@@ -1151,7 +1081,7 @@ const VideoObituaryPage = () => {
             const url = URL.createObjectURL(blob);
             const link = document.createElement('a');
             link.href = url;
-            link.download = `${videoObituary.title.replace(/[^a-zA-Z0-9\s-]/g, '').replace(/\s+/g, '-').toLowerCase()}-memorial.html`;
+            link.download = `${videoObituary.title.replace(/\s+/g, '-').toLowerCase()}-memorial.html`;
             link.click();
             URL.revokeObjectURL(url);
 
@@ -1662,7 +1592,6 @@ const VideoObituaryPage = () => {
                                                 <button
                                                     onClick={() => {
                                                         setRecordedVideoUrl(null);
-                                                        recordedVideoUrlRef.current = null;
                                                         chunksRef.current = [];
                                                     }}
                                                     className="flex items-center gap-2 px-4 py-2 bg-white text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 transition-all duration-200"

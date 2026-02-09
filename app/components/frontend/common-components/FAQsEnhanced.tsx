@@ -324,6 +324,7 @@ const FAQsEnhanced = ({ data }: any) => {
 
   const handleHelpful = (id: string, helpful: boolean) => {
     // In a real app, this would update the backend
+    console.log(`FAQ ${id} marked as ${helpful ? 'helpful' : 'not helpful'}`);
   };
 
   useEffect(() => {

@@ -357,6 +357,8 @@ const HomeContent = () => {
     setPopupType(null)
   }, [selectedMediaId, popupType])
 
+  console.log(formData)
+
   // Helper to get the value for an input field from formData
   const getFieldValue = (id: string): string => {
     const [sectionNum, ...fieldParts] = id.split('-')

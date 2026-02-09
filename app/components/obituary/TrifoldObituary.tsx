@@ -20,9 +20,12 @@ export default function TriFoldObituary({ data, loading, isPublic = false }: any
   }, [isPublic]);
 
   // Generate the proper URL for QR code
+  console.log('TrifoldObituary data:', data);
   const qrCodeUrl = data?.publicSlug && data?.type 
     ? urlService.getObituaryUrl(data.publicSlug, data.type)
     : `${typeof window !== 'undefined' ? window.location.origin : ''}/memorial/${data?._id || 'preview'}`;
+  console.log('Generated QR URL:', qrCodeUrl);
+
   const fetchSubscription = async () => {
     try {
       const sub = await packageServiceInstance.getCurrentSubscription();

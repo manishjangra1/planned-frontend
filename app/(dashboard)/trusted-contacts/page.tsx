@@ -140,6 +140,7 @@ const Page = () => {
 
     const result = contactsSchema.safeParse(contacts);
     if (!result.success) {
+      console.log('Validation errors:', result.error.format());
       const formattedErrors: any = {};
       result.error.issues.forEach((issue) => {
         formattedErrors[issue.path[0]] = issue.message;
@@ -242,6 +243,7 @@ const Page = () => {
       const response = await appServiceInstance.getTrustedContacts();
 
       if (response?.status === 200) {
+        console.log("Trusted contacts response:", response.data.data);
         const contacts = response?.data?.data?.trustedContacts || [];
 
         // Validate each contact has an ID before setting state
@@ -276,6 +278,8 @@ const Page = () => {
 
   const hanldeDeleteConfirm = async () => {
     setLoading(true);
+    console.log("Attempting to delete contact with ID:", selectedContactId);
+
     if (!selectedContactId) {
       console.error("No contact ID selected for deletion");
       setLoading(false);
@@ -383,6 +387,8 @@ const Page = () => {
     const matchesFilter = selectedFilter === 'all' || normalizedStatus === selectedFilter;
     return matchesSearch && matchesFilter;
   });
+
+
 
   return (
 

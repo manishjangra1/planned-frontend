@@ -41,6 +41,9 @@ const GalleryDialog: React.FC<GalleryDialogProps> = ({
   // Debug logging
   React.useEffect(() => {
     if (isOpen) {
+      console.log('GalleryDialog - allImages:', allImages);
+      console.log('GalleryDialog - allImages length:', allImages?.length);
+      console.log('GalleryDialog - isBannerSelection:', isBannerSelection);
     }
   }, [isOpen, allImages, isBannerSelection]);
 

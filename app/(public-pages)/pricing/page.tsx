@@ -13,6 +13,9 @@ const PricingPage = () => {
   const [loading, setLoading] = useState(true);
   const router = useRouter();
 
+  console.log(`Packages data in public page:`, packagesData);
+  
+  
   const fetchPackages = async () => {
     try {
       const response = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/packages`);
@@ -162,6 +165,7 @@ const PricingPage = () => {
 
     return missing;
   };
+
 
   if (loading) {
     return (

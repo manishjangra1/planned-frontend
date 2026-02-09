@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useCallback, useEffect, useRef } from 'react';
+import React, { useState, useCallback } from 'react';
 import Image from 'next/image';
 import { CustomTemplateData, TemplateElement, PanelConfig } from '@/app/components/admin/TemplateBuilder/types';
 import { getSectionFieldOrder } from '@/app/utils/trifoldFieldOrder';
@@ -116,6 +116,7 @@ interface EditableCustomTemplateProps {
   onMoveElement?: (panelKey: string, elementId: string, x: number, y: number) => void;
   onResizeElement?: (panelKey: string, elementId: string, width: number, height: number, x?: number, y?: number) => void;
   onDeleteElement?: (panelKey: string, elementId: string) => void;
+  onAddGraphic?: (graphic: any, location: { page: 'outside' | 'inside', section: 'left' | 'center' | 'right' }, position?: { x: number, y: number }) => void;
 }
 
 type ImageFrameType = 'square' | 'rectangle' | 'oval' | 'circle';
@@ -297,22 +298,6 @@ const DraggableElement = ({
   template: CustomTemplateData;
   props: EditableCustomTemplateProps;
 }) => {
-  // Refs to track active resize listeners for cleanup on unmount
-  const resizeMoveRef = useRef<((e: PointerEvent) => void) | null>(null);
-  const resizeUpRef = useRef<(() => void) | null>(null);
-
-  // Cleanup resize listeners on unmount to prevent memory leaks
-  useEffect(() => {
-    return () => {
-      if (resizeMoveRef.current) {
-        window.removeEventListener('pointermove', resizeMoveRef.current);
-      }
-      if (resizeUpRef.current) {
-        window.removeEventListener('pointerup', resizeUpRef.current);
-      }
-    };
-  }, []);
-
   const contentPath = mapElementToContentPath(element, panelKey);
   const imagePath = mapElementToImagePath(element, panelKey);
   const fieldPath = contentPath || imagePath || `element.${element.id}`;
@@ -386,19 +371,11 @@ const DraggableElement = ({
                 // Scale is rendered width / logic width
                 const scale = parentRect ? parentRect.width / startWidth : 1;
                 
-                // Remove any previously active resize listeners
-                if (resizeMoveRef.current) {
-                  window.removeEventListener('pointermove', resizeMoveRef.current);
-                }
-                if (resizeUpRef.current) {
-                  window.removeEventListener('pointerup', resizeUpRef.current);
-                }
-
                 const handleMouseMove = (moveEvent: PointerEvent) => {
                   moveEvent.preventDefault();
                   const deltaX = (moveEvent.clientX - startX) / scale;
                   const deltaY = (moveEvent.clientY - startY) / scale;
-
+                  
                   let newWidth = startWidth;
                   let newHeight = startHeight;
                   let newX = startLeft;
@@ -425,201 +402,22 @@ const DraggableElement = ({
                     newHeight = startHeight - validDelta;
                     newY = startTop + validDelta;
                   }
-
+                  
                   // Call resize handler (which now handles x/y updates too)
                   props.onResizeElement?.(panelKey, element.id, newWidth, newHeight, newX, newY);
                 };
-
+                
                 const handleMouseUp = () => {
                   window.removeEventListener('pointermove', handleMouseMove);
                   window.removeEventListener('pointerup', handleMouseUp);
-                  resizeMoveRef.current = null;
-                  resizeUpRef.current = null;
                 };
-
-                // Store refs so cleanup can remove them on unmount
-                resizeMoveRef.current = handleMouseMove;
-                resizeUpRef.current = handleMouseUp;
-
+                
                 window.addEventListener('pointermove', handleMouseMove);
                 window.addEventListener('pointerup', handleMouseUp);
               }}
             />
           ))}
         </>
-      )}
-    </div>
-  );
-};
-
-/**
- * Editable Image Element Component
- * Extracted to its own component so that React hooks (useState) are called
- * at the top level of a component, satisfying the Rules of Hooks.
- */
-const EditableImageElement = ({
-  element,
-  content,
-  panelKey,
-  props,
-  elementStyle,
-  fieldPath,
-  imagePath,
-  isFocused,
-}: {
-  element: TemplateElement;
-  content: TrifoldContent;
-  panelKey: string;
-  props: EditableCustomTemplateProps;
-  elementStyle: React.CSSProperties;
-  fieldPath: string;
-  imagePath: string | null;
-  isFocused: boolean;
-}) => {
-  const [isDragging, setIsDragging] = React.useState(false);
-
-  const imageUrl = getElementImageUrl(element, content, panelKey);
-  const elementStyles = element.styles || {};
-
-  // Is this a static graphic from admin?
-  // Graphics are identified by having 'content' set to a path and no user-assigned data override
-  const isGraphic = !!element.content && (element.content.startsWith('/') || element.content.startsWith('http'));
-  const frameStyle = !isGraphic ? getFrameClipStyle(props.imageFrame || 'rectangle') : {};
-
-  const handleDrop = async (e: React.DragEvent) => {
-    if (isGraphic) return;
-    e.preventDefault();
-    setIsDragging(false);
-
-    const file = e.dataTransfer.files[0];
-    if (file && file.type.startsWith('image/')) {
-      // Create a temporary URL for immediate preview and handle upload
-      const reader = new FileReader();
-      reader.onload = (uploadEvent) => {
-        const base64 = uploadEvent.target?.result as string;
-        if (imagePath && props.onContentChange) {
-          props.onContentChange(imagePath, base64);
-        }
-      };
-      reader.readAsDataURL(file);
-    }
-  };
-
-  return (
-    <div
-      key={element.id}
-      style={elementStyle}
-      className={`group transition-all h-full w-full ${isGraphic ? '' : 'cursor-pointer'} ${!isGraphic && isDragging ? 'ring-4 ring-blue-400 ring-offset-2 scale-[1.02]' : ''}`}
-      onClick={(e) => {
-        e.stopPropagation(); // Prevent ensuring parent click
-        props.onFieldFocus?.(fieldPath); // Select the field
-
-        if (isGraphic) return;
-        // Fix: Ensure clicking an image always opens the gallery even if mapping is loose
-        const effectivePath = imagePath || `customImages.${element.id}`;
-        if (props.onImageClick) {
-          props.onImageClick(effectivePath);
-        }
-      }}
-      onFocus={() => props.onFieldFocus?.(fieldPath)}
-      onDragOver={(e) => {
-        if (isGraphic) return;
-        e.preventDefault();
-        setIsDragging(true);
-      }}
-      onDragLeave={() => setIsDragging(false)}
-      onDrop={handleDrop}
-    >
-      {imageUrl ? (
-        <div
-          className="w-full h-full relative group"
-          style={{
-            border: elementStyles.border || (isGraphic ? 'none' : '2px solid #E5E7EB'),
-            backgroundColor: elementStyles.backgroundColor || (isGraphic ? 'transparent' : '#F3F4F6'),
-            overflow: 'hidden',
-            minHeight: '100%',
-            // Apply frame styles for photos, or element styles for graphics
-            ...(isGraphic ? {
-              borderRadius: elementStyles.borderRadius,
-            } : frameStyle),
-          }}
-        >
-          {imageUrl.startsWith('/') || imageUrl.startsWith('http') || imageUrl.startsWith('data:') ? (
-             <Image
-               src={imageUrl}
-               alt={element.label || 'Image'}
-               fill
-               className={`transition-transform ${isGraphic ? 'object-contain' : 'object-cover group-hover:scale-105'}`}
-               style={{
-                 maskImage: elementStyles.maskImage,
-                 WebkitMaskImage: elementStyles.WebkitMaskImage,
-                 maskSize: elementStyles.maskSize,
-                 WebkitMaskSize: elementStyles.WebkitMaskSize,
-                 maskRepeat: elementStyles.maskRepeat,
-                 WebkitMaskRepeat: elementStyles.WebkitMaskRepeat,
-                 maskPosition: elementStyles.maskPosition,
-                 WebkitMaskPosition: elementStyles.WebkitMaskPosition,
-               }}
-             />
-          ) : null}
-          {!props.readOnly && !isGraphic && (
-            <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex flex-col items-center justify-center opacity-0 group-hover:opacity-100">
-              <div className="bg-white/90 p-2 rounded-full shadow-lg mb-2">
-                <svg className="w-5 h-5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                </svg>
-              </div>
-              <span className="text-white text-[10px] font-bold uppercase tracking-wider bg-blue-600/80 px-2 py-0.5 rounded">Click or Drop Image</span>
-            </div>
-          )}
-        </div>
-      ) : (
-        <div
-          className={`w-full h-full border-2 border-dashed rounded flex flex-col items-center justify-center transition-all ${isDragging ? 'border-blue-500 bg-blue-50' : 'border-gray-300 bg-gray-50 hover:border-blue-400 hover:bg-white'}`}
-          style={{
-            border: elementStyles.border || (isGraphic ? 'none' : '2px dashed #D1D5DB'),
-            backgroundColor: elementStyles.backgroundColor || (isGraphic ? 'transparent' : '#F3F4F6'),
-            maskImage: elementStyles.maskImage,
-            WebkitMaskImage: elementStyles.WebkitMaskImage,
-            maskSize: elementStyles.maskSize,
-            WebkitMaskSize: elementStyles.WebkitMaskSize,
-            maskRepeat: elementStyles.maskRepeat,
-            WebkitMaskRepeat: elementStyles.WebkitMaskRepeat,
-            // Apply frame styles for photos, or element styles for graphics
-            ...(isGraphic ? {
-              borderRadius: elementStyles.borderRadius,
-            } : frameStyle),
-          }}
-        >
-          {!isGraphic && (
-            <>
-              <div className={`p-3 rounded-full mb-2 ${isDragging ? 'bg-blue-100 text-blue-600' : 'bg-gray-100 text-gray-400 group-hover:bg-blue-100 group-hover:text-blue-500'}`}>
-                <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-                </svg>
-              </div>
-              <span className="text-xs font-medium text-gray-500 group-hover:text-blue-600">
-                {isDragging ? 'Drop Image Here' : 'Click or Drop Image'}
-              </span>
-            </>
-          )}
-        </div>
-      )}
-
-      {/* Delete button on hover or focus */}
-      {!props.readOnly && props.onDeleteElement && (
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            props.onDeleteElement?.(panelKey, element.id);
-          }}
-          className={`absolute -top-10 right-0 bg-red-500 text-white p-2 rounded-full shadow-lg hover:bg-red-600 transition-all z-[1001]
-            ${isFocused ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}
-          `}
-          title="Delete this element"
-        >
-          <Trash2 className="w-5 h-5" />
-        </button>
       )}
     </div>
   );
@@ -639,12 +437,12 @@ const renderEditableElement = (
   const imagePath = mapElementToImagePath(element, panelKey);
   const fieldPath = contentPath || imagePath || `element.${element.id}`;
   const isFocused = props.activeField === fieldPath;
-
+  
   // Ensure valid dimensions and styles
   const elementWidth = element.position?.width > 0 ? element.position.width : 100;
   const elementHeight = element.position?.height > 0 ? element.position.height : 40;
   const elementStyles = element.styles || {};
-
+  
   const elementStyle: React.CSSProperties = {
     width: '100%',
     height: '100%',
@@ -656,7 +454,7 @@ const renderEditableElement = (
 
   // Get formatting for this field
   const fieldFormatting = props.formatting?.[fieldPath] || {};
-
+  
   // Merge element styles with formatting
   const finalStyles: React.CSSProperties = {
     fontSize: fieldFormatting.fontSize || elementStyles.fontSize || '16px',
@@ -679,7 +477,7 @@ const renderEditableElement = (
 
   if (element.type === 'text') {
     const textContent = getElementContent(element, content, panelKey);
-
+    
     return (
       <div
         key={element.id}
@@ -709,7 +507,7 @@ const renderEditableElement = (
           }}
           className={`w-full h-full overflow-hidden whitespace-pre-wrap flex flex-col justify-center outline-none transition-all rounded ${props.activeField === fieldPath ? 'z-50' : ''}`}
         />
-
+        
         {/* Delete button on hover or focus */}
         {!props.readOnly && props.onDeleteElement && (
           <button
@@ -730,17 +528,150 @@ const renderEditableElement = (
   }
 
   if (element.type === 'image') {
+    const imageUrl = getElementImageUrl(element, content, panelKey);
+    const [isDragging, setIsDragging] = React.useState(false);
+
+    // Is this a static graphic from admin? 
+    // Graphics are identified by having 'content' set to a path and no user-assigned data override
+    const isGraphic = !!element.content && (element.content.startsWith('/') || element.content.startsWith('http'));
+    const frameStyle = !isGraphic ? getFrameClipStyle(props.imageFrame || 'rectangle') : {};
+
+    const handleDrop = async (e: React.DragEvent) => {
+      if (isGraphic) return;
+      e.preventDefault();
+      setIsDragging(false);
+      
+      const file = e.dataTransfer.files[0];
+      if (file && file.type.startsWith('image/')) {
+        // Create a temporary URL for immediate preview and handle upload
+        const reader = new FileReader();
+        reader.onload = (uploadEvent) => {
+          const base64 = uploadEvent.target?.result as string;
+          if (imagePath && props.onContentChange) {
+            props.onContentChange(imagePath, base64);
+          }
+        };
+        reader.readAsDataURL(file);
+      }
+    };
+    
     return (
-      <EditableImageElement
-        element={element}
-        content={content}
-        panelKey={panelKey}
-        props={props}
-        elementStyle={elementStyle}
-        fieldPath={fieldPath}
-        imagePath={imagePath}
-        isFocused={isFocused}
-      />
+      <div
+        key={element.id}
+        style={elementStyle}
+        className={`group transition-all h-full w-full ${isGraphic ? '' : 'cursor-pointer'} ${!isGraphic && isDragging ? 'ring-4 ring-blue-400 ring-offset-2 scale-[1.02]' : ''}`}
+        onClick={(e) => {
+          e.stopPropagation(); // Prevent ensuring parent click
+          props.onFieldFocus?.(fieldPath); // Select the field
+          
+          if (isGraphic) return;
+          // Fix: Ensure clicking an image always opens the gallery even if mapping is loose
+          const effectivePath = imagePath || `customImages.${element.id}`;
+          if (props.onImageClick) {
+            props.onImageClick(effectivePath);
+          }
+        }}
+        onFocus={() => props.onFieldFocus?.(fieldPath)}
+        onDragOver={(e) => { 
+          if (isGraphic) return;
+          e.preventDefault(); 
+          setIsDragging(true); 
+        }}
+        onDragLeave={() => setIsDragging(false)}
+        onDrop={handleDrop}
+      >
+        {imageUrl ? (
+          <div
+            className="w-full h-full relative group"
+            style={{
+              border: elementStyles.border || (isGraphic ? 'none' : '2px solid #E5E7EB'),
+              backgroundColor: elementStyles.backgroundColor || (isGraphic ? 'transparent' : '#F3F4F6'),
+              overflow: 'hidden',
+              minHeight: '100%',
+              // Apply frame styles for photos, or element styles for graphics
+              ...(isGraphic ? {
+                borderRadius: elementStyles.borderRadius,
+              } : frameStyle),
+            }}
+          >
+            {imageUrl.startsWith('/') || imageUrl.startsWith('http') || imageUrl.startsWith('data:') ? (
+               <Image
+                 src={imageUrl}
+                 alt={element.label || 'Image'}
+                 fill
+                 className={`transition-transform ${isGraphic ? 'object-contain' : 'object-cover group-hover:scale-105'}`}
+                 style={{
+                   maskImage: elementStyles.maskImage,
+                   WebkitMaskImage: elementStyles.WebkitMaskImage,
+                   maskSize: elementStyles.maskSize,
+                   WebkitMaskSize: elementStyles.WebkitMaskSize,
+                   maskRepeat: elementStyles.maskRepeat,
+                   WebkitMaskRepeat: elementStyles.WebkitMaskRepeat,
+                   maskPosition: elementStyles.maskPosition,
+                   WebkitMaskPosition: elementStyles.WebkitMaskPosition,
+                 }}
+               />
+            ) : null}
+            {!props.readOnly && !isGraphic && (
+              <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex flex-col items-center justify-center opacity-0 group-hover:opacity-100">
+                <div className="bg-white/90 p-2 rounded-full shadow-lg mb-2">
+                  <svg className="w-5 h-5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                  </svg>
+                </div>
+                <span className="text-white text-[10px] font-bold uppercase tracking-wider bg-blue-600/80 px-2 py-0.5 rounded">Click or Drop Image</span>
+              </div>
+            )}
+          </div>
+        ) : (
+          <div
+            className={`w-full h-full border-2 border-dashed rounded flex flex-col items-center justify-center transition-all ${isDragging ? 'border-blue-500 bg-blue-50' : 'border-gray-300 bg-gray-50 hover:border-blue-400 hover:bg-white'}`}
+            style={{
+              border: elementStyles.border || (isGraphic ? 'none' : '2px dashed #D1D5DB'),
+              backgroundColor: elementStyles.backgroundColor || (isGraphic ? 'transparent' : '#F3F4F6'),
+              maskImage: elementStyles.maskImage,
+              WebkitMaskImage: elementStyles.WebkitMaskImage,
+              maskSize: elementStyles.maskSize,
+              WebkitMaskSize: elementStyles.WebkitMaskSize,
+              maskRepeat: elementStyles.maskRepeat,
+              WebkitMaskRepeat: elementStyles.WebkitMaskRepeat,
+              // Apply frame styles for photos, or element styles for graphics
+              ...(isGraphic ? {
+                borderRadius: elementStyles.borderRadius,
+              } : frameStyle),
+            }}
+          >
+            {!isGraphic && (
+              <>
+                <div className={`p-3 rounded-full mb-2 ${isDragging ? 'bg-blue-100 text-blue-600' : 'bg-gray-100 text-gray-400 group-hover:bg-blue-100 group-hover:text-blue-500'}`}>
+                  <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                  </svg>
+                </div>
+                <span className="text-xs font-medium text-gray-500 group-hover:text-blue-600">
+                  {isDragging ? 'Drop Image Here' : 'Click or Drop Image'}
+                </span>
+              </>
+            )}
+          </div>
+        )}
+
+        {/* Delete button on hover or focus */}
+        {!props.readOnly && props.onDeleteElement && (
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              props.onDeleteElement?.(panelKey, element.id);
+            }}
+            className={`absolute -top-10 right-0 bg-red-500 text-white p-2 rounded-full shadow-lg hover:bg-red-600 transition-all z-[1001]
+              ${isFocused ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}
+            `}
+            title="Delete this element"
+          >
+            <Trash2 className="w-5 h-5" />
+          </button>
+        )}
+      </div>
     );
   }
 
@@ -891,6 +822,7 @@ const renderEditablePanel = (
       normalizedPanel
     });
   } else {
+    console.log(`✅ [RENDERER] Panel "${panelKey}" has ${sortedElements.length} elements`);
   }
   
   const panelStyle: React.CSSProperties = {
@@ -904,6 +836,13 @@ const renderEditablePanel = (
   };
 
   // Debug logging for styles
+  console.log(`🎨 [PANEL_STYLE] ${panelKey}:`, {
+    sectionBackgroundColor: normalizedPanel.styles?.backgroundColor,
+    sectionBackground: normalizedPanel.styles?.background,
+    propsBackgroundColor: props.backgroundColor,
+    templateGlobalBackground: template.colorScheme.background
+  });
+
   if (normalizedPanel.styles?.background) {
     panelStyle.background = normalizedPanel.styles.background;
   } else if (normalizedPanel.styles?.backgroundColor && normalizedPanel.styles.backgroundColor !== 'transparent') {
@@ -917,6 +856,50 @@ const renderEditablePanel = (
       key={panelKey}
       style={panelStyle}
       className="custom-panel-container"
+      onDragOver={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+      }}
+      onDrop={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        
+        try {
+          const data = JSON.parse(e.dataTransfer.getData('application/json'));
+          if (data && data.type === 'graphic') {
+             const rect = e.currentTarget.getBoundingClientRect();
+             const relativeX = e.clientX - rect.left;
+             const relativeY = e.clientY - rect.top;
+             
+             // Convert to coordinates (assuming 100x100 graphic size centered)
+             // But handleAddGraphic in page.tsx expects relative coords if we want it to be smart?
+             // Actually, page.tsx just sets x=50, y=50 hardcoded right now.
+             // We want to pass this exact position back.
+             
+             if (props.onAddGraphic) {
+                 // Determine page and section for onAddGraphic structure
+                 let page: 'outside' | 'inside' = 'outside';
+                 let section: 'left' | 'center' | 'right' = 'center';
+                 
+                 // Map panelKey to simplistic page/section for the existing handler signature
+                 // Must match visual order: Back | Order | Front (Outside) and Obit | Ack | Poem (Inside)
+                 switch (panelKey) {
+                    case 'backCover': page = 'outside'; section = 'left'; break;
+                    case 'orderOfService': page = 'outside'; section = 'center'; break;
+                    case 'frontCover': page = 'outside'; section = 'right'; break;
+                    
+                    case 'obituary': page = 'inside'; section = 'left'; break;
+                    case 'familyAcknowledgments': page = 'inside'; section = 'center'; break;
+                    case 'poemScripture': page = 'inside'; section = 'right'; break;
+                 }
+
+                 props.onAddGraphic(data.graphic, { page, section }, { x: relativeX, y: relativeY });
+             }
+          }
+        } catch (err) {
+          console.error("Failed to parse drop data", err);
+        }
+      }}
     >
       <div className="relative w-full h-full" style={{ padding: normalizedPanel.styles?.padding || '24px' }}>
         {sortedElements && sortedElements.length > 0 ? (
@@ -938,8 +921,8 @@ const renderEditablePanel = (
             ))}
           </DndContext>
         ) : (
-          <div className="flex items-center justify-center h-full text-gray-400 text-sm">
-            No elements in this panel
+          <div className="flex items-center justify-center h-full text-gray-400 text-sm pointer-events-none">
+            Drop elements here
           </div>
         )}
       </div>
@@ -973,6 +956,7 @@ const EditableCustomTemplate: React.FC<EditableCustomTemplateProps> = ({
   onMoveElement,
   onResizeElement, // Added to props
   onDeleteElement,
+  onAddGraphic,
 }) => {
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -1053,6 +1037,7 @@ const EditableCustomTemplate: React.FC<EditableCustomTemplateProps> = ({
     sensors,
     onDragEnd: handleDragEnd,
     onDeleteElement,
+    onAddGraphic,
   };
 
   // Determine which panels to show
@@ -1061,14 +1046,15 @@ const EditableCustomTemplate: React.FC<EditableCustomTemplateProps> = ({
 
   return (
     <div className="flex flex-col items-center gap-12 py-10 w-full overflow-visible z-[1]">
-      {/* Page 1: Outside panels (3 upper) - always rendered for PDF capture */}
-        <div className="flex flex-col items-center gap-4" style={!showOutside ? { position: 'absolute', left: '-9999px', pointerEvents: 'none' } : undefined}>
+      {/* Page 1: Outside panels (3 upper) */}
+      {showOutside && (
+        <div className="flex flex-col items-center gap-4">
           <div className="text-xs font-bold text-gray-400 uppercase tracking-[0.2em]">Outside Panels (Back, Middle, Front)</div>
-          <div
-            className="flex shadow-[0_20px_60px_-15px_rgba(0,0,0,0.3)] bg-white overflow-visible trifold-page-container trifold-outside-panel"
-            style={{
-              width: `${PANEL_WIDTH * 3}px`,
-              height: `${PANEL_HEIGHT}px`,
+          <div 
+            className="flex shadow-[0_20px_60px_-15px_rgba(0,0,0,0.3)] bg-white overflow-visible trifold-page-container trifold-outside-panel" 
+            style={{ 
+              width: `${PANEL_WIDTH * 3}px`, 
+              height: `${PANEL_HEIGHT}px`, 
               minWidth: `${PANEL_WIDTH * 3}px`,
               transition: 'all 0.3s ease'
             }}
@@ -1078,15 +1064,17 @@ const EditableCustomTemplate: React.FC<EditableCustomTemplateProps> = ({
             {renderEditablePanel('frontCover', template.panels.frontCover, template, content, sharedProps)}
           </div>
         </div>
+      )}
 
-      {/* Page 2: Inside panels (3 lower) - always rendered for PDF capture */}
-        <div className="flex flex-col items-center gap-4" style={!showInside ? { position: 'absolute', left: '-9999px', pointerEvents: 'none' } : undefined}>
+      {/* Page 2: Inside panels (3 lower) */}
+      {showInside && (
+        <div className="flex flex-col items-center gap-4">
           <div className="text-xs font-bold text-gray-400 uppercase tracking-[0.2em]">Inside Panels (Left, Center, Right)</div>
-          <div
-            className="flex shadow-[0_20px_60px_-15px_rgba(0,0,0,0.3)] bg-white overflow-visible trifold-page-container trifold-inside-panel"
-            style={{
-              width: `${PANEL_WIDTH * 3}px`,
-              height: `${PANEL_HEIGHT}px`,
+          <div 
+            className="flex shadow-[0_20px_60px_-15px_rgba(0,0,0,0.3)] bg-white overflow-visible trifold-page-container trifold-inside-panel" 
+            style={{ 
+              width: `${PANEL_WIDTH * 3}px`, 
+              height: `${PANEL_HEIGHT}px`, 
               minWidth: `${PANEL_WIDTH * 3}px`,
               transition: 'all 0.3s ease'
             }}
@@ -1096,6 +1084,7 @@ const EditableCustomTemplate: React.FC<EditableCustomTemplateProps> = ({
             {renderEditablePanel('poemScripture', template.panels.poemScripture, template, content, sharedProps)}
           </div>
         </div>
+      )}
     </div>
   );
 };

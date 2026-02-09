@@ -18,6 +18,7 @@ const Page = () => {
                 setObituaryData(response.data.data.obituaries);
             }
         } catch (err) {
+            console.log(err);
         } finally {
             setLoading(false);
         }

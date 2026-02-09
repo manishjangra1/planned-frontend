@@ -9,6 +9,7 @@ import Cookies from "js-cookie";
 import appServiceInstance from "@/app/services/AppServices";
 import { clearAuthData, getSidebarItemsByRole, handleRouteRedirection, getDefaultRouteForRole } from "../helper/sidebar.helper";
 
+
 export const useSidebar = (setShowLogoutDialog: (show: boolean) => void) => {
   const dispatch = useAppDispatch();
   const router = useRouter();
@@ -81,6 +82,8 @@ export const useSidebar = (setShowLogoutDialog: (show: boolean) => void) => {
 
   // Get display items based on role and plan
   const displayItems = useMemo(() => {
+    console.log("User plan:", userPlan);
+    console.log("Has active plan:", hasActivePlan);
     const userRoleStr = typeof userInfo?.role === 'string' ? userInfo?.role : userInfo?.role?.name;
 
     // Combine role-based permissions and direct user permissions
@@ -165,6 +168,7 @@ export const useSidebar = (setShowLogoutDialog: (show: boolean) => void) => {
     }
   }, [updateState]);
 
+
   // Handle subsection click
   const handleSubSectionClick = useCallback((subItem: any) => {
     updateState({ activeSubSection: subItem.id });
@@ -189,6 +193,7 @@ export const useSidebar = (setShowLogoutDialog: (show: boolean) => void) => {
     const normalizedRole = currentUserRole?.toLowerCase();
 
     if (normalizedRole === "legacy_creator" && !hasActivePlan && !isAlwaysAccessible) {
+      console.log("Redirecting to plans - no active plan");
       if (process.env.NODE_ENV !== 'development') {
         router.push('/plans');
         toast.info('Please upgrade your plan to access this feature.');
@@ -231,6 +236,7 @@ export const useSidebar = (setShowLogoutDialog: (show: boolean) => void) => {
 
     const syncUserData = async () => {
       try {
+        console.log("Checking for sub-admin data updates...");
         const response = await appServiceInstance.getUserInfo();
         if (response?.status === 200) {
           const latestData = response.data?.data;
@@ -250,6 +256,7 @@ export const useSidebar = (setShowLogoutDialog: (show: boolean) => void) => {
           };
 
           if (hasPermissionsChanged || hasNameChanged || hasEmailChanged) {
+            console.log("Sub-admin data changed, updating state");
             dispatch(setUserInfo(latestData));
 
             const nextRoleName = typeof latestData?.role === 'string' ? latestData.role : latestData?.role?.name;

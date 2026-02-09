@@ -21,10 +21,3 @@ pnpm-debug.log*
 .env.local
 .env.development.local
 .env.test.local
-.env*.backup
-*.backup
-
-# Playwright
-.playwright-mcp
-playwright-report
-test-results

@@ -7,20 +7,13 @@ import { toast } from 'sonner';
 import QRCode from 'react-qr-code';
 import { urlService } from '@/app/utils/urlService';
 
-function escapeHtml(str: string): string {
-    if (!str) return '';
-    return str
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
-}
-
 export default function EnhancedBooklet({ data, loading }: any) {
     const printRef = useRef<HTMLDivElement>(null);
     const contentRef = useRef<HTMLDivElement>(null);
     const [pageSize, setPageSize] = useState<'A4' | 'A5'>('A4');
+
+    console.log(`Data:`, data);
+    
 
     // Generate unique memorial URL based on public slug
     const generateMemorialUrl = () => {
@@ -58,7 +51,7 @@ export default function EnhancedBooklet({ data, loading }: any) {
             <!DOCTYPE html>
             <html>
             <head>
-                <title>${escapeHtml(data?.content?.section1?.name || 'Memorial')} - Booklet</title>
+                <title>${data?.content?.section1?.name || 'Memorial'} - Booklet</title>
                 <style>
                     @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Open+Sans:wght@300;400;600&display=swap');
                     

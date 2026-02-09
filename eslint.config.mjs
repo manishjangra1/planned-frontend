@@ -21,7 +21,6 @@ const eslintConfig = [
       "react/no-unescaped-entities": "warn",  // Change unescaped entities from error to warning
       "jsx-a11y/alt-text": "warn",  // Change alt text from error to warning
       "@next/next/no-img-element": "warn",  // Change img element from error to warning
-      "no-console": ["warn", { "allow": ["warn", "error"] }],  // Warn on console.log/info/debug, allow warn/error
     }
   }
 ];

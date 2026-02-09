@@ -54,7 +54,10 @@ const SupportTicketDialog: React.FC<SupportTicketDialogProps> = ({
         description: formData.description,
       };
 
+      console.log('Submitting support ticket with payload:', payload);
       const response = await appServiceInstance.submitSupportTicket(payload);
+      console.log('Submit response:', response);
+      
       if (response.status === 200 || response.status === 201) {
         toast.success('Support ticket submitted successfully!');
         

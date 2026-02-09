@@ -13,6 +13,8 @@ const AudioCapture = ({ setOpenCaptureType, setCapturedFile }: CaptureMediaTypes
     const audioRef = useRef<HTMLAudioElement>(null);
     const chunksRef = useRef<Blob[]>([]);
 
+    console.log(stream,isPlaying);
+
     const startRecording = useCallback(async () => {
         try {
             const mediaStream = await navigator.mediaDevices.getUserMedia({
@@ -132,6 +134,9 @@ const AudioCapture = ({ setOpenCaptureType, setCapturedFile }: CaptureMediaTypes
                                 </Button>
                             )}
 
+
+
+
                             {recordedAudio && (
                                 <Button
                                     onClick={newRecording}
@@ -173,6 +178,7 @@ const AudioCapture = ({ setOpenCaptureType, setCapturedFile }: CaptureMediaTypes
                                             type: 'audio/webm',
                                         });
                                         setCapturedFile(file);
+                                        console.log('Captured file set:', file);
                                     }
                                     setOpenCaptureType('');
                                 }}

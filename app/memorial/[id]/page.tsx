@@ -286,6 +286,7 @@ export default function MemorialPage() {
                         }
                     }
                 } catch {
+                    console.log('Not user\'s own obituary');
                 }
                 
                 // If both fail, show appropriate error
@@ -309,6 +310,7 @@ export default function MemorialPage() {
                         }
                     }
                 } catch {
+                    console.log('Failed to fetch user obituaries');
                 }
                 setError('Memorial not found. Please ensure it is saved and published.');
             } finally {

@@ -128,6 +128,7 @@ const mapElementToContent = (element: TemplateElement, content: TrifoldContent, 
           return String(item);
         }).join('\n');
         if (result) {
+          console.log('🟢 [RENDERER] Mapped array content:', contentPath, '->', result);
           return result;
         }
       }
@@ -180,25 +181,34 @@ const mapElementToContent = (element: TemplateElement, content: TrifoldContent, 
           formattedContent = formattedContent.replace(/:\s*$/, '').trim();
 
           if (formattedContent && formattedContent !== originalContent) {
+            console.log('🟢 [RENDERER] Formatted content:', contentPath, originalContent, '->', formattedContent);
             return formattedContent;
           }
         }
 
         // If original content doesn't have placeholders or replacement didn't work, return the actual value
+        console.log('🟢 [RENDERER] Mapped content:', contentPath, '->', stringValue);
         return stringValue;
       }
     } else {
+      console.log('🟡 [RENDERER] No value found for path:', contentPath, 'element:', element.label);
     }
   } else {
+    console.log('🟡 [RENDERER] No contentPath found for element:', element.label, 'panel:', panelKey);
   }
 
   // Return original content if no match, but filter out placeholder patterns
-  // Only strip if the entire content is a placeholder like "[Full Name]" or "[Date of Birth]"
-  if (/^\[[\w\s]+\]$/.test(originalContent.trim())) {
+  // If content looks like a placeholder (e.g., "[Full Name]", "[Date]", etc.), return empty string
+  if (originalContent.match(/^\[.*\]$/)) {
+    return '';
+  }
+  // Also filter out common placeholder patterns
+  if (originalContent.match(/\[.*\]/)) {
     return '';
   }
   // If original content exists and doesn't look like a placeholder, use it
   if (originalContent && originalContent.trim()) {
+    console.log('🟢 [RENDERER] Using original content:', originalContent);
     return originalContent;
   }
   return '';
@@ -466,6 +476,14 @@ const renderPanel = (
               console.warn('⚠️ [RENDERER] Invalid element in panel:', panelKey, element);
               return null;
             }
+            console.log('🟢 [RENDERER] Rendering element:', {
+              id: element.id,
+              label: element.label,
+              type: element.type,
+              contentPath: element.contentPath,
+              content: element.content,
+              panel: panelKey
+            });
             return renderElement(element, content, panelKey, template);
           })
         ) : null}
@@ -485,6 +503,10 @@ const CustomTemplateRenderer: React.FC<CustomTemplateRendererProps> = ({
   backgroundColor,
 }) => {
   // Debug logging
+  console.log('🟢 [CUSTOM_RENDERER] Rendering template:', template.name);
+  console.log('🟢 [CUSTOM_RENDERER] Content received:', JSON.stringify(content, null, 2));
+  console.log('🟢 [CUSTOM_RENDERER] Template panels:', Object.keys(template.panels));
+
   // Apply background color override if provided
   const finalColorScheme = backgroundColor
     ? {

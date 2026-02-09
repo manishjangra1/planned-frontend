@@ -5,7 +5,10 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import appServiceInstance from '@/app/services/AppServices';
 import { usePageAccess } from '@/app/hooks/usePageAccess';
-import { Save, Eye, ArrowLeft, Layout, Plus, Trash2, FileText, Sparkles, BookOpen, X, ArrowRight, Undo2, Redo2, Maximize2, Minimize2 } from 'lucide-react';
+import { Save, Eye, ArrowLeft, Layout, Plus, Trash2, FileText, Sparkles, BookOpen, X, ArrowRight, Undo2, Redo2, Maximize2, Minimize2, HelpCircle } from 'lucide-react';
+import BookletWelcomeGuideWrapper from '@/app/components/obituary/BookletWelcomeGuide';
+import { BookletTipsProvider, useBookletTips } from '@/app/components/obituary/BookletTips';
+import BookletHelpPanel from '@/app/components/obituary/BookletHelpPanel';
 import { toast } from 'sonner';
 import EditableBookletTemplate, {
   BookletTemplateData,
@@ -52,6 +55,10 @@ const BookletObituaryPage = () => {
   const [isFullScreen, setIsFullScreen] = useState(false);
   const [canUndo, setCanUndo] = useState(false);
   const [canRedo, setCanRedo] = useState(false);
+  const [showHelpPanel, setShowHelpPanel] = useState(false);
+
+  // Tips bridge ref (to trigger tip events from outside the provider)
+  const tipsRef = useRef<{ triggerEvent: (e: any) => void } | null>(null);
 
   // Undo/Redo history management
   const historyRef = useRef<string[]>([]);
@@ -277,6 +284,9 @@ const BookletObituaryPage = () => {
       } else if (mod && e.key === 'p') {
         e.preventDefault();
         setShowPreview(true);
+      } else if (e.key === '?' || e.key === 'F1') {
+        e.preventDefault();
+        setShowHelpPanel((prev) => !prev);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -343,6 +353,7 @@ const BookletObituaryPage = () => {
 
       if (response?.status === 200 || response?.status === 201) {
         toast.success(obituaryId ? 'Booklet updated successfully!' : 'Booklet created successfully!');
+        tipsRef.current?.triggerEvent('first-save');
         if (!obituaryId && response?.data?.data?.obituary?._id) {
           setObituaryId(response.data.data.obituary._id);
           
@@ -448,6 +459,7 @@ const BookletObituaryPage = () => {
     setBookletData({ ...bookletData, pages: updatedPages });
     setSelectedElementId(newElement.id);
     toast.success('Element added');
+    tipsRef.current?.triggerEvent('first-edit');
   };
 
   // Handle graphic selection from library
@@ -488,6 +500,15 @@ const BookletObituaryPage = () => {
     toast.success(`Page size changed to ${size}`);
   };
 
+  // Bridge component to connect tips context to parent ref
+  function TipsBridge() {
+    const tips = useBookletTips();
+    useEffect(() => {
+      tipsRef.current = tips;
+    }, [tips]);
+    return null;
+  }
+
   if (isLoading) {
     return (
       <div className="w-full flex justify-center items-center mt-20">
@@ -511,6 +532,8 @@ const BookletObituaryPage = () => {
   }
 
   return (
+    <BookletTipsProvider>
+    <TipsBridge />
     <div className={`${isFullScreen ? 'fixed inset-0 z-[50] w-screen h-screen' : 'h-screen min-h-screen relative'} flex flex-col bg-gradient-to-b from-stone-50 to-stone-100/80 transition-all duration-300`}>
       {/* Header */}
       {!isFullScreen && (
@@ -531,11 +554,14 @@ const BookletObituaryPage = () => {
               </button>
               <div className="w-px h-4 bg-stone-200 mx-0.5" />
               <button onClick={() => setShowTemplateModal(true)} className="flex items-center justify-center w-7 h-7 rounded-md text-purple-600 hover:bg-purple-50 transition-all" title="Templates"><Layout className="w-3.5 h-3.5" /></button>
-              <button onClick={saveBooklet} disabled={isSaving} className={`flex items-center justify-center w-7 h-7 rounded-md transition-all ${isSaving ? 'text-stone-300 cursor-not-allowed' : 'bg-gradient-to-b from-amber-500 to-amber-600 text-white hover:from-amber-600 hover:to-amber-700 shadow-sm shadow-amber-200/50'}`} title={isSaving ? 'Saving...' : 'Save (Ctrl+S)'}>
+              <button data-tour="booklet-save" onClick={saveBooklet} disabled={isSaving} className={`flex items-center justify-center w-7 h-7 rounded-md transition-all ${isSaving ? 'text-stone-300 cursor-not-allowed' : 'bg-gradient-to-b from-amber-500 to-amber-600 text-white hover:from-amber-600 hover:to-amber-700 shadow-sm shadow-amber-200/50'}`} title={isSaving ? 'Saving...' : 'Save (Ctrl+S)'}>
                 {isSaving ? <div className="w-3.5 h-3.5 border-2 border-current border-t-transparent rounded-full animate-spin" /> : <Save className="w-3.5 h-3.5" />}
               </button>
               <button onClick={() => setShowPreview(true)} className="flex items-center justify-center w-7 h-7 rounded-md text-green-600 hover:bg-green-50 transition-all" title="Preview & Export (Ctrl+P)"><Eye className="w-3.5 h-3.5" /></button>
               <div className="w-px h-4 bg-stone-200 mx-0.5" />
+              <button onClick={() => setShowHelpPanel(true)} className="flex items-center justify-center w-7 h-7 rounded-md text-stone-500 hover:text-stone-700 hover:bg-stone-100 transition-all" title="Help (? or F1)">
+                <HelpCircle className="w-3.5 h-3.5" />
+              </button>
               <button onClick={() => setIsFullScreen(true)} className="flex items-center justify-center w-7 h-7 rounded-md text-stone-500 hover:text-stone-700 hover:bg-stone-100 transition-all" title="Fullscreen">
                 <Maximize2 className="w-3.5 h-3.5" />
               </button>
@@ -562,7 +588,7 @@ const BookletObituaryPage = () => {
       {/* Sidebar + Canvas flex layout */}
       <div className="flex flex-1 overflow-hidden">
         {/* Left: Sidebar Toolbar */}
-        <div className="shrink-0 z-40 h-full">
+        <div data-tour="booklet-toolbar" className="shrink-0 z-40 h-full">
           <BookletFloatingToolbar
             mode="sidebar"
             data={bookletData}
@@ -581,13 +607,15 @@ const BookletObituaryPage = () => {
 
         {/* Page Manager + Canvas */}
         <div className="flex-1 flex overflow-hidden">
+          <div data-tour="booklet-pages">
           <PageManager
             data={bookletData}
             onChange={setBookletData}
             currentPageIndex={currentPageIndex}
             onPageChange={setCurrentPageIndex}
           />
-          <div className="flex-1 overflow-hidden pb-20 md:pb-0">
+          </div>
+          <div data-tour="booklet-canvas" className="flex-1 overflow-hidden pb-20 md:pb-0">
             <EditableBookletTemplate
               data={bookletData}
               onChange={setBookletData}
@@ -814,7 +842,14 @@ const BookletObituaryPage = () => {
           </div>
         </div>
       )}
+
+      {/* Welcome Guide + Tour */}
+      <BookletWelcomeGuideWrapper />
+
+      {/* Help Panel */}
+      <BookletHelpPanel isOpen={showHelpPanel} onClose={() => setShowHelpPanel(false)} />
     </div>
+    </BookletTipsProvider>
   );
 };
 

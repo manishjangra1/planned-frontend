@@ -114,7 +114,7 @@ const CreatorProfileCard = ({ creator, allLoading }: any) => {
   const isPublished = creator?.isProfilePublished;
 
   return (
-    <div className="relative rounded-[15px] overflow-hidden shadow border border-gray-100 bg-white hover:shadow-3xl transition-all duration-500 group">
+    <div className="relative rounded-[15px] overflow-hidden shadow border border-gray-100 bg-white hover:shadow-3xl transition duration-500 group">
       {/* Background Image with Overlay */}
       <div className="relative w-full h-56 bg-gradient-to-br from-[#425586] via-[#7B68EE] to-[#425586]">
         {(() => {

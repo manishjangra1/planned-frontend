@@ -400,7 +400,7 @@ const Page = () => {
           <h2 className="text-[20px] sm:text-[24px] md:text-[30px] font-semibold text-gray-800 text-center sm:text-left">Add Trusted Contacts</h2>
           <button
             onClick={() => setGuidanceOpen(true)}
-            className="flex items-center justify-center gap-2 px-4 sm:px-6 py-2 sm:py-3 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-xl font-medium hover:scale-105 hover:[box-shadow:-1px_-1px_0_#000,0px_1px_0_#000,1px_0px_0_#000,-1px_3px_0_#000,0px_5px_0_#000] transition-all duration-300 shadow-lg cursor-pointer w-full sm:w-auto"
+            className="flex items-center justify-center gap-2 px-4 sm:px-6 py-2 sm:py-3 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-xl font-medium hover:scale-105 hover:[box-shadow:-1px_-1px_0_#000,0px_1px_0_#000,1px_0px_0_#000,-1px_3px_0_#000,0px_5px_0_#000] transition duration-300 shadow-lg cursor-pointer w-full sm:w-auto"
           >
             Add
             <Plus className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -416,7 +416,7 @@ const Page = () => {
               placeholder="Search contacts..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 sm:pl-10 pr-3 sm:pr-4 py-2.5 sm:py-3 bg-[#F8FAFC]/50 border border-gray-200 rounded-xl focus:outline-none transition-all text-sm sm:text-base"
+              className="w-full pl-9 sm:pl-10 pr-3 sm:pr-4 py-2.5 sm:py-3 bg-[#F8FAFC]/50 border border-gray-200 rounded-xl focus:outline-none transition text-sm sm:text-base"
             />
           </div>
           <div className="flex gap-2 w-full sm:w-auto">
@@ -438,7 +438,7 @@ const Page = () => {
           {filteredContacts.map((contact: any) => {
             const normalizedStatus = normalizeStatus(contact.status);
             return (
-              <div key={contact.id} className="bg-gradient-to-br from-white to-gray-50 border border-[#425586]/10 rounded-xl p-4 hover:shadow-lg hover:scale-[1.02] transition-all duration-300 group hover:border-[#4A90E2]/30">
+              <div key={contact.id} className="bg-gradient-to-br from-white to-gray-50 border border-[#425586]/10 rounded-xl p-4 hover:shadow-lg hover:scale-[1.02] transition duration-300 group hover:border-[#4A90E2]/30">
                 <div className="flex items-start justify-between mb-3">
                   <div className="flex items-center gap-3 flex-1 min-w-0">
                     <div className="w-12 h-12 bg-[#F8FAFC] rounded-full flex items-center justify-center flex-shrink-0">
@@ -497,7 +497,7 @@ const Page = () => {
                   )}
                   <button
                     onClick={() => handleDeleteContact(contact.id, contact.name)}
-                    className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-red-50 text-red-600 rounded-lg font-medium hover:bg-red-100 hover:shadow-md transition-all duration-300 text-xs cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-red-50 text-red-600 rounded-lg font-medium hover:bg-red-100 hover:shadow-md transition duration-300 text-xs cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                     disabled={loading}
                   >
                     <Trash2 className="w-3.5 h-3.5" />

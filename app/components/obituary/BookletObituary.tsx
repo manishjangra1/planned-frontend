@@ -879,7 +879,7 @@ const BookletObituary: React.FC<BookletProps> = ({ data, loading, isPublic = fal
             {/* Controls */}
             <div
                 ref={controlBarRef}
-                className={`bg-white border-b transition-all duration-300 ease-in-out ${isScrolled
+                className={`bg-white border-b transition duration-300 ease-in-out ${isScrolled
                     ? 'fixed left-0 right-0 z-40 shadow-md'
                     : 'relative z-10 shadow-sm'
                     }`}
@@ -957,7 +957,7 @@ const BookletObituary: React.FC<BookletProps> = ({ data, loading, isPublic = fal
                         <div className="flex items-center gap-2 sm:gap-3 w-full lg:w-auto justify-end">
                             <button
                                 onClick={() => setShowPageSettings(!showPageSettings)}
-                                className={`flex items-center gap-1 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm transition-all duration-200 ${showPageSettings
+                                className={`flex items-center gap-1 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm transition duration-200 ${showPageSettings
                                     ? 'bg-blue-100 text-blue-700 font-semibold'
                                     : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                                     }`}
@@ -970,7 +970,7 @@ const BookletObituary: React.FC<BookletProps> = ({ data, loading, isPublic = fal
                             <button
                                 onClick={exportToPDF}
                                 disabled={isExporting}
-                                className="flex items-center gap-1 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed text-xs sm:text-sm transition-all duration-200"
+                                className="flex items-center gap-1 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed text-xs sm:text-sm transition duration-200"
                             >
                                 <Download className="w-3 h-3 sm:w-4 sm:h-4" />
                                 <span className="hidden md:inline">
@@ -1003,7 +1003,7 @@ const BookletObituary: React.FC<BookletProps> = ({ data, loading, isPublic = fal
                                 {/* Cover Toggle */}
                                 <button
                                     onClick={() => setShowCover(!showCover)}
-                                    className={`flex items-center gap-2 p-2 rounded-lg border transition-all ${showCover
+                                    className={`flex items-center gap-2 p-2 rounded-lg border transition ${showCover
                                         ? 'bg-blue-50 border-blue-200 text-blue-700 shadow-sm'
                                         : 'bg-white border-gray-200 text-gray-500 grayscale'
                                         }`}
@@ -1025,7 +1025,7 @@ const BookletObituary: React.FC<BookletProps> = ({ data, loading, isPublic = fal
                                                     setSelectedPageIndices([...selectedPageIndices, idx].sort((a, b) => a - b));
                                                 }
                                             }}
-                                            className={`flex items-center gap-2 p-2 rounded-lg border transition-all ${isSelected
+                                            className={`flex items-center gap-2 p-2 rounded-lg border transition ${isSelected
                                                 ? 'bg-blue-50 border-blue-200 text-blue-700 shadow-sm'
                                                 : 'bg-white border-gray-200 text-gray-500 grayscale'
                                                 }`}
@@ -1039,7 +1039,7 @@ const BookletObituary: React.FC<BookletProps> = ({ data, loading, isPublic = fal
                                 {/* Back Toggle */}
                                 <button
                                     onClick={() => setShowBack(!showBack)}
-                                    className={`flex items-center gap-2 p-2 rounded-lg border transition-all ${showBack
+                                    className={`flex items-center gap-2 p-2 rounded-lg border transition ${showBack
                                         ? 'bg-blue-50 border-blue-200 text-blue-700 shadow-sm'
                                         : 'bg-white border-gray-200 text-gray-500 grayscale'
                                         }`}
@@ -1113,7 +1113,7 @@ const BookletObituary: React.FC<BookletProps> = ({ data, loading, isPublic = fal
                                 }`}>
                                 <div
                                     ref={bookRef}
-                                    className={`flex justify-center items-start gap-0 bg-white rounded-lg overflow-hidden shadow-inner transition-all duration-300 ${isFlipping ? 'transform scale-95 opacity-75' : ''
+                                    className={`flex justify-center items-start gap-0 bg-white rounded-lg overflow-hidden shadow-inner transition duration-300 ${isFlipping ? 'transform scale-95 opacity-75' : ''
                                         }`}
                                     style={{
                                         minHeight: isMobile ? '500px' : '400px',
@@ -1134,7 +1134,7 @@ const BookletObituary: React.FC<BookletProps> = ({ data, loading, isPublic = fal
                                 <button
                                     onClick={() => handlePageFlip('prev')}
                                     disabled={currentSpread === 0 || isFlipping}
-                                    className="flex items-center gap-1 px-2 py-1.5 bg-white rounded-md shadow hover:shadow-md disabled:opacity-50 text-xs w-auto justify-center transition-all duration-200"
+                                    className="flex items-center gap-1 px-2 py-1.5 bg-white rounded-md shadow hover:shadow-md disabled:opacity-50 text-xs w-auto justify-center transition duration-200"
                                 >
                                     <ChevronLeft className="w-3 h-3" />
                                     <span className="hidden sm:inline">Previous</span>
@@ -1152,7 +1152,7 @@ const BookletObituary: React.FC<BookletProps> = ({ data, loading, isPublic = fal
                                 <button
                                     onClick={() => handlePageFlip('next')}
                                     disabled={(isMobile ? currentSpread >= totalPages - 1 : currentSpread >= totalSpreads - 1) || isFlipping}
-                                    className="flex items-center gap-1 px-2 py-1.5 bg-white rounded-md shadow hover:shadow-md disabled:opacity-50 text-xs w-auto justify-center transition-all duration-200"
+                                    className="flex items-center gap-1 px-2 py-1.5 bg-white rounded-md shadow hover:shadow-md disabled:opacity-50 text-xs w-auto justify-center transition duration-200"
                                 >
                                     <span className="hidden sm:inline">Next</span>
                                     <span className="sm:hidden">Next</span>

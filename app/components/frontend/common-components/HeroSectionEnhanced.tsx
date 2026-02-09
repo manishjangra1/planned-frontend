@@ -109,7 +109,7 @@ const HeroSectionEnhanced: React.FC<HeroSectionProps> = ({ data, useEnhancedDesi
         .btn-enhanced {
           background: linear-gradient(135deg, #FF9B85 0%, #FFB5A0 100%);
           box-shadow: 0 4px 15px rgba(255, 155, 133, 0.3);
-          transition: all 0.3s ease;
+          transition: transform 0.3s ease, box-shadow 0.3s ease;
         }
 
         .btn-enhanced:hover {

@@ -108,7 +108,7 @@ const SearchAndFilter: React.FC<Props> = ({ onFilterChange }) => {
           <div className="relative" ref={filterMenuRef}>
             <button
               onClick={() => setShowFilterMenu(!showFilterMenu)}
-              className={`p-2 rounded-lg flex-shrink-0 transition-all ${
+              className={`p-2 rounded-lg flex-shrink-0 transition ${
                 hasActiveFilters
                   ? "text-blue-600 bg-blue-50 hover:bg-blue-100"
                   : "text-gray-600 hover:bg-blue-50/40"

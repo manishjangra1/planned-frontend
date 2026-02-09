@@ -162,7 +162,7 @@ const AllMediaDialog = ({
                             allMedia.map((media:any, index:number) => (
                                 <div
                                     key={index}
-                                    className={`media-item relative  cursor-pointer p-3 rounded-lg border transition-all ${
+                                    className={`media-item relative  cursor-pointer p-3 rounded-lg border transition ${
                                         selectedMedia?.downloadUrl === media.downloadUrl
                                             ? 'border-blue-500 bg-blue-50'
                                             : 'border-gray-200 hover:border-blue-300'

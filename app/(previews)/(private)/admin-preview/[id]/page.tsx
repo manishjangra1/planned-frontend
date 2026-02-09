@@ -75,7 +75,7 @@ const DateInfo = ({
     initial={{ opacity: 0, x: -20 }}
     animate={{ opacity: 1, x: 0 }}
     transition={{ duration: 0.5 }}
-    className="flex items-center gap-3 p-3 bg-white/80 backdrop-blur rounded-lg shadow-sm hover:shadow-md transition-all"
+    className="flex items-center gap-3 p-3 bg-white/80 backdrop-blur rounded-lg shadow-sm hover:shadow-md transition"
   >
     <div className="p-2 bg-gradient-to-br from-[#425586]/10 to-[#425586]/5 rounded-lg">
       {icon}
@@ -95,7 +95,7 @@ const StatCard = ({ icon: Icon, label, value, color = "#425586" }: {
 }) => (
   <motion.div
     whileHover={{ scale: 1.05 }}
-    className="bg-white rounded-xl p-4 shadow-lg hover:shadow-xl transition-all"
+    className="bg-white rounded-xl p-4 shadow-lg hover:shadow-xl transition"
   >
     <div className="flex items-center justify-between mb-2">
       <div className={`p-2 rounded-lg`} style={{ backgroundColor: `${color}20` }}>
@@ -112,7 +112,7 @@ const PostCard = ({ post, profileData }: { post: any, profileData: any }) => (
     initial={{ opacity: 0, y: 20 }}
     animate={{ opacity: 1, y: 0 }}
     whileHover={{ y: -5 }}
-    className="bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all p-6 border border-gray-100"
+    className="bg-white rounded-2xl shadow-lg hover:shadow-2xl transition p-6 border border-gray-100"
   >
     <div className="flex items-start gap-4 mb-4">
       <div className="relative">
@@ -239,7 +239,7 @@ const VideoPlayer = ({ src, isMain = false, onPlay }: {
       {/* Progress Bar */}
       <div className="absolute bottom-0 left-0 right-0 h-1 bg-white/20">
         <div
-          className="h-full bg-gradient-to-r from-[#425586] to-[#6B7AA1] transition-all"
+          className="h-full bg-gradient-to-r from-[#425586] to-[#6B7AA1] transition"
           style={{ width: `${progress}%` }}
         />
       </div>
@@ -279,7 +279,7 @@ const TabButton = ({
       onClick={onClick}
       whileHover={{ scale: 1.05 }}
       whileTap={{ scale: 0.95 }}
-      className={`relative px-6 py-3 rounded-xl font-medium transition-all ${isActive
+      className={`relative px-6 py-3 rounded-xl font-medium transition ${isActive
           ? "bg-gradient-to-r from-[#425586] to-[#6B7AA1] text-white shadow-lg"
           : "bg-white text-gray-700 hover:bg-gray-50 shadow-md"
         }`}
@@ -610,7 +610,7 @@ export default function MemorialPage() {
                             </div>
 
                             {/* Content Card */}
-                            <div className="bg-white rounded-2xl shadow-xl hover:shadow-2xl transition-all p-6 border-l-4"
+                            <div className="bg-white rounded-2xl shadow-xl hover:shadow-2xl transition p-6 border-l-4"
                               style={{ borderColor: yearColor }}>
                               <h4 className="text-xl font-bold mb-2" style={{ color: yearColor }}>
                                 {item.heading}
@@ -678,7 +678,7 @@ export default function MemorialPage() {
                             </div>
 
                             {/* Content Card */}
-                            <div className="bg-white rounded-2xl shadow-xl hover:shadow-2xl transition-all p-6 border-r-4"
+                            <div className="bg-white rounded-2xl shadow-xl hover:shadow-2xl transition p-6 border-r-4"
                               style={{ borderColor: yearColor }}>
                               <h4 className="text-xl font-bold mb-2" style={{ color: yearColor }}>
                                 {item.heading}
@@ -957,7 +957,7 @@ export default function MemorialPage() {
                 rows={4}
                 placeholder="Share your memories..."
               />
-              <button className="mt-4 px-6 py-2 bg-gradient-to-r from-[#425586] to-[#6B7AA1] text-white rounded-xl hover:shadow-lg transition-all">
+              <button className="mt-4 px-6 py-2 bg-gradient-to-r from-[#425586] to-[#6B7AA1] text-white rounded-xl hover:shadow-lg transition">
                 Post Tribute
               </button>
             </div>
@@ -1118,13 +1118,13 @@ export default function MemorialPage() {
                 animate={{ opacity: 1, y: 0 }}
                 className="flex items-center gap-2"
               >
-                <button className="p-2 bg-white rounded-lg shadow hover:shadow-md transition-all">
+                <button className="p-2 bg-white rounded-lg shadow hover:shadow-md transition">
                   <Download className="w-4 h-4 text-gray-600" />
                 </button>
-                <button className="p-2 bg-white rounded-lg shadow hover:shadow-md transition-all">
+                <button className="p-2 bg-white rounded-lg shadow hover:shadow-md transition">
                   <Printer className="w-4 h-4 text-gray-600" />
                 </button>
-                <button className="p-2 bg-white rounded-lg shadow hover:shadow-md transition-all">
+                <button className="p-2 bg-white rounded-lg shadow hover:shadow-md transition">
                   <Mail className="w-4 h-4 text-gray-600" />
                 </button>
               </motion.div>
@@ -1219,7 +1219,7 @@ export default function MemorialPage() {
       <div className="fixed bottom-4 right-4 z-40">
         <button
           onClick={() => setShowQRCode(true)}
-          className="bg-[#425586] text-white p-3 rounded-full shadow-lg hover:bg-[#2f3f5a] transition-all duration-300 hover:scale-105 focus:outline-none focus:ring-2 focus:ring-[#425586] focus:ring-offset-2"
+          className="bg-[#425586] text-white p-3 rounded-full shadow-lg hover:bg-[#2f3f5a] transition duration-300 hover:scale-105 focus:outline-none focus:ring-2 focus:ring-[#425586] focus:ring-offset-2"
           aria-label="Show QR Code"
         >
           <QrCode className="w-5 h-5" />

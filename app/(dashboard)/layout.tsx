@@ -1,11 +1,11 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import { useEffect, useMemo, useState } from 'react';
+import { Suspense, useEffect, useMemo, useState } from 'react';
 import { Tooltip } from '@mui/material';
 import DashboardLoading from './loading';
 import { useAppSelector } from '../store/hooks';
-import { getRole, getUserInfoData } from '../store/reducers/life.selector';
+import { getRole, getUserName, getUserRole } from '../store/reducers/life.selector';
 import { X, Menu, Link } from 'lucide-react';
 import Sidebar from '../components/sidebar/Sidebar';
 import { usePackageFeatures } from '../hooks/usePackageFeatures';
@@ -24,18 +24,18 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
   }, [pathname]);
 
   const role = useAppSelector(getRole);
-  const userData = useAppSelector(getUserInfoData);
-  // const userPlan = useAppSelector(getUserPlan);
+  const userName = useAppSelector(getUserName);
+  const userRole = useAppSelector(getUserRole);
   const [loading, setLoading] = useState(true);
 
   // Check if we're on the edit page - hide sidebar for this route
   const isEditPage = pathname?.includes('/obituary/trifold/edit');
 
   useEffect(() => {
-    if (userData) {
+    if (userName !== undefined) {
       setLoading(false);
     }
-  }, [userData]);
+  }, [userName]);
 
   if (loading) return <DashboardLoading />;
 
@@ -51,7 +51,7 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
   return (
     <div className={`${showLogoutDialog ? 'overflow-hidden h-screen' : ''} relative w-full flex gap-8`}>
       <div
-        className={`${sidebarHide ? 'transform -translate-x-0' : 'transform -translate-x-100'} fixed xl:static xl:translate-x-0 z-10 transition-all duration-300`}
+        className={`${sidebarHide ? 'transform -translate-x-0' : 'transform -translate-x-100'} fixed xl:static xl:translate-x-0 z-10 transition duration-300`}
       >
         <Sidebar showLogoutDialog={showLogoutDialog} setShowLogoutDialog={setShowLogoutDialog} />
       </div>
@@ -99,23 +99,23 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
               <div className='flex flex-col gap-1 justify-center items-center'>
 
                 <NotificationBell />
-                <div className="flex items-center space-x-3 bg-gradient-to-r from-white to-[#F8FAFC] px-5 py-2.5 md:rounded-2xl rounded-[12px] shadow-xl border border-[#425586]/10 hover:shadow-2xl transition-all duration-300">
+                <div className="flex items-center space-x-3 bg-gradient-to-r from-white to-[#F8FAFC] px-5 py-2.5 md:rounded-2xl rounded-[12px] shadow-xl border border-[#425586]/10 hover:shadow-2xl transition duration-300">
                   <div className="relative">
                     <div className="w-12 h-12 bg-gradient-to-r from-[#425586] to-[#4A90E2] rounded-full flex items-center justify-center shadow-lg">
                       <span className="text-white font-semibold">
-                        {userData?.name?.charAt(0).toUpperCase() ?? 'U'}{' '}
-                        {userData?.name?.split(' ')[1]?.charAt(0).toUpperCase() ?? ''}
+                        {userName?.charAt(0).toUpperCase() ?? 'U'}{' '}
+                        {userName?.split(' ')[1]?.charAt(0).toUpperCase() ?? ''}
                       </span>
                     </div>
                     <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-green-500 rounded-full border-2 border-white"></div>
                   </div>
                   <div>
                     <div className="font-semibold text-gray-800 line-clamp-2 max-w-[145px] leading-tight">
-                      {userData?.name?.toUpperCase() ?? 'User'}
+                      {userName?.toUpperCase() ?? 'User'}
                     </div>
                     <div className="text-xs text-gray-500 line-clamp-1 max-w-[145px] leading-tight break-words uppercase">
                       {(typeof role === 'string' ? role : (role as any)?.name) ||
-                        (typeof userData?.role === 'string' ? userData.role : (userData?.role as any)?.name) ||
+                        (typeof userRole === 'string' ? userRole : (userRole as any)?.name) ||
                         'User'}
                     </div>
                   </div>
@@ -129,7 +129,7 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
 
               <button
                 onClick={() => setSidebarHide(!sidebarHide)}
-                className="w-12 h-12 min-w-12 xl:hidden bg-gradient-to-r from-[#425586] to-[#4A90E2] cursor-pointer rounded-full flex items-center justify-center text-white hover:scale-105 hover:shadow-xl transition-all duration-300 shadow-lg z-10"
+                className="w-12 h-12 min-w-12 xl:hidden bg-gradient-to-r from-[#425586] to-[#4A90E2] cursor-pointer rounded-full flex items-center justify-center text-white hover:scale-105 hover:shadow-xl transition duration-300 shadow-lg z-10"
               >
                 {sidebarHide ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
               </button>
@@ -138,7 +138,9 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
         </div>
 
         <div className={`${showLogoutDialog ? 'overflow-hidden' : ''}`}>
-          {children}
+          <Suspense fallback={<DashboardLoading />}>
+            {children}
+          </Suspense>
         </div>
       </div>
     </div>

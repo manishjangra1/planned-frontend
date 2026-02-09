@@ -426,14 +426,14 @@ const Page = () => {
                     <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
                         <button
                             onClick={fetchAllTransactions}
-                            className="px-3 sm:px-4 py-2 bg-white border border-gray-200 rounded-lg text-gray-700 font-medium hover:shadow-md transition-all duration-300 flex items-center justify-center gap-2 text-sm sm:text-base"
+                            className="px-3 sm:px-4 py-2 bg-white border border-gray-200 rounded-lg text-gray-700 font-medium hover:shadow-md transition duration-300 flex items-center justify-center gap-2 text-sm sm:text-base"
                         >
                             <RefreshCw className="w-4 h-4" />
                             <span className="hidden sm:inline">Refresh</span>
                         </button>
                         <button
                             onClick={exportToCSV}
-                            className="px-3 sm:px-4 py-2 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-lg font-medium hover:shadow-lg transition-all duration-300 flex items-center justify-center gap-2 text-sm sm:text-base"
+                            className="px-3 sm:px-4 py-2 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-lg font-medium hover:shadow-lg transition duration-300 flex items-center justify-center gap-2 text-sm sm:text-base"
                         >
                             <Download className="w-4 h-4" />
                             <span className="hidden sm:inline">Export</span>
@@ -443,7 +443,7 @@ const Page = () => {
 
                 {/* Stats Cards */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3 sm:gap-4">
-                    <div className="bg-white rounded-xl border border-gray-200 p-3 sm:p-4 hover:shadow-md transition-all">
+                    <div className="bg-white rounded-xl border border-gray-200 p-3 sm:p-4 hover:shadow-md transition">
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="text-xs text-gray-500 uppercase tracking-wider font-medium">Billing</p>
@@ -454,7 +454,7 @@ const Page = () => {
                             </div>
                         </div>
                     </div>
-                    <div className="bg-white rounded-xl border border-gray-200 p-3 sm:p-4 hover:shadow-md transition-all">
+                    <div className="bg-white rounded-xl border border-gray-200 p-3 sm:p-4 hover:shadow-md transition">
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="text-xs text-gray-500 uppercase tracking-wider font-medium">Avg Transaction</p>
@@ -465,7 +465,7 @@ const Page = () => {
                             </div>
                         </div>
                     </div>
-                    <div className="bg-white rounded-xl border border-gray-200 p-3 sm:p-4 hover:shadow-md transition-all">
+                    <div className="bg-white rounded-xl border border-gray-200 p-3 sm:p-4 hover:shadow-md transition">
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="text-xs text-gray-500 uppercase tracking-wider font-medium">Success Rate</p>
@@ -476,7 +476,7 @@ const Page = () => {
                             </div>
                         </div>
                     </div>
-                    <div className="bg-white rounded-xl border border-gray-200 p-3 sm:p-4 hover:shadow-md transition-all">
+                    <div className="bg-white rounded-xl border border-gray-200 p-3 sm:p-4 hover:shadow-md transition">
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="text-xs text-gray-500 uppercase tracking-wider font-medium">Completed</p>
@@ -487,7 +487,7 @@ const Page = () => {
                             </div>
                         </div>
                     </div>
-                    <div className="bg-white rounded-xl border border-gray-200 p-3 sm:p-4 hover:shadow-md transition-all">
+                    <div className="bg-white rounded-xl border border-gray-200 p-3 sm:p-4 hover:shadow-md transition">
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="text-xs text-gray-500 uppercase tracking-wider font-medium">Failed</p>
@@ -528,7 +528,7 @@ const Page = () => {
                                         <Tooltip title={`${month}: $${data.amount.toFixed(2)}`}>
                                             <div className="w-full relative group">
                                                 <div 
-                                                    className="bg-gradient-to-t from-[#425586] to-[#4A90E2] rounded-t-lg transition-all duration-300 hover:from-[#7B68EE] hover:to-[#4A90E2] cursor-pointer"
+                                                    className="bg-gradient-to-t from-[#425586] to-[#4A90E2] rounded-t-lg transition duration-300 hover:from-[#7B68EE] hover:to-[#4A90E2] cursor-pointer"
                                                     style={{ height: `${height}%`, minHeight: '4px' }}
                                                 >
                                                     <div className="absolute -top-6 sm:-top-8 left-1/2 transform -translate-x-1/2 bg-gray-800 text-white text-xs px-1 sm:px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-10">
@@ -758,7 +758,7 @@ const Page = () => {
                                         </TableRow>
                                     ) : (
                                         filteredAndSortedTransactions.map((transaction) => (
-                                            <TableRow key={transaction._id} hover className="transition-all duration-200">
+                                            <TableRow key={transaction._id} hover className="transition duration-200">
                                                 <TableCell className="py-2">
                                                     <div className="font-mono text-xs text-gray-600">
                                                         ...{transaction._id?.slice(-8)}
@@ -809,7 +809,7 @@ const Page = () => {
                                                         <IconButton
                                                             size="small"
                                                             onClick={() => getTransactionDetail(transaction._id)}
-                                                            className="hover:bg-blue-50 transition-all duration-200"
+                                                            className="hover:bg-blue-50 transition duration-200"
                                                         >
                                                             <Eye className="w-3 h-3 sm:w-4 sm:h-4 text-blue-600" />
                                                         </IconButton>
@@ -828,7 +828,7 @@ const Page = () => {
                     {filteredAndSortedTransactions.map((transaction) => (
                         <Card 
                             key={transaction._id} 
-                            className="hover:shadow-xl transition-all duration-200 bg-gradient-to-br from-white to-gray-50 border border-gray-100"
+                            className="hover:shadow-xl transition duration-200 bg-gradient-to-br from-white to-gray-50 border border-gray-100"
                         >
                             <CardContent className="p-3 sm:p-4">
                                 <div className="flex justify-between items-start mb-3">

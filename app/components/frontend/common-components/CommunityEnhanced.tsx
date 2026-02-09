@@ -137,7 +137,7 @@ export default function CommunityEnhanced({ data, useEnhancedDesign = true }: an
     <section ref={sectionRef} className="py-16 bg-gradient-to-b from-white to-gray-50/50">
       <div className="max-w-6xl mx-auto px-6">
         {/* Who We Serve Section */}
-        <div className={`mb-16 transition-all duration-700 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
+        <div className={`mb-16 transition duration-700 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
           <div className="text-center mb-12">
             <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-blue-50 rounded-full mb-4 text-sm font-medium text-blue-700">
               <Users size={16} />
@@ -160,7 +160,7 @@ export default function CommunityEnhanced({ data, useEnhancedDesign = true }: an
               return (
                 <div
                   key={index}
-                  className="group bg-white rounded-2xl p-6 shadow-sm hover:shadow-lg border border-gray-100 hover:border-gray-200 transition-all duration-300"
+                  className="group bg-white rounded-2xl p-6 shadow-sm hover:shadow-lg border border-gray-100 hover:border-gray-200 transition duration-300"
                 >
                   <div className={`w-12 h-12 rounded-xl bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform ${group.color}`}>
                     <Icon size={24} />
@@ -189,7 +189,7 @@ export default function CommunityEnhanced({ data, useEnhancedDesign = true }: an
         </div>
 
         {/* Ready to Start Section */}
-        <div className={`grid lg:grid-cols-2 gap-12 items-center transition-all duration-700 delay-300 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
+        <div className={`grid lg:grid-cols-2 gap-12 items-center transition duration-700 delay-300 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-gradient-to-r from-orange-50 to-pink-50 rounded-full mb-4 text-sm font-medium text-orange-700">
               <Sparkles size={16} />
@@ -213,7 +213,7 @@ export default function CommunityEnhanced({ data, useEnhancedDesign = true }: an
               ))}
             </div>
             
-            <a href="/signup" className="group inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white font-semibold rounded-full hover:shadow-lg transform hover:scale-105 transition-all">
+            <a href="/signup" className="group inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white font-semibold rounded-full hover:shadow-lg transform hover:scale-105 transition">
               <span>{data?.section9?.btnText || "Start Your Journey"}</span>
               <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
             </a>
@@ -229,7 +229,7 @@ export default function CommunityEnhanced({ data, useEnhancedDesign = true }: an
           {/* Compact Photo Showcase */}
           <div className="relative">
             <div className="relative h-80 bg-gray-100 rounded-2xl overflow-hidden shadow-lg">
-              <img src={photos[activePhoto].src} alt={photos[activePhoto].alt} className="w-full h-full object-cover transition-all duration-700" />
+              <img src={photos[activePhoto].src} alt={photos[activePhoto].alt} className="w-full h-full object-cover transition duration-700" />
               
               <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-4">
                 <div className="text-white">
@@ -240,7 +240,7 @@ export default function CommunityEnhanced({ data, useEnhancedDesign = true }: an
                       <button
                         key={idx}
                         onClick={() => setActivePhoto(idx)}
-                        className={`h-1.5 rounded-full transition-all ${idx === activePhoto ? 'w-6 bg-white' : 'w-1.5 bg-white/50'}`}
+                        className={`h-1.5 rounded-full transition ${idx === activePhoto ? 'w-6 bg-white' : 'w-1.5 bg-white/50'}`}
                       />
                     ))}
                   </div>

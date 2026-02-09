@@ -121,7 +121,7 @@ export default function ServicesEnhanced({ data, useEnhancedDesign = true }: any
             return (
               <div
                 key={index}
-                className="bg-[#FBFCFD] rounded-[10px] border border-[#EFEFEF] overflow-hidden p-4 shadow hover:shadow-lg transition-all duration-300"
+                className="bg-[#FBFCFD] rounded-[10px] border border-[#EFEFEF] overflow-hidden p-4 shadow hover:shadow-lg transition duration-300"
               >
                 {isVideo ? (
                   <video
@@ -211,7 +211,7 @@ export default function ServicesEnhanced({ data, useEnhancedDesign = true }: any
               <div
                 key={service.id || index}
                 className={`
-                  group relative transition-all duration-500 cursor-pointer
+                  group relative transition duration-500 cursor-pointer
                   ${isVisible ? 'animate-slideInUp' : 'opacity-0'}
                   ${isHovered ? 'transform -translate-y-2 scale-[1.02]' : ''}
                 `}
@@ -221,7 +221,7 @@ export default function ServicesEnhanced({ data, useEnhancedDesign = true }: any
               >
                 {/* Main card - Enhanced for full width */}
                 <div className={`
-                  relative h-full bg-white rounded-3xl overflow-hidden transition-all duration-500
+                  relative h-full bg-white rounded-3xl overflow-hidden transition duration-500
                   ${isHovered ? 'shadow-2xl' : 'shadow-lg'}
                   min-h-[400px] flex flex-col
                 `}>
@@ -255,7 +255,7 @@ export default function ServicesEnhanced({ data, useEnhancedDesign = true }: any
                     {/* Icon overlay */}
                     <div className={`
                       absolute top-4 right-4 w-12 h-12 rounded-full bg-white/90 backdrop-blur-sm
-                      flex items-center justify-center transition-all duration-300
+                      flex items-center justify-center transition duration-300
                       ${isHovered ? 'scale-110' : 'scale-100'}
                     `}>
                       <Icon className="w-6 h-6" style={{ color: service.color }} />
@@ -266,7 +266,7 @@ export default function ServicesEnhanced({ data, useEnhancedDesign = true }: any
                   <div className="p-4 flex-1 flex flex-col justify-between">
                     {/* Title with gradient on hover */}
                     <h3 className={`
-                      font-bold text-lg lg:text-xl mb-2 transition-all duration-300
+                      font-bold text-lg lg:text-xl mb-2 transition duration-300
                       ${isHovered 
                         ? `bg-gradient-to-r ${service.gradient} bg-clip-text text-transparent`
                         : 'text-gray-900'
@@ -341,7 +341,7 @@ export default function ServicesEnhanced({ data, useEnhancedDesign = true }: any
               {/* CTA - Inline */}
               <a 
                 href="/signup"
-                className="inline-flex items-center gap-2 px-4 py-2 bg-white text-[#425586] font-semibold text-sm rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 whitespace-nowrap"
+                className="inline-flex items-center gap-2 px-4 py-2 bg-white text-[#425586] font-semibold text-sm rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition duration-300 whitespace-nowrap"
               >
                 <span>Start Today</span>
                 <ArrowRight className="w-3 h-3" />

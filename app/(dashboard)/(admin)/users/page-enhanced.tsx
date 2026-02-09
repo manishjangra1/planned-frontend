@@ -452,7 +452,7 @@ const EnhancedUserManagementPage = () => {
     // User Card Component
     const UserCard = ({ user, index }: { user: User; index: number }) => (
         <Fade in timeout={300 + index * 100}>
-            <div className="bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 p-6 border border-gray-100 hover:border-blue-200 group">
+            <div className="bg-white rounded-2xl shadow-lg hover:shadow-2xl transition duration-300 p-6 border border-gray-100 hover:border-blue-200 group">
                 {/* Card Header */}
                 <div className="flex items-start justify-between mb-4">
                     <div className="flex items-center gap-3">

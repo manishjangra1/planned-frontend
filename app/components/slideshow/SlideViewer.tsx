@@ -178,7 +178,7 @@ const DraggableGraphic = ({
       <img
         src={graphic.url}
         alt="Graphic"
-        className={`w-full h-full object-contain pointer-events-none transition-all ${isSelected ? 'drop-shadow-lg' : ''}`}
+        className={`w-full h-full object-contain pointer-events-none transition ${isSelected ? 'drop-shadow-lg' : ''}`}
         draggable={false}
       />
       
@@ -398,7 +398,7 @@ const ImageWithTextSlide = React.memo<ImageWithTextSlideProps & { textBackground
         className="relative flex-[0_0_70%] h-full flex items-center justify-center p-4 overflow-hidden" 
       >
         <div 
-          className="relative w-full h-full text-center overflow-hidden transition-all duration-300 flex items-center justify-center"
+          className="relative w-full h-full text-center overflow-hidden transition duration-300 flex items-center justify-center"
           style={{
             ...getFrameStyles(frameShape),
             // Ensure frame fits
@@ -412,7 +412,7 @@ const ImageWithTextSlide = React.memo<ImageWithTextSlideProps & { textBackground
             ref={imageRef}
             src={imageUrl}
             alt={alt}
-            className={`transition-all duration-700 ease-out ${isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
+            className={`transition duration-700 ease-out ${isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
             style={{
               position: 'absolute',
               top: '50%',
@@ -700,9 +700,9 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
       case 'slide':
         return 'transition-transform duration-500 ease-in-out';
       case 'zoom':
-        return 'transition-all duration-700 ease-in-out scale-95 hover:scale-100';
+        return 'transition duration-700 ease-in-out scale-95 hover:scale-100';
       case 'flip':
-        return 'transition-all duration-600 transform-gpu';
+        return 'transition duration-600 transform-gpu';
       case 'fade':
       default:
         return 'transition-opacity duration-500 ease-in-out';
@@ -807,7 +807,7 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
                             ))}
 
                            <div 
-                              className="relative overflow-hidden transition-all duration-300 flex items-center justify-center"
+                              className="relative overflow-hidden transition duration-300 flex items-center justify-center"
                               style={{
                                 ...getFrameStyles(slides[currentSlide]?.frameShape),
                                 // Use flexible width/height but constrain
@@ -823,7 +823,7 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
                               ref={imageRef}
                               src={slides[currentSlide]?.downloadUrl}
                               alt={slides[currentSlide]?.title || 'Slide'}
-                              className={`transition-all duration-700 ease-out ${isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
+                              className={`transition duration-700 ease-out ${isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
                               style={{
                                 position: 'absolute',
                                 top: '50%',
@@ -873,7 +873,7 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
               <>
                 <button
                   onClick={onPrevSlide}
-                  className="absolute left-4 top-1/2 -translate-y-1/2 w-14 h-14 bg-white/10 backdrop-blur-md rounded-full flex items-center justify-center text-white hover:bg-white/20 transition-all group"
+                  className="absolute left-4 top-1/2 -translate-y-1/2 w-14 h-14 bg-white/10 backdrop-blur-md rounded-full flex items-center justify-center text-white hover:bg-white/20 transition group"
                   aria-label="Previous slide"
                 >
                   <ChevronLeft className="w-8 h-8 group-hover:scale-110 transition-transform" />
@@ -881,7 +881,7 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
 
                 <button
                   onClick={onNextSlide}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 w-14 h-14 bg-white/10 backdrop-blur-md rounded-full flex items-center justify-center text-white hover:bg-white/20 transition-all group"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 w-14 h-14 bg-white/10 backdrop-blur-md rounded-full flex items-center justify-center text-white hover:bg-white/20 transition group"
                   aria-label="Next slide"
                 >
                   <ChevronRight className="w-8 h-8 group-hover:scale-110 transition-transform" />
@@ -958,7 +958,7 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
                 <button
                   key={slide._id}
                   onClick={() => onSelectSlide(index)}
-                  className={`relative flex-shrink-0 w-32 h-20 md:w-40 md:h-24 rounded-xl overflow-hidden transition-all duration-300 ${currentSlide === index
+                  className={`relative flex-shrink-0 w-32 h-20 md:w-40 md:h-24 rounded-xl overflow-hidden transition duration-300 ${currentSlide === index
                     ? 'ring-4 ring-[#425586] shadow-xl scale-105'
                     : 'hover:shadow-lg hover:scale-102 opacity-70 hover:opacity-100'
                     }`}
@@ -1010,7 +1010,7 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
                 <button
                   key={slide._id}
                   onClick={() => onSelectSlide(index)}
-                  className={`relative aspect-square rounded-lg overflow-hidden transition-all duration-300 ${currentSlide === index
+                  className={`relative aspect-square rounded-lg overflow-hidden transition duration-300 ${currentSlide === index
                     ? 'ring-2 ring-[#425586] shadow-lg scale-105'
                     : 'hover:shadow-md hover:scale-102'
                     }`}

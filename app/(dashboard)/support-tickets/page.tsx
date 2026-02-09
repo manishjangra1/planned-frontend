@@ -340,7 +340,7 @@ const SupportTicketsPage: React.FC = () => {
           <div className={`flex ${isMobile ? 'flex-col gap-2' : 'gap-2'}`}>
             <button
               onClick={fetchTickets}
-              className={`${isMobile ? 'px-4 py-2 text-sm' : 'px-4 py-2'} bg-white border border-gray-200 rounded-lg text-gray-700 font-medium hover:shadow-md transition-all duration-300 flex items-center gap-2 ${isMobile ? 'w-full justify-center' : ''}`}
+              className={`${isMobile ? 'px-4 py-2 text-sm' : 'px-4 py-2'} bg-white border border-gray-200 rounded-lg text-gray-700 font-medium hover:shadow-md transition duration-300 flex items-center gap-2 ${isMobile ? 'w-full justify-center' : ''}`}
             >
               <RefreshCw className={`${isMobile ? 'w-4 h-4' : 'w-4 h-4'}`} />
               Refresh
@@ -348,7 +348,7 @@ const SupportTicketsPage: React.FC = () => {
             {!isStaff && (
               <button
                 onClick={() => setShowCreateDialog(true)}
-                className={`${isMobile ? 'px-4 py-2 text-sm' : 'px-4 py-2'} bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-lg font-medium hover:shadow-lg transition-all duration-300 flex items-center gap-2 ${isMobile ? 'w-full justify-center' : ''}`}
+                className={`${isMobile ? 'px-4 py-2 text-sm' : 'px-4 py-2'} bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-lg font-medium hover:shadow-lg transition duration-300 flex items-center gap-2 ${isMobile ? 'w-full justify-center' : ''}`}
               >
                 <Plus className={`${isMobile ? 'w-4 h-4' : 'w-4 h-4'}`} />
                 New Ticket
@@ -359,7 +359,7 @@ const SupportTicketsPage: React.FC = () => {
 
         {/* Statistics */}
         <div className={`grid ${isMobile ? 'grid-cols-2 gap-3' : isTablet ? 'grid-cols-3 gap-4' : 'grid-cols-2 md:grid-cols-5 gap-4'} ${isMobile ? 'mt-4' : 'mt-6'}`}>
-          <div className={`bg-white rounded-xl border border-gray-200 ${isMobile ? 'p-3' : 'p-4'} hover:shadow-md transition-all`}>
+          <div className={`bg-white rounded-xl border border-gray-200 ${isMobile ? 'p-3' : 'p-4'} hover:shadow-md transition`}>
             <div className="flex items-center justify-between">
               <div>
                 <p className={`${isMobile ? 'text-[10px]' : 'text-xs'} text-gray-500 uppercase tracking-wider font-medium`}>Total</p>
@@ -370,7 +370,7 @@ const SupportTicketsPage: React.FC = () => {
               </div>
             </div>
           </div>
-          <div className={`bg-white rounded-xl border border-gray-200 ${isMobile ? 'p-3' : 'p-4'} hover:shadow-md transition-all`}>
+          <div className={`bg-white rounded-xl border border-gray-200 ${isMobile ? 'p-3' : 'p-4'} hover:shadow-md transition`}>
             <div className="flex items-center justify-between">
               <div>
                 <p className={`${isMobile ? 'text-[10px]' : 'text-xs'} text-gray-500 uppercase tracking-wider font-medium`}>Open</p>
@@ -381,7 +381,7 @@ const SupportTicketsPage: React.FC = () => {
               </div>
             </div>
           </div>
-          <div className={`bg-white rounded-xl border border-gray-200 ${isMobile ? 'p-3' : 'p-4'} hover:shadow-md transition-all`}>
+          <div className={`bg-white rounded-xl border border-gray-200 ${isMobile ? 'p-3' : 'p-4'} hover:shadow-md transition`}>
             <div className="flex items-center justify-between">
               <div>
                 <p className={`${isMobile ? 'text-[10px]' : 'text-xs'} text-gray-500 uppercase tracking-wider font-medium`}>In Progress</p>
@@ -392,7 +392,7 @@ const SupportTicketsPage: React.FC = () => {
               </div>
             </div>
           </div>
-          <div className={`bg-white rounded-xl border border-gray-200 ${isMobile ? 'p-3' : 'p-4'} hover:shadow-md transition-all`}>
+          <div className={`bg-white rounded-xl border border-gray-200 ${isMobile ? 'p-3' : 'p-4'} hover:shadow-md transition`}>
             <div className="flex items-center justify-between">
               <div>
                 <p className={`${isMobile ? 'text-[10px]' : 'text-xs'} text-gray-500 uppercase tracking-wider font-medium`}>Resolved</p>
@@ -403,7 +403,7 @@ const SupportTicketsPage: React.FC = () => {
               </div>
             </div>
           </div>
-          <div className={`bg-white rounded-xl border border-gray-200 ${isMobile ? 'p-3' : 'p-4'} hover:shadow-md transition-all`}>
+          <div className={`bg-white rounded-xl border border-gray-200 ${isMobile ? 'p-3' : 'p-4'} hover:shadow-md transition`}>
             <div className="flex items-center justify-between">
               <div>
                 <p className={`${isMobile ? 'text-[10px]' : 'text-xs'} text-gray-500 uppercase tracking-wider font-medium`}>Closed</p>
@@ -433,7 +433,7 @@ const SupportTicketsPage: React.FC = () => {
               placeholder="Search tickets..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className={`w-full ${isMobile ? 'pl-10 pr-4 py-3 text-sm' : 'pl-10 pr-4 py-2'} border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#425586]/20 focus:border-[#425586] transition-all`}
+              className={`w-full ${isMobile ? 'pl-10 pr-4 py-3 text-sm' : 'pl-10 pr-4 py-2'} border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#425586]/20 focus:border-[#425586] transition`}
             />
           </div>
 
@@ -443,7 +443,7 @@ const SupportTicketsPage: React.FC = () => {
               type="date"
               value={fromDate}
               onChange={(e) => setFromDate(e.target.value)}
-              className={`w-full ${isMobile ? 'px-4 py-3 text-sm' : 'px-4 py-2'} border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#425586]/20 focus:border-[#425586] transition-all`}
+              className={`w-full ${isMobile ? 'px-4 py-3 text-sm' : 'px-4 py-2'} border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#425586]/20 focus:border-[#425586] transition`}
               placeholder="From date"
             />
           </div>
@@ -454,7 +454,7 @@ const SupportTicketsPage: React.FC = () => {
               type="date"
               value={toDate}
               onChange={(e) => setToDate(e.target.value)}
-              className={`w-full ${isMobile ? 'px-4 py-3 text-sm' : 'px-4 py-2'} border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#425586]/20 focus:border-[#425586] transition-all`}
+              className={`w-full ${isMobile ? 'px-4 py-3 text-sm' : 'px-4 py-2'} border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#425586]/20 focus:border-[#425586] transition`}
               placeholder="To date"
             />
           </div>
@@ -463,7 +463,7 @@ const SupportTicketsPage: React.FC = () => {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className={`w-full ${isMobile ? 'px-4 py-3 text-sm' : 'px-4 py-2'} border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#425586]/20 focus:border-[#425586] transition-all`}
+            className={`w-full ${isMobile ? 'px-4 py-3 text-sm' : 'px-4 py-2'} border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#425586]/20 focus:border-[#425586] transition`}
           >
             <option value="all">All Status</option>
             <option value="open">Open</option>
@@ -476,7 +476,7 @@ const SupportTicketsPage: React.FC = () => {
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value)}
-            className={`w-full ${isMobile ? 'px-4 py-3 text-sm' : 'px-4 py-2'} border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#425586]/20 focus:border-[#425586] transition-all`}
+            className={`w-full ${isMobile ? 'px-4 py-3 text-sm' : 'px-4 py-2'} border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#425586]/20 focus:border-[#425586] transition`}
           >
             <option value="date-desc">Newest First</option>
             <option value="date-asc">Oldest First</option>
@@ -523,7 +523,7 @@ const SupportTicketsPage: React.FC = () => {
             const isExpanded = expandedTickets.has(ticket._id);
 
             return (
-              <div key={ticket._id} className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden hover:shadow-md transition-all">
+              <div key={ticket._id} className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden hover:shadow-md transition">
                 <div
                   className={`${isMobile ? 'p-4' : 'p-6'} cursor-pointer`}
                   onClick={() => toggleExpanded(ticket._id)}

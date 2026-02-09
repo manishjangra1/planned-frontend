@@ -275,7 +275,7 @@ const UserManagementPage = () => {
                         </div>
                         <button
                             onClick={fetchUsers}
-                            className="px-4 py-2 bg-gradient-to-r from-[#5B4C9C] to-[#7B6BA8] text-white rounded-lg font-medium flex items-center gap-2 hover:shadow-lg transition-all duration-300"
+                            className="px-4 py-2 bg-gradient-to-r from-[#5B4C9C] to-[#7B6BA8] text-white rounded-lg font-medium flex items-center gap-2 hover:shadow-lg transition duration-300"
                         >
                             <RefreshCcw className="w-4 h-4" />
                             Refresh
@@ -285,7 +285,7 @@ const UserManagementPage = () => {
 
                 {/* Stats Cards */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-                    <div className="bg-white rounded-xl border border-gray-200 p-5 hover:shadow-lg transition-all">
+                    <div className="bg-white rounded-xl border border-gray-200 p-5 hover:shadow-lg transition">
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="text-xs text-gray-500 uppercase tracking-wider font-medium">Total Users</p>
@@ -298,7 +298,7 @@ const UserManagementPage = () => {
                         </div>
                     </div>
 
-                    <div className="bg-white rounded-xl border border-gray-200 p-5 hover:shadow-lg transition-all">
+                    <div className="bg-white rounded-xl border border-gray-200 p-5 hover:shadow-lg transition">
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="text-xs text-gray-500 uppercase tracking-wider font-medium">Active</p>
@@ -313,7 +313,7 @@ const UserManagementPage = () => {
                         </div>
                     </div>
 
-                    <div className="bg-white rounded-xl border border-gray-200 p-5 hover:shadow-lg transition-all">
+                    <div className="bg-white rounded-xl border border-gray-200 p-5 hover:shadow-lg transition">
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="text-xs text-gray-500 uppercase tracking-wider font-medium">Published</p>
@@ -328,7 +328,7 @@ const UserManagementPage = () => {
                         </div>
                     </div>
 
-                    <div className="bg-white rounded-xl border border-gray-200 p-5 hover:shadow-lg transition-all">
+                    <div className="bg-white rounded-xl border border-gray-200 p-5 hover:shadow-lg transition">
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="text-xs text-gray-500 uppercase tracking-wider font-medium">With Trustees</p>
@@ -438,7 +438,7 @@ const UserManagementPage = () => {
                                     search: '',
                                     page: 1
                                 }))}
-                                className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg font-medium hover:bg-gray-200 transition-all duration-300 flex items-center gap-2"
+                                className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg font-medium hover:bg-gray-200 transition duration-300 flex items-center gap-2"
                             >
                                 <X className="w-4 h-4" />
                                 Clear
@@ -484,7 +484,7 @@ const UserManagementPage = () => {
                                 users.map((user: any, index) => (
                                     <TableRow
                                         key={user.id}
-                                        className="hover:bg-purple-50/30 transition-all duration-300 border-b border-gray-100 group"
+                                        className="hover:bg-purple-50/30 transition duration-300 border-b border-gray-100 group"
                                     >
                                         <TableCell className="!py-4">
                                             <span className="px-2.5 py-1 bg-gray-100 text-gray-700 rounded-md text-xs font-semibold">
@@ -502,7 +502,7 @@ const UserManagementPage = () => {
                                                     <div className="flex items-center gap-3 mt-1">
                                                         <button
                                                             onClick={() => { setOpenProfileListing(true); setSelectedUserForProfile(user); }}
-                                                            className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#5B4C9C]/10 text-[#5B4C9C] rounded-md text-xs font-semibold hover:bg-[#5B4C9C] hover:text-white transition-all duration-200"
+                                                            className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#5B4C9C]/10 text-[#5B4C9C] rounded-md text-xs font-semibold hover:bg-[#5B4C9C] hover:text-white transition duration-200"
                                                         >
                                                             <Shield className="w-3 h-3" />
                                                             <span>{user.trustedContactsCount} Trustees</span>
@@ -660,7 +660,7 @@ const UserManagementPage = () => {
                                                     </Menu>
                                                 </div>
                                                 <button
-                                                    className="px-3 py-1.5 bg-gradient-to-r from-[#5B4C9C] to-[#7B6BA8] text-white rounded-lg text-xs font-medium flex items-center gap-1.5 hover:shadow-lg transition-all duration-200"
+                                                    className="px-3 py-1.5 bg-gradient-to-r from-[#5B4C9C] to-[#7B6BA8] text-white rounded-lg text-xs font-medium flex items-center gap-1.5 hover:shadow-lg transition duration-200"
                                                     onClick={() => window.open(`/admin-preview/${user.id}`, '_blank')}
                                                 >
                                                     View Profile <ExternalLink size={12} />
@@ -685,7 +685,7 @@ const UserManagementPage = () => {
                             <button
                                 onClick={handlePrevPage}
                                 disabled={!pagination.hasPrevPage || loading}
-                                className={`px-4 py-2 rounded-lg font-medium transition-all ${!pagination.hasPrevPage || loading
+                                className={`px-4 py-2 rounded-lg font-medium transition ${!pagination.hasPrevPage || loading
                                     ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
                                     : 'bg-white border border-[#5B4C9C]/20 text-[#5B4C9C] hover:bg-[#5B4C9C]/5'
                                     }`}
@@ -704,7 +704,7 @@ const UserManagementPage = () => {
                             <button
                                 onClick={handleNextPage}
                                 disabled={!pagination.hasNextPage || loading}
-                                className={`px-4 py-2 rounded-lg font-medium transition-all ${!pagination.hasNextPage || loading
+                                className={`px-4 py-2 rounded-lg font-medium transition ${!pagination.hasNextPage || loading
                                     ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
                                     : 'bg-white border border-[#5B4C9C]/20 text-[#5B4C9C] hover:bg-[#5B4C9C]/5'
                                     }`}

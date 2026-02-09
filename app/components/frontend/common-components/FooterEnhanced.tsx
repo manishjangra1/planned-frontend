@@ -106,12 +106,12 @@ export default function FooterEnhanced({ useEnhancedDesign = true }: any) {
             {!userInfo ? (
               <div className='flex gap-4 md:mb-0 mb-4 items-center'>
                 <Link href="/login" className="cursor-pointer">
-                  <button className="px-8 py-2 font-custom-sans cursor-pointer text-[15px] leading-[100%] rounded-full h-[43px] flex justify-center items-center border border-[#425586] bg-[#425586] text-white transition-all duration-200">
+                  <button className="px-8 py-2 font-custom-sans cursor-pointer text-[15px] leading-[100%] rounded-full h-[43px] flex justify-center items-center border border-[#425586] bg-[#425586] text-white transition duration-200">
                     Login
                   </button>
                 </Link>
                 <Link href="/signup" className="cursor-pointer">
-                  <button className="px-8 py-2 font-custom-sans text-[15px] cursor-pointer leading-[100%] rounded-full h-[43px] flex justify-center items-center border-black border text-black transition-all duration-200">
+                  <button className="px-8 py-2 font-custom-sans text-[15px] cursor-pointer leading-[100%] rounded-full h-[43px] flex justify-center items-center border-black border text-black transition duration-200">
                     Sign Up
                   </button>
                 </Link>
@@ -136,7 +136,7 @@ export default function FooterEnhanced({ useEnhancedDesign = true }: any) {
                   </div>
                 </div>
                 <div
-                  className="cursor-pointer text-left font-custom-sans font-[600] text-[14px] border px-[16px] rounded-[30px] h-[45px] flex items-center hover:bg-[#425586] hover:border-[#425586] hover:text-white transition-all duration-300 bg-[#425586] text-[#fff] border-[#fff]"
+                  className="cursor-pointer text-left font-custom-sans font-[600] text-[14px] border px-[16px] rounded-[30px] h-[45px] flex items-center hover:bg-[#425586] hover:border-[#425586] hover:text-white transition duration-300 bg-[#425586] text-[#fff] border-[#fff]"
                   onClick={handleNavigateDashboard}
                 >
                   Dashboard <ChevronRight />
@@ -151,7 +151,7 @@ export default function FooterEnhanced({ useEnhancedDesign = true }: any) {
                     width={113}
                     height={113}
                     alt="My Life My Story Logo"
-                    className="md:w-[113px] md:h-[113px] w-[90px] h-[90px] transition-all duration-200"
+                    className="md:w-[113px] md:h-[113px] w-[90px] h-[90px] transition duration-200"
                   />
                 </Link>
               </div>
@@ -299,7 +299,7 @@ export default function FooterEnhanced({ useEnhancedDesign = true }: any) {
               </div>
               <button
                 onClick={handleNavigateDashboard}
-                className="group flex items-center gap-2 px-5 py-2 bg-gradient-to-r from-[#425586] to-blue-600 text-white rounded-full text-sm font-medium hover:shadow-lg transform hover:scale-105 transition-all"
+                className="group flex items-center gap-2 px-5 py-2 bg-gradient-to-r from-[#425586] to-blue-600 text-white rounded-full text-sm font-medium hover:shadow-lg transform hover:scale-105 transition"
               >
                 Dashboard <ChevronRight size={16} className="group-hover:translate-x-1 transition-transform" />
               </button>
@@ -310,10 +310,10 @@ export default function FooterEnhanced({ useEnhancedDesign = true }: any) {
             <div className="text-center">
               <p className="text-gray-600 mb-4 text-sm">Ready to Start Your Legacy?</p>
               <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                <Link href="/signup" className="px-6 py-2 bg-gradient-to-r from-[#425586] to-blue-600 text-white rounded-full text-sm font-medium hover:shadow-lg transform hover:scale-105 transition-all">
+                <Link href="/signup" className="px-6 py-2 bg-gradient-to-r from-[#425586] to-blue-600 text-white rounded-full text-sm font-medium hover:shadow-lg transform hover:scale-105 transition">
                   Get Started Free
                 </Link>
-                <Link href="/login" className="px-6 py-2 border border-gray-300 text-gray-700 rounded-full text-sm font-medium hover:border-[#425586] hover:bg-gray-50 transition-all">
+                <Link href="/login" className="px-6 py-2 border border-gray-300 text-gray-700 rounded-full text-sm font-medium hover:border-[#425586] hover:bg-gray-50 transition">
                   Sign In
                 </Link>
               </div>
@@ -332,7 +332,7 @@ export default function FooterEnhanced({ useEnhancedDesign = true }: any) {
                 <button
                   key={idx}
                   onClick={() => window.open(item.url, '_blank')}
-                  className="w-10 h-10 bg-white border border-gray-200 rounded-full flex items-center justify-center text-gray-600 hover:text-white hover:bg-[#425586] hover:border-[#425586] transition-all"
+                  className="w-10 h-10 bg-white border border-gray-200 rounded-full flex items-center justify-center text-gray-600 hover:text-white hover:bg-[#425586] hover:border-[#425586] transition"
                 >
                   <IconComponent size={16} />
                 </button>

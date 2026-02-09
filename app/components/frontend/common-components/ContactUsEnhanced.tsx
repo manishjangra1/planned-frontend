@@ -616,7 +616,7 @@ const ContactUsEnhanced: React.FC<ContactUsEnhancedProps> = ({ useEnhancedDesign
                           onChange={(e) => handleInputChange('name', e.target.value)}
                           onFocus={() => setFocusedField('name')}
                           onBlur={() => setFocusedField(null)}
-                          className={`w-full p-4 border-2 rounded-xl transition-all duration-300 input-focus-glow ${
+                          className={`w-full p-4 border-2 rounded-xl transition duration-300 input-focus-glow ${
                             errors.name ? 'border-red-400' : 'border-gray-200'
                           } ${focusedField === 'name' ? 'bg-[#FFF8F3]' : 'bg-white'}`}
                           placeholder="Your full name"
@@ -656,7 +656,7 @@ const ContactUsEnhanced: React.FC<ContactUsEnhancedProps> = ({ useEnhancedDesign
                           onChange={(e) => handleInputChange('email', e.target.value)}
                           onFocus={() => setFocusedField('email')}
                           onBlur={() => setFocusedField(null)}
-                          className={`w-full p-4 border-2 rounded-xl transition-all duration-300 input-focus-glow ${
+                          className={`w-full p-4 border-2 rounded-xl transition duration-300 input-focus-glow ${
                             errors.email ? 'border-red-400' : 'border-gray-200'
                           } ${focusedField === 'email' ? 'bg-[#FFF8F3]' : 'bg-white'}`}
                           placeholder="your@email.com"
@@ -698,7 +698,7 @@ const ContactUsEnhanced: React.FC<ContactUsEnhancedProps> = ({ useEnhancedDesign
                           onChange={(e) => handleInputChange('phone', e.target.value)}
                           onFocus={() => setFocusedField('phone')}
                           onBlur={() => setFocusedField(null)}
-                          className={`w-full p-4 border-2 rounded-xl transition-all duration-300 input-focus-glow ${
+                          className={`w-full p-4 border-2 rounded-xl transition duration-300 input-focus-glow ${
                             errors.phone ? 'border-red-400' : 'border-gray-200'
                           } ${focusedField === 'phone' ? 'bg-[#FFF8F3]' : 'bg-white'}`}
                           placeholder="+1 (555) 123-4567"
@@ -730,7 +730,7 @@ const ContactUsEnhanced: React.FC<ContactUsEnhancedProps> = ({ useEnhancedDesign
                       <select
                         value={formData.department}
                         onChange={(e) => handleInputChange('department', e.target.value)}
-                        className="w-full p-4 border-2 border-gray-200 rounded-xl bg-white transition-all duration-300 input-focus-glow"
+                        className="w-full p-4 border-2 border-gray-200 rounded-xl bg-white transition duration-300 input-focus-glow"
                       >
                         <option value="general">General Inquiry</option>
                         <option value="technical">Technical Support</option>
@@ -755,7 +755,7 @@ const ContactUsEnhanced: React.FC<ContactUsEnhancedProps> = ({ useEnhancedDesign
                           key={value}
                           whileHover={{ scale: 1.05 }}
                           whileTap={{ scale: 0.95 }}
-                          className={`flex items-center gap-2 p-3 rounded-xl border-2 cursor-pointer transition-all duration-300 ${
+                          className={`flex items-center gap-2 p-3 rounded-xl border-2 cursor-pointer transition duration-300 ${
                             formData.contactMethod === value
                               ? 'border-[#FF9B85] bg-[#FF9B85]/10 text-[#FF9B85]'
                               : 'border-gray-200 bg-white text-gray-700 hover:border-[#FF9B85]/50'
@@ -792,7 +792,7 @@ const ContactUsEnhanced: React.FC<ContactUsEnhancedProps> = ({ useEnhancedDesign
                           key={value}
                           whileHover={{ scale: 1.05 }}
                           whileTap={{ scale: 0.95 }}
-                          className={`px-4 py-2 rounded-full border-2 cursor-pointer transition-all duration-300 ${
+                          className={`px-4 py-2 rounded-full border-2 cursor-pointer transition duration-300 ${
                             formData.priority === value
                               ? `${color} bg-current/10`
                               : 'border-gray-200 text-gray-700 hover:border-gray-300'
@@ -828,7 +828,7 @@ const ContactUsEnhanced: React.FC<ContactUsEnhancedProps> = ({ useEnhancedDesign
                         onChange={(e) => handleInputChange('subject', e.target.value)}
                         onFocus={() => setFocusedField('subject')}
                         onBlur={() => setFocusedField(null)}
-                        className={`w-full p-4 border-2 rounded-xl transition-all duration-300 input-focus-glow ${
+                        className={`w-full p-4 border-2 rounded-xl transition duration-300 input-focus-glow ${
                           errors.subject ? 'border-red-400' : 'border-gray-200'
                         } ${focusedField === 'subject' ? 'bg-[#FFF8F3]' : 'bg-white'}`}
                         placeholder="What can we help you with?"
@@ -868,7 +868,7 @@ const ContactUsEnhanced: React.FC<ContactUsEnhancedProps> = ({ useEnhancedDesign
                         onFocus={() => setFocusedField('message')}
                         onBlur={() => setFocusedField(null)}
                         rows={6}
-                        className={`w-full p-4 border-2 rounded-xl transition-all duration-300 resize-none input-focus-glow ${
+                        className={`w-full p-4 border-2 rounded-xl transition duration-300 resize-none input-focus-glow ${
                           errors.message ? 'border-red-400' : 'border-gray-200'
                         } ${focusedField === 'message' ? 'bg-[#FFF8F3]' : 'bg-white'}`}
                         placeholder="Please describe your question or concern in detail..."
@@ -901,7 +901,7 @@ const ContactUsEnhanced: React.FC<ContactUsEnhancedProps> = ({ useEnhancedDesign
                     disabled={isSubmitting}
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}
-                    className={`w-full py-4 px-8 rounded-xl font-semibold text-lg transition-all duration-300 flex items-center justify-center gap-3 ${
+                    className={`w-full py-4 px-8 rounded-xl font-semibold text-lg transition duration-300 flex items-center justify-center gap-3 ${
                       isSubmitting
                         ? 'bg-gray-400 cursor-not-allowed'
                         : 'bg-gradient-to-r from-[#FF9B85] to-[#FFB5A0] hover:from-[#FFB5A0] hover:to-[#FF9B85] hover:shadow-lg transform hover:scale-105'
@@ -944,7 +944,7 @@ const ContactUsEnhanced: React.FC<ContactUsEnhancedProps> = ({ useEnhancedDesign
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: 0.1 * index }}
                       whileHover={{ scale: 1.02 }}
-                      className="p-4 rounded-xl border border-gray-100 bg-white/50 contact-card-hover transition-all duration-300 cursor-pointer"
+                      className="p-4 rounded-xl border border-gray-100 bg-white/50 contact-card-hover transition duration-300 cursor-pointer"
                     >
                       <div className="flex items-start gap-4">
                         <div className={`w-12 h-12 rounded-xl ${method.color} flex items-center justify-center flex-shrink-0`}>
@@ -1051,7 +1051,7 @@ const ContactUsEnhanced: React.FC<ContactUsEnhancedProps> = ({ useEnhancedDesign
                       rel="noopener noreferrer"
                       whileHover={{ scale: 1.05, y: -2 }}
                       whileTap={{ scale: 0.95 }}
-                      className={`flex items-center gap-3 p-4 rounded-xl bg-white border border-gray-200 text-gray-700 hover:border-[#FF9B85] transition-all duration-300 ${social.color}`}
+                      className={`flex items-center gap-3 p-4 rounded-xl bg-white border border-gray-200 text-gray-700 hover:border-[#FF9B85] transition duration-300 ${social.color}`}
                     >
                       <social.icon className="w-5 h-5" />
                       <span className="font-medium">{social.name}</span>
@@ -1077,7 +1077,7 @@ const ContactUsEnhanced: React.FC<ContactUsEnhancedProps> = ({ useEnhancedDesign
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}
                     onClick={() => setShowTicketDialog(true)}
-                    className="w-full p-4 bg-gradient-to-r from-[#FF9B85] to-[#FFB5A0] text-white rounded-xl font-semibold flex items-center justify-center gap-2 hover:shadow-lg transition-all duration-300"
+                    className="w-full p-4 bg-gradient-to-r from-[#FF9B85] to-[#FFB5A0] text-white rounded-xl font-semibold flex items-center justify-center gap-2 hover:shadow-lg transition duration-300"
                   >
                     <FileText className="w-5 h-5" />
                     Create Support Ticket
@@ -1144,7 +1144,7 @@ const ContactUsEnhanced: React.FC<ContactUsEnhancedProps> = ({ useEnhancedDesign
                 </p>
                 <button
                   onClick={() => setShowTicketDialog(false)}
-                  className="px-6 py-3 bg-gradient-to-r from-[#FF9B85] to-[#FFB5A0] text-white rounded-xl font-semibold hover:shadow-lg transition-all duration-300"
+                  className="px-6 py-3 bg-gradient-to-r from-[#FF9B85] to-[#FFB5A0] text-white rounded-xl font-semibold hover:shadow-lg transition duration-300"
                 >
                   Got it
                 </button>

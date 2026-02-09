@@ -330,7 +330,7 @@ const MediaPicker: React.FC<MediaPickerProps> = ({
                     <div
                       key={item._id}
                       onClick={() => handleMediaSelect(item)}
-                      className={`relative cursor-pointer border-2 rounded-lg overflow-hidden transition-all ${
+                      className={`relative cursor-pointer border-2 rounded-lg overflow-hidden transition ${
                         selected
                           ? 'border-blue-500 ring-2 ring-blue-200'
                           : 'border-gray-200 hover:border-gray-300'

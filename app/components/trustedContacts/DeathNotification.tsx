@@ -147,7 +147,7 @@ export default function DeathNotification({
 
             <button
               onClick={() => setStep(2)}
-              className="w-full py-3 bg-gradient-to-r from-gray-600 to-gray-800 text-white rounded-lg font-semibold hover:from-gray-700 hover:to-gray-900 transition-all"
+              className="w-full py-3 bg-gradient-to-r from-gray-600 to-gray-800 text-white rounded-lg font-semibold hover:from-gray-700 hover:to-gray-900 transition"
             >
               Continue
             </button>
@@ -241,7 +241,7 @@ export default function DeathNotification({
               <button
                 onClick={() => setStep(3)}
                 disabled={!deathCertificate || !deathDate}
-                className="flex-1 py-3 bg-gradient-to-r from-gray-600 to-gray-800 text-white rounded-lg font-semibold hover:from-gray-700 hover:to-gray-900 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex-1 py-3 bg-gradient-to-r from-gray-600 to-gray-800 text-white rounded-lg font-semibold hover:from-gray-700 hover:to-gray-900 transition disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Continue
               </button>
@@ -328,7 +328,7 @@ export default function DeathNotification({
               <button
                 onClick={handleSubmit}
                 disabled={!allAcknowledgementsChecked() || loading}
-                className="flex-1 py-3 bg-gradient-to-r from-gray-600 to-gray-800 text-white rounded-lg font-semibold hover:from-gray-700 hover:to-gray-900 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                className="flex-1 py-3 bg-gradient-to-r from-gray-600 to-gray-800 text-white rounded-lg font-semibold hover:from-gray-700 hover:to-gray-900 transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
               >
                 {loading ? (
                   <>
@@ -366,7 +366,7 @@ export default function DeathNotification({
             </div>
             <button
               onClick={onSuccess || onCancel}
-              className="px-6 py-3 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-lg font-semibold hover:shadow-lg transition-all"
+              className="px-6 py-3 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-lg font-semibold hover:shadow-lg transition"
             >
               Done
             </button>

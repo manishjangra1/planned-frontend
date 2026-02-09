@@ -292,7 +292,7 @@ const BookletObituaryPage = () => {
                         <p className="text-sm text-gray-600 mt-1">Create a beautiful booklet-style memorial</p>
                     </div>
                     <button 
-                        className='flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-lg font-medium hover:shadow-lg transition-all duration-300' 
+                        className='flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-lg font-medium hover:shadow-lg transition duration-300' 
                         onClick={() => window.open(`/my-preview/obituary?type=booklet`, '_blank')}
                     >
                         <ExternalLink className="w-4 h-4" />
@@ -315,7 +315,7 @@ const BookletObituaryPage = () => {
                             onChange={(e) => setShowPageNumbers(e.target.checked)}
                             className="sr-only peer"
                         />
-                        <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#425586]"></div>
+                        <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition peer-checked:bg-[#425586]"></div>
                     </label>
                 </div>
                 {showPageNumbers && (
@@ -361,7 +361,7 @@ const BookletObituaryPage = () => {
                             value={bookletData.section1.name}
                             onChange={(e) => handleInputChange(e, 'section1.name')}
                             placeholder="Enter Deceased's Name"
-                            className="w-full px-4 py-3 bg-blue-50/40 border border-blue-200 rounded-xl focus:outline-none transition-all duration-200 placeholder-gray-400"
+                            className="w-full px-4 py-3 bg-blue-50/40 border border-blue-200 rounded-xl focus:outline-none transition duration-200 placeholder-gray-400"
                         />
                     </div>
 

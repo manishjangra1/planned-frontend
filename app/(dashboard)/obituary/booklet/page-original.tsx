@@ -286,7 +286,7 @@ const BookletObituaryPage = () => {
                         <p className="text-sm text-gray-600 mt-1">Create a beautiful booklet-style memorial</p>
                     </div>
                     <button 
-                        className='flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-lg font-medium hover:shadow-lg transition-all duration-300' 
+                        className='flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-lg font-medium hover:shadow-lg transition duration-300' 
                         onClick={() => window.open(`/my-preview/obituary?type=booklet`, '_blank')}
                     >
                         <ExternalLink className="w-4 h-4" />
@@ -325,7 +325,7 @@ const BookletObituaryPage = () => {
                             value={bookletData.section1.name}
                             onChange={(e) => handleInputChange(e, 'section1.name')}
                             placeholder="Enter Deceased's Name"
-                            className="w-full px-4 py-3 bg-blue-50/40 border border-blue-200 rounded-xl focus:outline-none transition-all duration-200 placeholder-gray-400"
+                            className="w-full px-4 py-3 bg-blue-50/40 border border-blue-200 rounded-xl focus:outline-none transition duration-200 placeholder-gray-400"
                         />
                         <p className={`text-right text-xs ${getCounterColor(bookletData.section1.name.length, MAX_NAME_LENGTH)}`}>
                             {bookletData.section1.name.length}/{MAX_NAME_LENGTH} characters

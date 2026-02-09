@@ -113,7 +113,7 @@ const TemplateSelectionPage = () => {
       <div
         onClick={() => handleTemplateSelect(template.id)}
         className={`
-          relative cursor-pointer rounded-lg border-2 transition-all duration-200
+          relative cursor-pointer rounded-lg border-2 transition duration-200
           ${isSelected 
             ? 'border-blue-600 shadow-lg shadow-blue-500/20 scale-[1.02]' 
             : 'border-gray-200 hover:border-gray-300 hover:shadow-md'

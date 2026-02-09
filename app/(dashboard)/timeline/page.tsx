@@ -8,10 +8,8 @@ import {
   Book, Trophy, Users, Flag, Rocket, Building, Car, Globe, Diamond, Palette, Film,
   Image as ImageIcon, Video, Upload, ChevronLeft, ChevronRight, Play
 } from 'lucide-react';
-import Datetime from 'react-datetime';
-import 'react-datetime/css/react-datetime.css';
+import dayjs from 'dayjs';
 import React, { useEffect, useState, useMemo, useRef } from 'react';
-import moment from 'moment';
 import { toast } from 'sonner';
 import appServiceInstance from '@/app/services/AppServices';
 import AlertDialog from '@/app/components/popups/AlertDialog';
@@ -62,7 +60,7 @@ const Page = () => {
   const [updateOpen, setUpdateOpen] = useState(false);
   const [editData, setEditData] = useState<Partial<TimelineItem>>({});
   const [selectedId, setSelectedId] = useState('');
-  const [selectedDate, setSelectedDate] = useState<moment.Moment | null>(null);
+  const [selectedDate, setSelectedDate] = useState<string>('');
   const [formData, setFormData] = useState({
     heading: '',
     title: '',
@@ -149,20 +147,22 @@ const Page = () => {
     setConfirmedGalleryItems(prev => prev.filter((_, i) => i !== index));
   };
 
-  const handleDateChange = (value: moment.Moment | string) => {
-    if (moment.isMoment(value)) {
-      const year = value.year();
-      const month = value.format("MMMM"); // e.g., "August"
+  const handleDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value; // "2024-08" format
+    if (value) {
+      const date = dayjs(value);
+      const year = date.year();
+      const month = date.format("MMMM"); // e.g., "August"
 
       setFormData(prev => ({
         ...prev,
         year,
-        month, // store month in schema
+        month,
       }));
 
-      setSelectedDate(value); // keep actual selected month+year
+      setSelectedDate(value);
     } else {
-      setSelectedDate(null);
+      setSelectedDate('');
     }
   };
 
@@ -382,7 +382,7 @@ const Page = () => {
       formDataToSend.append('heading', formData.heading);
       formDataToSend.append('title', formData.title);
       formDataToSend.append('description', formData.description);
-      formDataToSend.append('year', selectedDate.year().toString());
+      formDataToSend.append('year', dayjs(selectedDate).year().toString());
       formDataToSend.append('month', formData.month);
       formDataToSend.append('category', formData.category);
       formDataToSend.append('isHighlight', formData.isHighlight.toString());
@@ -410,7 +410,7 @@ const Page = () => {
 
         // Reset form
         setFormData({ heading: '', title: '', description: '', year: null, month: '', category: 'personal', isHighlight: false });
-        setSelectedDate(null);
+        setSelectedDate('');
 
         // Cleanup and reset media
         imagePreviews.forEach(url => URL.revokeObjectURL(url));
@@ -831,7 +831,7 @@ const Page = () => {
                 }
                 setShowForm(!showForm);
               }}
-              className="w-full sm:w-auto px-4 sm:px-6 py-2.5 sm:py-3 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-lg sm:rounded-xl font-semibold flex items-center justify-center gap-2 shadow-lg hover:shadow-xl transition-all duration-300 text-sm sm:text-base"
+              className="w-full sm:w-auto px-4 sm:px-6 py-2.5 sm:py-3 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-lg sm:rounded-xl font-semibold flex items-center justify-center gap-2 shadow-lg hover:shadow-xl transition duration-300 text-sm sm:text-base"
             >
               {showForm ? <X className="w-4 h-4 sm:w-5 sm:h-5" /> : <Plus className="w-4 h-4 sm:w-5 sm:h-5" />}
               {showForm ? 'Close' : 'Add Milestone'}
@@ -852,7 +852,7 @@ const Page = () => {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: index * 0.1 }}
                 whileHover={{ scale: 1.05, y: -5 }}
-                className="relative bg-white rounded-xl sm:rounded-2xl border border-gray-100 p-3 sm:p-4 md:p-6 hover:shadow-xl transition-all duration-300 overflow-hidden group"
+                className="relative bg-white rounded-xl sm:rounded-2xl border border-gray-100 p-3 sm:p-4 md:p-6 hover:shadow-xl transition duration-300 overflow-hidden group"
               >
                 <div className={`absolute inset-0 bg-gradient-to-br ${stat.color} opacity-0 group-hover:opacity-5 transition-opacity duration-300`}></div>
                 <div className="relative z-10 flex items-center justify-between">
@@ -901,7 +901,7 @@ const Page = () => {
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="w-full pl-10 sm:pl-12 pr-3 sm:pr-4 py-2.5 sm:py-3 rounded-lg sm:rounded-xl border border-gray-200 
                      focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 
-                     focus:outline-none transition-all duration-300 text-sm sm:text-base"
+                     focus:outline-none transition duration-300 text-sm sm:text-base"
               />
             </div>
 
@@ -913,7 +913,7 @@ const Page = () => {
                 onChange={(e) => setFilterCategory(e.target.value)}
                 className="flex-1 min-w-0 px-3 sm:px-4 py-2.5 sm:py-3 rounded-lg sm:rounded-xl border border-gray-200 
                      focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 
-                     focus:outline-none transition-all duration-300 text-sm sm:text-base"
+                     focus:outline-none transition duration-300 text-sm sm:text-base"
               >
                 <option value="all">All Categories</option>
                 {categories.map(cat => (
@@ -926,7 +926,7 @@ const Page = () => {
                 onChange={(e) => setFilterYear(e.target.value)}
                 className="flex-1 min-w-0 px-3 sm:px-4 py-2.5 sm:py-3 rounded-lg sm:rounded-xl border border-gray-200 
                      focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 
-                     focus:outline-none transition-all duration-300 text-sm sm:text-base"
+                     focus:outline-none transition duration-300 text-sm sm:text-base"
               >
                 <option value="all">Year</option>
                 {availableYears.map(year => (
@@ -942,7 +942,7 @@ const Page = () => {
                     whileTap={{ scale: 0.95 }}
                     onClick={() => setViewMode(mode as any)}
                     className={`flex-1 min-w-0 px-3 sm:px-4 py-2 rounded-md sm:rounded-lg text-xs sm:text-sm font-medium 
-                          capitalize transition-all duration-300 text-center ${viewMode === mode
+                          capitalize transition duration-300 text-center ${viewMode === mode
                         ? 'bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white shadow-md'
                         : 'text-gray-600 hover:bg-white'
                       }`}
@@ -985,7 +985,7 @@ const Page = () => {
                     setVideoPreview(null);
                     setShowForm(false);
                   }}
-                  className="p-2 hover:bg-gray-100 rounded-lg sm:rounded-xl transition-all duration-300"
+                  className="p-2 hover:bg-gray-100 rounded-lg sm:rounded-xl transition duration-300"
                 >
                   <X className="w-4 h-4 sm:w-5 sm:h-5 text-gray-500" />
                 </motion.button>
@@ -1006,7 +1006,7 @@ const Page = () => {
                           setFormData(prev => ({ ...prev, heading: e.target.value }));
                         }
                       }}
-                      className="w-full px-3 sm:px-4 py-2.5 sm:py-3 rounded-lg sm:rounded-xl border border-gray-200 focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 transition-all duration-300 text-sm sm:text-base"
+                      className="w-full px-3 sm:px-4 py-2.5 sm:py-3 rounded-lg sm:rounded-xl border border-gray-200 focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 transition duration-300 text-sm sm:text-base"
                     />
                     <p className="text-xs text-gray-400 mt-1 text-right">
                       {80 - formData.heading.length} characters left
@@ -1017,16 +1017,12 @@ const Page = () => {
                     <label className="block text-sm font-semibold text-gray-700 mb-1 sm:mb-2">
                       Month & Year *
                     </label>
-                    <Datetime
-                      value={selectedDate || undefined}
+                    <input
+                      type="month"
+                      value={selectedDate}
                       onChange={handleDateChange}
-                      timeFormat={false}
-                      dateFormat="MMMM YYYY"
-                      closeOnSelect={true}
-                      inputProps={{
-                        placeholder: 'Select month &  year',
-                        className: 'w-full px-3 sm:px-4 py-2.5 sm:py-3 rounded-lg sm:rounded-xl border border-gray-200 focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 transition-all duration-300 text-sm sm:text-base'
-                      }}
+                      placeholder="Select month & year"
+                      className="w-full px-3 sm:px-4 py-2.5 sm:py-3 rounded-lg sm:rounded-xl border border-gray-200 focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 transition-colors duration-300 text-sm sm:text-base"
                     />
                   </div>
                 </div>
@@ -1044,7 +1040,7 @@ const Page = () => {
                         setFormData(prev => ({ ...prev, title: e.target.value }));
                       }
                     }}
-                    className="w-full px-3 sm:px-4 py-2.5 sm:py-3 rounded-lg sm:rounded-xl border border-gray-200 focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 transition-all duration-300 text-sm sm:text-base"
+                    className="w-full px-3 sm:px-4 py-2.5 sm:py-3 rounded-lg sm:rounded-xl border border-gray-200 focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 transition duration-300 text-sm sm:text-base"
                   />
                   <p className="text-xs text-gray-400 mt-1 text-right">
                     {80 - formData.title.length} characters left
@@ -1064,7 +1060,7 @@ const Page = () => {
                       }
                     }}
                     rows={3}
-                    className="w-full px-3 sm:px-4 py-2.5 sm:py-3 rounded-lg sm:rounded-xl border border-gray-200 focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 transition-all duration-300 resize-none text-sm sm:text-base"
+                    className="w-full px-3 sm:px-4 py-2.5 sm:py-3 rounded-lg sm:rounded-xl border border-gray-200 focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 transition duration-300 resize-none text-sm sm:text-base"
                   />
                   <p className="text-xs text-gray-400 mt-1 text-right">
                     {200 - formData.description.length} characters left
@@ -1079,7 +1075,7 @@ const Page = () => {
                     <select
                       value={formData.category}
                       onChange={(e) => setFormData(prev => ({ ...prev, category: e.target.value }))}
-                      className="w-full px-3 sm:px-4 py-2.5 sm:py-3 rounded-lg sm:rounded-xl border border-gray-200 focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 transition-all duration-300 text-sm sm:text-base"
+                      className="w-full px-3 sm:px-4 py-2.5 sm:py-3 rounded-lg sm:rounded-xl border border-gray-200 focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 transition duration-300 text-sm sm:text-base"
                     >
                       {categories.map(cat => (
                         <option key={cat.value} value={cat.value}>{cat.label}</option>
@@ -1115,7 +1111,7 @@ const Page = () => {
                       whileTap={{ scale: 0.98 }}
                       type="button"
                       onClick={() => setGalleryModalOpen(true)}
-                      className="aspect-square rounded-xl bg-gradient-to-br from-[#425586]/5 to-[#7B68EE]/5 border-2 border-dashed border-[#425586]/20 hover:border-[#425586]/50 flex flex-col items-center justify-center gap-3 transition-all group"
+                      className="aspect-square rounded-xl bg-gradient-to-br from-[#425586]/5 to-[#7B68EE]/5 border-2 border-dashed border-[#425586]/20 hover:border-[#425586]/50 flex flex-col items-center justify-center gap-3 transition group"
                     >
                       <div className="p-3 bg-white rounded-full shadow-sm group-hover:scale-110 transition-transform">
                         <ImageIcon className="w-6 h-6 text-[#425586]" />
@@ -1124,7 +1120,7 @@ const Page = () => {
                     </motion.button>
 
                     {/* Upload New Image Button */}
-                    <label className="aspect-square rounded-xl bg-gray-50 border-2 border-dashed border-gray-200 hover:border-gray-300 hover:bg-gray-100 flex flex-col items-center justify-center gap-3 transition-all cursor-pointer group relative">
+                    <label className="aspect-square rounded-xl bg-gray-50 border-2 border-dashed border-gray-200 hover:border-gray-300 hover:bg-gray-100 flex flex-col items-center justify-center gap-3 transition cursor-pointer group relative">
                       <div className="p-3 bg-white rounded-full shadow-sm group-hover:scale-110 transition-transform">
                         <Upload className="w-6 h-6 text-gray-500 group-hover:text-gray-700" />
                       </div>
@@ -1141,7 +1137,7 @@ const Page = () => {
 
                     {/* Upload Video Button (only if no video selected) */}
                     {!selectedVideo && !videoPreview && (
-                      <label className="aspect-square rounded-xl bg-gray-50 border-2 border-dashed border-gray-200 hover:border-gray-300 hover:bg-gray-100 flex flex-col items-center justify-center gap-3 transition-all cursor-pointer group relative">
+                      <label className="aspect-square rounded-xl bg-gray-50 border-2 border-dashed border-gray-200 hover:border-gray-300 hover:bg-gray-100 flex flex-col items-center justify-center gap-3 transition cursor-pointer group relative">
                         <div className="p-3 bg-white rounded-full shadow-sm group-hover:scale-110 transition-transform">
                           <Video className="w-6 h-6 text-gray-500 group-hover:text-gray-700" />
                         </div>
@@ -1244,7 +1240,7 @@ const Page = () => {
                     whileTap={{ scale: 0.98 }}
                     type="submit"
                     disabled={loading}
-                    className="flex-1 py-2.5 sm:py-3 px-4 sm:px-6 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-lg sm:rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all duration-300 flex items-center justify-center gap-2 disabled:opacity-50 text-sm sm:text-base"
+                    className="flex-1 py-2.5 sm:py-3 px-4 sm:px-6 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-lg sm:rounded-xl font-semibold shadow-lg hover:shadow-xl transition duration-300 flex items-center justify-center gap-2 disabled:opacity-50 text-sm sm:text-base"
                   >
                     {loading ? (
                       <>
@@ -1272,7 +1268,7 @@ const Page = () => {
                       setVideoPreview(null);
                       setShowForm(false);
                     }}
-                    className="py-2.5 sm:py-3 px-4 sm:px-6 border border-gray-300 rounded-lg sm:rounded-xl font-semibold hover:bg-gray-50 transition-all duration-300 text-sm sm:text-base"
+                    className="py-2.5 sm:py-3 px-4 sm:px-6 border border-gray-300 rounded-lg sm:rounded-xl font-semibold hover:bg-gray-50 transition duration-300 text-sm sm:text-base"
                   >
                     Cancel
                   </button>
@@ -1461,7 +1457,7 @@ const Page = () => {
                                         setConfirmedGalleryItems(item.media?.map((m: any) => m.mediaId) || []);
                                         setUpdateOpen(true);
                                       }}
-                                      className="p-1.5 sm:p-2 hover:bg-orange-100 rounded-lg transition-all text-orange-600"
+                                      className="p-1.5 sm:p-2 hover:bg-orange-100 rounded-lg transition text-orange-600"
                                     >
                                       <Edit className="w-3 h-3 sm:w-4 sm:h-4" />
                                     </motion.button>
@@ -1472,7 +1468,7 @@ const Page = () => {
                                         setSelectedId(item._id);
                                         setOpenDeleteDialog(true);
                                       }}
-                                      className="p-1.5 sm:p-2 hover:bg-red-100 rounded-lg transition-all text-red-600"
+                                      className="p-1.5 sm:p-2 hover:bg-red-100 rounded-lg transition text-red-600"
                                     >
                                       <Trash className="w-3 h-3 sm:w-4 sm:h-4" />
                                     </motion.button>
@@ -1530,7 +1526,7 @@ const Page = () => {
                                               e.stopPropagation();
                                               handlePrevSlide(item._id, mediaItems.length);
                                             }}
-                                            className="absolute left-2 top-1/2 -translate-y-1/2 p-1.5 sm:p-2 bg-black/50 hover:bg-black/70 text-white rounded-full transition-all z-10"
+                                            className="absolute left-2 top-1/2 -translate-y-1/2 p-1.5 sm:p-2 bg-black/50 hover:bg-black/70 text-white rounded-full transition z-10"
                                             aria-label="Previous"
                                           >
                                             <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -1540,7 +1536,7 @@ const Page = () => {
                                               e.stopPropagation();
                                               handleNextSlide(item._id, mediaItems.length);
                                             }}
-                                            className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 sm:p-2 bg-black/50 hover:bg-black/70 text-white rounded-full transition-all z-10"
+                                            className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 sm:p-2 bg-black/50 hover:bg-black/70 text-white rounded-full transition z-10"
                                             aria-label="Next"
                                           >
                                             <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -1558,7 +1554,7 @@ const Page = () => {
                                                     return newMap;
                                                   });
                                                 }}
-                                                className={`h-1.5 sm:h-2 rounded-full transition-all ${index === currentSlideIndex
+                                                className={`h-1.5 sm:h-2 rounded-full transition ${index === currentSlideIndex
                                                   ? 'bg-white w-4 sm:w-6'
                                                   : 'bg-white/50 w-1.5 sm:w-2 hover:bg-white/75'
                                                   }`}
@@ -1579,7 +1575,7 @@ const Page = () => {
                                         setUpdateOpen(true);
                                         setScrollToMediaOnOpen(true);
                                       }}
-                                      className="w-full h-full flex flex-col items-center justify-center text-gray-400 cursor-pointer hover:bg-gray-100/50 hover:text-gray-600 transition-all duration-300"
+                                      className="w-full h-full flex flex-col items-center justify-center text-gray-400 cursor-pointer hover:bg-gray-100/50 hover:text-gray-600 transition duration-300"
                                     >
                                       <Plus className="w-8 h-8 mb-2 opacity-50" />
                                       <span className="text-sm font-medium">Add image/ video</span>
@@ -1694,7 +1690,7 @@ const Page = () => {
                                         setConfirmedGalleryItems(item.media?.map((m: any) => m.mediaId) || []);
                                         setUpdateOpen(true);
                                       }}
-                                      className="p-1.5 sm:p-2 hover:bg-orange-100 rounded-lg transition-all text-orange-600"
+                                      className="p-1.5 sm:p-2 hover:bg-orange-100 rounded-lg transition text-orange-600"
                                     >
                                       <Edit className="w-3 h-3 sm:w-4 sm:h-4" />
                                     </motion.button>
@@ -1705,7 +1701,7 @@ const Page = () => {
                                         setSelectedId(item._id);
                                         setOpenDeleteDialog(true);
                                       }}
-                                      className="p-1.5 sm:p-2 hover:bg-red-100 rounded-lg transition-all text-red-600"
+                                      className="p-1.5 sm:p-2 hover:bg-red-100 rounded-lg transition text-red-600"
                                     >
                                       <Trash className="w-3 h-3 sm:w-4 sm:h-4" />
                                     </motion.button>
@@ -1763,7 +1759,7 @@ const Page = () => {
                                               e.stopPropagation();
                                               handlePrevSlide(item._id, mediaItems.length);
                                             }}
-                                            className="absolute left-2 top-1/2 -translate-y-1/2 p-1.5 sm:p-2 bg-black/50 hover:bg-black/70 text-white rounded-full transition-all z-10"
+                                            className="absolute left-2 top-1/2 -translate-y-1/2 p-1.5 sm:p-2 bg-black/50 hover:bg-black/70 text-white rounded-full transition z-10"
                                             aria-label="Previous"
                                           >
                                             <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -1773,7 +1769,7 @@ const Page = () => {
                                               e.stopPropagation();
                                               handleNextSlide(item._id, mediaItems.length);
                                             }}
-                                            className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 sm:p-2 bg-black/50 hover:bg-black/70 text-white rounded-full transition-all z-10"
+                                            className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 sm:p-2 bg-black/50 hover:bg-black/70 text-white rounded-full transition z-10"
                                             aria-label="Next"
                                           >
                                             <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -1791,7 +1787,7 @@ const Page = () => {
                                                     return newMap;
                                                   });
                                                 }}
-                                                className={`h-1.5 sm:h-2 rounded-full transition-all ${index === currentSlideIndex
+                                                className={`h-1.5 sm:h-2 rounded-full transition ${index === currentSlideIndex
                                                   ? 'bg-white w-4 sm:w-6'
                                                   : 'bg-white/50 w-1.5 sm:w-2 hover:bg-white/75'
                                                   }`}
@@ -1812,7 +1808,7 @@ const Page = () => {
                                         setUpdateOpen(true);
                                         setScrollToMediaOnOpen(true);
                                       }}
-                                      className="w-full h-full flex flex-col items-center justify-center text-gray-400 cursor-pointer hover:bg-gray-100/50 hover:text-gray-600 transition-all duration-300"
+                                      className="w-full h-full flex flex-col items-center justify-center text-gray-400 cursor-pointer hover:bg-gray-100/50 hover:text-gray-600 transition duration-300"
                                     >
                                       <Plus className="w-8 h-8 mb-2 opacity-50" />
                                       <span className="text-sm font-medium">Add image/ video</span>
@@ -1888,7 +1884,7 @@ const Page = () => {
                     key={item._id}
                     variants={itemVariants}
                     whileHover={{ y: -8, scale: 1.02 }}
-                    className={`relative bg-white rounded-xl sm:rounded-2xl shadow-lg border border-gray-100 p-4 sm:p-6 hover:shadow-2xl transition-all duration-300 overflow-hidden ${item.isHighlight ? 'ring-2 ring-yellow-400 ring-offset-2' : ''
+                    className={`relative bg-white rounded-xl sm:rounded-2xl shadow-lg border border-gray-100 p-4 sm:p-6 hover:shadow-2xl transition duration-300 overflow-hidden ${item.isHighlight ? 'ring-2 ring-yellow-400 ring-offset-2' : ''
                       }`}
                   >
                     <motion.div
@@ -1919,7 +1915,7 @@ const Page = () => {
                               setEditData(item);
                               setUpdateOpen(true);
                             }}
-                            className="p-1 sm:p-1.5 hover:bg-orange-100 rounded-lg transition-all duration-200 text-orange-600"
+                            className="p-1 sm:p-1.5 hover:bg-orange-100 rounded-lg transition duration-200 text-orange-600"
                           >
                             <Edit className="w-3 h-3" />
                           </motion.button>
@@ -1930,7 +1926,7 @@ const Page = () => {
                               setSelectedId(item._id);
                               setOpenDeleteDialog(true);
                             }}
-                            className="p-1 sm:p-1.5 hover:bg-red-100 rounded-lg transition-all duration-200 text-red-600"
+                            className="p-1 sm:p-1.5 hover:bg-red-100 rounded-lg transition duration-200 text-red-600"
                           >
                             <Trash className="w-3 h-3" />
                           </motion.button>
@@ -1975,7 +1971,7 @@ const Page = () => {
                           initial={{ opacity: 0, x: -20 }}
                           animate={{ opacity: 1, x: 0 }}
                           transition={{ delay: index * 0.05 }}
-                          className={`border-b hover:bg-gray-50 transition-all duration-200 ${index % 2 === 0 ? 'bg-white' : 'bg-gray-50/50'
+                          className={`border-b hover:bg-gray-50 transition duration-200 ${index % 2 === 0 ? 'bg-white' : 'bg-gray-50/50'
                             }`}
                         >
                           <td className="px-3 sm:px-6 py-3 sm:py-4 font-bold bg-gradient-to-r from-[#425586] to-[#7B68EE] bg-clip-text text-transparent text-sm sm:text-base">
@@ -2013,7 +2009,7 @@ const Page = () => {
                                   setEditData(item);
                                   setUpdateOpen(true);
                                 }}
-                                className="p-1.5 sm:p-2 hover:bg-orange-100 rounded-lg transition-all duration-200 text-orange-600"
+                                className="p-1.5 sm:p-2 hover:bg-orange-100 rounded-lg transition duration-200 text-orange-600"
                               >
                                 <Edit className="w-3 h-3 sm:w-4 sm:h-4" />
                               </motion.button>
@@ -2024,7 +2020,7 @@ const Page = () => {
                                   setSelectedId(item._id);
                                   setOpenDeleteDialog(true);
                                 }}
-                                className="p-1.5 sm:p-2 hover:bg-red-100 rounded-lg transition-all duration-200 text-red-600"
+                                className="p-1.5 sm:p-2 hover:bg-red-100 rounded-lg transition duration-200 text-red-600"
                               >
                                 <Trash className="w-3 h-3 sm:w-4 sm:h-4" />
                               </motion.button>
@@ -2067,7 +2063,7 @@ const Page = () => {
                   setSearchTerm('');
                   setFilterCategory('all');
                 }}
-                className="px-4 sm:px-6 py-2.5 sm:py-3 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-lg sm:rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all duration-300 text-sm sm:text-base"
+                className="px-4 sm:px-6 py-2.5 sm:py-3 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-lg sm:rounded-xl font-semibold shadow-lg hover:shadow-xl transition duration-300 text-sm sm:text-base"
               >
                 Clear Filters
               </motion.button>
@@ -2127,7 +2123,7 @@ const Page = () => {
                       setUpdateOpen(false);
                       setEditData({});
                     }}
-                    className="p-2 hover:bg-white rounded-xl transition-all duration-200"
+                    className="p-2 hover:bg-white rounded-xl transition duration-200"
                   >
                     <X className="w-4 h-4 sm:w-5 sm:h-5 text-gray-500" />
                   </motion.button>
@@ -2154,7 +2150,7 @@ const Page = () => {
                         }}
                         className="w-full px-3 sm:px-4 py-2 sm:py-3 rounded-xl border border-gray-200 
                              focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 
-                             transition-all duration-300 text-sm sm:text-base"
+                             transition duration-300 text-sm sm:text-base"
                       />
                       <p className="text-xs text-gray-400 mt-1 text-right">
                         {50 - (editData.heading?.length || 0)} characters left
@@ -2171,7 +2167,7 @@ const Page = () => {
                         onChange={(e) => setEditData({ ...editData, year: parseInt(e.target.value) })}
                         className="w-full px-3 sm:px-4 py-2 sm:py-3 rounded-xl border border-gray-200 
                              focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 
-                             transition-all duration-300 text-sm sm:text-base"
+                             transition duration-300 text-sm sm:text-base"
                       />
                     </div>
                   </div>
@@ -2191,7 +2187,7 @@ const Page = () => {
                       }}
                       className="w-full px-3 sm:px-4 py-2 sm:py-3 rounded-xl border border-gray-200 
                            focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 
-                           transition-all duration-300 text-sm sm:text-base"
+                           transition duration-300 text-sm sm:text-base"
                     />
                     <p className="text-xs text-gray-400 mt-1 text-right">
                       {60 - (editData.title?.length || 0)} characters left
@@ -2213,7 +2209,7 @@ const Page = () => {
                       rows={4}
                       className="w-full px-3 sm:px-4 py-2 sm:py-3 rounded-xl border border-gray-200 
                            focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 
-                           transition-all duration-300 resize-none text-sm sm:text-base"
+                           transition duration-300 resize-none text-sm sm:text-base"
                     />
                     <p className="text-xs text-gray-400 mt-1 text-right">
                       {200 - (editData.description?.length || 0)} characters left
@@ -2231,7 +2227,7 @@ const Page = () => {
                         onChange={(e) => setEditData({ ...editData, category: e.target.value })}
                         className="w-full px-3 sm:px-4 py-2 sm:py-3 rounded-xl border border-gray-200 
                              focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 
-                             transition-all duration-300 text-sm sm:text-base"
+                             transition duration-300 text-sm sm:text-base"
                       >
                         {categories.map(cat => (
                           <option key={cat.value} value={cat.value}>{cat.label}</option>
@@ -2267,7 +2263,7 @@ const Page = () => {
                         whileTap={{ scale: 0.98 }}
                         type="button"
                         onClick={() => setGalleryModalOpen(true)}
-                        className="aspect-square rounded-xl bg-gradient-to-br from-[#425586]/5 to-[#7B68EE]/5 border-2 border-dashed border-[#425586]/20 hover:border-[#425586]/50 flex flex-col items-center justify-center gap-3 transition-all group"
+                        className="aspect-square rounded-xl bg-gradient-to-br from-[#425586]/5 to-[#7B68EE]/5 border-2 border-dashed border-[#425586]/20 hover:border-[#425586]/50 flex flex-col items-center justify-center gap-3 transition group"
                       >
                         <div className="p-3 bg-white rounded-full shadow-sm group-hover:scale-110 transition-transform">
                           <ImageIcon className="w-6 h-6 text-[#425586]" />
@@ -2276,7 +2272,7 @@ const Page = () => {
                       </motion.button>
 
                       {/* Upload New Image Button */}
-                      <label className="aspect-square rounded-xl bg-gray-50 border-2 border-dashed border-gray-200 hover:border-gray-300 hover:bg-gray-100 flex flex-col items-center justify-center gap-3 transition-all cursor-pointer group relative">
+                      <label className="aspect-square rounded-xl bg-gray-50 border-2 border-dashed border-gray-200 hover:border-gray-300 hover:bg-gray-100 flex flex-col items-center justify-center gap-3 transition cursor-pointer group relative">
                         <div className="p-3 bg-white rounded-full shadow-sm group-hover:scale-110 transition-transform">
                           <Upload className="w-6 h-6 text-gray-500 group-hover:text-gray-700" />
                         </div>
@@ -2296,7 +2292,7 @@ const Page = () => {
                         const existingVideo = (editData.video && !deleteVideo) ? editData.video : null;
                         if (!existingVideo && !selectedVideo && !videoPreview) {
                           return (
-                            <label className="aspect-square rounded-xl bg-gray-50 border-2 border-dashed border-gray-200 hover:border-gray-300 hover:bg-gray-100 flex flex-col items-center justify-center gap-3 transition-all cursor-pointer group relative">
+                            <label className="aspect-square rounded-xl bg-gray-50 border-2 border-dashed border-gray-200 hover:border-gray-300 hover:bg-gray-100 flex flex-col items-center justify-center gap-3 transition cursor-pointer group relative">
                               <div className="p-3 bg-white rounded-full shadow-sm group-hover:scale-110 transition-transform">
                                 <Video className="w-6 h-6 text-gray-500 group-hover:text-gray-700" />
                               </div>
@@ -2454,7 +2450,7 @@ const Page = () => {
                       disabled={loading}
                       className="flex-1 py-2 sm:py-3 px-4 sm:px-6 bg-gradient-to-r from-[#425586] to-[#7B68EE] 
                            text-white rounded-xl font-semibold shadow-lg hover:shadow-xl 
-                           transition-all duration-300 flex items-center justify-center gap-2 disabled:opacity-50 text-sm sm:text-base"
+                           transition duration-300 flex items-center justify-center gap-2 disabled:opacity-50 text-sm sm:text-base"
                     >
                       {loading ? (
                         <>
@@ -2486,7 +2482,7 @@ const Page = () => {
                         setEditData({});
                       }}
                       className="py-2 sm:py-3 px-4 sm:px-6 border border-gray-300 rounded-xl font-semibold 
-                           hover:bg-gray-50 transition-all duration-300 text-sm sm:text-base"
+                           hover:bg-gray-50 transition duration-300 text-sm sm:text-base"
                     >
                       Cancel
                     </button>
@@ -2507,7 +2503,7 @@ const Page = () => {
           {/* Close Button */}
           <button
             onClick={() => setIsFullscreenModalOpen(false)}
-            className="absolute top-4 right-4 sm:top-6 sm:right-6 w-10 h-10 sm:w-12 sm:h-12 bg-white/10 hover:bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center text-white transition-all z-50"
+            className="absolute top-4 right-4 sm:top-6 sm:right-6 w-10 h-10 sm:w-12 sm:h-12 bg-white/10 hover:bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center text-white transition z-50"
             aria-label="Close"
           >
             <X className="w-5 h-5 sm:w-6 sm:h-6" />
@@ -2562,7 +2558,7 @@ const Page = () => {
                       prev > 0 ? prev - 1 : allTimelineImages.length - 1
                     );
                   }}
-                  className="absolute left-4 sm:left-8 top-1/2 -translate-y-1/2 w-12 h-12 sm:w-14 sm:h-14 bg-white/10 hover:bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center text-white transition-all z-50"
+                  className="absolute left-4 sm:left-8 top-1/2 -translate-y-1/2 w-12 h-12 sm:w-14 sm:h-14 bg-white/10 hover:bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center text-white transition z-50"
                   aria-label="Previous image"
                 >
                   <ChevronLeft className="w-6 h-6 sm:w-7 sm:h-7" />
@@ -2574,7 +2570,7 @@ const Page = () => {
                       prev < allTimelineImages.length - 1 ? prev + 1 : 0
                     );
                   }}
-                  className="absolute right-4 sm:right-8 top-1/2 -translate-y-1/2 w-12 h-12 sm:w-14 sm:h-14 bg-white/10 hover:bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center text-white transition-all z-50"
+                  className="absolute right-4 sm:right-8 top-1/2 -translate-y-1/2 w-12 h-12 sm:w-14 sm:h-14 bg-white/10 hover:bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center text-white transition z-50"
                   aria-label="Next image"
                 >
                   <ChevronRight className="w-6 h-6 sm:w-7 sm:h-7" />
@@ -2614,7 +2610,7 @@ const Page = () => {
               <button
                 onClick={confirmGallerySelection}
                 disabled={selectedGalleryItems.length === 0}
-                className="px-6 py-2 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-lg font-medium shadow-md hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                className="px-6 py-2 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-lg font-medium shadow-md hover:shadow-lg transition disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Add Selected
               </button>

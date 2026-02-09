@@ -197,7 +197,7 @@ export default function TimelineSectionEnhanced({ data, useEnhancedDesign = true
           
           {/* Animated progress bar */}
           <div 
-            className="absolute top-1/2 left-0 h-1 bg-gradient-to-r from-blue-500 via-purple-500 to-orange-500 -translate-y-1/2 transition-all duration-1000 ease-out"
+            className="absolute top-1/2 left-0 h-1 bg-gradient-to-r from-blue-500 via-purple-500 to-orange-500 -translate-y-1/2 transition duration-1000 ease-out"
             style={{ width: `${progressWidth}%` }}
           />
 
@@ -218,13 +218,13 @@ export default function TimelineSectionEnhanced({ data, useEnhancedDesign = true
                 >
                   {/* Step content */}
                   <div className={`
-                    relative flex flex-col items-center transition-all duration-500
+                    relative flex flex-col items-center transition duration-500
                     ${isCompleted ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}
                   `}>
                     {/* Icon circle */}
                     <div className={`
                       relative z-20 w-20 h-20 rounded-full flex items-center justify-center
-                      transition-all duration-500 cursor-pointer
+                      transition duration-500 cursor-pointer
                       ${isActive 
                         ? 'scale-125 shadow-2xl' 
                         : isHovered 
@@ -260,7 +260,7 @@ export default function TimelineSectionEnhanced({ data, useEnhancedDesign = true
 
                     {/* Title and description */}
                     <div className={`
-                      mt-4 text-center max-w-[200px] transition-all duration-500
+                      mt-4 text-center max-w-[200px] transition duration-500
                       ${isActive || isHovered ? 'transform scale-105' : ''}
                     `}>
                       <h3 className={`
@@ -271,7 +271,7 @@ export default function TimelineSectionEnhanced({ data, useEnhancedDesign = true
                       </h3>
                       
                       <p className={`
-                        text-sm leading-relaxed transition-all duration-500
+                        text-sm leading-relaxed transition duration-500
                         ${isActive || isHovered 
                           ? 'text-gray-600 max-h-20 opacity-100' 
                           : 'text-gray-500 max-h-0 opacity-0 overflow-hidden'
@@ -311,7 +311,7 @@ export default function TimelineSectionEnhanced({ data, useEnhancedDesign = true
               <div
                 key={index}
                 className={`
-                  relative transition-all duration-500
+                  relative transition duration-500
                   ${isCompleted ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-8'}
                 `}
                 style={{ transitionDelay: `${index * 200}ms` }}
@@ -325,7 +325,7 @@ export default function TimelineSectionEnhanced({ data, useEnhancedDesign = true
                 <div className={`
                   relative flex gap-4 p-6 bg-white rounded-2xl shadow-lg
                   ${isActive ? 'shadow-2xl scale-[1.02]' : ''}
-                  transition-all duration-500
+                  transition duration-500
                 `}>
                   {/* Icon */}
                   <div className={`
@@ -392,7 +392,7 @@ export default function TimelineSectionEnhanced({ data, useEnhancedDesign = true
             
             <a 
               href="/signup"
-              className="group inline-flex items-center gap-3 px-6 py-3 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white font-semibold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300"
+              className="group inline-flex items-center gap-3 px-6 py-3 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white font-semibold rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition duration-300"
             >
               <span>Get Started</span>
               <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />

@@ -84,7 +84,7 @@ function FAQAccordion({ item }: { item: FAQItem }) {
         />
       </button>
       <div
-        className={`overflow-hidden transition-all duration-200 ${
+        className={`overflow-hidden transition duration-200 ${
           isExpanded ? 'max-h-48 opacity-100' : 'max-h-0 opacity-0'
         }`}
       >

@@ -325,7 +325,7 @@ export function BookletWelcomeGuide({
                   )}
                   <button
                     onClick={handleClose}
-                    className="px-6 py-2.5 rounded-xl text-sm font-medium text-gray-900 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-500 hover:to-amber-600 transition-all shadow-lg shadow-amber-500/20"
+                    className="px-6 py-2.5 rounded-xl text-sm font-medium text-gray-900 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-500 hover:to-amber-600 transition shadow-lg shadow-amber-500/20"
                   >
                     <span className="flex items-center gap-2">
                       <Sparkles className="w-4 h-4" />
@@ -443,7 +443,7 @@ function TourTooltipContent({
         {Array.from({ length: totalSteps }).map((_, i) => (
           <div
             key={i}
-            className={`h-1.5 rounded-full transition-all duration-300 ${
+            className={`h-1.5 rounded-full transition duration-300 ${
               i === currentStep
                 ? 'w-6 bg-amber-400'
                 : i < currentStep

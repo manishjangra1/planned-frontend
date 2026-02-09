@@ -86,7 +86,7 @@ export default function SectionContent({
   const renderBankContent = () => (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
       {data.map((bank: any) => (
-        <div key={bank._id} className="bg-white rounded-xl p-3 sm:p-4 border border-gray-200 shadow-sm hover:shadow-md hover:border-gray-300 transition-all">
+        <div key={bank._id} className="bg-white rounded-xl p-3 sm:p-4 border border-gray-200 shadow-sm hover:shadow-md hover:border-gray-300 transition">
           <div className="flex items-start justify-between mb-2">
             <div className="flex-1 min-w-0">
               <h3 className="font-semibold text-gray-800 text-sm sm:text-base mb-0.5 truncate">{safeVaultField(bank.bankName) || "Bank Detail"}</h3>
@@ -150,7 +150,7 @@ export default function SectionContent({
   const renderPropertyContent = () => (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
       {data.map((doc: any) => (
-        <div key={doc._id} className="bg-white rounded-xl p-3 sm:p-4 border border-gray-200 shadow-sm hover:shadow-md hover:border-gray-300 transition-all">
+        <div key={doc._id} className="bg-white rounded-xl p-3 sm:p-4 border border-gray-200 shadow-sm hover:shadow-md hover:border-gray-300 transition">
           <div className="flex items-start justify-between mb-2">
             <div className="flex-1 min-w-0">
               <h3 className="font-semibold text-gray-800 text-sm sm:text-base mb-0.5 capitalize truncate">{safeVaultField(doc.propertyType) || "Property Document"}</h3>
@@ -196,7 +196,7 @@ export default function SectionContent({
   const renderInsuranceContent = () => (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
       {data.map((policy: any) => (
-        <div key={policy._id} className="bg-white rounded-xl p-3 sm:p-4 border border-gray-200 shadow-sm hover:shadow-md hover:border-gray-300 transition-all">
+        <div key={policy._id} className="bg-white rounded-xl p-3 sm:p-4 border border-gray-200 shadow-sm hover:shadow-md hover:border-gray-300 transition">
           <div className="flex items-start justify-between mb-2">
             <div className="flex-1 min-w-0">
               <h3 className="font-semibold text-gray-800 text-sm sm:text-base mb-0.5 capitalize truncate">{safeVaultField(policy.policyType) || "Insurance Policy"}</h3>
@@ -253,7 +253,7 @@ export default function SectionContent({
   const renderHealthcareContent = () => (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
       {data.map((directive: any) => (
-        <div key={directive._id} className="bg-white rounded-xl p-3 sm:p-4 border border-gray-200 shadow-sm hover:shadow-md hover:border-gray-300 transition-all">
+        <div key={directive._id} className="bg-white rounded-xl p-3 sm:p-4 border border-gray-200 shadow-sm hover:shadow-md hover:border-gray-300 transition">
           <div className="flex items-start justify-between mb-2">
             <div className="flex-1 min-w-0">
               <h3 className="font-semibold text-gray-800 text-sm sm:text-base mb-0.5 capitalize truncate">{safeVaultField(directive.directiveType)?.replace('_', ' ') || "Healthcare Directive"}</h3>
@@ -299,7 +299,7 @@ export default function SectionContent({
   const renderLegalContent = () => (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
       {data.map((item: any) => (
-        <div key={item._id} className="bg-white rounded-xl p-3 sm:p-4 border border-gray-200 shadow-sm hover:shadow-md hover:border-gray-300 transition-all">
+        <div key={item._id} className="bg-white rounded-xl p-3 sm:p-4 border border-gray-200 shadow-sm hover:shadow-md hover:border-gray-300 transition">
           <div className="flex items-start justify-between mb-2">
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-1.5 mb-1">

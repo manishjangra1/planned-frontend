@@ -1,8 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import Datetime from 'react-datetime';
-import 'react-datetime/css/react-datetime.css';
+import dayjs from 'dayjs';
 import { z } from 'zod';
 import { Button } from '@mui/material';
 import InputWithLabel from '@/app/components/ui/InputWithLabel';
@@ -159,11 +158,12 @@ const EnhancedTrustedContactsPage = () => {
         }
     };
 
-    const handleDateChange = (val: moment.Moment | string) => {
-        if (typeof val !== 'string' && val.toISOString) {
+    const handleDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const value = e.target.value;
+        if (value) {
             setContacts((prev) => ({
                 ...prev,
-                datetime: val.toISOString(),
+                datetime: dayjs(value).toISOString(),
             }));
         }
     };
@@ -403,7 +403,7 @@ const EnhancedTrustedContactsPage = () => {
 
         return (
             <Fade in timeout={300 + index * 100}>
-                <div className="bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 p-6 border border-gray-100 hover:border-blue-200 group">
+                <div className="bg-white rounded-2xl shadow-lg hover:shadow-2xl transition duration-300 p-6 border border-gray-100 hover:border-blue-200 group">
                     {/* Card Header */}
                     <div className="flex items-start justify-between mb-4">
                         <div className="flex items-center gap-4">
@@ -872,14 +872,12 @@ const EnhancedTrustedContactsPage = () => {
                             Notification Date & Time
                         </label>
                         <div className='relative'>
-                            <Datetime
-                                value={contacts.datetime ? new Date(contacts.datetime) : undefined}
+                            <input
+                                type="datetime-local"
+                                value={contacts.datetime ? dayjs(contacts.datetime).format('YYYY-MM-DDTHH:mm') : ''}
                                 onChange={handleDateChange}
-                                className="custom-datetime-input"
-                                inputProps={{
-                                    placeholder: "Select when to notify this contact",
-                                    className: "w-full border border-gray-300 rounded-xl py-3 px-4 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                                }}
+                                placeholder="Select when to notify this contact"
+                                className="w-full border border-gray-300 rounded-xl py-3 px-4 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                             />
                             {errors?.datetime && (
                                 <p className="text-red-500 text-sm mt-1">{errors?.datetime}</p>

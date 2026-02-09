@@ -337,7 +337,7 @@ const RecipientsStep: React.FC<RecipientsStepProps> = ({
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           {/* All Users Card */}
           <label
-            className={`relative flex flex-col p-3 border-2 rounded-lg cursor-pointer transition-all ${formData.recipientType === "all"
+            className={`relative flex flex-col p-3 border-2 rounded-lg cursor-pointer transition ${formData.recipientType === "all"
               ? "border-[#425586] bg-[#425586]/5 shadow-md"
               : "border-gray-200 hover:border-gray-300 hover:shadow-sm"
               }`}
@@ -377,7 +377,7 @@ const RecipientsStep: React.FC<RecipientsStepProps> = ({
 
           {/* Selected Users Card */}
           <label
-            className={`relative flex flex-col p-3 border-2 rounded-lg cursor-pointer transition-all ${formData.recipientType === "selected"
+            className={`relative flex flex-col p-3 border-2 rounded-lg cursor-pointer transition ${formData.recipientType === "selected"
               ? "border-[#425586] bg-[#425586]/5 shadow-md"
               : "border-gray-200 hover:border-gray-300 hover:shadow-sm"
               }`}
@@ -416,7 +416,7 @@ const RecipientsStep: React.FC<RecipientsStepProps> = ({
 
           {/* Custom Emails Card */}
           <label
-            className={`relative flex flex-col p-3 border-2 rounded-lg cursor-pointer transition-all ${formData.recipientType === "custom"
+            className={`relative flex flex-col p-3 border-2 rounded-lg cursor-pointer transition ${formData.recipientType === "custom"
               ? "border-[#425586] bg-[#425586]/5 shadow-md"
               : "border-gray-200 hover:border-gray-300 hover:shadow-sm"
               }`}
@@ -828,7 +828,7 @@ const RecipientsStep: React.FC<RecipientsStepProps> = ({
                 </div>
                 <button
                   onClick={addCustomEmail}
-                  className="px-4 py-2 bg-[#425586] text-white rounded-lg hover:bg-[#35466d] transition-all shadow-sm hover:shadow-md flex items-center gap-1.5 text-sm font-medium"
+                  className="px-4 py-2 bg-[#425586] text-white rounded-lg hover:bg-[#35466d] transition shadow-sm hover:shadow-md flex items-center gap-1.5 text-sm font-medium"
                 >
                   <UserPlus className="w-4 h-4" />
                   Add

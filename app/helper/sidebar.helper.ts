@@ -219,7 +219,7 @@ export const getSidebarItemClasses = (
   isSubItem: boolean = false,
   isLocked: boolean = false
 ): string => {
-  const baseClasses = `w-full flex items-center transition-all duration-300 group ${isCollapsed ? "justify-center" : "justify-start gap-3"
+  const baseClasses = `w-full flex items-center transition duration-300 group ${isCollapsed ? "justify-center" : "justify-start gap-3"
     }`;
 
   let activeClasses: string;
@@ -248,7 +248,7 @@ export const getSidebarItemClasses = (
  * Get CSS classes for logout button
  */
 export const getLogoutButtonClasses = (isCollapsed: boolean): string => {
-  return `w-full flex items-center text-white/80 hover:text-white hover:bg-red-500/20 rounded-xl transition-all duration-300 group ${isCollapsed ? "justify-center p-3 mx-2" : "gap-3 px-4 py-3 mx-3"
+  return `w-full flex items-center text-white/80 hover:text-white hover:bg-red-500/20 rounded-xl transition duration-300 group ${isCollapsed ? "justify-center p-3 mx-2" : "gap-3 px-4 py-3 mx-3"
     }`;
 };
 
@@ -256,7 +256,7 @@ export const getLogoutButtonClasses = (isCollapsed: boolean): string => {
 //  * Get CSS classes for sidebar container
 //  */
 // export const getSidebarContainerClasses = (isCollapsed: boolean): string => {
-//   return `bg-gradient-to-br from-[#425586] via-[#5165a6] to-[#4A90E2] h-screen sticky top-0 shadow-2xl transition-all duration-300 ease-in-out backdrop-blur-lg ${
+//   return `bg-gradient-to-br from-[#425586] via-[#5165a6] to-[#4A90E2] h-screen sticky top-0 shadow-2xl transition duration-300 ease-in-out backdrop-blur-lg ${
 //     isCollapsed ? "w-[80px]" : "w-72 md:w-80"
 //   }`;
 // };
@@ -265,7 +265,7 @@ export const getLogoutButtonClasses = (isCollapsed: boolean): string => {
 //  * Get CSS classes for header container
 //  */
 // export const getHeaderContainerClasses = (isCollapsed: boolean): string => {
-//   return `flex items-center transition-all duration-300 ${isCollapsed ? "justify-center" : "gap-4"}`;
+//   return `flex items-center transition duration-300 ${isCollapsed ? "justify-center" : "gap-4"}`;
 // };
 
 /**
@@ -274,7 +274,7 @@ export const getLogoutButtonClasses = (isCollapsed: boolean): string => {
 export const getSidebarContainerClasses = (isCollapsed: boolean): string => {
   return `
     bg-gradient-to-br from-[#425586] via-[#5165a6] to-[#4A90E2]
-    h-screen sticky top-0 shadow-2xl transition-all duration-300 ease-in-out backdrop-blur-lg
+    h-screen sticky top-0 shadow-2xl transition duration-300 ease-in-out backdrop-blur-lg
     w-72               /* Default width for < md */
     ${isCollapsed ? "md:w-[80px]" : "md:w-80"} /* Collapse/expand only on md+ */
   `;
@@ -285,7 +285,7 @@ export const getSidebarContainerClasses = (isCollapsed: boolean): string => {
  */
 export const getHeaderContainerClasses = (isCollapsed: boolean): string => {
   return `
-    flex items-center transition-all duration-300
+    flex items-center transition duration-300
     ${isCollapsed ? "md:justify-center" : "md:gap-4"} /* Only adjust layout on md+ */
   `;
 };
@@ -294,6 +294,6 @@ export const getHeaderContainerClasses = (isCollapsed: boolean): string => {
  * Get CSS classes for logo container
  */
 export const getLogoContainerClasses = (isCollapsed: boolean): string => {
-  return `rounded-2xl overflow-hidden flex items-center justify-center backdrop-blur-sm bg-white/10 p-1 shadow-lg hover:shadow-xl transition-all duration-300 ${isCollapsed ? "w-12 h-12" : "w-16 h-16"
+  return `rounded-2xl overflow-hidden flex items-center justify-center backdrop-blur-sm bg-white/10 p-1 shadow-lg hover:shadow-xl transition duration-300 ${isCollapsed ? "w-12 h-12" : "w-16 h-16"
     }`;
 };

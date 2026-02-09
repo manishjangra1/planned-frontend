@@ -159,7 +159,7 @@ const MemorialVideoPlayer = ({ videoObituary, showLogo }: { videoObituary: Video
                             </div>
                             <div className="w-full bg-white/20 rounded-full h-2 mb-3">
                                 <div 
-                                    className="bg-gradient-to-r from-[#425586] to-[#4A90E2] h-2 rounded-full transition-all duration-1000"
+                                    className="bg-gradient-to-r from-[#425586] to-[#4A90E2] h-2 rounded-full transition duration-1000"
                                     style={{ 
                                         width: `${((currentSegment.duration! - timeLeft) / currentSegment.duration!) * 100}%` 
                                     }}
@@ -233,7 +233,7 @@ const MemorialVideoPlayer = ({ videoObituary, showLogo }: { videoObituary: Video
                             
                             <button 
                                 onClick={startPreview}
-                                className="px-8 py-4 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-lg hover:from-[#3a4a76] hover:to-[#3d7dc9] transition-all duration-300 shadow-lg transform hover:scale-105"
+                                className="px-8 py-4 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-lg hover:from-[#3a4a76] hover:to-[#3d7dc9] transition duration-300 shadow-lg transform hover:scale-105"
                                 disabled={!videoObituary.segments || videoObituary.segments.length === 0}
                             >
                                 <Play className="w-6 h-6 inline mr-3" />

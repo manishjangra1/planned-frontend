@@ -120,7 +120,7 @@ const FieldBindingSelector: React.FC<FieldBindingSelectorProps> = ({
                       <button
                         key={path}
                         onClick={() => onSelect(path)}
-                        className={`w-full text-left px-4 py-2 rounded-lg transition-all ${
+                        className={`w-full text-left px-4 py-2 rounded-lg transition ${
                           currentPath === path
                             ? 'bg-indigo-50 border-2 border-indigo-500'
                             : 'bg-gray-50 hover:bg-gray-100 border-2 border-transparent'

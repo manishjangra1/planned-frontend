@@ -114,7 +114,7 @@ const PaymentSuccessPage: React.FC = () => {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-md w-full space-y-8 bg-white p-10 rounded-xl shadow-2xl transform transition-all duration-300 hover:scale-105">
+      <div className="max-w-md w-full space-y-8 bg-white p-10 rounded-xl shadow-2xl transform transition duration-300 hover:scale-105">
         <div className="flex flex-col items-center">
           {/* Success Icon */}
           <div className="mx-auto h-24 w-24 text-green-500">
@@ -164,7 +164,7 @@ const PaymentSuccessPage: React.FC = () => {
         <div className="mt-8 space-y-6">
           <button
             onClick={handleGoToProfileSettings}
-            className="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all duration-200 ease-in-out transform hover:-translate-y-1 hover:shadow-lg"
+            className="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition duration-200 ease-in-out transform hover:-translate-y-1 hover:shadow-lg"
           >
             Go to Profile Settings
           </button>

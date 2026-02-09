@@ -42,7 +42,7 @@ const ProfileFormFields: React.FC<ProfileFormFieldsProps> = ({
             value={profileData.name}
             onChange={(e) => onInputChange('name', e.target.value)}
             placeholder="Enter your Name"
-            className="w-full px-4 py-3 bg-blue-50/40/50 border border-blue-200 rounded-xl focus:outline-none transition-all duration-200 placeholder-gray-400"
+            className="w-full px-4 py-3 bg-blue-50/40/50 border border-blue-200 rounded-xl focus:outline-none transition duration-200 placeholder-gray-400"
           />
         </div>
         <div className="space-y-2">
@@ -55,7 +55,7 @@ const ProfileFormFields: React.FC<ProfileFormFieldsProps> = ({
             value={profileData.email}
             readOnly
             placeholder="Enter your Email"
-            className="w-full px-4 py-3 bg-gray-100 border border-gray-300 rounded-xl focus:outline-none transition-all duration-200 placeholder-gray-400 cursor-not-allowed"
+            className="w-full px-4 py-3 bg-gray-100 border border-gray-300 rounded-xl focus:outline-none transition duration-200 placeholder-gray-400 cursor-not-allowed"
           />
         </div>
       </div>
@@ -71,7 +71,7 @@ const ProfileFormFields: React.FC<ProfileFormFieldsProps> = ({
               value={profileData.quote}
               onChange={(e) => onInputChange('quote', e.target.value)}
               placeholder="Enter your Tag quote"
-              className="w-full px-4 py-3 bg-blue-50/40/50 border border-blue-200 rounded-xl focus:outline-none transition-all duration-200 placeholder-gray-400"
+              className="w-full px-4 py-3 bg-blue-50/40/50 border border-blue-200 rounded-xl focus:outline-none transition duration-200 placeholder-gray-400"
             />
             <div
               className={`absolute -bottom-5 right-4 text-sm ${getCounterColor(profileData.quote.length, MAX_QUOTE_LENGTH)}`}
@@ -92,7 +92,7 @@ const ProfileFormFields: React.FC<ProfileFormFieldsProps> = ({
             onChange={(e) => onInputChange('aboutMe', e.target.value)}
             placeholder="Tell us about yourself..."
             rows={4}
-            className="w-full px-4 py-3 bg-blue-50/40/50 border border-blue-200 rounded-xl focus:outline-none transition-all duration-200 resize-none placeholder-gray-400"
+            className="w-full px-4 py-3 bg-blue-50/40/50 border border-blue-200 rounded-xl focus:outline-none transition duration-200 resize-none placeholder-gray-400"
             maxLength={MAX_ABOUT_ME_LENGTH}
           />
           <div
@@ -112,7 +112,7 @@ const ProfileFormFields: React.FC<ProfileFormFieldsProps> = ({
             type="date"
             value={profileData.dateOfBirth}
             onChange={(e) => onInputChange('dateOfBirth', e.target.value)}
-            className="w-full px-4 py-3 bg-blue-50/40/50 border border-blue-200 rounded-xl focus:outline-none transition-all duration-200 text-gray-600"
+            className="w-full px-4 py-3 bg-blue-50/40/50 border border-blue-200 rounded-xl focus:outline-none transition duration-200 text-gray-600"
           />
         </div>
         <div className="space-y-2">
@@ -126,7 +126,7 @@ const ProfileFormFields: React.FC<ProfileFormFieldsProps> = ({
             onChange={(e) => onInputChange('phone', e.target.value)}
             onBlur={onPhoneBlur}
             placeholder="Enter your Phone Number"
-            className="w-full px-4 py-3 bg-blue-50/40/50 border border-blue-200 rounded-xl focus:outline-none transition-all duration-200 placeholder-gray-400"
+            className="w-full px-4 py-3 bg-blue-50/40/50 border border-blue-200 rounded-xl focus:outline-none transition duration-200 placeholder-gray-400"
           />
           {phoneError && <p className="text-red-500 mt-1">{phoneError}</p>}
         </div>

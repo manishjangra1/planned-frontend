@@ -31,13 +31,15 @@ import {
 import { GRAPHIC_ASSETS } from '@/app/components/obituary/assets/GraphicAssets';
 import appServiceInstance from '@/app/services/AppServices';
 import { toast } from 'sonner';
-import SlideViewer from '@/app/components/slideshow/SlideViewer';
+import dynamic from 'next/dynamic';
+
+const SlideViewer = dynamic(() => import('@/app/components/slideshow/SlideViewer'), { ssr: false });
 import { Skeleton, Chip, LinearProgress, Tooltip } from '@mui/material';
-import CreateSlideshowModal from '@/app/components/slideshow/CreateSlideshowModal';
-import EditSlideshowModal from '@/app/components/slideshow/EditSlideShowModal';
-import PreviewSlideshowModal from '@/app/components/slideshow/PreviewSlideshowModal';
-import GalleryDialog from '@/app/components/slideshow/GalleryDialog';
-import DeleteConfirmationDialog from '@/app/components/slideshow/DeleteConfirmationDialog';
+const CreateSlideshowModal = dynamic(() => import('@/app/components/slideshow/CreateSlideshowModal'), { ssr: false });
+const EditSlideshowModal = dynamic(() => import('@/app/components/slideshow/EditSlideShowModal'), { ssr: false });
+const PreviewSlideshowModal = dynamic(() => import('@/app/components/slideshow/PreviewSlideshowModal'), { ssr: false });
+const GalleryDialog = dynamic(() => import('@/app/components/slideshow/GalleryDialog'), { ssr: false });
+const DeleteConfirmationDialog = dynamic(() => import('@/app/components/slideshow/DeleteConfirmationDialog'), { ssr: false });
 import { usePageAccess } from '@/app/hooks/usePageAccess';
 
 // Graphic interface for slideshow
@@ -712,7 +714,7 @@ const SlideshowPage: React.FC = () => {
           {!slideshowId ? (
             <button
               onClick={handleCreateSlideshow}
-              className="w-full sm:w-auto px-4 py-2 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-lg font-medium flex items-center justify-center gap-2 hover:shadow-lg transition-all duration-300"
+              className="w-full sm:w-auto px-4 py-2 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-lg font-medium flex items-center justify-center gap-2 hover:shadow-lg transition duration-300"
               aria-label="Create new slideshow"
             >
               <Plus className="w-4 h-4" />
@@ -723,21 +725,21 @@ const SlideshowPage: React.FC = () => {
             <div className="flex gap-2 w-full sm:w-auto">
               <button
                 onClick={handleEditSlideshow}
-                className="flex-1 sm:flex-none p-2 bg-white border border-gray-200 rounded-lg hover:shadow-md transition-all duration-200"
+                className="flex-1 sm:flex-none p-2 bg-white border border-gray-200 rounded-lg hover:shadow-md transition duration-200"
                 aria-label="Edit slideshow"
               >
                 <Edit2 className="w-4 h-4 text-[#425586] mx-auto" />
               </button>
               <button
                 onClick={handleViewSlideshow}
-                className="flex-1 sm:flex-none p-2 bg-white border border-gray-200 rounded-lg hover:shadow-md transition-all duration-200"
+                className="flex-1 sm:flex-none p-2 bg-white border border-gray-200 rounded-lg hover:shadow-md transition duration-200"
                 aria-label="View slideshow"
               >
                 <Eye className="w-4 h-4 text-[#425586] mx-auto" />
               </button>
               <button
                 onClick={() => setShowDeleteDialog(true)}
-                className="flex-1 sm:flex-none p-2 bg-white border border-red-200 rounded-lg hover:bg-red-50 hover:shadow-md transition-all duration-200"
+                className="flex-1 sm:flex-none p-2 bg-white border border-red-200 rounded-lg hover:bg-red-50 hover:shadow-md transition duration-200"
                 aria-label="Delete slideshow"
               >
                 <Trash2 className="w-4 h-4 text-red-500 mx-auto" />
@@ -749,7 +751,7 @@ const SlideshowPage: React.FC = () => {
         {/* Stats Cards */}
         {slideshowId && (
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mt-4 sm:mt-6">
-            <div className="bg-white rounded-lg sm:rounded-xl border border-gray-200 p-3 sm:p-4 hover:shadow-md transition-all">
+            <div className="bg-white rounded-lg sm:rounded-xl border border-gray-200 p-3 sm:p-4 hover:shadow-md transition">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-xs text-gray-500 uppercase tracking-wider font-medium">Photos</p>
@@ -761,7 +763,7 @@ const SlideshowPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="bg-white rounded-lg sm:rounded-xl border border-gray-200 p-3 sm:p-4 hover:shadow-md transition-all">
+            <div className="bg-white rounded-lg sm:rounded-xl border border-gray-200 p-3 sm:p-4 hover:shadow-md transition">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-xs text-gray-500 uppercase tracking-wider font-medium">Duration</p>
@@ -773,7 +775,7 @@ const SlideshowPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="bg-white rounded-lg sm:rounded-xl border border-gray-200 p-3 sm:p-4 hover:shadow-md transition-all">
+            <div className="bg-white rounded-lg sm:rounded-xl border border-gray-200 p-3 sm:p-4 hover:shadow-md transition">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-xs text-gray-500 uppercase tracking-wider font-medium">Music</p>
@@ -787,7 +789,7 @@ const SlideshowPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="bg-white rounded-lg sm:rounded-xl border border-gray-200 p-3 sm:p-4 hover:shadow-md transition-all">
+            <div className="bg-white rounded-lg sm:rounded-xl border border-gray-200 p-3 sm:p-4 hover:shadow-md transition">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-xs text-gray-500 uppercase tracking-wider font-medium">Transition</p>
@@ -817,7 +819,7 @@ const SlideshowPage: React.FC = () => {
             <p className="text-sm sm:text-base text-gray-600 mb-6 sm:mb-8">Create your first slideshow to showcase your memories with beautiful transitions and music</p>
             <button
               onClick={handleCreateSlideshow}
-              className="w-full sm:w-auto px-6 py-3 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-lg font-medium hover:shadow-lg transition-all duration-300"
+              className="w-full sm:w-auto px-6 py-3 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-lg font-medium hover:shadow-lg transition duration-300"
               aria-label="Create new slideshow"
             >
               <span className="hidden sm:inline">Create Your First Slideshow</span>
@@ -840,21 +842,21 @@ const SlideshowPage: React.FC = () => {
                   <div className="flex items-center gap-2 w-full sm:w-auto">
                     <button
                       onClick={handlePrevSlide}
-                      className="p-2 bg-white border border-gray-200 rounded-lg hover:shadow-md transition-all duration-200"
+                      className="p-2 bg-white border border-gray-200 rounded-lg hover:shadow-md transition duration-200"
                       aria-label="Previous slide"
                     >
                       <SkipBack className="w-4 h-4 text-[#425586]" />
                     </button>
                     <button
                       onClick={togglePlayPause}
-                      className="p-2.5 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-lg hover:shadow-lg transition-all duration-200"
+                      className="p-2.5 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-lg hover:shadow-lg transition duration-200"
                       aria-label={isPlaying ? "Pause" : "Play"}
                     >
                       {isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5" />}
                     </button>
                     <button
                       onClick={handleNextSlide}
-                      className="p-2 bg-white border border-gray-200 rounded-lg hover:shadow-md transition-all duration-200"
+                      className="p-2 bg-white border border-gray-200 rounded-lg hover:shadow-md transition duration-200"
                       aria-label="Next slide"
                     >
                       <SkipForward className="w-4 h-4 text-[#425586]" />
@@ -864,7 +866,7 @@ const SlideshowPage: React.FC = () => {
 
                     <button
                       onClick={() => setIsMuted(!isMuted)}
-                      className="p-2 bg-white border border-gray-200 rounded-lg hover:shadow-md transition-all duration-200"
+                      className="p-2 bg-white border border-gray-200 rounded-lg hover:shadow-md transition duration-200"
                       aria-label={isMuted ? "Unmute" : "Mute"}
                     >
                       {isMuted ? <VolumeX className="w-4 h-4 text-gray-400" /> : <Volume2 className="w-4 h-4 text-[#425586]" />}
@@ -902,7 +904,7 @@ const SlideshowPage: React.FC = () => {
                                 <button
                                   key={frame.value}
                                   onClick={() => handleFrameChange(frame.value)}
-                                  className="w-full flex items-start gap-2 px-3 py-2 rounded-lg transition-all text-left hover:bg-gray-100 text-gray-700"
+                                  className="w-full flex items-start gap-2 px-3 py-2 rounded-lg transition text-left hover:bg-gray-100 text-gray-700"
                                 >
                                   <span className="text-lg mt-0.5 flex-shrink-0">{frame.icon}</span>
                                   <div className="flex-1 min-w-0">
@@ -940,7 +942,7 @@ const SlideshowPage: React.FC = () => {
                                 <button
                                   key={graphic.name}
                                   onClick={() => handleGraphicAdd(graphic.path)}
-                                  className="flex flex-col items-center p-1.5 bg-gray-50 border border-gray-200 rounded hover:border-blue-500 hover:bg-blue-50 transition-all group aspect-square justify-center text-gray-600"
+                                  className="flex flex-col items-center p-1.5 bg-gray-50 border border-gray-200 rounded hover:border-blue-500 hover:bg-blue-50 transition group aspect-square justify-center text-gray-600"
                                   title={graphic.name}
                                 >
                                   <img 
@@ -960,7 +962,7 @@ const SlideshowPage: React.FC = () => {
                     <div className="flex items-center gap-1">
                       <button
                         onClick={() => slideshowId ? handleUpdateSlideShow() : setShowCreateModal(true)}
-                        className="p-2 bg-white border border-gray-200 rounded-lg hover:shadow-md transition-all duration-200"
+                        className="p-2 bg-white border border-gray-200 rounded-lg hover:shadow-md transition duration-200"
                         title="Save changes"
                       >
                          <Save className="w-4 h-4 text-green-600" />
@@ -968,7 +970,7 @@ const SlideshowPage: React.FC = () => {
 
                       {/* <button
                         onClick={handleShareSlideshow}
-                        className="p-2 bg-white border border-gray-200 rounded-lg hover:shadow-md transition-all duration-200"
+                        className="p-2 bg-white border border-gray-200 rounded-lg hover:shadow-md transition duration-200"
                         aria-label="Share"
                       >
                         <Share2 className="w-4 h-4 text-[#425586]" />
@@ -978,7 +980,7 @@ const SlideshowPage: React.FC = () => {
 
                       <button
                         onClick={toggleFullscreen}
-                        className="p-2 bg-white border border-gray-200 rounded-lg hover:shadow-md transition-all duration-200"
+                        className="p-2 bg-white border border-gray-200 rounded-lg hover:shadow-md transition duration-200"
                         aria-label="Toggle fullscreen"
                       >
                         <Maximize2 className="w-4 h-4 text-[#425586]" />

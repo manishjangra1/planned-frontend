@@ -227,7 +227,7 @@ const ReportsPage = () => {
         </div>
         <button
           onClick={fetchAllData}
-          className="px-4 py-2 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-lg font-medium flex items-center gap-2 hover:shadow-lg transition-all duration-300"
+          className="px-4 py-2 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-lg font-medium flex items-center gap-2 hover:shadow-lg transition duration-300"
         >
           <RefreshCcw className="w-4 h-4" />
           Refresh
@@ -236,7 +236,7 @@ const ReportsPage = () => {
 
       {/* Stats Cards - Theme Design */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        <div className="bg-white rounded-xl border border-gray-200 p-5 hover:shadow-lg transition-all">
+        <div className="bg-white rounded-xl border border-gray-200 p-5 hover:shadow-lg transition">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-xs text-gray-500 uppercase tracking-wider font-medium">Total Tickets</p>
@@ -249,7 +249,7 @@ const ReportsPage = () => {
           </div>
         </div>
 
-        <div className="bg-white rounded-xl border border-gray-200 p-5 hover:shadow-lg transition-all">
+        <div className="bg-white rounded-xl border border-gray-200 p-5 hover:shadow-lg transition">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-xs text-gray-500 uppercase tracking-wider font-medium">Open</p>
@@ -262,7 +262,7 @@ const ReportsPage = () => {
           </div>
         </div>
 
-        <div className="bg-white rounded-xl border border-gray-200 p-5 hover:shadow-lg transition-all">
+        <div className="bg-white rounded-xl border border-gray-200 p-5 hover:shadow-lg transition">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-xs text-gray-500 uppercase tracking-wider font-medium">Resolved</p>
@@ -275,13 +275,13 @@ const ReportsPage = () => {
           </div>
         </div>
 
-        <div className="bg-white rounded-xl border border-gray-200 p-5 hover:shadow-lg transition-all">
+        <div className="bg-white rounded-xl border border-gray-200 p-5 hover:shadow-lg transition">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-xs text-gray-500 uppercase tracking-wider font-medium">Response Rate</p>
               <p className="text-3xl font-bold text-[#4A90E2] mt-2">{responseRate}%</p>
               <div className="w-full bg-gray-200 rounded-full h-2 mt-2">
-                <div className="bg-gradient-to-r from-[#425586] to-[#4A90E2] h-2 rounded-full transition-all duration-500"
+                <div className="bg-gradient-to-r from-[#425586] to-[#4A90E2] h-2 rounded-full transition duration-500"
                   style={{ width: `${responseRate}%` }}></div>
               </div>
             </div>
@@ -399,7 +399,7 @@ const ReportsPage = () => {
               allData.map((report, index) => (
                 <TableRow
                   key={index}
-                  className="hover:bg-blue-50/10 transition-all duration-300 border-b border-gray-100 group"
+                  className="hover:bg-blue-50/10 transition duration-300 border-b border-gray-100 group"
                 >
                   <TableCell className="!py-4">
                     <div className="flex items-center gap-3">
@@ -429,7 +429,7 @@ const ReportsPage = () => {
                         className="font-semibold text-gray-800 text-sm hover:text-[#425586] transition-colors cursor-pointer inline-flex items-center gap-1.5 group/link"
                       >
                         {report.relationship || 'Support Request'}
-                        <ArrowUpRight className="w-3.5 h-3.5 text-[#4A90E2] opacity-0 group-hover/link:opacity-100 transition-all transform" />
+                        <ArrowUpRight className="w-3.5 h-3.5 text-[#4A90E2] opacity-0 group-hover/link:opacity-100 transition transform" />
                       </button>
                       <div className="mt-1">
                         <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[10px] font-medium rounded-md bg-[#425586]/10 text-[#425586]">
@@ -482,7 +482,7 @@ const ReportsPage = () => {
                       <Tooltip title="View Details" placement="top">
                         <button
                           onClick={() => handleViewDetails(report)}
-                          className="p-2 rounded-lg hover:bg-[#425586]/10 transition-all duration-200 text-[#425586] hover:text-[#425586]"
+                          className="p-2 rounded-lg hover:bg-[#425586]/10 transition duration-200 text-[#425586] hover:text-[#425586]"
                         >
                           <Eye size={16} />
                         </button>
@@ -491,7 +491,7 @@ const ReportsPage = () => {
                         onClick={() => handleUpdateStatus(report._id, report.status)}
                         disabled={updateStatusLoading && selectedReportId === report._id}
                         className={`
-                            px-4 py-1.5 rounded-md text-xs font-medium transition-all duration-200 hover:shadow-md
+                            px-4 py-1.5 rounded-md text-xs font-medium transition duration-200 hover:shadow-md
                             ${report.status === 'open'
                             ? 'bg-[#425586] text-white hover:bg-[#425586]/90'
                             : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
@@ -673,7 +673,7 @@ const ReportsPage = () => {
                 handleCloseDetailsDialog();
               }
             }}
-            className={`px-4 py-2 rounded-lg font-medium text-sm transition-all duration-200 flex items-center gap-2 ${selectedReport?.status === 'open'
+            className={`px-4 py-2 rounded-lg font-medium text-sm transition duration-200 flex items-center gap-2 ${selectedReport?.status === 'open'
               ? 'bg-gradient-to-r from-green-500 to-green-600 text-white hover:shadow-md'
               : 'bg-gradient-to-r from-orange-500 to-orange-600 text-white hover:shadow-md'
               }`}

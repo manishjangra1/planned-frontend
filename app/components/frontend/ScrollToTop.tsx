@@ -30,7 +30,7 @@ const ScrollToTop = () => {
       {showButton && (
         <span
           onClick={scrollToTop}
-          className={`fixed z-30 bottom-5 right-5 w-[40px] h-[40px] rounded-full flex items-center justify-center bg-[#425586]/90 text-white backdrop-blur-[30px] cursor-pointer hover:bg-[#2d3c5b] transition-all duration-300 ${animationClass}`}
+          className={`fixed z-30 bottom-5 right-5 w-[40px] h-[40px] rounded-full flex items-center justify-center bg-[#425586]/90 text-white backdrop-blur-[30px] cursor-pointer hover:bg-[#2d3c5b] transition duration-300 ${animationClass}`}
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"

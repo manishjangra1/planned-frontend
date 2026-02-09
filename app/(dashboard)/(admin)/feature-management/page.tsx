@@ -437,7 +437,7 @@ const FeatureManagementPage = () => {
                   <div
                     key={plan._id}
                     onClick={() => handlePlanSelect(plan)}
-                    className={`p-3 rounded-lg border cursor-pointer transition-all ${selectedPlan?._id === plan._id
+                    className={`p-3 rounded-lg border cursor-pointer transition ${selectedPlan?._id === plan._id
                         ? 'border-[#425586] bg-[#425586]/5'
                         : 'border-gray-200 hover:border-gray-300'
                       }`}

@@ -15,7 +15,7 @@ const Logo: React.FC<LogoProps> = ({
 }) => {
   return (
     <Link href={href} className={`flex flex-col gap-1 ${className}`}>
-      <Image src={src} alt={alt} width={width} height={height} />
+      <Image src={src} alt={alt} width={width} height={height} priority />
       {tagline && (
         <span className="text-[10px] font-semibold text-black">{tagline}</span>
       )}

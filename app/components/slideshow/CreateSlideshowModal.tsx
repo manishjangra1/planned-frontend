@@ -195,7 +195,7 @@ const CreateSlideshowModal: React.FC<CreateSlideshowModalProps> = ({
                   value={slideshowData.title}
                   onChange={(e) => setSlideshowData({ ...slideshowData, title: e.target.value })}
                   placeholder="Enter slideshow title"
-                  className="w-full px-4 py-3 bg-blue-50/40 border border-gray-200 rounded-xl focus:outline-none transition-all"
+                  className="w-full px-4 py-3 bg-blue-50/40 border border-gray-200 rounded-xl focus:outline-none transition"
                 />
               </div>
               <div>
@@ -205,7 +205,7 @@ const CreateSlideshowModal: React.FC<CreateSlideshowModalProps> = ({
                   onChange={(e) => setSlideshowData({ ...slideshowData, description: e.target.value })}
                   placeholder="Enter slideshow description"
                   rows={3}
-                  className="w-full px-4 py-3 bg-blue-50/40 border border-gray-200 rounded-xl focus:outline-none transition-all resize-none"
+                  className="w-full px-4 py-3 bg-blue-50/40 border border-gray-200 rounded-xl focus:outline-none transition resize-none"
                 />
               </div>
             </div>
@@ -231,7 +231,7 @@ const CreateSlideshowModal: React.FC<CreateSlideshowModalProps> = ({
                       slideShowMetaData: { ...prev.slideShowMetaData, transition: e.target.value },
                     }))
                   }
-                  className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                  className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
                 >
                   {transitions.map((transition) => (
                     <option key={transition.value} value={transition.value}>
@@ -256,7 +256,7 @@ const CreateSlideshowModal: React.FC<CreateSlideshowModalProps> = ({
                   }
                   min="1"
                   max="30"
-                  className="w-full px-4 py-3 bg-blue-50/40 border border-gray-200 rounded-xl focus:outline-none transition-all"
+                  className="w-full px-4 py-3 bg-blue-50/40 border border-gray-200 rounded-xl focus:outline-none transition"
                 />
               </div>
             </div>
@@ -287,7 +287,7 @@ const CreateSlideshowModal: React.FC<CreateSlideshowModalProps> = ({
                     }))
                   }
                   placeholder="#0d1324"
-                  className="flex-1 px-4 py-3 bg-blue-50/40 border border-gray-200 rounded-xl focus:outline-none transition-all"
+                  className="flex-1 px-4 py-3 bg-blue-50/40 border border-gray-200 rounded-xl focus:outline-none transition"
                 />
               </div>
               <p className="text-xs text-gray-500 mt-2">
@@ -313,7 +313,7 @@ const CreateSlideshowModal: React.FC<CreateSlideshowModalProps> = ({
                         <div
                           className={`bg-gray-100 border-2 cursor-pointer ${
                             slideshowData.mediaIds.some((e) => e._id === item._id) ? 'border-blue-500' : 'border-gray-300'
-                          } rounded-2xl z-10 overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02]`}
+                          } rounded-2xl z-10 overflow-hidden shadow-lg hover:shadow-xl transition duration-300 hover:scale-[1.02]`}
                           onClick={() => handleAddSlideWithValidation(item)}
                         >
                           <div
@@ -406,7 +406,7 @@ const CreateSlideshowModal: React.FC<CreateSlideshowModalProps> = ({
                 </div>
               )}
               <button
-                className="w-full text-blue-600 border-2 border-dashed border-blue-300 font-medium hover:text-blue-700 hover:bg-blue-50 p-2 rounded-lg transition-all mt-4"
+                className="w-full text-blue-600 border-2 border-dashed border-blue-300 font-medium hover:text-blue-700 hover:bg-blue-50 p-2 rounded-lg transition mt-4"
                 onClick={() => setOpenMusicDialog(true)}
               >
                 {slideshowData.slideShowMetaData.backgroundMusic.length > 0 ? 'Change Background Music' : 'Select Background Music'}
@@ -445,7 +445,7 @@ const CreateSlideshowModal: React.FC<CreateSlideshowModalProps> = ({
             Cancel
           </button>
           <button
-            className="px-8 py-2.5 bg-blue-600 text-white rounded-xl font-medium shadow-lg hover:bg-blue-700 transition-all"
+            className="px-8 py-2.5 bg-blue-600 text-white rounded-xl font-medium shadow-lg hover:bg-blue-700 transition"
             onClick={handleSubmit}
             disabled={loading}
             aria-label="Create slideshow"
@@ -475,7 +475,7 @@ const CreateSlideshowModal: React.FC<CreateSlideshowModalProps> = ({
                 onChange={(e) => setSlideText(e.target.value)}
                 placeholder="Enter text to display with this image..."
                 rows={4}
-                className="w-full px-4 py-3 bg-blue-50/40 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all resize-none"
+                className="w-full px-4 py-3 bg-blue-50/40 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition resize-none"
               />
               <p className="text-xs text-gray-500 mt-2">
                 If text is added, the image will be displayed at 70% width with text on the right side.
@@ -490,7 +490,7 @@ const CreateSlideshowModal: React.FC<CreateSlideshowModalProps> = ({
               </button>
               <button
                 onClick={handleConfirmAddSlide}
-                className="px-6 py-2.5 bg-blue-600 text-white rounded-xl font-medium hover:bg-blue-700 transition-all"
+                className="px-6 py-2.5 bg-blue-600 text-white rounded-xl font-medium hover:bg-blue-700 transition"
               >
                 Add Slide
               </button>

@@ -34,7 +34,7 @@ const Nav = ({ profileData, loading, login = true }: { profileData?: any, loadin
 
   return (
     <>
-      <div className={`w-full top-0 z-50 ${isScrolled ? "fixed bg-white shadow" : "absolute"} transition-all duration-200`}>
+      <div className={`w-full top-0 z-50 ${isScrolled ? "fixed bg-white shadow" : "absolute"} transition duration-200`}>
         <div className="mx-auto w-full max-w-[1630px] px-[20px] md:px-[30px]">
           <header className="flex items-center justify-between py-2">
             <div className="flex items-center rounded-full overflow-hidden cursor-pointer" onClick={() => router.push('/')}>
@@ -43,7 +43,7 @@ const Nav = ({ profileData, loading, login = true }: { profileData?: any, loadin
                 width={80}
                 height={100}
                 alt="My Life My Story Logo"
-                className={`${isScrolled ? "md:w-[80px] md:h-[80px] w-[40px] h-[40px]" : "md:w-[90px] md:h-[90px] w-[60px] h-[60px]"} transition-all duration-200`}
+                className={`${isScrolled ? "md:w-[80px] md:h-[80px] w-[40px] h-[40px]" : "md:w-[90px] md:h-[90px] w-[60px] h-[60px]"} transition duration-200`}
               />
             </div>
 

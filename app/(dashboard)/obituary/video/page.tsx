@@ -197,7 +197,7 @@ const VideoPreview = ({ videoObituary, getThemeColors, getSegmentIcon, showLogo,
                             </div>
                             <div className={`w-full bg-white/20 rounded-full ${isMobile ? 'h-1.5' : 'h-2'} ${isMobile ? 'mb-2' : 'mb-3'}`}>
                                 <div
-                                    className="bg-gradient-to-r from-[#425586] to-[#4A90E2] h-full rounded-full transition-all duration-1000"
+                                    className="bg-gradient-to-r from-[#425586] to-[#4A90E2] h-full rounded-full transition duration-1000"
                                     style={{
                                         width: `${((currentSegment.duration - timeLeft) / currentSegment.duration) * 100}%`
                                     }}
@@ -271,7 +271,7 @@ const VideoPreview = ({ videoObituary, getThemeColors, getSegmentIcon, showLogo,
 
                             <button
                                 onClick={startPreview}
-                                className={`${isMobile ? 'px-6 py-3 text-sm' : 'px-8 py-4'} bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-lg hover:from-[#3a4a76] hover:to-[#3d7dc9] transition-all duration-300 shadow-lg transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none`}
+                                className={`${isMobile ? 'px-6 py-3 text-sm' : 'px-8 py-4'} bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-lg hover:from-[#3a4a76] hover:to-[#3d7dc9] transition duration-300 shadow-lg transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none`}
                                 disabled={!videoObituary.segments || videoObituary.segments.length === 0}
                             >
                                 <Play className={`${isMobile ? 'w-4 h-4' : 'w-6 h-6'} inline ${isMobile ? 'mr-2' : 'mr-3'}`} />
@@ -866,7 +866,7 @@ const VideoObituaryPage = () => {
             border-radius: 5px;
             cursor: pointer;
             backdrop-filter: blur(10px);
-            transition: all 0.3s;
+            transition: background-color 0.3s, opacity 0.3s;
             font-size: 14px;
         }
         
@@ -1201,7 +1201,7 @@ const VideoObituaryPage = () => {
                         {/* <div className="flex gap-2">
                         <button
                             onClick={() => setActiveTab('create')}
-                            className={`px-5 py-2.5 rounded-lg font-medium transition-all duration-200 shadow-sm ${
+                            className={`px-5 py-2.5 rounded-lg font-medium transition duration-200 shadow-sm ${
                                 activeTab === 'create' 
                                     ? 'bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white shadow-lg transform scale-105' 
                                     : 'bg-white text-gray-700 hover:bg-gray-50 border border-gray-200'
@@ -1212,7 +1212,7 @@ const VideoObituaryPage = () => {
                         </button> 
                         <button
                             onClick={() => setActiveTab('preview')}
-                            className={`${videoObituary.segments && videoObituary.segments.length > 0 && videoObituary.segments[0].mediaUrl ? 'block' : 'hidden'} px-5 py-2.5 rounded-lg font-medium transition-all duration-200 shadow-sm ${
+                            className={`${videoObituary.segments && videoObituary.segments.length > 0 && videoObituary.segments[0].mediaUrl ? 'block' : 'hidden'} px-5 py-2.5 rounded-lg font-medium transition duration-200 shadow-sm ${
                                 activeTab === 'preview' 
                                     ? 'bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white shadow-lg transform scale-105' 
                                     : 'bg-white text-gray-700 hover:bg-gray-50 border border-gray-200'
@@ -1226,7 +1226,7 @@ const VideoObituaryPage = () => {
                             {activeTab === 'preview' && (
                                 <button
                                     onClick={() => setActiveTab('create')}
-                                    className={`${isMobile ? 'px-4 py-2 text-sm' : 'px-5 py-2.5'} rounded-lg font-medium transition-all duration-200 shadow-sm bg-white text-gray-700 hover:bg-gray-50 border border-gray-200 ${isMobile ? 'flex-1' : ''}`}
+                                    className={`${isMobile ? 'px-4 py-2 text-sm' : 'px-5 py-2.5'} rounded-lg font-medium transition duration-200 shadow-sm bg-white text-gray-700 hover:bg-gray-50 border border-gray-200 ${isMobile ? 'flex-1' : ''}`}
                                 >
                                     <Edit3 className={`${isMobile ? 'w-3 h-3' : 'w-4 h-4'} inline mr-2`} />
                                     Create
@@ -1237,7 +1237,7 @@ const VideoObituaryPage = () => {
                                 (videoObituary?.segments?.some(seg => seg.mediaUrl) || recordedVideoUrl) && (
                                     <button
                                         onClick={() => setActiveTab('preview')}
-                                        className={`${isMobile ? 'px-4 py-2 text-sm' : 'px-5 py-2.5'} rounded-lg font-medium transition-all duration-200 shadow-sm bg-white text-gray-700 hover:bg-gray-50 border border-gray-200 ${isMobile ? 'flex-1' : ''}`}
+                                        className={`${isMobile ? 'px-4 py-2 text-sm' : 'px-5 py-2.5'} rounded-lg font-medium transition duration-200 shadow-sm bg-white text-gray-700 hover:bg-gray-50 border border-gray-200 ${isMobile ? 'flex-1' : ''}`}
                                     >
                                         <Eye className={`${isMobile ? 'w-3 h-3' : 'w-4 h-4'} inline mr-2`} />
                                         Preview
@@ -1294,7 +1294,7 @@ const VideoObituaryPage = () => {
                                         <button
                                             key={theme}
                                             onClick={() => setVideoObituary(prev => ({ ...prev, theme: theme as any }))}
-                                            className={`${isMobile ? 'p-2 text-xs' : 'p-3'} rounded-lg capitalize transition-all duration-200 ${videoObituary.theme === theme
+                                            className={`${isMobile ? 'p-2 text-xs' : 'p-3'} rounded-lg capitalize transition duration-200 ${videoObituary.theme === theme
                                                 ? 'bg-gradient-to-r from-[#425586]/10 to-[#4A90E2]/10 text-[#425586] border-2 border-[#425586] shadow-md'
                                                 : 'bg-gray-50 text-gray-700 border-2 border-transparent hover:bg-gray-100'
                                                 }`}
@@ -1414,21 +1414,21 @@ const VideoObituaryPage = () => {
                                     <div className={`flex ${isMobile ? 'justify-center gap-3' : 'gap-2'}`}>
                                         <button
                                             onClick={() => addSegment('photo')}
-                                            className={`${isMobile ? 'p-3' : 'p-2'} bg-gradient-to-r from-[#425586]/10 to-[#4A90E2]/10 text-[#425586] rounded-lg hover:from-[#425586]/20 hover:to-[#4A90E2]/20 transition-all duration-200`}
+                                            className={`${isMobile ? 'p-3' : 'p-2'} bg-gradient-to-r from-[#425586]/10 to-[#4A90E2]/10 text-[#425586] rounded-lg hover:from-[#425586]/20 hover:to-[#4A90E2]/20 transition duration-200`}
                                             title="Add Photo Segment"
                                         >
                                             <ImageIcon className={`${isMobile ? 'w-5 h-5' : 'w-4 h-4'}`} />
                                         </button>
                                         <button
                                             onClick={() => addSegment('video')}
-                                            className={`${isMobile ? 'p-3' : 'p-2'} bg-gradient-to-r from-emerald-500/10 to-teal-500/10 text-emerald-600 rounded-lg hover:from-emerald-500/20 hover:to-teal-500/20 transition-all duration-200`}
+                                            className={`${isMobile ? 'p-3' : 'p-2'} bg-gradient-to-r from-emerald-500/10 to-teal-500/10 text-emerald-600 rounded-lg hover:from-emerald-500/20 hover:to-teal-500/20 transition duration-200`}
                                             title="Add Video Segment"
                                         >
                                             <Video className={`${isMobile ? 'w-5 h-5' : 'w-4 h-4'}`} />
                                         </button>
                                         <button
                                             onClick={() => addSegment('message')}
-                                            className={`${isMobile ? 'p-3' : 'p-2'} bg-gradient-to-r from-purple-500/10 to-pink-500/10 text-purple-600 rounded-lg hover:from-purple-500/20 hover:to-pink-500/20 transition-all duration-200`}
+                                            className={`${isMobile ? 'p-3' : 'p-2'} bg-gradient-to-r from-purple-500/10 to-pink-500/10 text-purple-600 rounded-lg hover:from-purple-500/20 hover:to-pink-500/20 transition duration-200`}
                                             title="Add Message Segment"
                                         >
                                             <Heart className={`${isMobile ? 'w-5 h-5' : 'w-4 h-4'}`} />
@@ -1572,7 +1572,7 @@ const VideoObituaryPage = () => {
                                         {!isRecording ? (
                                             <button
                                                 onClick={startRecording}
-                                                className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-red-500 to-pink-500 text-white rounded-lg hover:from-red-600 hover:to-pink-600 shadow-md hover:shadow-lg transition-all duration-200"
+                                                className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-red-500 to-pink-500 text-white rounded-lg hover:from-red-600 hover:to-pink-600 shadow-md hover:shadow-lg transition duration-200"
                                             >
                                                 <Circle className="w-4 h-4" />
                                                 Start Recording
@@ -1580,7 +1580,7 @@ const VideoObituaryPage = () => {
                                         ) : (
                                             <button
                                                 onClick={stopRecording}
-                                                className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-gray-600 to-gray-700 text-white rounded-lg hover:from-gray-700 hover:to-gray-800 shadow-md hover:shadow-lg transition-all duration-200"
+                                                className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-gray-600 to-gray-700 text-white rounded-lg hover:from-gray-700 hover:to-gray-800 shadow-md hover:shadow-lg transition duration-200"
                                             >
                                                 <Square className="w-4 h-4" />
                                                 Stop Recording
@@ -1594,14 +1594,14 @@ const VideoObituaryPage = () => {
                                                         setRecordedVideoUrl(null);
                                                         chunksRef.current = [];
                                                     }}
-                                                    className="flex items-center gap-2 px-4 py-2 bg-white text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 transition-all duration-200"
+                                                    className="flex items-center gap-2 px-4 py-2 bg-white text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 transition duration-200"
                                                 >
                                                     <RotateCcw className="w-4 h-4" />
                                                     Re-record
                                                 </button>
                                                 <button
                                                     onClick={handleSaveRecordedVideo}
-                                                    className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-lg hover:from-[#425586]/90 hover:to-[#4A90E2]/90 shadow-md hover:shadow-lg transition-all duration-200"
+                                                    className="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-lg hover:from-[#425586]/90 hover:to-[#4A90E2]/90 shadow-md hover:shadow-lg transition duration-200"
                                                 >
                                                     <Save className="w-4 h-4" />
                                                     Use This Video
@@ -1667,7 +1667,7 @@ const VideoObituaryPage = () => {
                                                 toast.error('Failed to copy link');
                                             }
                                         }}
-                                        className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-lg hover:from-[#3a4a76] hover:to-[#3d7dc9] transition-all duration-200"
+                                        className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-lg hover:from-[#3a4a76] hover:to-[#3d7dc9] transition duration-200"
                                     >
                                         <Link className="w-4 h-4" />
                                         Copy Link
@@ -1685,7 +1685,7 @@ const VideoObituaryPage = () => {
                                                 toast.error('Failed to share link');
                                             }
                                         }}
-                                        className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-white text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 transition-all duration-200"
+                                        className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-white text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 transition duration-200"
                                     >
                                         <Share2 className="w-4 h-4" />
                                         Share
@@ -1778,7 +1778,7 @@ const VideoObituaryPage = () => {
                         <button
                             onClick={saveVideoObituary}
                             disabled={isSaving}
-                            className={`${isMobile ? 'px-6 py-3 text-sm w-full' : 'px-6 py-3'} bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white font-semibold rounded-lg hover:from-[#3a4a76] hover:to-[#3d7dc9] transition-all duration-300 shadow-lg disabled:opacity-50`}
+                            className={`${isMobile ? 'px-6 py-3 text-sm w-full' : 'px-6 py-3'} bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white font-semibold rounded-lg hover:from-[#3a4a76] hover:to-[#3d7dc9] transition duration-300 shadow-lg disabled:opacity-50`}
                         >
                             {isSaving ? 'Saving...' : (obituaryId ? 'Update Video' : 'Save Video')}
                         </button>

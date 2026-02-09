@@ -324,7 +324,7 @@ const Login = () => {
   }, [])
 
   return (
-    <div className={`relative transition-all duration-700 ${mounted ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
+    <div className={`relative transition duration-700 ${mounted ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
       <form onSubmit={handleSubmit} className="space-y-5">
         {/* Success Message */}
         {successMessage && (
@@ -358,7 +358,7 @@ const Login = () => {
               disabled={!!blockedUntil}
               placeholder="you@example.com"
               suppressHydrationWarning
-              className={`block w-full pl-10 pr-3 py-3 border rounded-lg transition-all duration-200 text-gray-900 placeholder-gray-400 ${loginError.email
+              className={`block w-full pl-10 pr-3 py-3 border rounded-lg transition duration-200 text-gray-900 placeholder-gray-400 ${loginError.email
                 ? 'border-red-300 focus:border-red-500 focus:ring-2 focus:ring-red-500/20'
                 : blockedUntil
                   ? 'bg-gray-100 text-gray-500 cursor-not-allowed border-gray-200'
@@ -400,7 +400,7 @@ const Login = () => {
               disabled={!!blockedUntil}
               placeholder="Enter your password"
               suppressHydrationWarning
-              className={`block w-full pl-10 pr-12 py-3 border rounded-lg transition-all duration-200 text-gray-900 placeholder-gray-400 ${loginError.password
+              className={`block w-full pl-10 pr-12 py-3 border rounded-lg transition duration-200 text-gray-900 placeholder-gray-400 ${loginError.password
                 ? 'border-red-300 focus:border-red-500 focus:ring-2 focus:ring-red-500/20'
                 : blockedUntil
                   ? 'bg-gray-100 text-gray-500 cursor-not-allowed border-gray-200'
@@ -436,7 +436,7 @@ const Login = () => {
               disabled={!!blockedUntil}
               className="sr-only"
             />
-            <div className={`w-5 h-5 border-2 rounded transition-all duration-300 flex items-center justify-center ${rememberMe
+            <div className={`w-5 h-5 border-2 rounded transition duration-300 flex items-center justify-center ${rememberMe
               ? 'bg-[#425586] border-[#425586]'
               : blockedUntil
                 ? 'bg-gray-100 border-gray-200'
@@ -495,7 +495,7 @@ const Login = () => {
           type="submit"
           disabled={loading || !!successMessage || !!blockedUntil}
           suppressHydrationWarning
-          className={`w-full flex items-center justify-center gap-2 py-3 px-4 rounded-lg font-medium text-white transition-all duration-200 transform ${loading || successMessage || blockedUntil
+          className={`w-full flex items-center justify-center gap-2 py-3 px-4 rounded-lg font-medium text-white transition duration-200 transform ${loading || successMessage || blockedUntil
             ? 'bg-gray-400 cursor-not-allowed'
             : 'bg-gradient-to-r from-[#425586] to-[#7B68EE] hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0'
             }`}

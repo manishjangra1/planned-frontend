@@ -187,7 +187,7 @@ export default function FeatureGate({
 
         <button
           onClick={handleUpgrade}
-          className="px-6 py-3 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-lg font-semibold shadow-lg hover:shadow-xl transition-all inline-flex items-center gap-2"
+          className="px-6 py-3 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-lg font-semibold shadow-lg hover:shadow-xl transition inline-flex items-center gap-2"
         >
           <Crown className="w-5 h-5" />
           Upgrade Package

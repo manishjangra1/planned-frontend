@@ -498,7 +498,7 @@ const EnhancedPricingPlans: React.FC = () => {
                                 <button
                                     key={range}
                                     onClick={() => setSelectedPriceRange(range)}
-                                    className={`px-8 py-3 rounded-xl text-sm font-medium transition-all cursor-pointer ${
+                                    className={`px-8 py-3 rounded-xl text-sm font-medium transition cursor-pointer ${
                                         selectedPriceRange === range
                                             ? 'bg-gradient-to-r from-blue-500 to-indigo-600 text-white shadow-lg'
                                             : 'text-gray-600 hover:text-gray-800 hover:bg-gray-50'
@@ -524,7 +524,7 @@ const EnhancedPricingPlans: React.FC = () => {
                                     <div className={`relative ${isCurrent ? 'transform scale-105' : ''}`}>
                                         {/* Plan Card */}
                                         <Card 
-                                            className={`h-full overflow-hidden transition-all duration-300 hover:shadow-2xl hover:transform hover:scale-105 ${
+                                            className={`h-full overflow-hidden transition duration-300 hover:shadow-2xl hover:transform hover:scale-105 ${
                                                 plan.popular ? 'ring-2 ring-purple-400' : ''
                                             } ${
                                                 plan.recommended ? 'ring-2 ring-amber-400' : ''

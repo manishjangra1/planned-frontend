@@ -255,7 +255,7 @@ const VoiceObituary = ({ data, loading, isPublic = false }: any) => {
                     <div className="flex gap-2 sm:gap-3 justify-center md:justify-start">
                       {/* <button
                         onClick={handleShare}
-                        className="px-3 sm:px-4 py-2 bg-white/20 backdrop-blur-sm rounded-lg hover:bg-white/30 transition-all flex items-center gap-2 text-sm sm:text-base min-h-[44px] touch-manipulation"
+                        className="px-3 sm:px-4 py-2 bg-white/20 backdrop-blur-sm rounded-lg hover:bg-white/30 transition flex items-center gap-2 text-sm sm:text-base min-h-[44px] touch-manipulation"
                       >
                         <Share2 className="w-3 h-3 sm:w-4 sm:h-4" />
                         Share
@@ -264,7 +264,7 @@ const VoiceObituary = ({ data, loading, isPublic = false }: any) => {
                         isPublic ? (
                           <button
                             onClick={handleDownload}
-                            className="px-3 sm:px-4 py-2 bg-white/20 backdrop-blur-sm rounded-lg hover:bg-white/30 transition-all flex items-center gap-2 text-sm sm:text-base min-h-[44px] touch-manipulation"
+                            className="px-3 sm:px-4 py-2 bg-white/20 backdrop-blur-sm rounded-lg hover:bg-white/30 transition flex items-center gap-2 text-sm sm:text-base min-h-[44px] touch-manipulation"
                           >
                             <Download className="w-3 h-3 sm:w-4 sm:h-4" />
                             Download
@@ -273,7 +273,7 @@ const VoiceObituary = ({ data, loading, isPublic = false }: any) => {
                           <FeatureGate feature="download" showUpgradePrompt={false}>
                             <button
                               onClick={handleDownload}
-                              className="px-3 sm:px-4 py-2 bg-white/20 backdrop-blur-sm rounded-lg hover:bg-white/30 transition-all flex items-center gap-2 text-sm sm:text-base min-h-[44px] touch-manipulation"
+                              className="px-3 sm:px-4 py-2 bg-white/20 backdrop-blur-sm rounded-lg hover:bg-white/30 transition flex items-center gap-2 text-sm sm:text-base min-h-[44px] touch-manipulation"
                             >
                               <Download className="w-3 h-3 sm:w-4 sm:h-4" />
                               Download
@@ -304,7 +304,7 @@ const VoiceObituary = ({ data, loading, isPublic = false }: any) => {
                     {[...Array(30)].map((_, i) => (
                       <div
                         key={i}
-                        className={`w-0.5 sm:w-1 bg-gradient-to-t from-[#425586] to-[#7B68EE] rounded-full transition-all duration-300 ${
+                        className={`w-0.5 sm:w-1 bg-gradient-to-t from-[#425586] to-[#7B68EE] rounded-full transition duration-300 ${
                           isPlaying ? 'animate-pulse' : ''
                         }`}
                         style={{
@@ -331,7 +331,7 @@ const VoiceObituary = ({ data, loading, isPublic = false }: any) => {
                       <button
                         onClick={handlePlayPause}
                         disabled={!audioUrl || isLoading}
-                        className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-r from-[#425586] to-[#7B68EE] hover:from-[#7B68EE] hover:to-[#425586] transition-all shadow-lg hover:shadow-xl transform hover:scale-105 flex items-center justify-center group disabled:opacity-50 disabled:cursor-not-allowed min-h-[44px] touch-manipulation"
+                        className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-r from-[#425586] to-[#7B68EE] hover:from-[#7B68EE] hover:to-[#425586] transition shadow-lg hover:shadow-xl transform hover:scale-105 flex items-center justify-center group disabled:opacity-50 disabled:cursor-not-allowed min-h-[44px] touch-manipulation"
                         aria-label={isPlaying ? "Pause" : "Play"}
                       >
                         {isLoading ? (
@@ -426,18 +426,18 @@ const VoiceObituary = ({ data, loading, isPublic = false }: any) => {
             <div className="p-4 sm:p-6 md:p-8 bg-gradient-to-b from-white to-gray-50 border-t border-gray-100">
               <div className="max-w-3xl mx-auto">
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
-                  {/* <button className="p-3 sm:p-4 bg-white rounded-xl shadow-sm hover:shadow-md transition-all border border-gray-100 group min-h-[44px] touch-manipulation">
+                  {/* <button className="p-3 sm:p-4 bg-white rounded-xl shadow-sm hover:shadow-md transition border border-gray-100 group min-h-[44px] touch-manipulation">
                     <Heart className="w-5 h-5 sm:w-6 sm:h-6 text-red-500 mx-auto mb-2 group-hover:scale-110 transition-transform" />
                     <p className="text-xs sm:text-sm font-medium text-gray-700">Send Condolences</p>
                   </button> */}
                   <button 
                     onClick={handleShare}
-                    className="p-3 sm:p-4 bg-white rounded-xl shadow-sm hover:shadow-md transition-all border border-gray-100 group justify-self-center col-span-1 md:col-span-3 min-h-[44px] touch-manipulation"
+                    className="p-3 sm:p-4 bg-white rounded-xl shadow-sm hover:shadow-md transition border border-gray-100 group justify-self-center col-span-1 md:col-span-3 min-h-[44px] touch-manipulation"
                   >
                     <Share2 className="w-5 h-5 sm:w-6 sm:h-6 text-blue-500 mx-auto mb-2 group-hover:scale-110 transition-transform" />
                     <p className="text-xs sm:text-sm font-medium text-gray-700">Share Memorial</p>
                   </button>
-                  {/* <button className="p-3 sm:p-4 bg-white rounded-xl shadow-sm hover:shadow-md transition-all border border-gray-100 group min-h-[44px] touch-manipulation">
+                  {/* <button className="p-3 sm:p-4 bg-white rounded-xl shadow-sm hover:shadow-md transition border border-gray-100 group min-h-[44px] touch-manipulation">
                     <Users className="w-5 h-5 sm:w-6 sm:h-6 text-green-500 mx-auto mb-2 group-hover:scale-110 transition-transform" />
                     <p className="text-xs sm:text-sm font-medium text-gray-700">View Tributes</p>
                   </button> */}

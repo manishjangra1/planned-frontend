@@ -4,7 +4,7 @@ import React from 'react';
 import { Gem } from 'lucide-react'; // Icon for premium feel
 
 interface CurrentPlanBadgeProps {
-  planName?: 'Basic' | 'Tier One' | 'Tier Two' | 'Tier Three' | 'Tier Four';
+  planName?: string;
 }
 
 const planStyles: Record<string, string> = {

@@ -24,7 +24,7 @@ const NavigationButtons: React.FC<NavigationButtonsProps> = ({
         onClick={onPrevious}
         disabled={currentStep === 0}
         className={`
-          px-4 py-2 text-sm rounded-md font-medium flex items-center gap-1.5 transition-all
+          px-4 py-2 text-sm rounded-md font-medium flex items-center gap-1.5 transition
           ${
             currentStep === 0
               ? "bg-gray-100 text-gray-400 cursor-not-allowed"
@@ -39,7 +39,7 @@ const NavigationButtons: React.FC<NavigationButtonsProps> = ({
       {currentStep < totalSteps - 1 ? (
         <button
           onClick={onNext}
-          className="px-4 py-2 text-sm bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-md font-medium flex items-center gap-1.5 hover:shadow-md transition-all"
+          className="px-4 py-2 text-sm bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-md font-medium flex items-center gap-1.5 hover:shadow-md transition"
         >
           Next
           <ChevronRight className="w-3.5 h-3.5" />
@@ -49,7 +49,7 @@ const NavigationButtons: React.FC<NavigationButtonsProps> = ({
           onClick={onSubmit}
           disabled={isSubmitting}
           className={`
-            px-4 py-2 text-sm rounded-md font-medium flex items-center gap-1.5 transition-all
+            px-4 py-2 text-sm rounded-md font-medium flex items-center gap-1.5 transition
             ${
               isSubmitting
                 ? "bg-gray-400 text-white cursor-not-allowed"

@@ -175,7 +175,7 @@ export default function PackageSelection() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: index * 0.1 }}
                 whileHover={{ scale: 1.02 }}
-                className={`relative bg-white rounded-2xl shadow-xl overflow-hidden cursor-pointer transition-all ${
+                className={`relative bg-white rounded-2xl shadow-xl overflow-hidden cursor-pointer transition ${
                   isCurrentPackage ? 'ring-4 ring-green-500' : ''
                 } ${selectedPackage?._id === pkg._id ? 'ring-4 ring-blue-500' : ''}`}
                 onClick={() => handlePackageSelect(pkg)}
@@ -284,7 +284,7 @@ export default function PackageSelection() {
             <button
               onClick={handlePurchase}
               disabled={purchasing}
-              className="px-8 py-4 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-xl font-semibold text-lg shadow-lg hover:shadow-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+              className="px-8 py-4 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-xl font-semibold text-lg shadow-lg hover:shadow-xl transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
             >
               {purchasing ? (
                 <>

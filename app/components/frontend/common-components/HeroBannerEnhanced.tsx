@@ -70,6 +70,8 @@ const HeroBannerEnhanced: React.FC<HeroBannerEnhancedProps> = ({
             src={backgroundSrc}
             alt="Hero background"
             className="w-full h-full object-cover"
+            loading="eager"
+            fetchPriority="high"
           />
         )}
 
@@ -114,6 +116,8 @@ const HeroBannerEnhanced: React.FC<HeroBannerEnhancedProps> = ({
             src={backgroundSrc}
             alt="Hero background"
             className="w-full h-full object-cover"
+            loading="eager"
+            fetchPriority="high"
           />
         )}
       </div>
@@ -131,24 +135,24 @@ const HeroBannerEnhanced: React.FC<HeroBannerEnhancedProps> = ({
       <div className="relative z-30 h-full flex items-center justify-center">
         <div className="max-w-5xl mx-auto px-6 text-center">
           {/* Enhanced Badge */}
-          <div className={`inline-flex items-center gap-2 px-4 py-2 bg-white/20 backdrop-blur-md rounded-full mb-6 border border-white/20 transition-all duration-700 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
+          <div className={`inline-flex items-center gap-2 px-4 py-2 bg-white/20 backdrop-blur-md rounded-full mb-6 border border-white/20 transition duration-700 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
             <Heart className="w-4 h-4 text-white" />
             <span className="text-white text-sm font-medium">{subheadline || "Creating Lasting Memories"}</span>
             <Sparkles className="w-4 h-4 text-white" />
           </div>
 
           {/* Enhanced Headline */}
-          <h1 className={`font-custom-playfair font-bold text-4xl md:text-7xl text-white mb-6 leading-tight transition-all duration-700 delay-200 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
+          <h1 className={`font-custom-playfair font-bold text-4xl md:text-7xl text-white mb-6 leading-tight transition duration-700 delay-200 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
             {headline || "Your Story. Your Legacy. Your Way."}
           </h1>
 
           {/* Enhanced Subtitle */}
-          <p className={`text-white/90 text-lg md:text-xl max-w-3xl mx-auto mb-8 leading-relaxed font-medium transition-all duration-700 delay-300 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
+          <p className={`text-white/90 text-lg md:text-xl max-w-3xl mx-auto mb-8 leading-relaxed font-medium transition duration-700 delay-300 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
             Join thousands of families who trust us to preserve their most precious memories and create meaningful legacies that last forever.
           </p>
 
           {/* Enhanced Stats */}
-          <div className={`flex flex-wrap justify-center gap-8 mb-10 transition-all duration-700 delay-400 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
+          <div className={`flex flex-wrap justify-center gap-8 mb-10 transition duration-700 delay-400 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
             <div className="text-center">
               <div className="text-2xl md:text-3xl font-bold text-white">10K+</div>
               <div className="text-white/80 text-sm">Families Served</div>
@@ -164,23 +168,23 @@ const HeroBannerEnhanced: React.FC<HeroBannerEnhancedProps> = ({
           </div>
 
           {/* Enhanced CTA Buttons */}
-          <div className={`flex flex-col sm:flex-row gap-4 justify-center transition-all duration-700 delay-500 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
+          <div className={`flex flex-col sm:flex-row gap-4 justify-center transition duration-700 delay-500 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
             <a 
               href="/signup"
-              className="group inline-flex items-center gap-2 px-8 py-4 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white font-bold rounded-full shadow-2xl hover:shadow-3xl transform hover:scale-105 transition-all duration-300 hover:from-[#4A90E2] hover:to-[#425586]"
+              className="group inline-flex items-center gap-2 px-8 py-4 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white font-bold rounded-full shadow-2xl hover:shadow-3xl transform hover:scale-105 transition duration-300 hover:from-[#4A90E2] hover:to-[#425586]"
             >
               <span>{buttonText || "Start Your Journey"}</span>
               <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
             </a>
             
-            <button className="group inline-flex items-center gap-2 px-8 py-4 bg-white/20 backdrop-blur-md text-white font-semibold rounded-full border border-white/30 hover:bg-white/30 transition-all duration-300">
+            <button className="group inline-flex items-center gap-2 px-8 py-4 bg-white/20 backdrop-blur-md text-white font-semibold rounded-full border border-white/30 hover:bg-white/30 transition duration-300">
               <Play className="w-5 h-5" />
               <span>Watch Stories</span>
             </button>
           </div>
 
           {/* Trust Indicators */}
-          <div className={`flex flex-wrap justify-center items-center gap-6 mt-10 text-white/70 text-sm transition-all duration-700 delay-600 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
+          <div className={`flex flex-wrap justify-center items-center gap-6 mt-10 text-white/70 text-sm transition duration-700 delay-600 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
             <div className="flex items-center gap-2">
               <Users className="w-4 h-4" />
               <span>Trusted by 10,000+ families</span>

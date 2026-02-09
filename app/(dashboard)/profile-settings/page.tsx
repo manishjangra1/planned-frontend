@@ -358,7 +358,7 @@ const ProfileSettings: React.FC = () => {
                       if (!validatePhone()) return;
                       handleUpdateProfile();
                     }}
-                    className="flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-xl font-bold shadow-lg hover:shadow-xl hover:scale-105 hover:[box-shadow:-1px_-1px_0_#000,0px_1px_0_#000,1px_0px_0_#000,-1px_3px_0_#000,0px_5px_0_#000] transition-all duration-300 text-sm sm:text-base min-h-[44px] touch-manipulation"
+                    className="flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-xl font-bold shadow-lg hover:shadow-xl hover:scale-105 hover:[box-shadow:-1px_-1px_0_#000,0px_1px_0_#000,1px_0px_0_#000,-1px_3px_0_#000,0px_5px_0_#000] transition duration-300 text-sm sm:text-base min-h-[44px] touch-manipulation"
                   >
                     <Save size={16} className="sm:w-[18px] sm:h-[18px]" />
                     Save Changes

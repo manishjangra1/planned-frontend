@@ -25,7 +25,7 @@ const Services = ({ data }: any) => {
                   return (
                      <div
                         key={index}
-                        className="bg-[#FBFCFD] rounded-[10px] border border-[#EFEFEF] overflow-hidden p-4 shadow hover:shadow-lg transition-all duration-300"
+                        className="bg-[#FBFCFD] rounded-[10px] border border-[#EFEFEF] overflow-hidden p-4 shadow hover:shadow-lg transition duration-300"
                      >
                         {isVideo ? (
                            <video

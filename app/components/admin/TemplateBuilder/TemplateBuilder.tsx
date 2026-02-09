@@ -62,7 +62,7 @@ const ColorPicker = ({
               e.stopPropagation();
               setShowPicker(!showPicker);
             }}
-            className="w-12 h-10 rounded-lg border-2 border-[#E5E7EB] cursor-pointer flex items-center justify-center bg-white hover:border-[#4F46E5] transition-all overflow-hidden"
+            className="w-12 h-10 rounded-lg border-2 border-[#E5E7EB] cursor-pointer flex items-center justify-center bg-white hover:border-[#4F46E5] transition overflow-hidden"
             title="Pick a color"
           >
             {value === 'transparent' ? (
@@ -111,7 +111,7 @@ const ColorPicker = ({
                         onChange(p);
                         setShowPicker(false);
                       }}
-                      className={`w-8 h-8 rounded-lg border border-gray-200 hover:scale-110 transition-all shadow-sm ${value === p ? 'ring-2 ring-[#4F46E5] ring-offset-1' : ''}`}
+                      className={`w-8 h-8 rounded-lg border border-gray-200 hover:scale-110 transition shadow-sm ${value === p ? 'ring-2 ring-[#4F46E5] ring-offset-1' : ''}`}
                       style={{ backgroundColor: p }}
                       title={p}
                     />
@@ -124,7 +124,7 @@ const ColorPicker = ({
                         onChange('transparent');
                         setShowPicker(false);
                       }}
-                      className={`w-8 h-8 rounded-lg border border-gray-200 flex flex-col items-center justify-center hover:scale-110 transition-all bg-[url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAYAAACp8Z5+AAAAAXNSR0IArs4c6QAAACtJREFUGFdjZEADJgYmYGRkAALmBihgYgACZgYoYGEAAmYGKGBpAAJmRigAIwYFAfXG8+0AAAAASUVORK5CYII=')] bg-repeat ${value === 'transparent' ? 'ring-2 ring-[#4F46E5] ring-offset-1' : ''}`}
+                      className={`w-8 h-8 rounded-lg border border-gray-200 flex flex-col items-center justify-center hover:scale-110 transition bg-[url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAYAAACp8Z5+AAAAAXNSR0IArs4c6QAAACtJREFUGFdjZEADJgYmYGRkAALmBihgYgACZgYoYGEAAmYGKGBpAAJmRigAIwYFAfXG8+0AAAAASUVORK5CYII=')] bg-repeat ${value === 'transparent' ? 'ring-2 ring-[#4F46E5] ring-offset-1' : ''}`}
                       title="Transparent"
                     >
                       <span className="text-[8px] font-bold bg-white px-0.5 rounded text-gray-400">N/A</span>
@@ -163,7 +163,7 @@ const ColorPicker = ({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           onMouseDown={(e) => e.stopPropagation()}
-          className="flex-1 px-3 py-2 bg-gray-50 border border-[#D1D5DB] rounded-lg text-sm font-mono focus:ring-2 focus:ring-[#4F46E5] focus:border-transparent transition-all"
+          className="flex-1 px-3 py-2 bg-gray-50 border border-[#D1D5DB] rounded-lg text-sm font-mono focus:ring-2 focus:ring-[#4F46E5] focus:border-transparent transition"
         />
       </div>
     </div>
@@ -409,7 +409,7 @@ const TemplateBuilderContent: React.FC = () => {
   ];
 
   return (
-    <div className={`flex flex-col bg-[#F8FAFC] transition-all duration-300 ${isFullScreen ? 'fixed inset-0 z-[100] h-screen w-screen' : 'h-[calc(100vh-80px)] w-full overflow-hidden'}`}>
+    <div className={`flex flex-col bg-[#F8FAFC] transition duration-300 ${isFullScreen ? 'fixed inset-0 z-[100] h-screen w-screen' : 'h-[calc(100vh-80px)] w-full overflow-hidden'}`}>
       <style>{`
         .custom-scrollbar::-webkit-scrollbar {
           width: 5px;
@@ -430,7 +430,7 @@ const TemplateBuilderContent: React.FC = () => {
         <div className="flex items-center gap-4">
           <button 
             onClick={() => router.back()}
-            className="p-2 hover:bg-[#F8FAFC] rounded-lg text-[#64748B] transition-all"
+            className="p-2 hover:bg-[#F8FAFC] rounded-lg text-[#64748B] transition"
           >
             <ChevronLeft className="w-5 h-5" />
           </button>
@@ -450,7 +450,7 @@ const TemplateBuilderContent: React.FC = () => {
             <button 
               onClick={actions.undo}
               disabled={state.historyIndex === 0}
-              className="p-2 hover:bg-[#F8FAFC] rounded-lg text-[#64748B] transition-all disabled:opacity-30"
+              className="p-2 hover:bg-[#F8FAFC] rounded-lg text-[#64748B] transition disabled:opacity-30"
               title="Undo"
             >
               <Undo2 className="w-4 h-4" />
@@ -458,7 +458,7 @@ const TemplateBuilderContent: React.FC = () => {
             <button 
               onClick={actions.redo}
               disabled={state.historyIndex === state.history.length - 1}
-              className="p-2 hover:bg-[#F8FAFC] rounded-lg text-[#64748B] transition-all disabled:opacity-30"
+              className="p-2 hover:bg-[#F8FAFC] rounded-lg text-[#64748B] transition disabled:opacity-30"
               title="Redo"
             >
               <Redo2 className="w-4 h-4" />
@@ -467,14 +467,14 @@ const TemplateBuilderContent: React.FC = () => {
           <div className="hidden md:block w-px h-6 bg-[#E2E8F0] mx-1" />
           <button 
             onClick={handleExport}
-            className="px-3 md:px-4 py-2 text-[#64748B] hover:bg-[#F8FAFC] rounded-lg transition-all text-xs md:text-sm font-medium flex items-center gap-2"
+            className="px-3 md:px-4 py-2 text-[#64748B] hover:bg-[#F8FAFC] rounded-lg transition text-xs md:text-sm font-medium flex items-center gap-2"
           >
             <Download className="w-4 h-4" />
             <span className="hidden sm:inline">Export</span>
           </button>
           <button 
             onClick={() => actions.setEditorMode(state.editorMode === 'builder' ? 'editor' : 'builder')}
-            className={`px-3 md:px-4 py-2 rounded-lg transition-all text-xs md:text-sm font-medium flex items-center gap-2 ${
+            className={`px-3 md:px-4 py-2 rounded-lg transition text-xs md:text-sm font-medium flex items-center gap-2 ${
               state.editorMode === 'editor'
                 ? 'bg-[#4F46E5] text-white'
                 : 'text-[#64748B] hover:bg-[#F8FAFC]'
@@ -486,7 +486,7 @@ const TemplateBuilderContent: React.FC = () => {
           </button>
           <button 
             onClick={handleSave}
-            className="px-4 md:px-6 py-2 bg-[#4F46E5] text-white font-semibold rounded-lg hover:bg-[#4338CA] transition-all text-xs md:text-sm whitespace-nowrap shadow-md hover:shadow-lg"
+            className="px-4 md:px-6 py-2 bg-[#4F46E5] text-white font-semibold rounded-lg hover:bg-[#4338CA] transition text-xs md:text-sm whitespace-nowrap shadow-md hover:shadow-lg"
           >
             Save Template
           </button>
@@ -496,7 +496,7 @@ const TemplateBuilderContent: React.FC = () => {
       <div className="flex-1 flex overflow-hidden relative">
         {/* Left Sidebar */}
         {true && (
-          <div className="w-80 bg-white border-r border-[#E2E8F0] flex flex-col h-full overflow-hidden transition-all duration-300">
+          <div className="w-80 bg-white border-r border-[#E2E8F0] flex flex-col h-full overflow-hidden transition duration-300">
           {/* Menu Items */}
           <div className="p-3 border-b border-[#E2E8F0] overflow-y-auto max-h-[300px] custom-scrollbar">
             {menuItems.map((item) => {
@@ -505,7 +505,7 @@ const TemplateBuilderContent: React.FC = () => {
                 <button
                   key={item.id}
                   onClick={() => setActiveSection(item.id)}
-                  className={`w-full flex items-center justify-between px-4 py-3 rounded-lg mb-1 transition-all ${
+                  className={`w-full flex items-center justify-between px-4 py-3 rounded-lg mb-1 transition ${
                     activeSection === item.id
                       ? 'bg-[#4F46E5] text-white'
                       : 'text-[#64748B] hover:bg-[#F8FAFC]'
@@ -623,7 +623,7 @@ const TemplateBuilderContent: React.FC = () => {
                       <button
                         key={index}
                         onClick={() => handleAddPredefinedElement(template)}
-                        className="w-full p-2 border border-[#E5E7EB] rounded-lg hover:border-[#4F46E5] hover:bg-[#EEF2FF] transition-all flex flex-col items-center gap-2 text-center h-full"
+                        className="w-full p-2 border border-[#E5E7EB] rounded-lg hover:border-[#4F46E5] hover:bg-[#EEF2FF] transition flex flex-col items-center gap-2 text-center h-full"
                       >
                         <div className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 mb-1 ${
                           template.type === 'text' ? 'bg-purple-100 text-purple-600' :
@@ -656,7 +656,7 @@ const TemplateBuilderContent: React.FC = () => {
                   <div className="grid grid-cols-2 gap-3">
                     <button
                       onClick={() => handleAddElement('text')}
-                      className="w-full p-2 border border-[#E5E7EB] rounded-lg hover:border-[#4F46E5] hover:bg-[#EEF2FF] transition-all flex flex-col items-center gap-2 text-center h-full"
+                      className="w-full p-2 border border-[#E5E7EB] rounded-lg hover:border-[#4F46E5] hover:bg-[#EEF2FF] transition flex flex-col items-center gap-2 text-center h-full"
                     >
                       <div className="w-8 h-8 bg-purple-100 text-purple-600 rounded-lg flex items-center justify-center mb-1">
                         <Type className="w-4 h-4" />
@@ -668,7 +668,7 @@ const TemplateBuilderContent: React.FC = () => {
                     </button>
                     <button
                       onClick={() => handleAddElement('image')}
-                      className="w-full p-2 border border-[#E5E7EB] rounded-lg hover:border-[#4F46E5] hover:bg-[#EEF2FF] transition-all flex flex-col items-center gap-2 text-center h-full"
+                      className="w-full p-2 border border-[#E5E7EB] rounded-lg hover:border-[#4F46E5] hover:bg-[#EEF2FF] transition flex flex-col items-center gap-2 text-center h-full"
                     >
                       <div className="w-8 h-8 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center mb-1">
                         <ImageIcon className="w-4 h-4" />
@@ -695,7 +695,7 @@ const TemplateBuilderContent: React.FC = () => {
                           {/* Square */}
                           <button 
                             onClick={() => handleAddElement('shape', 'Rectangle', { borderRadius: '0px' })}
-                            className="flex flex-col items-center gap-2 p-2 bg-white border border-gray-200 rounded-lg hover:border-indigo-500 hover:shadow-sm transition-all group"
+                            className="flex flex-col items-center gap-2 p-2 bg-white border border-gray-200 rounded-lg hover:border-indigo-500 hover:shadow-sm transition group"
                           >
                             <div className="w-8 h-8 bg-orange-100 border border-orange-200 rounded-none group-hover:scale-110 transition-transform" />
                             <span className="text-[10px] font-medium text-gray-600">Square</span>
@@ -703,7 +703,7 @@ const TemplateBuilderContent: React.FC = () => {
                           {/* Rounded */}
                           <button 
                             onClick={() => handleAddElement('shape', 'Rounded', { borderRadius: '12px' })}
-                            className="flex flex-col items-center gap-2 p-2 bg-white border border-gray-200 rounded-lg hover:border-indigo-500 hover:shadow-sm transition-all group"
+                            className="flex flex-col items-center gap-2 p-2 bg-white border border-gray-200 rounded-lg hover:border-indigo-500 hover:shadow-sm transition group"
                           >
                             <div className="w-8 h-8 bg-orange-100 border border-orange-200 rounded-lg group-hover:scale-110 transition-transform" />
                             <span className="text-[10px] font-medium text-gray-600">Rounded</span>
@@ -711,7 +711,7 @@ const TemplateBuilderContent: React.FC = () => {
                           {/* Circle */}
                           <button 
                             onClick={() => handleAddElement('shape', 'Circle', { borderRadius: '50%' })}
-                            className="flex flex-col items-center gap-2 p-2 bg-white border border-gray-200 rounded-lg hover:border-indigo-500 hover:shadow-sm transition-all group"
+                            className="flex flex-col items-center gap-2 p-2 bg-white border border-gray-200 rounded-lg hover:border-indigo-500 hover:shadow-sm transition group"
                           >
                             <div className="w-8 h-8 bg-orange-100 border border-orange-200 rounded-full group-hover:scale-110 transition-transform" />
                             <span className="text-[10px] font-medium text-gray-600">Circle</span>
@@ -719,7 +719,7 @@ const TemplateBuilderContent: React.FC = () => {
                           {/* Oval */}
                           <button 
                             onClick={() => handleAddElement('shape', 'Oval', { borderRadius: '50%' })}
-                            className="flex flex-col items-center gap-2 p-2 bg-white border border-gray-200 rounded-lg hover:border-indigo-500 hover:shadow-sm transition-all group"
+                            className="flex flex-col items-center gap-2 p-2 bg-white border border-gray-200 rounded-lg hover:border-indigo-500 hover:shadow-sm transition group"
                           >
                             <div className="w-8 h-5 my-1.5 bg-orange-100 border border-orange-200 rounded-full group-hover:scale-110 transition-transform" />
                             <span className="text-[10px] font-medium text-gray-600">Oval</span>
@@ -727,7 +727,7 @@ const TemplateBuilderContent: React.FC = () => {
                           {/* Triangle */}
                           <button 
                             onClick={() => handleAddElement('shape', 'Triangle', { clipPath: 'polygon(50% 0%, 0% 100%, 100% 100%)', borderRadius: '0px' })}
-                            className="flex flex-col items-center gap-2 p-2 bg-white border border-gray-200 rounded-lg hover:border-indigo-500 hover:shadow-sm transition-all group"
+                            className="flex flex-col items-center gap-2 p-2 bg-white border border-gray-200 rounded-lg hover:border-indigo-500 hover:shadow-sm transition group"
                           >
                             <div className="w-8 h-8 bg-orange-100 border border-orange-200 group-hover:scale-110 transition-transform" style={{ clipPath: 'polygon(50% 0%, 0% 100%, 100% 100%)' }} />
                             <span className="text-[10px] font-medium text-gray-600">Triangle</span>
@@ -735,7 +735,7 @@ const TemplateBuilderContent: React.FC = () => {
                           {/* Diamond */}
                           <button 
                             onClick={() => handleAddElement('shape', 'Diamond', { clipPath: 'polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%)', borderRadius: '0px' })}
-                            className="flex flex-col items-center gap-2 p-2 bg-white border border-gray-200 rounded-lg hover:border-indigo-500 hover:shadow-sm transition-all group"
+                            className="flex flex-col items-center gap-2 p-2 bg-white border border-gray-200 rounded-lg hover:border-indigo-500 hover:shadow-sm transition group"
                           >
                             <div className="w-8 h-8 bg-orange-100 border border-orange-200 group-hover:scale-110 transition-transform" style={{ clipPath: 'polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%)' }} />
                             <span className="text-[10px] font-medium text-gray-600">Diamond</span>
@@ -743,7 +743,7 @@ const TemplateBuilderContent: React.FC = () => {
                           {/* Star */}
                           <button 
                             onClick={() => handleAddElement('shape', 'Star', { clipPath: 'polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%)', borderRadius: '0px' })}
-                            className="flex flex-col items-center gap-2 p-2 bg-white border border-gray-200 rounded-lg hover:border-indigo-500 hover:shadow-sm transition-all group"
+                            className="flex flex-col items-center gap-2 p-2 bg-white border border-gray-200 rounded-lg hover:border-indigo-500 hover:shadow-sm transition group"
                           >
                             <div className="w-8 h-8 bg-orange-100 border border-orange-200 group-hover:scale-110 transition-transform" style={{ clipPath: 'polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%)' }} />
                             <span className="text-[10px] font-medium text-gray-600">Star</span>
@@ -751,7 +751,7 @@ const TemplateBuilderContent: React.FC = () => {
                           {/* Hexagon */}
                           <button 
                             onClick={() => handleAddElement('shape', 'Hexagon', { clipPath: 'polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%)', borderRadius: '0px' })}
-                            className="flex flex-col items-center gap-2 p-2 bg-white border border-gray-200 rounded-lg hover:border-indigo-500 hover:shadow-sm transition-all group"
+                            className="flex flex-col items-center gap-2 p-2 bg-white border border-gray-200 rounded-lg hover:border-indigo-500 hover:shadow-sm transition group"
                           >
                             <div className="w-8 h-8 bg-orange-100 border border-orange-200 group-hover:scale-110 transition-transform" style={{ clipPath: 'polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%)' }} />
                             <span className="text-[10px] font-medium text-gray-600">Hexagon</span>
@@ -759,7 +759,7 @@ const TemplateBuilderContent: React.FC = () => {
                           {/* Pentagon */}
                           <button 
                             onClick={() => handleAddElement('shape', 'Pentagon', { clipPath: 'polygon(50% 0%, 100% 38%, 82% 100%, 18% 100%, 0% 38%)', borderRadius: '0px' })}
-                            className="flex flex-col items-center gap-2 p-2 bg-white border border-gray-200 rounded-lg hover:border-indigo-500 hover:shadow-sm transition-all group"
+                            className="flex flex-col items-center gap-2 p-2 bg-white border border-gray-200 rounded-lg hover:border-indigo-500 hover:shadow-sm transition group"
                           >
                             <div className="w-8 h-8 bg-orange-100 border border-orange-200 group-hover:scale-110 transition-transform" style={{ clipPath: 'polygon(50% 0%, 100% 38%, 82% 100%, 18% 100%, 0% 38%)' }} />
                             <span className="text-[10px] font-medium text-gray-600">Pentagon</span>
@@ -777,7 +777,7 @@ const TemplateBuilderContent: React.FC = () => {
                               maskPosition: 'center',
                               borderRadius: '0px'
                             })}
-                            className="flex flex-col items-center gap-2 p-2 bg-white border border-gray-200 rounded-lg hover:border-indigo-500 hover:shadow-sm transition-all group"
+                            className="flex flex-col items-center gap-2 p-2 bg-white border border-gray-200 rounded-lg hover:border-indigo-500 hover:shadow-sm transition group"
                           >
                             <div className="w-8 h-8 bg-orange-100 border border-orange-200 group-hover:scale-110 transition-transform" 
                                  style={{ 
@@ -796,7 +796,7 @@ const TemplateBuilderContent: React.FC = () => {
                           {/* Cross */}
                           <button 
                             onClick={() => handleAddElement('shape', 'Cross', { clipPath: 'polygon(35% 0, 65% 0, 65% 35%, 100% 35%, 100% 65%, 65% 65%, 65% 100%, 35% 100%, 35% 65%, 0% 65%, 0% 35%, 35% 35%)', borderRadius: '0px' })}
-                            className="flex flex-col items-center gap-2 p-2 bg-white border border-gray-200 rounded-lg hover:border-indigo-500 hover:shadow-sm transition-all group"
+                            className="flex flex-col items-center gap-2 p-2 bg-white border border-gray-200 rounded-lg hover:border-indigo-500 hover:shadow-sm transition group"
                           >
                             <div className="w-8 h-8 bg-orange-100 border border-orange-200 group-hover:scale-110 transition-transform" style={{ clipPath: 'polygon(35% 0, 65% 0, 65% 35%, 100% 35%, 100% 65%, 65% 65%, 65% 100%, 35% 100%, 35% 65%, 0% 65%, 0% 35%, 35% 35%)' }} />
                             <span className="text-[10px] font-medium text-gray-600">Cross</span>
@@ -804,7 +804,7 @@ const TemplateBuilderContent: React.FC = () => {
                           {/* Arch */}
                           <button 
                             onClick={() => handleAddElement('shape', 'Arch', { borderRadius: '50% 50% 0 0' })}
-                            className="flex flex-col items-center gap-2 p-2 bg-white border border-gray-200 rounded-lg hover:border-indigo-500 hover:shadow-sm transition-all group"
+                            className="flex flex-col items-center gap-2 p-2 bg-white border border-gray-200 rounded-lg hover:border-indigo-500 hover:shadow-sm transition group"
                           >
                             <div className="w-8 h-8 bg-orange-100 border-t-2 border-l border-r border-orange-200 rounded-t-full group-hover:scale-110 transition-transform" />
                             <span className="text-[10px] font-medium text-gray-600">Arch</span>
@@ -812,7 +812,7 @@ const TemplateBuilderContent: React.FC = () => {
                           {/* Teardrop */}
                           <button 
                             onClick={() => handleAddElement('shape', 'Teardrop', { borderRadius: '0% 50% 50% 50%', transform: 'rotate(-45deg)' })}
-                            className="flex flex-col items-center gap-2 p-2 bg-white border border-gray-200 rounded-lg hover:border-indigo-500 hover:shadow-sm transition-all group"
+                            className="flex flex-col items-center gap-2 p-2 bg-white border border-gray-200 rounded-lg hover:border-indigo-500 hover:shadow-sm transition group"
                           >
                             <div className="w-8 h-8 bg-orange-100 border border-orange-200 group-hover:scale-110 transition-transform" style={{ borderRadius: '0% 50% 50% 50%', transform: 'rotate(-45deg)' }} />
                             <span className="text-[10px] font-medium text-gray-600">Teardrop</span>
@@ -822,7 +822,7 @@ const TemplateBuilderContent: React.FC = () => {
                     ) : (
                       <button
                         onClick={() => setExpandedCategory('shape')}
-                        className="w-full p-2 border border-[#E5E7EB] rounded-lg hover:border-[#4F46E5] hover:bg-[#EEF2FF] transition-all flex flex-col items-center gap-2 text-center h-full bg-white group"
+                        className="w-full p-2 border border-[#E5E7EB] rounded-lg hover:border-[#4F46E5] hover:bg-[#EEF2FF] transition flex flex-col items-center gap-2 text-center h-full bg-white group"
                       >
                         <div className="w-8 h-8 bg-orange-100 text-orange-600 rounded-lg flex items-center justify-center mb-1 group-hover:bg-orange-200 transition-colors">
                           <Square className="w-4 h-4" />
@@ -835,7 +835,7 @@ const TemplateBuilderContent: React.FC = () => {
                     )}
                     <button
                       onClick={() => handleAddElement('divider')}
-                      className="w-full p-2 border border-[#E5E7EB] rounded-lg hover:border-[#4F46E5] hover:bg-[#EEF2FF] transition-all flex flex-col items-center gap-2 text-center h-full"
+                      className="w-full p-2 border border-[#E5E7EB] rounded-lg hover:border-[#4F46E5] hover:bg-[#EEF2FF] transition flex flex-col items-center gap-2 text-center h-full"
                     >
                       <div className="w-8 h-8 bg-gray-100 text-gray-600 rounded-lg flex items-center justify-center mb-1">
                         <Minus className="w-4 h-4" />
@@ -876,7 +876,7 @@ const TemplateBuilderContent: React.FC = () => {
                         borderRadius: '0px',
                         backgroundColor: 'transparent'
                       }, graphic.path)}
-                      className="group relative flex flex-col items-center p-3 bg-white border border-gray-200 rounded-xl hover:border-indigo-500 hover:shadow-md transition-all"
+                      className="group relative flex flex-col items-center p-3 bg-white border border-gray-200 rounded-xl hover:border-indigo-500 hover:shadow-md transition"
                     >
                       <div className="w-20 h-20 flex items-center justify-center mb-2 overflow-hidden rounded-lg bg-gray-50 group-hover:bg-indigo-50 transition-colors">
                         <img 
@@ -910,7 +910,7 @@ const TemplateBuilderContent: React.FC = () => {
                         { id: 'orderOfService', label: 'Order of Service' },
                         { id: 'frontCover', label: 'Front Cover' },
                       ].map((panel) => (
-                        <div key={panel.id} className="p-3 bg-gray-50 rounded-xl border border-gray-100 hover:border-indigo-200 transition-all">
+                        <div key={panel.id} className="p-3 bg-gray-50 rounded-xl border border-gray-100 hover:border-indigo-200 transition">
                           <ColorPicker
                             label={panel.label}
                             value={state.template.panels[panel.id as keyof CustomTemplateData['panels']].styles?.backgroundColor || 'transparent'}
@@ -931,7 +931,7 @@ const TemplateBuilderContent: React.FC = () => {
                         { id: 'familyAcknowledgments', label: 'Acknowledgments' },
                         { id: 'poemScripture', label: 'Poem/Scripture' },
                       ].map((panel) => (
-                        <div key={panel.id} className="p-3 bg-gray-50 rounded-xl border border-gray-100 hover:border-indigo-200 transition-all">
+                        <div key={panel.id} className="p-3 bg-gray-50 rounded-xl border border-gray-100 hover:border-indigo-200 transition">
                           <ColorPicker
                             label={panel.label}
                             value={state.template.panels[panel.id as keyof CustomTemplateData['panels']].styles?.backgroundColor || 'transparent'}
@@ -1052,7 +1052,7 @@ const TemplateBuilderContent: React.FC = () => {
                                       onClick={() => selectedElementPanel && actions.updateElement(selectedElementPanel, selectedElement.id, { 
                                         styles: { ...elementStyles, textAlign: align } 
                                       })}
-                                      className={`flex-1 py-1.5 text-xs font-medium rounded-md transition-all ${
+                                      className={`flex-1 py-1.5 text-xs font-medium rounded-md transition ${
                                         elementStyles.textAlign === align 
                                           ? 'bg-white text-[#4F46E5] shadow-sm' 
                                           : 'text-[#6B7280] hover:text-[#374151]'
@@ -1212,7 +1212,7 @@ const TemplateBuilderContent: React.FC = () => {
                                 actions.deleteElement(selectedElementPanel, selectedElement.id);
                               }
                             }}
-                            className="w-full px-4 py-2.5 bg-red-50 text-red-600 font-semibold rounded-lg hover:bg-red-100 transition-all text-sm mb-4"
+                            className="w-full px-4 py-2.5 bg-red-50 text-red-600 font-semibold rounded-lg hover:bg-red-100 transition text-sm mb-4"
                           >
                             Delete Element
                           </button>
@@ -1263,7 +1263,7 @@ const TemplateBuilderContent: React.FC = () => {
         <div className="h-5 w-px bg-[#E5E7EB]" />
         <button 
           onClick={actions.toggleGrid}
-          className={`p-1.5 rounded-lg transition-all ${
+          className={`p-1.5 rounded-lg transition ${
             state.showGrid ? 'bg-[#4F46E5] text-white' : 'hover:bg-[#F3F4F6] text-[#6B7280]'
           }`}
           title="Toggle Grid"
@@ -1286,7 +1286,7 @@ const TemplateBuilderContent: React.FC = () => {
               }
             }, 100);
           }}
-          className={`p-1.5 rounded-lg transition-all ${isFullScreen ? 'bg-[#4F46E5] text-white shadow-lg' : 'hover:bg-[#F3F4F6] text-[#6B7280]'}`}
+          className={`p-1.5 rounded-lg transition ${isFullScreen ? 'bg-[#4F46E5] text-white shadow-lg' : 'hover:bg-[#F3F4F6] text-[#6B7280]'}`}
           title={isFullScreen ? "Exit Full Screen" : "Enter Full Screen"}
         >
           <Maximize2 className="w-4 h-4" />

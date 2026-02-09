@@ -173,7 +173,7 @@ const ProfileListing: React.FC<ProfileListingProps> = ({
                 </Box>
             </DialogContent>
             <DialogActions className='!p-[10px_24px]'>
-                <Button onClick={onClose} color="primary" variant="outlined" className='flex items-center space-x-2 cursor-pointer !px-6 !py-2.5 !rounded-xl !font-medium transition-all duration-300 !bg-gradient-to-r !from-blue-500 !to-indigo-600 !text-white !shadow-lg'>Close</Button>
+                <Button onClick={onClose} color="primary" variant="outlined" className='flex items-center space-x-2 cursor-pointer !px-6 !py-2.5 !rounded-xl !font-medium transition duration-300 !bg-gradient-to-r !from-blue-500 !to-indigo-600 !text-white !shadow-lg'>Close</Button>
             </DialogActions>
         </Dialog>
     );

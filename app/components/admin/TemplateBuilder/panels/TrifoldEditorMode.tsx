@@ -199,7 +199,7 @@ const TrifoldEditorMode: React.FC = () => {
       className="flex-1 relative overflow-auto bg-[#F3F4F6] p-4 md:p-8 custom-scrollbar"
     >
       <div 
-        className="mx-auto transition-all duration-300 relative"
+        className="mx-auto transition duration-300 relative"
         style={{ 
           width: `${totalWidth * (state.zoom / 100)}px`,
           height: `${totalHeight * (state.zoom / 100)}px`,

@@ -48,7 +48,7 @@ const NotificationBell = () => {
         <div className="relative" ref={dropdownRef}>
             <button
                 onClick={() => setIsOpen(!isOpen)}
-                className="relative p-2 text-[#425586] hover:text-[#4A90E2] transition-all duration-300 focus:outline-none group bg-[#425586]/5 hover:bg-[#425586]/10 rounded-xl border border-[#425586]/10"
+                className="relative p-2 text-[#425586] hover:text-[#4A90E2] transition duration-300 focus:outline-none group bg-[#425586]/5 hover:bg-[#425586]/10 rounded-xl border border-[#425586]/10"
             >
                 <Bell className="w-5 h-5 transition-transform group-hover:rotate-12" />
                 {unreadCount > 0 && (
@@ -99,7 +99,7 @@ const NotificationBell = () => {
                                             key={notification._id}
                                             initial={{ opacity: 0 }}
                                             animate={{ opacity: 1 }}
-                                            className={`relative p-4 flex gap-4 transition-all duration-300 border-b border-gray-50 group ${!notification.isRead ? 'bg-[#4A90E2]/5' : 'hover:bg-gray-50'}`}
+                                            className={`relative p-4 flex gap-4 transition duration-300 border-b border-gray-50 group ${!notification.isRead ? 'bg-[#4A90E2]/5' : 'hover:bg-gray-50'}`}
                                             onClick={() => !notification.isRead && markAsRead(notification._id)}
                                         >
                                             <div className={`mt-1 flex-shrink-0 w-10 h-10 rounded-xl ${color} flex items-center justify-center text-white shadow-md group-hover:scale-110 transition-transform duration-300`}>
@@ -138,7 +138,7 @@ const NotificationBell = () => {
                         </div>
 
                         <div className="p-3 bg-gray-50/50 border-t border-gray-100 text-center">
-                            <button className="text-[11px] font-bold text-[#425586]/60 hover:text-[#4A90E2] transition-all duration-300 uppercase tracking-widest">
+                            <button className="text-[11px] font-bold text-[#425586]/60 hover:text-[#4A90E2] transition duration-300 uppercase tracking-widest">
                                 Older Notifications
                             </button>
                         </div>

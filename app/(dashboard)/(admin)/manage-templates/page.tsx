@@ -56,7 +56,7 @@ interface BookletTemplateCardProps {
 
 const BookletTemplateCard = ({ template, onEdit, onDelete }: BookletTemplateCardProps) => {
   return (
-    <div className="bg-white rounded-2xl border-2 border-[#E2E8F0] overflow-hidden group hover:shadow-xl hover:shadow-[#425586]/5 hover:border-[#425586]/30 transition-all duration-300 relative">
+    <div className="bg-white rounded-2xl border-2 border-[#E2E8F0] overflow-hidden group hover:shadow-xl hover:shadow-[#425586]/5 hover:border-[#425586]/30 transition duration-300 relative">
       {/* Preview Area - Matching SortableTemplateCard h-48 */}
       <div className="relative h-48 bg-[#F1F5F9] overflow-hidden z-10">
         {template.previewImage ? (
@@ -110,7 +110,7 @@ const BookletTemplateCard = ({ template, onEdit, onDelete }: BookletTemplateCard
               e.stopPropagation();
               onEdit(template._id || template.id);
             }}
-            className="p-1.5 text-[#94A3B8] hover:text-[#425586] hover:bg-[#425586]/5 rounded-lg transition-all"
+            className="p-1.5 text-[#94A3B8] hover:text-[#425586] hover:bg-[#425586]/5 rounded-lg transition"
             title="Edit Template"
           >
             <Edit2 className="w-4 h-4" />
@@ -120,7 +120,7 @@ const BookletTemplateCard = ({ template, onEdit, onDelete }: BookletTemplateCard
               e.stopPropagation();
               onDelete(template._id || template.id);
             }}
-            className="p-1.5 text-[#94A3B8] hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-all"
+            className="p-1.5 text-[#94A3B8] hover:text-rose-600 hover:bg-rose-50 rounded-lg transition"
             title="Delete Template"
           >
             <Trash2 className="w-4 h-4" />
@@ -374,7 +374,7 @@ const ManageTemplatesPage = () => {
         style={style}
         {...attributes}
         {...listeners}
-        className={`bg-white rounded-2xl border-2 border-transparent overflow-hidden group hover:shadow-xl hover:shadow-[#425586]/5 transition-all duration-300 relative ${
+        className={`bg-white rounded-2xl border-2 border-transparent overflow-hidden group hover:shadow-xl hover:shadow-[#425586]/5 transition duration-300 relative ${
           isDragging ? 'shadow-2xl z-50 scale-105 border-[#425586]' : 'border-[#E2E8F0] hover:border-[#425586]/30'
         }`}
       >
@@ -448,7 +448,7 @@ const ManageTemplatesPage = () => {
                   e.stopPropagation();
                   router.push(`/manage-templates/edit/${template.id || template._id}`);
                 }}
-                className="p-1.5 text-[#94A3B8] hover:text-[#425586] hover:bg-[#425586]/5 rounded-lg transition-all"
+                className="p-1.5 text-[#94A3B8] hover:text-[#425586] hover:bg-[#425586]/5 rounded-lg transition"
                 title="Edit Template"
               >
                 <Edit2 className="w-4 h-4" />
@@ -458,7 +458,7 @@ const ManageTemplatesPage = () => {
                   e.stopPropagation();
                   handleDeleteTemplate(template.id || template._id || '');
                 }}
-                className="p-1.5 text-[#94A3B8] hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-all"
+                className="p-1.5 text-[#94A3B8] hover:text-rose-600 hover:bg-rose-50 rounded-lg transition"
               >
                 <Trash2 className="w-4 h-4" />
               </button>
@@ -488,7 +488,7 @@ const ManageTemplatesPage = () => {
                 router.push('/manage-templates/booklet/create');
               }
             }}
-            className="flex items-center justify-center gap-2 bg-gradient-to-r from-[#425586] to-[#4A90E2] hover:shadow-lg hover:shadow-blue-500/20 text-white px-6 py-2.5 rounded-xl font-bold transition-all active:scale-95"
+            className="flex items-center justify-center gap-2 bg-gradient-to-r from-[#425586] to-[#4A90E2] hover:shadow-lg hover:shadow-blue-500/20 text-white px-6 py-2.5 rounded-xl font-bold transition active:scale-95"
           >
             <Plus className="w-5 h-5" />
             Create {templateType === 'trifold' ? 'Trifold' : 'Booklet'}
@@ -499,7 +499,7 @@ const ManageTemplatesPage = () => {
         <div className="px-6 py-3 border-t border-[#F1F5F9] flex gap-2">
           <button
             onClick={() => setTemplateType('trifold')}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all ${
+            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition ${
               templateType === 'trifold'
                 ? 'bg-[#425586] text-white shadow-md'
                 : 'bg-white border border-[#E2E8F0] text-[#64748B] hover:border-[#425586] hover:text-[#425586]'
@@ -510,7 +510,7 @@ const ManageTemplatesPage = () => {
           </button>
           <button
             onClick={() => setTemplateType('booklet')}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all ${
+            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition ${
               templateType === 'booklet'
                 ? 'bg-[#425586] text-white shadow-md'
                 : 'bg-white border border-[#E2E8F0] text-[#64748B] hover:border-[#425586] hover:text-[#425586]'
@@ -530,13 +530,13 @@ const ManageTemplatesPage = () => {
               placeholder="Search templates..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#425586]/10 focus:border-[#425586] transition-all"
+              className="w-full pl-10 pr-4 py-2 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#425586]/10 focus:border-[#425586] transition"
             />
           </div>
           <div className="flex items-center gap-2 overflow-x-auto pb-2 md:pb-0">
             <button
               onClick={() => setSelectedCategory('all')}
-              className={`px-4 py-2 rounded-xl text-sm font-medium transition-all whitespace-nowrap ${
+              className={`px-4 py-2 rounded-xl text-sm font-medium transition whitespace-nowrap ${
                 selectedCategory === 'all' 
                   ? 'bg-[#425586] text-white shadow-md' 
                   : 'bg-white border border-[#E2E8F0] text-[#64748B] hover:border-[#425586] hover:text-[#425586]'
@@ -546,7 +546,7 @@ const ManageTemplatesPage = () => {
             </button>
             <button
               onClick={() => setSelectedCategory('design')}
-              className={`px-4 py-2 rounded-xl text-sm font-medium transition-all whitespace-nowrap ${
+              className={`px-4 py-2 rounded-xl text-sm font-medium transition whitespace-nowrap ${
                 selectedCategory === 'design' 
                   ? 'bg-[#425586] text-white shadow-md' 
                   : 'bg-white border border-[#E2E8F0] text-[#64748B] hover:border-[#425586] hover:text-[#425586]'
@@ -556,7 +556,7 @@ const ManageTemplatesPage = () => {
             </button>
             <button
               onClick={() => setSelectedCategory('graphics')}
-              className={`px-4 py-2 rounded-xl text-sm font-medium transition-all whitespace-nowrap ${
+              className={`px-4 py-2 rounded-xl text-sm font-medium transition whitespace-nowrap ${
                 selectedCategory === 'graphics' 
                   ? 'bg-[#425586] text-white shadow-md' 
                   : 'bg-white border border-[#E2E8F0] text-[#64748B] hover:border-[#425586] hover:text-[#425586]'

@@ -49,7 +49,7 @@ const ImageCard: React.FC<ImageCardProps> = ({ item, onClick, onDelete, selectio
 
   return (
     <div
-      className={`bg-white rounded-lg sm:rounded-xl lg:rounded-2xl flex flex-col overflow-hidden shadow-lg h-full transition-all duration-300 hover:scale-[1.02] cursor-pointer relative ${isSelected ? "ring-4 ring-blue-500 transform scale-[1.02]" : "hover:shadow-xl"
+      className={`bg-white rounded-lg sm:rounded-xl lg:rounded-2xl flex flex-col overflow-hidden shadow-lg h-full transition duration-300 hover:scale-[1.02] cursor-pointer relative ${isSelected ? "ring-4 ring-blue-500 transform scale-[1.02]" : "hover:shadow-xl"
         }`}
       onClick={onClick}
     >
@@ -110,4 +110,4 @@ const ImageCard: React.FC<ImageCardProps> = ({ item, onClick, onDelete, selectio
   );
 };
 
-export default ImageCard;
+export default React.memo(ImageCard);

@@ -168,7 +168,7 @@ export default function MemorialPage() {
             {images.length > 0 ? (
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 auto-rows-[200px] md:auto-rows-[250px]">
                 {images.map((img: any, idx: number) => {
-                  let className = "relative rounded-xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 cursor-pointer group";
+                  let className = "relative rounded-xl overflow-hidden shadow-lg hover:shadow-2xl transition duration-300 cursor-pointer group";
                   
                   // Collage pattern
                   if (idx === 0) className += " md:col-span-2 md:row-span-2";
@@ -364,7 +364,7 @@ export default function MemorialPage() {
                   <button
                     key={tab.id}
                     onClick={() => setActiveTab(tab.id)}
-                    className={`px-6 py-2 rounded-full font-medium transition-all ${
+                    className={`px-6 py-2 rounded-full font-medium transition ${
                       activeTab === tab.id
                         ? 'bg-[#425586] text-white shadow-lg'
                         : 'bg-gray-100 text-gray-600 hover:bg-gray-200'

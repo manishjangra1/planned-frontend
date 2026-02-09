@@ -89,7 +89,7 @@ export default function SetPasswordDialog({
             </button>
             <button
               onClick={onSetPassword}
-              className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-500 to-blue-600 text-white font-medium hover:from-blue-600 hover:to-blue-700 transition-all flex items-center gap-2 shadow-md"
+              className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-500 to-blue-600 text-white font-medium hover:from-blue-600 hover:to-blue-700 transition flex items-center gap-2 shadow-md"
             >
               <Lock className="w-4 h-4" />
               Save & Lock

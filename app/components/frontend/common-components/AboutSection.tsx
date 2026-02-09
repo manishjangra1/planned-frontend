@@ -81,8 +81,8 @@ const AboutSection = ({data, section4}:any) => {
                 // fill
                 className="rounded-lg shadow-lg object-fill w-full h-full"
               />
-              <PrimaryButton text='View Memories' className='absolute left-1/2 transform -translate-x-1/2 w-fit md:min-w-[200px] px-6 bottom-4 transition-all z-1 min-w-[195px]'/>
-              <div className='group-hover:top-0 bg-gradient-to-b from-[#061333d0]/60 to-[#08102690]/60 absolute w-full h-full top-full transition-all duration-300 ease-in-out' />
+              <PrimaryButton text='View Memories' className='absolute left-1/2 transform -translate-x-1/2 w-fit md:min-w-[200px] px-6 bottom-4 transition z-1 min-w-[195px]'/>
+              <div className='group-hover:top-0 bg-gradient-to-b from-[#061333d0]/60 to-[#08102690]/60 absolute w-full h-full top-full transition duration-300 ease-in-out' />
             </div>
           </div>
 
@@ -110,7 +110,7 @@ const AboutSection = ({data, section4}:any) => {
           {section4?.data?.map((item:any, i:number) => (
             <div
               key={i}
-              className="text-center bg-white rounded-lg md:p-6 py-4 px-3 shadow hover:scale-[1.05] transition-all"
+              className="text-center bg-white rounded-lg md:p-6 py-4 px-3 shadow hover:scale-[1.05] transition"
             >
               <p className="text-[#425586] font-custom-playfair text-[24px] md:text-[30px] md:leading-[40px] font-[700] mb-2">{item.title}</p>
               <p className="text-[#0F1419] text-[15px] font-custom-sans">{item.description}</p>

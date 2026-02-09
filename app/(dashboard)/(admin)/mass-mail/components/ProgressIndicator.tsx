@@ -29,7 +29,7 @@ const ProgressIndicator: React.FC<ProgressIndicatorProps> = ({
                   onClick={() => isAccessible && onStepClick(index)}
                   disabled={!isAccessible}
                   className={`
-                    w-10 h-10 rounded-full flex items-center justify-center transition-all mb-1.5
+                    w-10 h-10 rounded-full flex items-center justify-center transition mb-1.5
                     ${
                       isActive
                         ? `${step.color} text-white shadow-lg scale-110`
@@ -59,7 +59,7 @@ const ProgressIndicator: React.FC<ProgressIndicatorProps> = ({
                 <div className="flex-1 mx-2 mb-5">
                   <div
                     className={`
-                      h-0.5 rounded-full transition-all
+                      h-0.5 rounded-full transition
                       ${isCompleted ? "bg-green-500" : "bg-gray-200"}
                     `}
                   />

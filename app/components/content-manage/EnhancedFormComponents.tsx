@@ -98,7 +98,7 @@ export const EnhancedInput = ({
         value={value}
         onChange={onChange}
         placeholder={placeholder || label}
-        className="w-full px-3 py-1.5 text-sm border border-gray-200 rounded focus:outline-none focus:ring-1 focus:ring-[#425586]/30 focus:border-[#425586] transition-all"
+        className="w-full px-3 py-1.5 text-sm border border-gray-200 rounded focus:outline-none focus:ring-1 focus:ring-[#425586]/30 focus:border-[#425586] transition"
       />
     </div>
   )
@@ -136,7 +136,7 @@ export const EnhancedTextarea = ({
         onChange={onChange}
         placeholder={placeholder || label}
         rows={rows}
-        className="w-full px-3 py-1.5 text-sm border border-gray-200 rounded resize-none focus:outline-none focus:ring-1 focus:ring-[#425586]/30 focus:border-[#425586] transition-all"
+        className="w-full px-3 py-1.5 text-sm border border-gray-200 rounded resize-none focus:outline-none focus:ring-1 focus:ring-[#425586]/30 focus:border-[#425586] transition"
       />
     </div>
   )
@@ -170,7 +170,7 @@ export const EnhancedSelect = ({
         id={id}
         value={value}
         onChange={onChange}
-        className="w-full px-3 py-1.5 text-sm border border-gray-200 rounded bg-white focus:outline-none focus:ring-1 focus:ring-[#425586]/30 focus:border-[#425586] transition-all"
+        className="w-full px-3 py-1.5 text-sm border border-gray-200 rounded bg-white focus:outline-none focus:ring-1 focus:ring-[#425586]/30 focus:border-[#425586] transition"
       >
         {options.map((option) => (
           <option key={option.value} value={option.value}>
@@ -202,7 +202,7 @@ export const EnhancedImageUpload = ({
       </label>
       <div 
         onClick={onClick}
-        className="relative group cursor-pointer border-2 border-dashed border-gray-300 rounded-lg p-4 hover:border-[#425586] transition-all bg-gray-50 hover:bg-[#425586]/5"
+        className="relative group cursor-pointer border-2 border-dashed border-gray-300 rounded-lg p-4 hover:border-[#425586] transition bg-gray-50 hover:bg-[#425586]/5"
       >
         {value ? (
           <div className="relative">
@@ -390,7 +390,7 @@ export const FormTabs = ({
             key={tab.id}
             onClick={() => onTabChange(tab.id)}
             className={`
-              flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium border-b-2 transition-all
+              flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium border-b-2 transition
               ${activeTab === tab.id 
                 ? 'border-[#425586] text-[#425586] bg-[#425586]/5' 
                 : 'border-transparent text-gray-600 hover:text-gray-800'

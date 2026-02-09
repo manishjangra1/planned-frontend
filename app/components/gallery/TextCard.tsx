@@ -30,7 +30,7 @@ const TextCard: React.FC<TextCardProps> = ({ item, onClick, onDelete }) => {
   const shouldShowReadMore = item.textContent && item.textContent.length > 150;
 
   return (
-    <div className="bg-white rounded-lg sm:rounded-xl lg:rounded-2xl shadow-lg hover:shadow-xl h-full transition-all duration-300 hover:scale-[1.02] cursor-pointer border border-gray-100">
+    <div className="bg-white rounded-lg sm:rounded-xl lg:rounded-2xl shadow-lg hover:shadow-xl h-full transition duration-300 hover:scale-[1.02] cursor-pointer border border-gray-100">
       <div className="p-4 sm:p-6 h-full flex flex-col">
         <div className="flex items-start justify-between mb-3">
           <FileText className="w-6 h-6 sm:w-8 sm:h-8 text-blue-500" />
@@ -79,4 +79,4 @@ const TextCard: React.FC<TextCardProps> = ({ item, onClick, onDelete }) => {
   );
 };
 
-export default TextCard;
+export default React.memo(TextCard);

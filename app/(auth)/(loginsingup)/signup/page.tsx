@@ -310,7 +310,7 @@ const Signup: React.FC = () => {
     const passwordStrength = getPasswordStrength(signupData.password);
 
     return (
-        <div className={`relative transition-all duration-700 ${mounted ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
+        <div className={`relative transition duration-700 ${mounted ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
                 <form onSubmit={handleSubmit} className="space-y-5">
 
                     {/* Success Message */}
@@ -346,7 +346,7 @@ const Signup: React.FC = () => {
                                     onFocus={() => setFocusedField('fullName')}
                                     onBlur={handleBlur}
                                     placeholder="John Doe"
-                                    className={`block w-full pl-10 pr-3 py-3 border rounded-lg transition-all duration-200 text-gray-900 placeholder-gray-400 ${
+                                    className={`block w-full pl-10 pr-3 py-3 border rounded-lg transition duration-200 text-gray-900 placeholder-gray-400 ${
                                         signupError.fullName
                                             ? 'border-red-300 focus:border-red-500 focus:ring-2 focus:ring-red-500/20'
                                             : 'border-gray-300 hover:border-gray-400 focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20'
@@ -381,7 +381,7 @@ const Signup: React.FC = () => {
                                     onFocus={() => setFocusedField('email')}
                                     onBlur={handleBlur}
                                     placeholder="you@example.com"
-                                    className={`block w-full pl-10 pr-3 py-3 border rounded-lg transition-all duration-200 text-gray-900 placeholder-gray-400 ${
+                                    className={`block w-full pl-10 pr-3 py-3 border rounded-lg transition duration-200 text-gray-900 placeholder-gray-400 ${
                                         signupError.email
                                             ? 'border-red-300 focus:border-red-500 focus:ring-2 focus:ring-red-500/20'
                                             : 'border-gray-300 hover:border-gray-400 focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20'
@@ -417,7 +417,7 @@ const Signup: React.FC = () => {
                                 onFocus={() => setFocusedField('password')}
                                 onBlur={handleBlur}
                                 placeholder="Create a strong password"
-                                className={`block w-full pl-10 pr-12 py-3 border rounded-lg transition-all duration-200 text-gray-900 placeholder-gray-400 ${
+                                className={`block w-full pl-10 pr-12 py-3 border rounded-lg transition duration-200 text-gray-900 placeholder-gray-400 ${
                                     signupError.password
                                         ? 'border-red-300 focus:border-red-500 focus:ring-2 focus:ring-red-500/20'
                                         : 'border-gray-300 hover:border-gray-400 focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20'
@@ -446,7 +446,7 @@ const Signup: React.FC = () => {
                                     {[1, 2, 3, 4, 5].map((level) => (
                                         <div
                                             key={level}
-                                            className={`h-0.5 flex-1 rounded-full transition-all duration-300 ${
+                                            className={`h-0.5 flex-1 rounded-full transition duration-300 ${
                                                 passwordStrength >= level
                                                     ? level <= 2
                                                         ? 'bg-red-400'
@@ -488,7 +488,7 @@ const Signup: React.FC = () => {
                                 onFocus={() => setFocusedField('confirmPassword')}
                                 onBlur={handleBlur}
                                 placeholder="Re-enter your password"
-                                className={`block w-full pl-10 pr-12 py-3 border rounded-lg transition-all duration-200 text-gray-900 placeholder-gray-400 ${
+                                className={`block w-full pl-10 pr-12 py-3 border rounded-lg transition duration-200 text-gray-900 placeholder-gray-400 ${
                                     signupError.confirmPassword
                                         ? 'border-red-300 focus:border-red-500 focus:ring-2 focus:ring-red-500/20'
                                         : 'border-gray-300 hover:border-gray-400 focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20'
@@ -527,7 +527,7 @@ const Signup: React.FC = () => {
                                 id="role"
                                 value={selectedRole}
                                 onChange={(e) => setSelectedRole(e.target.value)}
-                                className="block w-full px-3 py-3 border border-gray-300 rounded-lg transition-all duration-200 text-gray-900 focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 focus:outline-none"
+                                className="block w-full px-3 py-3 border border-gray-300 rounded-lg transition duration-200 text-gray-900 focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 focus:outline-none"
                             >
                                 <option value="legacy_creator">Legacy Creator</option>
                                 <option value="trusted_contact">Trusted Contact</option>
@@ -555,7 +555,7 @@ const Signup: React.FC = () => {
                             }}
                             className="sr-only"
                         />
-                        <div className={`mt-0.5 w-5 h-5 border-2 rounded transition-all duration-300 flex items-center justify-center ${
+                        <div className={`mt-0.5 w-5 h-5 border-2 rounded transition duration-300 flex items-center justify-center ${
                             checked
                                 ? 'bg-[#425586] border-[#425586]'
                                 : 'bg-white border-gray-300 group-hover:border-gray-400'
@@ -613,7 +613,7 @@ const Signup: React.FC = () => {
                     <button
                         type="submit"
                         disabled={loading || !!successMessage}
-                        className={`w-full flex items-center justify-center gap-2 py-3 px-4 rounded-lg font-medium text-white transition-all duration-200 transform ${
+                        className={`w-full flex items-center justify-center gap-2 py-3 px-4 rounded-lg font-medium text-white transition duration-200 transform ${
                             loading || successMessage
                                 ? 'bg-gray-400 cursor-not-allowed'
                                 : 'bg-gradient-to-r from-[#425586] to-[#7B68EE] hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0'

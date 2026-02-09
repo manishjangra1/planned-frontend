@@ -66,7 +66,7 @@ const ColorSettingsPanel: React.FC = () => {
               text: '#1F2937',
             });
           }}
-          className="w-full px-4 py-2 bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#425586] font-semibold rounded-xl transition-all text-sm"
+          className="w-full px-4 py-2 bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#425586] font-semibold rounded-xl transition text-sm"
         >
           Reset to Default Colors
         </button>

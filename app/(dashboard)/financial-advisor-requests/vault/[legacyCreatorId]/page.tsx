@@ -248,7 +248,7 @@ const AdvisorVaultViewPage = () => {
                   type={showPassword ? "text" : "password"}
                   value={passwordInput}
                   onChange={(e) => setPasswordInput(e.target.value)}
-                  className="w-full pl-4 pr-10 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all placeholder:text-gray-400"
+                  className="w-full pl-4 pr-10 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition placeholder:text-gray-400"
                   placeholder={isPasswordSet ? "Enter your password" : "Enter new password"}
                 />
                 <button
@@ -272,7 +272,7 @@ const AdvisorVaultViewPage = () => {
                     type={showConfirmPassword ? "text" : "password"}
                     value={confirmPasswordInput}
                     onChange={(e) => setConfirmPasswordInput(e.target.value)}
-                    className="w-full pl-4 pr-10 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all placeholder:text-gray-400"
+                    className="w-full pl-4 pr-10 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition placeholder:text-gray-400"
                     placeholder="Re-enter password"
                   />
                   <button
@@ -306,7 +306,7 @@ const AdvisorVaultViewPage = () => {
             <button
               onClick={isPasswordSet ? handlePasswordSubmit : handleSetPassword}
               disabled={submittingPassword}
-              className="px-5 py-2.5 bg-blue-600 text-white font-medium rounded-xl hover:bg-blue-700 transition-all flex items-center gap-2 shadow-sm shadow-blue-600/20 disabled:opacity-70 disabled:cursor-not-allowed"
+              className="px-5 py-2.5 bg-blue-600 text-white font-medium rounded-xl hover:bg-blue-700 transition flex items-center gap-2 shadow-sm shadow-blue-600/20 disabled:opacity-70 disabled:cursor-not-allowed"
             >
               {submittingPassword ? (
                 <>

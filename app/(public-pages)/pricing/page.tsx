@@ -213,7 +213,7 @@ const PricingPage = () => {
                 <button
                   key={range}
                   onClick={() => setSelectedPriceRange(range as any)}
-                  className={`px-6 py-2.5 rounded-md text-sm font-medium transition-all duration-300 ${
+                  className={`px-6 py-2.5 rounded-md text-sm font-medium transition duration-300 ${
                     selectedPriceRange === range
                       ? 'bg-gradient-to-r from-[#5B4C9C] to-[#7B6BA8] text-white'
                       : 'text-gray-700 hover:bg-gray-100'
@@ -304,7 +304,7 @@ const PricingPage = () => {
                     {/* CTA Button */}
                     <button
                       onClick={() => router.push('/signup')}
-                      className={`mt-auto w-full py-3 px-8 rounded-full font-semibold transition-all duration-300 flex items-center justify-center gap-2 ${
+                      className={`mt-auto w-full py-3 px-8 rounded-full font-semibold transition duration-300 flex items-center justify-center gap-2 ${
                         isPopular
                           ? 'bg-white text-[#5B4C9C] hover:bg-gray-50 shadow-md'
                           : 'bg-transparent text-[#5B4C9C] border-2 border-[#5B4C9C] hover:bg-[#5B4C9C] hover:text-white'
@@ -403,13 +403,13 @@ const PricingPage = () => {
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <button
                 onClick={() => router.push('/signup')}
-                className="px-8 py-3 bg-white text-[#5B4C9C] font-bold rounded-full hover:bg-gray-50 transition-all duration-300 shadow-lg"
+                className="px-8 py-3 bg-white text-[#5B4C9C] font-bold rounded-full hover:bg-gray-50 transition duration-300 shadow-lg"
               >
                 Get Started Free
               </button>
               {/* <button
                 onClick={() => router.push('/login')}
-                className="px-8 py-3 bg-transparent text-white font-bold rounded-full hover:bg-white/10 transition-all duration-300 border-2 border-white"
+                className="px-8 py-3 bg-transparent text-white font-bold rounded-full hover:bg-white/10 transition duration-300 border-2 border-white"
               >
                 Watch Video Tour
               </button> */}

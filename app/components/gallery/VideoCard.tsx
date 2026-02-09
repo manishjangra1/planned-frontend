@@ -23,7 +23,7 @@ const VideoCard: React.FC<VideoCardProps> = ({ item, onClick, onDelete }) => {
 
   return (
     <div
-      className="bg-white rounded-lg sm:rounded-xl lg:rounded-2xl flex flex-col overflow-hidden shadow-lg h-full hover:shadow-xl transition-all duration-300 hover:scale-[1.02] cursor-pointer"
+      className="bg-white rounded-lg sm:rounded-xl lg:rounded-2xl flex flex-col overflow-hidden shadow-lg h-full hover:shadow-xl transition duration-300 hover:scale-[1.02] cursor-pointer"
       onClick={onClick}
     >
       <div className="h-32 sm:h-40 lg:h-48 bg-gradient-to-br from-red-200 to-pink-200 flex justify-center items-center overflow-hidden relative">
@@ -74,4 +74,4 @@ const VideoCard: React.FC<VideoCardProps> = ({ item, onClick, onDelete }) => {
   );
 };
 
-export default VideoCard;
+export default React.memo(VideoCard);

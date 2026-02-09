@@ -213,7 +213,7 @@ const Page = () => {
                 onChange={handlePasswordChange}
                 onBlur={handlePasswordBlur}
                 error={updatePasswordError.currentPassword}
-                className="focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 transition-all duration-300"
+                className="focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 transition duration-300"
               />
             </div>
 
@@ -227,7 +227,7 @@ const Page = () => {
                 onChange={handlePasswordChange}
                 onBlur={handlePasswordBlur}
                 error={updatePasswordError.newPassword}
-                className="focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 transition-all duration-300"
+                className="focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 transition duration-300"
               />
             </div>
 
@@ -241,7 +241,7 @@ const Page = () => {
                 onChange={handlePasswordChange}
                 onBlur={handlePasswordBlur}
                 error={updatePasswordError.confirmPassword}
-                className="focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 transition-all duration-300"
+                className="focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 transition duration-300"
               />
             </div>
           </form>
@@ -257,7 +257,7 @@ const Page = () => {
                 });
                 setUpdatePasswordError({});
               }}
-              className="px-6 py-3 border-2 border-gray-300 text-gray-600 rounded-full font-semibold hover:bg-gray-50 hover:scale-105 transition-all duration-300"
+              className="px-6 py-3 border-2 border-gray-300 text-gray-600 rounded-full font-semibold hover:bg-gray-50 hover:scale-105 transition duration-300"
             >
               Reset Form
             </button>
@@ -265,7 +265,7 @@ const Page = () => {
               type="button"
               onClick={handleUpdatePassword}
               disabled={updatePasswordLoading}
-              className="px-8 py-3 bg-[#425586] text-white rounded-full font-semibold shadow-lg hover:[box-shadow:-1px_-1px_0_#000,0px_1px_0_#000,1px_0px_0_#000,-1px_3px_0_#000,0px_5px_0_#000] hover:scale-105 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+              className="px-8 py-3 bg-[#425586] text-white rounded-full font-semibold shadow-lg hover:[box-shadow:-1px_-1px_0_#000,0px_1px_0_#000,1px_0px_0_#000,-1px_3px_0_#000,0px_5px_0_#000] hover:scale-105 transition duration-300 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
             >
               {updatePasswordLoading ? (
                 <>

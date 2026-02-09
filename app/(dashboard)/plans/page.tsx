@@ -230,7 +230,7 @@ const PricingPlans: React.FC = () => {
               <button
                 key={range}
                 onClick={() => setSelectedPriceRange(range as any)}
-                className={`px-6 py-2 rounded text-sm font-medium transition-all duration-300 cursor-pointer ${
+                className={`px-6 py-2 rounded text-sm font-medium transition duration-300 cursor-pointer ${
                   selectedPriceRange === range
                     ? 'bg-[#425586] text-white'
                     : 'text-gray-600 hover:bg-gray-100'
@@ -255,7 +255,7 @@ const PricingPlans: React.FC = () => {
             return (
               <div
                 key={pkg._id}
-                className={`relative flex flex-col rounded-xl overflow-hidden shadow-sm border transition-all duration-300 hover:shadow-md ${
+                className={`relative flex flex-col rounded-xl overflow-hidden shadow-sm border transition duration-300 hover:shadow-md ${
                   isCurrentPlan ? 'border-green-500 ring-2 ring-green-500/20' : 'border-gray-200'
                 }`}
               >
@@ -313,7 +313,7 @@ const PricingPlans: React.FC = () => {
                       isCurrentPlan
                         ? 'bg-green-500'
                         : 'bg-gradient-to-r from-[#425586] to-[#4A90E2] hover:shadow-lg'
-                    } text-white font-medium rounded-lg transition-all duration-300 flex items-center justify-center gap-2 ${
+                    } text-white font-medium rounded-lg transition duration-300 flex items-center justify-center gap-2 ${
                       isCurrentPlan ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
                     }`}
                     onClick={() => {

@@ -128,7 +128,7 @@ const FileUploadWithValidation: React.FC<FileUploadWithValidationProps> = ({
       {/* Upload Area */}
       <div
         className={`
-          relative border-2 border-dashed rounded-lg p-6 text-center transition-all duration-200
+          relative border-2 border-dashed rounded-lg p-6 text-center transition duration-200
           ${dragActive ? 'border-blue-500 bg-blue-50' : 'border-gray-300 hover:border-gray-400'}
           ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}
           ${selectedFiles.length > 0 ? 'border-green-300 bg-green-50' : ''}

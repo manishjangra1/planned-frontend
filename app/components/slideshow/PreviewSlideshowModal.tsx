@@ -263,7 +263,7 @@ const ImageWithTextAutoSize: React.FC<{ slide: MediaItem; textBackgroundColor?: 
 
             <div className="relative flex-[0_0_70%] h-full flex items-center justify-center p-4 overflow-hidden">
                 <div 
-                    className="relative w-full h-full transition-all duration-300 flex items-center justify-center"
+                    className="relative w-full h-full transition duration-300 flex items-center justify-center"
                     style={{
                         ...getFrameStyles(frameShape),
                         width: frameShape !== 'none' ? '90%' : '100%',
@@ -274,7 +274,7 @@ const ImageWithTextAutoSize: React.FC<{ slide: MediaItem; textBackgroundColor?: 
                     <img
                         src={slide.downloadUrl || "/placeholder.svg"}
                         alt={slide.title || "Slide"}
-                        className="transition-all"
+                        className="transition"
                         crossOrigin="anonymous"
                         referrerPolicy="no-referrer"
                         draggable={false}
@@ -574,7 +574,7 @@ const PreviewSlideshowModal: React.FC<PreviewSlideshowModalProps> = ({
                         </motion.div>
                         <motion.button
                             onClick={onClose}
-                            className="w-12 md:static absolute right-0 top-0 min-w-12 h-12 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center text-white hover:bg-white/30 transition-all"
+                            className="w-12 md:static absolute right-0 top-0 min-w-12 h-12 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center text-white hover:bg-white/30 transition"
                             aria-label="Close preview modal"
                             whileHover={{ scale: 1.1, backgroundColor: "rgba(255,255,255,0.3)" }}
                             whileTap={{ scale: 0.9 }}
@@ -687,7 +687,7 @@ const PreviewSlideshowModal: React.FC<PreviewSlideshowModalProps> = ({
                             <motion.button
                                 onClick={prevSlide}
                                 disabled={isFirstSlide && !isPlaying}
-                                className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center text-white hover:bg-white/30 transition-all disabled:opacity-50"
+                                className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center text-white hover:bg-white/30 transition disabled:opacity-50"
                                 aria-label="Previous slide"
                                 whileHover={{ scale: 1.1 }}
                                 whileTap={{ scale: 0.9 }}
@@ -697,7 +697,7 @@ const PreviewSlideshowModal: React.FC<PreviewSlideshowModalProps> = ({
 
                             <motion.button
                                 onClick={togglePlayPause}
-                                className="w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center text-white hover:bg-blue-700 transition-all shadow-lg"
+                                className="w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center text-white hover:bg-blue-700 transition shadow-lg"
                                 aria-label={isPlaying ? "Pause slideshow" : "Play slideshow"}
                                 whileHover={{ scale: 1.1 }}
                                 whileTap={{ scale: 0.9 }}
@@ -708,7 +708,7 @@ const PreviewSlideshowModal: React.FC<PreviewSlideshowModalProps> = ({
                             <motion.button
                                 onClick={nextSlide}
                                 disabled={isLastSlide && !isPlaying}
-                                className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center text-white hover:bg-white/30 transition-all disabled:opacity-50"
+                                className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center text-white hover:bg-white/30 transition disabled:opacity-50"
                                 aria-label="Next slide"
                                 whileHover={{ scale: 1.1 }}
                                 whileTap={{ scale: 0.9 }}
@@ -722,7 +722,7 @@ const PreviewSlideshowModal: React.FC<PreviewSlideshowModalProps> = ({
                                 <motion.button
                                     key={index}
                                     onClick={() => goToSlide(index)}
-                                    className={`relative overflow-hidden rounded-full transition-all duration-300 ${index === currentSlide ? "w-8 h-2 bg-white" : "w-2 h-2 bg-white/40 hover:bg-white/60"
+                                    className={`relative overflow-hidden rounded-full transition duration-300 ${index === currentSlide ? "w-8 h-2 bg-white" : "w-2 h-2 bg-white/40 hover:bg-white/60"
                                         }`}
                                     aria-label={`Go to slide ${index + 1}`}
                                     whileHover={{ scale: 1.2 }}

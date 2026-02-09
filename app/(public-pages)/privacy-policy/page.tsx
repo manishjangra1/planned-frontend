@@ -1,45 +1,22 @@
-'use client';
-
-import { useEffect, useState } from "react";
-import { toast } from "sonner";
-import appServiceInstance from "@/app/services/AppServices";
 import Nav from '@/app/components/frontend/common-components/headerEnhanced';
 import Footer from '@/app/components/frontend/common-components/FooterEnhanced';
 
-const PrivacyPolicyPage = () => {
-  const [loading, setLoading] = useState(false);
-  const [pageData, setPageData] = useState<any>({});
+async function getPageData() {
+  try {
+    const res = await fetch(
+      `${process.env.NEXT_PUBLIC_API_URL}/pages/public/privacy-policy`,
+      { next: { revalidate: 300 } }
+    );
+    if (!res.ok) return {};
+    const json = await res.json();
+    return json?.data?.page?.content || {};
+  } catch {
+    return {};
+  }
+}
 
-  const getContentData = async () => {
-    try {
-      // Don't set loading to true - let page render immediately
-      const response = await appServiceInstance.getContentDataBySlug('privacy-policy');
-      if (response.status === 200) {
-        const fetchedContent = response.data?.data?.page?.content || {};
-        setPageData(fetchedContent);
-      } else {
-        toast.error("Failed to fetch privacy policy content");
-      }
-    } catch (err: any) {
-      console.error(err.message || "Something went wrong");
-      toast.error("Error fetching privacy policy content.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    getContentData();
-  }, []);
-
-  // Don't block page render with loading screen
-  // if (loading) {
-  //   return (
-  //     <div className="flex justify-center items-center py-8">
-  //       <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#00AFE5]"></div>
-  //     </div>
-  //   );
-  // }
+export default async function PrivacyPolicyPage() {
+  const pageData = await getPageData();
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-white to-gray-50/30">
@@ -55,7 +32,7 @@ const PrivacyPolicyPage = () => {
               {pageData.section1?.heading || 'Privacy Policy'}
             </h1>
           </div>
-        </div> 
+        </div>
         <div className="w-full max-w-[1200px] px-[20px] md:px-[30px] mx-auto py-12">
           <div className="bg-white rounded-lg shadow-sm md:p-8 p-4">
             <div className="mb-8 pb-6 border-b border-gray-200">
@@ -79,6 +56,4 @@ const PrivacyPolicyPage = () => {
        <Footer />
     </div>
   );
-};
-
-export default PrivacyPolicyPage;
+}

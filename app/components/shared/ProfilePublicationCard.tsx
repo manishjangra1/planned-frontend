@@ -157,7 +157,7 @@ const ProfilePublicationCard: React.FC<ProfilePublicationCardProps> = ({
   }, [creator]);
 
   return (
-    <div className="relative w-full p-4 bg-gradient-to-br from-white to-gray-50 border border-gray-200 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 lg:sticky top-26 self-start">
+    <div className="relative w-full p-4 bg-gradient-to-br from-white to-gray-50 border border-gray-200 rounded-2xl shadow-lg hover:shadow-xl transition duration-300 lg:sticky top-26 self-start">
       {/* Loading Overlay */}
       {isLoading && (
         <div className="absolute inset-0 bg-white/80 backdrop-blur-sm rounded-2xl flex items-center justify-center z-10">
@@ -173,7 +173,7 @@ const ProfilePublicationCard: React.FC<ProfilePublicationCardProps> = ({
       <div className="flex items-center justify-center mb-4">
         <div
           className={`p-4 rounded-full ${isPublished ? "bg-green-100" : "bg-amber-100"
-            } transition-all duration-300`}
+            } transition duration-300`}
         >
           {isPublished ? (
             <Globe className="w-8 h-8 text-green-600" />
@@ -216,7 +216,7 @@ const ProfilePublicationCard: React.FC<ProfilePublicationCardProps> = ({
         {!isPublished ? (
           <div className="text-center">
             <button
-              className={`group relative px-8 py-3 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-xl font-semibold transition-all duration-300 shadow-lg focus:outline-none focus:ring-4 focus:ring-[#425586]/30 ${isLoading || !hasDeathCertificate
+              className={`group relative px-8 py-3 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-xl font-semibold transition duration-300 shadow-lg focus:outline-none focus:ring-4 focus:ring-[#425586]/30 ${isLoading || !hasDeathCertificate
                   ? 'opacity-50 cursor-not-allowed'
                   : 'hover:shadow-xl transform hover:scale-105'
                 }`}
@@ -277,7 +277,7 @@ const ProfilePublicationCard: React.FC<ProfilePublicationCardProps> = ({
                   Need to make changes?
                 </h4>
                 <button
-                  className={`group flex items-center justify-center gap-2 px-4 py-2.5 bg-gradient-to-r from-red-500 to-red-600 text-white rounded-xl font-semibold transition-all duration-300 shadow-lg focus:outline-none focus:ring-4 focus:ring-red-300 mx-auto ${isLoading
+                  className={`group flex items-center justify-center gap-2 px-4 py-2.5 bg-gradient-to-r from-red-500 to-red-600 text-white rounded-xl font-semibold transition duration-300 shadow-lg focus:outline-none focus:ring-4 focus:ring-red-300 mx-auto ${isLoading
                     ? 'opacity-50 cursor-not-allowed'
                     : 'hover:from-red-600 hover:to-red-700 hover:shadow-xl transform hover:-translate-y-0.5'
                     }`}
@@ -307,7 +307,7 @@ const ProfilePublicationCard: React.FC<ProfilePublicationCardProps> = ({
                 </div>
                 <div className="flex items-center gap-2">
                   <button
-                    className="flex items-center justify-center w-[35px] h-[35px] text-xs bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-full transition-all duration-300 shadow-lg hover:-translate-y-0.5 focus:outline-none focus:ring-4 focus:ring-[#f5f5f5]"
+                    className="flex items-center justify-center w-[35px] h-[35px] text-xs bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-full transition duration-300 shadow-lg hover:-translate-y-0.5 focus:outline-none focus:ring-4 focus:ring-[#f5f5f5]"
                     onClick={() => handleCopy()}
                   >
                     <Copy className="w-4 h-4" />
@@ -316,7 +316,7 @@ const ProfilePublicationCard: React.FC<ProfilePublicationCardProps> = ({
                     <div className="flex items-center gap-3">
                       <a
                         href={publicUrl}
-                        className="flex items-center justify-center w-[35px] h-[35px] bg-gradient-to-r from-emerald-600 to-emerald-700 text-white rounded-full hover:from-emerald-700 hover:to-emerald-800  transition-all duration-300 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 focus:outline-none focus:ring-4 focus:ring-emerald-300"
+                        className="flex items-center justify-center w-[35px] h-[35px] bg-gradient-to-r from-emerald-600 to-emerald-700 text-white rounded-full hover:from-emerald-700 hover:to-emerald-800  transition duration-300 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 focus:outline-none focus:ring-4 focus:ring-emerald-300"
                         target="_blank"
                         rel="noopener noreferrer"
                         title="View Profile"
@@ -369,7 +369,7 @@ const ProfilePublicationCard: React.FC<ProfilePublicationCardProps> = ({
                       {obituary?.publicSlug && (
                         <>
                           <button
-                            className="flex items-center justify-center w-[35px] h-[35px] text-xs bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-full transition-all duration-300 shadow-lg hover:-translate-y-0.5 focus:outline-none focus:ring-4 focus:ring-[#f5f5f5]"
+                            className="flex items-center justify-center w-[35px] h-[35px] text-xs bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-full transition duration-300 shadow-lg hover:-translate-y-0.5 focus:outline-none focus:ring-4 focus:ring-[#f5f5f5]"
                             onClick={() =>
                               handleCopy(obituary?.publicSlug, obituary?.type)
                             }
@@ -379,7 +379,7 @@ const ProfilePublicationCard: React.FC<ProfilePublicationCardProps> = ({
                           </button>
                           <a
                             href={urlService.getObituaryUrl(obituary?.publicSlug, obituary?.type)}
-                            className="flex items-center justify-center w-[35px] h-[35px] bg-gradient-to-r from-emerald-600 to-emerald-700 text-white rounded-full hover:from-emerald-700 hover:to-emerald-800 transition-all duration-300 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 focus:outline-none focus:ring-4 focus:ring-emerald-300"
+                            className="flex items-center justify-center w-[35px] h-[35px] bg-gradient-to-r from-emerald-600 to-emerald-700 text-white rounded-full hover:from-emerald-700 hover:to-emerald-800 transition duration-300 shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 focus:outline-none focus:ring-4 focus:ring-emerald-300"
                             target="_blank"
                             rel="noopener noreferrer"
                             title="View Obituary"
@@ -394,7 +394,7 @@ const ProfilePublicationCard: React.FC<ProfilePublicationCardProps> = ({
                   <div className="flex items-center justify-end">
                     <button
                       onClick={() => handleEditObituary(obituary?.type, creator?._id || creator?.id || '')}
-                      className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-lg hover:shadow-lg transition-all duration-300 transform hover:scale-105 text-sm font-semibold focus:outline-none focus:ring-4 focus:ring-[#425586]/30"
+                      className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-lg hover:shadow-lg transition duration-300 transform hover:scale-105 text-sm font-semibold focus:outline-none focus:ring-4 focus:ring-[#425586]/30"
                       title="Edit Obituary"
                     >
                       <Edit className="w-4 h-4" />

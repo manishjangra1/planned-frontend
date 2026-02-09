@@ -11,12 +11,17 @@ import { toast } from 'sonner';
 import DebugHelper from '../debug-helper';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { TrifoldTemplateType, TRIFOLD_TEMPLATES, DEFAULT_TEMPLATE, TrifoldTemplateCategory } from '@/app/components/obituary/templates/trifoldTemplates';
-import TrifoldTemplateRenderer, { getPatternBackground } from '@/app/components/obituary/templates/TrifoldTemplateRenderer';
-import EditableTrifoldTemplate from '@/app/components/obituary/templates/EditableTrifoldTemplate';
-import FloatingToolbar, { ImageFrameType } from '@/app/components/obituary/templates/FloatingToolbar';
+import { getPatternBackground } from '@/app/components/obituary/templates/TrifoldTemplateRenderer';
+import type OriginalTrifoldRenderer from '@/app/components/obituary/templates/TrifoldTemplateRenderer';
+import type { ImageFrameType } from '@/app/components/obituary/templates/FloatingToolbar';
+import dynamic from 'next/dynamic';
+
+const TrifoldTemplateRenderer = dynamic(() => import('@/app/components/obituary/templates/TrifoldTemplateRenderer'), { ssr: false });
+const EditableTrifoldTemplate = dynamic(() => import('@/app/components/obituary/templates/EditableTrifoldTemplate'), { ssr: false });
+const FloatingToolbar = dynamic(() => import('@/app/components/obituary/templates/FloatingToolbar'), { ssr: false });
 import { FieldOrder, getDefaultFieldOrder, validateFieldOrder } from '@/app/utils/trifoldFieldOrder';
 
-type TrifoldRendererProps = React.ComponentProps<typeof TrifoldTemplateRenderer>;
+type TrifoldRendererProps = React.ComponentProps<typeof OriginalTrifoldRenderer>;
 
 // Define the exact structure of your trifoldData matching the template
 interface TrifoldData {
@@ -1179,7 +1184,7 @@ const TrifoldObituaryPage = () => {
 
             {/* OLD FORM-BASED EDITOR - REMOVED - Keeping for reference but disabled */}
             {false && (
-                <div className="bg-white/90 backdrop-blur-sm rounded-lg sm:rounded-xl md:rounded-3xl p-3 sm:p-4 md:p-6 border border-blue-100 transition-all duration-200" data-editor-section>
+                <div className="bg-white/90 backdrop-blur-sm rounded-lg sm:rounded-xl md:rounded-3xl p-3 sm:p-4 md:p-6 border border-blue-100 transition duration-200" data-editor-section>
                     <div className="bg-blue-50/40 p-3 sm:p-4 rounded-lg shadow-md mb-3 sm:mb-4 md:mb-6 border border-blue-100">
                         <h2 className="text-lg sm:text-xl font-semibold text-gray-700 mb-3 sm:mb-4">Page 1 - Section 1: Back Cover - Final Resting Place & Reception</h2>
                         <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4">
@@ -1411,7 +1416,7 @@ const TrifoldObituaryPage = () => {
                                 value={trifoldData.page1?.section3?.name || ''}
                                 onChange={(e) => handleInputChange(e, 'page1.section3.name')}
                                 placeholder="Enter Deceased's Name"
-                                className="w-full px-3 sm:px-4 py-2 sm:py-3 bg-blue-50/40 border border-blue-200 rounded-lg sm:rounded-xl focus:outline-none transition-all duration-200 placeholder-gray-400 text-sm sm:text-base"
+                                className="w-full px-3 sm:px-4 py-2 sm:py-3 bg-blue-50/40 border border-blue-200 rounded-lg sm:rounded-xl focus:outline-none transition duration-200 placeholder-gray-400 text-sm sm:text-base"
                             />
                             <p className={`text-right text-xs ${getCounterColor(trifoldData.page1.section3.name.length, MAX_NAME_LENGTH)}`}>
                                 {trifoldData.page1.section3.name.length}/{MAX_NAME_LENGTH} characters
@@ -1463,7 +1468,7 @@ const TrifoldObituaryPage = () => {
                                     toast.warning('Date of Death has been cleared as it cannot be before Date of Birth');
                                 }
                             }}
-                            className="w-full px-3 sm:px-4 py-2 sm:py-3 bg-gray-50 border border-gray-300 rounded-lg sm:rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 text-sm sm:text-base"
+                            className="w-full px-3 sm:px-4 py-2 sm:py-3 bg-gray-50 border border-gray-300 rounded-lg sm:rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-200 text-sm sm:text-base"
                             max={new Date().toISOString().split('T')[0]}
                         />
                         {trifoldData.page1?.section3?.DOB && (
@@ -1491,7 +1496,7 @@ const TrifoldObituaryPage = () => {
                                 const formattedDate = formatDateForDisplay(selectedDate);
                                 handleInputChange({ target: { value: formattedDate } } as any, 'page1.section3.DOD');
                             }}
-                            className="w-full px-3 sm:px-4 py-2 sm:py-3 bg-gray-50 border border-gray-300 rounded-lg sm:rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 text-sm sm:text-base"
+                            className="w-full px-3 sm:px-4 py-2 sm:py-3 bg-gray-50 border border-gray-300 rounded-lg sm:rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition duration-200 text-sm sm:text-base"
                             min={parseDateForPicker(trifoldData.page1?.section3?.DOB || '') || undefined}
                             max={new Date().toISOString().split('T')[0]}
                         />

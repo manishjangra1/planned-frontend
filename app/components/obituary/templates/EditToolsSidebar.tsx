@@ -805,7 +805,7 @@ const EditToolsSidebar: React.FC<EditToolsSidebarProps> = ({
                       <button
                         key={bgColor.id}
                         onClick={() => onBackgroundColorChange(normalizedColor)}
-                        className={`relative p-2.5 rounded-lg border-2 transition-all duration-200 hover:shadow-md ${
+                        className={`relative p-2.5 rounded-lg border-2 transition duration-200 hover:shadow-md ${
                           isSelected
                             ? 'border-purple-600 shadow-lg ring-2 ring-purple-200'
                             : 'border-gray-200 hover:border-purple-300'
@@ -884,7 +884,7 @@ const EditToolsSidebar: React.FC<EditToolsSidebarProps> = ({
                   <button
                     key={graphic.name}
                     onClick={() => onAddGraphic?.(graphic)}
-                    className="flex flex-col items-center p-2 bg-white border border-gray-200 rounded-lg hover:border-blue-500 hover:shadow-sm transition-all group"
+                    className="flex flex-col items-center p-2 bg-white border border-gray-200 rounded-lg hover:border-blue-500 hover:shadow-sm transition group"
                   >
                     <div className="w-16 h-16 flex items-center justify-center mb-2 bg-gray-50 rounded-lg group-hover:bg-blue-50 transition-colors">
                       <img 
@@ -918,7 +918,7 @@ const EditToolsSidebar: React.FC<EditToolsSidebarProps> = ({
                         <button
                           key={key}
                           onClick={() => onTemplateChange?.(key)}
-                          className={`relative p-3 rounded-lg border-2 transition-all duration-200 text-left bg-white hover:shadow-md ${
+                          className={`relative p-3 rounded-lg border-2 transition duration-200 text-left bg-white hover:shadow-md ${
                             isSelected
                               ? 'border-purple-600 shadow-lg ring-2 ring-purple-200'
                               : 'border-gray-200 hover:border-purple-300'

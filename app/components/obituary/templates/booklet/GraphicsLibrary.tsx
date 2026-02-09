@@ -215,7 +215,7 @@ const GraphicsLibrary: React.FC<GraphicsLibraryProps> = ({ onSelectGraphic, onCl
                     onSelectGraphic(graphic.url);
                     onClose();
                   }}
-                  className="group relative aspect-square bg-gray-50 rounded-lg border-2 border-gray-200 hover:border-blue-500 transition-all overflow-hidden"
+                  className="group relative aspect-square bg-gray-50 rounded-lg border-2 border-gray-200 hover:border-blue-500 transition overflow-hidden"
                 >
                   <img
                     src={graphic.thumbnail || graphic.url}

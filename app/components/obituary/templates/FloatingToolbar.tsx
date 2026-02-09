@@ -896,7 +896,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
                 e.stopPropagation();
                 setLocalImageFrame(id);
               }}
-              className={`flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all duration-200 ${
+              className={`flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition duration-200 ${
                 isSelected
                   ? 'border-indigo-600 bg-indigo-50 shadow-md'
                   : 'border-gray-200 hover:border-indigo-300 hover:bg-gray-50'
@@ -945,7 +945,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
                   e.preventDefault();
                   onImageSelect?.(img.id);
                 }}
-                className="w-full flex items-center justify-between p-3 rounded-xl border-2 border-gray-100 bg-white hover:border-blue-400 hover:bg-blue-50/50 transition-all text-left group"
+                className="w-full flex items-center justify-between p-3 rounded-xl border-2 border-gray-100 bg-white hover:border-blue-400 hover:bg-blue-50/50 transition text-left group"
               >
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-lg bg-gray-100 flex items-center justify-center text-gray-400 group-hover:bg-blue-100 group-hover:text-blue-500 transition-colors shadow-sm">
@@ -1004,7 +1004,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
                 e.dataTransfer.effectAllowed = 'copy';
                 // Add a ghost image if needed, or let browser handle it
               }}
-              className="flex flex-col items-center p-2 bg-white border border-gray-200 rounded-lg hover:border-purple-500 hover:shadow-md hover:scale-105 transition-all group relative aspect-square justify-center cursor-grab active:cursor-grabbing"
+              className="flex flex-col items-center p-2 bg-white border border-gray-200 rounded-lg hover:border-purple-500 hover:shadow-md hover:scale-105 transition group relative aspect-square justify-center cursor-grab active:cursor-grabbing"
               title={`Drag to place ${graphic.name}`}
             >
               <div className="w-full h-full flex items-center justify-center bg-gray-50 rounded-md group-hover:bg-purple-50 transition-colors p-2 pointer-events-none">
@@ -1123,7 +1123,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
                 <button
                   key={bgColor.id}
                   onClick={() => onBackgroundColorChange(normalizedColor)}
-                  className={`relative p-2.5 rounded-lg border-2 transition-all duration-200 hover:shadow-md ${
+                  className={`relative p-2.5 rounded-lg border-2 transition duration-200 hover:shadow-md ${
                     isSelected
                       ? 'border-purple-600 shadow-lg ring-2 ring-purple-200'
                       : 'border-gray-200 hover:border-purple-300'
@@ -1221,7 +1221,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
                     onTemplateChange(templateId);
                   }
                 }}
-                className={`relative p-3 rounded-lg border-2 transition-all duration-200 text-left bg-white hover:shadow-md ${
+                className={`relative p-3 rounded-lg border-2 transition duration-200 text-left bg-white hover:shadow-md ${
                   isSelected
                     ? 'border-purple-600 shadow-lg ring-2 ring-purple-200'
                     : 'border-gray-200 hover:border-purple-300'
@@ -1397,7 +1397,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
                   <button
                     key={key}
                     onClick={() => onTemplateChange?.(key)}
-                    className={`relative p-3 rounded-lg border-2 transition-all duration-200 text-left bg-white hover:shadow-md ${
+                    className={`relative p-3 rounded-lg border-2 transition duration-200 text-left bg-white hover:shadow-md ${
                       isSelected
                         ? 'border-purple-600 shadow-lg ring-2 ring-purple-200'
                         : 'border-gray-200 hover:border-purple-300'
@@ -1579,7 +1579,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
         {/* Text Button */}
         <button
           onClick={() => handleToolClick('text')}
-          className={`p-2.5 rounded-lg transition-all duration-200 ${
+          className={`p-2.5 rounded-lg transition duration-200 ${
             activePanel === 'text'
               ? 'bg-gray-800 text-white'
               : 'text-gray-300 hover:text-white hover:bg-gray-800'
@@ -1592,7 +1592,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
         {/* Images/Graphics Button */}
         <button
           onClick={() => handleToolClick('images')}
-          className={`p-2.5 rounded-lg transition-all duration-200 ${
+          className={`p-2.5 rounded-lg transition duration-200 ${
             activePanel === 'images'
               ? 'bg-gray-800 text-white'
               : 'text-gray-300 hover:text-white hover:bg-gray-800'
@@ -1605,7 +1605,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
         {/* Frames Button */}
         <button
           onClick={() => handleToolClick('frames')}
-          className={`p-2.5 rounded-lg transition-all duration-200 ${
+          className={`p-2.5 rounded-lg transition duration-200 ${
             activePanel === 'frames'
               ? 'bg-gray-800 text-white'
               : 'text-gray-300 hover:text-white hover:bg-gray-800'
@@ -1618,7 +1618,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
         {/* Colors Button */}
         <button
           onClick={() => handleToolClick('colors')}
-          className={`p-2.5 rounded-lg transition-all duration-200 ${
+          className={`p-2.5 rounded-lg transition duration-200 ${
             activePanel === 'colors'
               ? 'bg-gray-800 text-white'
               : 'text-gray-300 hover:text-white hover:bg-gray-800'
@@ -1631,7 +1631,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
         {/* Templates Button */}
         <button
           onClick={() => handleToolClick('templates')}
-          className={`p-2.5 rounded-lg transition-all duration-200 ${
+          className={`p-2.5 rounded-lg transition duration-200 ${
             activePanel === 'templates'
               ? 'bg-gray-800 text-white'
               : 'text-gray-300 hover:text-white hover:bg-gray-800'
@@ -1644,7 +1644,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
         {/* Custom Templates Button */}
         <button
           onClick={() => handleToolClick('customTemplates')}
-          className={`p-2.5 rounded-lg transition-all duration-200 ${
+          className={`p-2.5 rounded-lg transition duration-200 ${
             activePanel === 'customTemplates'
               ? 'bg-gray-800 text-white'
               : 'text-gray-300 hover:text-white hover:bg-gray-800'
@@ -1661,7 +1661,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
         <button
           onClick={onUndo}
           disabled={!canUndo}
-          className={`p-2.5 rounded-lg transition-all duration-200 ${
+          className={`p-2.5 rounded-lg transition duration-200 ${
             !canUndo
               ? 'text-gray-600 cursor-not-allowed'
               : 'text-gray-300 hover:text-white hover:bg-gray-800'
@@ -1675,7 +1675,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
         <button
           onClick={onRedo}
           disabled={!canRedo}
-          className={`p-2.5 rounded-lg transition-all duration-200 ${
+          className={`p-2.5 rounded-lg transition duration-200 ${
             !canRedo
               ? 'text-gray-600 cursor-not-allowed'
               : 'text-gray-300 hover:text-white hover:bg-gray-800'
@@ -1688,7 +1688,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
         {/* Full Screen Button */}
         <button
           onClick={onToggleFullScreen}
-          className="p-2.5 rounded-lg transition-all duration-200 text-gray-300 hover:text-white hover:bg-gray-800"
+          className="p-2.5 rounded-lg transition duration-200 text-gray-300 hover:text-white hover:bg-gray-800"
           title={isFullScreen ? "Exit Full Screen" : "Full Screen"}
         >
           {isFullScreen ? <Minimize2 className="w-5 h-5" /> : <Maximize2 className="w-5 h-5" />}
@@ -1701,7 +1701,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
         <button
           onClick={handleSaveClick}
           disabled={isSaving}
-          className={`p-2.5 rounded-lg transition-all duration-200 ${
+          className={`p-2.5 rounded-lg transition duration-200 ${
             isSaving
               ? 'text-gray-500 cursor-not-allowed'
               : 'text-gray-300 hover:text-white hover:bg-gray-800'
@@ -1714,7 +1714,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
         {/* Preview Button */}
         <button
           onClick={handlePreviewClick}
-          className="p-2.5 rounded-lg transition-all duration-200 text-gray-300 hover:text-white hover:bg-gray-800"
+          className="p-2.5 rounded-lg transition duration-200 text-gray-300 hover:text-white hover:bg-gray-800"
           title="Preview"
         >
           <Eye className="w-5 h-5" />

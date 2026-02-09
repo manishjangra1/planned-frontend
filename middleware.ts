@@ -84,7 +84,8 @@ const legacyCreatorOnlyPaths = [
 
 // Cache for user plan status to avoid repeated API calls
 const userPlanCache = new Map<string, { hasActivePlan: boolean; userRole: string; timestamp: number }>();
-const CACHE_DURATION = 5 * 60 * 1000; // 5 minutes
+const CACHE_DURATION = 30 * 60 * 1000; // 30 minutes
+const MAX_CACHE_SIZE = 500; // Prevent unbounded growth
 
 // Function to check if user has active plan via API (with caching)
 const checkUserPlanStatus = async (token: string): Promise<{ hasActivePlan: boolean; userRole: string }> => {
@@ -132,7 +133,11 @@ const checkUserPlanStatus = async (token: string): Promise<{ hasActivePlan: bool
         hasActivePlan = Boolean(planData.data?.subscription?._id);
       }
 
-      // Cache the result
+      // Cache the result (evict oldest if at capacity)
+      if (userPlanCache.size >= MAX_CACHE_SIZE) {
+        const oldestKey = userPlanCache.keys().next().value;
+        if (oldestKey) userPlanCache.delete(oldestKey);
+      }
       userPlanCache.set(token, { hasActivePlan, userRole, timestamp: Date.now() });
 
       return { hasActivePlan, userRole };
@@ -209,7 +214,11 @@ const refreshToken = async (
           expiryTime: data.data.expiresIn,
         };
 
-        // Cache the result
+        // Cache the result (evict oldest if at capacity)
+        if (tokenRefreshCache.size >= MAX_CACHE_SIZE) {
+          const oldestKey = tokenRefreshCache.keys().next().value;
+          if (oldestKey) tokenRefreshCache.delete(oldestKey);
+        }
         tokenRefreshCache.set(token, { ...result, timestamp: Date.now() });
 
         return result;
@@ -260,8 +269,8 @@ const cleanupCache = () => {
   }
 };
 
-// Run cleanup every 5 minutes
-setInterval(cleanupCache, 5 * 60 * 1000);
+// Run cleanup every 15 minutes
+setInterval(cleanupCache, 15 * 60 * 1000);
 
 // Function to validate if trusted contact has access to a specific legacy creator (with caching)
 const validateTrustedContactAccess = async (token: string, creatorId: string): Promise<boolean> => {
@@ -339,7 +348,11 @@ const validateTrustedContactAccess = async (token: string, creatorId: string): P
 
     const hasAccess = response.ok;
 
-    // Cache the result
+    // Cache the result (evict oldest if at capacity)
+    if (trustedContactAccessCache.size >= MAX_CACHE_SIZE) {
+      const oldestKey = trustedContactAccessCache.keys().next().value;
+      if (oldestKey) trustedContactAccessCache.delete(oldestKey);
+    }
     trustedContactAccessCache.set(cacheKey, { hasAccess, timestamp: Date.now() });
     console.log('🔍 validateTrustedContactAccess: Cached result:', hasAccess);
 

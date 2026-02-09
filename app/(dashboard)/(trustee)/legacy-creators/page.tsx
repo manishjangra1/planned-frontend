@@ -126,7 +126,7 @@ const Page = () => {
                             placeholder="Search creators..."
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
-                            className="w-full pl-9 sm:pl-10 pr-3 sm:pr-4 py-2 sm:py-2.5 rounded-lg border border-gray-200 focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 focus:outline-none transition-all duration-300 text-sm sm:text-base"
+                            className="w-full pl-9 sm:pl-10 pr-3 sm:pr-4 py-2 sm:py-2.5 rounded-lg border border-gray-200 focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 focus:outline-none transition duration-300 text-sm sm:text-base"
                         />
                     </div>
 
@@ -134,7 +134,7 @@ const Page = () => {
                         <select
                             value={filterStatus}
                             onChange={(e) => setFilterStatus(e.target.value)}
-                            className="flex-1 sm:flex-none px-3 py-2 sm:py-2.5 rounded-lg border border-gray-200 focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 focus:outline-none transition-all duration-300 text-sm sm:text-base"
+                            className="flex-1 sm:flex-none px-3 py-2 sm:py-2.5 rounded-lg border border-gray-200 focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 focus:outline-none transition duration-300 text-sm sm:text-base"
                         >
                             <option value="all">All Status</option>
                             <option value="accepted">Active</option>
@@ -142,7 +142,7 @@ const Page = () => {
                             <option value="declined">Declined</option>
                         </select>
 
-                        <button className="flex-1 sm:flex-none px-3 py-2 sm:py-2.5 rounded-lg border border-gray-200 hover:bg-gray-50 hover:shadow-sm transition-all duration-300 flex items-center justify-center gap-2 bg-white text-sm sm:text-base">
+                        <button className="flex-1 sm:flex-none px-3 py-2 sm:py-2.5 rounded-lg border border-gray-200 hover:bg-gray-50 hover:shadow-sm transition duration-300 flex items-center justify-center gap-2 bg-white text-sm sm:text-base">
                             <Filter className="w-4 h-4" />
                             <span className="hidden sm:inline">More</span>
                             <span className="sm:hidden">Filters</span>

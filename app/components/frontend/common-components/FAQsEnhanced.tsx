@@ -165,7 +165,7 @@ const FAQItem: React.FC<FAQItemProps> = ({
   };
 
   return (
-    <div className={`group border rounded-2xl transition-all duration-300 ${
+    <div className={`group border rounded-2xl transition duration-300 ${
       isOpen 
         ? 'border-[#425586]/30 bg-gradient-to-br from-blue-50/50 to-purple-50/50 shadow-lg' 
         : 'border-gray-200 bg-white hover:border-[#425586]/20 hover:shadow-md'
@@ -175,7 +175,7 @@ const FAQItem: React.FC<FAQItemProps> = ({
         className="w-full flex items-center justify-between p-6 text-left transition-colors duration-300"
       >
         <div className="flex items-start gap-4 flex-1">
-          <div className={`p-2 rounded-full transition-all duration-300 ${
+          <div className={`p-2 rounded-full transition duration-300 ${
             isOpen 
               ? 'bg-gradient-to-br from-[#425586] to-[#7B68EE] text-white' 
               : 'bg-gray-100 text-gray-600 group-hover:bg-blue-100 group-hover:text-[#425586]'
@@ -195,7 +195,7 @@ const FAQItem: React.FC<FAQItemProps> = ({
 
       <div 
         style={{ height: `${height}px` }}
-        className="overflow-hidden transition-all duration-500 ease-in-out"
+        className="overflow-hidden transition duration-500 ease-in-out"
       >
         <div ref={contentRef}>
           <div className="px-6 pb-6">
@@ -211,7 +211,7 @@ const FAQItem: React.FC<FAQItemProps> = ({
                   <button
                     onClick={() => handleVote(true)}
                     disabled={voted !== null}
-                    className={`flex items-center gap-2 px-3 py-1 rounded-full transition-all duration-300 ${
+                    className={`flex items-center gap-2 px-3 py-1 rounded-full transition duration-300 ${
                       voted === 'helpful'
                         ? 'bg-green-100 text-green-700'
                         : 'hover:bg-gray-100 text-gray-600'
@@ -223,7 +223,7 @@ const FAQItem: React.FC<FAQItemProps> = ({
                   <button
                     onClick={() => handleVote(false)}
                     disabled={voted !== null}
-                    className={`flex items-center gap-2 px-3 py-1 rounded-full transition-all duration-300 ${
+                    className={`flex items-center gap-2 px-3 py-1 rounded-full transition duration-300 ${
                       voted === 'not-helpful'
                         ? 'bg-red-100 text-red-700'
                         : 'hover:bg-gray-100 text-gray-600'
@@ -353,7 +353,7 @@ const FAQsEnhanced = ({ data }: any) => {
 
           {/* Search Bar */}
           <div className="max-w-2xl mx-auto relative">
-            <div className={`relative transition-all duration-300 ${showSearch ? 'scale-105' : ''}`}>
+            <div className={`relative transition duration-300 ${showSearch ? 'scale-105' : ''}`}>
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
               <input
                 ref={searchInputRef}
@@ -363,7 +363,7 @@ const FAQsEnhanced = ({ data }: any) => {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 onFocus={() => setShowSearch(true)}
                 onBlur={() => setShowSearch(false)}
-                className="w-full pl-12 pr-12 py-4 rounded-full border-2 border-gray-200 focus:border-[#425586] focus:outline-none transition-all duration-300 text-gray-800 placeholder-gray-400"
+                className="w-full pl-12 pr-12 py-4 rounded-full border-2 border-gray-200 focus:border-[#425586] focus:outline-none transition duration-300 text-gray-800 placeholder-gray-400"
               />
               {searchQuery && (
                 <button
@@ -388,7 +388,7 @@ const FAQsEnhanced = ({ data }: any) => {
             <button
               key={category}
               onClick={() => setSelectedCategory(category)}
-              className={`flex items-center gap-2 px-5 py-2.5 rounded-full font-medium transition-all duration-300 ${
+              className={`flex items-center gap-2 px-5 py-2.5 rounded-full font-medium transition duration-300 ${
                 selectedCategory === category
                   ? 'bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white shadow-lg scale-105'
                   : 'bg-white border border-gray-200 text-gray-700 hover:border-[#425586]/30 hover:bg-blue-50/50'
@@ -455,7 +455,7 @@ const FAQsEnhanced = ({ data }: any) => {
                 <Mail className="w-5 h-5" />
                 Email Support
               </a>
-              {/* <button className="flex items-center justify-center gap-2 px-8 py-4 bg-white/20 backdrop-blur text-white rounded-full font-bold border-2 border-white/50 hover:bg-white/30 transition-all duration-300">
+              {/* <button className="flex items-center justify-center gap-2 px-8 py-4 bg-white/20 backdrop-blur text-white rounded-full font-bold border-2 border-white/50 hover:bg-white/30 transition duration-300">
                 <MessageCircle className="w-5 h-5" />
                 Live Chat
               </button> */}

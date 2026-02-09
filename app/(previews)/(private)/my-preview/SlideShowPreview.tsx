@@ -342,7 +342,7 @@ const SlideShowPreview: React.FC<SimpleSlideshowProps> = ({
                 absolute md:left-8 left-4 top-1/2 -translate-y-1/2 md:w-16 md:h-16 h-10 w-10 z-10
                 ${isFirstSlide && !isPlaying ? 'opacity-30 cursor-not-allowed' : 'hover:bg-white/30'}
                 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center text-white
-                transition-all active:scale-90 focus:outline-none
+                transition active:scale-90 focus:outline-none
               `}
               aria-label="Previous slide"
             >
@@ -355,7 +355,7 @@ const SlideShowPreview: React.FC<SimpleSlideshowProps> = ({
                 absolute md:right-8 right-4 top-1/2 -translate-y-1/2 md:w-16 md:h-16 h-10 w-10 z-10
                 ${isLastSlide && !isPlaying ? 'opacity-30 cursor-not-allowed' : 'hover:bg-white/30'}
                 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center text-white
-                transition-all active:scale-90 focus:outline-none
+                transition active:scale-90 focus:outline-none
               `}
               aria-label="Next slide"
             >
@@ -373,14 +373,14 @@ const SlideShowPreview: React.FC<SimpleSlideshowProps> = ({
             <button
               onClick={() => swiperRef.current?.slidePrev()}
               disabled={isFirstSlide && !isPlaying}
-              className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center text-white hover:bg-white/30 transition-all"
+              className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center text-white hover:bg-white/30 transition"
               aria-label="Skip to first slide"
             >
               <ChevronLeft className="w-6 h-6" />
             </button>
             <button
               onClick={togglePlayPause}
-              className="w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center text-white hover:bg-blue-700 transition-all shadow-lg"
+              className="w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center text-white hover:bg-blue-700 transition shadow-lg"
               aria-label={isPlaying ? 'Pause slideshow' : 'Play slideshow'}
             >
               {isPlaying ? <Pause className="w-8 h-8" /> : <Play className="w-8 h-8 ml-0.5" />}
@@ -388,7 +388,7 @@ const SlideShowPreview: React.FC<SimpleSlideshowProps> = ({
             <button
               onClick={() => swiperRef.current?.slideNext()}
               disabled={isLastSlide && !isPlaying}
-              className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center text-white hover:bg-white/30 transition-all"
+              className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center text-white hover:bg-white/30 transition"
               aria-label="Skip to last slide"
             >
               <ChevronRight className="w-6 h-6" />
@@ -402,7 +402,7 @@ const SlideShowPreview: React.FC<SimpleSlideshowProps> = ({
                 key={index}
                 onClick={() => swiperRef.current?.slideTo(index)}
                 className={`
-                  w-2 h-2 rounded-full transition-all 
+                  w-2 h-2 rounded-full transition 
                   ${currentSlide === index ? 'w-8 bg-white' : 'bg-white/40 hover:bg-white/60'}
                 `}
                 aria-label={`Go to slide ${index + 1}`}

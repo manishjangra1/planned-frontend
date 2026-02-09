@@ -33,7 +33,7 @@ const SenderStep: React.FC<SenderStepProps> = ({ formData, setFormData }) => {
               readOnly
               disabled
               placeholder="Enter sender name"
-              className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg bg-gray-50 text-gray-600 cursor-not-allowed transition-all duration-200 placeholder:text-gray-400"
+              className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg bg-gray-50 text-gray-600 cursor-not-allowed transition duration-200 placeholder:text-gray-400"
             />
           </div>
         </div>
@@ -51,7 +51,7 @@ const SenderStep: React.FC<SenderStepProps> = ({ formData, setFormData }) => {
               readOnly
               disabled
               placeholder="sender@example.com"
-              className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg bg-gray-50 text-gray-600 cursor-not-allowed transition-all duration-200 placeholder:text-gray-400"
+              className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg bg-gray-50 text-gray-600 cursor-not-allowed transition duration-200 placeholder:text-gray-400"
             />
           </div>
         </div>
@@ -69,7 +69,7 @@ const SenderStep: React.FC<SenderStepProps> = ({ formData, setFormData }) => {
               readOnly
               disabled
               placeholder="reply@example.com"
-              className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg bg-gray-50 text-gray-600 cursor-not-allowed transition-all duration-200 placeholder:text-gray-400"
+              className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg bg-gray-50 text-gray-600 cursor-not-allowed transition duration-200 placeholder:text-gray-400"
             />
           </div>
           {/* <p className="text-xs text-gray-400 mt-1.5 flex items-center gap-1.5 ml-5">

@@ -160,7 +160,7 @@ const EditSlideshowModal: React.FC<EditSlideshowModalProps> = ({
                                             }
                                             min="1"
                                             max="30"
-                                            className="w-full px-4 py-3 bg-blue-50/40 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all"
+                                            className="w-full px-4 py-3 bg-blue-50/40 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
                                         />
                                     </div>
                                 </div>
@@ -182,7 +182,7 @@ const EditSlideshowModal: React.FC<EditSlideshowModalProps> = ({
                                                 },
                                             }))
                                         }
-                                        className="w-full px-4 py-3 bg-blue-50/40 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all"
+                                        className="w-full px-4 py-3 bg-blue-50/40 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
                                     >
                                         <option value="bounce">Bounce</option>
                                         <option value="slide">Slide</option>
@@ -225,7 +225,7 @@ const EditSlideshowModal: React.FC<EditSlideshowModalProps> = ({
                                             }))
                                         }
                                         placeholder="#0d1324"
-                                        className="flex-1 px-4 py-3 bg-blue-50/40 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all"
+                                        className="flex-1 px-4 py-3 bg-blue-50/40 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
                                     />
                                 </div>
                                 <p className="text-xs text-gray-500 mt-2">
@@ -284,7 +284,7 @@ const EditSlideshowModal: React.FC<EditSlideshowModalProps> = ({
                                         </div>
                                     )}
                                     <button
-                                        className="w-full text-blue-600 border-2 border-dashed border-blue-300  font-medium hover:text-blue-700 hover:bg-blue-50 p-2 rounded-lg transition-all"
+                                        className="w-full text-blue-600 border-2 border-dashed border-blue-300  font-medium hover:text-blue-700 hover:bg-blue-50 p-2 rounded-lg transition"
                                         onClick={() => setOpen(true)}
                                     >
                                         {allData?.slideShowMetaData?.backgroundMusic?.length > 0 ? 'Change Background Music' : 'Select Background Music'}
@@ -307,7 +307,7 @@ const EditSlideshowModal: React.FC<EditSlideshowModalProps> = ({
                                                                 ref={provided.innerRef}
                                                                 {...provided.draggableProps}
                                                                 {...provided.dragHandleProps}
-                                                                className={`md:flex items-center gap-3 bg-gray-50 p-4 rounded-xl border hover:shadow-md transition-all ${snapshot.isDragging ? 'border-blue-500' : 'border-gray-200'
+                                                                className={`md:flex items-center gap-3 bg-gray-50 p-4 rounded-xl border hover:shadow-md transition ${snapshot.isDragging ? 'border-blue-500' : 'border-gray-200'
                                                                     }`}
                                                             >
                                                                 <div className="flex-shrink-0 relative md:w-20 md:h-16 h-32 bg-gradient-to-br from-blue-300 to-purple-400 rounded-lg flex items-center justify-center">
@@ -342,7 +342,7 @@ const EditSlideshowModal: React.FC<EditSlideshowModalProps> = ({
                                                                         {slide.fileType === 'image' && editingTextIndex !== index && (
                                                                             <button
                                                                                 onClick={() => handleEditText(index)}
-                                                                                className="w-8 h-8 bg-blue-50 rounded-lg flex items-center justify-center hover:bg-blue-100 transition-all"
+                                                                                className="w-8 h-8 bg-blue-50 rounded-lg flex items-center justify-center hover:bg-blue-100 transition"
                                                                                 aria-label="Edit text"
                                                                             >
                                                                                 <Edit2 className="w-4 h-4 text-blue-600" />
@@ -353,7 +353,7 @@ const EditSlideshowModal: React.FC<EditSlideshowModalProps> = ({
                                                                         </div>
                                                                         <button
                                                                             onClick={() => deleteSlide(index)}
-                                                                            className="w-8 h-8 bg-red-50 rounded-lg flex items-center justify-center hover:bg-red-100 transition-all"
+                                                                            className="w-8 h-8 bg-red-50 rounded-lg flex items-center justify-center hover:bg-red-100 transition"
                                                                             aria-label="Delete slide"
                                                                         >
                                                                             <Trash2 className="w-4 h-4 text-red-600" />
@@ -369,7 +369,7 @@ const EditSlideshowModal: React.FC<EditSlideshowModalProps> = ({
                                                                                 onChange={(e) => setEditTextValue(e.target.value)}
                                                                                 placeholder="Enter text to display with this image..."
                                                                                 rows={3}
-                                                                                className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all resize-none text-sm"
+                                                                                className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition resize-none text-sm"
                                                                             />
                                                                             <div className="flex justify-end gap-2 mt-2">
                                                                                 <button
@@ -380,7 +380,7 @@ const EditSlideshowModal: React.FC<EditSlideshowModalProps> = ({
                                                                                 </button>
                                                                                 <button
                                                                                     onClick={handleSaveText}
-                                                                                    className="px-3 py-1.5 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-all"
+                                                                                    className="px-3 py-1.5 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
                                                                                 >
                                                                                     Save
                                                                                 </button>
@@ -399,7 +399,7 @@ const EditSlideshowModal: React.FC<EditSlideshowModalProps> = ({
                                 </DragDropContext>
                             </div>
                             <button
-                                className="mt-4 w-full py-3 border-2 border-dashed border-blue-300 rounded-xl text-blue-600 font-medium hover:border-blue-400 hover:bg-blue-50 transition-all"
+                                className="mt-4 w-full py-3 border-2 border-dashed border-blue-300 rounded-xl text-blue-600 font-medium hover:border-blue-400 hover:bg-blue-50 transition"
                                 onClick={() => {
                                     if (editSlides.length >= 20) {
                                         toast.error('You can only add up to 20 slides');
@@ -436,7 +436,7 @@ const EditSlideshowModal: React.FC<EditSlideshowModalProps> = ({
                             Cancel
                         </button>
                         <button
-                            className="px-8 py-2.5 bg-blue-600 text-white rounded-xl font-medium shadow-lg hover:bg-blue-700 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="px-8 py-2.5 bg-blue-600 text-white rounded-xl font-medium shadow-lg hover:bg-blue-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
                             disabled={loading}
                             onClick={handleUpdate}
                             aria-label="Save slideshow changes"

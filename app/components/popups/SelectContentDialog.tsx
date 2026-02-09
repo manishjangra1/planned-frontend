@@ -137,7 +137,7 @@ const SelectContentDialog = ({
 
     return (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fadeIn">
-            <div className="bg-white md:rounded-3xl rounded-2xl shadow-2xl max-w-[820px] w-full transform transition-all duration-300 scale-100 animate-slideUp">
+            <div className="bg-white md:rounded-3xl rounded-2xl shadow-2xl max-w-[820px] w-full transform transition duration-300 scale-100 animate-slideUp">
                 <div className="relative p-8 bg-gradient-to-r from-[#425586] to-[#4A90E2] rounded-t-2xl md:rounded-t-3xl overflow-hidden">
                     {/* Background Pattern */}
                     <div className="absolute inset-0 opacity-10">
@@ -156,7 +156,7 @@ const SelectContentDialog = ({
                         </div>
                         <button
                             onClick={handleClose}
-                            className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center hover:bg-white/30 transition-all duration-200 group"
+                            className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center hover:bg-white/30 transition duration-200 group"
                         >
                             <X className="w-6 h-6 text-white group-hover:rotate-90 transition-transform duration-200" />
                         </button>
@@ -165,7 +165,7 @@ const SelectContentDialog = ({
                     {/* Progress Bar */}
                     <div className="mt-6 bg-white/20 rounded-full h-2 overflow-hidden">
                         <div 
-                            className="h-full bg-white transition-all duration-500 ease-out rounded-full"
+                            className="h-full bg-white transition duration-500 ease-out rounded-full"
                             style={{ width: `${((selectedContenetType ? 2 : 1) + (selectedFile || capturedFile ? 1 : 0)) * 33.33}%` }}
                         ></div>
                     </div>
@@ -174,7 +174,7 @@ const SelectContentDialog = ({
                     {/* Step 1: Basic Information */}
                     <div className="space-y-5">
                         <div className="flex items-center gap-3 mb-5">
-                            <div className={`w-10 h-10 ${canProceedToStep2 ? 'bg-green-500' : 'bg-[#425586]'} text-white rounded-full flex items-center justify-center font-bold transition-all duration-300`}>
+                            <div className={`w-10 h-10 ${canProceedToStep2 ? 'bg-green-500' : 'bg-[#425586]'} text-white rounded-full flex items-center justify-center font-bold transition duration-300`}>
                                 {canProceedToStep2 ? <CheckCircle className="w-6 h-6" /> : '1'}
                             </div>
                             <div>
@@ -196,7 +196,7 @@ const SelectContentDialog = ({
                                 type="text"
                                 value={titleValue}
                                 placeholder="e.g., 'Family Vacation 2024' or 'My Favorite Recipe'"
-                                className={`w-full px-5 py-3.5 bg-gray-50 border-2 rounded-xl focus:outline-none transition-all duration-200 ${
+                                className={`w-full px-5 py-3.5 bg-gray-50 border-2 rounded-xl focus:outline-none transition duration-200 ${
                                     titleValue.length > 0 
                                         ? 'border-green-400 focus:border-green-500 focus:ring-2 focus:ring-green-500/20' 
                                         : 'border-gray-200 focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20'
@@ -223,7 +223,7 @@ const SelectContentDialog = ({
                                 value={descriptionValue}
                                 placeholder="Share the story behind this content. What makes it special?"
                                 rows={3}
-                                className="w-full px-5 py-3.5 bg-gray-50 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 transition-all duration-200 resize-none"
+                                className="w-full px-5 py-3.5 bg-gray-50 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 transition duration-200 resize-none"
                                 onChange={(e) => {
                                     setDescriptionValue(e.target.value);
                                     setContentData((prev: any) => ({
@@ -239,9 +239,9 @@ const SelectContentDialog = ({
                     </div>
 
                     {/* Step 2: Select Content Type */}
-                    <div className={`transition-all duration-300 ${!canProceedToStep2 ? 'opacity-50 pointer-events-none' : ''}`}>
+                    <div className={`transition duration-300 ${!canProceedToStep2 ? 'opacity-50 pointer-events-none' : ''}`}>
                         <div className="flex items-center gap-3 mb-5">
-                            <div className={`w-8 h-8 ${selectedContenetType ? 'bg-green-500' : 'bg-gray-400'} text-white rounded-full flex items-center justify-center text-sm font-bold transition-all duration-300`}>
+                            <div className={`w-8 h-8 ${selectedContenetType ? 'bg-green-500' : 'bg-gray-400'} text-white rounded-full flex items-center justify-center text-sm font-bold transition duration-300`}>
                                 {selectedContenetType ? <CheckCircle className="w-5 h-5" /> : '2'}
                             </div>
                             <div>
@@ -272,7 +272,7 @@ const SelectContentDialog = ({
                                         key={id}
                                         onClick={() => handleSelectContentType(id)}
                                         disabled={!canProceedToStep2}
-                                        className={`relative flex flex-col items-center md:px-6 md:py-6 p-4 cursor-pointer rounded-2xl transition-all duration-300 group
+                                        className={`relative flex flex-col items-center md:px-6 md:py-6 p-4 cursor-pointer rounded-2xl transition duration-300 group
                                             ${selectedContenetType === id
                                                 ? "bg-gradient-to-br from-[#425586] to-[#4A90E2] text-white shadow-xl scale-105 border-2 border-transparent"
                                                 : "bg-white border-2 border-gray-200 hover:border-[#425586] hover:shadow-lg hover:scale-105"
@@ -286,7 +286,7 @@ const SelectContentDialog = ({
                                             </div>
                                         )}
                                         <Icon
-                                            className={`w-10 h-10 mb-2 transition-all duration-200 ${
+                                            className={`w-10 h-10 mb-2 transition duration-200 ${
                                                 selectedContenetType === id 
                                                     ? "text-white" 
                                                     : "text-gray-500 group-hover:text-[#425586]"
@@ -310,9 +310,9 @@ const SelectContentDialog = ({
 
                     {/* Step 3: Upload Content */}
                     {selectedContenetType && (
-                        <div className={`transition-all duration-300 ${!canProceedToStep3 ? 'opacity-50 pointer-events-none' : ''}`}>
+                        <div className={`transition duration-300 ${!canProceedToStep3 ? 'opacity-50 pointer-events-none' : ''}`}>
                             <div className="flex items-center gap-3 mb-5">
-                                <div className={`w-10 h-10 ${(selectedFile || capturedFile) ? 'bg-green-500' : 'bg-[#425586]'} text-white rounded-full flex items-center justify-center font-bold transition-all duration-300`}>
+                                <div className={`w-10 h-10 ${(selectedFile || capturedFile) ? 'bg-green-500' : 'bg-[#425586]'} text-white rounded-full flex items-center justify-center font-bold transition duration-300`}>
                                     {(selectedFile || capturedFile) ? <CheckCircle className="w-6 h-6" /> : '3'}
                                 </div>
                                 <div>
@@ -337,7 +337,7 @@ const SelectContentDialog = ({
                                         file: null,
                                     }));
                                 }}
-                                className="absolute flex items-center gap-2 z-40 right-4 top-4 bg-red-500 hover:bg-red-600 px-4 py-2 rounded-full text-white text-sm font-medium transition-all duration-200 shadow-lg"
+                                className="absolute flex items-center gap-2 z-40 right-4 top-4 bg-red-500 hover:bg-red-600 px-4 py-2 rounded-full text-white text-sm font-medium transition duration-200 shadow-lg"
                             >
                                 <X className="w-4 h-4" />
                                 Remove
@@ -377,7 +377,7 @@ const SelectContentDialog = ({
                             <div>
                                 <div className="grid grid-cols-1 md:grid-cols-2 w-full gap-4">
                                     <div
-                                        className="border-2 w-full border-dashed border-[#425586]/30 rounded-xl p-8 text-center hover:border-[#425586] hover:bg-[#425586]/5 transition-all duration-200 min-h-[200px] cursor-pointer group"
+                                        className="border-2 w-full border-dashed border-[#425586]/30 rounded-xl p-8 text-center hover:border-[#425586] hover:bg-[#425586]/5 transition duration-200 min-h-[200px] cursor-pointer group"
                                         onClick={() => fileInputRef?.current?.click()}
                                         onDragOver={handleDragOver}
                                         onDragLeave={handleDragLeave}
@@ -399,7 +399,7 @@ const SelectContentDialog = ({
                                         <Upload className="w-12 h-12 text-[#425586] mx-auto mb-3 group-hover:scale-110 transition-transform duration-200" />
                                         <p className="text-gray-600 mb-2 font-medium">Drag and drop your file here</p>
                                         <p className="text-gray-500 mb-3">or</p>
-                                        <button className="px-5 py-2.5 bg-[#425586] text-white rounded-full font-semibold hover:shadow-lg hover:scale-105 transition-all duration-200">
+                                        <button className="px-5 py-2.5 bg-[#425586] text-white rounded-full font-semibold hover:shadow-lg hover:scale-105 transition duration-200">
                                             Browse Files
                                         </button>
                                         <p className="text-xs text-gray-500 mt-4">
@@ -418,7 +418,7 @@ const SelectContentDialog = ({
                                         </p>
                                     </div>
                                     <div
-                                        className="w-full border-2 border-dashed border-[#425586]/30 flex flex-col justify-center items-center rounded-xl cursor-pointer min-h-[200px] px-4 hover:border-[#425586] hover:bg-[#425586]/5 transition-all duration-200 group"
+                                        className="w-full border-2 border-dashed border-[#425586]/30 flex flex-col justify-center items-center rounded-xl cursor-pointer min-h-[200px] px-4 hover:border-[#425586] hover:bg-[#425586]/5 transition duration-200 group"
                                         onClick={() => handleOpenCapture()}
                                     >
                                         {selectedContenetType === "image" ? (
@@ -452,7 +452,7 @@ const SelectContentDialog = ({
                                 value={textContentValue}
                                 placeholder="Type or paste your text content here..."
                                 rows={6}
-                                className="w-full p-4 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 transition-all duration-200 resize-none"
+                                className="w-full p-4 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 transition duration-200 resize-none"
                                 onChange={(e) => {
                                     setTextContentValue(e.target.value);
                                     setContentData((prev: any) => ({
@@ -483,14 +483,14 @@ const SelectContentDialog = ({
                         <div className="flex items-center gap-3">
                             <button
                                 onClick={handleClose}
-                                className="px-6 py-3 text-gray-700 bg-white border-2 border-gray-300 rounded-xl font-semibold hover:bg-gray-50 hover:border-gray-400 transition-all duration-200"
+                                className="px-6 py-3 text-gray-700 bg-white border-2 border-gray-300 rounded-xl font-semibold hover:bg-gray-50 hover:border-gray-400 transition duration-200"
                                 disabled={isLoading}
                             >
                                 Cancel
                             </button>
                             <button
                                 onClick={handleAddMedia}
-                                className={`px-8 py-3 rounded-xl font-bold transition-all duration-300 flex items-center gap-2 ${
+                                className={`px-8 py-3 rounded-xl font-bold transition duration-300 flex items-center gap-2 ${
                                     canUpload
                                         ? 'bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white hover:[box-shadow:-2px_-2px_0_#000,0px_2px_0_#000,2px_0px_0_#000,-2px_6px_0_#000,0px_8px_0_#000] hover:scale-105 cursor-pointer'
                                         : 'bg-gray-200 text-gray-400 cursor-not-allowed'

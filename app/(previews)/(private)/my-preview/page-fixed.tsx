@@ -42,7 +42,7 @@ const DateInfo = ({
 )
 
 const PostCard = ({ post, profileData }: { post: any, profileData: any }) => (
-  <div className="group bg-white border border-gray-200 rounded-2xl shadow-md hover:shadow-xl transition-all duration-500 overflow-hidden transform hover:-translate-y-1">
+  <div className="group bg-white border border-gray-200 rounded-2xl shadow-md hover:shadow-xl transition duration-500 overflow-hidden transform hover:-translate-y-1">
     <div className="p-6">
       <div className="flex items-start gap-4">
         <div className="relative">
@@ -182,7 +182,7 @@ const TabButton = ({
       onClick={onClick}
       className={`tab-fill-animate ${isActive ? "active text-white bg-gradient-to-r from-amber-500 to-rose-500 border-transparent shadow-lg" : "text-amber-700 bg-white/70 backdrop-blur border-amber-200 hover:border-rose-300"} 
         py-3 md:px-16 px-8 font-medium font-custom-sans h-[55px] relative cursor-pointer rounded-full 
-        transition-all duration-300 border-2 z-10 transform hover:scale-105 hover:shadow-xl`}
+        transition duration-300 border-2 z-10 transform hover:scale-105 hover:shadow-xl`}
     >
       <span className="relative z-10">{tab.label}</span>
     </button>
@@ -296,7 +296,7 @@ const EmptyState = ({ icon: Icon, title, description, actionText, onAction }: {
     {actionText && onAction && (
       <button 
         onClick={onAction}
-        className="bg-gradient-to-r from-blue-500 to-purple-600 text-white px-8 py-3 rounded-full font-semibold hover:shadow-lg transform hover:-translate-y-1 transition-all duration-300"
+        className="bg-gradient-to-r from-blue-500 to-purple-600 text-white px-8 py-3 rounded-full font-semibold hover:shadow-lg transform hover:-translate-y-1 transition duration-300"
       >
         {actionText}
       </button>

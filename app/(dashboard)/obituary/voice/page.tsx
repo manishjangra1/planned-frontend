@@ -367,7 +367,7 @@ const VoiceObituaryPage = () => {
           {/* Quick Preview Button */}
           <button 
             onClick={() => setShowPreview(true)}
-            className='group relative flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 bg-white border-2 border-[#425586] text-[#425586] rounded-xl hover:bg-[#425586] hover:text-white transition-all duration-300 font-semibold shadow-sm hover:shadow-md overflow-hidden text-sm sm:text-base'
+            className='group relative flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 bg-white border-2 border-[#425586] text-[#425586] rounded-xl hover:bg-[#425586] hover:text-white transition duration-300 font-semibold shadow-sm hover:shadow-md overflow-hidden text-sm sm:text-base'
           >
             <div className="absolute inset-0 bg-gradient-to-r from-[#425586] to-[#7B68EE] opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
             <Play className="w-4 h-4 sm:w-5 sm:h-5 relative z-0 group-hover:scale-110 transition-transform duration-300" />
@@ -378,7 +378,7 @@ const VoiceObituaryPage = () => {
           {/* Full Preview Button */}
           <button 
             onClick={() => window.open(`/my-preview/obituary?type=audio`, '_blank')}
-            className='group relative flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-xl hover:from-[#7B68EE] hover:to-[#425586] transition-all duration-300 font-semibold shadow-lg hover:shadow-xl transform hover:scale-105 overflow-hidden text-sm sm:text-base'
+            className='group relative flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-xl hover:from-[#7B68EE] hover:to-[#425586] transition duration-300 font-semibold shadow-lg hover:shadow-xl transform hover:scale-105 overflow-hidden text-sm sm:text-base'
           >
             <div className="absolute inset-0 bg-white opacity-0 group-hover:opacity-10 transition-opacity duration-300"></div>
             <ExternalLink className="w-4 h-4 sm:w-5 sm:h-5 relative z-0 group-hover:rotate-12 transition-transform duration-300" />
@@ -433,7 +433,7 @@ const VoiceObituaryPage = () => {
                     <button
                       type="button"
                       onClick={startRecording}
-                      className="px-4 sm:px-6 py-2.5 sm:py-3 bg-gradient-to-r from-red-500 to-red-600 text-white rounded-xl font-medium hover:shadow-lg transition-all duration-300 flex items-center gap-2 mx-auto text-sm sm:text-base min-h-[44px] touch-manipulation"
+                      className="px-4 sm:px-6 py-2.5 sm:py-3 bg-gradient-to-r from-red-500 to-red-600 text-white rounded-xl font-medium hover:shadow-lg transition duration-300 flex items-center gap-2 mx-auto text-sm sm:text-base min-h-[44px] touch-manipulation"
                     >
                       <Mic className="w-4 h-4 sm:w-5 sm:h-5" />
                       Start Recording
@@ -455,7 +455,7 @@ const VoiceObituaryPage = () => {
                     <button
                       type="button"
                       onClick={stopRecording}
-                      className="px-4 sm:px-6 py-2.5 sm:py-3 bg-gradient-to-r from-gray-600 to-gray-700 text-white rounded-xl font-medium hover:shadow-lg transition-all duration-300 flex items-center gap-2 mx-auto text-sm sm:text-base min-h-[44px] touch-manipulation"
+                      className="px-4 sm:px-6 py-2.5 sm:py-3 bg-gradient-to-r from-gray-600 to-gray-700 text-white rounded-xl font-medium hover:shadow-lg transition duration-300 flex items-center gap-2 mx-auto text-sm sm:text-base min-h-[44px] touch-manipulation"
                     >
                       <MicOff className="w-4 h-4 sm:w-5 sm:h-5" />
                       Stop Recording
@@ -490,7 +490,7 @@ const VoiceObituaryPage = () => {
                       <button
                         type="button"
                         onClick={uploadRecording}
-                        className="px-3 sm:px-4 py-2.5 sm:py-2 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-lg font-medium hover:shadow-lg transition-all flex items-center justify-center gap-2 text-sm sm:text-base min-h-[44px] touch-manipulation"
+                        className="px-3 sm:px-4 py-2.5 sm:py-2 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-lg font-medium hover:shadow-lg transition flex items-center justify-center gap-2 text-sm sm:text-base min-h-[44px] touch-manipulation"
                       >
                         <Upload className="w-3 h-3 sm:w-4 sm:h-4" />
                         Use This Audio
@@ -574,7 +574,7 @@ const VoiceObituaryPage = () => {
                       e.preventDefault();
                       handleOpenGallery('profileImage');
                     }}
-                    className="w-full sm:w-auto px-4 sm:px-5 py-2.5 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-lg hover:shadow-lg transition-all duration-300 text-sm sm:text-base min-h-[44px] touch-manipulation"
+                    className="w-full sm:w-auto px-4 sm:px-5 py-2.5 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-lg hover:shadow-lg transition duration-300 text-sm sm:text-base min-h-[44px] touch-manipulation"
                   >
                     {getProfileImageUrl() ? 'Change Image' : 'Select Image'}
                   </button>
@@ -623,7 +623,7 @@ const VoiceObituaryPage = () => {
               <button
                 type="submit"
                 disabled={isLoading}
-                className="flex-1 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white px-4 sm:px-6 py-3 rounded-xl font-semibold hover:shadow-lg transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed text-sm sm:text-base min-h-[44px] touch-manipulation"
+                className="flex-1 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white px-4 sm:px-6 py-3 rounded-xl font-semibold hover:shadow-lg transition duration-300 disabled:opacity-50 disabled:cursor-not-allowed text-sm sm:text-base min-h-[44px] touch-manipulation"
               >
                 {isLoading
                   ? (obituaryId ? 'Updating...' : 'Creating...')
@@ -735,7 +735,7 @@ const VoiceObituaryPage = () => {
       {/* Full Preview Modal */}
       {showPreview && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-2 sm:p-4 animate-fadeIn">
-          <div className="bg-white rounded-2xl sm:rounded-3xl max-w-2xl w-full max-h-[95vh] sm:max-h-[90vh] overflow-hidden shadow-2xl transform transition-all duration-300 scale-100 animate-slideUp">
+          <div className="bg-white rounded-2xl sm:rounded-3xl max-w-2xl w-full max-h-[95vh] sm:max-h-[90vh] overflow-hidden shadow-2xl transform transition duration-300 scale-100 animate-slideUp">
             {/* Modal Header */}
             <div className="bg-gradient-to-r from-[#425586] to-[#7B68EE] p-4 sm:p-6 text-white">
               <div className="flex justify-between items-center">

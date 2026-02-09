@@ -64,7 +64,7 @@ const MediaCaptureDialog: React.FC<MediaCaptureDialogProps> = ({
 
   return (
     <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fadeIn">
-      <div className="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col transform transition-all duration-300 scale-100 animate-slideUp">
+      <div className="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col transform transition duration-300 scale-100 animate-slideUp">
         {/* Enhanced Header */}
         <div className={`relative p-6 bg-gradient-to-r ${getGradient()} rounded-t-2xl`}>
           <div className="flex items-center justify-between">
@@ -83,7 +83,7 @@ const MediaCaptureDialog: React.FC<MediaCaptureDialogProps> = ({
             </div>
             <button
               onClick={onClose}
-              className="w-10 h-10 bg-white/20 backdrop-blur-sm rounded-lg flex items-center justify-center hover:bg-white/30 transition-all duration-200 group"
+              className="w-10 h-10 bg-white/20 backdrop-blur-sm rounded-lg flex items-center justify-center hover:bg-white/30 transition duration-200 group"
             >
               <X className="w-5 h-5 text-white group-hover:rotate-90 transition-transform duration-200" />
             </button>

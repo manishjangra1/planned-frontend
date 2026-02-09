@@ -367,7 +367,7 @@ export default function TrackedPDFDownload({ data, type }: TrackedPDFDownloadPro
             <button
                 onClick={handleDownload}
                 disabled={loading || !canDownload}
-                className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-all ${
+                className={`flex items-center gap-2 px-4 py-2 rounded-lg transition ${
                     canDownload 
                         ? 'bg-blue-600 text-white hover:bg-blue-700' 
                         : 'bg-gray-400 text-gray-200 cursor-not-allowed'

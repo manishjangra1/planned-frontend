@@ -1,5 +1,5 @@
 import { useAppSelector } from "@/app/store/hooks";
-import { getUserInfoData } from "@/app/store/reducers/life.selector";
+import { getUserRole } from "@/app/store/reducers/life.selector";
 import { FileText, Music, Plus, VideoIcon, Image as ImageIcon } from "lucide-react";
 const tabs = [
     { id: 'image', label: 'Image', icon: ImageIcon },
@@ -20,7 +20,7 @@ const CustomTabs = ({
     handleAddNew?: () => void;
     isAdd?: boolean;
 }) => {
-    const role = useAppSelector(getUserInfoData)?.role;
+    const role = useAppSelector(getUserRole);
 
     // For slideshow, only show image and text tabs
     const slideshowTabs = tabs.filter(tab => tab.id === "image" || tab.id === "text");
@@ -36,7 +36,7 @@ const CustomTabs = ({
                         <button
                             key={tab.id}
                             onClick={() => setActiveTab(tab.id)}
-                            className={`flex items-center space-x-2 cursor-pointer px-6 py-3 rounded-xl font-medium transition-all duration-300 ${activeTab === tab.id
+                            className={`flex items-center space-x-2 cursor-pointer px-6 py-3 rounded-xl font-medium transition duration-300 ${activeTab === tab.id
                                 ? 'bg-gradient-to-r from-blue-500 to-indigo-600 text-white shadow-lg'
                                 : 'text-gray-600 hover:bg-blue-50/40 hover:text-blue-600'
                                 }`}
@@ -53,7 +53,7 @@ const CustomTabs = ({
 
                         <button
                             onClick={handleAddNew}
-                            className="flex items-center space-x-2 px-6 cursor-pointer py-3 bg-gradient-to-r from-blue-500 to-indigo-600 text-white rounded-xl font-medium shadow-lg hover:shadow-xl transition-all duration-300"
+                            className="flex items-center space-x-2 px-6 cursor-pointer py-3 bg-gradient-to-r from-blue-500 to-indigo-600 text-white rounded-xl font-medium shadow-lg hover:shadow-xl transition duration-300"
                         >
                             <span>Add</span>
                             <Plus className="w-5 h-5" />

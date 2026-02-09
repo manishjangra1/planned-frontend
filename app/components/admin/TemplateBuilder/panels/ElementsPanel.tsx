@@ -58,7 +58,7 @@ const ElementsPanel: React.FC = () => {
       <div className="flex-1 overflow-y-auto p-4 space-y-3">
         <button
           onClick={() => handleAddElement('text')}
-          className="w-full p-4 border-2 border-[#E2E8F0] rounded-xl hover:border-[#425586] hover:bg-[#425586]/5 transition-all group"
+          className="w-full p-4 border-2 border-[#E2E8F0] rounded-xl hover:border-[#425586] hover:bg-[#425586]/5 transition group"
         >
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 bg-purple-50 text-purple-600 rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform">
@@ -73,7 +73,7 @@ const ElementsPanel: React.FC = () => {
 
         <button
           onClick={() => handleAddElement('image')}
-          className="w-full p-4 border-2 border-[#E2E8F0] rounded-xl hover:border-[#425586] hover:bg-[#425586]/5 transition-all group"
+          className="w-full p-4 border-2 border-[#E2E8F0] rounded-xl hover:border-[#425586] hover:bg-[#425586]/5 transition group"
         >
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 bg-blue-50 text-blue-600 rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform">
@@ -88,7 +88,7 @@ const ElementsPanel: React.FC = () => {
 
         <button
           onClick={() => handleAddElement('shape')}
-          className="w-full p-4 border-2 border-[#E2E8F0] rounded-xl hover:border-[#425586] hover:bg-[#425586]/5 transition-all group"
+          className="w-full p-4 border-2 border-[#E2E8F0] rounded-xl hover:border-[#425586] hover:bg-[#425586]/5 transition group"
         >
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 bg-orange-50 text-orange-600 rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform">
@@ -103,7 +103,7 @@ const ElementsPanel: React.FC = () => {
 
         <button
           onClick={() => handleAddElement('divider')}
-          className="w-full p-4 border-2 border-[#E2E8F0] rounded-xl hover:border-[#425586] hover:bg-[#425586]/5 transition-all group"
+          className="w-full p-4 border-2 border-[#E2E8F0] rounded-xl hover:border-[#425586] hover:bg-[#425586]/5 transition group"
         >
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 bg-gray-50 text-gray-600 rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform">
@@ -136,7 +136,7 @@ const ElementsPanel: React.FC = () => {
               <button
                 key={element.id}
                 onClick={() => actions.selectElement(element.id)}
-                className={`w-full p-2 rounded-lg border transition-all text-left ${
+                className={`w-full p-2 rounded-lg border transition text-left ${
                   state.selectedElement === element.id
                     ? 'border-[#425586] bg-[#425586]/5'
                     : 'border-transparent hover:border-[#E2E8F0] hover:bg-[#F8FAFC]'

@@ -67,6 +67,8 @@ const HeroBanner: React.FC<HeroBannerProps> = ({
           src={backgroundSrc}
           alt="Hero background"
           className="w-full h-full object-cover"
+          loading="eager"
+          fetchPriority="high"
         />
       )}
 

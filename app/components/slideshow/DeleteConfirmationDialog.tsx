@@ -18,14 +18,14 @@ const DeleteConfirmationDialog: React.FC<DeleteConfirmationDialogProps> = ({ isO
         <div className="flex justify-end space-x-4">
           <button
             onClick={onClose}
-            className="px-6 py-2.5 text-gray-600 bg-gray-100 rounded-xl font-medium hover:bg-gray-200 transition-all"
+            className="px-6 py-2.5 text-gray-600 bg-gray-100 rounded-xl font-medium hover:bg-gray-200 transition"
             aria-label="Cancel delete slideshow"
           >
             Cancel
           </button>
           <button
             onClick={handleDelete}
-            className="px-8 py-2.5 bg-red-600 text-white rounded-xl font-medium shadow-lg hover:bg-red-700 transition-all"
+            className="px-8 py-2.5 bg-red-600 text-white rounded-xl font-medium shadow-lg hover:bg-red-700 transition"
             disabled={loading}
             aria-label="Confirm delete slideshow"
           >

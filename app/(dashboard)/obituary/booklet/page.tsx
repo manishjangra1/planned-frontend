@@ -10,15 +10,17 @@ import BookletWelcomeGuideWrapper from '@/app/components/obituary/BookletWelcome
 import { BookletTipsProvider, useBookletTips } from '@/app/components/obituary/BookletTips';
 import BookletHelpPanel from '@/app/components/obituary/BookletHelpPanel';
 import { toast } from 'sonner';
-import EditableBookletTemplate, {
+import type {
   BookletTemplateData,
   BookletElement,
   BookletPage,
-  PAGE_SIZES,
 } from '@/app/components/obituary/templates/booklet/EditableBookletTemplate';
-import BookletFloatingToolbar from '@/app/components/obituary/templates/booklet/BookletFloatingToolbar';
-import PageManager from '@/app/components/obituary/templates/booklet/PageManager';
-import GraphicsLibrary from '@/app/components/obituary/templates/booklet/GraphicsLibrary';
+import { PAGE_SIZES } from '@/app/components/obituary/templates/booklet/EditableBookletTemplate';
+
+const EditableBookletTemplate = dynamic(() => import('@/app/components/obituary/templates/booklet/EditableBookletTemplate'), { ssr: false });
+const BookletFloatingToolbar = dynamic(() => import('@/app/components/obituary/templates/booklet/BookletFloatingToolbar'), { ssr: false });
+const PageManager = dynamic(() => import('@/app/components/obituary/templates/booklet/PageManager'), { ssr: false });
+const GraphicsLibrary = dynamic(() => import('@/app/components/obituary/templates/booklet/GraphicsLibrary'), { ssr: false });
 import { migrateBookletData, isOldFormat, isTemplateFormat } from '@/app/utils/bookletMigration';
 
 // Dynamically import BookletView to avoid SSR issues
@@ -667,7 +669,7 @@ const BookletObituaryPage = () => {
 
       {/* Template Management Modal - Studio UI */}
       {showTemplateModal && (
-        <div className="fixed inset-0 bg-[#405280]/60 backdrop-blur-sm flex items-center justify-center z-[100] p-4 transition-all duration-300 animate-in fade-in">
+        <div className="fixed inset-0 bg-[#405280]/60 backdrop-blur-sm flex items-center justify-center z-[100] p-4 transition duration-300 animate-in fade-in">
           <div className="bg-white rounded-[2rem] shadow-[0_30px_60px_rgba(0,0,0,0.25)] max-w-6xl w-full h-[85vh] overflow-hidden flex flex-col border border-white/20 animate-in zoom-in-95 duration-300">
             
             {/* Split View Layout */}
@@ -685,7 +687,7 @@ const BookletObituaryPage = () => {
                 <nav className="space-y-2 flex-1">
                   <button
                     onClick={() => setTemplateTab('admin')}
-                    className={`w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-bold transition-all ${
+                    className={`w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-bold transition ${
                       templateTab === 'admin'
                         ? 'bg-white text-[#4A90E2] shadow-sm ring-1 ring-slate-200'
                         : 'text-slate-500 hover:bg-slate-100'
@@ -700,7 +702,7 @@ const BookletObituaryPage = () => {
 
                   <button
                     onClick={() => setTemplateTab('local')}
-                    className={`w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-bold transition-all ${
+                    className={`w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-bold transition ${
                       templateTab === 'local'
                         ? 'bg-white text-[#425586] shadow-sm ring-1 ring-slate-200'
                         : 'text-slate-500 hover:bg-slate-100'
@@ -717,7 +719,7 @@ const BookletObituaryPage = () => {
                 <div className="pt-6 border-t border-slate-200">
                    <button
                     onClick={() => setShowTemplateModal(false)}
-                    className="w-full px-4 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl transition-all font-bold text-xs"
+                    className="w-full px-4 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl transition font-bold text-xs"
                   >
                     Close Studio
                   </button>
@@ -737,7 +739,7 @@ const BookletObituaryPage = () => {
 
                   <div className="flex items-center gap-4">
                     {/* Search Bar Placeholder */}
-                    <div className="hidden md:flex items-center bg-slate-100 rounded-xl px-4 py-2 w-64 border border-transparent focus-within:border-blue-200 focus-within:bg-white transition-all">
+                    <div className="hidden md:flex items-center bg-slate-100 rounded-xl px-4 py-2 w-64 border border-transparent focus-within:border-blue-200 focus-within:bg-white transition">
                       <svg className="w-4 h-4 text-slate-400 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                       </svg>
@@ -762,7 +764,7 @@ const BookletObituaryPage = () => {
                           toast.success('Design saved to library');
                         }
                       }}
-                      className="flex items-center gap-2 px-6 py-2.5 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-xl hover:shadow-lg hover:scale-[1.02] active:scale-95 transition-all text-sm font-bold"
+                      className="flex items-center gap-2 px-6 py-2.5 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-xl hover:shadow-lg hover:scale-[1.02] active:scale-95 transition text-sm font-bold"
                     >
                       <Plus className="w-4 h-4" />
                       Save Current
@@ -782,7 +784,7 @@ const BookletObituaryPage = () => {
                       <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
                         {adminTemplates.map((template) => (
                           <div key={template.id || template._id} className="group flex flex-col">
-                            <div className="relative aspect-[3/4] bg-slate-50 rounded-2xl border-2 border-slate-100 overflow-hidden group-hover:border-[#4A90E2] group-hover:shadow-[0_20px_40px_rgba(66,144,226,0.15)] transition-all duration-500 cursor-pointer">
+                            <div className="relative aspect-[3/4] bg-slate-50 rounded-2xl border-2 border-slate-100 overflow-hidden group-hover:border-[#4A90E2] group-hover:shadow-[0_20px_40px_rgba(66,144,226,0.15)] transition duration-500 cursor-pointer">
                               {template.previewImage ? (
                                 <img src={template.previewImage} alt={template.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
                               ) : (
@@ -796,7 +798,7 @@ const BookletObituaryPage = () => {
                               <div className="absolute inset-0 bg-black/60 backdrop-blur-[2px] opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center p-4">
                                 <button
                                   onClick={() => applyTemplate(template)}
-                                  className="w-full py-3 bg-white text-[#425586] rounded-xl font-bold text-sm shadow-xl hover:bg-[#4A90E2] hover:text-white transition-all transform translate-y-4 group-hover:translate-y-0 duration-300"
+                                  className="w-full py-3 bg-white text-[#425586] rounded-xl font-bold text-sm shadow-xl hover:bg-[#4A90E2] hover:text-white transition transform translate-y-4 group-hover:translate-y-0 duration-300"
                                 >
                                   Use Layout
                                 </button>
@@ -821,7 +823,7 @@ const BookletObituaryPage = () => {
                       <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
                         {templates.map((template) => (
                           <div key={template.id} className="group flex flex-col">
-                            <div className="relative aspect-[3/4] bg-slate-50 rounded-2xl border-2 border-slate-100 overflow-hidden group-hover:border-[#425586] group-hover:shadow-[0_20px_40px_rgba(66,85,134,0.15)] transition-all duration-500 cursor-pointer">
+                            <div className="relative aspect-[3/4] bg-slate-50 rounded-2xl border-2 border-slate-100 overflow-hidden group-hover:border-[#425586] group-hover:shadow-[0_20px_40px_rgba(66,85,134,0.15)] transition duration-500 cursor-pointer">
                               <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
                                 <BookOpen className="w-10 h-10 text-[#425586]/20 mb-3" />
                                 <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest leading-tight">Your Work</span>
@@ -831,7 +833,7 @@ const BookletObituaryPage = () => {
                               <div className="absolute inset-0 bg-[#425586]/80 backdrop-blur-[2px] opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col items-center justify-center gap-3 p-6">
                                 <button
                                   onClick={() => applyTemplate(template, true)}
-                                  className="w-full py-3 bg-white text-[#425586] rounded-xl font-bold text-sm shadow-xl hover:bg-[#4A90E2] hover:text-white transition-all"
+                                  className="w-full py-3 bg-white text-[#425586] rounded-xl font-bold text-sm shadow-xl hover:bg-[#4A90E2] hover:text-white transition"
                                 >
                                   Open Design
                                 </button>

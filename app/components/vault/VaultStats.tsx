@@ -64,7 +64,7 @@ export default function VaultStats({ stats }: VaultStatsProps) {
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ delay: 0.3 + index * 0.1 }}
-              className="bg-white rounded-xl px-2 py-2 sm:px-3 sm:py-2.5 md:px-4 md:py-3 shadow-sm border border-gray-200 hover:shadow-md transition-all duration-300"
+              className="bg-white rounded-xl px-2 py-2 sm:px-3 sm:py-2.5 md:px-4 md:py-3 shadow-sm border border-gray-200 hover:shadow-md transition duration-300"
             >
               <div className="flex flex-col items-start justify-start text-left w-full">
                 {/* Icon and count horizontal */}

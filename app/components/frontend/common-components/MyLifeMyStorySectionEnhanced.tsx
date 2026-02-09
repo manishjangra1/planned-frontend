@@ -186,7 +186,7 @@ export default function MyLifeMyStorySectionEnhanced({ data, useEnhancedDesign =
             {/* CTA Button */}
             <a
               href="/signup"
-              className="group inline-flex items-center gap-2 px-5 py-2 bg-[#425586] text-white font-semibold text-sm rounded-full shadow-lg hover:shadow-xl hover:bg-[#334466] transform hover:-translate-y-0.5 transition-all duration-300"
+              className="group inline-flex items-center gap-2 px-5 py-2 bg-[#425586] text-white font-semibold text-sm rounded-full shadow-lg hover:shadow-xl hover:bg-[#334466] transform hover:-translate-y-0.5 transition duration-300"
             >
               <span>{data?.btn || 'Start Your Journey'}</span>
               <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
@@ -221,7 +221,7 @@ export default function MyLifeMyStorySectionEnhanced({ data, useEnhancedDesign =
                   return (
                     <div
                       key={index}
-                      className={`group relative transition-all duration-500 ${isActive ? 'scale-105 z-10' : 'scale-100'
+                      className={`group relative transition duration-500 ${isActive ? 'scale-105 z-10' : 'scale-100'
                         }`}
                       onMouseEnter={() => setHoveredCard(index)}
                       onMouseLeave={() => setHoveredCard(null)}
@@ -229,7 +229,7 @@ export default function MyLifeMyStorySectionEnhanced({ data, useEnhancedDesign =
                     >
                       <div className={`
                         relative h-full p-4 bg-white rounded-2xl cursor-pointer
-                        transition-all duration-300 border-2
+                        transition duration-300 border-2
                         ${isActive
                           ? 'shadow-2xl border-blue-200'
                           : 'shadow-lg border-transparent hover:shadow-xl hover:border-gray-100'
@@ -249,7 +249,7 @@ export default function MyLifeMyStorySectionEnhanced({ data, useEnhancedDesign =
                         {/* Content */}
                         <div className="relative">
                           {/* Icon */}
-                          <div className={`mb-4 inline-block p-3 rounded-xl transition-all duration-300 ${isActive || hoveredCard === index
+                          <div className={`mb-4 inline-block p-3 rounded-xl transition duration-300 ${isActive || hoveredCard === index
                               ? `bg-gradient-to-br ${service.gradient} bg-opacity-10`
                               : 'bg-gray-50'
                             }`}>
@@ -258,7 +258,7 @@ export default function MyLifeMyStorySectionEnhanced({ data, useEnhancedDesign =
                               alt={service.title}
                               width={isActive ? 45 : 40}
                               height={isActive ? 45 : 40}
-                              className="transition-all duration-300"
+                              className="transition duration-300"
                               unoptimized
                             />
                           </div>
@@ -270,7 +270,7 @@ export default function MyLifeMyStorySectionEnhanced({ data, useEnhancedDesign =
                           </h4>
 
                           {/* Description */}
-                          <p className={`text-sm text-gray-600 transition-all duration-300 ${isActive ? 'opacity-100' : 'opacity-80'
+                          <p className={`text-sm text-gray-600 transition duration-300 ${isActive ? 'opacity-100' : 'opacity-80'
                             }`}>
                             {service.description}
                           </p>
@@ -287,7 +287,7 @@ export default function MyLifeMyStorySectionEnhanced({ data, useEnhancedDesign =
                   <button
                     key={index}
                     onClick={() => setActiveCard(index)}
-                    className={`h-2 rounded-full transition-all duration-300 ${index === activeCard
+                    className={`h-2 rounded-full transition duration-300 ${index === activeCard
                         ? 'w-8 bg-[#425586]'
                         : 'w-2 bg-gray-300 hover:bg-gray-400'
                       }`}

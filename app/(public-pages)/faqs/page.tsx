@@ -1,50 +1,25 @@
-"use client";
-
-import React, { useEffect, useState } from "react";
 import Nav from "../../components/frontend/common-components/headerEnhanced";
 import HeroBanner from "../../components/frontend/common-components/HeroBanner";
 import Footer from "../../components/frontend/common-components/FooterEnhanced";
 import ClientStories from "@/app/components/frontend/common-components/ClientStories";
 import FAQsEnhanced from "@/app/components/frontend/common-components/FAQsEnhanced";
-import { Loader2 } from "lucide-react";
-import { toast } from "sonner";
-import appServiceInstance from "@/app/services/AppServices";
 
+async function getPageData() {
+  try {
+    const res = await fetch(
+      `${process.env.NEXT_PUBLIC_API_URL}/pages/public/faq`,
+      { next: { revalidate: 300 } }
+    );
+    if (!res.ok) return {};
+    const json = await res.json();
+    return json?.data?.page?.content || {};
+  } catch {
+    return {};
+  }
+}
 
-const Page = () => {
-  const [loading, setLoading] = useState(false);
-  const [pageData, setPageData] = useState<any>({});
-
-  const getContentData = async () => {
-    try {
-      // Don't set loading to true - let page render immediately
-      const response = await appServiceInstance.getContentDataBySlug("faq");
-      if (response.status === 200) {
-        const fetchedContent = response.data?.data?.page?.content || {};
-        setPageData(fetchedContent);
-      } else {
-        toast.error("Failed to fetch content");
-      }
-    } catch (err: any) {
-      console.error(err.message || "Something went wrong");
-      toast.error("Error fetching page content.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    getContentData();
-  }, []);
-
-  // Don't block page render with loading screen
-  // if (loading) {
-  //   return (
-  //     <div className="flex justify-center items-center h-screen">
-  //       <Loader2 color="blue" size={50} className="animate-spin text-gray-500" />
-  //     </div>
-  //   );
-  // }
+export default async function Page() {
+  const pageData = await getPageData();
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-white to-gray-50/30">
@@ -59,13 +34,10 @@ const Page = () => {
 
       <FAQsEnhanced data={pageData} />
 
-      {/* <LeagacyPlans /> */}
       <div className="pb-16 md:pb-20">
         <ClientStories />
       </div>
       <Footer />
     </div>
   );
-};
-
-export default Page;
+}

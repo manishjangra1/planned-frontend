@@ -88,7 +88,7 @@ const AudioCapture = ({ setOpenCaptureType, setCapturedFile }: CaptureMediaTypes
             <div className=" bg-gray-100 border-white/20  rounded-2xl">
                 <div className="p-6">
                     <div className="flex flex-col items-center justify-center w-full h-[280px] md:h-[300px] space-y-6">
-                        <div className={`md:w-32 md:h-32 w-[80px] h-[80px] rounded-full flex items-center justify-center transition-all duration-300 ${isRecording
+                        <div className={`md:w-32 md:h-32 w-[80px] h-[80px] rounded-full flex items-center justify-center transition duration-300 ${isRecording
                             ? 'bg-red-500 animate-pulse shadow-lg shadow-red-500/50'
                             : 'bg-gray-600'
                             }`}>

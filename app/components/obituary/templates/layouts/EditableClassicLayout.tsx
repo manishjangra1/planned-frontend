@@ -968,7 +968,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                                         {onRemoveEvent && !readOnly && (
                                           <button
                                             onClick={() => onRemoveEvent(index)}
-                                            className="absolute top-1 right-1 w-6 h-6 flex items-center justify-center text-red-400 hover:text-red-600 rounded transition-all duration-200 z-10 opacity-0 group-hover:opacity-100"
+                                            className="absolute top-1 right-1 w-6 h-6 flex items-center justify-center text-red-400 hover:text-red-600 rounded transition duration-200 z-10 opacity-0 group-hover:opacity-100"
                                             style={{
                                               backgroundColor: 'transparent',
                                               border: 'none',
@@ -1018,7 +1018,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                           {onAddEvent && !readOnly && (
                             <button
                               onClick={onAddEvent}
-                              className="mt-2 flex items-center justify-center gap-1.5 rounded transition-all duration-200 w-full py-1"
+                              className="mt-2 flex items-center justify-center gap-1.5 rounded transition duration-200 w-full py-1"
                               style={{
                                 backgroundColor: 'transparent',
                                 border: 'none',
@@ -1095,7 +1095,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                                         {onRemovePallbearer && !readOnly && (content.page1.section2.pallbearers?.length || 0) > 1 && (
                                           <button
                                             onClick={() => onRemovePallbearer(index)}
-                                            className="w-6 h-6 flex items-center justify-center text-red-400 hover:text-red-600 rounded transition-all duration-200 flex-shrink-0 opacity-0 group-hover:opacity-100"
+                                            className="w-6 h-6 flex items-center justify-center text-red-400 hover:text-red-600 rounded transition duration-200 flex-shrink-0 opacity-0 group-hover:opacity-100"
                                             style={{
                                               backgroundColor: 'transparent',
                                               border: 'none',
@@ -1140,7 +1140,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                           {onAddPallbearer && !readOnly && (
                             <button
                               onClick={onAddPallbearer}
-                              className="mt-2 flex items-center justify-center gap-1.5 rounded transition-all duration-200 w-full py-1"
+                              className="mt-2 flex items-center justify-center gap-1.5 rounded transition duration-200 w-full py-1"
                               style={{
                                 backgroundColor: 'transparent',
                                 border: 'none',

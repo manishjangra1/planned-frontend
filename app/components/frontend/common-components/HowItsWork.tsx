@@ -54,8 +54,8 @@ const HowItsWork = ({ data }: any) => {
 
                      {(data?.section3?.items || []).slice(0, 1).map((item:any, idx:number) => (
                         <div key={item.title + idx}
-                           className="bg-[#929aab] rounded-xl lg:p-6 p-4 shadow-lg hover:scale-[1.01] transition-all duration-500 ease">
-                           <div className="relative xl:h-[700px] md:h-[500px] h-[350px] w-full mb-3 transition-all duration-500 ease group">
+                           className="bg-[#929aab] rounded-xl lg:p-6 p-4 shadow-lg hover:scale-[1.01] transition duration-500 ease">
+                           <div className="relative xl:h-[700px] md:h-[500px] h-[350px] w-full mb-3 transition duration-500 ease group">
                               {/* FIX 2: Use Next.js Image with fill prop */}
                               <Image
                                  src={item.imageUrl || "/img/gallery-13.png"}
@@ -79,7 +79,7 @@ const HowItsWork = ({ data }: any) => {
                      {(data?.section3?.items || []).slice(1).map((item:any, idx:number) => (
                         <div
                            key={item.title + idx}
-                           className="bg-[#929aab] rounded-xl lg:p-6 p-4 shadow-lg hover:scale-[1.01] transition-all"
+                           className="bg-[#929aab] rounded-xl lg:p-6 p-4 shadow-lg hover:scale-[1.01] transition"
                         >
                            <div className="relative xl:h-[340px] md:h-[241px] h-[350px] mb-3 w-full">
                               {/* FIX 3: Use Next.js Image with fill prop for other items */}

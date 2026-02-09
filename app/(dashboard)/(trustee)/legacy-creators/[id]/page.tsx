@@ -32,8 +32,7 @@ import AlertDialog from "@/app/components/popups/AlertDialog";
 import ProfilePublicationCard from "@/app/components/shared/ProfilePublicationCard";
 import CreatorProfileCard from "@/app/components/shared/CreatorProfileCard";
 import Link from "next/link";
-import { useAppSelector } from "@/app/store/hooks";
-import { getUserInfoData } from "@/app/store/reducers/life.selector";
+// Removed unused getUserInfoData import to prevent unnecessary re-renders
 // Types
 interface Media {
   _id: string;
@@ -75,7 +74,7 @@ const CreatorDetailPage = () => {
   const router = useRouter();
   const params = useParams();
   const { hasAccess, isValidating } = useTrustedContactAccess();
-  const userInfo = useAppSelector(getUserInfoData);
+  // Removed unused userInfo selector to prevent unnecessary re-renders
   const [allMedia, setAllMedia] = useState<Media[]>([]);
   const [creator, setCreator] = useState<Creator | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -524,7 +523,7 @@ const CreatorDetailPage = () => {
   const renderMediaItem = (item: Media) => (
     <div key={item._id} className="group relative z-10">
       <div
-        className={`bg-white rounded-lg sm:rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 cursor-pointer overflow-hidden transform hover:scale-105 ${selectedFileId === item._id
+        className={`bg-white rounded-lg sm:rounded-xl shadow-lg hover:shadow-xl transition duration-300 cursor-pointer overflow-hidden transform hover:scale-105 ${selectedFileId === item._id
           ? "border-2 border-[#425586] bg-gradient-to-br from-[#425586]/5 to-[#7B68EE]/5"
           : "border-2 border-gray-200 hover:border-gray-300"
           }`}
@@ -631,7 +630,7 @@ const CreatorDetailPage = () => {
               }}
             />
             <button
-              className="px-4 sm:px-5 py-2 sm:py-2.5 rounded-lg sm:rounded-xl bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white hover:shadow-lg disabled:opacity-50 transition-all font-medium text-sm sm:text-base w-full sm:w-auto"
+              className="px-4 sm:px-5 py-2 sm:py-2.5 rounded-lg sm:rounded-xl bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white hover:shadow-lg disabled:opacity-50 transition font-medium text-sm sm:text-base w-full sm:w-auto"
               disabled={
                 !certificateTitle || !certificateFile || allLoading.uploadLoading
               }
@@ -664,13 +663,13 @@ const CreatorDetailPage = () => {
         )}
         <div className="flex flex-col sm:flex-row justify-end gap-3 sm:gap-4">
           <button
-            className="px-4 sm:px-6 py-2.5 sm:py-3 rounded-lg sm:rounded-xl bg-gray-100 hover:bg-gray-200 font-semibold transition-all text-sm sm:text-base w-full sm:w-auto"
+            className="px-4 sm:px-6 py-2.5 sm:py-3 rounded-lg sm:rounded-xl bg-gray-100 hover:bg-gray-200 font-semibold transition text-sm sm:text-base w-full sm:w-auto"
             onClick={() => setIsModalOpen(false)}
           >
             Cancel
           </button>
           <button
-            className="px-4 sm:px-6 py-2.5 sm:py-3 rounded-lg sm:rounded-xl bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white hover:shadow-lg transition-all disabled:opacity-50 font-semibold text-sm sm:text-base w-full sm:w-auto"
+            className="px-4 sm:px-6 py-2.5 sm:py-3 rounded-lg sm:rounded-xl bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white hover:shadow-lg transition disabled:opacity-50 font-semibold text-sm sm:text-base w-full sm:w-auto"
             disabled={!selectedFileId}
             onClick={() => setIsModalOpen(false)}
           >
@@ -764,7 +763,7 @@ const CreatorDetailPage = () => {
             <p className="text-sm font-medium text-gray-700 mb-1">View Uploaded Certificate</p>
             <button
               onClick={() => window.open(creator?.deathCertificateMediaId?.downloadUrl, '_blank')}
-              className="flex items-center gap-2 text-sm text-blue-600 hover:underline hover:text-blue-800 transition-all"
+              className="flex items-center gap-2 text-sm text-blue-600 hover:underline hover:text-blue-800 transition"
             >
               <Upload className="w-4 h-4" />
               <span>Open Certificate</span>
@@ -820,7 +819,7 @@ const CreatorDetailPage = () => {
           <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 items-start sm:items-center justify-between w-full">
             {breadcrumbs}
             <button
-              className="group flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-lg sm:rounded-xl font-semibold hover:shadow-xl transition-all duration-300 transform hover:scale-105 w-full sm:w-auto"
+              className="group flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-lg sm:rounded-xl font-semibold hover:shadow-xl transition duration-300 transform hover:scale-105 w-full sm:w-auto"
               onClick={() => setOpen(true)}
             >
               <Edit3 className="w-4 h-4" />
@@ -837,7 +836,7 @@ const CreatorDetailPage = () => {
               className={`fixed right-0 top-0 z-50 h-full bg-white shadow-2xl w-full sm:max-w-[450px] transition-transform duration-300 ease-in-out ${open ? "translate-x-0" : "translate-x-full"}`}
             >
               <button
-                className="absolute right-3 sm:right-4 top-3 sm:top-4 rounded-full w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-r from-gray-100 to-gray-200 hover:from-gray-200 hover:to-gray-300 transition-all flex justify-center items-center group"
+                className="absolute right-3 sm:right-4 top-3 sm:top-4 rounded-full w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-r from-gray-100 to-gray-200 hover:from-gray-200 hover:to-gray-300 transition flex justify-center items-center group"
                 onClick={() => setOpen(false)}
               >
                 <X className="w-4 h-4 sm:w-5 sm:h-5 text-gray-700 group-hover:rotate-90 transition-transform" />

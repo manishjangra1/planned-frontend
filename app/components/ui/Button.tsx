@@ -37,7 +37,7 @@ const Button: React.FC<ButtonProps> = ({
   ...props
 }) => {
   const combinedClasses = `
-     items-center justify-center cursor-pointer flex font-medium rounded-xl transition-all duration-300
+     items-center justify-center cursor-pointer flex font-medium rounded-xl transition duration-300
     focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500
     ${buttonVariants[variant]}
     ${buttonSizes[size]}

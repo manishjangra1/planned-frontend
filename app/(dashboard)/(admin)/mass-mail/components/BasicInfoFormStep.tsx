@@ -28,7 +28,7 @@ const BasicInfoFormStep: React.FC<BasicInfoFormStepProps> = ({
             placeholder="Enter campaign name"
             className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md 
                      focus:outline-none focus:ring-2 focus:ring-[#425586]/20 
-                     focus:border-[#425586] transition-all
+                     focus:border-[#425586] transition
                      placeholder:text-gray-400 bg-white hover:border-gray-400"
           />
         </div>
@@ -49,7 +49,7 @@ const BasicInfoFormStep: React.FC<BasicInfoFormStepProps> = ({
             rows={3}
             className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md 
                      focus:outline-none focus:ring-2 focus:ring-[#425586]/20 
-                     focus:border-[#425586] transition-all resize-none
+                     focus:border-[#425586] transition resize-none
                      placeholder:text-gray-400 bg-white hover:border-gray-400"
           />
         </div>

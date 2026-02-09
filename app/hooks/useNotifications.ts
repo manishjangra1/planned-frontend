@@ -2,14 +2,14 @@ import { useEffect, useState, useCallback, useRef } from 'react';
 import { io, Socket } from 'socket.io-client';
 import AppService from '../services/AppServices';
 import { useAppSelector } from '../store/hooks';
-import { getUserInfoData } from '../store/reducers/life.selector';
+import { getUserId } from '../store/reducers/life.selector';
 import { toast } from 'sonner';
 
 export const useNotifications = () => {
     const [notifications, setNotifications] = useState<any[]>([]);
     const [unreadCount, setUnreadCount] = useState(0);
     const [socket, setSocket] = useState<Socket | null>(null);
-    const userData = useAppSelector(getUserInfoData) as any;
+    const userId = useAppSelector(getUserId);
     const initialized = useRef(false);
 
     const fetchNotifications = useCallback(async () => {
@@ -27,7 +27,7 @@ export const useNotifications = () => {
     }, []);
 
     useEffect(() => {
-        if (userData?.id && !initialized.current) {
+        if (userId && !initialized.current) {
             initialized.current = true;
             fetchNotifications();
 
@@ -39,7 +39,7 @@ export const useNotifications = () => {
 
             newSocket.on('connect', () => {
                 console.log('Socket connected');
-                newSocket.emit('join', userData.id);
+                newSocket.emit('join', userId);
             });
 
             newSocket.on('notification', (notification) => {
@@ -61,7 +61,7 @@ export const useNotifications = () => {
                 initialized.current = false;
             };
         }
-    }, [userData?.id, fetchNotifications]);
+    }, [userId, fetchNotifications]);
 
     const markAsRead = async (id: string) => {
         try {

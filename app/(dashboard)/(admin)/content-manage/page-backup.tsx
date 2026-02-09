@@ -113,7 +113,7 @@ const ContentManagerPage = () => {
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
                 className={`
-                  flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-medium whitespace-nowrap transition-all
+                  flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-medium whitespace-nowrap transition
                   ${isActive 
                     ? tab.color + ' text-white' 
                     : 'bg-gray-100 hover:bg-gray-200 text-gray-600'

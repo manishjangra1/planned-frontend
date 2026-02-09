@@ -171,7 +171,7 @@ const AboutSectionEnhanced = ({ data, section4 }: any) => {
       <div 
         ref={(el) => { sectionRefs.current['hero'] = el; }}
         id="hero"
-        className={`py-20 px-[20px] md:px-[30px] max-w-[1400px] mx-auto transition-all duration-1000 ${
+        className={`py-20 px-[20px] md:px-[30px] max-w-[1400px] mx-auto transition duration-1000 ${
           visibleSections.has('hero') ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
         }`}
       >
@@ -198,7 +198,7 @@ const AboutSectionEnhanced = ({ data, section4 }: any) => {
           {missionValues.map((item, index) => (
             <div
               key={index}
-              className="group relative bg-white rounded-2xl p-8 shadow-lg hover:shadow-2xl transition-all duration-500 overflow-hidden"
+              className="group relative bg-white rounded-2xl p-8 shadow-lg hover:shadow-2xl transition duration-500 overflow-hidden"
             >
               <div className={`absolute inset-0 bg-gradient-to-br ${item.gradient} opacity-0 group-hover:opacity-5 transition-opacity duration-500`} />
               <div className="relative z-10">
@@ -219,7 +219,7 @@ const AboutSectionEnhanced = ({ data, section4 }: any) => {
             {leftFeatures.map((feature, i) => (
               <div
                 key={i}
-                className={`group flex items-start gap-4 p-4 rounded-xl transition-all duration-300 cursor-pointer ${
+                className={`group flex items-start gap-4 p-4 rounded-xl transition duration-300 cursor-pointer ${
                   activeFeature === i ? 'bg-gradient-to-r ' + feature.color + ' bg-opacity-10 scale-105' : 'hover:bg-gray-50'
                 }`}
                 onMouseEnter={() => setActiveFeature(i)}
@@ -249,7 +249,7 @@ const AboutSectionEnhanced = ({ data, section4 }: any) => {
                 className="rounded-2xl object-cover w-full h-full group-hover:scale-105 transition-transform duration-700"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-              <div className="absolute bottom-8 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-all duration-500 translate-y-4 group-hover:translate-y-0">
+              <div className="absolute bottom-8 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition duration-500 translate-y-4 group-hover:translate-y-0">
                 <button className="flex items-center gap-2 px-6 py-3 bg-white/95 backdrop-blur rounded-full font-semibold text-[#425586] hover:bg-white transition-colors duration-300">
                   <Play className="w-5 h-5" />
                   Watch Our Story
@@ -263,7 +263,7 @@ const AboutSectionEnhanced = ({ data, section4 }: any) => {
             {rightFeatures.map((feature, i) => (
               <div
                 key={i}
-                className={`group flex items-start gap-4 p-4 rounded-xl transition-all duration-300 cursor-pointer ${
+                className={`group flex items-start gap-4 p-4 rounded-xl transition duration-300 cursor-pointer ${
                   activeFeature === i + 3 ? 'bg-gradient-to-r ' + feature.color + ' bg-opacity-10 scale-105' : 'hover:bg-gray-50'
                 }`}
                 onMouseEnter={() => setActiveFeature(i + 3)}
@@ -290,7 +290,7 @@ const AboutSectionEnhanced = ({ data, section4 }: any) => {
       <div 
         ref={(el) => { sectionRefs.current['stats'] = el; }}
         id="stats"
-        className={`py-16 bg-gradient-to-r from-[#425586] to-[#7B68EE] transition-all duration-1000 ${
+        className={`py-16 bg-gradient-to-r from-[#425586] to-[#7B68EE] transition duration-1000 ${
           visibleSections.has('stats') ? 'opacity-100' : 'opacity-0'
         }`}
       >
@@ -320,7 +320,7 @@ const AboutSectionEnhanced = ({ data, section4 }: any) => {
       <div 
         ref={(el) => { sectionRefs.current['timeline'] = el; }}
         id="timeline"
-        className={`py-20 px-[20px] md:px-[30px] max-w-[1200px] mx-auto transition-all duration-1000 ${
+        className={`py-20 px-[20px] md:px-[30px] max-w-[1200px] mx-auto transition duration-1000 ${
           visibleSections.has('timeline') ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
         }`}
       >
@@ -330,7 +330,7 @@ const AboutSectionEnhanced = ({ data, section4 }: any) => {
           {/* Timeline Line */}
           <div className="absolute left-1/2 transform -translate-x-1/2 w-1 h-full bg-gray-200 hidden md:block" />
           <div 
-            className="absolute left-1/2 transform -translate-x-1/2 w-1 bg-gradient-to-b from-blue-500 to-purple-500 hidden md:block transition-all duration-1000"
+            className="absolute left-1/2 transform -translate-x-1/2 w-1 bg-gradient-to-b from-blue-500 to-purple-500 hidden md:block transition duration-1000"
             style={{ height: `${(currentYear + 1) * 25}%` }}
           />
           
@@ -341,7 +341,7 @@ const AboutSectionEnhanced = ({ data, section4 }: any) => {
                 key={index}
                 className={`flex flex-col md:flex-row items-center gap-8 ${
                   index % 2 === 0 ? 'md:flex-row-reverse' : ''
-                } transition-all duration-700 ${
+                } transition duration-700 ${
                   currentYear >= index ? 'opacity-100 translate-x-0' : 'opacity-0 ' + (index % 2 === 0 ? 'translate-x-10' : '-translate-x-10')
                 }`}
               >
@@ -358,7 +358,7 @@ const AboutSectionEnhanced = ({ data, section4 }: any) => {
                 </div>
                 
                 <div className="relative z-10">
-                  <div className={`w-12 h-12 rounded-full border-4 border-white shadow-lg flex items-center justify-center transition-all duration-500 ${
+                  <div className={`w-12 h-12 rounded-full border-4 border-white shadow-lg flex items-center justify-center transition duration-500 ${
                     currentYear >= index 
                       ? 'bg-gradient-to-r from-blue-500 to-purple-500 scale-110' 
                       : 'bg-gray-300'
@@ -384,7 +384,7 @@ const AboutSectionEnhanced = ({ data, section4 }: any) => {
               {section4.data.map((item: any, i: number) => (
                 <div
                   key={i}
-                  className="group bg-white rounded-xl p-6 shadow-md hover:shadow-xl transition-all duration-300 text-center"
+                  className="group bg-white rounded-xl p-6 shadow-md hover:shadow-xl transition duration-300 text-center"
                 >
                   <p className="text-[#425586] font-bold text-[28px] md:text-[36px] mb-2 group-hover:scale-110 transition-transform duration-300">
                     {item.title}
@@ -410,7 +410,7 @@ const AboutSectionEnhanced = ({ data, section4 }: any) => {
                 Start Your Story <ChevronRight className="w-5 h-5" />
               </button>
               </Link>
-              {/* <button className="px-8 py-4 bg-white/20 backdrop-blur text-white rounded-full font-bold border-2 border-white/50 hover:bg-white/30 transition-all duration-300">
+              {/* <button className="px-8 py-4 bg-white/20 backdrop-blur text-white rounded-full font-bold border-2 border-white/50 hover:bg-white/30 transition duration-300">
                 Learn More
               </button> */}
             </div>

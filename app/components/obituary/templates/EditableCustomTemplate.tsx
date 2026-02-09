@@ -505,7 +505,7 @@ const renderEditableElement = (
             backgroundColor: finalStyles.backgroundColor,
             boxShadow: props.activeField === fieldPath ? '0 0 0 2px #3b82f6, 0 10px 15px -3px rgba(0, 0, 0, 0.1)' : finalStyles.boxShadow,
           }}
-          className={`w-full h-full overflow-hidden whitespace-pre-wrap flex flex-col justify-center outline-none transition-all rounded ${props.activeField === fieldPath ? 'z-50' : ''}`}
+          className={`w-full h-full overflow-hidden whitespace-pre-wrap flex flex-col justify-center outline-none transition rounded ${props.activeField === fieldPath ? 'z-50' : ''}`}
         />
         
         {/* Delete button on hover or focus */}
@@ -515,7 +515,7 @@ const renderEditableElement = (
               e.stopPropagation();
               props.onDeleteElement?.(panelKey, element.id);
             }}
-            className={`absolute -top-10 right-0 bg-red-500 text-white p-2 rounded-full shadow-lg hover:bg-red-600 transition-all z-[1001]
+            className={`absolute -top-10 right-0 bg-red-500 text-white p-2 rounded-full shadow-lg hover:bg-red-600 transition z-[1001]
               ${isFocused ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}
             `}
             title="Delete this element"
@@ -559,7 +559,7 @@ const renderEditableElement = (
       <div
         key={element.id}
         style={elementStyle}
-        className={`group transition-all h-full w-full ${isGraphic ? '' : 'cursor-pointer'} ${!isGraphic && isDragging ? 'ring-4 ring-blue-400 ring-offset-2 scale-[1.02]' : ''}`}
+        className={`group transition h-full w-full ${isGraphic ? '' : 'cursor-pointer'} ${!isGraphic && isDragging ? 'ring-4 ring-blue-400 ring-offset-2 scale-[1.02]' : ''}`}
         onClick={(e) => {
           e.stopPropagation(); // Prevent ensuring parent click
           props.onFieldFocus?.(fieldPath); // Select the field
@@ -625,7 +625,7 @@ const renderEditableElement = (
           </div>
         ) : (
           <div
-            className={`w-full h-full border-2 border-dashed rounded flex flex-col items-center justify-center transition-all ${isDragging ? 'border-blue-500 bg-blue-50' : 'border-gray-300 bg-gray-50 hover:border-blue-400 hover:bg-white'}`}
+            className={`w-full h-full border-2 border-dashed rounded flex flex-col items-center justify-center transition ${isDragging ? 'border-blue-500 bg-blue-50' : 'border-gray-300 bg-gray-50 hover:border-blue-400 hover:bg-white'}`}
             style={{
               border: elementStyles.border || (isGraphic ? 'none' : '2px dashed #D1D5DB'),
               backgroundColor: elementStyles.backgroundColor || (isGraphic ? 'transparent' : '#F3F4F6'),
@@ -663,7 +663,7 @@ const renderEditableElement = (
               e.stopPropagation();
               props.onDeleteElement?.(panelKey, element.id);
             }}
-            className={`absolute -top-10 right-0 bg-red-500 text-white p-2 rounded-full shadow-lg hover:bg-red-600 transition-all z-[1001]
+            className={`absolute -top-10 right-0 bg-red-500 text-white p-2 rounded-full shadow-lg hover:bg-red-600 transition z-[1001]
               ${isFocused ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}
             `}
             title="Delete this element"
@@ -696,7 +696,7 @@ const renderEditableElement = (
             maskImage: elementStyles.maskImage,
             WebkitMaskImage: elementStyles.WebkitMaskImage,
           }}
-          className={`w-full h-full transition-all ${isFocused ? 'ring-2 ring-blue-500' : 'hover:ring-1 hover:ring-blue-300'}`}
+          className={`w-full h-full transition ${isFocused ? 'ring-2 ring-blue-500' : 'hover:ring-1 hover:ring-blue-300'}`}
         />
         
         {/* Delete button on hover or focus */}
@@ -706,7 +706,7 @@ const renderEditableElement = (
               e.stopPropagation();
               props.onDeleteElement?.(panelKey, element.id);
             }}
-            className={`absolute -top-10 right-0 bg-red-500 text-white p-2 rounded-full shadow-lg hover:bg-red-600 transition-all z-[1001]
+            className={`absolute -top-10 right-0 bg-red-500 text-white p-2 rounded-full shadow-lg hover:bg-red-600 transition z-[1001]
               ${isFocused ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}
             `}
             title="Delete this element"
@@ -734,7 +734,7 @@ const renderEditableElement = (
             height: '2px',
             backgroundColor: elementStyles.backgroundColor || template.colorScheme.accent || '#E5E7EB',
           }}
-          className={`w-full transition-all ${isFocused ? 'ring-2 ring-blue-500' : 'hover:ring-1 hover:ring-blue-300'}`}
+          className={`w-full transition ${isFocused ? 'ring-2 ring-blue-500' : 'hover:ring-1 hover:ring-blue-300'}`}
         />
 
         {/* Delete button on hover or focus */}
@@ -744,7 +744,7 @@ const renderEditableElement = (
               e.stopPropagation();
               props.onDeleteElement?.(panelKey, element.id);
             }}
-            className={`absolute -top-10 right-0 bg-red-500 text-white p-2 rounded-full shadow-lg hover:bg-red-600 transition-all z-[1001]
+            className={`absolute -top-10 right-0 bg-red-500 text-white p-2 rounded-full shadow-lg hover:bg-red-600 transition z-[1001]
               ${isFocused ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}
             `}
             title="Delete this element"

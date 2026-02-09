@@ -92,11 +92,11 @@ const NavEnhanced = ({ className = '', menuColorClass = '' }: NavProps) => {
       {/* Fixed Navigation - Absolutely positioned, no document flow */}
       <div
         ref={navRef}
-        className={`fixed w-full top-0 z-50 transition-all duration-500 ease-in-out ${className}`}
+        className={`fixed w-full top-0 z-50 transition duration-500 ease-in-out ${className}`}
         style={navStyle}
       >
         <div className="mx-auto w-full max-w-[1400px] px-[20px] md:px-[40px]">
-          <header className={`flex items-center justify-between transition-all duration-500 ease-out ${isScrolled ? 'py-1 md:py-1.5' : 'py-2 md:py-3'
+          <header className={`flex items-center justify-between transition duration-500 ease-out ${isScrolled ? 'py-1 md:py-1.5' : 'py-2 md:py-3'
             }`}>
             {/* Logo */}
             <div className="flex items-center">
@@ -110,10 +110,10 @@ const NavEnhanced = ({ className = '', menuColorClass = '' }: NavProps) => {
                     priority
                     placeholder="blur"
                     blurDataURL="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCdABmX/9k="
-                    className={`transition-all duration-300 ease-out filter drop-shadow-sm group-hover:drop-shadow-md group-hover:scale-110 ${isScrolled ? 'md:w-[50px] md:h-[50px] w-[40px] h-[40px]' : 'md:w-[70px] md:h-[70px] w-[55px] h-[55px]'
+                    className={`transition duration-300 ease-out filter drop-shadow-sm group-hover:drop-shadow-md group-hover:scale-110 ${isScrolled ? 'md:w-[50px] md:h-[50px] w-[40px] h-[40px]' : 'md:w-[70px] md:h-[70px] w-[55px] h-[55px]'
                       }`}
                   />
-                  <div className={`absolute inset-0 bg-gradient-to-r from-[#4A90E2]/30 to-[#7B68EE]/30 rounded-full blur-2xl transition-all duration-300 ${isScrolled ? 'opacity-0 scale-0' : 'opacity-0 group-hover:opacity-100 scale-100'
+                  <div className={`absolute inset-0 bg-gradient-to-r from-[#4A90E2]/30 to-[#7B68EE]/30 rounded-full blur-2xl transition duration-300 ${isScrolled ? 'opacity-0 scale-0' : 'opacity-0 group-hover:opacity-100 scale-100'
                     }`} />
                   <div className="absolute -inset-1 bg-gradient-to-r from-pink-500/20 to-blue-500/20 rounded-full blur-lg opacity-0 group-hover:opacity-60 transition-opacity duration-300" />
                 </div>
@@ -121,10 +121,10 @@ const NavEnhanced = ({ className = '', menuColorClass = '' }: NavProps) => {
             </div>
 
             {/* Desktop Navigation */}
-            <div className={`hidden xl:flex items-center transition-all duration-500 ease-in-out ${isScrolled ? 'gap-4' : 'gap-8'
+            <div className={`hidden xl:flex items-center transition duration-500 ease-in-out ${isScrolled ? 'gap-4' : 'gap-8'
               }`}>
               <nav>
-                <ul className={`flex justify-center items-center transition-all duration-500 ease-in-out ${isScrolled ? 'gap-2' : 'gap-6'
+                <ul className={`flex justify-center items-center transition duration-500 ease-in-out ${isScrolled ? 'gap-2' : 'gap-6'
                   }`}>
                   {navItems.map((item) => {
                     const isActive = pathname === item.href;
@@ -132,7 +132,7 @@ const NavEnhanced = ({ className = '', menuColorClass = '' }: NavProps) => {
                       <li key={item.label}>
                         <Link
                           href={item.href}
-                          className={`group relative px-3 py-2 font-custom-sans font-medium transition-all duration-400 ease-out rounded-xl overflow-hidden ${isScrolled
+                          className={`group relative px-3 py-2 font-custom-sans font-medium transition duration-400 ease-out rounded-xl overflow-hidden ${isScrolled
                             ? 'text-[12px]' + (isActive
                               ? ' text-[#425586] font-bold bg-gradient-to-br from-blue-50/90 via-purple-50/50 to-pink-50/30'
                               : ' text-gray-700 hover:text-[#425586] hover:bg-gradient-to-br hover:from-gray-50/80 hover:to-blue-50/40')
@@ -148,7 +148,7 @@ const NavEnhanced = ({ className = '', menuColorClass = '' }: NavProps) => {
                               <span className="absolute -inset-1 bg-gradient-to-r from-[#425586]/10 to-[#4A90E2]/10 rounded-xl blur-sm opacity-60" />
                             </>
                           )}
-                          <span className={`absolute bottom-0 left-3 right-3 h-[2px] bg-gradient-to-r from-[#425586] via-[#4A90E2] to-[#7B68EE] rounded-full transition-all duration-500 ${isActive ? 'opacity-100 scale-x-100' : 'opacity-0 scale-x-0 group-hover:opacity-70 group-hover:scale-x-100'
+                          <span className={`absolute bottom-0 left-3 right-3 h-[2px] bg-gradient-to-r from-[#425586] via-[#4A90E2] to-[#7B68EE] rounded-full transition duration-500 ${isActive ? 'opacity-100 scale-x-100' : 'opacity-0 scale-x-0 group-hover:opacity-70 group-hover:scale-x-100'
                             }`} />
                           <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700 -skew-x-12 translate-x-[-200%] group-hover:translate-x-[200%]" />
                         </Link>
@@ -159,12 +159,12 @@ const NavEnhanced = ({ className = '', menuColorClass = '' }: NavProps) => {
               </nav>
 
               {/* Auth Section */}
-              <div className={`flex items-center transition-all duration-500 ease-in-out ${isScrolled ? 'gap-2' : 'gap-4'
+              <div className={`flex items-center transition duration-500 ease-in-out ${isScrolled ? 'gap-2' : 'gap-4'
                 }`}>
                 {!mounted ? null : userInfo ? (
-                  <div className={`flex items-center transition-all duration-500 ease-in-out ${isScrolled ? 'gap-2' : 'gap-4'
+                  <div className={`flex items-center transition duration-500 ease-in-out ${isScrolled ? 'gap-2' : 'gap-4'
                     }`}>
-                    <div className={`flex items-center rounded-full transition-all duration-500 ease-in-out transform border ${isScrolled
+                    <div className={`flex items-center rounded-full transition duration-500 ease-in-out transform border ${isScrolled
                       ? 'gap-2 px-2 py-1 bg-gradient-to-r from-gray-50 to-gray-100 border-gray-200 scale-90'
                       : 'gap-2.5 px-3 py-1.5 bg-gradient-to-r from-gray-50 to-gray-100 border-gray-200 scale-100'
                       }`}>
@@ -174,14 +174,14 @@ const NavEnhanced = ({ className = '', menuColorClass = '' }: NavProps) => {
                         alt="User Avatar"
                         width={isScrolled ? 24 : 32}
                         height={isScrolled ? 24 : 32}
-                        className="rounded-full object-cover transition-all duration-500 ease-in-out ring-2 ring-[#425586]/20 shadow-sm"
+                        className="rounded-full object-cover transition duration-500 ease-in-out ring-2 ring-[#425586]/20 shadow-sm"
                       />
                       {!isScrolled && (
                         <div className="flex flex-col">
-                          <span className="font-semibold transition-all duration-500 ease-in-out leading-tight text-[13px] text-gray-800">
+                          <span className="font-semibold transition duration-500 ease-in-out leading-tight text-[13px] text-gray-800">
                             {userInfo.name}
                           </span>
-                          <span className="transition-all duration-500 ease-in-out text-[10px] text-gray-500 ">
+                          <span className="transition duration-500 ease-in-out text-[10px] text-gray-500 ">
                             {(typeof userInfo.role === 'string' ? userInfo.role : (userInfo.role as any)?.name || 'User').replace('_', ' ')}
                           </span>
                         </div>
@@ -189,30 +189,30 @@ const NavEnhanced = ({ className = '', menuColorClass = '' }: NavProps) => {
                     </div>
                     <button
                       onClick={handleNavigateDashboard}
-                      className={`group relative overflow-hidden rounded-full font-semibold text-white flex items-center gap-1.5 bg-gradient-to-r from-[#425586] via-[#4A90E2] to-[#7B68EE] hover:from-[#7B68EE] hover:via-[#4A90E2] hover:to-[#425586] hover:shadow-xl transform hover:scale-105 transition-all duration-400 ease-out ${isScrolled
+                      className={`group relative overflow-hidden rounded-full font-semibold text-white flex items-center gap-1.5 bg-gradient-to-r from-[#425586] via-[#4A90E2] to-[#7B68EE] hover:from-[#7B68EE] hover:via-[#4A90E2] hover:to-[#425586] hover:shadow-xl transform hover:scale-105 transition duration-400 ease-out ${isScrolled
                         ? 'px-3 py-1 text-[11px] shadow-md'
                         : 'px-4 py-1.5 text-[12px] shadow-lg'
                         }`}
                     >
                       <span className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/20 to-white/0 -skew-x-12 translate-x-[-200%] group-hover:translate-x-[200%] transition-transform duration-700" />
                       <span className="relative z-10">Dashboard</span>
-                      <ChevronRight size={isScrolled ? 10 : 12} className="relative z-10 transition-all duration-300 group-hover:translate-x-0.5" />
+                      <ChevronRight size={isScrolled ? 10 : 12} className="relative z-10 transition duration-300 group-hover:translate-x-0.5" />
                     </button>
                   </div>
                 ) : (
-                  <div className={`flex items-center transition-all duration-500 ease-in-out ${isScrolled ? 'gap-2' : 'gap-3'
+                  <div className={`flex items-center transition duration-500 ease-in-out ${isScrolled ? 'gap-2' : 'gap-3'
                     }`}>
                     <button
                       onClick={() => {
                         console.log('Login button clicked');
                         router.push('/login');
                       }}
-                      className={`rounded-full font-semibold inline-flex items-center gap-1.5 border-2 transition-all duration-300 hover:scale-105 shadow-sm hover:shadow-md cursor-pointer ${isScrolled
+                      className={`rounded-full font-semibold inline-flex items-center gap-1.5 border-2 transition duration-300 hover:scale-105 shadow-sm hover:shadow-md cursor-pointer ${isScrolled
                         ? 'px-3 py-1 text-[11px] border-gray-200 text-gray-700 hover:border-[#425586]/50 hover:text-[#425586]'
                         : 'px-4 py-1.5 text-[12px] border-gray-200 text-gray-700 hover:border-[#425586]/50 hover:text-[#425586]'
                         }`}
                     >
-                      <LogIn size={isScrolled ? 12 : 14} className="transition-all duration-300" />
+                      <LogIn size={isScrolled ? 12 : 14} className="transition duration-300" />
                       <span>Login</span>
                     </button>
                     <button
@@ -220,12 +220,12 @@ const NavEnhanced = ({ className = '', menuColorClass = '' }: NavProps) => {
                         console.log('Signup button clicked');
                         router.push('/signup');
                       }}
-                      className={`rounded-full font-bold text-white inline-flex items-center gap-1.5 bg-gradient-to-r from-[#425586] via-[#4A90E2] to-[#7B68EE] hover:from-[#7B68EE] hover:via-[#4A90E2] hover:to-[#425586] shadow-md hover:shadow-lg transition-all duration-300 hover:scale-105 cursor-pointer ${isScrolled
+                      className={`rounded-full font-bold text-white inline-flex items-center gap-1.5 bg-gradient-to-r from-[#425586] via-[#4A90E2] to-[#7B68EE] hover:from-[#7B68EE] hover:via-[#4A90E2] hover:to-[#425586] shadow-md hover:shadow-lg transition duration-300 hover:scale-105 cursor-pointer ${isScrolled
                         ? 'px-3 py-1 text-[11px]'
                         : 'px-4 py-1.5 text-[12px]'
                         }`}
                     >
-                      <User size={isScrolled ? 12 : 14} className="transition-all duration-300" />
+                      <User size={isScrolled ? 12 : 14} className="transition duration-300" />
                       <span>Sign Up</span>
                     </button>
                   </div>
@@ -237,10 +237,10 @@ const NavEnhanced = ({ className = '', menuColorClass = '' }: NavProps) => {
             <div className="xl:hidden">
               <button
                 onClick={toggleMenu}
-                className="p-2 rounded-lg transition-all duration-300 hover:bg-gray-100"
+                className="p-2 rounded-lg transition duration-300 hover:bg-gray-100"
               >
                 <svg
-                  className={`transition-all duration-300 ${isScrolled
+                  className={`transition duration-300 ${isScrolled
                     ? 'w-6 h-6 text-[#425586]'
                     : 'w-7 h-7 text-[#425586]'
                     }`}
@@ -303,7 +303,7 @@ const NavEnhanced = ({ className = '', menuColorClass = '' }: NavProps) => {
                       <Link
                         href={item.href}
                         onClick={toggleMenu}
-                        className={`block py-3 px-4 rounded-lg font-medium text-[16px] transition-all ${isActive
+                        className={`block py-3 px-4 rounded-lg font-medium text-[16px] transition ${isActive
                           ? 'bg-[#425586] text-white'
                           : 'text-[#0F1419] hover:bg-gray-50'
                           }`}
@@ -351,7 +351,7 @@ const NavEnhanced = ({ className = '', menuColorClass = '' }: NavProps) => {
                       router.push('/login');
                       toggleMenu();
                     }}
-                    className="w-full py-3 rounded-lg border-2 border-[#425586] text-[#425586] font-semibold hover:bg-[#425586] hover:text-white transition-all text-center cursor-pointer"
+                    className="w-full py-3 rounded-lg border-2 border-[#425586] text-[#425586] font-semibold hover:bg-[#425586] hover:text-white transition text-center cursor-pointer"
                   >
                     Login
                   </button>

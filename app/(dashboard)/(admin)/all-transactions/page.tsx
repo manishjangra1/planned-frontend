@@ -313,14 +313,14 @@ const AllTransactionsPage = () => {
                         <div className={`flex ${isMobile ? 'flex-col gap-2' : 'gap-3'}`}>
                             <button
                                 onClick={handleExportTransactions}
-                                className={`${isMobile ? 'px-4 py-2 text-sm' : 'px-4 py-2'} bg-white border border-[#425586]/20 text-[#425586] rounded-lg font-medium flex items-center gap-2 hover:bg-[#425586]/5 hover:border-[#425586]/40 transition-all duration-300 ${isMobile ? 'w-full justify-center' : ''}`}
+                                className={`${isMobile ? 'px-4 py-2 text-sm' : 'px-4 py-2'} bg-white border border-[#425586]/20 text-[#425586] rounded-lg font-medium flex items-center gap-2 hover:bg-[#425586]/5 hover:border-[#425586]/40 transition duration-300 ${isMobile ? 'w-full justify-center' : ''}`}
                             >
                                 <Download className={`${isMobile ? 'w-4 h-4' : 'w-4 h-4'}`} />
                                 Export
                             </button>
                             <button
                                 onClick={fetchAllTransactions}
-                                className={`${isMobile ? 'px-4 py-2 text-sm' : 'px-4 py-2'} bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-lg font-medium flex items-center gap-2 hover:shadow-lg transition-all duration-300 ${isMobile ? 'w-full justify-center' : ''}`}
+                                className={`${isMobile ? 'px-4 py-2 text-sm' : 'px-4 py-2'} bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-lg font-medium flex items-center gap-2 hover:shadow-lg transition duration-300 ${isMobile ? 'w-full justify-center' : ''}`}
                             >
                                 <RefreshCcw className={`${isMobile ? 'w-4 h-4' : 'w-4 h-4'}`} />
                                 Refresh
@@ -333,7 +333,7 @@ const AllTransactionsPage = () => {
                 {summary.length > 0 && (
                     <div className={`grid ${isMobile ? 'grid-cols-2 gap-3' : isTablet ? 'grid-cols-2 gap-4' : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4'} ${isMobile ? 'mb-4' : 'mb-6'}`}>
                         {/* Total Transactions Card */}
-                        <div className={`bg-white rounded-xl border border-gray-200 ${isMobile ? 'p-3' : 'p-5'} hover:shadow-lg transition-all`}>
+                        <div className={`bg-white rounded-xl border border-gray-200 ${isMobile ? 'p-3' : 'p-5'} hover:shadow-lg transition`}>
                             <div className="flex items-center justify-between">
                                 <div>
                                     <p className={`${isMobile ? 'text-[10px]' : 'text-xs'} text-gray-500 uppercase tracking-wider font-medium`}>Total Transactions</p>
@@ -349,7 +349,7 @@ const AllTransactionsPage = () => {
                         </div>
 
                         {/* Total Revenue Card */}
-                        <div className={`bg-white rounded-xl border border-gray-200 ${isMobile ? 'p-3' : 'p-5'} hover:shadow-lg transition-all`}>
+                        <div className={`bg-white rounded-xl border border-gray-200 ${isMobile ? 'p-3' : 'p-5'} hover:shadow-lg transition`}>
                             <div className="flex items-center justify-between">
                                 <div>
                                     <p className={`${isMobile ? 'text-[10px]' : 'text-xs'} text-gray-500 uppercase tracking-wider font-medium`}>Revenue</p>
@@ -366,7 +366,7 @@ const AllTransactionsPage = () => {
 
                         {/* Dynamic Cards for Purchase/Upgrade/etc */}
                         {summary.map((item, index) => (
-                            <div key={index} className={`bg-white rounded-xl border border-gray-200 ${isMobile ? 'p-3' : 'p-5'} hover:shadow-lg transition-all`}>
+                            <div key={index} className={`bg-white rounded-xl border border-gray-200 ${isMobile ? 'p-3' : 'p-5'} hover:shadow-lg transition`}>
                                 <div className="flex items-center justify-between">
                                     <div>
                                         <p className={`${isMobile ? 'text-[10px]' : 'text-xs'} text-gray-500 uppercase tracking-wider font-medium`}>{item._id}</p>
@@ -411,7 +411,7 @@ const AllTransactionsPage = () => {
                         {hasActiveFilters() && (
                             <button
                                 onClick={clearFilters}
-                                className="ml-auto px-3 py-1.5 bg-gray-100 text-gray-700 rounded-lg font-medium hover:bg-gray-200 transition-all duration-300 flex items-center gap-1.5 text-sm"
+                                className="ml-auto px-3 py-1.5 bg-gray-100 text-gray-700 rounded-lg font-medium hover:bg-gray-200 transition duration-300 flex items-center gap-1.5 text-sm"
                             >
                                 <X className="w-3.5 h-3.5" />
                                 Clear
@@ -546,7 +546,7 @@ const AllTransactionsPage = () => {
                                         </div>
                                         <button
                                             onClick={() => getTransactionDetail(transaction._id)}
-                                            className="p-2 rounded-lg hover:bg-[#425586]/10 transition-all duration-200 text-[#425586]"
+                                            className="p-2 rounded-lg hover:bg-[#425586]/10 transition duration-200 text-[#425586]"
                                         >
                                             <Eye size={16} />
                                         </button>
@@ -637,7 +637,7 @@ const AllTransactionsPage = () => {
                                     transactions.map((transaction, index) => (
                                         <TableRow
                                             key={transaction._id}
-                                            className="hover:bg-blue-50/30 transition-all duration-300 border-b border-gray-100 group"
+                                            className="hover:bg-blue-50/30 transition duration-300 border-b border-gray-100 group"
                                         >
                                             <TableCell className="!py-4">
                                                 <div className="flex items-center gap-3">
@@ -714,7 +714,7 @@ const AllTransactionsPage = () => {
                                                     <Tooltip title="View Details" placement="top">
                                                         <button
                                                             onClick={() => getTransactionDetail(transaction._id)}
-                                                            className="p-2 rounded-lg hover:bg-[#425586]/10 transition-all duration-200 text-[#425586]"
+                                                            className="p-2 rounded-lg hover:bg-[#425586]/10 transition duration-200 text-[#425586]"
                                                         >
                                                             <Eye size={16} />
                                                         </button>

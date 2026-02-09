@@ -1,9 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import Datetime from 'react-datetime';
-import 'react-datetime/css/react-datetime.css';
-import moment from 'moment';
+import dayjs from 'dayjs';
 import { z } from 'zod';
 import Button from '@/app/components/ui/Button';
 import InputWithLabel from '@/app/components/ui/InputWithLabel';
@@ -13,7 +11,7 @@ import { Dialog } from '@mui/material';
 import { AlertCircle, Check, CheckCircle, Mail, MoreVertical, Plus, Search, Send, Shield, Trash2, User, Users, X, BadgeDollarSign } from 'lucide-react';
 import AlertDialog from '@/app/components/popups/AlertDialog';
 import { useAppSelector } from '@/app/store/hooks';
-import { getUserInfoData } from '@/app/store/reducers/life.selector';
+import { getUserEmail } from '@/app/store/reducers/life.selector';
 
 // Schema with datetime as string
 const financialAdvisorSchema = z.object({
@@ -25,7 +23,7 @@ const financialAdvisorSchema = z.object({
 type FinancialAdvisorType = z.infer<typeof financialAdvisorSchema>;
 
 const InviteFinancialAdvisorPage = () => {
-  const userInfo = useAppSelector(getUserInfoData);
+  const userEmail = useAppSelector(getUserEmail);
   const [open, setOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [advisor, setAdvisor] = useState<FinancialAdvisorType>({
@@ -117,12 +115,13 @@ const InviteFinancialAdvisorPage = () => {
     }
   };
 
-  const handleDateChange = (val: moment.Moment | string) => {
-    if (typeof val !== 'string' && val.toISOString) {
-      const selectedDate = val;
-      const now = moment();
+  const handleDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    if (value) {
+      const selected = dayjs(value);
+      const now = dayjs();
 
-      if (selectedDate.isBefore(now)) {
+      if (selected.isBefore(now)) {
         setErrors((prev) => ({
           ...prev,
           datetime: 'Please select a future date and time',
@@ -132,7 +131,7 @@ const InviteFinancialAdvisorPage = () => {
 
       setAdvisor((prev) => ({
         ...prev,
-        datetime: val.toISOString(),
+        datetime: selected.toISOString(),
       }));
 
       if (errors.datetime) {
@@ -147,7 +146,7 @@ const InviteFinancialAdvisorPage = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (userInfo?.email && advisor.email.toLowerCase() === userInfo.email.toLowerCase()) {
+    if (userEmail && advisor.email.toLowerCase() === userEmail.toLowerCase()) {
       setErrors((prev) => ({
         ...prev,
         email: 'You cannot send an invitation to yourself',
@@ -158,8 +157,8 @@ const InviteFinancialAdvisorPage = () => {
     }
 
     if (advisor.datetime) {
-      const selectedDate = moment(advisor.datetime);
-      const now = moment();
+      const selectedDate = dayjs(advisor.datetime);
+      const now = dayjs();
 
       if (selectedDate.isBefore(now)) {
         setErrors((prev) => ({
@@ -379,7 +378,7 @@ const InviteFinancialAdvisorPage = () => {
           </h2>
           <button
             onClick={() => setOpen(true)}
-            className="flex items-center justify-center gap-2 px-4 sm:px-6 py-2 sm:py-3 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-xl font-medium hover:scale-105 transition-all duration-300 shadow-lg cursor-pointer w-full sm:w-auto"
+            className="flex items-center justify-center gap-2 px-4 sm:px-6 py-2 sm:py-3 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-xl font-medium hover:scale-105 transition duration-300 shadow-lg cursor-pointer w-full sm:w-auto"
           >
             Add
             <Plus className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -394,7 +393,7 @@ const InviteFinancialAdvisorPage = () => {
               placeholder="Search financial advisors..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 sm:pl-10 pr-3 sm:pr-4 py-2.5 sm:py-3 bg-[#F8FAFC]/50 border border-gray-200 rounded-xl focus:outline-none transition-all text-sm sm:text-base"
+              className="w-full pl-9 sm:pl-10 pr-3 sm:pr-4 py-2.5 sm:py-3 bg-[#F8FAFC]/50 border border-gray-200 rounded-xl focus:outline-none transition text-sm sm:text-base"
             />
           </div>
           <div className="flex gap-2 w-full sm:w-auto">
@@ -413,7 +412,7 @@ const InviteFinancialAdvisorPage = () => {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
           {filteredAdvisors.map((advisor: any) => (
-            <div key={advisor.id} className="bg-gradient-to-br from-white to-gray-50 border border-[#425586]/10 rounded-2xl p-4 sm:p-6 hover:shadow-xl hover:scale-105 transition-all duration-300 group hover:border-[#4A90E2]/30">
+            <div key={advisor.id} className="bg-gradient-to-br from-white to-gray-50 border border-[#425586]/10 rounded-2xl p-4 sm:p-6 hover:shadow-xl hover:scale-105 transition duration-300 group hover:border-[#4A90E2]/30">
               <div className="flex items-start justify-between mb-3 sm:mb-4">
                 <div className="flex items-center gap-3 sm:gap-4 flex-1 min-w-0">
                   <div className="w-12 h-12 sm:w-16 sm:h-16 bg-[#F8FAFC] rounded-full flex items-center justify-center flex-shrink-0">
@@ -479,7 +478,7 @@ const InviteFinancialAdvisorPage = () => {
                 )}
                 <button
                   onClick={() => handleDeleteAdvisor(advisor.id, advisor.name)}
-                  className="flex-1 flex items-center justify-center gap-1 sm:gap-2 px-3 sm:px-4 py-2 bg-red-50 text-red-600 rounded-lg font-medium hover:bg-red-100 hover:scale-105 hover:shadow-md transition-all duration-300 text-xs sm:text-sm cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="flex-1 flex items-center justify-center gap-1 sm:gap-2 px-3 sm:px-4 py-2 bg-red-50 text-red-600 rounded-lg font-medium hover:bg-red-100 hover:scale-105 hover:shadow-md transition duration-300 text-xs sm:text-sm cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                   disabled={loading}
                 >
                   <Trash2 className="w-3 h-3 sm:w-4 sm:h-4" />
@@ -592,14 +591,13 @@ const InviteFinancialAdvisorPage = () => {
               <label htmlFor="datetime" className="block text-sm font-medium text-gray-700 mb-2">
                 Scheduled Date & Time *
               </label>
-              <Datetime
-                value={advisor.datetime ? moment(advisor.datetime) : null}
+              <input
+                type="datetime-local"
+                value={advisor.datetime ? dayjs(advisor.datetime).format('YYYY-MM-DDTHH:mm') : ''}
                 onChange={handleDateChange}
-                inputProps={{
-                  placeholder: "Select date and time",
-                  className: `w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#425586] focus:border-transparent ${errors.datetime ? 'border-red-500' : 'border-gray-300'
-                    }`
-                }}
+                placeholder="Select date and time"
+                className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#425586] focus:border-transparent ${errors.datetime ? 'border-red-500' : 'border-gray-300'
+                  }`}
               />
               {errors.datetime && (
                 <p className="mt-1 text-sm text-red-600">{errors.datetime}</p>

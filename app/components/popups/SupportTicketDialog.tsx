@@ -142,7 +142,7 @@ const SupportTicketDialog: React.FC<SupportTicketDialogProps> = ({
                 value={formData.relationship}
                 onChange={(e) => setFormData(prev => ({ ...prev, relationship: e.target.value }))}
                 placeholder="Brief summary of your issue"
-                className="w-full px-4 py-3 bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#425586]/20 focus:border-[#425586] transition-all duration-300"
+                className="w-full px-4 py-3 bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#425586]/20 focus:border-[#425586] transition duration-300"
               />
             </div>
 
@@ -160,7 +160,7 @@ const SupportTicketDialog: React.FC<SupportTicketDialogProps> = ({
                 onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
                 placeholder="Please describe your issue or question in detail. Include any relevant information that might help us assist you better..."
                 rows={5}
-                className="w-full px-4 py-3 bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#425586]/20 focus:border-[#425586] transition-all duration-300 resize-none"
+                className="w-full px-4 py-3 bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#425586]/20 focus:border-[#425586] transition duration-300 resize-none"
                 required
               />
               <p className="text-xs text-gray-500 mt-2">
@@ -196,14 +196,14 @@ const SupportTicketDialog: React.FC<SupportTicketDialogProps> = ({
               type="button"
               onClick={handleClose}
               disabled={loading}
-              className="px-6 py-2.5 border border-gray-300 text-gray-700 rounded-lg font-medium hover:bg-gray-50 transition-all duration-300 disabled:opacity-50"
+              className="px-6 py-2.5 border border-gray-300 text-gray-700 rounded-lg font-medium hover:bg-gray-50 transition duration-300 disabled:opacity-50"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="px-6 py-2.5 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-lg font-medium hover:shadow-lg transition-all duration-300 disabled:opacity-50 flex items-center gap-2"
+              className="px-6 py-2.5 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-lg font-medium hover:shadow-lg transition duration-300 disabled:opacity-50 flex items-center gap-2"
             >
               {loading ? (
                 <>

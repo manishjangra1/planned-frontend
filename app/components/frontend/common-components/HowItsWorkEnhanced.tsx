@@ -109,7 +109,7 @@ const HowItsWorkEnhanced = ({ data }: any) => {
       <div 
         ref={(el) => { sectionRefs.current['hero'] = el; }}
         id="hero"
-        className={`pt-20 pb-16 px-[20px] md:px-[30px] max-w-[1400px] mx-auto transition-all duration-1000 ${
+        className={`pt-20 pb-16 px-[20px] md:px-[30px] max-w-[1400px] mx-auto transition duration-1000 ${
           visibleSections.has('hero') ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
         }`}
       >
@@ -132,7 +132,7 @@ const HowItsWorkEnhanced = ({ data }: any) => {
         <div className="relative mb-20">
           <div className="absolute top-1/2 left-0 right-0 h-1 bg-gray-200 -translate-y-1/2 hidden md:block" />
           <div 
-            className="absolute top-1/2 left-0 h-1 bg-gradient-to-r from-blue-500 to-purple-500 -translate-y-1/2 hidden md:block transition-all duration-500"
+            className="absolute top-1/2 left-0 h-1 bg-gradient-to-r from-blue-500 to-purple-500 -translate-y-1/2 hidden md:block transition duration-500"
             style={{ width: `${(activeStep + 1) * 25}%` }}
           />
           
@@ -140,12 +140,12 @@ const HowItsWorkEnhanced = ({ data }: any) => {
             {processSteps.map((step, index) => (
               <div
                 key={index}
-                className={`relative transition-all duration-500 ${
+                className={`relative transition duration-500 ${
                   index <= activeStep ? 'scale-105' : 'scale-100 opacity-70'
                 }`}
                 onMouseEnter={() => setActiveStep(index)}
               >
-                <div className="bg-white rounded-2xl p-6 shadow-lg hover:shadow-2xl transition-all duration-300 border border-gray-100">
+                <div className="bg-white rounded-2xl p-6 shadow-lg hover:shadow-2xl transition duration-300 border border-gray-100">
                   <div className={`w-16 h-16 rounded-full bg-gradient-to-r ${step.color} flex items-center justify-center text-white font-bold text-xl mb-4 mx-auto`}>
                     {step.number}
                   </div>
@@ -165,7 +165,7 @@ const HowItsWorkEnhanced = ({ data }: any) => {
           {features.map((feature, index) => (
             <div
               key={index}
-              className="group relative overflow-hidden rounded-2xl bg-white p-8 shadow-md hover:shadow-xl transition-all duration-300"
+              className="group relative overflow-hidden rounded-2xl bg-white p-8 shadow-md hover:shadow-xl transition duration-300"
             >
               <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 to-purple-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
               <div className="relative z-10">
@@ -184,7 +184,7 @@ const HowItsWorkEnhanced = ({ data }: any) => {
       <div 
         ref={(el) => { sectionRefs.current['visual'] = el; }}
         id="visual"
-        className={`relative py-20 transition-all duration-1000 ${
+        className={`relative py-20 transition duration-1000 ${
           visibleSections.has('visual') ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
         }`}
       >
@@ -206,7 +206,7 @@ const HowItsWorkEnhanced = ({ data }: any) => {
               {(data?.section3?.items || []).slice(0, 1).map((item: any, idx: number) => (
                 <div
                   key={idx}
-                  className="relative bg-white rounded-3xl overflow-hidden shadow-xl hover:shadow-2xl transition-all duration-500"
+                  className="relative bg-white rounded-3xl overflow-hidden shadow-xl hover:shadow-2xl transition duration-500"
                 >
                   <div className="relative h-[400px] md:h-[500px] overflow-hidden">
                     <Image
@@ -235,7 +235,7 @@ const HowItsWorkEnhanced = ({ data }: any) => {
               {(data?.section3?.items || []).slice(1, 3).map((item: any, idx: number) => (
                 <div
                   key={idx}
-                  className="group relative bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-xl transition-all duration-500"
+                  className="group relative bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-xl transition duration-500"
                 >
                   <div className="flex flex-col md:flex-row">
                     <div className="relative w-full md:w-2/5 h-48 md:h-auto">
@@ -254,7 +254,7 @@ const HowItsWorkEnhanced = ({ data }: any) => {
                       </div>
                       <h3 className="font-bold text-xl mb-2 text-gray-900">{item.title}</h3>
                       <p className="text-gray-600 text-sm">{item.description}</p>
-                      <button className="mt-4 flex items-center gap-2 text-blue-600 font-semibold hover:gap-3 transition-all duration-300">
+                      <button className="mt-4 flex items-center gap-2 text-blue-600 font-semibold hover:gap-3 transition duration-300">
                         Learn More <ArrowRight className="w-4 h-4" />
                       </button>
                     </div>
@@ -270,7 +270,7 @@ const HowItsWorkEnhanced = ({ data }: any) => {
       <div 
         ref={(el) => { sectionRefs.current['cta'] = el; }}
         id="cta"
-        className={`py-20 transition-all duration-1000 ${
+        className={`py-20 transition duration-1000 ${
           visibleSections.has('cta') ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
         }`}
       >
@@ -286,7 +286,7 @@ const HowItsWorkEnhanced = ({ data }: any) => {
                   Get Started Free
                 </button>
                 </Link>
-                {/* <button className="px-8 py-4 bg-white/20 backdrop-blur text-white rounded-full font-bold border-2 border-white/50 hover:bg-white/30 transition-all duration-300">
+                {/* <button className="px-8 py-4 bg-white/20 backdrop-blur text-white rounded-full font-bold border-2 border-white/50 hover:bg-white/30 transition duration-300">
                   Watch Video Tour
                 </button> */}
               </div>

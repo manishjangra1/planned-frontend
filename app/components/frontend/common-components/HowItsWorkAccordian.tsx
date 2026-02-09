@@ -64,7 +64,7 @@ const Accordian = ({ data }: any) => {
                                        className={`border ${isBlue
                                           ? "border-white/10 bg-white/10"
                                           : "border-[#425586]/10 bg-[#425586]/4"
-                                          } rounded-[10px] overflow-hidden transition-all duration-300 hover:scale-[1.01]`}
+                                          } rounded-[10px] overflow-hidden transition duration-300 hover:scale-[1.01]`}
                                     >
                                        <button
                                           onClick={() => toggleItem(section.id, idx)}
@@ -77,7 +77,7 @@ const Accordian = ({ data }: any) => {
                                           </span>
                                        </button>
                                        <div
-                                          className={`transition-all duration-500 ease-in-out overflow-hidden border-t ${isBlue
+                                          className={`transition duration-500 ease-in-out overflow-hidden border-t ${isBlue
                                              ? "border-white/10"
                                              : "border-[#425586]/10"
                                              } ${isOpen ? "max-h-screen" : "max-h-0"}`}
@@ -97,7 +97,7 @@ const Accordian = ({ data }: any) => {
                         </div>
 
                         <div className="flex justify-center flex-1 w-full lg:w-1/2 self-start lg:sticky top-36">
-                           <div className="relative w-full xl:h-[500px] h-[400px] rounded-[10px] overflow-hidden transition-all duration-300 hover:scale-[1.01]">
+                           <div className="relative w-full xl:h-[500px] h-[400px] rounded-[10px] overflow-hidden transition duration-300 hover:scale-[1.01]">
                               <img
                                  src={section.mainImg || "/img/gallery-9.png"}
                                  alt={"not found"}

@@ -99,7 +99,7 @@ const AdminMediaDialog = ({ open, setOpen, setSelectedMediaId }: any) => {
                             mediaList.map((media, index) => (
                                 <div
                                     key={index}
-                                    className={`media-item relative cursor-pointer p-3 rounded-lg border transition-all ${
+                                    className={`media-item relative cursor-pointer p-3 rounded-lg border transition ${
                                         selectedMedia === media.downloadUrl
                                             ? 'border-blue-500 bg-blue-50'
                                             : 'border-gray-200 hover:border-blue-300'

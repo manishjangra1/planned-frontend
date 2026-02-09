@@ -541,7 +541,7 @@ const ContentStep: React.FC<ContentStepProps> = ({ formData, setFormData }) => {
                 <button
                   key={template.id}
                   onClick={() => handleTemplateSelect(template)}
-                  className={`p-4 border-2 rounded-lg text-left transition-all hover:shadow-md ${
+                  className={`p-4 border-2 rounded-lg text-left transition hover:shadow-md ${
                     selectedTemplate === template.id
                       ? "border-[#425586] bg-blue-50"
                       : "border-gray-200 hover:border-gray-300"
@@ -665,7 +665,7 @@ const ContentStep: React.FC<ContentStepProps> = ({ formData, setFormData }) => {
                                 insertVariable(variable.key)
                               }
                             }}
-                            className="w-full text-left px-3 py-2 text-sm border border-gray-200 rounded-lg hover:border-[#425586] hover:bg-blue-50 transition-all group"
+                            className="w-full text-left px-3 py-2 text-sm border border-gray-200 rounded-lg hover:border-[#425586] hover:bg-blue-50 transition group"
                             title={variable.description}
                           >
                             <div className="flex items-center justify-between">
@@ -757,7 +757,7 @@ const ContentStep: React.FC<ContentStepProps> = ({ formData, setFormData }) => {
                             onClick={() => {
                               insertVariable(variable.key)
                             }}
-                            className="w-full text-left px-3 py-2 text-sm border border-gray-200 rounded-lg hover:border-[#425586] hover:bg-blue-50 transition-all group"
+                            className="w-full text-left px-3 py-2 text-sm border border-gray-200 rounded-lg hover:border-[#425586] hover:bg-blue-50 transition group"
                             title={variable.description}
                           >
                             <div className="flex items-center justify-between">
@@ -1029,7 +1029,7 @@ const ContentStep: React.FC<ContentStepProps> = ({ formData, setFormData }) => {
                               editor.chain().focus().setColor(color).run()
                               setShowTextColor(false)
                             }}
-                            className={`w-7 h-7 rounded border-2 transition-all hover:scale-110 ${
+                            className={`w-7 h-7 rounded border-2 transition hover:scale-110 ${
                               isActive ? 'border-blue-500 ring-2 ring-blue-200' : 'border-gray-300 hover:border-gray-400'
                             }`}
                             style={{ backgroundColor: color }}
@@ -1100,7 +1100,7 @@ const ContentStep: React.FC<ContentStepProps> = ({ formData, setFormData }) => {
                               editor.chain().focus().toggleHighlight({ color }).run()
                               setShowHighlightColor(false)
                             }}
-                            className={`w-7 h-7 rounded border-2 transition-all hover:scale-110 ${
+                            className={`w-7 h-7 rounded border-2 transition hover:scale-110 ${
                               isActive ? 'border-blue-500 ring-2 ring-blue-200' : 'border-gray-300 hover:border-gray-400'
                             }`}
                             style={{ backgroundColor: color }}

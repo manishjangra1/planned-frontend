@@ -16,7 +16,7 @@ const GeneralSettingsPanel: React.FC = () => {
           value={template.name}
           onChange={(e) => actions.setTemplateName(e.target.value)}
           placeholder="e.g. Victorian Serenity"
-          className="w-full px-4 py-2.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl text-sm focus:ring-2 focus:ring-[#425586]/10 focus:border-[#425586] transition-all"
+          className="w-full px-4 py-2.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl text-sm focus:ring-2 focus:ring-[#425586]/10 focus:border-[#425586] transition"
         />
       </div>
 
@@ -25,7 +25,7 @@ const GeneralSettingsPanel: React.FC = () => {
         <select 
           value={template.category}
           onChange={(e) => actions.setTemplateCategory(e.target.value as any)}
-          className="w-full px-4 py-2.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl text-sm focus:ring-2 focus:ring-[#425586]/10 focus:border-[#425586] transition-all"
+          className="w-full px-4 py-2.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl text-sm focus:ring-2 focus:ring-[#425586]/10 focus:border-[#425586] transition"
         >
           <option value="design">Design Template</option>
           <option value="graphics">Graphics Template</option>
@@ -39,7 +39,7 @@ const GeneralSettingsPanel: React.FC = () => {
           onChange={(e) => actions.setTemplateDescription(e.target.value)}
           rows={4}
           placeholder="Brief description of the design style and purpose..."
-          className="w-full px-4 py-2.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl text-sm focus:ring-2 focus:ring-[#425586]/10 focus:border-[#425586] transition-all resize-none"
+          className="w-full px-4 py-2.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl text-sm focus:ring-2 focus:ring-[#425586]/10 focus:border-[#425586] transition resize-none"
         />
       </div>
 
@@ -56,7 +56,7 @@ const GeneralSettingsPanel: React.FC = () => {
               onChange={(e) => actions.loadTemplate({ ...template, isActive: e.target.checked })}
               className="sr-only peer" 
             />
-            <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-[#425586]/10 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#425586]"></div>
+            <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-[#425586]/10 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition peer-checked:bg-[#425586]"></div>
           </label>
         </div>
       </div>

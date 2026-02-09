@@ -120,7 +120,7 @@ const TrustedContactGuidance: React.FC<TrustedContactGuidanceProps> = ({ open, o
                         </button>
                         <button
                             onClick={onContinue}
-                            className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white font-medium hover:shadow-lg hover:scale-105 transition-all duration-300 flex items-center gap-2"
+                            className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white font-medium hover:shadow-lg hover:scale-105 transition duration-300 flex items-center gap-2"
                         >
                             I Understand, Proceed
                             <ArrowRight className="w-4 h-4" />

@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react';
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import { usePackageFeatures } from './usePackageFeatures';
 import { useAppSelector } from '../store/hooks';
-import { getUserInfoData, getUserPlan } from '../store/reducers/life.selector';
+import { getUserRole, hasActivePlanSelector } from '../store/reducers/life.selector';
 import { toast } from 'sonner';
 
 
@@ -54,14 +54,14 @@ export function usePageAccess() {
 
   const { canUse, loading, status } = usePackageFeatures(editingUserIdRaw || undefined);
 
-  const userInfo = useAppSelector(getUserInfoData);
-  const userPlan = useAppSelector(getUserPlan);
+  const userRoleRaw = useAppSelector(getUserRole);
+  const hasActivePlanFromStore = useAppSelector(hasActivePlanSelector);
 
   const hasShownToast = useRef(false);
   const lastCheckedPath = useRef('');
 
   // Check if user has an active subscription or plan (Unlocked for deceased creators or trustees)
-  const hasActivePlan = Boolean(userPlan?._id || userPlan?.activePlan?._id || status === 'deceased' || isEditingAsTrustee);
+  const hasActivePlan = hasActivePlanFromStore || status === 'deceased' || isEditingAsTrustee;
 
   useEffect(() => {
     // Skip all checks if editing as a trustee
@@ -75,11 +75,11 @@ export function usePageAccess() {
     }
 
     // Get the actual role string
-    const userRole = typeof userInfo?.role === 'object' ? userInfo.role.name : userInfo?.role;
+    const userRole = typeof userRoleRaw === 'object' ? (userRoleRaw as any).name : userRoleRaw;
 
     // Only run for authenticated users with legacy_creator role
     // Skip for admin and trusted_contact roles
-    if (!userInfo || !userRole || userRole !== 'legacy_creator') {
+    if (!userRoleRaw || !userRole || userRole !== 'legacy_creator') {
       return;
     }
 
@@ -133,7 +133,7 @@ export function usePageAccess() {
       toast.error('This feature is not available in your current plan. Please upgrade to access it.');
       router.push('/plans');
     }
-  }, [pathname, canUse, router, userInfo, loading, hasActivePlan, isEditingAsTrustee]);
+  }, [pathname, canUse, router, userRoleRaw, loading, hasActivePlan, isEditingAsTrustee]);
 
   return {
     hasAccess: (feature?: string) => {

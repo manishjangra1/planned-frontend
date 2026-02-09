@@ -323,7 +323,7 @@ const SelectContentDialogEnhanced = ({
 
     return (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fadeIn">
-            <div className="bg-white md:rounded-2xl rounded-xl shadow-2xl max-w-[900px] w-full max-h-[90vh] flex flex-col transform transition-all duration-300 scale-100 animate-slideUp">
+            <div className="bg-white md:rounded-2xl rounded-xl shadow-2xl max-w-[900px] w-full max-h-[90vh] flex flex-col transform transition duration-300 scale-100 animate-slideUp">
                 {/* Enhanced Header */}
                 <div className="relative p-6 bg-gradient-to-r from-[#425586] to-[#4A90E2] rounded-t-xl md:rounded-t-2xl">
                     <div className="flex items-center justify-between">
@@ -339,7 +339,7 @@ const SelectContentDialogEnhanced = ({
                         <button
                             onClick={handleClose}
                             disabled={isLoading}
-                            className={`w-10 h-10 backdrop-blur-sm rounded-lg flex items-center justify-center transition-all duration-200 group ${
+                            className={`w-10 h-10 backdrop-blur-sm rounded-lg flex items-center justify-center transition duration-200 group ${
                                 isLoading 
                                     ? 'bg-white/10 cursor-not-allowed' 
                                     : 'bg-white/20 hover:bg-white/30'
@@ -354,29 +354,29 @@ const SelectContentDialogEnhanced = ({
                     {/* Enhanced Progress Steps */}
                     <div className="mt-4 flex items-center justify-center gap-3">
                         <div className="flex items-center gap-2">
-                            <div className={`w-8 h-8 rounded-full flex items-center justify-center font-semibold text-sm transition-all ${
+                            <div className={`w-8 h-8 rounded-full flex items-center justify-center font-semibold text-sm transition ${
                                 canProceedToStep2 ? 'bg-white text-[#425586]' : 'bg-white/30 text-white'
                             }`}>
                                 {canProceedToStep2 ? <CheckCircle className="w-5 h-5" /> : '1'}
                             </div>
                             <span className="text-white font-medium text-sm hidden sm:inline">Title</span>
                         </div>
-                        <div className={`w-12 h-0.5 transition-all ${
+                        <div className={`w-12 h-0.5 transition ${
                             canProceedToStep2 ? 'bg-white' : 'bg-white/30'
                         }`}></div>
                         <div className="flex items-center gap-2">
-                            <div className={`w-8 h-8 rounded-full flex items-center justify-center font-semibold text-sm transition-all ${
+                            <div className={`w-8 h-8 rounded-full flex items-center justify-center font-semibold text-sm transition ${
                                 selectedContenetType ? 'bg-white text-[#425586]' : 'bg-white/30 text-white'
                             }`}>
                                 {selectedContenetType ? <CheckCircle className="w-5 h-5" /> : '2'}
                             </div>
                             <span className="text-white font-medium text-sm hidden sm:inline">Type</span>
                         </div>
-                        <div className={`w-12 h-0.5 transition-all ${
+                        <div className={`w-12 h-0.5 transition ${
                             selectedContenetType ? 'bg-white' : 'bg-white/30'
                         }`}></div>
                         <div className="flex items-center gap-2">
-                            <div className={`w-8 h-8 rounded-full flex items-center justify-center font-semibold text-sm transition-all ${
+                            <div className={`w-8 h-8 rounded-full flex items-center justify-center font-semibold text-sm transition ${
                                 (selectedFile || selectedFiles.length > 0 || capturedFile || (selectedContenetType === 'text' && textContentValue)) ? 'bg-white text-[#425586]' : 'bg-white/30 text-white'
                             }`}>
                                 {(selectedFile || selectedFiles.length > 0 || capturedFile || (selectedContenetType === 'text' && textContentValue)) ? <CheckCircle className="w-5 h-5" /> : '3'}
@@ -412,7 +412,7 @@ const SelectContentDialogEnhanced = ({
                     <div className="space-y-4">
                         <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
                             <div className="flex items-start gap-3">
-                                <div className={`w-8 h-8 mt-0.5 ${canProceedToStep2 ? 'bg-green-500' : 'bg-[#4A90E2]'} text-white rounded-full flex items-center justify-center text-sm font-bold transition-all duration-300`}>
+                                <div className={`w-8 h-8 mt-0.5 ${canProceedToStep2 ? 'bg-green-500' : 'bg-[#4A90E2]'} text-white rounded-full flex items-center justify-center text-sm font-bold transition duration-300`}>
                                     {canProceedToStep2 ? <CheckCircle className="w-5 h-5" /> : '1'}
                                 </div>
                                 <div className="flex-1">
@@ -433,7 +433,7 @@ const SelectContentDialogEnhanced = ({
                                     type="text"
                                     value={titleValue}
                                     placeholder="E.g., Family Vacation 2024, My Wedding Day, Grandma's Recipe"
-                                    className={`w-full px-4 py-3 bg-white border-2 rounded-lg focus:outline-none transition-all duration-200 pr-10 ${
+                                    className={`w-full px-4 py-3 bg-white border-2 rounded-lg focus:outline-none transition duration-200 pr-10 ${
                                         titleValue.length > 0 
                                             ? 'border-green-400 focus:border-green-500 focus:ring-2 focus:ring-green-500/20' 
                                             : 'border-gray-200 focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20'
@@ -464,7 +464,7 @@ const SelectContentDialogEnhanced = ({
                                 value={descriptionValue}
                                 placeholder="Add context, date, location, or any memories associated with this content..."
                                 rows={3}
-                                className="w-full px-4 py-3 bg-white border-2 border-gray-200 rounded-lg focus:outline-none focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 transition-all duration-200 resize-none"
+                                className="w-full px-4 py-3 bg-white border-2 border-gray-200 rounded-lg focus:outline-none focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 transition duration-200 resize-none"
                                 onChange={(e) => {
                                     setDescriptionValue(e.target.value);
                                     setContentData((prev: any) => ({
@@ -485,10 +485,10 @@ const SelectContentDialogEnhanced = ({
                     </div>
 
                     {/* Step 2: Select Content Type */}
-                    <div className={`transition-all duration-300 ${!canProceedToStep2 ? 'opacity-50 pointer-events-none' : ''}`}>
+                    <div className={`transition duration-300 ${!canProceedToStep2 ? 'opacity-50 pointer-events-none' : ''}`}>
                         <div className="bg-purple-50 border border-purple-200 rounded-lg p-4 mb-4">
                             <div className="flex items-start gap-3">
-                                <div className={`w-8 h-8 mt-0.5 ${selectedContenetType ? 'bg-green-500' : 'bg-purple-500'} text-white rounded-full flex items-center justify-center text-sm font-bold transition-all duration-300`}>
+                                <div className={`w-8 h-8 mt-0.5 ${selectedContenetType ? 'bg-green-500' : 'bg-purple-500'} text-white rounded-full flex items-center justify-center text-sm font-bold transition duration-300`}>
                                     {selectedContenetType ? <CheckCircle className="w-5 h-5" /> : '2'}
                                 </div>
                                 <div className="flex-1">
@@ -516,7 +516,7 @@ const SelectContentDialogEnhanced = ({
                                         key={id}
                                         onClick={() => handleSelectContentType(id)}
                                         disabled={!canProceedToStep2}
-                                        className={`relative flex flex-col p-4 cursor-pointer rounded-xl transition-all duration-300 group
+                                        className={`relative flex flex-col p-4 cursor-pointer rounded-xl transition duration-300 group
                                             ${selectedContenetType === id
                                                 ? `bg-gradient-to-br ${config.bg} ${config.border} border-2 shadow-lg scale-105`
                                                 : `bg-white border-2 border-gray-200 ${config.hover} hover:shadow-lg hover:scale-105`
@@ -557,10 +557,10 @@ const SelectContentDialogEnhanced = ({
 
                     {/* Step 3: Upload Content - Enhanced */}
                     {selectedContenetType && (
-                        <div className={`transition-all duration-300 ${!canProceedToStep3 ? 'opacity-50 pointer-events-none' : ''}`}>
+                        <div className={`transition duration-300 ${!canProceedToStep3 ? 'opacity-50 pointer-events-none' : ''}`}>
                             <div className="bg-green-50 border border-green-200 rounded-lg p-4 mb-4">
                                 <div className="flex items-start gap-3">
-                                <div className={`w-8 h-8 mt-0.5 ${(selectedFile || selectedFiles.length > 0 || capturedFile || (selectedContenetType === 'text' && textContentValue)) ? 'bg-green-500' : 'bg-green-600'} text-white rounded-full flex items-center justify-center text-sm font-bold transition-all duration-300`}>
+                                <div className={`w-8 h-8 mt-0.5 ${(selectedFile || selectedFiles.length > 0 || capturedFile || (selectedContenetType === 'text' && textContentValue)) ? 'bg-green-500' : 'bg-green-600'} text-white rounded-full flex items-center justify-center text-sm font-bold transition duration-300`}>
                                     {(selectedFile || selectedFiles.length > 0 || capturedFile || (selectedContenetType === 'text' && textContentValue)) ? <CheckCircle className="w-5 h-5" /> : '3'}
                                 </div>
                                     <div className="flex-1">
@@ -581,10 +581,10 @@ const SelectContentDialogEnhanced = ({
                                         onDragOver={handleDragOver}
                                         onDragLeave={handleDragLeave}
                                         onDrop={handleDrop}
-                                        className="border-2 border-dashed border-gray-300 rounded-xl p-6 hover:border-[#425586] hover:bg-gray-50 transition-all duration-200 cursor-pointer group"
+                                        className="border-2 border-dashed border-gray-300 rounded-xl p-6 hover:border-[#425586] hover:bg-gray-50 transition duration-200 cursor-pointer group"
                                     >
                                         <div className="text-center">
-                                            <div className="p-3 bg-[#425586]/10 rounded-lg mx-auto w-fit mb-3 group-hover:bg-[#425586]/20 transition-all">
+                                            <div className="p-3 bg-[#425586]/10 rounded-lg mx-auto w-fit mb-3 group-hover:bg-[#425586]/20 transition">
                                                 <Upload className="w-8 h-8 text-[#425586]" />
                                             </div>
                                             <h5 className="font-semibold text-gray-800 mb-1">Upload from Device</h5>
@@ -598,10 +598,10 @@ const SelectContentDialogEnhanced = ({
                                     {/* Capture Directly */}
                                     <div
                                         onClick={handleOpenCapture}
-                                        className="border-2 border-dashed border-gray-300 rounded-xl p-6 hover:border-[#4A90E2] hover:bg-gray-50 transition-all duration-200 cursor-pointer group"
+                                        className="border-2 border-dashed border-gray-300 rounded-xl p-6 hover:border-[#4A90E2] hover:bg-gray-50 transition duration-200 cursor-pointer group"
                                     >
                                         <div className="text-center">
-                                            <div className="p-3 bg-[#4A90E2]/10 rounded-lg mx-auto w-fit mb-3 group-hover:bg-[#4A90E2]/20 transition-all">
+                                            <div className="p-3 bg-[#4A90E2]/10 rounded-lg mx-auto w-fit mb-3 group-hover:bg-[#4A90E2]/20 transition">
                                                 <Camera className="w-8 h-8 text-[#4A90E2]" />
                                             </div>
                                             <h5 className="font-semibold text-gray-800 mb-1">
@@ -628,7 +628,7 @@ const SelectContentDialogEnhanced = ({
                                         value={textContentValue}
                                         placeholder="Start writing your story, memory, or note..."
                                         rows={8}
-                                        className="w-full px-4 py-3 bg-white border-2 border-gray-200 rounded-lg focus:outline-none focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 transition-all duration-200 resize-none"
+                                        className="w-full px-4 py-3 bg-white border-2 border-gray-200 rounded-lg focus:outline-none focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 transition duration-200 resize-none"
                                         onChange={(e) => {
                                             setTextContentValue(e.target.value);
                                             setContentData((prev: any) => ({
@@ -670,7 +670,7 @@ const SelectContentDialogEnhanced = ({
                                                         files: [],
                                                     }));
                                                 }}
-                                                className="p-2 bg-red-100 text-red-600 rounded-lg hover:bg-red-200 transition-all"
+                                                className="p-2 bg-red-100 text-red-600 rounded-lg hover:bg-red-200 transition"
                                             >
                                                 <Trash2 className="w-4 h-4" />
                                             </button>
@@ -834,7 +834,7 @@ const SelectContentDialogEnhanced = ({
                             <button
                                 onClick={handleClose}
                                 disabled={isLoading}
-                                className={`px-4 py-2 border rounded-lg font-medium transition-all duration-200 ${
+                                className={`px-4 py-2 border rounded-lg font-medium transition duration-200 ${
                                     isLoading
                                         ? 'border-gray-200 text-gray-400 cursor-not-allowed'
                                         : 'border-gray-300 text-gray-600 hover:bg-gray-100'
@@ -845,7 +845,7 @@ const SelectContentDialogEnhanced = ({
                             <button
                                 onClick={handleAddMedia}
                                 disabled={!canUpload || isLoading}
-                                className={`px-6 py-2 rounded-lg font-medium transition-all duration-200 flex items-center gap-2 ${
+                                className={`px-6 py-2 rounded-lg font-medium transition duration-200 flex items-center gap-2 ${
                                     canUpload && !isLoading
                                         ? 'bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white hover:shadow-lg'
                                         : 'bg-gray-200 text-gray-400 cursor-not-allowed'

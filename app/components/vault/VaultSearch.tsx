@@ -25,7 +25,7 @@ export default function VaultSearch({ searchQuery, onSearchChange }: VaultSearch
               placeholder="Search your digital vault..."
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 bg-transparent border-none rounded-lg text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-0 transition-all text-sm"
+              className="w-full pl-9 pr-4 py-2 bg-transparent border-none rounded-lg text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-0 transition text-sm"
             />
           </div>
           <button className="flex items-center gap-1 px-2 py-1.5 sm:px-2.5 sm:py-1.5 bg-white border border-gray-200 rounded-md text-gray-700 hover:bg-gray-50 transition-colors">

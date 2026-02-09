@@ -60,12 +60,12 @@ const Footer = () => {
             {!userInfo ? (
               <div className='flex gap-4 md:mb-0 mb-4 items-center'>
                 <Link href="/login" className="cursor-pointer">
-                  <button className="px-8 py-2 font-custom-sans cursor-pointer text-[15px] leading-[100%] rounded-full h-[43px] flex justify-center items-center border border-[#425586] bg-[#425586] text-white transition-all duration-200">
+                  <button className="px-8 py-2 font-custom-sans cursor-pointer text-[15px] leading-[100%] rounded-full h-[43px] flex justify-center items-center border border-[#425586] bg-[#425586] text-white transition duration-200">
                     Login
                   </button>
                 </Link>
                 <Link href="/signup" className="cursor-pointer">
-                  <button className="px-8 py-2 font-custom-sans text-[15px] cursor-pointer leading-[100%] rounded-full h-[43px] flex justify-center items-center border-black border text-black transition-all duration-200">
+                  <button className="px-8 py-2 font-custom-sans text-[15px] cursor-pointer leading-[100%] rounded-full h-[43px] flex justify-center items-center border-black border text-black transition duration-200">
                     Sign Up
                   </button>
                 </Link>
@@ -106,7 +106,7 @@ const Footer = () => {
                 width={80}
                 height={100}
                 alt="My Life My Story Logo"
-                className="md:w-[100px] md:h-[100px] w-[90px] h-[90px] transition-all duration-200"
+                className="md:w-[100px] md:h-[100px] w-[90px] h-[90px] transition duration-200"
               />
             </div>
           </div>

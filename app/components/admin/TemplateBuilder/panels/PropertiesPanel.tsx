@@ -57,21 +57,21 @@ const PropertiesPanel: React.FC = () => {
           <div className="flex items-center gap-1">
             <button
               onClick={handleDuplicateElement}
-              className="p-1.5 hover:bg-[#F1F5F9] rounded-lg text-[#64748B] transition-all"
+              className="p-1.5 hover:bg-[#F1F5F9] rounded-lg text-[#64748B] transition"
               title="Duplicate"
             >
               <Copy className="w-4 h-4" />
             </button>
             <button
               onClick={() => handleUpdateElement({ locked: !element.locked })}
-              className="p-1.5 hover:bg-[#F1F5F9] rounded-lg text-[#64748B] transition-all"
+              className="p-1.5 hover:bg-[#F1F5F9] rounded-lg text-[#64748B] transition"
               title={element.locked ? 'Unlock' : 'Lock'}
             >
               {element.locked ? <Lock className="w-4 h-4" /> : <Unlock className="w-4 h-4" />}
             </button>
             <button
               onClick={handleDeleteElement}
-              className="p-1.5 hover:bg-red-50 rounded-lg text-red-600 transition-all"
+              className="p-1.5 hover:bg-red-50 rounded-lg text-red-600 transition"
               title="Delete"
             >
               <Trash2 className="w-4 h-4" />
@@ -216,7 +216,7 @@ const PropertiesPanel: React.FC = () => {
                     onClick={() => handleUpdateElement({ 
                       styles: { ...element.styles, textAlign: align } 
                     })}
-                    className={`flex-1 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
+                    className={`flex-1 px-3 py-1.5 rounded-lg text-xs font-medium transition ${
                       element.styles.textAlign === align
                         ? 'bg-[#425586] text-white'
                         : 'bg-[#F1F5F9] text-[#64748B] hover:bg-[#E2E8F0]'

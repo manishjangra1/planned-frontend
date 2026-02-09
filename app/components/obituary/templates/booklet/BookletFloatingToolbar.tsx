@@ -220,7 +220,7 @@ const BookletFloatingToolbar: React.FC<BookletFloatingToolbarProps> = ({
                       onAddGraphic(graphic.path);
                       setShowGraphicsDropdown(false);
                     }}
-                    className="flex flex-col items-center p-1.5 bg-gray-50 border border-gray-200 rounded hover:border-blue-500 hover:bg-blue-50 transition-all group aspect-square justify-center"
+                    className="flex flex-col items-center p-1.5 bg-gray-50 border border-gray-200 rounded hover:border-blue-500 hover:bg-blue-50 transition group aspect-square justify-center"
                     title={graphic.name}
                   >
                     <img 
@@ -367,7 +367,7 @@ const BookletFloatingToolbar: React.FC<BookletFloatingToolbarProps> = ({
                       <button
                         key={color}
                         onClick={() => changeTextColor(color)}
-                        className={`w-8 h-8 rounded border-2 transition-all ${
+                        className={`w-8 h-8 rounded border-2 transition ${
                           selectedElement.style.color === color
                             ? 'border-blue-500 scale-110'
                             : 'border-gray-300 hover:border-blue-400'
@@ -422,7 +422,7 @@ const BookletFloatingToolbar: React.FC<BookletFloatingToolbarProps> = ({
                   <div className="grid grid-cols-5 gap-2 mb-2">
                     <button
                       onClick={() => changeBackgroundColor('transparent')}
-                      className={`w-8 h-8 rounded border-2 transition-all bg-white relative ${
+                      className={`w-8 h-8 rounded border-2 transition bg-white relative ${
                         selectedElement.style.backgroundColor === 'transparent' || !selectedElement.style.backgroundColor
                           ? 'border-blue-500 scale-110'
                           : 'border-gray-300 hover:border-blue-400'
@@ -435,7 +435,7 @@ const BookletFloatingToolbar: React.FC<BookletFloatingToolbarProps> = ({
                       <button
                         key={color}
                         onClick={() => changeBackgroundColor(color)}
-                        className={`w-8 h-8 rounded border-2 transition-all ${
+                        className={`w-8 h-8 rounded border-2 transition ${
                           selectedElement.style.backgroundColor === color
                             ? 'border-blue-500 scale-110'
                             : 'border-gray-300 hover:border-blue-400'
@@ -519,7 +519,7 @@ const BookletFloatingToolbar: React.FC<BookletFloatingToolbarProps> = ({
                         handleFrameChange(frame.value);
                         setShowFrameSelector(false);
                       }}
-                      className={`w-full flex items-start gap-2 px-3 py-2.5 rounded-lg transition-all text-left ${
+                      className={`w-full flex items-start gap-2 px-3 py-2.5 rounded-lg transition text-left ${
                         selectedElement.frameShape === frame.value
                           ? 'bg-purple-100 text-purple-700 border border-purple-300'
                           : 'hover:bg-gray-100 text-gray-700'
@@ -550,7 +550,7 @@ const BookletFloatingToolbar: React.FC<BookletFloatingToolbarProps> = ({
         {onOpenTemplates && (
           <button
             onClick={onOpenTemplates}
-            className="p-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-all font-bold shadow-sm"
+            className="p-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition font-bold shadow-sm"
             title="Browse Templates"
           >
             <Layout className="w-4 h-4" />
@@ -561,7 +561,7 @@ const BookletFloatingToolbar: React.FC<BookletFloatingToolbarProps> = ({
           <button
             onClick={onSave}
             disabled={isSaving}
-            className={`p-2 rounded-lg transition-all font-bold shadow-sm ${
+            className={`p-2 rounded-lg transition font-bold shadow-sm ${
               isSaving 
                 ? 'bg-gray-100 text-gray-400 cursor-not-allowed' 
                 : 'bg-blue-600 text-white hover:bg-blue-700'
@@ -579,7 +579,7 @@ const BookletFloatingToolbar: React.FC<BookletFloatingToolbarProps> = ({
         {onPreview && (
           <button
             onClick={onPreview}
-            className="p-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-all font-bold shadow-sm"
+            className="p-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition font-bold shadow-sm"
             title="Preview & Export"
           >
             <Eye className="w-4 h-4" />

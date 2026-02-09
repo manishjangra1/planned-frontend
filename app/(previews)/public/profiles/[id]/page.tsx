@@ -66,7 +66,7 @@ const PostCard = ({ post, profileData }: { post: any, profileData: any }) => (
     whileInView={{ opacity: 1, y: 0 }}
     viewport={{ once: true }}
     whileHover={{ y: -5 }}
-    className="bg-white border border-[var(--color-bg-mist)] rounded-2xl shadow-[var(--shadow-card)] hover:shadow-[var(--shadow-medium)] p-5 transition-all duration-300"
+    className="bg-white border border-[var(--color-bg-mist)] rounded-2xl shadow-[var(--shadow-card)] hover:shadow-[var(--shadow-medium)] p-5 transition duration-300"
   >
     <div className="flex items-center gap-3 mb-4">
       <LazyImg
@@ -288,13 +288,13 @@ const MediaPopup = ({
               <>
                 <button
                   onClick={handlePrev}
-                  className="absolute left-4 bg-white/10 hover:bg-white/20 backdrop-blur-md text-white p-3 rounded-full transition-all"
+                  className="absolute left-4 bg-white/10 hover:bg-white/20 backdrop-blur-md text-white p-3 rounded-full transition"
                 >
                   <MoveLeft className="w-6 h-6" />
                 </button>
                 <button
                   onClick={handleNext}
-                  className="absolute right-4 bg-white/10 hover:bg-white/20 backdrop-blur-md text-white p-3 rounded-full transition-all"
+                  className="absolute right-4 bg-white/10 hover:bg-white/20 backdrop-blur-md text-white p-3 rounded-full transition"
                 >
                   <MoveRight className="w-6 h-6" />
                 </button>
@@ -514,14 +514,14 @@ export default function MemorialPage() {
                     className="relative pl-6 sm:pl-10 group"
                   >
                     {/* Connection Dot */}
-                    <div className={`absolute -left-[9px] top-8 w-[18px] h-[18px] rounded-full border-4 shadow-sm transition-all duration-300 z-10 ${isHighlight
+                    <div className={`absolute -left-[9px] top-8 w-[18px] h-[18px] rounded-full border-4 shadow-sm transition duration-300 z-10 ${isHighlight
                       ? "bg-[var(--color-primary-coral)] border-[#ffdac6] scale-110 shadow-[0_0_10px_var(--color-primary-coral)]"
                       : "bg-white border-[var(--color-primary-lavender)] group-hover:bg-[var(--color-primary-lavender)] group-hover:scale-110"
                       }`} />
 
                     {/* Content Card */}
                     <div className={`
-                      relative rounded-2xl p-5 sm:p-6 transition-all duration-300 overflow-hidden
+                      relative rounded-2xl p-5 sm:p-6 transition duration-300 overflow-hidden
                       ${isHighlight
                         ? "bg-gradient-to-br from-[#fff5f0] to-white border border-[var(--color-primary-peach)] shadow-[var(--shadow-medium)]"
                         : "bg-white border border-gray-100 shadow-sm hover:shadow-md hover:border-[var(--color-primary-lavender)]/40"
@@ -669,7 +669,7 @@ export default function MemorialPage() {
                 initial={{ opacity: 0, scale: 0.9 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ delay: idx * 0.05 }}
-                className="break-inside-avoid rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition-all cursor-pointer group"
+                className="break-inside-avoid rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition cursor-pointer group"
                 onClick={() => openPopup("image", idx)}
               >
                 <div className="relative overflow-hidden">
@@ -707,14 +707,14 @@ export default function MemorialPage() {
                   <input
                     type="text"
                     placeholder="Your Name"
-                    className="w-full px-5 py-4 rounded-xl bg-[var(--color-bg-mist)] border-transparent focus:bg-white focus:border-[var(--color-primary-lavender)] focus:ring-2 focus:ring-[var(--color-primary-lavender)]/20 focus:outline-none transition-all placeholder:text-gray-400"
+                    className="w-full px-5 py-4 rounded-xl bg-[var(--color-bg-mist)] border-transparent focus:bg-white focus:border-[var(--color-primary-lavender)] focus:ring-2 focus:ring-[var(--color-primary-lavender)]/20 focus:outline-none transition placeholder:text-gray-400"
                     value={newTribute.name}
                     onChange={(e) => setNewTribute({ ...newTribute, name: e.target.value })}
                   />
                   <textarea
                     placeholder="Share a heartwarming memory..."
                     rows={4}
-                    className="w-full px-5 py-4 rounded-xl bg-[var(--color-bg-mist)] border-transparent focus:bg-white focus:border-[var(--color-primary-lavender)] focus:ring-2 focus:ring-[var(--color-primary-lavender)]/20 focus:outline-none transition-all resize-none placeholder:text-gray-400"
+                    className="w-full px-5 py-4 rounded-xl bg-[var(--color-bg-mist)] border-transparent focus:bg-white focus:border-[var(--color-primary-lavender)] focus:ring-2 focus:ring-[var(--color-primary-lavender)]/20 focus:outline-none transition resize-none placeholder:text-gray-400"
                     value={newTribute.message}
                     onChange={(e) => setNewTribute({ ...newTribute, message: e.target.value })}
                   />
@@ -723,7 +723,7 @@ export default function MemorialPage() {
                   <button
                     type="submit"
                     disabled={isSubmittingTribute}
-                    className="bg-[var(--color-primary-coral)] text-white px-8 py-3 rounded-xl hover:bg-[#ff8a70] transition-all flex items-center gap-2 font-medium disabled:opacity-70 shadow-md hover:shadow-lg transform active:scale-95"
+                    className="bg-[var(--color-primary-coral)] text-white px-8 py-3 rounded-xl hover:bg-[#ff8a70] transition flex items-center gap-2 font-medium disabled:opacity-70 shadow-md hover:shadow-lg transform active:scale-95"
                   >
                     {isSubmittingTribute ? "Posting..." : "Post Tribute"}
                     <Send className="w-4 h-4" />
@@ -980,7 +980,7 @@ export default function MemorialPage() {
                     <button
                       key={tab.id}
                       onClick={() => setActiveTab(tab.id)}
-                      className={`relative flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 w-full whitespace-nowrap ${isActive
+                      className={`relative flex items-center gap-3 px-4 py-3 rounded-xl transition duration-300 w-full whitespace-nowrap ${isActive
                         ? "bg-[var(--color-primary-coral)] text-white shadow-md"
                         : "text-gray-600 hover:bg-[var(--color-bg-mist)]"
                         }`}

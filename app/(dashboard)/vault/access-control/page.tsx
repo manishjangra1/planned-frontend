@@ -420,7 +420,7 @@ const AccessControlPage = () => {
               {accessControls.map((access) => (
                 <div
                   key={access.id}
-                  className="bg-gradient-to-br from-blue-50 to-blue-50/50 rounded-xl p-4 sm:p-5 border border-blue-200/50 hover:shadow-lg transition-all"
+                  className="bg-gradient-to-br from-blue-50 to-blue-50/50 rounded-xl p-4 sm:p-5 border border-blue-200/50 hover:shadow-lg transition"
                 >
                   <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
                     <div className="flex-1">
@@ -784,7 +784,7 @@ const AccessControlPage = () => {
                 </button>
                 <button
                   onClick={handleUnlock}
-                  className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-500 to-blue-600 text-white font-medium hover:from-blue-600 hover:to-blue-700 transition-all flex items-center gap-2 shadow-md"
+                  className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-500 to-blue-600 text-white font-medium hover:from-blue-600 hover:to-blue-700 transition flex items-center gap-2 shadow-md"
                 >
                   <Unlock className="w-4 h-4" />
                   Unlock

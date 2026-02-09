@@ -80,7 +80,7 @@ console.log(allMedia, 'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk');
                     <div
                       className={`bg-gray-100 border-2 cursor-pointer ${
                         editSlides.some((e) => e._id === item._id) ? 'border-blue-500' : 'border-gray-300'
-                      } rounded-2xl z-10 overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02]`}
+                      } rounded-2xl z-10 overflow-hidden shadow-lg hover:shadow-xl transition duration-300 hover:scale-[1.02]`}
                       onClick={() => {
                         if (editSlides.length >= 20 && !editSlides.some((e) => e._id === item._id)) {
                           toast.error('You can only add up to 20 slides');
@@ -144,7 +144,7 @@ console.log(allMedia, 'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk');
               <button
                 onClick={handlePrevPage}
                 disabled={currentPage === 1}
-                className="flex items-center px-4 py-2 text-gray-600 bg-white border border-gray-300 rounded-lg font-medium hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                className="flex items-center px-4 py-2 text-gray-600 bg-white border border-gray-300 rounded-lg font-medium hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition"
               >
                 <ChevronLeft className="w-4 h-4 mr-1" />
                 Previous
@@ -157,7 +157,7 @@ console.log(allMedia, 'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk');
               <button
                 onClick={handleNextPage}
                 disabled={currentPage === totalPages}
-                className="flex items-center px-4 py-2 text-gray-600 bg-white border border-gray-300 rounded-lg font-medium hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                className="flex items-center px-4 py-2 text-gray-600 bg-white border border-gray-300 rounded-lg font-medium hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition"
               >
                 Next
                 <ChevronRight className="w-4 h-4 ml-1" />
@@ -167,14 +167,14 @@ console.log(allMedia, 'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk');
         </div>
         <div className="flex justify-end w-full space-x-4">
           <button
-            className="px-6 py-2.5 text-gray-600 bg-white border border-gray-300 rounded-xl font-medium hover:bg-blue-50/40 transition-all duration-200"
+            className="px-6 py-2.5 text-gray-600 bg-white border border-gray-300 rounded-xl font-medium hover:bg-blue-50/40 transition duration-200"
             onClick={onClose}
             aria-label="Cancel add images"
           >
             Cancel
           </button>
           <button
-            className="px-8 py-2.5 bg-gradient-to-r from-blue-500 to-indigo-600 text-white rounded-xl font-medium shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-300 hover:scale-105"
+            className="px-8 py-2.5 bg-gradient-to-r from-blue-500 to-indigo-600 text-white rounded-xl font-medium shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition duration-300 hover:scale-105"
             onClick={onClose}
             aria-label="Save selected images"
           >

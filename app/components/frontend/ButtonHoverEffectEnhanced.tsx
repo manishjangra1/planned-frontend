@@ -61,7 +61,7 @@ const PrimaryButton: React.FC<PrimaryButtonProps> = ({
         w-fit mx-auto cursor-pointer text-left font-custom-sans font-bold
         text-white rounded-[30px] 
         flex items-center gap-3 justify-center
-        transition-all duration-300 ease-in-out
+        transition duration-300 ease-in-out
         hover:transform hover:-translate-y-1
         hover:shadow-[0_8px_30px_rgba(255,155,133,0.25)]
         active:transform active:translate-y-0

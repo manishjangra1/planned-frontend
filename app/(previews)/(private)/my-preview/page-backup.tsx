@@ -154,7 +154,7 @@ const TabButton = ({
       onClick={onClick}
       className={`tab-fill-animate ${isActive ? "active text-white border-[#425586]" : "text-black border-black"} 
         py-2 md:px-16 px-8 font-normal font-custom-sans h-[50px] relative cursor-pointer rounded-[10px] 
-        transition-all duration-200 border z-10`}
+        transition duration-200 border z-10`}
     >
       <span className="relative z-10">{tab.label}</span>
     </button>

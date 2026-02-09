@@ -64,7 +64,7 @@ const AudioPlayer = ({ item, onEdit, onDelete, isPlaying = false, className, isD
 
   return (
     <div
-      className="bg-white rounded-lg sm:rounded-xl lg:rounded-2xl flex flex-col overflow-hidden shadow-lg h-full hover:shadow-xl transition-all duration-300 hover:scale-[1.02] cursor-pointer"
+      className="bg-white rounded-lg sm:rounded-xl lg:rounded-2xl flex flex-col overflow-hidden shadow-lg h-full hover:shadow-xl transition duration-300 hover:scale-[1.02] cursor-pointer"
       onClick={isDetail ? handleEditClick : undefined}
     >
       {showBranding && (
@@ -158,7 +158,7 @@ const AudioPlayer = ({ item, onEdit, onDelete, isPlaying = false, className, isD
                 <div className="flex-1 min-w-0">
                   <div className="w-full bg-white/50 h-1.5 sm:h-2 rounded-full overflow-hidden">
                     <div
-                      className="bg-purple-600 h-full transition-all"
+                      className="bg-purple-600 h-full transition"
                       style={{
                         width: `${audioStates[item._id]?.duration
                           ? (audioStates[item._id]?.currentTime / audioStates[item._id]?.duration) * 100
@@ -234,4 +234,4 @@ const AudioPlayer = ({ item, onEdit, onDelete, isPlaying = false, className, isD
   );
 };
 
-export default AudioPlayer;
+export default React.memo(AudioPlayer);

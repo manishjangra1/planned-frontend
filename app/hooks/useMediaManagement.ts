@@ -6,7 +6,7 @@ import appServiceInstance from "@/app/services/AppServices";
 import { ContentDataType, MediaItem } from "../types/media.types";
 import { contentDataSchema } from "../services/constant";
 import { useAppSelector } from "../store/hooks";
-import { getUserPlan, getRole } from "../store/reducers/life.selector";
+import { getUserPlanName, getRole } from "../store/reducers/life.selector";
 
 interface LoadingState {
   uploadLoading: boolean;
@@ -67,7 +67,7 @@ const PLAN_LIMITS = {
 };
 
 export const useMediaManagement = () => {
-  const userPlan = useAppSelector(getUserPlan)?.name || "Free";
+  const userPlan = useAppSelector(getUserPlanName) || "Free";
   const userRole = useAppSelector(getRole);
   const planLimits =
     PLAN_LIMITS[userPlan as keyof typeof PLAN_LIMITS] || PLAN_LIMITS.Free;

@@ -4,7 +4,7 @@ import SidebarItem from "./SidebarItems";
 import { LogOut } from "lucide-react";
 import { getLogoutButtonClasses } from "@/app/helper/sidebar.helper";
 import { useAppSelector } from "@/app/store/hooks";
-import { getUserInfoData, getUserPlan } from "@/app/store/reducers/life.selector";
+import { getUserRole, getUserPlanName } from "@/app/store/reducers/life.selector";
 import { Tooltip } from "@mui/material";
 import CurrentPlanBadge from "../shared/CurrentPlanBadge";
 
@@ -29,8 +29,8 @@ const SidebarNavigation: React.FC<SidebarNavigationProps> = ({
   onLogoutClick,
   closeSidebar,
 }) => {
-  const userPlan = useAppSelector(getUserPlan);
-  const userRole = useAppSelector(getUserInfoData)?.role;
+  const userPlanName = useAppSelector(getUserPlanName);
+  const userRole = useAppSelector(getUserRole);
 
   return (
     <nav
@@ -46,7 +46,7 @@ const SidebarNavigation: React.FC<SidebarNavigationProps> = ({
             </p>
             {userRole === 'legacy_creator' && (
               <div>
-                <CurrentPlanBadge planName={userPlan?.name} />
+                <CurrentPlanBadge planName={userPlanName} />
               </div>)}
           </div>
         </>

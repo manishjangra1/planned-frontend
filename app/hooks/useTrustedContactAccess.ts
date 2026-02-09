@@ -2,14 +2,14 @@
 import { useEffect, useState } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { useAppSelector } from '../store/hooks';
-import { getUserInfoData } from '../store/reducers/life.selector';
+import { getUserRole } from '../store/reducers/life.selector';
 import appServiceInstance from '../services/AppServices';
 import { toast } from 'sonner';
 
 export function useTrustedContactAccess() {
   const router = useRouter();
   const params = useParams();
-  const userInfo = useAppSelector(getUserInfoData);
+  const userInfoRole = useAppSelector(getUserRole);
   const [isValidating, setIsValidating] = useState(false);
   const [hasAccess, setHasAccess] = useState<boolean | null>(null);
 
@@ -19,11 +19,11 @@ export function useTrustedContactAccess() {
   useEffect(() => {
     const validateAccess = async () => {
       console.log('🔍 useTrustedContactAccess: Starting validation');
-      console.log('User role:', userInfo?.role);
+      console.log('User role:', userInfoRole);
       console.log('Params ID:', params.id);
       
       // Only run for trusted contacts and legacy creators accessing legacy creator profiles
-      if (userInfo?.role !== 'trusted_contact' && userInfo?.role !== 'legacy_creator') {
+      if (userInfoRole !== 'trusted_contact' && userInfoRole !== 'legacy_creator') {
         console.log('✅ Not a trusted contact or legacy creator, allowing access');
         setHasAccess(true);
         return;
@@ -96,11 +96,11 @@ export function useTrustedContactAccess() {
     };
 
     validateAccess();
-  }, [userInfo?.role, params.id, router]);
+  }, [userInfoRole, params.id, router]);
 
   return {
     hasAccess,
     isValidating,
-    isTrustedContact: userInfo?.role === 'trusted_contact' || userInfo?.role === 'legacy_creator'
+    isTrustedContact: userInfoRole === 'trusted_contact' || userInfoRole === 'legacy_creator'
   };
 }

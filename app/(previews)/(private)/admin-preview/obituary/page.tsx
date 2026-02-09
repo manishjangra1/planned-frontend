@@ -3,12 +3,14 @@
 import React, { useEffect, useState } from 'react';
 import Nav from '@/app/components/frontend/common-components/header';
 import Footer from '@/app/components/frontend/common-components/Footer';
-import TriFoldObituary from '@/app/components/obituary/TrifoldObituary';
-import VideoObituary from '@/app/components/obituary/VideoObituary';
-import VoiceObituary from '@/app/components/obituary/VoiceObituary';
 import appServiceInstance from '@/app/services/AppServices';
 import { useSearchParams } from 'next/navigation';
-import BookletObituary from '@/app/components/obituary/BookletObituary';
+import dynamic from 'next/dynamic';
+
+const TriFoldObituary = dynamic(() => import('@/app/components/obituary/TrifoldObituary'), { ssr: false });
+const VideoObituary = dynamic(() => import('@/app/components/obituary/VideoObituary'), { ssr: false });
+const VoiceObituary = dynamic(() => import('@/app/components/obituary/VoiceObituary'), { ssr: false });
+const BookletObituary = dynamic(() => import('@/app/components/obituary/BookletObituary'), { ssr: false });
 
 const Page = () => {
   const [loading, setLoading] = useState(false);

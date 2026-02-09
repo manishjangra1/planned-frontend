@@ -19,7 +19,7 @@ const ProfilePictureSection: React.FC<ProfilePictureSectionProps> = ({
     <div className="mb-6 pb-6 border-b border-blue-100">
       <div className="md:flex grid grid-cols-1 items-center md:gap-4 gap-3">
         <div className="relative group">
-          <div className="md:w-24 md:h-24 w-full h-[calc(100vh-650px)] bg-gradient-to-br from-blue-100 to-indigo-100 md:rounded-2xl rounded-lg flex items-center justify-center border-2 border-blue-200 group-hover:border-blue-400 transition-all duration-300">
+          <div className="md:w-24 md:h-24 w-full h-[calc(100vh-650px)] bg-gradient-to-br from-blue-100 to-indigo-100 md:rounded-2xl rounded-lg flex items-center justify-center border-2 border-blue-200 group-hover:border-blue-400 transition duration-300">
             {profileImage ? (
               <img src={profileImage} alt="Profile" className="w-full h-full object-cover md:rounded-2xl rounded-lg" />
             ) : (
@@ -29,7 +29,7 @@ const ProfilePictureSection: React.FC<ProfilePictureSectionProps> = ({
               <Camera className="w-6 h-6 text-white" />
             </div>
           </div>
-          <button className="absolute -bottom-1 -right-1 w-8 h-8 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-lg shadow-lg flex items-center justify-center hover:shadow-xl transition-all duration-300 hover:scale-110" onClick={() => fileInputRef.current?.click()}>
+          <button className="absolute -bottom-1 -right-1 w-8 h-8 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-lg shadow-lg flex items-center justify-center hover:shadow-xl transition duration-300 hover:scale-110" onClick={() => fileInputRef.current?.click()}>
             <Camera className="w-4 h-4 text-white" />
           </button>
           {profileImage && (
@@ -48,7 +48,7 @@ const ProfilePictureSection: React.FC<ProfilePictureSectionProps> = ({
             <div className="relative group">
               <a 
                 onClick={() => onOpenGallery(false)}
-                className="text-blue-600 font-medium cursor-pointer hover:text-blue-700 hover:underline transition-all duration-200 flex items-center gap-1"
+                className="text-blue-600 font-medium cursor-pointer hover:text-blue-700 hover:underline transition duration-200 flex items-center gap-1"
               >
                 <span>Choose from Gallery</span>
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

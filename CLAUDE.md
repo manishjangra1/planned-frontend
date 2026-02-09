@@ -18,6 +18,9 @@ npm run test:auth        # Auth tests only (auth.spec.ts)
 npm run test:visual      # Visual regression tests (visual.spec.ts)
 npm run test:e2e:basic   # Basic E2E tests (e2e.spec.ts)
 npm run test:e2e:chrome  # Chromium only
+npm run test:e2e:firefox # Firefox only
+npm run test:e2e:safari  # WebKit/Safari only
+npm run test:e2e:mobile  # Mobile Chrome
 npm run test:report      # Show HTML test report
 ```
 
@@ -38,6 +41,7 @@ Run a specific test by name: `npx playwright test -g "test name"`
 - **Drag & Drop**: @dnd-kit (sortable lists) + @hello-pangea/dnd
 - **Media**: react-media-recorder (audio/video), react-webcam (camera)
 - **PWA**: Service Worker with Background Fetch API for resumable uploads
+- **PDF Generation**: html2canvas + jsPDF + html2pdf.js (obituary/booklet export)
 
 ### Directory Structure
 
@@ -137,8 +141,17 @@ The design aesthetic is warm and approachable (memorial/legacy audience), not co
 - `app/store/store.ts` — Redux config (persist whitelist: only `lifeReducer`)
 - `app/hooks/useMediaManagement.ts` — File upload/download with plan-based limits
 - `app/components/obituary/BookletObituary.tsx` — Booklet obituary (~69KB, largest component)
+- `app/components/slideshow/SlideViewer.tsx` — Slideshow viewer (~39KB)
 - `app/globals.css` — Tailwind v4 theme, CSS variables, custom animations (shimmer, float, glow, fadeIn, slideUp)
 - `next.config.ts` — Remote image whitelist (17 hostname patterns — must add new domains here)
+
+## Deployment
+
+**Docker** (`docker-compose.yml`): 3 services — `app` (Next.js, port 3000, 4GB memory limit), `nginx` (reverse proxy, ports 80/443, 500MB upload limit, rate limiting at 10 req/s), `redis` (optional caching, port 6379).
+
+**Vercel** (`vercel.json`): API function timeout 300s (5 min), region `iad1` (US East), CORS headers on `/api/*`.
+
+**Nginx**: 300s timeouts for large uploads, proxy buffering disabled for uploads, health check at `/health`.
 
 ## Environment Variables
 

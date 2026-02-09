@@ -189,7 +189,7 @@ const LoginEnhanced = () => {
   };
 
   return (
-    <div className={`transition-all duration-700 ${mounted ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
+    <div className={`transition duration-700 ${mounted ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}`}>
       <form onSubmit={handleSubmit} className="space-y-5">
         {/* Success Message */}
         {successMessage && (
@@ -204,7 +204,7 @@ const LoginEnhanced = () => {
           <label htmlFor="email" className="block text-sm font-semibold text-gray-700">
             Email Address
           </label>
-          <div className={`relative group transition-all duration-300 ${focusedField === 'email' ? 'scale-[1.02]' : ''
+          <div className={`relative group transition duration-300 ${focusedField === 'email' ? 'scale-[1.02]' : ''
             }`}>
             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
               <Mail className={`h-5 w-5 transition-colors duration-300 ${focusedField === 'email'
@@ -222,7 +222,7 @@ const LoginEnhanced = () => {
               onFocus={() => setFocusedField('email')}
               onBlur={handleBlur}
               placeholder="you@example.com"
-              className={`block w-full pl-10 pr-3 py-3 border-2 rounded-xl transition-all duration-300 ${loginError.email
+              className={`block w-full pl-10 pr-3 py-3 border-2 rounded-xl transition duration-300 ${loginError.email
                   ? 'border-red-300 focus:border-red-500 focus:ring-red-500'
                   : focusedField === 'email'
                     ? 'border-[#425586] ring-2 ring-[#425586]/20'
@@ -245,7 +245,7 @@ const LoginEnhanced = () => {
           <label htmlFor="password" className="block text-sm font-semibold text-gray-700">
             Password
           </label>
-          <div className={`relative group transition-all duration-300 ${focusedField === 'password' ? 'scale-[1.02]' : ''
+          <div className={`relative group transition duration-300 ${focusedField === 'password' ? 'scale-[1.02]' : ''
             }`}>
             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
               <Lock className={`h-5 w-5 transition-colors duration-300 ${focusedField === 'password'
@@ -263,7 +263,7 @@ const LoginEnhanced = () => {
               onFocus={() => setFocusedField('password')}
               onBlur={handleBlur}
               placeholder="Enter your password"
-              className={`block w-full pl-10 pr-12 py-3 border-2 rounded-xl transition-all duration-300 ${loginError.password
+              className={`block w-full pl-10 pr-12 py-3 border-2 rounded-xl transition duration-300 ${loginError.password
                   ? 'border-red-300 focus:border-red-500 focus:ring-red-500'
                   : focusedField === 'password'
                     ? 'border-[#425586] ring-2 ring-[#425586]/20'
@@ -296,7 +296,7 @@ const LoginEnhanced = () => {
               onChange={(e) => setRememberMe(e.target.checked)}
               className="sr-only"
             />
-            <div className={`w-5 h-5 border-2 rounded transition-all duration-300 flex items-center justify-center ${rememberMe
+            <div className={`w-5 h-5 border-2 rounded transition duration-300 flex items-center justify-center ${rememberMe
                 ? 'bg-[#425586] border-[#425586]'
                 : 'bg-white border-gray-300 group-hover:border-gray-400'
               }`}>
@@ -339,7 +339,7 @@ const LoginEnhanced = () => {
         <button
           type="submit"
           disabled={loading || !!successMessage}
-          className={`w-full flex items-center justify-center gap-2 py-3.5 px-4 rounded-xl font-semibold text-white transition-all duration-300 transform ${loading || successMessage
+          className={`w-full flex items-center justify-center gap-2 py-3.5 px-4 rounded-xl font-semibold text-white transition duration-300 transform ${loading || successMessage
               ? 'bg-gray-400 cursor-not-allowed'
               : 'bg-gradient-to-r from-[#425586] to-[#7B68EE] hover:from-[#7B68EE] hover:to-[#425586] hover:shadow-lg hover:scale-[1.02] active:scale-[0.98]'
             }`}

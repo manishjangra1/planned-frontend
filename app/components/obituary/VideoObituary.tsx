@@ -333,7 +333,7 @@ export default function VideoObituary({ data, loading, userPlan, isPublic = fals
                   {!isPlaying && (
                     <button
                       onClick={handlePlayPause}
-                      className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-24 h-24 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center hover:bg-white/30 transition-all pointer-events-auto group"
+                      className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-24 h-24 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center hover:bg-white/30 transition pointer-events-auto group"
                     >
                       <Play className="w-10 h-10 text-white ml-1 group-hover:scale-110 transition-transform" />
                     </button>
@@ -490,7 +490,7 @@ export default function VideoObituary({ data, loading, userPlan, isPublic = fals
           >
             {/* <button
               onClick={handleLike}
-              className="p-6 bg-gradient-to-br from-red-50 to-pink-50 rounded-xl hover:shadow-lg transition-all group"
+              className="p-6 bg-gradient-to-br from-red-50 to-pink-50 rounded-xl hover:shadow-lg transition group"
             >
               <Heart className={`w-8 h-8 mx-auto mb-3 text-red-500 group-hover:scale-110 transition-transform ${
                 isLiked ? 'fill-current' : ''
@@ -501,7 +501,7 @@ export default function VideoObituary({ data, loading, userPlan, isPublic = fals
 
             <button
               onClick={() => setShowShareModal(true)}
-              className="p-6 bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl hover:shadow-lg transition-all group"
+              className="p-6 bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl hover:shadow-lg transition group"
             >
               <Share2 className="w-8 h-8 mx-auto mb-3 text-blue-500 group-hover:scale-110 transition-transform" />
               <p className="font-semibold text-gray-800">Share Memorial</p>
@@ -511,7 +511,7 @@ export default function VideoObituary({ data, loading, userPlan, isPublic = fals
             {/* {userPlan?.features?.qrCode && (
               <button
                 onClick={() => setShowShareModal(true)}
-                className="p-6 bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl hover:shadow-lg transition-all group"
+                className="p-6 bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl hover:shadow-lg transition group"
               >
                 <Share2 className="w-8 h-8 mx-auto mb-3 text-blue-500 group-hover:scale-110 transition-transform" />
                 <p className="font-semibold text-gray-800">Share Memorial</p>
@@ -521,13 +521,13 @@ export default function VideoObituary({ data, loading, userPlan, isPublic = fals
 
             <button
               onClick={() => setShowTributeModal(true)}
-              className="p-6 bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl hover:shadow-lg transition-all group">
+              className="p-6 bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl hover:shadow-lg transition group">
               <MessageCircle className="w-8 h-8 mx-auto mb-3 text-green-500 group-hover:scale-110 transition-transform" />
               <p className="font-semibold text-gray-800">Leave Tribute</p>
               <p className="text-sm text-gray-600 mt-1">Share thoughts</p>
             </button>
 
-            {/* <button className="p-6 bg-gradient-to-br from-purple-50 to-violet-50 rounded-xl hover:shadow-lg transition-all group">
+            {/* <button className="p-6 bg-gradient-to-br from-purple-50 to-violet-50 rounded-xl hover:shadow-lg transition group">
               <Star className="w-8 h-8 mx-auto mb-3 text-purple-500 group-hover:scale-110 transition-transform" />
               <p className="font-semibold text-gray-800">Memories</p>
               <p className="text-sm text-gray-600 mt-1">View gallery</p>

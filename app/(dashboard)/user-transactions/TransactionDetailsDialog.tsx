@@ -390,7 +390,7 @@ const TransactionDetailsDialog: React.FC<TransactionDetailsDialogProps> = ({
       <DialogActions className="p-4 sm:p-6 bg-gray-50">
         <Button
           onClick={onClose}
-          className="w-full sm:w-auto px-4 sm:px-6 py-2 sm:py-3 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-lg hover:shadow-lg transition-all duration-300 text-sm sm:text-base"
+          className="w-full sm:w-auto px-4 sm:px-6 py-2 sm:py-3 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-lg hover:shadow-lg transition duration-300 text-sm sm:text-base"
         >
           Close
         </Button>

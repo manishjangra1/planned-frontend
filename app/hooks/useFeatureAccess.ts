@@ -1,11 +1,11 @@
 // hooks/useFeatureAccess.ts
 
 import { useAppSelector } from "../store/hooks";
-import { getUserPlan } from "../store/reducers/life.selector";
+import { getUserPlanName } from "../store/reducers/life.selector";
 import { planFeatureAccess } from "../utils/planAccess";
 
 export function useFeatureAccess() {
-  const userPlan = useAppSelector(getUserPlan)?.name ?? 'Free'; // fallback to 'Free'
+  const userPlan = useAppSelector(getUserPlanName) ?? 'Free'; // fallback to 'Free'
 
   const canUse = (feature?: keyof typeof planFeatureAccess['Free']) => {
     if (!feature) return true; // allow if feature isn't specified

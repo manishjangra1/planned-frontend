@@ -277,7 +277,7 @@ export default function MemorialPage() {
                     .map((item: any, idx: number) => (
                       <div key={item._id || idx} className={`relative flex items-start mb-12 animate-fadeIn ${idx % 2 === 0 ? 'md:flex-row' : 'md:flex-row-reverse'}`}>
                         <div className={`flex-1 ${idx % 2 === 0 ? 'md:pr-12 md:text-right' : 'md:pl-12'}`}>
-                          <div className="bg-white p-6 rounded-xl shadow-lg hover:shadow-2xl transition-all duration-300 hover:-translate-y-1 border border-gray-100">
+                          <div className="bg-white p-6 rounded-xl shadow-lg hover:shadow-2xl transition duration-300 hover:-translate-y-1 border border-gray-100">
                             <div className={`flex items-center gap-2 mb-3 ${idx % 2 === 0 ? 'justify-start md:justify-end' : 'justify-start'}`}>
                               <Calendar className="w-5 h-5 text-[#425586]" />
                               <span className="text-2xl font-bold bg-gradient-to-r from-[#425586] to-[#354468] bg-clip-text text-transparent">
@@ -321,7 +321,7 @@ export default function MemorialPage() {
             {videos.length > 0 ? (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {videos.map((video: any, idx: number) => (
-                  <div key={video._id || idx} className="relative group cursor-pointer bg-gray-100 rounded-xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300" onClick={() => openPopup("video", idx)}>
+                  <div key={video._id || idx} className="relative group cursor-pointer bg-gray-100 rounded-xl overflow-hidden shadow-lg hover:shadow-2xl transition duration-300" onClick={() => openPopup("video", idx)}>
                     <div className="relative h-64">
                       <video 
                         src={video.downloadUrl || video.filePath || video.location || video.url}
@@ -329,7 +329,7 @@ export default function MemorialPage() {
                         muted
                         playsInline
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-300 flex flex-col items-center justify-center">
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition duration-300 flex flex-col items-center justify-center">
                         <Play className="w-16 h-16 text-white mb-2 drop-shadow-lg" />
                         <span className="text-white font-medium">Play Video</span>
                       </div>
@@ -362,7 +362,7 @@ export default function MemorialPage() {
             {images.length > 0 ? (
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 auto-rows-[200px] md:auto-rows-[250px]">
                 {images.map((img: any, idx: number) => {
-                  let className = "relative rounded-xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 cursor-pointer group bg-gray-100";
+                  let className = "relative rounded-xl overflow-hidden shadow-lg hover:shadow-2xl transition duration-300 cursor-pointer group bg-gray-100";
                   
                   // Enhanced collage pattern
                   if (idx === 0) className += " md:col-span-2 md:row-span-2";
@@ -382,7 +382,7 @@ export default function MemorialPage() {
                         }}
                       />
                       {/* Enhanced hover overlay */}
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-300">
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition duration-300">
                         <div className="absolute bottom-4 left-4 right-4">
                           <div className="flex items-center justify-between">
                             <div className="text-white">
@@ -414,7 +414,7 @@ export default function MemorialPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
             {audios.length > 0 ? (
               audios.map((audio: any, idx: number) => (
-                <div key={audio._id || idx} className="bg-white rounded-xl shadow-lg hover:shadow-2xl transition-all duration-300 p-6 group">
+                <div key={audio._id || idx} className="bg-white rounded-xl shadow-lg hover:shadow-2xl transition duration-300 p-6 group">
                   <div className="flex items-center gap-4 mb-4">
                     <div className="w-16 h-16 bg-gradient-to-br from-[#425586] to-[#354468] rounded-full flex items-center justify-center group-hover:scale-110 transition-transform">
                       <Music className="w-8 h-8 text-white" />
@@ -609,7 +609,7 @@ export default function MemorialPage() {
         {/* Like Button */}
         <button
           onClick={handleLike}
-          className={`bg-white/90 backdrop-blur-sm px-4 py-2 rounded-full shadow-lg flex items-center gap-2 transition-all ${
+          className={`bg-white/90 backdrop-blur-sm px-4 py-2 rounded-full shadow-lg flex items-center gap-2 transition ${
             isLiked ? 'text-red-500' : 'text-gray-600 hover:text-red-500'
           }`}
         >
@@ -827,7 +827,7 @@ export default function MemorialPage() {
                   <button
                     key={tab.id}
                     onClick={() => setActiveTab(tab.id)}
-                    className={`px-6 py-2 rounded-full font-medium transition-all ${
+                    className={`px-6 py-2 rounded-full font-medium transition ${
                       activeTab === tab.id
                         ? 'bg-[#425586] text-white shadow-lg'
                         : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
@@ -1116,7 +1116,7 @@ export default function MemorialPage() {
                           e.stopPropagation();
                           setPopupState(prev => ({ ...prev, initialIndex: idx }));
                         }}
-                        className={`w-2 h-2 rounded-full transition-all ${
+                        className={`w-2 h-2 rounded-full transition ${
                           idx === popupState.initialIndex ? 'w-8 bg-white' : 'bg-white/50 hover:bg-white/70'
                         }`}
                       />

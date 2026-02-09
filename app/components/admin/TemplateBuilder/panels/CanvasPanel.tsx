@@ -438,7 +438,7 @@ const CanvasPanel: React.FC = () => {
                 actions.deleteElement(panelKey as any, element.id);
                 actions.selectElement(null);
               }}
-              className="absolute -top-8 right-0 bg-red-500 text-white p-1.5 rounded-lg shadow-lg hover:bg-red-600 transition-all flex items-center justify-center z-[60]"
+              className="absolute -top-8 right-0 bg-red-500 text-white p-1.5 rounded-lg shadow-lg hover:bg-red-600 transition flex items-center justify-center z-[60]"
               title="Delete Element"
             >
               <Trash2 className="w-3.5 h-3.5" />
@@ -472,7 +472,7 @@ const CanvasPanel: React.FC = () => {
     return (
       <div 
         data-panel-key={panelKey}
-        className={`w-1/3 h-full relative transition-all ${
+        className={`w-1/3 h-full relative transition ${
           state.activePanel === panelKey ? 'z-10' : 'z-0'
         }`}
         style={panelStyle}
@@ -485,7 +485,7 @@ const CanvasPanel: React.FC = () => {
             e.stopPropagation();
             actions.setActivePanel(panelKey as any);
           }}
-          className={`absolute top-3 left-1/2 -translate-x-1/2 z-20 transition-all text-xs font-semibold px-3 py-1.5 rounded-lg ${
+          className={`absolute top-3 left-1/2 -translate-x-1/2 z-20 transition text-xs font-semibold px-3 py-1.5 rounded-lg ${
             state.activePanel === panelKey
               ? 'bg-[#4F46E5] text-white shadow-lg'
               : 'bg-white/90 text-[#6B7280] hover:bg-[#4F46E5] hover:text-white border border-[#E5E7EB]'
@@ -510,7 +510,7 @@ const CanvasPanel: React.FC = () => {
       className="flex-1 relative overflow-auto bg-[#F3F4F6] p-4 md:p-8 custom-scrollbar"
     >
       <div 
-        className="mx-auto transition-all duration-300 relative"
+        className="mx-auto transition duration-300 relative"
         style={{ 
           width: `${1100 * (zoom / 100)}px`,
           height: `${(template.panels ? 1750 : 850) * (zoom / 100)}px`,

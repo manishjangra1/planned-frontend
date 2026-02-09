@@ -121,7 +121,7 @@ const AudioCard: React.FC<{ audio: any; index: number }> = ({ audio, index }) =>
       transition={{ duration: 0.5, delay: index * 0.05 }}
       className="break-inside-avoid"
     >
-      <div className={`group relative ${style.height} bg-gradient-to-br ${style.bg} rounded-xl sm:rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 hover:scale-[1.02] cursor-pointer`}>
+      <div className={`group relative ${style.height} bg-gradient-to-br ${style.bg} rounded-xl sm:rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition duration-300 hover:scale-[1.02] cursor-pointer`}>
         {/* Waveform Background Pattern */}
         <div className="absolute inset-0 opacity-20">
           <svg className="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
@@ -172,7 +172,7 @@ const AudioCard: React.FC<{ audio: any; index: number }> = ({ audio, index }) =>
               whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.95 }}
               onClick={togglePlay}
-              className={`w-12 h-12 sm:w-16 sm:h-16 lg:w-20 lg:h-20 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center shadow-xl transition-all ${isPlaying ? 'animate-pulse' : ''}`}
+              className={`w-12 h-12 sm:w-16 sm:h-16 lg:w-20 lg:h-20 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center shadow-xl transition ${isPlaying ? 'animate-pulse' : ''}`}
             >
               {isPlaying ? (
                 <Pause className="w-5 h-5 sm:w-6 sm:h-6 lg:w-8 lg:h-8 text-gray-900" />
@@ -768,7 +768,7 @@ export default function EnhancedMemorialPage() {
                                 </div>
 
                                 {/* Memorial Card Content - Compact */}
-                                <div className={`bg-white/80 backdrop-blur-sm rounded-lg p-3 sm:p-4 shadow-md border border-gray-100 hover:shadow-lg transition-all duration-300 ${isEven ? 'sm:ml-auto' : 'sm:mr-auto'} max-w-sm mx-auto sm:mx-0`}>
+                                <div className={`bg-white/80 backdrop-blur-sm rounded-lg p-3 sm:p-4 shadow-md border border-gray-100 hover:shadow-lg transition duration-300 ${isEven ? 'sm:ml-auto' : 'sm:mr-auto'} max-w-sm mx-auto sm:mx-0`}>
 
                                   {/* Title */}
                                   <h3 className="text-sm sm:text-base font-bold text-gray-800 mb-1 sm:mb-1.5 font-playfair text-center sm:text-left">
@@ -1052,7 +1052,7 @@ export default function EnhancedMemorialPage() {
                     className="break-inside-avoid"
                   >
                     <div
-                      className="group relative cursor-pointer bg-white rounded-xl sm:rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 hover:scale-[1.02]"
+                      className="group relative cursor-pointer bg-white rounded-xl sm:rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition duration-300 hover:scale-[1.02]"
                       onClick={() => openPopup("video", idx)}
                     >
                       <div className={`relative ${getVideoHeight(idx)} bg-gradient-to-br from-gray-100 to-gray-200`}>
@@ -1071,7 +1071,7 @@ export default function EnhancedMemorialPage() {
                         />
 
                         {/* Overlay on hover */}
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-all duration-300">
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition duration-300">
                           <div className="absolute inset-0 flex items-center justify-center">
                             <motion.div
                               whileHover={{ scale: 1.1 }}
@@ -1140,7 +1140,7 @@ export default function EnhancedMemorialPage() {
                     className="break-inside-avoid"
                   >
                     <div
-                      className="group relative cursor-pointer rounded-xl sm:rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 hover:scale-[1.02]"
+                      className="group relative cursor-pointer rounded-xl sm:rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition duration-300 hover:scale-[1.02]"
                       onClick={() => openPopup("image", idx)}
                     >
                       <div className={`relative ${getImageHeight(idx)} bg-gray-100`}>
@@ -1155,7 +1155,7 @@ export default function EnhancedMemorialPage() {
                         />
 
                         {/* Hover overlay */}
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-300">
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition duration-300">
                           {/* Top actions */}
                           <div className="absolute top-2 sm:top-3 right-2 sm:right-3 flex gap-1 sm:gap-2">
                             <motion.button
@@ -1254,7 +1254,7 @@ export default function EnhancedMemorialPage() {
                         {Array.isArray(slideshowData) ? slideshowData[0]?.mediaIds?.length : slideshowData?.mediaIds?.length} beautiful memories
                       </p>
                     </div>
-                    <button className="group bg-white/20 backdrop-blur-sm px-4 sm:px-6 lg:px-8 py-2 sm:py-3 lg:py-4 rounded-lg sm:rounded-xl hover:bg-white/30 transition-all duration-300 flex items-center gap-2 sm:gap-3 w-full sm:w-auto">
+                    <button className="group bg-white/20 backdrop-blur-sm px-4 sm:px-6 lg:px-8 py-2 sm:py-3 lg:py-4 rounded-lg sm:rounded-xl hover:bg-white/30 transition duration-300 flex items-center gap-2 sm:gap-3 w-full sm:w-auto">
                       <Play className="w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 group-hover:scale-110 transition-transform" />
                       <span className="font-semibold text-sm sm:text-base">Full Screen</span>
                     </button>
@@ -1301,13 +1301,13 @@ export default function EnhancedMemorialPage() {
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <button
               onClick={() => router.push('/dashboard')}
-              className="px-4 sm:px-6 py-2 sm:py-3 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-lg sm:rounded-xl hover:shadow-lg transition-all text-sm sm:text-base"
+              className="px-4 sm:px-6 py-2 sm:py-3 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-lg sm:rounded-xl hover:shadow-lg transition text-sm sm:text-base"
             >
               Go to Dashboard
             </button>
             <button
               onClick={() => window.location.reload()}
-              className="px-4 sm:px-6 py-2 sm:py-3 bg-gray-200 text-gray-700 rounded-lg sm:rounded-xl hover:bg-gray-300 transition-all text-sm sm:text-base"
+              className="px-4 sm:px-6 py-2 sm:py-3 bg-gray-200 text-gray-700 rounded-lg sm:rounded-xl hover:bg-gray-300 transition text-sm sm:text-base"
             >
               Refresh Page
             </button>
@@ -1430,7 +1430,7 @@ export default function EnhancedMemorialPage() {
       <NavEnhanced className="bg-white shadow-sm" menuColorClass="!text-[#0F1419]" />
 
       {/* Floating Action Bar */}
-      <div className={`fixed top-20 sm:top-24 right-2 sm:right-4 lg:right-6 z-40 flex flex-col sm:flex-row items-end sm:items-center gap-2 sm:gap-3 transition-all duration-500 ${scrolled ? 'translate-y-0 opacity-100' : '-translate-y-full opacity-0'}`}>
+      <div className={`fixed top-20 sm:top-24 right-2 sm:right-4 lg:right-6 z-40 flex flex-col sm:flex-row items-end sm:items-center gap-2 sm:gap-3 transition duration-500 ${scrolled ? 'translate-y-0 opacity-100' : '-translate-y-full opacity-0'}`}>
         {/* View Counter - Hidden on mobile, shown on tablet+ */}
         <div className="hidden sm:flex bg-white/95 backdrop-blur-sm px-3 lg:px-5 py-2 lg:py-3 rounded-full shadow-xl items-center gap-2 border border-gray-100">
           <Eye className="w-4 lg:w-5 h-4 lg:h-5 text-gray-600" />
@@ -1440,7 +1440,7 @@ export default function EnhancedMemorialPage() {
         {/* Like Button */}
         <button
           onClick={handleLike}
-          className={`hidden bg-white/95 backdrop-blur-sm px-3 lg:px-5 py-2 lg:py-3 rounded-full shadow-xl items-center gap-1 sm:gap-2 transition-all border border-gray-100 hover:scale-105 ${isLiked ? 'text-red-500' : 'text-gray-600 hover:text-red-500'
+          className={`hidden bg-white/95 backdrop-blur-sm px-3 lg:px-5 py-2 lg:py-3 rounded-full shadow-xl items-center gap-1 sm:gap-2 transition border border-gray-100 hover:scale-105 ${isLiked ? 'text-red-500' : 'text-gray-600 hover:text-red-500'
             }`}
         >
           <Heart className={`w-4 lg:w-5 h-4 lg:h-5 ${isLiked ? 'fill-current' : ''}`} />
@@ -1452,7 +1452,7 @@ export default function EnhancedMemorialPage() {
         <div className="relative">
           <button
             onClick={() => setShowShareMenu(!showShareMenu)}
-            className="bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white px-3 lg:px-5 py-2 lg:py-3 rounded-full shadow-xl flex items-center gap-1 sm:gap-2 hover:shadow-2xl transition-all hover:scale-105"
+            className="bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white px-3 lg:px-5 py-2 lg:py-3 rounded-full shadow-xl flex items-center gap-1 sm:gap-2 hover:shadow-2xl transition hover:scale-105"
           >
             <Share2 className="w-4 lg:w-5 h-4 lg:h-5" />
             <span className="text-xs lg:text-sm font-semibold hidden sm:inline">Share</span>
@@ -1646,7 +1646,7 @@ export default function EnhancedMemorialPage() {
               {/* Trifold */}
               {/* <a
                     href="/my-preview/obituary?type=trifold"
-                    className="group flex items-center gap-3 p-3 rounded-lg bg-gray-50 hover:bg-gradient-to-r hover:from-blue-50 hover:to-indigo-50 transition-all duration-300 hover:shadow-md"
+                    className="group flex items-center gap-3 p-3 rounded-lg bg-gray-50 hover:bg-gradient-to-r hover:from-blue-50 hover:to-indigo-50 transition duration-300 hover:shadow-md"
                   >
                     <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform">
                       <FileText className="w-5 h-5 text-white" />
@@ -1655,13 +1655,13 @@ export default function EnhancedMemorialPage() {
                       <p className="font-semibold text-gray-800 group-hover:text-blue-600 transition-colors">Trifold</p>
                       <p className="text-xs text-gray-500">Classic tri-fold design</p>
                     </div>
-                    <MoveRight className="w-4 h-4 text-gray-400 group-hover:text-blue-600 group-hover:translate-x-1 transition-all" />
+                    <MoveRight className="w-4 h-4 text-gray-400 group-hover:text-blue-600 group-hover:translate-x-1 transition" />
                   </a> */}
 
               {/* Booklet */}
               {/* <a
                     href="/my-preview/obituary?type=booklet"
-                    className="group flex items-center gap-3 p-3 rounded-lg bg-gray-50 hover:bg-gradient-to-r hover:from-green-50 hover:to-teal-50 transition-all duration-300 hover:shadow-md"
+                    className="group flex items-center gap-3 p-3 rounded-lg bg-gray-50 hover:bg-gradient-to-r hover:from-green-50 hover:to-teal-50 transition duration-300 hover:shadow-md"
                   >
                     <div className="w-10 h-10 bg-gradient-to-br from-green-500 to-teal-600 rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform">
                       <Book className="w-5 h-5 text-white" />
@@ -1670,14 +1670,14 @@ export default function EnhancedMemorialPage() {
                       <p className="font-semibold text-gray-800 group-hover:text-green-600 transition-colors">Booklet</p>
                       <p className="text-xs text-gray-500">Multi-page format</p>
                     </div>
-                    <MoveRight className="w-4 h-4 text-gray-400 group-hover:text-green-600 group-hover:translate-x-1 transition-all" />
+                    <MoveRight className="w-4 h-4 text-gray-400 group-hover:text-green-600 group-hover:translate-x-1 transition" />
                   </a> */}
 
               {/* Video - Show only if user has video recording feature */}
               {/* {userPlan?.features?.videoRecording && (
                     <a
                       href="/my-preview/obituary?type=video"
-                      className="group flex items-center gap-3 p-3 rounded-lg bg-gray-50 hover:bg-gradient-to-r hover:from-red-50 hover:to-pink-50 transition-all duration-300 hover:shadow-md"
+                      className="group flex items-center gap-3 p-3 rounded-lg bg-gray-50 hover:bg-gradient-to-r hover:from-red-50 hover:to-pink-50 transition duration-300 hover:shadow-md"
                     >
                       <div className="w-10 h-10 bg-gradient-to-br from-red-500 to-pink-600 rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform">
                         <Video className="w-5 h-5 text-white" />
@@ -1686,7 +1686,7 @@ export default function EnhancedMemorialPage() {
                         <p className="font-semibold text-gray-800 group-hover:text-red-600 transition-colors">Video</p>
                         <p className="text-xs text-gray-500">Video tribute</p>
                       </div>
-                      <MoveRight className="w-4 h-4 text-gray-400 group-hover:text-red-600 group-hover:translate-x-1 transition-all" />
+                      <MoveRight className="w-4 h-4 text-gray-400 group-hover:text-red-600 group-hover:translate-x-1 transition" />
                     </a>
                   )} */}
 
@@ -1694,7 +1694,7 @@ export default function EnhancedMemorialPage() {
               {/* {userPlan?.features?.voiceRecording && (
                     <a
                       href="/my-preview/obituary?type=audio"
-                      className="group flex items-center gap-3 p-3 rounded-lg bg-gray-50 hover:bg-gradient-to-r hover:from-purple-50 hover:to-violet-50 transition-all duration-300 hover:shadow-md"
+                      className="group flex items-center gap-3 p-3 rounded-lg bg-gray-50 hover:bg-gradient-to-r hover:from-purple-50 hover:to-violet-50 transition duration-300 hover:shadow-md"
                     >
                     <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-violet-600 rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform">
                       <AudioLines className="w-5 h-5 text-white" />
@@ -1703,7 +1703,7 @@ export default function EnhancedMemorialPage() {
                       <p className="font-semibold text-gray-800 group-hover:text-purple-600 transition-colors">Audio</p>
                       <p className="text-xs text-gray-500">Voice memorial</p>
                     </div>
-                    <MoveRight className="w-4 h-4 text-gray-400 group-hover:text-purple-600 group-hover:translate-x-1 transition-all" />
+                    <MoveRight className="w-4 h-4 text-gray-400 group-hover:text-purple-600 group-hover:translate-x-1 transition" />
                   </a>
                   )} */}
               {/* </div> */}
@@ -1738,7 +1738,7 @@ export default function EnhancedMemorialPage() {
                       <a
                         key={type}
                         href={format.href}
-                        className={`group flex items-center gap-2 sm:gap-3 p-2 sm:p-3 rounded-lg bg-gray-50 transition-all duration-300 hover:shadow-md hover:bg-gradient-to-r ${format.hover}`}
+                        className={`group flex items-center gap-2 sm:gap-3 p-2 sm:p-3 rounded-lg bg-gray-50 transition duration-300 hover:shadow-md hover:bg-gradient-to-r ${format.hover}`}
                       >
                         <div
                           className={`w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-br ${format.color} rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform`}
@@ -1826,7 +1826,7 @@ export default function EnhancedMemorialPage() {
                     <button
                       key={tab.id}
                       onClick={() => setActiveTab(tab.id)}
-                      className={`group px-3 sm:px-4 lg:px-6 py-2 sm:py-3 rounded-lg sm:rounded-xl font-semibold transition-all duration-300 flex items-center gap-1 sm:gap-2 text-xs sm:text-sm ${activeTab === tab.id
+                      className={`group px-3 sm:px-4 lg:px-6 py-2 sm:py-3 rounded-lg sm:rounded-xl font-semibold transition duration-300 flex items-center gap-1 sm:gap-2 text-xs sm:text-sm ${activeTab === tab.id
                           ? `bg-gradient-to-r ${tab.color} text-white shadow-lg scale-105`
                           : 'bg-gray-100 text-gray-600 hover:bg-gray-200 hover:scale-105'
                         }`}
@@ -1866,7 +1866,7 @@ export default function EnhancedMemorialPage() {
             </h2>
             <button
               onClick={() => setShowAddMessage(true)}
-              className="px-4 sm:px-6 py-2 sm:py-3 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-lg sm:rounded-xl hover:shadow-lg transition-all flex items-center gap-2 text-sm sm:text-base"
+              className="px-4 sm:px-6 py-2 sm:py-3 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-lg sm:rounded-xl hover:shadow-lg transition flex items-center gap-2 text-sm sm:text-base"
             >
               <MessageCircle className="w-4 h-4 sm:w-5 sm:h-5" />
               Leave a Message
@@ -1909,7 +1909,7 @@ export default function EnhancedMemorialPage() {
       {showBackToTop && (
         <button
           onClick={scrollToTop}
-          className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 lg:bottom-8 lg:right-8 z-40 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white p-3 sm:p-4 rounded-full shadow-xl hover:shadow-2xl transition-all hover:scale-110 animate-fadeIn"
+          className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 lg:bottom-8 lg:right-8 z-40 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white p-3 sm:p-4 rounded-full shadow-xl hover:shadow-2xl transition hover:scale-110 animate-fadeIn"
         >
           <ArrowUp className="w-5 h-5 sm:w-6 sm:h-6" />
         </button>
@@ -1937,7 +1937,7 @@ export default function EnhancedMemorialPage() {
                   type="text"
                   value={newMessage.name}
                   onChange={(e) => setNewMessage({ ...newMessage, name: e.target.value })}
-                  className="w-full px-3 sm:px-4 py-2 sm:py-3 border-2 border-gray-200 rounded-lg sm:rounded-xl focus:ring-2 focus:ring-[#425586] focus:border-transparent transition-all text-sm sm:text-base"
+                  className="w-full px-3 sm:px-4 py-2 sm:py-3 border-2 border-gray-200 rounded-lg sm:rounded-xl focus:ring-2 focus:ring-[#425586] focus:border-transparent transition text-sm sm:text-base"
                   placeholder="Enter your name"
                 />
               </div>
@@ -1947,7 +1947,7 @@ export default function EnhancedMemorialPage() {
                 <textarea
                   value={newMessage.message}
                   onChange={(e) => setNewMessage({ ...newMessage, message: e.target.value })}
-                  className="w-full px-3 sm:px-4 py-2 sm:py-3 border-2 border-gray-200 rounded-lg sm:rounded-xl focus:ring-2 focus:ring-[#425586] focus:border-transparent h-24 sm:h-32 lg:h-36 resize-none transition-all text-sm sm:text-base"
+                  className="w-full px-3 sm:px-4 py-2 sm:py-3 border-2 border-gray-200 rounded-lg sm:rounded-xl focus:ring-2 focus:ring-[#425586] focus:border-transparent h-24 sm:h-32 lg:h-36 resize-none transition text-sm sm:text-base"
                   placeholder="Share your memories and thoughts..."
                 />
               </div>
@@ -1961,7 +1961,7 @@ export default function EnhancedMemorialPage() {
                 </button>
                 <button
                   onClick={handleAddMessage}
-                  className="flex-1 px-4 sm:px-6 py-2 sm:py-3 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-lg sm:rounded-xl hover:shadow-lg transition-all font-semibold text-sm sm:text-base"
+                  className="flex-1 px-4 sm:px-6 py-2 sm:py-3 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-lg sm:rounded-xl hover:shadow-lg transition font-semibold text-sm sm:text-base"
                 >
                   Submit Message
                 </button>
@@ -2002,7 +2002,7 @@ export default function EnhancedMemorialPage() {
                   setShowAllMessages(false);
                   setShowAddMessage(true);
                 }}
-                className="w-full px-4 sm:px-6 py-2 sm:py-3 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-lg sm:rounded-xl hover:shadow-lg transition-all font-semibold text-sm sm:text-base"
+                className="w-full px-4 sm:px-6 py-2 sm:py-3 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-lg sm:rounded-xl hover:shadow-lg transition font-semibold text-sm sm:text-base"
               >
                 Leave Your Own Message
               </button>
@@ -2030,7 +2030,7 @@ export default function EnhancedMemorialPage() {
                 </div>
                 <button
                   onClick={closePopup}
-                  className="text-white hover:text-gray-300 bg-white/10 backdrop-blur-sm rounded-full p-2 sm:p-3 hover:bg-white/20 transition-all ml-2 sm:ml-4"
+                  className="text-white hover:text-gray-300 bg-white/10 backdrop-blur-sm rounded-full p-2 sm:p-3 hover:bg-white/20 transition ml-2 sm:ml-4"
                 >
                   <X className="w-5 h-5 sm:w-6 sm:h-6" />
                 </button>
@@ -2073,7 +2073,7 @@ export default function EnhancedMemorialPage() {
                       const newIndex = popupState.initialIndex > 0 ? popupState.initialIndex - 1 : popupState.mediaItems.length - 1;
                       setPopupState(prev => ({ ...prev, initialIndex: newIndex }));
                     }}
-                    className="absolute left-2 sm:left-4 lg:left-6 top-1/2 -translate-y-1/2 bg-white/10 backdrop-blur-sm text-white p-2 sm:p-3 lg:p-4 rounded-full hover:bg-white/20 transition-all hover:scale-110"
+                    className="absolute left-2 sm:left-4 lg:left-6 top-1/2 -translate-y-1/2 bg-white/10 backdrop-blur-sm text-white p-2 sm:p-3 lg:p-4 rounded-full hover:bg-white/20 transition hover:scale-110"
                   >
                     <MoveLeft className="w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6" />
                   </button>
@@ -2083,7 +2083,7 @@ export default function EnhancedMemorialPage() {
                       const newIndex = popupState.initialIndex < popupState.mediaItems.length - 1 ? popupState.initialIndex + 1 : 0;
                       setPopupState(prev => ({ ...prev, initialIndex: newIndex }));
                     }}
-                    className="absolute right-2 sm:right-4 lg:right-6 top-1/2 -translate-y-1/2 bg-white/10 backdrop-blur-sm text-white p-2 sm:p-3 lg:p-4 rounded-full hover:bg-white/20 transition-all hover:scale-110"
+                    className="absolute right-2 sm:right-4 lg:right-6 top-1/2 -translate-y-1/2 bg-white/10 backdrop-blur-sm text-white p-2 sm:p-3 lg:p-4 rounded-full hover:bg-white/20 transition hover:scale-110"
                   >
                     <MoveRight className="w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6" />
                   </button>
@@ -2103,7 +2103,7 @@ export default function EnhancedMemorialPage() {
                           e.stopPropagation();
                           setPopupState(prev => ({ ...prev, initialIndex: idx }));
                         }}
-                        className={`transition-all ${idx === popupState.initialIndex ? 'w-6 sm:w-8 lg:w-10 h-1 sm:h-1.5 lg:h-2 bg-white' : 'w-1.5 sm:w-2 h-1 sm:h-1.5 lg:h-2 bg-white/50 hover:bg-white/70'
+                        className={`transition ${idx === popupState.initialIndex ? 'w-6 sm:w-8 lg:w-10 h-1 sm:h-1.5 lg:h-2 bg-white' : 'w-1.5 sm:w-2 h-1 sm:h-1.5 lg:h-2 bg-white/50 hover:bg-white/70'
                           } rounded-full`}
                       />
                     ))}

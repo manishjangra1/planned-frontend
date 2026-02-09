@@ -484,7 +484,7 @@ const HeroSectionModern: React.FC<HeroSectionProps> = ({ data, useModernDesign =
           background-size: 200% 100%;
           position: relative;
           overflow: hidden;
-          transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+          transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.5s cubic-bezier(0.4, 0, 0.2, 1), background-position 0.5s cubic-bezier(0.4, 0, 0.2, 1);
           animation: text-gradient 3s ease infinite;
           box-shadow: 
             0 4px 15px rgba(74, 144, 226, 0.3),
@@ -506,7 +506,7 @@ const HeroSectionModern: React.FC<HeroSectionProps> = ({ data, useModernDesign =
             transparent
           );
           transform: rotate(45deg);
-          transition: all 0.6s;
+          transition: opacity 0.6s, transform 0.6s;
           opacity: 0;
         }
 
@@ -546,7 +546,7 @@ const HeroSectionModern: React.FC<HeroSectionProps> = ({ data, useModernDesign =
           border: 2px solid rgba(255, 255, 255, 0.2);
           position: relative;
           overflow: hidden;
-          transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+          transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.4s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
         .play-btn-premium::before {

@@ -221,7 +221,7 @@ export default function TestUploadPage() {
           <button
             onClick={runAllTests}
             disabled={loading}
-            className="px-6 py-3 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-lg font-semibold hover:shadow-lg transition-all disabled:opacity-50"
+            className="px-6 py-3 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-lg font-semibold hover:shadow-lg transition disabled:opacity-50"
           >
             {loading ? 'Testing...' : 'Run All Tests'}
           </button>
@@ -229,21 +229,21 @@ export default function TestUploadPage() {
           <button
             onClick={testMultipleImageUpload}
             disabled={loading}
-            className="px-6 py-3 bg-purple-500 text-white rounded-lg font-semibold hover:bg-purple-600 transition-all disabled:opacity-50"
+            className="px-6 py-3 bg-purple-500 text-white rounded-lg font-semibold hover:bg-purple-600 transition disabled:opacity-50"
           >
             {loading ? 'Testing...' : 'Test Multiple Upload'}
           </button>
           
           <button
             onClick={() => router.push('/login')}
-            className="px-6 py-3 bg-gray-200 text-gray-700 rounded-lg font-semibold hover:bg-gray-300 transition-all"
+            className="px-6 py-3 bg-gray-200 text-gray-700 rounded-lg font-semibold hover:bg-gray-300 transition"
           >
             Go to Login
           </button>
           
           <button
             onClick={() => router.push('/gallery')}
-            className="px-6 py-3 bg-green-500 text-white rounded-lg font-semibold hover:bg-green-600 transition-all"
+            className="px-6 py-3 bg-green-500 text-white rounded-lg font-semibold hover:bg-green-600 transition"
           >
             Go to Gallery
           </button>

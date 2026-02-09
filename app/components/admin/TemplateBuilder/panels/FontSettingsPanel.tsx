@@ -48,7 +48,7 @@ const FontSettingsPanel: React.FC = () => {
         <select
           value={template.fonts.heading}
           onChange={(e) => actions.setFonts({ heading: e.target.value })}
-          className="w-full px-4 py-2.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl text-sm focus:ring-2 focus:ring-[#425586]/10 focus:border-[#425586] transition-all"
+          className="w-full px-4 py-2.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl text-sm focus:ring-2 focus:ring-[#425586]/10 focus:border-[#425586] transition"
         >
           {fontOptions.map((font) => (
             <option key={font.value} value={font.value}>
@@ -66,7 +66,7 @@ const FontSettingsPanel: React.FC = () => {
         <select
           value={template.fonts.body}
           onChange={(e) => actions.setFonts({ body: e.target.value })}
-          className="w-full px-4 py-2.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl text-sm focus:ring-2 focus:ring-[#425586]/10 focus:border-[#425586] transition-all"
+          className="w-full px-4 py-2.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl text-sm focus:ring-2 focus:ring-[#425586]/10 focus:border-[#425586] transition"
         >
           {fontOptions.map((font) => (
             <option key={font.value} value={font.value}>
@@ -88,7 +88,7 @@ const FontSettingsPanel: React.FC = () => {
             <button
               key={index}
               onClick={() => actions.setFonts({ heading: pairing.heading, body: pairing.body })}
-              className="w-full p-3 bg-white border border-[#E2E8F0] rounded-xl hover:border-[#425586] hover:bg-[#425586]/5 transition-all text-left"
+              className="w-full p-3 bg-white border border-[#E2E8F0] rounded-xl hover:border-[#425586] hover:bg-[#425586]/5 transition text-left"
             >
               <div className="text-xs font-bold text-[#1E293B] mb-1">{pairing.name}</div>
               <div className="text-[10px] text-[#64748B]">

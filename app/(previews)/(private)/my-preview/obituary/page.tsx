@@ -2,9 +2,11 @@
 
 import NavEnhanced from '@/app/components/frontend/common-components/headerEnhanced';
 import FooterEnhanced from '@/app/components/frontend/common-components/FooterEnhanced';
-import VideoObituary from '@/app/components/obituary/VideoObituary';
-import VoiceObituary from '@/app/components/obituary/VoiceObituary';
-import BookletObituary from '@/app/components/obituary/BookletObituary';
+import dynamic from 'next/dynamic';
+
+const VideoObituary = dynamic(() => import('@/app/components/obituary/VideoObituary'), { ssr: false });
+const VoiceObituary = dynamic(() => import('@/app/components/obituary/VoiceObituary'), { ssr: false });
+const BookletObituary = dynamic(() => import('@/app/components/obituary/BookletObituary'), { ssr: false });
 import appServiceInstance from '@/app/services/AppServices';
 import { useSearchParams, useRouter } from 'next/navigation';
 import React, { useEffect, useState } from 'react';
@@ -354,7 +356,7 @@ const Page = () => {
                   <div className="w-px h-5 bg-white/40" />
                   <button
                     onClick={handleLike}
-                    className={`flex items-center gap-2 transition-all ${isLiked ? 'text-red-300' : 'text-white hover:text-red-300'}`}
+                    className={`flex items-center gap-2 transition ${isLiked ? 'text-red-300' : 'text-white hover:text-red-300'}`}
                   >
                     <Heart className={`w-5 h-5 ${isLiked ? 'fill-current' : ''}`} />
                     <span className="font-semibold">{likeCount}</span>
@@ -365,7 +367,7 @@ const Page = () => {
                 {/* <div className="relative">
                   <button
                     onClick={() => setShowShareMenu(!showShareMenu)}
-                    className="px-5 py-3 bg-white/20 backdrop-blur-sm text-white rounded-full hover:bg-white/30 transition-all flex items-center gap-2"
+                    className="px-5 py-3 bg-white/20 backdrop-blur-sm text-white rounded-full hover:bg-white/30 transition flex items-center gap-2"
                   >
                     <Share2 className="w-5 h-5" />
                     <span className="font-semibold">Share</span>
@@ -415,7 +417,7 @@ const Page = () => {
                       <button
                         key={key}
                         onClick={() => router.push(`/my-preview/obituary?type=${key}`)}
-                        className={`p-2 rounded-lg transition-all ${
+                        className={`p-2 rounded-lg transition ${
                           type === key
                             ? 'bg-white shadow-md scale-110'
                             : 'bg-white/50 hover:bg-white hover:shadow-md'
@@ -430,7 +432,7 @@ const Page = () => {
               </div>
 
               {/* <div className="flex items-center gap-3">
-                <button className="px-4 py-2 bg-white rounded-lg shadow-sm hover:shadow-md transition-all flex items-center gap-2">
+                <button className="px-4 py-2 bg-white rounded-lg shadow-sm hover:shadow-md transition flex items-center gap-2">
                   <Settings className="w-4 h-4 text-gray-600" />
                   <span className="text-sm font-medium">Customize</span>
                 </button>
@@ -527,7 +529,7 @@ const Page = () => {
                       key={key}
                       href={`/my-preview/obituary?type=${key}`}
                       whileHover={{ scale: 1.02, y: -5 }}
-                      className="bg-white rounded-xl shadow-lg hover:shadow-xl transition-all p-4 sm:p-6 min-h-[44px] touch-manipulation"
+                      className="bg-white rounded-xl shadow-lg hover:shadow-xl transition p-4 sm:p-6 min-h-[44px] touch-manipulation"
                     >
                       <div
                         className={`w-12 h-12 sm:w-14 sm:h-14 bg-gradient-to-br ${config.color} rounded-xl flex items-center justify-center mb-3 sm:mb-4`}

@@ -169,7 +169,7 @@ const PredefinedFieldsPanel: React.FC = () => {
                 <button
                   key={section.id}
                   onClick={() => handleSectionClick(section)}
-                  className="w-full p-2.5 border border-indigo-100 rounded-lg hover:border-indigo-400 hover:bg-indigo-50 transition-all text-left bg-white group"
+                  className="w-full p-2.5 border border-indigo-100 rounded-lg hover:border-indigo-400 hover:bg-indigo-50 transition text-left bg-white group"
                 >
                   <div className="flex items-center justify-between">
                     <div>
@@ -213,7 +213,7 @@ const PredefinedFieldsPanel: React.FC = () => {
               >
                 <button
                   onClick={() => handleFieldClick(field)}
-                  className="w-full p-3 border border-[#E5E7EB] rounded-lg hover:border-[#4F46E5] hover:bg-[#EEF2FF] transition-all text-left bg-white"
+                  className="w-full p-3 border border-[#E5E7EB] rounded-lg hover:border-[#4F46E5] hover:bg-[#EEF2FF] transition text-left bg-white"
                 >
                   <div className="flex items-start gap-3">
                     <div className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${
@@ -246,7 +246,7 @@ const PredefinedFieldsPanel: React.FC = () => {
                     e.stopPropagation();
                     handleChangeBinding(field);
                   }}
-                  className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 p-1.5 hover:bg-indigo-100 rounded transition-all"
+                  className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 p-1.5 hover:bg-indigo-100 rounded transition"
                   title="Change binding"
                 >
                   <svg className="w-4 h-4 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">

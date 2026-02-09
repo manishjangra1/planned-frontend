@@ -95,7 +95,7 @@ export default function LeagacyPlansEnhanced({ data, useEnhancedDesign = true }:
           <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
             <a 
               href="/pricing" 
-              className="group inline-flex items-center gap-3 px-8 py-4 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white font-semibold text-lg rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300"
+              className="group inline-flex items-center gap-3 px-8 py-4 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white font-semibold text-lg rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition duration-300"
             >
               <span>View All Plans & Pricing</span>
               <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />

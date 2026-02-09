@@ -875,7 +875,7 @@ const VaultPage = () => {
                   initial={{ opacity: 0, scale: 0.9 }}
                   animate={{ opacity: 1, scale: 1 }}
                   transition={{ delay: 0.3 + index * 0.1 }}
-                  className="bg-white/80 backdrop-blur-xl rounded-xl sm:rounded-2xl p-3 sm:p-4 shadow-lg border border-white/50 hover:shadow-xl transition-all duration-300"
+                  className="bg-white/80 backdrop-blur-xl rounded-xl sm:rounded-2xl p-3 sm:p-4 shadow-lg border border-white/50 hover:shadow-xl transition duration-300"
                 >
                   <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-lg sm:rounded-xl bg-gradient-to-br ${stat.color} flex items-center justify-center mb-2 sm:mb-3`}>
                     <IconComponent className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
@@ -904,7 +904,7 @@ const VaultPage = () => {
                   placeholder="Search Documents..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-9 sm:pl-10 pr-3 sm:pr-4 py-2.5 sm:py-3 bg-white border border-gray-200 rounded-lg text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#425586] focus:border-transparent transition-all text-sm sm:text-base"
+                  className="w-full pl-9 sm:pl-10 pr-3 sm:pr-4 py-2.5 sm:py-3 bg-white border border-gray-200 rounded-lg text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#425586] focus:border-transparent transition text-sm sm:text-base"
                 />
               </div>
               <button className="flex flex-col items-center justify-center gap-1 px-4 py-2.5 sm:px-2sm:py-3 bg-white border border-gray-200 rounded-lg text-gray-600 hover:bg-gray-50 transition-colors whitespace-nowrap">
@@ -989,7 +989,7 @@ const VaultPage = () => {
                   ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
                       {bankDetailsHook.data.map((bank: any) => (
-                        <div key={bank._id} className="bg-gradient-to-br from-blue-50 to-blue-100/50 rounded-xl p-4 sm:p-5 border border-blue-200/50 hover:shadow-lg transition-all">
+                        <div key={bank._id} className="bg-gradient-to-br from-blue-50 to-blue-100/50 rounded-xl p-4 sm:p-5 border border-blue-200/50 hover:shadow-lg transition">
                           <div className="flex items-start justify-between mb-3">
                             <div>
                               <h3 className="font-semibold text-gray-800 text-base sm:text-lg mb-1">{safeVaultField(bank.bankName) || "Bank Detail"}</h3>
@@ -1126,7 +1126,7 @@ const VaultPage = () => {
                   ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
                       {propertyDocumentsHook.data.map((doc: any) => (
-                        <div key={doc._id} className="bg-gradient-to-br from-green-50 to-green-100/50 rounded-xl p-4 sm:p-5 border border-green-200/50 hover:shadow-lg transition-all">
+                        <div key={doc._id} className="bg-gradient-to-br from-green-50 to-green-100/50 rounded-xl p-4 sm:p-5 border border-green-200/50 hover:shadow-lg transition">
                           <div className="flex items-start justify-between mb-3">
                             <div className="flex-1">
                               <h3 className="font-semibold text-gray-800 text-sm sm:text-base mb-1 capitalize">{safeVaultField(doc.propertyType) || "Property Document"}</h3>
@@ -1245,7 +1245,7 @@ const VaultPage = () => {
                   ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
                       {insurancePoliciesHook.data.map((policy: any) => (
-                        <div key={policy._id} className="bg-gradient-to-br from-purple-50 to-purple-100/50 rounded-xl p-4 sm:p-5 border border-purple-200/50 hover:shadow-lg transition-all">
+                        <div key={policy._id} className="bg-gradient-to-br from-purple-50 to-purple-100/50 rounded-xl p-4 sm:p-5 border border-purple-200/50 hover:shadow-lg transition">
                           <div className="flex items-start justify-between mb-3">
                             <div className="flex-1">
                               <h3 className="font-semibold text-gray-800 text-base sm:text-lg mb-1 capitalize">{safeVaultField(policy.policyType) || "Insurance Policy"}</h3>
@@ -1375,7 +1375,7 @@ const VaultPage = () => {
                   ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
                       {healthcareDirectivesHook.data.map((directive: any) => (
-                        <div key={directive._id} className="bg-gradient-to-br from-red-50 to-red-100/50 rounded-xl p-4 sm:p-5 border border-red-200/50 hover:shadow-lg transition-all">
+                        <div key={directive._id} className="bg-gradient-to-br from-red-50 to-red-100/50 rounded-xl p-4 sm:p-5 border border-red-200/50 hover:shadow-lg transition">
                           <div className="flex items-start justify-between mb-3">
                             <div className="flex-1">
                               <h3 className="font-semibold text-gray-800 text-sm sm:text-base mb-1 capitalize">{safeVaultField(directive.directiveType)?.replace('_', ' ') || "Healthcare Directive"}</h3>
@@ -1494,7 +1494,7 @@ const VaultPage = () => {
                   ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
                       {legalFinancialInfoHook.data.map((item: any) => (
-                        <div key={item._id} className="bg-gradient-to-br from-amber-50 to-amber-100/50 rounded-xl p-4 sm:p-5 border border-amber-200/50 hover:shadow-lg transition-all">
+                        <div key={item._id} className="bg-gradient-to-br from-amber-50 to-amber-100/50 rounded-xl p-4 sm:p-5 border border-amber-200/50 hover:shadow-lg transition">
                           <div className="flex items-start justify-between mb-3">
                             <div className="flex-1">
                               <div className="flex items-center gap-2 mb-2">
@@ -1615,7 +1615,7 @@ const VaultPage = () => {
                   ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
                       {accessControls.map((access) => (
-                        <div key={access.id} className="bg-gradient-to-br from-indigo-50 to-indigo-100/50 rounded-xl p-4 sm:p-5 border border-indigo-200/50 hover:shadow-lg transition-all">
+                        <div key={access.id} className="bg-gradient-to-br from-indigo-50 to-indigo-100/50 rounded-xl p-4 sm:p-5 border border-indigo-200/50 hover:shadow-lg transition">
                           <div className="flex items-start justify-between mb-3">
                             <div className="flex-1">
                               <div className="flex items-center gap-2 mb-2">
@@ -1879,7 +1879,7 @@ const VaultPage = () => {
 					</button>
 					<button
 						onClick={handleSetPassword}
-						className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-500 to-blue-600 text-white font-medium hover:from-blue-600 hover:to-blue-700 transition-all flex items-center gap-2 shadow-md"
+						className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-500 to-blue-600 text-white font-medium hover:from-blue-600 hover:to-blue-700 transition flex items-center gap-2 shadow-md"
 					>
 						<Lock className="w-4 h-4" />
 						Save & Lock
@@ -1966,7 +1966,7 @@ const VaultPage = () => {
               </button>
               <button
                 onClick={handleUnlock}
-                className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-500 to-blue-600 text-white font-medium hover:from-blue-600 hover:to-blue-700 transition-all flex items-center gap-2 shadow-md"
+                className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-500 to-blue-600 text-white font-medium hover:from-blue-600 hover:to-blue-700 transition flex items-center gap-2 shadow-md"
               >
                 <Lock className="w-4 h-4" />
                 Unlock

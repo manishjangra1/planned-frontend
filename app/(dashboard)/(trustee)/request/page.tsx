@@ -216,7 +216,7 @@ const RequestPage: React.FC = () => {
         transition={{ delay: 0.1 }}
         className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6"
       >
-        <div className="bg-white rounded-lg sm:rounded-xl p-3 sm:p-4 shadow-md hover:shadow-lg transition-all border-l-4 border-yellow-500">
+        <div className="bg-white rounded-lg sm:rounded-xl p-3 sm:p-4 shadow-md hover:shadow-lg transition border-l-4 border-yellow-500">
           <div className="flex items-center justify-between">
             <div className="min-w-0 flex-1">
               <p className="text-gray-500 text-xs sm:text-sm truncate">Pending</p>
@@ -225,7 +225,7 @@ const RequestPage: React.FC = () => {
             <Clock className="w-6 h-6 sm:w-7 sm:h-7 md:w-8 md:h-8 text-yellow-500 flex-shrink-0" />
           </div>
         </div>
-        <div className="bg-white rounded-lg sm:rounded-xl p-3 sm:p-4 shadow-md hover:shadow-lg transition-all border-l-4 border-green-500">
+        <div className="bg-white rounded-lg sm:rounded-xl p-3 sm:p-4 shadow-md hover:shadow-lg transition border-l-4 border-green-500">
           <div className="flex items-center justify-between">
             <div className="min-w-0 flex-1">
               <p className="text-gray-500 text-xs sm:text-sm truncate">Accepted</p>
@@ -234,7 +234,7 @@ const RequestPage: React.FC = () => {
             <UserCheck className="w-6 h-6 sm:w-7 sm:h-7 md:w-8 md:h-8 text-green-500 flex-shrink-0" />
           </div>
         </div>
-        <div className="bg-white rounded-lg sm:rounded-xl p-3 sm:p-4 shadow-md hover:shadow-lg transition-all border-l-4 border-red-500">
+        <div className="bg-white rounded-lg sm:rounded-xl p-3 sm:p-4 shadow-md hover:shadow-lg transition border-l-4 border-red-500">
           <div className="flex items-center justify-between">
             <div className="min-w-0 flex-1">
               <p className="text-gray-500 text-xs sm:text-sm truncate">Rejected</p>
@@ -243,7 +243,7 @@ const RequestPage: React.FC = () => {
             <UserX className="w-6 h-6 sm:w-7 sm:h-7 md:w-8 md:h-8 text-red-500 flex-shrink-0" />
           </div>
         </div>
-        <div className="bg-white rounded-lg sm:rounded-xl p-3 sm:p-4 shadow-md hover:shadow-lg transition-all border-l-4 border-gray-500">
+        <div className="bg-white rounded-lg sm:rounded-xl p-3 sm:p-4 shadow-md hover:shadow-lg transition border-l-4 border-gray-500">
           <div className="flex items-center justify-between">
             <div className="min-w-0 flex-1">
               <p className="text-gray-500 text-xs sm:text-sm truncate">Expired</p>
@@ -269,7 +269,7 @@ const RequestPage: React.FC = () => {
               placeholder="Search by name or email..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-9 sm:pl-10 pr-3 sm:pr-4 py-2 sm:py-2.5 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#425586] focus:border-transparent transition-all text-sm sm:text-base"
+              className="w-full pl-9 sm:pl-10 pr-3 sm:pr-4 py-2 sm:py-2.5 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#425586] focus:border-transparent transition text-sm sm:text-base"
             />
           </div>
           <div className="flex items-center gap-2 w-full sm:w-auto">
@@ -277,7 +277,7 @@ const RequestPage: React.FC = () => {
             <select
               value={filterStatus}
               onChange={(e) => setFilterStatus(e.target.value as any)}
-              className="flex-1 sm:flex-none px-3 sm:px-4 py-2 sm:py-2.5 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#425586] focus:border-transparent transition-all text-sm sm:text-base"
+              className="flex-1 sm:flex-none px-3 sm:px-4 py-2 sm:py-2.5 border border-gray-200 rounded-lg focus:ring-2 focus:ring-[#425586] focus:border-transparent transition text-sm sm:text-base"
             >
               <option value="all">All Status</option>
               <option value="pending">Pending</option>
@@ -364,7 +364,7 @@ const RequestPage: React.FC = () => {
                           animate={{ opacity: 1, x: 0 }}
                           exit={{ opacity: 0, x: 20 }}
                           transition={{ delay: index * 0.05 }}
-                          className="hover:bg-gradient-to-r hover:from-blue-50/50 hover:to-purple-50/50 transition-all"
+                          className="hover:bg-gradient-to-r hover:from-blue-50/50 hover:to-purple-50/50 transition"
                         >
                           <td className="px-6 py-4 whitespace-nowrap">
                             <div className="flex items-center">
@@ -418,7 +418,7 @@ const RequestPage: React.FC = () => {
                                   whileTap={{ scale: 0.95 }}
                                   onClick={() => handleAcceptReject(user, 'accept')}
                                   disabled={actionLoading === user.id}
-                                  className={`inline-flex items-center px-3 py-1.5 rounded-lg text-sm font-medium text-white bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 shadow-md hover:shadow-lg transition-all ${
+                                  className={`inline-flex items-center px-3 py-1.5 rounded-lg text-sm font-medium text-white bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 shadow-md hover:shadow-lg transition ${
                                     actionLoading === user.id ? 'opacity-70 cursor-not-allowed' : ''
                                   }`}
                                 >
@@ -434,7 +434,7 @@ const RequestPage: React.FC = () => {
                                   whileTap={{ scale: 0.95 }}
                                   onClick={() => handleAcceptReject(user, 'reject')}
                                   disabled={actionLoading === user.id}
-                                  className={`inline-flex items-center px-3 py-1.5 rounded-lg text-sm font-medium text-white bg-gradient-to-r from-red-500 to-pink-500 hover:from-red-600 hover:to-pink-600 shadow-md hover:shadow-lg transition-all ${
+                                  className={`inline-flex items-center px-3 py-1.5 rounded-lg text-sm font-medium text-white bg-gradient-to-r from-red-500 to-pink-500 hover:from-red-600 hover:to-pink-600 shadow-md hover:shadow-lg transition ${
                                     actionLoading === user.id ? 'opacity-70 cursor-not-allowed' : ''
                                   }`}
                                 >
@@ -476,7 +476,7 @@ const RequestPage: React.FC = () => {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -20 }}
                     transition={{ delay: index * 0.05 }}
-                    className="bg-white rounded-xl shadow-lg p-4 sm:p-6 hover:shadow-xl transition-all"
+                    className="bg-white rounded-xl shadow-lg p-4 sm:p-6 hover:shadow-xl transition"
                   >
                     {/* Header with Avatar and Name */}
                     <div className="flex items-start justify-between mb-4">
@@ -529,7 +529,7 @@ const RequestPage: React.FC = () => {
                           whileTap={{ scale: 0.98 }}
                           onClick={() => handleAcceptReject(user, 'accept')}
                           disabled={actionLoading === user.id}
-                          className={`flex-1 flex items-center justify-center gap-2 px-4 py-2.5 sm:py-3 rounded-lg text-sm sm:text-base font-medium text-white bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 shadow-md hover:shadow-lg transition-all ${
+                          className={`flex-1 flex items-center justify-center gap-2 px-4 py-2.5 sm:py-3 rounded-lg text-sm sm:text-base font-medium text-white bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 shadow-md hover:shadow-lg transition ${
                             actionLoading === user.id ? 'opacity-70 cursor-not-allowed' : ''
                           }`}
                         >
@@ -545,7 +545,7 @@ const RequestPage: React.FC = () => {
                           whileTap={{ scale: 0.98 }}
                           onClick={() => handleAcceptReject(user, 'reject')}
                           disabled={actionLoading === user.id}
-                          className={`flex-1 flex items-center justify-center gap-2 px-4 py-2.5 sm:py-3 rounded-lg text-sm sm:text-base font-medium text-white bg-gradient-to-r from-red-500 to-pink-500 hover:from-red-600 hover:to-pink-600 shadow-md hover:shadow-lg transition-all ${
+                          className={`flex-1 flex items-center justify-center gap-2 px-4 py-2.5 sm:py-3 rounded-lg text-sm sm:text-base font-medium text-white bg-gradient-to-r from-red-500 to-pink-500 hover:from-red-600 hover:to-pink-600 shadow-md hover:shadow-lg transition ${
                             actionLoading === user.id ? 'opacity-70 cursor-not-allowed' : ''
                           }`}
                         >

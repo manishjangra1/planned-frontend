@@ -10,7 +10,7 @@ import AlertDialog from '@/app/components/popups/AlertDialog';
 import { z } from 'zod';
 import InputWithLabel from '@/app/components/ui/InputWithLabel';
 import { useAppSelector } from '@/app/store/hooks';
-import { getUserInfoData } from '@/app/store/reducers/life.selector';
+import { getUserEmail } from '@/app/store/reducers/life.selector';
 import {
   useBankDetails,
   usePropertyDocuments,
@@ -60,7 +60,7 @@ const legacyAdvisorSchema = z.object({
 type LegacyAdvisorType = z.infer<typeof legacyAdvisorSchema>;
 
 const FinancialAdvisorsPage = () => {
-  const userInfo = useAppSelector(getUserInfoData);
+  const userEmail = useAppSelector(getUserEmail);
   const [loading, setLoading] = useState(true);
   const [advisors, setAdvisors] = useState<FinancialAdvisor[]>([]);
   const [permissions, setPermissions] = useState<Permission[]>([]);
@@ -452,7 +452,7 @@ const FinancialAdvisorsPage = () => {
   const handleInviteSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (userInfo?.email && legacyAdvisor.email.toLowerCase() === userInfo.email.toLowerCase()) {
+    if (userEmail && legacyAdvisor.email.toLowerCase() === userEmail.toLowerCase()) {
       setInviteErrors((prev) => ({
         ...prev,
         email: 'You cannot send an invitation to yourself',
@@ -645,7 +645,7 @@ const FinancialAdvisorsPage = () => {
           </div>
           <button
             onClick={() => setGuidanceOpen(true)}
-            className="group flex items-center justify-center gap-2 px-4 py-2 bg-gradient-to-r from-[#425586] via-[#4A90E2] to-[#7B68EE] hover:from-[#4A90E2] hover:via-[#5BA3F5] hover:to-[#8B7DFF] text-white rounded-lg font-semibold text-sm transition-all duration-300 shadow-md hover:shadow-lg transform hover:scale-105 active:scale-95"
+            className="group flex items-center justify-center gap-2 px-4 py-2 bg-gradient-to-r from-[#425586] via-[#4A90E2] to-[#7B68EE] hover:from-[#4A90E2] hover:via-[#5BA3F5] hover:to-[#8B7DFF] text-white rounded-lg font-semibold text-sm transition duration-300 shadow-md hover:shadow-lg transform hover:scale-105 active:scale-95"
           >
             <UserPlus className="w-4 h-4 group-hover:rotate-90 transition-transform duration-300" />
             <span>Invite Legacy Advisor</span>
@@ -690,7 +690,7 @@ const FinancialAdvisorsPage = () => {
           ].map((stat) => (
             <div
               key={stat.label}
-              className="bg-white rounded-xl px-2 py-2 sm:px-3 sm:py-2.5 md:px-4 md:py-3 border border-gray-200 shadow-sm hover:shadow-md hover:border-gray-300 transition-all opacity-100 transform-none flex flex-col items-start justify-start text-left w-full relative"
+              className="bg-white rounded-xl px-2 py-2 sm:px-3 sm:py-2.5 md:px-4 md:py-3 border border-gray-200 shadow-sm hover:shadow-md hover:border-gray-300 transition opacity-100 transform-none flex flex-col items-start justify-start text-left w-full relative"
             >
               <div className="flex items-start justify-between w-full mb-2">
                 <div className={`p-2 ${stat.iconBg} rounded-lg`}>
@@ -729,13 +729,13 @@ const FinancialAdvisorsPage = () => {
                 placeholder="Search by name or email..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-3 py-2 bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#425586] focus:border-[#425586] text-sm transition-all duration-200 placeholder:text-gray-400"
+                className="w-full pl-10 pr-3 py-2 bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#425586] focus:border-[#425586] text-sm transition duration-200 placeholder:text-gray-400"
               />
             </div>
             <select
               value={selectedFilter}
               onChange={(e) => setSelectedFilter(e.target.value)}
-              className="px-3 py-2 bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#425586] focus:border-[#425586] text-sm font-medium cursor-pointer transition-all duration-200"
+              className="px-3 py-2 bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#425586] focus:border-[#425586] text-sm font-medium cursor-pointer transition duration-200"
             >
               <option value="all">All Status</option>
               <option value="accepted">Accepted</option>
@@ -767,7 +767,7 @@ const FinancialAdvisorsPage = () => {
               {!searchQuery && selectedFilter === 'all' && (
                 <button
                   onClick={() => setGuidanceOpen(true)}
-                  className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-[#425586] to-[#4A90E2] hover:from-[#4A90E2] hover:to-[#5BA3F5] text-white rounded-xl font-semibold transition-all duration-200 shadow-lg hover:shadow-xl transform hover:scale-105"
+                  className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-[#425586] to-[#4A90E2] hover:from-[#4A90E2] hover:to-[#5BA3F5] text-white rounded-xl font-semibold transition duration-200 shadow-lg hover:shadow-xl transform hover:scale-105"
                 >
                   <UserPlus className="w-5 h-5" />
                   Invite Your First Advisor
@@ -854,7 +854,7 @@ const FinancialAdvisorsPage = () => {
                           {advisor.status === 'accepted' && (
                             <button
                               onClick={() => handleViewAdvisor(advisor)}
-                              className="p-2 text-[#425586] hover:bg-[#425586]/10 rounded-lg transition-all duration-200"
+                              className="p-2 text-[#425586] hover:bg-[#425586]/10 rounded-lg transition duration-200"
                               title="View Advisor Details"
                             >
                               <Eye className="w-5 h-5" />
@@ -863,7 +863,7 @@ const FinancialAdvisorsPage = () => {
                           {advisor.status === 'accepted' && (
                             <button
                               onClick={() => handleManagePermissions(advisor)}
-                              className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-all duration-200"
+                              className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition duration-200"
                               title="Edit Permissions"
                             >
                               <Edit className="w-5 h-5" />
@@ -873,7 +873,7 @@ const FinancialAdvisorsPage = () => {
                             <button
                               onClick={() => handleResendInvite(advisor)}
                               disabled={resentLoading}
-                              className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                              className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
                               title="Resend Invitation"
                             >
                               <Send className="w-5 h-5" />
@@ -881,7 +881,7 @@ const FinancialAdvisorsPage = () => {
                           )}
                           <button
                             onClick={() => handleDeleteAdvisor(advisor.id, advisor.name)}
-                            className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
                             title="Delete Advisor"
                             disabled={deleting}
                           >
@@ -1038,7 +1038,7 @@ const FinancialAdvisorsPage = () => {
                                 return (
                                   <label
                                     key={doc._id}
-                                    className={`flex items-center gap-2.5 p-2.5 rounded-lg border-2 cursor-pointer transition-all ${isSelected
+                                    className={`flex items-center gap-2.5 p-2.5 rounded-lg border-2 cursor-pointer transition ${isSelected
                                         ? 'bg-blue-50 border-blue-500'
                                         : 'bg-white border-gray-200 hover:border-gray-300'
                                       }`}
@@ -1148,7 +1148,7 @@ const FinancialAdvisorsPage = () => {
             </div>
             <button
               onClick={handleCloseInviteModal}
-              className="w-10 h-10 bg-white/20 hover:bg-white/30 rounded-xl flex items-center justify-center transition-all duration-200 backdrop-blur-sm hover:scale-110 flex-shrink-0"
+              className="w-10 h-10 bg-white/20 hover:bg-white/30 rounded-xl flex items-center justify-center transition duration-200 backdrop-blur-sm hover:scale-110 flex-shrink-0"
             >
               <X className="w-5 h-5 text-white" />
             </button>
@@ -1276,7 +1276,7 @@ const FinancialAdvisorsPage = () => {
                                 return (
                                   <label
                                     key={doc._id}
-                                    className={`flex items-center gap-2.5 p-2.5 rounded-lg border-2 cursor-pointer transition-all ${isSelected
+                                    className={`flex items-center gap-2.5 p-2.5 rounded-lg border-2 cursor-pointer transition ${isSelected
                                         ? 'bg-blue-50 border-blue-500'
                                         : 'bg-white border-gray-200 hover:border-gray-300'
                                       }`}
@@ -1326,13 +1326,13 @@ const FinancialAdvisorsPage = () => {
               <Button
                 type="button"
                 onClick={handleCloseInviteModal}
-                className="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold py-3.5 rounded-xl transition-all duration-200 border border-gray-200 hover:border-gray-300"
+                className="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold py-3.5 rounded-xl transition duration-200 border border-gray-200 hover:border-gray-300"
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
-                className="flex-1 bg-gradient-to-r from-[#425586] via-[#4A90E2] to-[#7B68EE] hover:from-[#4A90E2] hover:via-[#5BA3F5] hover:to-[#8B7DFF] text-white font-semibold py-3.5 rounded-xl transition-all duration-200 shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed transform hover:scale-[1.02] active:scale-[0.98]"
+                className="flex-1 bg-gradient-to-r from-[#425586] via-[#4A90E2] to-[#7B68EE] hover:from-[#4A90E2] hover:via-[#5BA3F5] hover:to-[#8B7DFF] text-white font-semibold py-3.5 rounded-xl transition duration-200 shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed transform hover:scale-[1.02] active:scale-[0.98]"
                 disabled={inviteLoading}
               >
                 {inviteLoading ? (

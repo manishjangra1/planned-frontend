@@ -145,7 +145,7 @@ const PageManager: React.FC<PageManagerProps> = ({
         </div>
         <button
           onClick={addPage}
-          className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-lg hover:from-blue-600 hover:to-blue-700 transition-all shadow-sm hover:shadow-md font-medium"
+          className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-lg hover:from-blue-600 hover:to-blue-700 transition shadow-sm hover:shadow-md font-medium"
         >
           <Plus className="w-4 h-4" />
           <span>Add Page</span>
@@ -162,7 +162,7 @@ const PageManager: React.FC<PageManagerProps> = ({
             return (
               <div
                 key={page.id}
-                className={`group relative rounded-lg border-2 transition-all cursor-pointer overflow-hidden ${
+                className={`group relative rounded-lg border-2 transition cursor-pointer overflow-hidden ${
                   isActive
                     ? 'border-blue-500 bg-gradient-to-br from-blue-50 to-blue-100/50 shadow-md'
                     : 'border-gray-200 hover:border-blue-300 bg-white hover:shadow-sm'
@@ -210,7 +210,7 @@ const PageManager: React.FC<PageManagerProps> = ({
                         e.stopPropagation();
                         toggleIncludeInExport(index);
                       }}
-                      className={`p-1.5 rounded-lg transition-all ${
+                      className={`p-1.5 rounded-lg transition ${
                         page.includeInExport === false
                           ? 'bg-red-100 hover:bg-red-200 text-red-600'
                           : 'bg-green-100 hover:bg-green-200 text-green-600'

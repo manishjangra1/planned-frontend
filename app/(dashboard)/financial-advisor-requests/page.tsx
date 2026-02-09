@@ -217,7 +217,7 @@ const FinancialAdvisorRequestsPage: React.FC = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
-            className="bg-white rounded-xl px-2 py-2 sm:px-3 sm:py-2.5 md:px-4 md:py-3 border border-gray-200 shadow-sm hover:shadow-md hover:border-gray-300 transition-all"
+            className="bg-white rounded-xl px-2 py-2 sm:px-3 sm:py-2.5 md:px-4 md:py-3 border border-gray-200 shadow-sm hover:shadow-md hover:border-gray-300 transition"
           >
             <div className="flex flex-col items-start justify-start text-left w-full">
               <div className="flex items-center justify-between w-full mb-1 sm:mb-1.5">
@@ -238,7 +238,7 @@ const FinancialAdvisorRequestsPage: React.FC = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
-            className="bg-white rounded-xl px-2 py-2 sm:px-3 sm:py-2.5 md:px-4 md:py-3 border border-gray-200 shadow-sm hover:shadow-md hover:border-gray-300 transition-all"
+            className="bg-white rounded-xl px-2 py-2 sm:px-3 sm:py-2.5 md:px-4 md:py-3 border border-gray-200 shadow-sm hover:shadow-md hover:border-gray-300 transition"
           >
             <div className="flex flex-col items-start justify-start text-left w-full">
               <div className="flex items-center justify-between w-full mb-1 sm:mb-1.5">
@@ -259,7 +259,7 @@ const FinancialAdvisorRequestsPage: React.FC = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3 }}
-            className="bg-white rounded-xl px-2 py-2 sm:px-3 sm:py-2.5 md:px-4 md:py-3 border border-gray-200 shadow-sm hover:shadow-md hover:border-gray-300 transition-all"
+            className="bg-white rounded-xl px-2 py-2 sm:px-3 sm:py-2.5 md:px-4 md:py-3 border border-gray-200 shadow-sm hover:shadow-md hover:border-gray-300 transition"
           >
             <div className="flex flex-col items-start justify-start text-left w-full">
               <div className="flex items-center justify-between w-full mb-1 sm:mb-1.5">
@@ -280,7 +280,7 @@ const FinancialAdvisorRequestsPage: React.FC = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.4 }}
-            className="bg-white rounded-xl px-2 py-2 sm:px-3 sm:py-2.5 md:px-4 md:py-3 border border-gray-200 shadow-sm hover:shadow-md hover:border-gray-300 transition-all"
+            className="bg-white rounded-xl px-2 py-2 sm:px-3 sm:py-2.5 md:px-4 md:py-3 border border-gray-200 shadow-sm hover:shadow-md hover:border-gray-300 transition"
           >
             <div className="flex flex-col items-start justify-start text-left w-full">
               <div className="flex items-center justify-between w-full mb-1 sm:mb-1.5">
@@ -337,7 +337,7 @@ const FinancialAdvisorRequestsPage: React.FC = () => {
               <option value="90">Last 90 Days</option>
               <option value="365">Last Year</option>
             </select>
-            <button className="px-4 py-2.5 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-lg hover:from-[#5165a6] hover:to-[#4A90E2] transition-all font-medium text-sm shadow-md flex items-center gap-2">
+            <button className="px-4 py-2.5 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-lg hover:from-[#5165a6] hover:to-[#4A90E2] transition font-medium text-sm shadow-md flex items-center gap-2">
               <Filter className="w-4 h-4" />
               Filter
             </button>
@@ -463,7 +463,7 @@ const FinancialAdvisorRequestsPage: React.FC = () => {
                               <div className="flex items-center justify-center gap-2">
                                 <button
                                   onClick={() => router.push(`/financial-advisor-requests/vault/${invitation.legacyCreatorId}`)}
-                                  className="px-4 py-1.5 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded hover:from-[#5165a6] hover:to-[#4A90E2] transition-all text-xs font-semibold shadow-md flex items-center gap-1.5"
+                                  className="px-4 py-1.5 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded hover:from-[#5165a6] hover:to-[#4A90E2] transition text-xs font-semibold shadow-md flex items-center gap-1.5"
                                   title="View Details"
                                 >
                                   <Eye className="w-3.5 h-3.5" />

@@ -493,7 +493,7 @@ const DashboardPage = () => {
                   whileHover={{ scale: 1.05, boxShadow: "0 10px 25px rgba(0,0,0,0.1)" }}
                   whileTap={{ scale: 0.95 }}
                   onClick={() => router.push('/profile-settings')}
-                  className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-xl font-medium shadow-lg hover:shadow-xl hover:scale-105 hover:[box-shadow:-1px_-1px_0_#000,0px_1px_0_#000,1px_0px_0_#000,-1px_3px_0_#000,0px_5px_0_#000] transition-all duration-300"
+                  className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-xl font-medium shadow-lg hover:shadow-xl hover:scale-105 hover:[box-shadow:-1px_-1px_0_#000,0px_1px_0_#000,1px_0px_0_#000,-1px_3px_0_#000,0px_5px_0_#000] transition duration-300"
                 >
                   <Zap size={18} />
                   Complete Profile
@@ -526,7 +526,7 @@ const DashboardPage = () => {
                 >
                   <Link href={stat.link}>
                     <div
-                      className={`bg-gradient-to-br ${stat.bgGradient} backdrop-blur-xl rounded-xl sm:rounded-2xl p-3 sm:p-4 shadow-xl hover:shadow-3xl transition-all duration-300 border border-white/50 relative overflow-hidden`}
+                      className={`bg-gradient-to-br ${stat.bgGradient} backdrop-blur-xl rounded-xl sm:rounded-2xl p-3 sm:p-4 shadow-xl hover:shadow-3xl transition duration-300 border border-white/50 relative overflow-hidden`}
                     >
                       {/* Hover Glow Effect */}
                       <div
@@ -609,7 +609,7 @@ const DashboardPage = () => {
                     {!isLocked ? (
                       <Link href={action.link}>
                         <div
-                          className={`bg-gradient-to-br ${action.bgGradient} backdrop-blur-xl rounded-xl sm:rounded-2xl p-3 sm:p-4 shadow-lg hover:shadow-xl hover:scale-105 hover:[box-shadow:-1px_-1px_0_#000,0px_1px_0_#000,1px_0px_0_#000,-1px_3px_0_#000,0px_5px_0_#000] transition-all duration-300 border border-white/50 relative overflow-hidden h-full`}
+                          className={`bg-gradient-to-br ${action.bgGradient} backdrop-blur-xl rounded-xl sm:rounded-2xl p-3 sm:p-4 shadow-lg hover:shadow-xl hover:scale-105 hover:[box-shadow:-1px_-1px_0_#000,0px_1px_0_#000,1px_0px_0_#000,-1px_3px_0_#000,0px_5px_0_#000] transition duration-300 border border-white/50 relative overflow-hidden h-full`}
                         >
                           {/* Hover Background Effect */}
                           <div
@@ -713,7 +713,7 @@ const DashboardPage = () => {
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: 0.5 + index * 0.1 }}
-                      className="flex flex-col items-start gap-2 p-3 bg-gradient-to-r from-green-50 to-emerald-50 rounded-lg border border-green-100 hover:from-green-100 hover:to-emerald-100 transition-all duration-300 hover:shadow-md"
+                      className="flex flex-col items-start gap-2 p-3 bg-gradient-to-r from-green-50 to-emerald-50 rounded-lg border border-green-100 hover:from-green-100 hover:to-emerald-100 transition duration-300 hover:shadow-md"
                     >
                       <div className="flex items-center gap-2 w-full">
                         <div className="p-1.5 bg-gradient-to-br from-green-500 to-green-600 rounded-full flex-shrink-0">
@@ -774,7 +774,7 @@ const DashboardPage = () => {
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: 0.6 + index * 0.1 }}
-                      className="flex items-start gap-2 sm:gap-3 p-2 sm:p-3 bg-white/50 rounded-lg sm:rounded-xl hover:bg-white/70 transition-all duration-300 border border-white/30"
+                      className="flex items-start gap-2 sm:gap-3 p-2 sm:p-3 bg-white/50 rounded-lg sm:rounded-xl hover:bg-white/70 transition duration-300 border border-white/30"
                     >
                       <div className="flex-shrink-0 w-6 h-6 sm:w-8 sm:h-8 bg-gradient-to-br from-purple-500 to-purple-600 rounded-full flex items-center justify-center text-white font-bold text-xs sm:text-sm">
                         {tip.step}
@@ -859,7 +859,7 @@ const DashboardPage = () => {
                 }}
                 whileTap={{ scale: 0.95 }}
                 onClick={() => router.push("/plans")}
-                className="flex items-center justify-center gap-2 px-4 sm:px-6 md:px-8 py-3 sm:py-4 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-lg sm:rounded-xl font-bold shadow-lg hover:shadow-xl hover:scale-105 hover:[box-shadow:-1px_-1px_0_#000,0px_1px_0_#000,1px_0px_0_#000,-1px_3px_0_#000,0px_5px_0_#000] transition-all duration-300 text-sm sm:text-base w-full sm:w-auto"
+                className="flex items-center justify-center gap-2 px-4 sm:px-6 md:px-8 py-3 sm:py-4 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-lg sm:rounded-xl font-bold shadow-lg hover:shadow-xl hover:scale-105 hover:[box-shadow:-1px_-1px_0_#000,0px_1px_0_#000,1px_0px_0_#000,-1px_3px_0_#000,0px_5px_0_#000] transition duration-300 text-sm sm:text-base w-full sm:w-auto"
               >
                 <Sparkles size={16} className="sm:w-5 sm:h-5" />
                 <span className="hidden sm:inline">

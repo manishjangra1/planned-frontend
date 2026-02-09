@@ -75,7 +75,7 @@ const Nav = ({ className = '', menuColorClass = '' }: NavProps) => {
 
   return (
     <div ref={navRef}>
-      <div className={`w-full top-0 z-50 transition-all duration-200 ${scrollClass} ${className}`}>
+      <div className={`w-full top-0 z-50 transition duration-200 ${scrollClass} ${className}`}>
         <div className="mx-auto w-full max-w-[1200px] px-[20px] md:px-[30px]">
           <header className="flex items-center justify-between py-2">
             <div className="flex items-center rounded-full overflow-hidden">
@@ -85,7 +85,8 @@ const Nav = ({ className = '', menuColorClass = '' }: NavProps) => {
                   width={80}
                   height={100}
                   alt="My Life My Story Logo"
-                  className="transition-all duration-200 md:w-[120px] md:h-[120px] w-[70px] h-[70px]"
+                  priority
+                  className="transition duration-200 md:w-[120px] md:h-[120px] w-[70px] h-[70px]"
                 />
               </Link>
             </div>

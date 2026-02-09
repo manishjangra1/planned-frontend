@@ -113,7 +113,7 @@ const Footer = () => {
                   <button
                      key={idx}
                      onClick={() => window.open(item.url, '_blank')}
-                     className="w-9 h-9 bg-white rounded-full shadow-sm hover:shadow-md flex items-center justify-center text-gray-600 hover:text-[#425586] transition-all duration-300"
+                     className="w-9 h-9 bg-white rounded-full shadow-sm hover:shadow-md flex items-center justify-center text-gray-600 hover:text-[#425586] transition duration-300"
                   >
                      <IconComponent size={16} />
                   </button>

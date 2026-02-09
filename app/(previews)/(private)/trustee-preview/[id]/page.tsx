@@ -152,7 +152,7 @@ const TabButton = ({
       onClick={onClick}
       className={`tab-fill-animate ${isActive ? "active text-white border-[#425586]" : "text-black border-black"} 
         py-2 md:px-16 px-8 font-normal font-custom-sans h-[50px] relative cursor-pointer rounded-[10px] 
-        transition-all duration-200 border z-10`}
+        transition duration-200 border z-10`}
     >
       <span className="relative z-10">{tab.label}</span>
     </button>
@@ -668,7 +668,7 @@ export default function MemorialPage() {
                                 transition={{ delay: idx * 0.1 + 0.2 }}
                               >
                                 {/* Memorial Card Content - Responsive */}
-                                <div className="bg-white/80 backdrop-blur-sm rounded-lg p-3 sm:p-4 shadow-md border border-gray-100 hover:shadow-lg transition-all duration-300 max-w-sm mx-auto lg:mx-0">
+                                <div className="bg-white/80 backdrop-blur-sm rounded-lg p-3 sm:p-4 shadow-md border border-gray-100 hover:shadow-lg transition duration-300 max-w-sm mx-auto lg:mx-0">
                                   {/* Year Badge */}
                                   <div className={`inline-flex items-center gap-2 px-2 sm:px-3 py-1 rounded-full bg-gradient-to-r ${eventColor} bg-opacity-10 mb-2 sm:mb-3`}>
                                     <span className="text-xs font-bold text-gray-700 uppercase tracking-wider">
@@ -865,7 +865,7 @@ export default function MemorialPage() {
                   {galleryData
                     .filter((item: any) => item?.fileType === "text")
                     .map((post, index) => (
-                      <div key={index} className="transform hover:scale-105 transition-all duration-300">
+                      <div key={index} className="transform hover:scale-105 transition duration-300">
                         <div className="bg-white/80 backdrop-blur-sm rounded-xl sm:rounded-2xl p-4 sm:p-6 shadow-lg border border-white/40 hover:shadow-xl">
                           <div className="flex items-start gap-3 mb-3 sm:mb-4">
                             <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-gradient-to-r from-[#425586] to-[#7B68EE] flex items-center justify-center">
@@ -1020,13 +1020,13 @@ export default function MemorialPage() {
           <div className="flex gap-3 justify-center">
             <button
               onClick={() => router.push('/dashboard')}
-              className="px-6 py-3 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-xl hover:shadow-lg transition-all"
+              className="px-6 py-3 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-xl hover:shadow-lg transition"
             >
               Go to Dashboard
             </button>
             <button
               onClick={() => window.location.reload()}
-              className="px-6 py-3 bg-gray-200 text-gray-700 rounded-xl hover:bg-gray-300 transition-all"
+              className="px-6 py-3 bg-gray-200 text-gray-700 rounded-xl hover:bg-gray-300 transition"
             >
               Refresh Page
             </button>
@@ -1044,7 +1044,7 @@ export default function MemorialPage() {
       <NavEnhanced className="bg-white shadow-sm" menuColorClass="!text-[#0F1419]" />
 
       {/* Floating Action Bar - Responsive */}
-      <div className={`fixed top-20 sm:top-24 right-2 sm:right-4 lg:right-6 z-40 flex flex-col sm:flex-row items-end sm:items-center gap-2 sm:gap-3 transition-all duration-500 ${scrolled ? 'translate-y-0 opacity-100' : '-translate-y-full opacity-0'}`}>
+      <div className={`fixed top-20 sm:top-24 right-2 sm:right-4 lg:right-6 z-40 flex flex-col sm:flex-row items-end sm:items-center gap-2 sm:gap-3 transition duration-500 ${scrolled ? 'translate-y-0 opacity-100' : '-translate-y-full opacity-0'}`}>
         {/* View Counter */}
         <div className="bg-white/95 backdrop-blur-sm px-3 sm:px-5 py-2 sm:py-3 rounded-full shadow-xl flex items-center gap-1 sm:gap-2 border border-gray-100">
           <Eye className="w-4 h-4 sm:w-5 sm:h-5 text-gray-600" />
@@ -1054,7 +1054,7 @@ export default function MemorialPage() {
         {/* Like Button */}
         <button
           onClick={handleLike}
-          className={`bg-white/95 backdrop-blur-sm px-3 sm:px-5 py-2 sm:py-3 rounded-full shadow-xl flex items-center gap-1 sm:gap-2 transition-all border border-gray-100 hover:scale-105 ${isLiked ? 'text-red-500' : 'text-gray-600 hover:text-red-500'
+          className={`bg-white/95 backdrop-blur-sm px-3 sm:px-5 py-2 sm:py-3 rounded-full shadow-xl flex items-center gap-1 sm:gap-2 transition border border-gray-100 hover:scale-105 ${isLiked ? 'text-red-500' : 'text-gray-600 hover:text-red-500'
             }`}
         >
           <Heart className={`w-4 h-4 sm:w-5 sm:h-5 ${isLiked ? 'fill-current' : ''}`} />
@@ -1065,7 +1065,7 @@ export default function MemorialPage() {
         <div className="relative">
           <button
             onClick={() => setShowShareMenu(!showShareMenu)}
-            className="bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white px-3 sm:px-5 py-2 sm:py-3 rounded-full shadow-xl flex items-center gap-1 sm:gap-2 hover:shadow-2xl transition-all hover:scale-105"
+            className="bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white px-3 sm:px-5 py-2 sm:py-3 rounded-full shadow-xl flex items-center gap-1 sm:gap-2 hover:shadow-2xl transition hover:scale-105"
           >
             <Share2 className="w-4 h-4 sm:w-5 sm:h-5" />
             <span className="text-xs sm:text-sm font-semibold hidden sm:inline">Share</span>
@@ -1274,7 +1274,7 @@ export default function MemorialPage() {
                   <button
                     key={tab.id}
                     onClick={() => setActiveTab(tab.id)}
-                    className={`group px-3 sm:px-4 md:px-6 py-2 sm:py-3 rounded-lg sm:rounded-xl font-semibold transition-all duration-300 flex items-center gap-1 sm:gap-2 text-xs sm:text-sm md:text-base ${activeTab === tab.id
+                    className={`group px-3 sm:px-4 md:px-6 py-2 sm:py-3 rounded-lg sm:rounded-xl font-semibold transition duration-300 flex items-center gap-1 sm:gap-2 text-xs sm:text-sm md:text-base ${activeTab === tab.id
                         ? `bg-gradient-to-r ${tab.color} text-white shadow-lg scale-105`
                         : 'bg-gray-100 text-gray-600 hover:bg-gray-200 hover:scale-105'
                       }`}
@@ -1307,7 +1307,7 @@ export default function MemorialPage() {
             </h2>
             <button
               onClick={() => setShowAddMessage(true)}
-              className="px-4 sm:px-6 py-2 sm:py-3 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-lg sm:rounded-xl hover:shadow-lg transition-all flex items-center gap-2 text-sm sm:text-base"
+              className="px-4 sm:px-6 py-2 sm:py-3 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-lg sm:rounded-xl hover:shadow-lg transition flex items-center gap-2 text-sm sm:text-base"
             >
               <Send className="w-4 h-4 sm:w-5 sm:h-5" />
               <span className="hidden sm:inline">Add Message</span>
@@ -1323,7 +1323,7 @@ export default function MemorialPage() {
                   key={msg._id}
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="bg-gradient-to-br from-gray-50 to-white p-4 sm:p-6 rounded-lg sm:rounded-xl border border-gray-100 hover:shadow-lg transition-all"
+                  className="bg-gradient-to-br from-gray-50 to-white p-4 sm:p-6 rounded-lg sm:rounded-xl border border-gray-100 hover:shadow-lg transition"
                 >
                   <div className="flex items-start gap-3 mb-3 sm:mb-4">
                     <div className="w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-r from-[#425586] to-[#7B68EE] rounded-full flex items-center justify-center text-white font-bold text-sm sm:text-base">
@@ -1365,7 +1365,7 @@ export default function MemorialPage() {
                   type="text"
                   value={newMessage.name}
                   onChange={(e) => setNewMessage({ ...newMessage, name: e.target.value })}
-                  className="w-full px-3 sm:px-4 py-2 sm:py-3 rounded-lg border border-gray-300 focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 transition-all text-sm sm:text-base"
+                  className="w-full px-3 sm:px-4 py-2 sm:py-3 rounded-lg border border-gray-300 focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 transition text-sm sm:text-base"
                   placeholder="Enter your name"
                 />
               </div>
@@ -1374,7 +1374,7 @@ export default function MemorialPage() {
                 <textarea
                   value={newMessage.message}
                   onChange={(e) => setNewMessage({ ...newMessage, message: e.target.value })}
-                  className="w-full px-3 sm:px-4 py-2 sm:py-3 rounded-lg border border-gray-300 focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 transition-all h-24 sm:h-32 resize-none text-sm sm:text-base"
+                  className="w-full px-3 sm:px-4 py-2 sm:py-3 rounded-lg border border-gray-300 focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 transition h-24 sm:h-32 resize-none text-sm sm:text-base"
                   placeholder="Share your memories and condolences..."
                 />
               </div>
@@ -1382,7 +1382,7 @@ export default function MemorialPage() {
             <div className="flex flex-col sm:flex-row gap-2 sm:gap-3 mt-4 sm:mt-6">
               <button
                 onClick={handleAddMessage}
-                className="flex-1 px-4 sm:px-6 py-2 sm:py-3 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-lg sm:rounded-xl hover:shadow-lg transition-all text-sm sm:text-base"
+                className="flex-1 px-4 sm:px-6 py-2 sm:py-3 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-lg sm:rounded-xl hover:shadow-lg transition text-sm sm:text-base"
               >
                 Submit Message
               </button>
@@ -1391,7 +1391,7 @@ export default function MemorialPage() {
                   setShowAddMessage(false);
                   setNewMessage({ name: '', message: '' });
                 }}
-                className="px-4 sm:px-6 py-2 sm:py-3 bg-gray-200 text-gray-700 rounded-lg sm:rounded-xl hover:bg-gray-300 transition-all text-sm sm:text-base"
+                className="px-4 sm:px-6 py-2 sm:py-3 bg-gray-200 text-gray-700 rounded-lg sm:rounded-xl hover:bg-gray-300 transition text-sm sm:text-base"
               >
                 Cancel
               </button>

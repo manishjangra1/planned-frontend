@@ -8,18 +8,23 @@ import React, { useCallback, useEffect, useMemo, useState, useRef } from 'react'
 import { toast } from 'sonner';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { TrifoldTemplateType, TRIFOLD_TEMPLATES, DEFAULT_TEMPLATE, TrifoldTemplateCategory, TrifoldTemplateConfig } from '@/app/components/obituary/templates/trifoldTemplates';
-import EditableTrifoldTemplate from '@/app/components/obituary/templates/EditableTrifoldTemplate';
-import FloatingToolbar, { ImageFrameType } from '@/app/components/obituary/templates/FloatingToolbar';
-import TrifoldTemplateRenderer, { getPatternBackground } from '@/app/components/obituary/templates/TrifoldTemplateRenderer';
+import { getPatternBackground } from '@/app/components/obituary/templates/TrifoldTemplateRenderer';
+import type OriginalTrifoldRenderer from '@/app/components/obituary/templates/TrifoldTemplateRenderer';
+import type { ImageFrameType } from '@/app/components/obituary/templates/FloatingToolbar';
+import dynamic from 'next/dynamic';
+
+const EditableTrifoldTemplate = dynamic(() => import('@/app/components/obituary/templates/EditableTrifoldTemplate'), { ssr: false });
+const FloatingToolbar = dynamic(() => import('@/app/components/obituary/templates/FloatingToolbar'), { ssr: false });
+const TrifoldTemplateRenderer = dynamic(() => import('@/app/components/obituary/templates/TrifoldTemplateRenderer'), { ssr: false });
+const EditableCustomTemplate = dynamic(() => import('@/app/components/obituary/templates/EditableCustomTemplate'), { ssr: false });
+const CustomTemplateRenderer = dynamic(() => import('@/app/components/obituary/templates/CustomTemplateRenderer'), { ssr: false });
 import { FieldOrder, getDefaultFieldOrder, mergeFieldOrder, validateFieldOrder, createFieldId, parseFieldId } from '@/app/utils/trifoldFieldOrder';
 import { isCustomTemplate } from '@/app/utils/templateConverter';
 import { CustomTemplateData } from '@/app/components/admin/TemplateBuilder/types';
-import EditableCustomTemplate from '@/app/components/obituary/templates/EditableCustomTemplate';
-import CustomTemplateRenderer from '@/app/components/obituary/templates/CustomTemplateRenderer';
 import { GraphicAsset } from '@/app/components/obituary/assets/GraphicAssets';
 import TrifoldSkeletonLoader from '@/app/components/obituary/TrifoldSkeletonLoader';
 
-type TrifoldRendererProps = React.ComponentProps<typeof TrifoldTemplateRenderer>;
+type TrifoldRendererProps = React.ComponentProps<typeof OriginalTrifoldRenderer>;
 
 // Define the exact structure of your trifoldData matching the template
 interface TrifoldData {
@@ -1618,7 +1623,7 @@ const TrifoldObituaryPage = () => {
     return (
         <>
             {activePanel === 'editor' && (
-                <div className={`${isFullScreen ? 'fixed inset-0 z-[50] w-screen h-screen' : 'h-screen min-h-screen relative'} bg-gray-50 transition-all duration-300`}>
+                <div className={`${isFullScreen ? 'fixed inset-0 z-[50] w-screen h-screen' : 'h-screen min-h-screen relative'} bg-gray-50 transition duration-300`}>
 
                     {/* Main Canvas Area */}
                     <div className="flex flex-col overflow-hidden h-full relative">

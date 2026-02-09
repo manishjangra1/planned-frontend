@@ -204,4 +204,4 @@ const SidebarItem: React.FC<SidebarItemProps> = ({
   );
 };
 
-export default SidebarItem;
+export default React.memo(SidebarItem);

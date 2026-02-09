@@ -220,7 +220,7 @@ const MassMailPage = () => {
                 </div>
                 <button
                   onClick={() => setShowCreateForm(true)}
-                  className="px-6 py-3 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-lg font-medium flex items-center gap-2 hover:shadow-lg transition-all"
+                  className="px-6 py-3 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-lg font-medium flex items-center gap-2 hover:shadow-lg transition"
                 >
                   <Plus className="w-5 h-5" />
                   Create Campaign
@@ -256,7 +256,7 @@ const MassMailPage = () => {
                 </div>
                 <button
                   onClick={handleCancelCreate}
-                  className="px-4 py-2 text-gray-600 hover:text-gray-800 border border-gray-300 rounded-lg font-medium flex items-center gap-2 hover:bg-gray-50 transition-all"
+                  className="px-4 py-2 text-gray-600 hover:text-gray-800 border border-gray-300 rounded-lg font-medium flex items-center gap-2 hover:bg-gray-50 transition"
                 >
                   <X className="w-5 h-5" />
                   Cancel

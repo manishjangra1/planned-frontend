@@ -199,7 +199,7 @@ const PlansAdminPage = () => {
                         </div>
                         <button
                             onClick={fetchAllPlans}
-                            className="px-4 py-2 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-lg font-medium flex items-center gap-2 hover:shadow-lg transition-all duration-300"
+                            className="px-4 py-2 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-lg font-medium flex items-center gap-2 hover:shadow-lg transition duration-300"
                         >
                             <RefreshCcw className="w-4 h-4" />
                             Refresh
@@ -209,7 +209,7 @@ const PlansAdminPage = () => {
 
                 {/* Stats Cards */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-                    <div className="bg-white rounded-xl border border-gray-200 p-5 hover:shadow-lg transition-all">
+                    <div className="bg-white rounded-xl border border-gray-200 p-5 hover:shadow-lg transition">
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="text-xs text-gray-500 uppercase tracking-wider font-medium">Total Plans</p>
@@ -222,7 +222,7 @@ const PlansAdminPage = () => {
                         </div>
                     </div>
                     
-                    <div className="bg-white rounded-xl border border-gray-200 p-5 hover:shadow-lg transition-all">
+                    <div className="bg-white rounded-xl border border-gray-200 p-5 hover:shadow-lg transition">
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="text-xs text-gray-500 uppercase tracking-wider font-medium">Active Plans</p>
@@ -237,7 +237,7 @@ const PlansAdminPage = () => {
                         </div>
                     </div>
                     
-                    <div className="bg-white rounded-xl border border-gray-200 p-5 hover:shadow-lg transition-all">
+                    <div className="bg-white rounded-xl border border-gray-200 p-5 hover:shadow-lg transition">
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="text-xs text-gray-500 uppercase tracking-wider font-medium">Total Users</p>
@@ -252,7 +252,7 @@ const PlansAdminPage = () => {
                         </div>
                     </div>
                     
-                    <div className="bg-white rounded-xl border border-gray-200 p-5 hover:shadow-lg transition-all">
+                    <div className="bg-white rounded-xl border border-gray-200 p-5 hover:shadow-lg transition">
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="text-xs text-gray-500 uppercase tracking-wider font-medium">Total Revenue</p>
@@ -306,7 +306,7 @@ const PlansAdminPage = () => {
                                 plans.map((plan) => (
                                     <TableRow 
                                         key={plan._id} 
-                                        className="hover:bg-blue-50/30 transition-all duration-300 border-b border-gray-100 group"
+                                        className="hover:bg-blue-50/30 transition duration-300 border-b border-gray-100 group"
                                     >
                                         <TableCell className="!py-4">
                                             <div className="font-semibold text-gray-800 text-sm">{plan.name}</div>
@@ -369,7 +369,7 @@ const PlansAdminPage = () => {
                                                 <Tooltip title="View Analytics">
                                                     <button 
                                                         onClick={() => handleOpenAnalytics(plan)}
-                                                        className="p-2 rounded-lg hover:bg-[#4A90E2]/10 transition-all duration-200 text-[#4A90E2]"
+                                                        className="p-2 rounded-lg hover:bg-[#4A90E2]/10 transition duration-200 text-[#4A90E2]"
                                                     >
                                                         <Info size={16} />
                                                     </button>
@@ -377,7 +377,7 @@ const PlansAdminPage = () => {
                                                 <Tooltip title="Edit Plan">
                                                     <button
                                                         onClick={() => handleOpenModal(plan)}
-                                                        className="p-2 rounded-lg hover:bg-[#425586]/10 transition-all duration-200 text-[#425586]"
+                                                        className="p-2 rounded-lg hover:bg-[#425586]/10 transition duration-200 text-[#425586]"
                                                     >
                                                         <Pencil size={16} />
                                                     </button>
@@ -440,14 +440,14 @@ const PlansAdminPage = () => {
                                             <button 
                                                 type="button"
                                                 onClick={() => handleEditFeature(index)}
-                                                className="px-3 py-1 bg-[#4A90E2]/10 text-[#4A90E2] rounded-md font-medium text-xs hover:bg-[#4A90E2]/20 transition-all duration-200"
+                                                className="px-3 py-1 bg-[#4A90E2]/10 text-[#4A90E2] rounded-md font-medium text-xs hover:bg-[#4A90E2]/20 transition duration-200"
                                             >
                                                 Edit
                                             </button>
                                             <button
                                                 type="button"
                                                 onClick={() => handleDeleteFeature(index)}
-                                                className="px-3 py-1 bg-red-100 text-red-600 rounded-md font-medium text-xs hover:bg-red-200 transition-all duration-200"
+                                                className="px-3 py-1 bg-red-100 text-red-600 rounded-md font-medium text-xs hover:bg-red-200 transition duration-200"
                                             >
                                                 Delete
                                             </button>
@@ -467,7 +467,7 @@ const PlansAdminPage = () => {
                                     type="button"
                                     onClick={handleAddFeature}
                                     disabled={!newFeature.trim()}
-                                    className="px-4 py-2 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-lg font-medium hover:shadow-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap text-sm"
+                                    className="px-4 py-2 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-lg font-medium hover:shadow-lg transition duration-200 disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap text-sm"
                                 >
                                     Add Feature
                                 </button>
@@ -477,14 +477,14 @@ const PlansAdminPage = () => {
                             <button 
                                 type="button"
                                 onClick={() => setIsModalOpen(false)}
-                                className="px-4 py-2 border border-gray-300 text-gray-600 rounded-lg font-medium hover:bg-gray-100 transition-all duration-200"
+                                className="px-4 py-2 border border-gray-300 text-gray-600 rounded-lg font-medium hover:bg-gray-100 transition duration-200"
                             >
                                 Cancel
                             </button>
                             <button 
                                 type="submit" 
                                 disabled={isSubmitting}
-                                className="px-4 py-2 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-lg font-medium hover:shadow-lg transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                                className="px-4 py-2 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-lg font-medium hover:shadow-lg transition duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
                             >
                                 {isSubmitting ? 'Updating...' : 'Update Plan'}
                             </button>
@@ -629,7 +629,7 @@ const PlansAdminPage = () => {
                     <DialogActions className="!p-4 !bg-gray-50">
                         <button 
                             onClick={() => setAnalyticsOpen(false)}
-                            className="px-4 py-2 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-lg font-medium hover:shadow-lg transition-all duration-300"
+                            className="px-4 py-2 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-lg font-medium hover:shadow-lg transition duration-300"
                         >
                             Close
                         </button>

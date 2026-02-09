@@ -15,7 +15,7 @@ const VerifiedIcon = () => (
 const NavButton = ({ direction, ref: buttonRef }: { direction: 'prev' | 'next', ref: React.RefObject<HTMLButtonElement> }) => (
    <button
       ref={buttonRef}
-      className={`w-8 h-8 rounded-full hover:bg-gray-100 text-gray-600 hover:text-gray-800 transition-all duration-300 flex items-center justify-center ${direction === 'prev' ? 'rotate-180' : ''}`}
+      className={`w-8 h-8 rounded-full hover:bg-gray-100 text-gray-600 hover:text-gray-800 transition duration-300 flex items-center justify-center ${direction === 'prev' ? 'rotate-180' : ''}`}
    >
       <svg width="20" height="20" viewBox="0 0 21 21" fill="none">
          <path d="M4.66669 10.5H16.3333" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />

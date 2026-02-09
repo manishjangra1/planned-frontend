@@ -76,7 +76,7 @@ export default function ClientStoriesEnhanced({ data, useEnhancedDesign = true }
     <section ref={sectionRef} className="py-16 bg-gradient-to-b from-gray-50/50 to-white overflow-hidden">
       <div className="max-w-6xl mx-auto px-6">
         {/* Header */}
-        <div className={`text-center mb-12 transition-all duration-700 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
+        <div className={`text-center mb-12 transition duration-700 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
           <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-blue-50 rounded-full mb-4 text-sm font-medium text-blue-700">
             <Users size={16} />
             Client Stories
@@ -112,16 +112,16 @@ export default function ClientStoriesEnhanced({ data, useEnhancedDesign = true }
 
         {/* Compact Navigation */}
         <div className="flex justify-center gap-3 mb-8">
-          <button ref={prevRef} className="w-10 h-10 bg-white rounded-full shadow-md border flex items-center justify-center text-gray-600 hover:text-blue-600 hover:border-blue-200 transition-all">
+          <button ref={prevRef} className="w-10 h-10 bg-white rounded-full shadow-md border flex items-center justify-center text-gray-600 hover:text-blue-600 hover:border-blue-200 transition">
             <ChevronLeft size={20} />
           </button>
-          <button ref={nextRef} className="w-10 h-10 bg-white rounded-full shadow-md border flex items-center justify-center text-gray-600 hover:text-blue-600 hover:border-blue-200 transition-all">
+          <button ref={nextRef} className="w-10 h-10 bg-white rounded-full shadow-md border flex items-center justify-center text-gray-600 hover:text-blue-600 hover:border-blue-200 transition">
             <ChevronRight size={20} />
           </button>
         </div>
 
         {/* Compact Stories */}
-        <div className={`transition-all duration-700 delay-300 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
+        <div className={`transition duration-700 delay-300 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
           <Swiper
             modules={[Navigation, Autoplay]}
             spaceBetween={20}
@@ -143,7 +143,7 @@ export default function ClientStoriesEnhanced({ data, useEnhancedDesign = true }
           >
             {stories.map((story, idx) => (
               <SwiperSlide key={idx}>
-                <div className="group bg-white rounded-2xl p-6 shadow-sm hover:shadow-lg transition-all duration-300 h-full border border-gray-100 hover:border-blue-200">
+                <div className="group bg-white rounded-2xl p-6 shadow-sm hover:shadow-lg transition duration-300 h-full border border-gray-100 hover:border-blue-200">
                   {/* Quote + Rating */}
                   <div className="flex items-start justify-between mb-4">
                     <Quote size={24} className="text-blue-500 opacity-60" />
@@ -183,7 +183,7 @@ export default function ClientStoriesEnhanced({ data, useEnhancedDesign = true }
         </div>
 
         {/* Compact CTA */}
-        <div className={`text-center mt-12 transition-all duration-700 delay-500 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
+        <div className={`text-center mt-12 transition duration-700 delay-500 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
           <div className="inline-flex items-center gap-4 p-6 bg-gradient-to-r from-blue-50 to-purple-50 rounded-2xl">
             <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center">
               <Sparkles size={20} className="text-white" />
@@ -192,7 +192,7 @@ export default function ClientStoriesEnhanced({ data, useEnhancedDesign = true }
               <h3 className="font-bold text-lg text-gray-900">Ready to Create Your Story?</h3>
               <p className="text-gray-600 text-sm">Join thousands of families preserving their legacy</p>
             </div>
-            <a href="/signup" className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white font-semibold rounded-full hover:shadow-lg transform hover:scale-105 transition-all">
+            <a href="/signup" className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white font-semibold rounded-full hover:shadow-lg transform hover:scale-105 transition">
               <span>Start Your Journey</span>
               <ChevronRight size={16} />
             </a>

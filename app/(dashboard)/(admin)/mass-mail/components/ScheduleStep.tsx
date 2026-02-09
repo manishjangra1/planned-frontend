@@ -30,7 +30,7 @@ const ScheduleStep: React.FC<ScheduleStepProps> = ({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {/* Send Immediately Option */}
           <label
-            className={`relative flex flex-col p-3 border-2 rounded-lg cursor-pointer transition-all duration-200 group ${
+            className={`relative flex flex-col p-3 border-2 rounded-lg cursor-pointer transition duration-200 group ${
               formData.sendType === "immediate"
                 ? "border-[#425586] bg-gradient-to-br from-[#425586]/5 to-[#4A90E2]/5 shadow-md"
                 : "border-gray-200 hover:border-[#425586]/50 hover:bg-gray-50"
@@ -38,7 +38,7 @@ const ScheduleStep: React.FC<ScheduleStepProps> = ({
           >
             <div className="flex items-start gap-3">
               <div
-                className={`mt-0.5 flex-shrink-0 w-4 h-4 rounded-full border-2 flex items-center justify-center transition-all ${
+                className={`mt-0.5 flex-shrink-0 w-4 h-4 rounded-full border-2 flex items-center justify-center transition ${
                   formData.sendType === "immediate"
                     ? "border-[#425586] bg-[#425586]"
                     : "border-gray-300 group-hover:border-[#425586]"
@@ -55,7 +55,7 @@ const ScheduleStep: React.FC<ScheduleStepProps> = ({
                       formData.sendType === "immediate"
                         ? "bg-[#425586] text-white"
                         : "bg-gray-100 text-gray-600 group-hover:bg-[#425586]/10 group-hover:text-[#425586]"
-                    } transition-all`}
+                    } transition`}
                   >
                     <Zap className="w-3.5 h-3.5" />
                   </div>
@@ -83,7 +83,7 @@ const ScheduleStep: React.FC<ScheduleStepProps> = ({
 
           {/* Schedule for Later Option */}
           <label
-            className={`relative flex flex-col p-3 border-2 rounded-lg cursor-pointer transition-all duration-200 group ${
+            className={`relative flex flex-col p-3 border-2 rounded-lg cursor-pointer transition duration-200 group ${
               formData.sendType === "scheduled"
                 ? "border-[#425586] bg-gradient-to-br from-[#425586]/5 to-[#4A90E2]/5 shadow-md"
                 : "border-gray-200 hover:border-[#425586]/50 hover:bg-gray-50"
@@ -91,7 +91,7 @@ const ScheduleStep: React.FC<ScheduleStepProps> = ({
           >
             <div className="flex items-start gap-3">
               <div
-                className={`mt-0.5 flex-shrink-0 w-4 h-4 rounded-full border-2 flex items-center justify-center transition-all ${
+                className={`mt-0.5 flex-shrink-0 w-4 h-4 rounded-full border-2 flex items-center justify-center transition ${
                   formData.sendType === "scheduled"
                     ? "border-[#425586] bg-[#425586]"
                     : "border-gray-300 group-hover:border-[#425586]"
@@ -108,7 +108,7 @@ const ScheduleStep: React.FC<ScheduleStepProps> = ({
                       formData.sendType === "scheduled"
                         ? "bg-[#425586] text-white"
                         : "bg-gray-100 text-gray-600 group-hover:bg-[#425586]/10 group-hover:text-[#425586]"
-                    } transition-all`}
+                    } transition`}
                   >
                     <Clock className="w-3.5 h-3.5" />
                   </div>
@@ -157,7 +157,7 @@ const ScheduleStep: React.FC<ScheduleStepProps> = ({
                     })
                   }
                   min={new Date().toISOString().split("T")[0]}
-                  className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#425586]/20 focus:border-[#425586] transition-all duration-200"
+                  className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#425586]/20 focus:border-[#425586] transition duration-200"
                 />
               </div>
             </div>
@@ -178,7 +178,7 @@ const ScheduleStep: React.FC<ScheduleStepProps> = ({
                       scheduledTime: e.target.value,
                     })
                   }
-                  className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#425586]/20 focus:border-[#425586] transition-all duration-200"
+                  className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#425586]/20 focus:border-[#425586] transition duration-200"
                 />
               </div>
             </div>

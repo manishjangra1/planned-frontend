@@ -1,11 +1,14 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import appServiceInstance from '@/app/services/AppServices';
 import { usePageAccess } from '@/app/hooks/usePageAccess';
-import { Save, Eye, ArrowLeft, Layout, Plus, Trash2, FileText, Sparkles, BookOpen, X, ArrowRight, Lock } from 'lucide-react';
+import { Save, Eye, ArrowLeft, Layout, Plus, Trash2, FileText, Sparkles, BookOpen, X, ArrowRight, Lock, HelpCircle } from 'lucide-react';
+import BookletWelcomeGuideWrapper from '@/app/components/obituary/BookletWelcomeGuide';
+import { BookletTipsProvider, useBookletTips } from '@/app/components/obituary/BookletTips';
+import BookletHelpPanel from '@/app/components/obituary/BookletHelpPanel';
 import { toast } from 'sonner';
 import EditableBookletTemplate, {
   BookletTemplateData,
@@ -48,6 +51,10 @@ const BookletObituaryPage = () => {
   const [templates, setTemplates] = useState<any[]>([]);
   const [adminTemplates, setAdminTemplates] = useState<any[]>([]);
   const [templateTab, setTemplateTab] = useState<'admin' | 'local'>('admin');
+  const [showHelpPanel, setShowHelpPanel] = useState(false);
+
+  // Tips bridge ref (to trigger tip events from outside the provider)
+  const tipsRef = useRef<{ triggerEvent: (e: any) => void } | null>(null);
 
   // Initialize with default template data
   const [bookletData, setBookletData] = useState<BookletTemplateData>({
@@ -581,6 +588,8 @@ const BookletObituaryPage = () => {
   }
 
   return (
+    <BookletTipsProvider>
+    <TipsBridge />
     <div className="h-screen flex flex-col bg-gray-50">
       {/* Header */}
       <div className="bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between">

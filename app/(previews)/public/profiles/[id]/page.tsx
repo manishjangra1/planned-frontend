@@ -10,7 +10,7 @@ import AudioPlayer from "@/app/components/slideshow/AudioPlayer"
 import {
   ExternalLink, MoveLeft, MoveRight, X, QrCode, Heart, MessageCircle,
   Share2, Send, Quote, Play, Pause, Calendar, Video, Image as ImageIcon,
-  Mic, BookOpen, Music
+  Mic, BookOpen, Music, Star
 } from "lucide-react"
 import SlideShowPreview from "@/app/(previews)/(private)/my-preview/SlideShowPreview"
 import { useParams, useRouter } from "next/navigation"
@@ -402,11 +402,14 @@ export default function MemorialPage() {
         // Fetch Obituaries
         try {
           const obituariesResponse = await appServiceInstance.getObituariesByProfileSlug(params.id as string);
+          console.log('Obituaries Response:', obituariesResponse);
           if (obituariesResponse?.status === 200) {
-            setObituariesData(obituariesResponse.data?.data?.obituaries || []);
+            const fetchedObituaries = obituariesResponse.data?.data?.obituaries || [];
+            console.log('Fetched Obituaries:', fetchedObituaries);
+            setObituariesData(fetchedObituaries);
           }
         } catch (error) {
-          console.log("No obituaries found");
+          console.log("No obituaries found", error);
         }
 
         // Fetch Tributes
@@ -483,50 +486,151 @@ export default function MemorialPage() {
     switch (activeTab) {
       case "tab1": // Timeline
         return (
-          <div className="max-w-4xl mx-auto py-8">
-            <div className="relative border-l-2 border-[var(--color-primary-sage)]/30 ml-4 sm:ml-8 space-y-12">
-              {timelineData.sort((a: any, b: any) => a.year - b.year).map((item: any, idx) => (
-                <motion.div
-                  key={idx}
-                  initial={{ opacity: 0, x: -20 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true, margin: "-50px" }}
-                  transition={{ delay: idx * 0.1 }}
-                  className="relative pl-8 sm:pl-12"
-                >
-                  <div className="absolute -left-[9px] top-0 w-4 h-4 rounded-full bg-[var(--color-primary-sage)] border-4 border-white shadow-sm" />
-                  <div className="bg-white rounded-2xl p-6 shadow-sm hover:shadow-md transition-shadow border border-gray-50">
-                    <span className="inline-block px-3 py-1 bg-[var(--color-bg-mist)] text-[var(--color-primary-coral)] text-sm font-bold rounded-lg mb-3">
-                      {item.year}
-                    </span>
-                    <h3 className="text-xl font-bold text-gray-800 mb-2 font-custom-playfair">{item.heading}</h3>
+          <div className="max-w-4xl mx-auto py-12 px-4 sm:px-6">
+            <div className="relative border-l-2 border-[var(--color-primary-lavender)]/30 ml-4 sm:ml-8 space-y-12 pb-12">
+              {timelineData.sort((a: any, b: any) => a.year - b.year).map((item: any, idx) => {
+                const isHighlight = item.isHighlight;
 
-                    {item.title && <h4 className="font-semibold text-[var(--color-secondary-text)] mb-2">{item.title}</h4>}
+                // Aggregate images from both 'images' field and 'media' relation
+                const directImages = item.images?.map((img: any) => ({
+                  url: img.url,
+                  alt: img.originalName
+                })) || [];
 
-                    <div className="text-gray-600 leading-relaxed font-custom-sans whitespace-pre-wrap">
-                      {item.description}
+                const mediaImages = item.media?.map((m: any) => m.mediaId).filter((m: any) => m).map((m: any) => ({
+                  url: m.downloadUrl || m.filePath, // Fallback to filePath if downloadUrl absent
+                  alt: m.originalName
+                })) || [];
+
+                const timelineImages = [...directImages, ...mediaImages];
+
+                return (
+                  <motion.div
+                    key={idx}
+                    initial={{ opacity: 0, x: -20 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: true, margin: "-100px" }}
+                    transition={{ delay: idx * 0.1, duration: 0.5 }}
+                    className="relative pl-6 sm:pl-10 group"
+                  >
+                    {/* Connection Dot */}
+                    <div className={`absolute -left-[9px] top-8 w-[18px] h-[18px] rounded-full border-4 shadow-sm transition-all duration-300 z-10 ${isHighlight
+                      ? "bg-[var(--color-primary-coral)] border-[#ffdac6] scale-110 shadow-[0_0_10px_var(--color-primary-coral)]"
+                      : "bg-white border-[var(--color-primary-lavender)] group-hover:bg-[var(--color-primary-lavender)] group-hover:scale-110"
+                      }`} />
+
+                    {/* Content Card */}
+                    <div className={`
+                      relative rounded-2xl p-5 sm:p-6 transition-all duration-300 overflow-hidden
+                      ${isHighlight
+                        ? "bg-gradient-to-br from-[#fff5f0] to-white border border-[var(--color-primary-peach)] shadow-[var(--shadow-medium)]"
+                        : "bg-white border border-gray-100 shadow-sm hover:shadow-md hover:border-[var(--color-primary-lavender)]/40"
+                      }
+                    `}>
+                      {/* Highlight Badge */}
+                      {isHighlight && (
+                        <div className="absolute top-0 right-0 bg-gradient-to-bl from-[var(--color-primary-coral)] to-[var(--color-primary-peach)] text-white text-[10px] font-bold px-3 py-1 rounded-bl-lg shadow-sm flex items-center gap-1 z-10">
+                          <Star className="w-3 h-3 fill-current" />
+                          <span>Highlight</span>
+                        </div>
+                      )}
+
+                      {/* Header Section */}
+                      <div className="flex flex-col gap-2 mb-3">
+                        <span className={`
+                          self-start px-3 py-0.5 text-xs font-bold rounded-full shadow-sm tracking-wide
+                          ${isHighlight
+                            ? "bg-[var(--color-primary-coral)] text-white"
+                            : "bg-[var(--color-bg-mist)] text-[var(--color-primary-sage)]"
+                          }
+                        `}>
+                          {item.year}
+                        </span>
+
+                        <div className="space-y-0.5">
+                          {item.heading && (
+                            <h3 className="text-lg sm:text-xl font-bold text-gray-900 font-custom-playfair leading-tight">
+                              {item.heading}
+                            </h3>
+                          )}
+                          {item.title && (
+                            <h4 className="font-medium text-[var(--color-secondary-text)] text-base">
+                              {item.title}
+                            </h4>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Description */}
+                      <div className="text-gray-600 leading-relaxed font-custom-sans whitespace-pre-wrap text-sm sm:text-base">
+                        {item.description}
+                      </div>
+
+                      {timelineImages.length > 0 && (
+                        <div className={`mt-6 grid gap-3 ${timelineImages.length === 1 ? 'grid-cols-1' :
+                          timelineImages.length === 2 ? 'grid-cols-2' :
+                            'grid-cols-2 sm:grid-cols-3'
+                          }`}>
+                          {timelineImages.map((img: any, imgIdx: number) => (
+                            <div
+                              key={imgIdx}
+                              className={`
+                                relative rounded-lg overflow-hidden shadow-sm cursor-pointer group/img
+                                ${timelineImages.length === 1 ? 'aspect-video max-h-[350px]' : 'aspect-square'}
+                              `}
+                              onClick={() => {
+                                const images = timelineImages.map((i: any) => getAccessibleImageUrl(i.url));
+                                setPopupState({
+                                  isOpen: true,
+                                  mediaType: "image",
+                                  mediaItems: images,
+                                  initialIndex: imgIdx,
+                                });
+                              }}
+                            >
+                              <div className="absolute inset-0 bg-black/0 group-hover/img:bg-black/10 transition-colors z-10" />
+                              <LazyImg
+                                src={getAccessibleImageUrl(img.url)}
+                                alt={img.alt || "Timeline Memory"}
+                                className="w-full h-full object-cover transform group-hover/img:scale-105 transition-transform duration-700 ease-out"
+                              />
+                            </div>
+                          ))}
+                        </div>
+                      )}
                     </div>
+                  </motion.div>
+                )
+              })}
 
-                    {/* Timeline Image if available inside item - logic from original was separate post cards, 
-                              but if timeline items have images they should be here. 
-                              Assuming timelineData items might have media or text only. 
-                          */}
-                  </div>
-                </motion.div>
-              ))}
               {timelineData.length === 0 && (
-                <div className="text-center text-gray-500 italic py-10">No timeline events added yet.</div>
+                <div className="text-center py-20 bg-white rounded-3xl border border-dashed border-gray-200">
+                  <div className="w-16 h-16 bg-[var(--color-bg-mist)] rounded-full flex items-center justify-center mx-auto mb-4 text-gray-400">
+                    <Calendar className="w-8 h-8" />
+                  </div>
+                  <h3 className="text-lg font-bold text-gray-700 mb-1">No Timeline Events</h3>
+                  <p className="text-gray-500">The journey hasn't been documented yet.</p>
+                </div>
               )}
             </div>
 
             {/* Extra Text Posts from Gallery designated as 'text' */}
-            <div className="mt-16 grid grid-cols-1 md:grid-cols-2 gap-6 pl-4">
-              {galleryData
-                .filter((item: any) => item?.fileType === "text")
-                .map((post, index) => (
-                  <PostCard key={index} post={post} profileData={profileData} />
-                ))}
-            </div>
+            {galleryData.some((item: any) => item?.fileType === "text") && (
+              <div className="mt-20">
+                <div className="flex items-center gap-4 mb-8">
+                  <div className="h-px flex-1 bg-gradient-to-r from-transparent via-gray-200 to-transparent"></div>
+                  <span className="text-gray-400 font-medium uppercase tracking-widest text-sm">More Memories</span>
+                  <div className="h-px flex-1 bg-gradient-to-r from-transparent via-gray-200 to-transparent"></div>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {galleryData
+                    .filter((item: any) => item?.fileType === "text")
+                    .map((post, index) => (
+                      <PostCard key={index} post={post} profileData={profileData} />
+                    ))}
+                </div>
+              </div>
+            )}
           </div>
         )
       case "tab2": // Videos

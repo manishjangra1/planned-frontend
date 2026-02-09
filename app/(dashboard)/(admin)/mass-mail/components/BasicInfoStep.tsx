@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from "react"
-import { Info, Mail, Send, Clock, CheckCircle, XCircle, AlertCircle, Trash2, Loader2, ChevronLeft, ChevronRight } from "lucide-react"
+import { Info, Mail, Send, Clock, CheckCircle, XCircle, AlertCircle, Trash2, Loader2, ChevronLeft, ChevronRight, Users } from "lucide-react"
 import { FormData } from "../types"
 import appServiceInstance from "@/app/services/AppServices"
+import CampaignRecipientsModal from "./CampaignRecipientsModal"
 
 interface BasicInfoStepProps {
   formData: FormData
@@ -37,6 +38,8 @@ const BasicInfoStep: React.FC<BasicInfoStepProps> = ({
   const [showFailedOnly, setShowFailedOnly] = useState(false)
   const [loading, setLoading] = useState(true)
   const [currentPage, setCurrentPage] = useState(1)
+  const [selectedCampaign, setSelectedCampaign] = useState<{ id: string; name: string } | null>(null)
+  const [showRecipientsModal, setShowRecipientsModal] = useState(false)
   const itemsPerPage = 7
 
   useEffect(() => {
@@ -46,7 +49,7 @@ const BasicInfoStep: React.FC<BasicInfoStepProps> = ({
   const fetchMassMailData = async () => {
     try {
       setLoading(true)
-      
+
       // Fetch stats and campaigns in parallel
       // Fetch all campaigns for client-side pagination
       const [statsResponse, campaignsResponse] = await Promise.all([
@@ -147,6 +150,11 @@ const BasicInfoStep: React.FC<BasicInfoStepProps> = ({
         alert("An error occurred while deleting the campaign.")
       }
     }
+  }
+
+  const handleViewRecipients = (campaignId: string, campaignName: string) => {
+    setSelectedCampaign({ id: campaignId, name: campaignName })
+    setShowRecipientsModal(true)
   }
 
   // Calculate pagination
@@ -319,14 +327,22 @@ const BasicInfoStep: React.FC<BasicInfoStepProps> = ({
                       </span>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-center">
-                      <button
-                        onClick={() => handleDelete(campaign.id, campaign.name)}
-                        className="inline-flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-red-600 hover:text-red-700 hover:bg-red-50 rounded-md transition-colors duration-200"
-                        title="Delete campaign"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                        <span>Delete</span>
-                      </button>
+                      <div className="flex items-center justify-center gap-2">
+                        <button
+                          onClick={() => handleViewRecipients(campaign.id, campaign.name)}
+                          className="inline-flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-[#425586] hover:text-[#334267] hover:bg-[#F0F4FA] rounded-md transition-colors duration-200"
+                          title="View recipients"
+                        >
+                          <Users className="w-4 h-4" />
+                        </button>
+                        <button
+                          onClick={() => handleDelete(campaign.id, campaign.name)}
+                          className="inline-flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-red-600 hover:text-red-700 hover:bg-red-50 rounded-md transition-colors duration-200"
+                          title="Delete campaign"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))
@@ -343,7 +359,7 @@ const BasicInfoStep: React.FC<BasicInfoStepProps> = ({
             </tbody>
           </table>
         </div>
-        
+
         {/* Pagination Controls */}
         {!loading && statusList.length > itemsPerPage && (
           <div className="bg-gray-50 px-6 py-4 border-t border-gray-200 flex items-center justify-between">
@@ -358,15 +374,14 @@ const BasicInfoStep: React.FC<BasicInfoStepProps> = ({
               <button
                 onClick={() => handlePageChange(currentPage - 1)}
                 disabled={currentPage === 1}
-                className={`px-3 py-2 text-sm font-medium rounded-md transition-colors ${
-                  currentPage === 1
-                    ? "bg-gray-100 text-gray-400 cursor-not-allowed"
-                    : "bg-white text-gray-700 border border-gray-300 hover:bg-gray-50"
-                }`}
+                className={`px-3 py-2 text-sm font-medium rounded-md transition-colors ${currentPage === 1
+                  ? "bg-gray-100 text-gray-400 cursor-not-allowed"
+                  : "bg-white text-gray-700 border border-gray-300 hover:bg-gray-50"
+                  }`}
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
-              
+
               <div className="flex items-center gap-1">
                 {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => {
                   // Show first page, last page, current page, and pages around current
@@ -379,11 +394,10 @@ const BasicInfoStep: React.FC<BasicInfoStepProps> = ({
                       <button
                         key={page}
                         onClick={() => handlePageChange(page)}
-                        className={`px-3 py-2 text-sm font-medium rounded-md transition-colors ${
-                          currentPage === page
-                            ? "bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white"
-                            : "bg-white text-gray-700 border border-gray-300 hover:bg-gray-50"
-                        }`}
+                        className={`px-3 py-2 text-sm font-medium rounded-md transition-colors ${currentPage === page
+                          ? "bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white"
+                          : "bg-white text-gray-700 border border-gray-300 hover:bg-gray-50"
+                          }`}
                       >
                         {page}
                       </button>
@@ -401,15 +415,14 @@ const BasicInfoStep: React.FC<BasicInfoStepProps> = ({
                   return null
                 })}
               </div>
-              
+
               <button
                 onClick={() => handlePageChange(currentPage + 1)}
                 disabled={currentPage === totalPages}
-                className={`px-3 py-2 text-sm font-medium rounded-md transition-colors ${
-                  currentPage === totalPages
-                    ? "bg-gray-100 text-gray-400 cursor-not-allowed"
-                    : "bg-white text-gray-700 border border-gray-300 hover:bg-gray-50"
-                }`}
+                className={`px-3 py-2 text-sm font-medium rounded-md transition-colors ${currentPage === totalPages
+                  ? "bg-gray-100 text-gray-400 cursor-not-allowed"
+                  : "bg-white text-gray-700 border border-gray-300 hover:bg-gray-50"
+                  }`}
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
@@ -417,46 +430,6 @@ const BasicInfoStep: React.FC<BasicInfoStepProps> = ({
           </div>
         )}
       </div>
-
-      {/* Form Fields */}
-      {/* <div className="border-t border-gray-200 pt-6">
-        <h3 className="text-lg font-semibold text-gray-800 mb-4">
-          New Campaign Details
-        </h3>
-        <div className="space-y-4">
-          <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">
-              Campaign Name <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="text"
-              value={formData.campaignName}
-              onChange={(e) =>
-                setFormData({ ...formData, campaignName: e.target.value })
-              }
-              placeholder="Enter campaign name"
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#425586] focus:border-transparent"
-            />
-          </div>
-          <div>
-            <label className="block text-sm font-semibold text-gray-700 mb-2">
-              Campaign Description
-            </label>
-            <textarea
-              value={formData.campaignDescription}
-              onChange={(e) =>
-                setFormData({
-                  ...formData,
-                  campaignDescription: e.target.value,
-                })
-              }
-              placeholder="Describe your campaign..."
-              rows={4}
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#425586] focus:border-transparent resize-none"
-            />
-          </div>
-        </div>
-      </div> */}
 
       <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 flex items-start gap-3">
         <Info className="w-5 h-5 text-blue-600 mt-0.5 flex-shrink-0" />
@@ -467,6 +440,14 @@ const BasicInfoStep: React.FC<BasicInfoStepProps> = ({
           </p>
         </div>
       </div>
+
+      {showRecipientsModal && selectedCampaign && (
+        <CampaignRecipientsModal
+          campaignId={selectedCampaign.id}
+          campaignName={selectedCampaign.name}
+          onClose={() => setShowRecipientsModal(false)}
+        />
+      )}
     </div>
   )
 }

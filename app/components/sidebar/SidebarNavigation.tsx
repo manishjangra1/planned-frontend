@@ -1,15 +1,12 @@
 'use client';
-import React, { useEffect } from "react";
+import React from "react";
 import SidebarItem from "./SidebarItems";
 import { LogOut } from "lucide-react";
 import { getLogoutButtonClasses } from "@/app/helper/sidebar.helper";
 import { useAppSelector } from "@/app/store/hooks";
 import { getUserInfoData, getUserPlan } from "@/app/store/reducers/life.selector";
-import { usePathname, useRouter } from "next/navigation";
-import { toast } from "sonner";
 import { Tooltip } from "@mui/material";
 import CurrentPlanBadge from "../shared/CurrentPlanBadge";
-import { usePackageFeatures } from "@/app/hooks/usePackageFeatures";
 
 interface SidebarNavigationProps {
   items: SidebarItem[];
@@ -32,35 +29,8 @@ const SidebarNavigation: React.FC<SidebarNavigationProps> = ({
   onLogoutClick,
   closeSidebar,
 }) => {
-  const router = useRouter();
   const userPlan = useAppSelector(getUserPlan);
   const userRole = useAppSelector(getUserInfoData)?.role;
-  const { status } = usePackageFeatures(new URLSearchParams(typeof window !== 'undefined' ? window.location.search : '').get('userId') || undefined);
-  // Redirect if user has no active plan
-  const pathname = usePathname();
-  console.log("User plan:", userPlan);
-
-  useEffect(() => {
-    // Don't run until userRole is loaded
-    if (userRole !== 'legacy_creator') return;
-
-    // Wait until we know for sure whether userPlan exists or not
-    if (userPlan === undefined || userPlan === null) return;
-
-    // If userRole is legacy_creator and has no plan, redirect (unless deceased or trustee)
-    const isEditingAsTrustee = Boolean(new URLSearchParams(typeof window !== 'undefined' ? window.location.search : '').get('userId'));
-    if (!userPlan && status !== 'deceased' && !isEditingAsTrustee && pathname !== '/plans') {
-      // Disable plans redirection for local development
-      if (process.env.NODE_ENV === 'development') {
-        console.log("Plans redirection disabled for local development");
-        return;
-      }
-      toast.info('Please upgrade your plan to access this feature.');
-      router.push('/plans');
-    }
-  }, [userPlan, userRole, router, pathname, status]);
-
-
 
   return (
     <nav

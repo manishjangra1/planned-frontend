@@ -82,8 +82,6 @@ export const useSidebar = (setShowLogoutDialog: (show: boolean) => void) => {
 
   // Get display items based on role and plan
   const displayItems = useMemo(() => {
-    console.log("User plan:", userPlan);
-    console.log("Has active plan:", hasActivePlan);
     const userRoleStr = typeof userInfo?.role === 'string' ? userInfo?.role : userInfo?.role?.name;
 
     // Combine role-based permissions and direct user permissions
@@ -138,28 +136,13 @@ export const useSidebar = (setShowLogoutDialog: (show: boolean) => void) => {
       updateState({ isLoggingOut: false });
       setShowLogoutDialog(false);
     }
-  }, [dispatch, router, setShowLogoutDialog, updateState]);
-
-  // Handle sidebar toggle
-  // const toggleSidebar = useCallback(() => {
-  //   updateState({ sidebarCollapsed: !state.sidebarCollapsed });
-  // }, [state.sidebarCollapsed, updateState]);
+  }, [dispatch, setShowLogoutDialog, updateState]);
 
   // Handle sidebar toggle
   const toggleSidebar = useCallback(() => {
     if (window.innerWidth < 768) return; // Prevent collapse on small screens
     updateState({ sidebarCollapsed: !state.sidebarCollapsed });
   }, [state.sidebarCollapsed, updateState]);
-
-  // Handle section click
-  // const handleSectionClick = useCallback((item: any) => {
-  //   updateState({ activeSection: item.id });
-  //   if (item.id === "settings") {
-  //     updateState({ activeSubSection: "" });
-  //   } else if (item.url) {
-  //     router.push(item.url);
-  //   }
-  // }, [router, updateState]);
 
   // Close sidebar (force expanded state offscreen only for < md)
   const closeSidebar = useCallback(() => {
@@ -169,13 +152,10 @@ export const useSidebar = (setShowLogoutDialog: (show: boolean) => void) => {
   }, [updateState]);
 
 
-  // Handle subsection click
+  // Handle subsection click — state update only; navigation handled by Link components
   const handleSubSectionClick = useCallback((subItem: any) => {
     updateState({ activeSubSection: subItem.id });
-    if (subItem.url) {
-      router.push(subItem.url);
-    }
-  }, [router, updateState]);
+  }, [updateState]);
 
   // Redirect to plans if no active plan (but allow access to certain pages)
   useEffect(() => {
@@ -193,7 +173,6 @@ export const useSidebar = (setShowLogoutDialog: (show: boolean) => void) => {
     const normalizedRole = currentUserRole?.toLowerCase();
 
     if (normalizedRole === "legacy_creator" && !hasActivePlan && !isAlwaysAccessible) {
-      console.log("Redirecting to plans - no active plan");
       if (process.env.NODE_ENV !== 'development') {
         router.push('/plans');
         toast.info('Please upgrade your plan to access this feature.');
@@ -236,7 +215,6 @@ export const useSidebar = (setShowLogoutDialog: (show: boolean) => void) => {
 
     const syncUserData = async () => {
       try {
-        console.log("Checking for sub-admin data updates...");
         const response = await appServiceInstance.getUserInfo();
         if (response?.status === 200) {
           const latestData = response.data?.data;
@@ -256,7 +234,6 @@ export const useSidebar = (setShowLogoutDialog: (show: boolean) => void) => {
           };
 
           if (hasPermissionsChanged || hasNameChanged || hasEmailChanged) {
-            console.log("Sub-admin data changed, updating state");
             dispatch(setUserInfo(latestData));
 
             const nextRoleName = typeof latestData?.role === 'string' ? latestData.role : latestData?.role?.name;
@@ -286,15 +263,13 @@ export const useSidebar = (setShowLogoutDialog: (show: boolean) => void) => {
     return () => window.removeEventListener("resize", handleResize);
   }, [state.sidebarCollapsed, updateState]);
 
-  // Handle section click
+  // Handle section click — state update only; navigation handled by Link components
   const handleSectionClick = useCallback((item: any) => {
     updateState({ activeSection: item.id });
     if (item.id === "settings") {
       updateState({ activeSubSection: "" });
-    } else if (item.url) {
-      router.push(item.url);
     }
-  }, [router, updateState]);
+  }, [updateState]);
 
   return {
     state,

@@ -1,8 +1,9 @@
 'use client';
 
 import React, { useState } from "react";
-import { ChevronRight, Lock } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { ChevronRight, Lock } from "lucide-react";
 import { getSidebarItemClasses } from "@/app/helper/sidebar.helper";
 import { usePackageFeatures } from "@/app/hooks/usePackageFeatures";
 import { Dialog, DialogActions, DialogContent, DialogTitle, Tooltip } from "@mui/material";
@@ -42,57 +43,104 @@ const SidebarItem: React.FC<SidebarItemProps> = ({
     setShowUpgradeDialog(false);
   };
 
+  const closeMobileIfNeeded = () => {
+    if (window.innerWidth < 1280 && onCloseSidebar) {
+      onCloseSidebar();
+    }
+  };
+
   const lockReason = item?.lockReason || (item?.subItems?.find((s: any) => s.isLocked)?.lockReason);
   const isPermissionLocked = lockReason === "permission_required";
 
-  console.log(`Item:::`, item);
-
-
-  // Check if item is locked due to plan requirement or feature requirement
   const isItemLocked = item?.isLocked || (item?.requiredFeature && !canUse(item?.requiredFeature as any));
-  console.log("isItemLocked:", item.label, isItemLocked, "isLocked:", item?.isLocked, "requiredFeature:", item?.requiredFeature);
-  // console.log("canUse:", canUse(item?.requiredFeature));
+
+  // Determine rendering mode:
+  // - Locked items → button (shows upgrade dialog)
+  // - Items with subItems → button (toggles accordion)
+  // - Items with URL → Link (semantic navigation with prefetch)
+  const shouldRenderAsLink = !isItemLocked && !item.subItems && item.url;
+
+  const itemClasses = getSidebarItemClasses(isActive, isCollapsed, false, isItemLocked);
+
+  const tooltipTitle = isCollapsed
+    ? item.label
+    : isItemLocked
+      ? (isPermissionLocked ? "Access Restricted" : "Upgrade your plan to access this feature")
+      : "";
+
+  // Shared content for both Link and button renders
+  const itemContent = (
+    <>
+      <item.icon className={`${isCollapsed ? 'w-6 h-6' : 'w-5 h-5'} flex-shrink-0 transition-transform duration-300 group-hover:scale-110`} aria-hidden="true" />
+      {!isCollapsed && (
+        <span className="font-medium">{item.label}</span>
+      )}
+      {!isCollapsed && item.subItems && (
+        <ChevronRight className={`w-5 h-5 ml-auto transition-transform duration-300 ${isActive ? 'rotate-90' : ''}`} aria-hidden="true" />
+      )}
+      {!isCollapsed && isItemLocked && (
+        <Lock className="w-4 h-4 ml-auto text-white" />
+      )}
+    </>
+  );
 
   return (
     <div>
-      <Tooltip
-        title={isCollapsed ? item.label : (isItemLocked ? (isPermissionLocked ? "Access Restricted" : "Upgrade your plan to access this feature") : "")}
-        placement="right"
-        arrow
-      >
-        <button
-          // onClick={isItemLocked ? handleLockedClick : () => onItemClick(item)}
-          onClick={(e) => {
-            if (isItemLocked) {
-              handleLockedClick(e);
-            } else {
+      <Tooltip title={tooltipTitle} placement="right" arrow>
+        {shouldRenderAsLink ? (
+          <Link
+            href={item.url!}
+            onClick={() => {
               onItemClick(item);
-              if (window.innerWidth < 1280 && onCloseSidebar) {
-                onCloseSidebar(); // ✅ close sidebar on mobile
+              closeMobileIfNeeded();
+            }}
+            className={itemClasses}
+            aria-label={item.label}
+          >
+            {itemContent}
+          </Link>
+        ) : (
+          <button
+            onClick={(e) => {
+              if (isItemLocked) {
+                handleLockedClick(e);
+              } else {
+                onItemClick(item);
+                closeMobileIfNeeded();
               }
-            }
-          }}
-          className={getSidebarItemClasses(isActive, isCollapsed, false, isItemLocked)}
-          aria-label={item.label}
-        >
-          <item.icon className={`${isCollapsed ? 'w-6 h-6' : 'w-5 h-5'} flex-shrink-0 transition-transform duration-300 group-hover:scale-110`} aria-hidden="true" />
-          {!isCollapsed && (
-            <span className="font-medium">{item.label}</span>
-          )}
-          {!isCollapsed && item.subItems && (
-            <ChevronRight className="w-5 h-5 ml-auto" aria-hidden="true" />
-          )}
-          {!isCollapsed && isItemLocked && (
-            <Lock className="w-4 h-4 ml-auto text-white" />
-          )}
-        </button>
+            }}
+            className={itemClasses}
+            aria-label={item.label}
+          >
+            {itemContent}
+          </button>
+        )}
       </Tooltip>
 
+      {/* Sub-items accordion */}
       {!isCollapsed && item.subItems && isActive && (
         <div className="ml-4 mt-1 space-y-1">
           {item.subItems.map((subItem: any) => {
             const isSubItemLocked =
               subItem?.isLocked || (subItem?.requiredFeature && !canUse(subItem.requiredFeature));
+            const shouldRenderSubAsLink = !isSubItemLocked && subItem.url;
+            const subItemClasses = getSidebarItemClasses(
+              activeSubSection === subItem.id,
+              false,
+              true,
+              isSubItemLocked
+            );
+
+            const subContent = (
+              <>
+                <subItem.icon className="w-4 h-4" aria-hidden="true" />
+                <span className="text-sm">{subItem.label}</span>
+                {isSubItemLocked && (
+                  <Lock className="w-4 h-4 ml-auto text-white" />
+                )}
+              </>
+            );
+
             return (
               <Tooltip
                 key={subItem.id}
@@ -100,31 +148,34 @@ const SidebarItem: React.FC<SidebarItemProps> = ({
                 placement="right"
                 arrow
               >
-                <button
-                  onClick={(e) => {
-                    if (isSubItemLocked) {
-                      handleLockedClick(e);
-                    } else {
+                {shouldRenderSubAsLink ? (
+                  <Link
+                    href={subItem.url!}
+                    onClick={() => {
                       onSubItemClick(subItem);
-                      if (window.innerWidth < 1280 && onCloseSidebar) {
-                        onCloseSidebar(); // ✅ close sidebar on mobile
+                      closeMobileIfNeeded();
+                    }}
+                    className={subItemClasses}
+                    aria-label={subItem.label}
+                  >
+                    {subContent}
+                  </Link>
+                ) : (
+                  <button
+                    onClick={(e) => {
+                      if (isSubItemLocked) {
+                        handleLockedClick(e);
+                      } else {
+                        onSubItemClick(subItem);
+                        closeMobileIfNeeded();
                       }
-                    }
-                  }}
-                  className={getSidebarItemClasses(
-                    activeSubSection === subItem.id,
-                    false,
-                    true,
-                    isSubItemLocked
-                  )}
-                  aria-label={subItem.label}
-                >
-                  <subItem.icon className="w-4 h-4" aria-hidden="true" />
-                  <span className="text-sm">{subItem.label}</span>
-                  {isSubItemLocked && (
-                    <Lock className="w-4 h-4 ml-auto text-white" />
-                  )}
-                </button>
+                    }}
+                    className={subItemClasses}
+                    aria-label={subItem.label}
+                  >
+                    {subContent}
+                  </button>
+                )}
               </Tooltip>
             );
           })}

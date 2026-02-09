@@ -484,16 +484,14 @@ export async function middleware(request: NextRequest) {
   // Restrict trusted contacts from accessing paths outside their allowed scope
   if (role === "trusted_contact" && (isProtected || isPrivateObituary) && !isTrustedPath) {
     // Allow trusted contacts to access support-tickets and update-password
+    // Allow trusted contacts to access obituary paths when editing on behalf of a legacy creator (userId param)
+    const editingUserId = request.nextUrl.searchParams.get("userId");
     if (pathname === "/support-tickets" || pathname === "/update-password") {
       // Allow access to these specific paths
+    } else if (isPrivateObituary && editingUserId) {
+      // Trusted contact editing a legacy creator's obituary — allow through
+      // Client-side usePageAccess will validate the relationship via the backend
     } else {
-      console.log('🚫 Trusted contact blocked from accessing:', {
-        pathname,
-        isProtected,
-        isPrivateObituary,
-        isTrustedPath,
-        role
-      });
       // Trusted contacts can only access trusted contact paths
       return NextResponse.redirect(new URL("/legacy-creators", request.url));
     }

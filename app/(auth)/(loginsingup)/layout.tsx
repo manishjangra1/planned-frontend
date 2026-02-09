@@ -12,8 +12,9 @@ import { FcGoogle } from "react-icons/fc";
 import { FaFacebookSquare } from "react-icons/fa";
 import Footer from "@/app/components/frontend/common-components/FooterEnhanced";
 import Nav from "@/app/components/frontend/common-components/headerEnhanced";
-import { useAppDispatch } from "@/app/store/hooks";
+import { useAppDispatch, useAppSelector } from "@/app/store/hooks";
 import { setRole, setUserInfo, setUserPlan } from "@/app/store/reducers/life.reducer";
+import { getUserInfoData } from "@/app/store/reducers/life.selector";
 import { setToken } from "@/app/utils/helpers";
 
 
@@ -25,9 +26,23 @@ export default function LoginSignupLayout({ children }: { children: React.ReactN
     const isRegistered = searchParams.get("isRegistered");
     const invitationToken = searchParams.get('invitationToken');
 
+    const userInfo = useAppSelector(getUserInfoData);
+
     const page = pathname.split("/")[1];
     const [socialLoading, setSocialLoading] = useState(false);
     const [loginError, setLoginError] = useState<LoginErrors>({});
+
+    // Clear stale Redux state when landing on login/signup without a valid token.
+    // If the user is on this page, the middleware didn't redirect them, meaning
+    // no valid token exists — so any persisted userInfo is stale.
+    useEffect(() => {
+        const token = Cookies.get("token");
+        if (!token && userInfo) {
+            dispatch(setUserInfo(null));
+            dispatch(setRole(null));
+            dispatch(setUserPlan(null));
+        }
+    }, []);
 
 
     const handleSocialLogin = async (provider: "google" | "facebook", data: any) => {

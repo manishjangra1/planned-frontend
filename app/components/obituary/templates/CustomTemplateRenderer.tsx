@@ -292,7 +292,7 @@ const renderElement = (
     zIndex: elementStyles.transform ? 20 : 10,
   };
 
-    if (element.type === 'text') {
+  if (element.type === 'text') {
     const textContent = mapElementToContent(element, content, panelKey);
 
     // Don't render if content is empty or just placeholder
@@ -454,6 +454,7 @@ const renderPanel = (
     position: 'relative',
     height: '100%',
     overflow: 'visible', // Changed from 'hidden' to 'visible'
+    flex: 1,
   };
 
   if (normalizedPanel.styles?.background) {

@@ -68,7 +68,7 @@ const AllMediaDialog = ({
             setActiveTab(allowedTabs[0]);
         }
     }, [allowedTabs]);
-    
+
     // Reset selection when dialog opens
     useEffect(() => {
         if (open) {
@@ -82,15 +82,15 @@ const AllMediaDialog = ({
         setSelectedMedia(media);
         // Don't set the ID immediately - wait for Add button click
     };
-    
+
     const handleAddMedia = () => {
         if (!selectedMedia) {
             console.warn('No media selected');
             return;
         }
-        
+
         console.log('Adding media:', selectedMedia);
-        
+
         try {
             if (forSlideshow) {
                 // For slideshow, pass the full media object
@@ -101,11 +101,11 @@ const AllMediaDialog = ({
                 // For other components, check if they expect a string (URL) or object
                 if (selectedMedia?.downloadUrl) {
                     console.log('Setting media object:', selectedMedia);
-                    
+
                     // Pass the full media object to parent component
                     // The parent component can handle both string and object
                     setSelectedMediaId(selectedMedia);
-                    
+
                     // Close dialog immediately
                     setOpen(false);
                 } else {
@@ -131,11 +131,10 @@ const AllMediaDialog = ({
                         {allowedTabs.map((tab) => (
                             <button
                                 key={tab}
-                                className={`px-6 py-3 text-sm font-medium ${
-                                    activeTab === tab
+                                className={`px-6 py-3 text-sm font-medium ${activeTab === tab
                                         ? 'border-b-2 border-blue-500 text-blue-600'
                                         : 'text-gray-600 hover:text-blue-500'
-                                }`}
+                                    }`}
                                 onClick={() => {
                                     setActiveTab(tab);
                                     setPage(1);
@@ -159,14 +158,13 @@ const AllMediaDialog = ({
                                 </div>
                             ))
                         ) : allMedia.length > 0 ? (
-                            allMedia.map((media:any, index:number) => (
+                            allMedia.map((media: any, index: number) => (
                                 <div
                                     key={index}
-                                    className={`media-item relative  cursor-pointer p-3 rounded-lg border transition-all ${
-                                        selectedMedia?.downloadUrl === media.downloadUrl
+                                    className={`media-item relative  cursor-pointer p-3 rounded-lg border transition-all ${selectedMedia?.downloadUrl === media.downloadUrl
                                             ? 'border-blue-500 bg-blue-50'
                                             : 'border-gray-200 hover:border-blue-300'
-                                    }`}
+                                        }`}
                                     onClick={() => handleMediaSelect(media)}
                                     tabIndex={0}
                                     role="button"
@@ -233,16 +231,16 @@ const AllMediaDialog = ({
                             Add more media in the gallery to show here
                         </p>
                         <div className='flex gap-3'>
-                        <Button variant="outline" onClick={() => setOpen(false)}>
-                            Cancel
-                        </Button>
-                        <Button 
-                            onClick={handleAddMedia}
-                            disabled={!selectedMedia}
-                            className={!selectedMedia ? 'opacity-50 cursor-not-allowed' : ''}
-                        >
-                            Add Selected {activeTab === 'image' ? 'Image' : activeTab === 'video' ? 'Video' : activeTab === 'audio' ? 'Audio' : 'Media'}
-                        </Button>
+                            <Button variant="outline" onClick={() => setOpen(false)}>
+                                Cancel
+                            </Button>
+                            <Button
+                                onClick={handleAddMedia}
+                                disabled={!selectedMedia}
+                                className={!selectedMedia ? 'opacity-50 cursor-not-allowed' : ''}
+                            >
+                                Add Selected {activeTab === 'image' ? 'Image' : activeTab === 'video' ? 'Video' : activeTab === 'audio' ? 'Audio' : 'Media'}
+                            </Button>
                         </div>
                     </div>
                 </div>

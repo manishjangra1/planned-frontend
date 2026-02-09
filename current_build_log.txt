@@ -1,0 +1,24 @@
+
+> frontend@0.1.0 build
+> next build
+
+   ▲ Next.js 15.5.9
+   - Environments: .env.local
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully in 17.0s
+   Skipping linting
+   Checking validity of types ...
+Failed to compile.
+
+./app/components/obituary/BookletObituary.tsx:52:42
+Type error: Property 'colorScheme' does not exist on type 'BookletTemplateData'.
+
+[0m [90m 50 |[39m
+ [90m 51 |[39m     [90m// Extract theme colors[39m
+[31m[1m>[22m[39m[90m 52 |[39m     [36mconst[39m primaryColor [33m=[39m customTemplate[33m?[39m[33m.[39mcolorScheme[33m?[39m[33m.[39mprimary [33m||[39m data[33m?[39m[33m.[39mtemplateData[33m?[39m[33m.[39mcolorScheme[33m?[39m[33m.[39mprimary [33m||[39m [32m'#425586'[39m[33m;[39m
+ [90m    |[39m                                          [31m[1m^[22m[39m
+ [90m 53 |[39m     [36mconst[39m secondaryColor [33m=[39m customTemplate[33m?[39m[33m.[39mcolorScheme[33m?[39m[33m.[39msecondary [33m||[39m data[33m?[39m[33m.[39mtemplateData[33m?[39m[33m.[39mcolorScheme[33m?[39m[33m.[39msecondary [33m||[39m [32m'#7B68EE'[39m[33m;[39m
+ [90m 54 |[39m     [36mconst[39m accentColor [33m=[39m customTemplate[33m?[39m[33m.[39mcolorScheme[33m?[39m[33m.[39maccent [33m||[39m data[33m?[39m[33m.[39mtemplateData[33m?[39m[33m.[39mcolorScheme[33m?[39m[33m.[39maccent [33m||[39m [32m'#425586'[39m[33m;[39m
+ [90m 55 |[39m[0m
+Next.js build worker exited with code: 1 and signal: null

@@ -196,9 +196,9 @@ const ObituaryCard = ({ obituary }: { obituary: any }) => {
             </div>
           </div>
 
-          {obituary.content?.section1?.heading && (
+          {(obituary.content?.section1?.heading || obituary.content?.section1?.title || obituary.content?.page1?.section2?.heading || obituary.content?.page1?.section3?.name || obituary.content?.description || obituary.content?.bio) && (
             <p className="text-gray-600 text-sm line-clamp-2 mb-4 font-custom-sans">
-              {obituary.content.section1.heading}
+              {obituary.content?.section1?.heading || obituary.content?.section1?.title || obituary.content?.page1?.section2?.heading || obituary.content?.page1?.section3?.name || obituary.content?.description || obituary.content?.bio}
             </p>
           )}
 

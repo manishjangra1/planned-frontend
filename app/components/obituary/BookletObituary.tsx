@@ -15,6 +15,8 @@ import jsPDF from 'jspdf';
 import { toast } from 'sonner';
 import { urlService } from '@/app/utils/urlService';
 import { safeRemoveElementById, triggerDownload } from '@/app/utils/domUtils';
+import { BookletTemplateRenderer } from './templates/booklet/BookletTemplateRenderer';
+import { BookletTemplateData } from './templates/booklet/EditableBookletTemplate';
 
 interface BookletProps {
     data: any;
@@ -40,6 +42,16 @@ const BookletObituary: React.FC<BookletProps> = ({ data, loading, isPublic = fal
     const [showCover, setShowCover] = useState(true);
     const [showBack, setShowBack] = useState(true);
     const [isInitialized, setIsInitialized] = useState(false);
+
+
+    // Detect custom template
+    const isCustomBooklet = (data?.templateData && Array.isArray(data?.templateData?.pages)) || (data?.content && Array.isArray(data?.content?.pages));
+    const customTemplate = isCustomBooklet ? ((data?.content && Array.isArray(data?.content?.pages)) ? data.content : data.templateData) as BookletTemplateData : null;
+
+    // Extract theme colors
+    const primaryColor = customTemplate?.colorScheme?.primary || data?.templateData?.colorScheme?.primary || '#425586';
+    const secondaryColor = customTemplate?.colorScheme?.secondary || data?.templateData?.colorScheme?.secondary || '#7B68EE';
+    const accentColor = customTemplate?.colorScheme?.accent || data?.templateData?.colorScheme?.accent || '#425586';
 
     // Detect screen size and update mobile state
     useEffect(() => {
@@ -135,7 +147,7 @@ const BookletObituary: React.FC<BookletProps> = ({ data, loading, isPublic = fal
         return (
             <div className="flex justify-center items-center py-12">
                 <div className="text-center">
-                    <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-[#425586] mx-auto" />
+                    <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 mx-auto" style={{ borderColor: primaryColor }} />
                     <p className="mt-3 text-gray-600">Loading booklet obituary...</p>
                 </div>
             </div>
@@ -230,10 +242,13 @@ const BookletObituary: React.FC<BookletProps> = ({ data, loading, isPublic = fal
 
     const pageDimensions = getPageDimensions();
 
+
+
     // Page Components with Print-Ready Styling
-    const PageTemplate = ({ children, pageNum, isLeft = true }: any) => {
+    const PageTemplate = ({ children, pageNum, isLeft = true, isCustom = false }: any) => {
         // Determine padding based on screen size and page size
         const getPadding = () => {
+            if (isCustom) return '0px';
             if (isMobile) return pageSize === 'A5' ? '12px' : '20px';
             if (viewMode === 'spread') return pageSize === 'A5' ? '12px' : '20px';
             // Check if it's tablet size (768px - 1024px)
@@ -256,7 +271,8 @@ const BookletObituary: React.FC<BookletProps> = ({ data, loading, isPublic = fal
                 display: 'flex' as const,
                 flexDirection: 'column' as const,
                 pageBreakAfter: 'always' as const,
-                boxShadow: viewMode === 'spread' ? (isLeft ? 'inset -3px 0 10px rgba(0,0,0,0.1)' : 'inset 3px 0 10px rgba(0,0,0,0.1)') : 'none'
+                boxShadow: viewMode === 'spread' ? (isLeft ? 'inset -3px 0 10px rgba(0,0,0,0.1)' : 'inset 3px 0 10px rgba(0,0,0,0.1)') : 'none',
+                overflow: 'hidden' as const
             };
         };
 
@@ -265,29 +281,33 @@ const BookletObituary: React.FC<BookletProps> = ({ data, loading, isPublic = fal
                 className={`booklet-page bg-white relative ${isLeft ? 'page-left' : 'page-right'}`}
                 style={getPageStyle()}
             >
-                {/* Header */}
-                <div className={`flex justify-between items-center border-b border-gray-200 ${isMobile ? 'pb-2 mb-3' : 'pb-2 sm:pb-3 mb-3 sm:mb-4'
-                    }`}>
-                    <div className="flex items-center gap-1 sm:gap-2">
-                        <img src="/img/logo-new.png" alt="Logo" className="h-4 sm:h-6" />
-                        <div className="text-[10px] sm:text-xs text-gray-600">
-                            <div className="font-semibold">My Life, My Story</div>
+                {/* Header - Only for standard templates */}
+                {!isCustom && (
+                    <div className={`flex justify-between items-center border-b border-gray-200 ${isMobile ? 'pb-2 mb-3' : 'pb-2 sm:pb-3 mb-3 sm:mb-4'
+                        }`}>
+                        <div className="flex items-center gap-1 sm:gap-2">
+                            <img src="/img/logo-new.png" alt="Logo" className="h-4 sm:h-6" />
+                            <div className="text-[10px] sm:text-xs text-gray-600">
+                                <div className="font-semibold">My Life, My Story</div>
+                            </div>
                         </div>
+                        <div className="text-[10px] sm:text-xs text-gray-500">Memorial Booklet</div>
                     </div>
-                    <div className="text-[10px] sm:text-xs text-gray-500">Memorial Booklet</div>
-                </div>
+                )}
 
                 {/* Content */}
-                <div className="flex-1 overflow-hidden">
+                <div className="flex-1 overflow-hidden relative w-full h-full">
                     {children}
                 </div>
 
-                {/* Footer */}
-                <div className={`flex justify-between items-center border-t border-gray-200 ${isMobile ? 'pt-2 mt-3' : 'pt-2 sm:pt-3 mt-3 sm:mt-4'
-                    }`}>
-                    <div className="text-[8px] sm:text-[10px] text-gray-500">© 2025 My Life, My Story Obituary Services</div>
-                    <div className="text-[10px] sm:text-xs font-medium text-gray-600">Page {pageNum} of {totalPages}</div>
-                </div>
+                {/* Footer - Only for standard templates */}
+                {!isCustom && (
+                    <div className={`flex justify-between items-center border-t border-gray-200 ${isMobile ? 'pt-2 mt-3' : 'pt-2 sm:pt-3 mt-3 sm:mt-4'
+                        }`}>
+                        <div className="text-[8px] sm:text-[10px] text-gray-500">© 2025 My Life, My Story Obituary Services</div>
+                        <div className="text-[10px] sm:text-xs font-medium text-gray-600">Page {pageNum} of {totalPages}</div>
+                    </div>
+                )}
             </div>
         );
     };
@@ -350,7 +370,7 @@ const BookletObituary: React.FC<BookletProps> = ({ data, loading, isPublic = fal
                     ? (isMobile && viewMode === 'spread' ? 'text-sm mb-1' : 'text-base sm:text-lg mb-2 sm:mb-3')
                     : (isMobile && viewMode === 'spread' ? 'text-base mb-2' : 'text-lg sm:text-xl mb-3 sm:mb-4')
                     }`}>
-                    <Book className={`text-blue-500 ${pageSize === 'A5' ? 'w-3 h-3 sm:w-4 sm:h-4' : 'w-4 h-4 sm:w-5 sm:h-5'}`} />
+                    <Book className={` ${pageSize === 'A5' ? 'w-3 h-3 sm:w-4 sm:h-4' : 'w-4 h-4 sm:w-5 sm:h-5'}`} style={{ color: primaryColor }} />
                     {item.label}
                 </h3>
 
@@ -400,7 +420,7 @@ const BookletObituary: React.FC<BookletProps> = ({ data, loading, isPublic = fal
                                 pageSize === 'A5'
                                     ? (isMobile && viewMode === 'spread' ? 40 : 60)
                                     : (isMobile && viewMode === 'spread' ? 60 : 80)
-                            } fgColor="#425586" className={`${pageSize === 'A5' ? 'sm:w-[80px] sm:h-[80px]' : 'sm:w-[120px] sm:h-[120px]'}`} />
+                            } fgColor={primaryColor} className={`${pageSize === 'A5' ? 'sm:w-[80px] sm:h-[80px]' : 'sm:w-[120px] sm:h-[120px]'}`} />
                             <p className={`text-gray-600 mt-2 ${pageSize === 'A5'
                                 ? (isMobile && viewMode === 'spread' ? 'text-[6px]' : 'text-[6px] sm:text-[8px]')
                                 : (isMobile && viewMode === 'spread' ? 'text-[7px]' : 'text-[8px] sm:text-[10px]')
@@ -462,30 +482,49 @@ const BookletObituary: React.FC<BookletProps> = ({ data, loading, isPublic = fal
     );
 
     // Generate all pages
-    // Generate all active pages
     const allPages: React.ReactElement[] = [];
 
-    if (showCover) {
-        allPages.push(<CoverPage key="cover" />);
-    }
+    if (customTemplate && isCustomBooklet) {
+        // Render custom template pages
+        customTemplate.pages.forEach((page, index) => {
+            const pageNum = index + 1;
+            allPages.push(
+                <PageTemplate key={page.id || `custom-${index}`} pageNum={pageNum} isLeft={pageNum % 2 === 0} isCustom={true}>
+                    <BookletTemplateRenderer
+                        page={page}
+                        content={bookletData}
+                        pageSize={pageSize}
+                        publicSlug={data?.publicSlug}
+                    />
+                </PageTemplate>
+            );
+        });
+    } else {
+        // Render standard pages
+        if (showCover) {
+            allPages.push(<CoverPage key="cover" />);
+        }
 
-    activeSection2.forEach((item: any, index: number) => {
-        const pageNum = allPages.length + 1;
-        // Use the original index from bookletData.section2 as key to maintain stability
-        const originalIndex = bookletData.section2.findIndex(s => s === item);
-        allPages.push(<ContentPage key={`content-${originalIndex}`} item={item} pageNum={pageNum} />);
-    });
+        activeSection2.forEach((item: any, index: number) => {
+            const pageNum = allPages.length + 1;
+            // Use the original index from bookletData.section2 as key to maintain stability
+            const originalIndex = bookletData.section2.findIndex(s => s === item);
+            allPages.push(<ContentPage key={`content-${originalIndex}`} item={item} pageNum={pageNum} />);
+        });
 
-    if (showBack) {
-        const pageNum = allPages.length + 1;
-        allPages.push(<BackPage key="back" pageNum={pageNum} />);
+        if (showBack) {
+            const pageNum = allPages.length + 1;
+            allPages.push(<BackPage key="back" pageNum={pageNum} />);
+        }
     }
 
     // Ensure we don't have an empty booklet
     if (allPages.length === 0) {
         allPages.push(
             <div key="empty" className="flex items-center justify-center h-full text-gray-400 italic">
-                No pages selected. Use 'Customise Pages' to add content.
+                {isCustomBooklet
+                    ? "Custom booklet has no pages."
+                    : "No pages selected. Use 'Customise Pages' to add content."}
             </div>
         );
     }
@@ -1141,7 +1180,7 @@ const BookletObituary: React.FC<BookletProps> = ({ data, loading, isPublic = fal
                                     <span className="sm:hidden">Prev</span>
                                 </button>
 
-                                <span className="px-2 py-1.5 bg-blue-100 text-blue-700 rounded-md font-medium text-xs text-center">
+                                <span className="px-2 py-1.5 rounded-md font-medium text-xs text-center" style={{ backgroundColor: `${primaryColor}15`, color: primaryColor }}>
                                     {isMobile ? (
                                         `Page ${currentSpread + 1} of ${totalPages}`
                                     ) : (

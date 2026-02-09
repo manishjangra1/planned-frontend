@@ -1,12 +1,12 @@
 "use client";
 
 import React, { useRef, useState, useEffect } from "react";
-import { 
-  Play, 
-  Pause, 
-  Volume2, 
-  Download, 
-  Share2, 
+import {
+  Play,
+  Pause,
+  Volume2,
+  Download,
+  Share2,
   Heart,
   Music,
   Mic,
@@ -60,15 +60,24 @@ const VoiceObituary = ({ data, loading, isPublic = false }: any) => {
     };
   }, []);
 
-  const handlePlayPause = () => {
+  const handlePlayPause = async () => {
     if (!audioRef.current) return;
 
-    if (isPlaying) {
-      audioRef.current.pause();
-    } else {
-      audioRef.current.play();
+    try {
+      if (isPlaying) {
+        audioRef.current.pause();
+      } else {
+        const playPromise = audioRef.current.play();
+        if (playPromise !== undefined) {
+          await playPromise;
+        }
+      }
+      setIsPlaying(!isPlaying);
+    } catch (error: any) {
+      if (error.name !== 'AbortError') {
+        console.error("Playback error:", error);
+      }
     }
-    setIsPlaying(!isPlaying);
   };
 
   const handleSeek = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -111,9 +120,9 @@ const VoiceObituary = ({ data, loading, isPublic = false }: any) => {
         if (!isPublic) {
           await packageServiceInstance.trackDownload('voice_obituary', data._id || 'unknown');
         }
-        
+
         triggerDownload(data.content.selectedMedia.downloadUrl, `memorial-${data?.user?.name || 'audio'}.mp3`);
-        
+
         // Get remaining downloads only for authenticated users
         if (!isPublic) {
           const remaining = await packageServiceInstance.getDownloadsRemaining();
@@ -159,7 +168,7 @@ const VoiceObituary = ({ data, loading, isPublic = false }: any) => {
       </div>
     );
   }
-  
+
   // Check if data exists
   if (!data) {
     return (
@@ -185,6 +194,11 @@ const VoiceObituary = ({ data, loading, isPublic = false }: any) => {
   const deathDate = data?.user?.deathDate;
   const location = data?.user?.location;
 
+  // Extract theme colors
+  const primaryColor = data?.templateData?.colorScheme?.primary || '#425586';
+  const secondaryColor = data?.templateData?.colorScheme?.secondary || '#7B68EE';
+  const accentColor = data?.templateData?.colorScheme?.accent || '#425586';
+
   return (
     <div className="w-full">
       {/* Hero Section with Image */}
@@ -192,7 +206,7 @@ const VoiceObituary = ({ data, loading, isPublic = false }: any) => {
         {/* Background Pattern */}
         <div className="absolute inset-0 opacity-5">
           <div className="absolute inset-0" style={{
-            backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23425586' fill-opacity='0.4'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
+            backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='${encodeURIComponent(primaryColor)}' fill-opacity='0.4'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
           }}></div>
         </div>
 
@@ -200,11 +214,11 @@ const VoiceObituary = ({ data, loading, isPublic = false }: any) => {
           <div className="text-center mb-6 sm:mb-8">
             <div className="inline-block px-3 sm:px-4 py-2 bg-white/80 backdrop-blur-sm rounded-full shadow-sm mb-3 sm:mb-4">
               <span className="text-xs sm:text-sm font-medium text-gray-600 flex items-center gap-2">
-                <Music className="w-3 h-3 sm:w-4 sm:h-4" />
+                <Music className="w-3 h-3 sm:w-4 sm:h-4" style={{ color: primaryColor }} />
                 Voice Memorial
               </span>
             </div>
-            <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold bg-gradient-to-r from-[#425586] to-[#7B68EE] bg-clip-text text-transparent mb-2 sm:mb-3 leading-tight">
+            <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold bg-clip-text text-transparent mb-2 sm:mb-3 leading-tight" style={{ backgroundImage: `linear-gradient(to right, ${primaryColor}, ${secondaryColor})` }}>
               In Loving Memory
             </h1>
             <p className="text-lg sm:text-xl text-gray-700 font-medium">{userName}</p>
@@ -219,7 +233,7 @@ const VoiceObituary = ({ data, loading, isPublic = false }: any) => {
           {/* Main Content Card */}
           <div className="bg-white rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden">
             {/* Profile Section */}
-            <div className="bg-gradient-to-br from-[#425586] to-[#7B68EE] p-4 sm:p-6 md:p-8 lg:p-12">
+            <div className="p-4 sm:p-6 md:p-8 lg:p-12" style={{ background: `linear-gradient(to bottom right, ${primaryColor}, ${secondaryColor})` }}>
               <div className="max-w-4xl mx-auto">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 items-center">
                   {/* Profile Image */}
@@ -293,8 +307,8 @@ const VoiceObituary = ({ data, loading, isPublic = false }: any) => {
                 <div className="max-w-3xl mx-auto">
                   {/* Player Title */}
                   <div className="text-center mb-6 sm:mb-8">
-                    <div className="inline-flex items-center gap-2 sm:gap-3 px-3 sm:px-4 py-2 bg-gradient-to-r from-[#425586]/10 to-[#7B68EE]/10 rounded-full mb-2 sm:mb-3">
-                      <Mic className="w-4 h-4 sm:w-5 sm:h-5 text-[#425586]" />
+                    <div className="inline-flex items-center gap-2 sm:gap-3 px-3 sm:px-4 py-2 rounded-full mb-2 sm:mb-3" style={{ backgroundColor: `${primaryColor}15` }}>
+                      <Mic className="w-4 h-4 sm:w-5 sm:h-5" style={{ color: primaryColor }} />
                       <span className="font-semibold text-gray-800 text-sm sm:text-base">Listen to {userName}'s Story</span>
                     </div>
                   </div>
@@ -304,10 +318,10 @@ const VoiceObituary = ({ data, loading, isPublic = false }: any) => {
                     {[...Array(30)].map((_, i) => (
                       <div
                         key={i}
-                        className={`w-0.5 sm:w-1 bg-gradient-to-t from-[#425586] to-[#7B68EE] rounded-full transition-all duration-300 ${
-                          isPlaying ? 'animate-pulse' : ''
-                        }`}
+                        className={`w-0.5 sm:w-1 rounded-full transition-all duration-300 ${isPlaying ? 'animate-pulse' : ''
+                          }`}
                         style={{
+                          background: `linear-gradient(to top, ${primaryColor}, ${secondaryColor})`,
                           height: `${Math.random() * 40 + 15}px`,
                           animationDelay: `${i * 0.05}s`,
                           opacity: isPlaying ? 0.8 : 0.4
@@ -331,7 +345,8 @@ const VoiceObituary = ({ data, loading, isPublic = false }: any) => {
                       <button
                         onClick={handlePlayPause}
                         disabled={!audioUrl || isLoading}
-                        className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-r from-[#425586] to-[#7B68EE] hover:from-[#7B68EE] hover:to-[#425586] transition-all shadow-lg hover:shadow-xl transform hover:scale-105 flex items-center justify-center group disabled:opacity-50 disabled:cursor-not-allowed min-h-[44px] touch-manipulation"
+                        className="w-16 h-16 sm:w-20 sm:h-20 rounded-full transition-all shadow-lg hover:shadow-xl transform hover:scale-105 flex items-center justify-center group disabled:opacity-50 disabled:cursor-not-allowed min-h-[44px] touch-manipulation"
+                        style={{ background: `linear-gradient(to right, ${primaryColor}, ${secondaryColor})` }}
                         aria-label={isPlaying ? "Pause" : "Play"}
                       >
                         {isLoading ? (
@@ -359,11 +374,11 @@ const VoiceObituary = ({ data, loading, isPublic = false }: any) => {
                           type="range"
                           min="0"
                           max={duration || 0}
-                          value={currentTime}
+                          value={currentTime || 0}
                           onChange={handleSeek}
                           className="w-full h-1.5 sm:h-2 bg-gray-200 rounded-full appearance-none cursor-pointer slider touch-manipulation"
                           style={{
-                            background: `linear-gradient(to right, #425586 0%, #7B68EE ${(currentTime / duration) * 100}%, #e5e7eb ${(currentTime / duration) * 100}%, #e5e7eb 100%)`
+                            background: `linear-gradient(to right, ${primaryColor} 0%, ${secondaryColor} ${duration ? (currentTime / duration) * 100 : 0}%, #e5e7eb ${duration ? (currentTime / duration) * 100 : 0}%, #e5e7eb 100%)`
                           }}
                         />
                       </div>
@@ -430,7 +445,7 @@ const VoiceObituary = ({ data, loading, isPublic = false }: any) => {
                     <Heart className="w-5 h-5 sm:w-6 sm:h-6 text-red-500 mx-auto mb-2 group-hover:scale-110 transition-transform" />
                     <p className="text-xs sm:text-sm font-medium text-gray-700">Send Condolences</p>
                   </button> */}
-                  <button 
+                  <button
                     onClick={handleShare}
                     className="p-3 sm:p-4 bg-white rounded-xl shadow-sm hover:shadow-md transition-all border border-gray-100 group justify-self-center col-span-1 md:col-span-3 min-h-[44px] touch-manipulation"
                   >
@@ -451,7 +466,7 @@ const VoiceObituary = ({ data, loading, isPublic = false }: any) => {
                 <h3 className="text-base sm:text-lg font-semibold text-gray-800 mb-3 sm:mb-4">Share This Memorial</h3>
                 <div className="inline-block p-2 sm:p-4 bg-white rounded-xl shadow-lg">
                   <QRCode
-                    value={data?.publicSlug && data?.type 
+                    value={data?.publicSlug && data?.type
                       ? urlService.getObituaryUrl(data.publicSlug, data.type)
                       : `${typeof window !== 'undefined' ? window.location.origin : ''}/memorial/${data._id || 'preview'}`
                     }
@@ -460,7 +475,7 @@ const VoiceObituary = ({ data, loading, isPublic = false }: any) => {
                     className="sm:hidden"
                   />
                   <QRCode
-                    value={data?.publicSlug && data?.type 
+                    value={data?.publicSlug && data?.type
                       ? urlService.getObituaryUrl(data.publicSlug, data.type)
                       : `${typeof window !== 'undefined' ? window.location.origin : ''}/memorial/${data._id || 'preview'}`
                     }
@@ -482,7 +497,7 @@ const VoiceObituary = ({ data, loading, isPublic = false }: any) => {
           <div className="bg-white rounded-xl sm:rounded-2xl max-w-md w-full p-4 sm:p-6">
             <h3 className="text-lg sm:text-xl font-bold text-gray-800 mb-3 sm:mb-4">Share Memorial</h3>
             <div className="space-y-2 sm:space-y-3">
-              <button 
+              <button
                 onClick={() => {
                   handleShare();
                   setShowShareModal(false);
@@ -504,11 +519,7 @@ const VoiceObituary = ({ data, loading, isPublic = false }: any) => {
       )}
 
       <style jsx>{`
-        .slider::-webkit-slider-thumb {
-          appearance: none;
-          width: 16px;
-          height: 16px;
-          background: linear-gradient(135deg, #425586, #7B68EE);
+          background: linear-gradient(135deg, ${primaryColor}, ${secondaryColor});
           border-radius: 50%;
           cursor: pointer;
           box-shadow: 0 2px 4px rgba(0,0,0,0.2);
@@ -516,7 +527,7 @@ const VoiceObituary = ({ data, loading, isPublic = false }: any) => {
         .slider::-moz-range-thumb {
           width: 16px;
           height: 16px;
-          background: linear-gradient(135deg, #425586, #7B68EE);
+          background: linear-gradient(135deg, ${primaryColor}, ${secondaryColor});
           border-radius: 50%;
           cursor: pointer;
           border: none;

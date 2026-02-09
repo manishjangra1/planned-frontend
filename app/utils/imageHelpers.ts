@@ -8,28 +8,40 @@
  * @param fallback - Fallback image path (default: /img/default-avatar.jpg)
  * @returns Valid image source or fallback
  */
-export const getImageSrc = (src: string | null | undefined, fallback: string = '/img/default-avatar.jpg'): string => {
+export const getImageSrc = (src: any, fallback: string = '/img/default-avatar.jpg'): string => {
   // If no source provided, use fallback
   if (!src) return fallback;
-  
+
+  // Handle object inputs (e.g. from API response)
+  if (typeof src === 'object') {
+    if (src.downloadUrl) return getImageSrc(src.downloadUrl, fallback);
+    if (src.url) return getImageSrc(src.url, fallback);
+    if (src.src) return getImageSrc(src.src, fallback);
+    return fallback;
+  }
+
+  // Ensure src is a string
+  if (typeof src !== 'string') return fallback;
+
   // If it's an S3/AWS URL and we're in development, use fallback
+  // Note: This check uses strict string methods safe after the type check above
   if (process.env.NODE_ENV === 'development') {
     if (src.includes('amazonaws.com') || src.includes('s3.')) {
       console.warn(`S3 image not available in development: ${src}`);
       return fallback;
     }
   }
-  
+
   // If it's an absolute URL starting with http, return as is
   if (src.startsWith('http://') || src.startsWith('https://')) {
     return src;
   }
-  
+
   // If it's a relative path, ensure it starts with /
   if (!src.startsWith('/')) {
     return `/${src}`;
   }
-  
+
   return src;
 };
 
@@ -53,21 +65,21 @@ export const getMediaSrc = (src: string | null | undefined, type: 'image' | 'vid
     video: '/img/banner-vid.mp4',
     audio: '/img/audio.svg'
   };
-  
+
   // If src is provided and it's from API, construct full URL
   if (src) {
     // If it's already a full URL, return as is
     if (src.startsWith('http://') || src.startsWith('https://')) {
       return src;
     }
-    
+
     // If it starts with /api/, construct full URL using base URL
     if (src.startsWith('/api/') || src.startsWith('api/')) {
       const baseUrl = getBaseUrl();
       return `${baseUrl}${src.startsWith('/') ? src : '/' + src}`;
     }
   }
-  
+
   return getImageSrc(src, fallbacks[type]);
 };
 
@@ -81,7 +93,7 @@ export const handleImageError = (
   fallback: string = '/img/default-avatar.jpg'
 ): void => {
   const img = event.currentTarget;
-  
+
   // Prevent infinite loop by checking if we're already showing the fallback
   if (img.src !== fallback && !img.src.endsWith(fallback)) {
     console.warn(`Image failed to load: ${img.src}, using fallback`);
@@ -114,6 +126,6 @@ export const getFallbackImage = (contentType: string = 'default'): string => {
     video: '/img/video-obituary.png',
     voice: '/img/voice-obituary.png'
   };
-  
+
   return fallbacks[contentType] || fallbacks.default;
 };

@@ -1,7 +1,8 @@
 import Nav from "../../components/frontend/common-components/headerEnhanced";
 import HeroBanner from "../../components/frontend/common-components/HeroBanner";
 import Footer from "../../components/frontend/common-components/FooterEnhanced";
-import ClientStories from "@/app/components/frontend/common-components/ClientStories";
+import dynamic from "next/dynamic";
+const ClientStories = dynamic(() => import("@/app/components/frontend/common-components/ClientStories"));
 import FAQsEnhanced from "@/app/components/frontend/common-components/FAQsEnhanced";
 
 async function getPageData() {

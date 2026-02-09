@@ -90,6 +90,11 @@ const FONT_FAMILIES = [
   { value: "'Edwardian Script ITC', cursive", label: 'Edwardian Script' },
 ];
 
+const SERIF_FONTS = FONT_FAMILIES.filter(f => f.value.includes('serif') && !f.value.includes('monospace'));
+const SANS_SERIF_FONTS = FONT_FAMILIES.filter(f => f.value.includes('sans-serif'));
+const SCRIPT_FONTS = FONT_FAMILIES.filter(f => f.value.includes('cursive'));
+const MONOSPACE_FONTS = FONT_FAMILIES.filter(f => f.value.includes('monospace'));
+
 const FONT_SIZES = ['8pt', '10pt', '12pt', '14pt', '16pt', '18pt', '20pt', '24pt', '28pt', '32pt', '36pt', '40pt'];
 
 const COLORS = [
@@ -490,7 +495,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
             <div className="px-3 py-2 bg-gray-50 border-b border-gray-200 sticky top-0">
               <span className="text-xs font-semibold text-gray-600 uppercase">Serif Fonts</span>
             </div>
-            {FONT_FAMILIES.filter(f => f.value.includes('serif') && !f.value.includes('monospace')).map((font) => (
+            {SERIF_FONTS.map((font) => (
               <button
                 key={font.value}
                 onClick={() => {
@@ -510,7 +515,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
             <div className="px-3 py-2 bg-gray-50 border-b border-t border-gray-200 sticky top-0">
               <span className="text-xs font-semibold text-gray-600 uppercase">Sans-Serif Fonts</span>
             </div>
-            {FONT_FAMILIES.filter(f => f.value.includes('sans-serif')).map((font) => (
+            {SANS_SERIF_FONTS.map((font) => (
               <button
                 key={font.value}
                 onClick={() => {
@@ -530,7 +535,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
             <div className="px-3 py-2 bg-gray-50 border-b border-t border-gray-200 sticky top-0">
               <span className="text-xs font-semibold text-gray-600 uppercase">Script & Display</span>
             </div>
-            {FONT_FAMILIES.filter(f => f.value.includes('cursive')).map((font) => (
+            {SCRIPT_FONTS.map((font) => (
               <button
                 key={font.value}
                 onClick={() => {
@@ -550,7 +555,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
             <div className="px-3 py-2 bg-gray-50 border-b border-t border-gray-200 sticky top-0">
               <span className="text-xs font-semibold text-gray-600 uppercase">Monospace</span>
             </div>
-            {FONT_FAMILIES.filter(f => f.value.includes('monospace')).map((font) => (
+            {MONOSPACE_FONTS.map((font) => (
               <button
                 key={font.value}
                 onClick={() => {

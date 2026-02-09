@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import Image from 'next/image';
 import { toast } from 'sonner';
-import QRCode from 'react-qr-code';
+import QRCode from '@/app/components/shared/LazyQRCode';
 
 interface BookletData {
     section1: {

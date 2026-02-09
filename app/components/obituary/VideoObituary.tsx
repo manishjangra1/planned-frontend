@@ -18,9 +18,11 @@ import {
   Camera,
   Star,
   MessageCircle,
-  Eye
+  Eye,
+  RotateCcw,
+  RotateCw,
+  PictureInPicture2
 } from "lucide-react";
-import { MdForward10, MdReplay10, MdPictureInPictureAlt } from "react-icons/md";
 import { motion, AnimatePresence } from "framer-motion";
 import QRCode from "react-qr-code";
 import { toast } from "sonner";
@@ -317,7 +319,7 @@ export default function VideoObituary({ data, loading, userPlan, isPublic = fals
                           onClick={handlePictureInPicture}
                           className="p-2 bg-white/20 backdrop-blur-sm rounded-lg hover:bg-white/30 transition-colors"
                         >
-                          <MdPictureInPictureAlt className="w-5 h-5 text-white" />
+                          <PictureInPicture2 className="w-5 h-5 text-white" />
                         </button>
                         <button
                           onClick={handleFullscreen}
@@ -376,13 +378,13 @@ export default function VideoObituary({ data, loading, userPlan, isPublic = fals
                           onClick={() => handleSkip(-10)}
                           className="p-2 hover:bg-white/20 rounded-lg transition-colors"
                         >
-                          <MdReplay10 className="w-6 h-6 text-white" />
+                          <RotateCcw className="w-6 h-6 text-white" />
                         </button>
                         <button
                           onClick={() => handleSkip(10)}
                           className="p-2 hover:bg-white/20 rounded-lg transition-colors"
                         >
-                          <MdForward10 className="w-6 h-6 text-white" />
+                          <RotateCw className="w-6 h-6 text-white" />
                         </button>
 
                         {/* Volume */}

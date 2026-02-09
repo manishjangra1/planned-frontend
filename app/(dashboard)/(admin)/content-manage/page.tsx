@@ -1,12 +1,13 @@
 "use client"
-import AboutUsContent from "@/app/components/content-manage/AboutUsContent"
-import ContactUsContent from "@/app/components/content-manage/ContactUsContent"
-import FaqContent from "@/app/components/content-manage/FaqContent"
-import FooterContent from "@/app/components/content-manage/FooterContent"
-import HomeContent from "@/app/components/content-manage/HomeContent"
-import HowItWorksContent from "@/app/components/content-manage/HowItWorksContent"
-import PrivacyPolicyContent from "@/app/components/content-manage/PrivacyPolicyContent"
-import TermsAndConditionsContent from "@/app/components/content-manage/TermsAndConditionsContent"
+import dynamic from "next/dynamic"
+const AboutUsContent = dynamic(() => import("@/app/components/content-manage/AboutUsContent"), { ssr: false })
+const ContactUsContent = dynamic(() => import("@/app/components/content-manage/ContactUsContent"), { ssr: false })
+const FaqContent = dynamic(() => import("@/app/components/content-manage/FaqContent"), { ssr: false })
+const FooterContent = dynamic(() => import("@/app/components/content-manage/FooterContent"), { ssr: false })
+const HomeContent = dynamic(() => import("@/app/components/content-manage/HomeContent"), { ssr: false })
+const HowItWorksContent = dynamic(() => import("@/app/components/content-manage/HowItWorksContent"), { ssr: false })
+const PrivacyPolicyContent = dynamic(() => import("@/app/components/content-manage/PrivacyPolicyContent"), { ssr: false })
+const TermsAndConditionsContent = dynamic(() => import("@/app/components/content-manage/TermsAndConditionsContent"), { ssr: false })
 import React, { useState } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { 

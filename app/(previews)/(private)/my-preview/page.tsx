@@ -18,7 +18,7 @@ import { toast } from "sonner"
 import { memorialMessageService, type MemorialMessage } from "@/app/services/memorialMessageService"
 import NavEnhanced from '@/app/components/frontend/common-components/headerEnhanced';
 import FooterEnhanced from '@/app/components/frontend/common-components/FooterEnhanced';
-import QRCode from 'react-qr-code';
+import QRCode from '@/app/components/shared/LazyQRCode';
 import { urlService } from '@/app/utils/urlService';
 
 // const ALL_TABS = [

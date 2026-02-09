@@ -126,14 +126,11 @@ const CreatorDetailPage = () => {
       setObituaries(response.data.data.obituaries || []);
 
       const responseData = response.data.data;
-      console.log("Full API response data:", responseData);
-
       let fetchedCreator = responseData.profile || responseData.legacyCreator || responseData.creator;
-      console.log("Fetched creator data:", fetchedCreator);
 
       // If no creator data or missing essential fields, use mock data
       if (!fetchedCreator || !fetchedCreator.name) {
-        console.log("Using mock data for demonstration");
+
         fetchedCreator = {
           _id: params.id as string,
           name: "John Anderson",
@@ -174,12 +171,7 @@ const CreatorDetailPage = () => {
         // Preserve current publication status if we have local changes or if it differs from fetched data
         setCreator((prevCreator) => {
           if (prevCreator && (hasLocalChanges || prevCreator.isProfilePublished !== fetchedCreator.isProfilePublished)) {
-            console.log('🔄 Preserving publication status:', {
-              previous: prevCreator.isProfilePublished,
-              fetched: fetchedCreator.isProfilePublished,
-              preserving: prevCreator.isProfilePublished,
-              hasLocalChanges: hasLocalChanges
-            });
+
             return {
               ...fetchedCreator,
               isProfilePublished: prevCreator.isProfilePublished,
@@ -343,16 +335,11 @@ const CreatorDetailPage = () => {
       throw error;
     }
 
-    console.log('🔄 Starting publish/unpublish operation:', { isPublished, creatorId: params.id });
-
-    setAllLoading((prev) => {
-      console.log('🔄 Setting publishLoading to true');
-      return { ...prev, publishLoading: true };
-    });
+    setAllLoading((prev) => ({ ...prev, publishLoading: true }));
 
     // Set a timeout to ensure loading state is always reset
     const loadingTimeout = setTimeout(() => {
-      console.log('⏰ Loading timeout reached, resetting loading state');
+
       setAllLoading((prev) => ({ ...prev, publishLoading: false }));
     }, 30000); // 30 second timeout
 
@@ -364,19 +351,15 @@ const CreatorDetailPage = () => {
       }
 
       if (isPublished) {
-        console.log('📤 Unpublishing profile...');
+
         response = await appServiceInstance.handleUnPublish(params.id as string);
       } else {
-        console.log('📤 Publishing profile...');
+
         response = await appServiceInstance.handlePublish(params.id as string);
       }
 
-      console.log('📥 Publish/Unpublish response:', response);
-
       // Check if response exists and has the expected structure
       if (response && response.status === 200) {
-        console.log('✅ Publish/Unpublish successful');
-
         // Directly update the creator state to reflect the new publication status
         setCreator((prevCreator) => {
           if (prevCreator) {
@@ -384,11 +367,7 @@ const CreatorDetailPage = () => {
               ...prevCreator,
               isProfilePublished: !isPublished
             };
-            console.log('🔄 Updating creator state:', {
-              previous: prevCreator.isProfilePublished,
-              new: updatedCreator.isProfilePublished,
-              creatorId: prevCreator._id
-            });
+
             return updatedCreator;
           }
           return prevCreator;
@@ -404,12 +383,10 @@ const CreatorDetailPage = () => {
 
         // Schedule a sync with server after 5 seconds to ensure data consistency
         syncTimeoutRef.current = setTimeout(() => {
-          console.log('🔄 Syncing with server after local changes...');
+
           setHasLocalChanges(false);
           fetchCreatorDetails(true);
         }, 5000);
-
-        console.log('✅ Creator state updated with new publication status:', !isPublished);
 
         // Don't show toast here as it will be handled by the child component
         // Don't trigger a re-fetch as we've already updated the state
@@ -433,14 +410,10 @@ const CreatorDetailPage = () => {
       toast.error(errorMessage);
       throw apiError;
     } finally {
-      console.log('🏁 Publish/Unpublish operation completed');
       // Clear the timeout
       clearTimeout(loadingTimeout);
       // Always reset loading state, regardless of mount status
-      setAllLoading((prev) => {
-        console.log('🔄 Resetting publishLoading to false');
-        return { ...prev, publishLoading: false };
-      });
+      setAllLoading((prev) => ({ ...prev, publishLoading: false }));
     }
   };
   // Effects
@@ -784,15 +757,9 @@ const CreatorDetailPage = () => {
   );
   const [open, setOpen] = useState(false);
 
-  // Debug logging
-  console.log('🔍 CreatorDetailPage: Render state');
-  console.log('🔍 CreatorDetailPage: isValidating:', isValidating);
-  console.log('🔍 CreatorDetailPage: hasAccess:', hasAccess);
-  console.log('🔍 CreatorDetailPage: params.id:', params.id);
-
   // Show loading while validating access
   if (isValidating) {
-    console.log('🔍 CreatorDetailPage: Showing loading state');
+
     return (
       <div className="flex items-center justify-center min-h-[400px]">
         <div className="text-center">
@@ -805,11 +772,9 @@ const CreatorDetailPage = () => {
 
   // Don't render anything if access is denied (redirect will happen in hook)
   if (hasAccess === false) {
-    console.log('🔍 CreatorDetailPage: Access denied, not rendering');
+
     return null;
   }
-
-  console.log('🔍 CreatorDetailPage: Rendering main content');
 
   return (
     <>

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useReducer, useCallback } from 'react';
+import React, { createContext, useContext, useReducer, useCallback, useMemo } from 'react';
 import { CustomTemplateData, TemplateBuilderState, TemplateElement } from './types';
 import { TrifoldTemplateCategory } from '@/app/components/obituary/templates/trifoldTemplates';
 
@@ -709,8 +709,10 @@ export const TemplateBuilderProvider: React.FC<{ children: React.ReactNode; init
     }, [state.template, dispatch]),
   };
 
+  const contextValue = useMemo(() => ({ state, actions }), [state, actions]);
+
   return (
-    <TemplateBuilderContext.Provider value={{ state, actions }}>
+    <TemplateBuilderContext.Provider value={contextValue}>
       {children}
     </TemplateBuilderContext.Provider>
   );

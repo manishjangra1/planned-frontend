@@ -4,7 +4,8 @@ import React, { useEffect, useState } from 'react'
 import Nav from '../../components/frontend/common-components/headerEnhanced'
 import HeroBanner from '../../components/frontend/common-components/HeroBanner'
 import Footer from '../../components/frontend/common-components/FooterEnhanced'
-import ClientStories from '@/app/components/frontend/common-components/ClientStories';
+import dynamic from 'next/dynamic';
+const ClientStories = dynamic(() => import('@/app/components/frontend/common-components/ClientStories'), { ssr: false });
 import ContactUsEnhanced from '@/app/components/frontend/common-components/ContactUsEnhanced';
 import appServiceInstance from '@/app/services/AppServices';
 import { toast } from 'sonner';

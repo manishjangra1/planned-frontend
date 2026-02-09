@@ -22,7 +22,8 @@ import {
     AlertTriangle,
 } from "lucide-react";
 import { ALLOWED_FILE_TYPES, tabsValue } from "@/app/services/constant";
-import MediaCaptureDialog from "./MediaCaptureDialog";
+import dynamic from "next/dynamic";
+const MediaCaptureDialog = dynamic(() => import("./MediaCaptureDialog"), { ssr: false });
 import { useFileValidation } from "@/app/hooks/useFileValidation";
 import FileErrorDisplay from "@/app/components/shared/FileErrorDisplay";
 import { FileValidationResult } from "@/app/utils/fileValidation";

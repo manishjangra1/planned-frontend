@@ -9,9 +9,7 @@ import {
     Settings, CheckSquare, Square, X
 } from 'lucide-react';
 import TrackedPDFDownload from '@/app/(previews)/(private)/my-preview/obituary/TrackedPDFDownload';
-import QRCode from 'react-qr-code';
-import html2canvas from 'html2canvas';
-import jsPDF from 'jspdf';
+import QRCode from '@/app/components/shared/LazyQRCode';
 import { toast } from 'sonner';
 import { urlService } from '@/app/utils/urlService';
 import { safeRemoveElementById, triggerDownload } from '@/app/utils/domUtils';
@@ -531,6 +529,10 @@ const BookletObituary: React.FC<BookletProps> = ({ data, loading, isPublic = fal
     const exportToPDF = async () => {
         setIsExporting(true);
         try {
+            const [{ default: html2canvas }, { default: jsPDF }] = await Promise.all([
+                import('html2canvas'),
+                import('jspdf')
+            ]);
 
             // Generate QR code data URL for PDF using the same QRCode component
             const generateQRCodeDataURL = async (url: string, size: number = 120): Promise<string> => {

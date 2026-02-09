@@ -4,7 +4,7 @@ import React, { useRef, useState } from 'react';
 import Image from "next/image";
 import { Printer, Download } from 'lucide-react';
 import { toast } from 'sonner';
-import QRCode from 'react-qr-code';
+import QRCode from '@/app/components/shared/LazyQRCode';
 import { urlService } from '@/app/utils/urlService';
 
 export default function EnhancedBooklet({ data, loading }: any) {

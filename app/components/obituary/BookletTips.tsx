@@ -6,6 +6,7 @@ import React, {
   useState,
   useCallback,
   useEffect,
+  useMemo,
   useRef,
 } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -502,12 +503,15 @@ export function BookletTipsProvider({
   // Context value (stable via useCallback above)
   // --------------------------------------------------
 
-  const contextValue: UseBookletTips = {
-    showTip,
-    dismissTip,
-    triggerEvent,
-    dismissAll,
-  };
+  const contextValue: UseBookletTips = useMemo(
+    () => ({
+      showTip,
+      dismissTip,
+      triggerEvent,
+      dismissAll,
+    }),
+    [showTip, dismissTip, triggerEvent, dismissAll]
+  );
 
   return (
     <BookletTipsContext.Provider value={contextValue}>

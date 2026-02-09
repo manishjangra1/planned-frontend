@@ -2,7 +2,7 @@
 
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { Trash2, Copy, MoveVertical, Image as ImageIcon, Type, Lock, Unlock, AlignHorizontalDistributeCenter, AlignVerticalDistributeCenter, ChevronLeft, ChevronRight } from 'lucide-react';
-import QRCode from 'react-qr-code';
+import QRCode from '@/app/components/shared/LazyQRCode';
 import { toast } from 'sonner';
 
 // Page size configurations

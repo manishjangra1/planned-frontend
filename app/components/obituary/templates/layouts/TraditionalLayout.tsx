@@ -7,7 +7,7 @@
 
 import React from 'react';
 import Image from 'next/image';
-import QRCode from 'react-qr-code';
+import QRCode from '@/app/components/shared/LazyQRCode';
 import { TrifoldLayoutProps } from './types';
 import { createThemedColors } from './utils';
 

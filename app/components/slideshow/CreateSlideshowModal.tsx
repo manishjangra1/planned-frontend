@@ -6,7 +6,8 @@ import { toast } from 'sonner';
 import { useFileValidation } from '@/app/hooks/useFileValidation';
 import FileErrorDisplay from '@/app/components/shared/FileErrorDisplay';
 import { FileValidationResult } from '@/app/utils/fileValidation';
-import AllMediaDialog from '../obituary/AllMediaDialog';
+import dynamic from 'next/dynamic';
+const AllMediaDialog = dynamic(() => import('../obituary/AllMediaDialog'), { ssr: false });
 import LazyImg from '@/app/components/shared/LazyImg';
 
 interface MediaItem {

@@ -1,7 +1,8 @@
 'use client';
 
 import { usePageAccess } from '@/app/hooks/usePageAccess';
-import AllMediaDialog from '@/app/components/obituary/AllMediaDialog';
+import dynamic from 'next/dynamic';
+const AllMediaDialog = dynamic(() => import('@/app/components/obituary/AllMediaDialog'), { ssr: false });
 import appServiceInstance from '@/app/services/AppServices';
 import FeatureGate from '@/app/components/packages/FeatureGate';
 import { triggerDownload } from '@/app/utils/domUtils';
@@ -28,7 +29,7 @@ import {
 import Image from 'next/image';
 import React, { useState, useEffect, useRef } from 'react';
 import { toast } from 'sonner';
-import QRCode from 'react-qr-code';
+import QRCode from '@/app/components/shared/LazyQRCode';
 import { urlService } from '@/app/utils/urlService';
 
 const VoiceObituaryPage = () => {

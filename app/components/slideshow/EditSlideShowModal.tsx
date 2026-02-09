@@ -1,7 +1,10 @@
-import React, { useEffect, useState } from 'react';
-import { DragDropContext, Draggable, Droppable } from '@hello-pangea/dnd';
+import React, { useEffect, useState, useMemo } from 'react';
+import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, DragEndEvent } from '@dnd-kit/core';
+import { SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy, useSortable, arrayMove } from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
 import { GripVertical, Trash2, X, Image, Play, FileText, Plus, Timer, Palette, Music, Edit2 } from 'lucide-react';
-import AllMediaDialog from '../obituary/AllMediaDialog';
+import dynamic from 'next/dynamic';
+const AllMediaDialog = dynamic(() => import('../obituary/AllMediaDialog'), { ssr: false });
 import { toast } from 'sonner'
 
 interface MediaItem {
@@ -13,10 +16,82 @@ interface MediaItem {
     slideText?: string; // Optional text for image slides
 }
 
-interface DragEndResult {
-    destination: { index: number } | null;
-    source: { index: number };
-    draggableId: string;
+interface SortableSlideItemProps {
+    slide: MediaItem;
+    index: number;
+    editingTextIndex: number | null;
+    editTextValue: string;
+    setEditTextValue: (v: string) => void;
+    handleEditText: (index: number) => void;
+    handleSaveText: () => void;
+    handleCancelEditText: () => void;
+    deleteSlide: (index: number) => void;
+}
+
+function SortableSlideItem({ slide, index, editingTextIndex, editTextValue, setEditTextValue, handleEditText, handleSaveText, handleCancelEditText, deleteSlide }: SortableSlideItemProps) {
+    const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: slide._id });
+    const style = { transform: CSS.Transform.toString(transform), transition };
+
+    return (
+        <div
+            ref={setNodeRef}
+            style={style}
+            className={`md:flex items-center gap-3 bg-gray-50 p-4 rounded-xl border hover:shadow-md transition ${isDragging ? 'border-blue-500 opacity-80' : 'border-gray-200'}`}
+        >
+            <div className="flex-shrink-0 relative md:w-20 md:h-16 h-32 bg-gradient-to-br from-blue-300 to-purple-400 rounded-lg flex items-center justify-center">
+                <div className="absolute w-[25px] h-[25px] flex justify-center items-center top-1/2 left-0 transform -translate-x-1/2 -translate-y-1/2 bg-gray-300 rounded-full">
+                    <span className="text-sm px-1">{index + 1}</span>
+                </div>
+                {slide.fileType === 'image' && slide.downloadUrl ? (
+                    <img src={slide.downloadUrl} alt={slide.fileName || 'Slide'} className="w-full h-full object-cover rounded-lg" />
+                ) : slide.fileType === 'video' ? (
+                    <Play className="w-16 h-16 text-white/80" />
+                ) : slide.fileType === 'text' ? (
+                    <FileText className="w-16 h-16 text-white/80" />
+                ) : (
+                    <Image className="w-16 h-16 text-white/80" />
+                )}
+            </div>
+            <div className="flex gap-3 flex-wrap md:justify-between w-full items-center">
+                <div className="flex-1 [overflow-wrap:anywhere]">
+                    <h5 className="font-medium text-gray-800">{slide.fileName || slide.title}</h5>
+                    <p className="text-sm text-gray-500">{slide.fileType}</p>
+                    {slide.fileType === 'image' && slide.slideText && (
+                        <p className="text-xs text-gray-600 mt-1 line-clamp-2">Text: {slide.slideText}</p>
+                    )}
+                </div>
+                <div className="flex items-center gap-2">
+                    {slide.fileType === 'image' && editingTextIndex !== index && (
+                        <button onClick={() => handleEditText(index)} className="w-8 h-8 bg-blue-50 rounded-lg flex items-center justify-center hover:bg-blue-100 transition" aria-label="Edit text">
+                            <Edit2 className="w-4 h-4 text-blue-600" />
+                        </button>
+                    )}
+                    <div {...attributes} {...listeners} className="flex flex-col space-y-1 cursor-grab">
+                        <GripVertical className="w-4 h-4 text-gray-600" />
+                    </div>
+                    <button onClick={() => deleteSlide(index)} className="w-8 h-8 bg-red-50 rounded-lg flex items-center justify-center hover:bg-red-100 transition" aria-label="Delete slide">
+                        <Trash2 className="w-4 h-4 text-red-600" />
+                    </button>
+                </div>
+                {slide.fileType === 'image' && editingTextIndex === index && (
+                    <div className="w-full mt-2 p-3 bg-blue-50 rounded-lg border border-blue-200">
+                        <label className="block text-sm font-medium text-gray-700 mb-2">Slide Text (Optional)</label>
+                        <textarea
+                            value={editTextValue}
+                            onChange={(e) => setEditTextValue(e.target.value)}
+                            placeholder="Enter text to display with this image..."
+                            rows={3}
+                            className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition resize-none text-sm"
+                        />
+                        <div className="flex justify-end gap-2 mt-2">
+                            <button onClick={handleCancelEditText} className="px-3 py-1.5 text-sm text-gray-600 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">Cancel</button>
+                            <button onClick={handleSaveText} className="px-3 py-1.5 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">Save</button>
+                        </div>
+                    </div>
+                )}
+            </div>
+        </div>
+    );
 }
 
 interface EditSlideshowModalProps {
@@ -52,6 +127,13 @@ const EditSlideshowModal: React.FC<EditSlideshowModalProps> = ({
     const [editingTextIndex, setEditingTextIndex] = useState<number | null>(null);
     const [editTextValue, setEditTextValue] = useState('');
 
+    const sensors = useSensors(
+        useSensor(PointerSensor),
+        useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+    );
+
+    const slideIds = useMemo(() => editSlides.map(s => s._id), [editSlides]);
+
     useEffect(() => {
         if (selectedBackground) {
             setAllData((prev: any) => ({
@@ -68,12 +150,12 @@ const EditSlideshowModal: React.FC<EditSlideshowModalProps> = ({
     if (!isOpen) return null;
 
 
-    const handleDragEnd = (result: DragEndResult) => {
-        if (!result.destination) return;
-        const items = Array.from(editSlides);
-        const [reorderedItem] = items.splice(result.source.index, 1);
-        items.splice(result.destination.index, 0, reorderedItem);
-        setEditSlides(items);
+    const handleDragEnd = (event: DragEndEvent) => {
+        const { active, over } = event;
+        if (!over || active.id === over.id) return;
+        const oldIndex = editSlides.findIndex(s => s._id === active.id);
+        const newIndex = editSlides.findIndex(s => s._id === over.id);
+        setEditSlides(arrayMove(editSlides, oldIndex, newIndex));
     };
 
     // Function to remove background music
@@ -296,107 +378,26 @@ const EditSlideshowModal: React.FC<EditSlideshowModalProps> = ({
                         <div className="w-full">
                             <h4 className="text-lg font-semibold text-gray-700 mb-4">Slide Order</h4>
                             <div className="space-y-3">
-                                <DragDropContext onDragEnd={handleDragEnd}>
-                                    <Droppable droppableId="image-slides">
-                                        {(provided) => (
-                                            <div {...provided.droppableProps} ref={provided.innerRef} className="space-y-4">
-                                                {editSlides.map((slide, index) => (
-                                                    <Draggable draggableId={slide._id} index={index} key={slide._id}>
-                                                        {(provided, snapshot) => (
-                                                            <div
-                                                                ref={provided.innerRef}
-                                                                {...provided.draggableProps}
-                                                                {...provided.dragHandleProps}
-                                                                className={`md:flex items-center gap-3 bg-gray-50 p-4 rounded-xl border hover:shadow-md transition ${snapshot.isDragging ? 'border-blue-500' : 'border-gray-200'
-                                                                    }`}
-                                                            >
-                                                                <div className="flex-shrink-0 relative md:w-20 md:h-16 h-32 bg-gradient-to-br from-blue-300 to-purple-400 rounded-lg flex items-center justify-center">
-                                                                    <div className="absolute w-[25px] h-[25px] flex justify-center items-center top-1/2 left-0 transform -translate-x-1/2 -translate-y-1/2 bg-gray-300 rounded-full">
-                                                                        <span className="text-sm px-1">{index + 1}</span>
-                                                                    </div>
-                                                                    {slide.fileType === 'image' && slide.downloadUrl ? (
-                                                                        <img
-                                                                            src={slide.downloadUrl}
-                                                                            alt={slide.fileName || 'Slide'}
-                                                                            className="w-full h-full object-cover rounded-lg"
-                                                                        />
-                                                                    ) : slide.fileType === 'video' ? (
-                                                                        <Play className="w-16 h-16 text-white/80" />
-                                                                    ) : slide.fileType === 'text' ? (
-                                                                        <FileText className="w-16 h-16 text-white/80" />
-                                                                    ) : (
-                                                                        <Image className="w-16 h-16 text-white/80" />
-                                                                    )}
-                                                                </div>
-                                                                <div className="flex gap-3 flex-wrap md:justify-between w-full items-center">
-                                                                    <div className="flex-1 [overflow-wrap:anywhere]">
-                                                                        <h5 className="font-medium text-gray-800">{slide.fileName || slide.title}</h5>
-                                                                        <p className="text-sm text-gray-500">{slide.fileType}</p>
-                                                                        {slide.fileType === 'image' && slide.slideText && (
-                                                                            <p className="text-xs text-gray-600 mt-1 line-clamp-2">
-                                                                                Text: {slide.slideText}
-                                                                            </p>
-                                                                        )}
-                                                                    </div>
-                                                                    <div className="flex items-center gap-2">
-                                                                        {slide.fileType === 'image' && editingTextIndex !== index && (
-                                                                            <button
-                                                                                onClick={() => handleEditText(index)}
-                                                                                className="w-8 h-8 bg-blue-50 rounded-lg flex items-center justify-center hover:bg-blue-100 transition"
-                                                                                aria-label="Edit text"
-                                                                            >
-                                                                                <Edit2 className="w-4 h-4 text-blue-600" />
-                                                                            </button>
-                                                                        )}
-                                                                        <div className="flex flex-col space-y-1">
-                                                                            <GripVertical className="w-4 h-4 text-gray-600 cursor-pointer" />
-                                                                        </div>
-                                                                        <button
-                                                                            onClick={() => deleteSlide(index)}
-                                                                            className="w-8 h-8 bg-red-50 rounded-lg flex items-center justify-center hover:bg-red-100 transition"
-                                                                            aria-label="Delete slide"
-                                                                        >
-                                                                            <Trash2 className="w-4 h-4 text-red-600" />
-                                                                        </button>
-                                                                    </div>
-                                                                    {slide.fileType === 'image' && editingTextIndex === index && (
-                                                                        <div className="w-full mt-2 p-3 bg-blue-50 rounded-lg border border-blue-200">
-                                                                            <label className="block text-sm font-medium text-gray-700 mb-2">
-                                                                                Slide Text (Optional)
-                                                                            </label>
-                                                                            <textarea
-                                                                                value={editTextValue}
-                                                                                onChange={(e) => setEditTextValue(e.target.value)}
-                                                                                placeholder="Enter text to display with this image..."
-                                                                                rows={3}
-                                                                                className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition resize-none text-sm"
-                                                                            />
-                                                                            <div className="flex justify-end gap-2 mt-2">
-                                                                                <button
-                                                                                    onClick={handleCancelEditText}
-                                                                                    className="px-3 py-1.5 text-sm text-gray-600 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
-                                                                                >
-                                                                                    Cancel
-                                                                                </button>
-                                                                                <button
-                                                                                    onClick={handleSaveText}
-                                                                                    className="px-3 py-1.5 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
-                                                                                >
-                                                                                    Save
-                                                                                </button>
-                                                                            </div>
-                                                                        </div>
-                                                                    )}
-                                                                </div>
-                                                            </div>
-                                                        )}
-                                                    </Draggable>
-                                                ))}
-                                                {provided.placeholder}
-                                            </div>
-                                        )}
-                                    </Droppable>
-                                </DragDropContext>
+                                <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+                                    <SortableContext items={slideIds} strategy={verticalListSortingStrategy}>
+                                        <div className="space-y-4">
+                                            {editSlides.map((slide, index) => (
+                                                <SortableSlideItem
+                                                    key={slide._id}
+                                                    slide={slide}
+                                                    index={index}
+                                                    editingTextIndex={editingTextIndex}
+                                                    editTextValue={editTextValue}
+                                                    setEditTextValue={setEditTextValue}
+                                                    handleEditText={handleEditText}
+                                                    handleSaveText={handleSaveText}
+                                                    handleCancelEditText={handleCancelEditText}
+                                                    deleteSlide={deleteSlide}
+                                                />
+                                            ))}
+                                        </div>
+                                    </SortableContext>
+                                </DndContext>
                             </div>
                             <button
                                 className="mt-4 w-full py-3 border-2 border-dashed border-blue-300 rounded-xl text-blue-600 font-medium hover:border-blue-400 hover:bg-blue-50 transition"

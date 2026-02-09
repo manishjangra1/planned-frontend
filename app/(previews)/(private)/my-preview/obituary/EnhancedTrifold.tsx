@@ -4,7 +4,7 @@ import React, { useRef, useState, useEffect } from 'react';
 import Image from "next/image";
 import PlatformBranding from '@/app/components/common/PlatformBranding';
 import { Printer, ChevronLeft, ChevronRight } from 'lucide-react';
-import QRCode from 'react-qr-code';
+import QRCode from '@/app/components/shared/LazyQRCode';
 import TrifoldPDFGenerator from './TrifoldPDFGenerator';
 import TrackedPDFDownload from './TrackedPDFDownload';
 import { urlService } from '@/app/utils/urlService';

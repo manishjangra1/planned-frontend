@@ -9,21 +9,19 @@
 
 import React from 'react';
 import Image from 'next/image';
-import QRCode from 'react-qr-code';
+import QRCode from '@/app/components/shared/LazyQRCode';
 import { TrifoldTemplateType, TRIFOLD_TEMPLATES, TrifoldTemplateConfig } from './trifoldTemplates';
 import { urlService } from '@/app/utils/urlService';
-import {
-  ClassicLayout,
-  ElegantLayout,
-  ModernLayout,
-  TraditionalLayout,
-  MinimalistLayout,
-  FloralLayout,
-  PatternLayout,
-  RedLayout,
-  PinkLayout,
-  LightGoldLayout
-} from './layouts';
+import ClassicLayout from './layouts/ClassicLayout';
+import ElegantLayout from './layouts/ElegantLayout';
+import ModernLayout from './layouts/ModernLayout';
+import TraditionalLayout from './layouts/TraditionalLayout';
+import MinimalistLayout from './layouts/MinimalistLayout';
+import FloralLayout from './layouts/FloralLayout';
+import PatternLayout from './layouts/PatternLayout';
+import RedLayout from './layouts/RedLayout';
+import PinkLayout from './layouts/PinkLayout';
+import LightGoldLayout from './layouts/LightGoldLayout';
 import { CustomTemplateData } from '@/app/components/admin/TemplateBuilder/types';
 import CustomTemplateRenderer from './CustomTemplateRenderer';
 

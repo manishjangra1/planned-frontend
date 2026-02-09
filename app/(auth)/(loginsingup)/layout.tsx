@@ -8,8 +8,9 @@ import React, { useEffect, useState } from "react";
 import { toast } from "sonner";
 import Cookies from "js-cookie";
 import { useRouter } from "next/navigation";
-import { FcGoogle } from "react-icons/fc";
-import { FaFacebookSquare } from "react-icons/fa";
+const GoogleIcon = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18A11.96 11.96 0 0 0 0 12c0 1.94.46 3.77 1.28 5.4l3.56-2.77.01-.54z" fill="#FBBC05"/><path d="M12 4.75c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 1.09 14.97 0 12 0 7.7 0 3.99 2.47 2.18 6.07l3.66 2.84c.87-2.6 3.3-4.16 6.16-4.16z" fill="#EA4335"/></svg>
+);
 import Footer from "@/app/components/frontend/common-components/FooterEnhanced";
 import Nav from "@/app/components/frontend/common-components/headerEnhanced";
 import { useAppDispatch, useAppSelector } from "@/app/store/hooks";
@@ -336,7 +337,7 @@ export default function LoginSignupLayout({ children }: { children: React.ReactN
                                                         suppressHydrationWarning
                                                         className="w-full flex items-center justify-center gap-3 py-3 px-4 bg-white border border-gray-300 rounded-lg text-gray-700 font-medium hover:bg-gray-50 hover:border-gray-400 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#425586] disabled:opacity-50 disabled:cursor-not-allowed transition duration-200 shadow-sm"
                                                     >
-                                                        <FcGoogle size={20} />
+                                                        <GoogleIcon />
                                                         <span>Continue with Google</span>
                                                     </button>
 

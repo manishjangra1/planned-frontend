@@ -3,8 +3,6 @@
 import { useState } from 'react';
 import { Download, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
-import html2canvas from 'html2canvas';
-import jsPDF from 'jspdf';
 
 interface PDFGeneratorProps {
     elementId: string;
@@ -38,6 +36,11 @@ export const PDFGenerator = ({
             }
 
             toast('Preparing your PDF...', { duration: 2000 });
+
+            const [{ default: html2canvas }, { default: jsPDF }] = await Promise.all([
+                import('html2canvas'),
+                import('jspdf')
+            ]);
 
             element.style.display = 'block';
             element.style.visibility = 'visible';

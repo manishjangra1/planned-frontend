@@ -8,7 +8,7 @@ import { ExternalLink, User, Calendar, Palette, Loader2, X, ArrowRight, Check, A
 import Image from 'next/image';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
-import DebugHelper from '../debug-helper';
+
 import { useSearchParams, useRouter } from 'next/navigation';
 import { TrifoldTemplateType, TRIFOLD_TEMPLATES, DEFAULT_TEMPLATE, TrifoldTemplateCategory } from '@/app/components/obituary/templates/trifoldTemplates';
 import { getPatternBackground } from '@/app/components/obituary/templates/TrifoldTemplateRenderer';

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, forwardRef } from "react";
-import { FaEye, FaEyeSlash } from "react-icons/fa";
+import { Eye, EyeOff } from "lucide-react";
 
 interface InputProps {
   label?: string;
@@ -80,7 +80,7 @@ const InputWithLabel = forwardRef<HTMLInputElement, InputProps>(
                 className="absolute cursor-pointer inset-y-0 right-4 flex items-center pl-3"
                 onClick={() => setShowPassword(!showPassword)}
               >
-                {showPassword ? <FaEye /> : <FaEyeSlash />}
+                {showPassword ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
               </span>
             )}
           </div>

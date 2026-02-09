@@ -7,7 +7,8 @@ import WhyChooseUsSection from '../frontend/common-components/WhyChooseUsEnhance
 import TimelineSection from '../frontend/common-components/TimelineSectionEnhanced'
 import Community from '../frontend/common-components/CommunityEnhanced'
 import Services from '../frontend/common-components/ServicesEnhanced'
-import ClientStories from '../frontend/common-components/ClientStoriesEnhanced'
+import dynamic from 'next/dynamic';
+const ClientStories = dynamic(() => import('../frontend/common-components/ClientStoriesEnhanced'), { ssr: false })
 import LeagacyPlans from '../frontend/common-components/LeagacyPlansEnhanced'
 import ScrollToTop from '../frontend/ScrollToTop'
 import Footer from '../frontend/common-components/FooterEnhanced'

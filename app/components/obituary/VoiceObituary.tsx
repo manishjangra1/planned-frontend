@@ -13,9 +13,10 @@ import {
   Calendar,
   MapPin,
   Users,
-  Clock
+  Clock,
+  RotateCcw,
+  RotateCw
 } from "lucide-react";
-import { MdForward10, MdReplay10 } from "react-icons/md";
 import QRCode from "react-qr-code";
 import { toast } from "sonner";
 import FeatureGate from "../packages/FeatureGate";
@@ -325,7 +326,7 @@ const VoiceObituary = ({ data, loading, isPublic = false }: any) => {
                         className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-gray-100 hover:bg-gray-200 transition-colors flex items-center justify-center group min-h-[44px] touch-manipulation"
                         aria-label="Rewind 10 seconds"
                       >
-                        <MdReplay10 className="w-5 h-5 sm:w-6 sm:h-6 text-gray-700 group-hover:scale-110 transition-transform" />
+                        <RotateCcw className="w-5 h-5 sm:w-6 sm:h-6 text-gray-700 group-hover:scale-110 transition-transform" />
                       </button>
 
                       <button
@@ -348,7 +349,7 @@ const VoiceObituary = ({ data, loading, isPublic = false }: any) => {
                         className="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-gray-100 hover:bg-gray-200 transition-colors flex items-center justify-center group min-h-[44px] touch-manipulation"
                         aria-label="Forward 10 seconds"
                       >
-                        <MdForward10 className="w-5 h-5 sm:w-6 sm:h-6 text-gray-700 group-hover:scale-110 transition-transform" />
+                        <RotateCw className="w-5 h-5 sm:w-6 sm:h-6 text-gray-700 group-hover:scale-110 transition-transform" />
                       </button>
                     </div>
 

@@ -1,23 +1,5 @@
 @import "tailwindcss";
 
-/* Custom Scrollbar for Slideshow Text */
-.custom-scrollbar::-webkit-scrollbar {
-  width: 6px;
-}
-
-.custom-scrollbar::-webkit-scrollbar-track {
-  background: rgba(0, 0, 0, 0.05);
-  border-radius: 10px;
-}
-
-.custom-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(66, 85, 134, 0.3);
-  border-radius: 10px;
-}
-
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: rgba(66, 85, 134, 0.5);
-}
 
 /* Slideshow Text Container - Prevent Cropping */
 .slideshow-text-container {
@@ -195,11 +177,13 @@ nextjs-portal-root,
 @font-face {
   font-family: 'TexGyreTermes';
   src: url('/fonts/texgyretermes-regular.otf') format('truetype');
+  font-display: swap;
 }
 
 @font-face {
   font-family: 'MumbaiSticker';
   src: url('/fonts/TheMumbaiStickerDemo-SVG.ttf') format('truetype');
+  font-display: swap;
 }
 
 
@@ -494,37 +478,6 @@ body {
 button , select{cursor: pointer; outline: none;}
 
 
-@keyframes scaleUp {
-  0% {
-    transform: scale(0.8);
-    opacity: 0;
-  }
-  100% {
-    transform: scale(1);
-    opacity: 1;
-  }
-}
-@keyframes fadeIn {
-  0% {
-    opacity: 0;
-  }
-  100% {
-    opacity: 1;
-  }
-}
-@keyframes fadeInSlide {
-  0% {
-    opacity: 0;
-    transform: translateX(20%) scale(0.9);
-  }
-  100% {
-    opacity: 1;
-    transform: translateX(0) scale(1);
-  }
-}
-.animate-scaleUp {
-  animation: scaleUp 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
-}
 .animate-fadeInSlide {
   animation: fadeInSlide 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
 }

@@ -1,5 +1,5 @@
 'use client'
-import React, { useState } from 'react'
+import React, { useState, useMemo } from 'react'
 import Table from '@mui/material/Table';
 import TableBody from '@mui/material/TableBody';
 import TableCell from '@mui/material/TableCell';
@@ -22,53 +22,10 @@ const LeagcyListing = ({ userData, loading }: any) => {
     const [emailCheckLoading, setEmailCheckLoading] = useState<string | null>(null);
     const open = Boolean(anchorEl);
 
-    // Debug logging
-    React.useEffect(() => {
-        console.log('LeagcyListing received userData:', userData);
-        if (userData && userData.length > 0) {
-            console.log('First user data structure:', userData[0]);
-            console.log('User ID fields:', {
-                _id: userData[0]._id,
-                id: userData[0].id,
-                hasId: !!(userData[0]._id || userData[0].id)
-            });
-        }
-    }, [userData]);
-
-    // Robust navigation function
     const handleNavigateToDetails = (user: any) => {
-        console.log('handleNavigateToDetails called with user:', user);
         const userId = user._id || user.id;
-        
-        if (!userId) {
-            console.error('No user ID found for user:', user);
-            alert('Error: User ID not found');
-            return;
-        }
-        
-        const targetPath = `/legacy-creators/${userId}`;
-        console.log('Attempting to navigate to:', targetPath);
-        
-        // Try multiple navigation methods
-        try {
-            // Method 1: Next.js router
-            router.push(targetPath);
-            console.log('Router.push called successfully');
-        } catch (error) {
-            console.error('Router.push failed:', error);
-            
-            try {
-                // Method 2: Window location
-                console.log('Trying window.location.href');
-                window.location.href = targetPath;
-            } catch (windowError) {
-                console.error('Window.location.href failed:', windowError);
-                
-                // Method 3: Window open
-                console.log('Trying window.open');
-                window.open(targetPath, '_self');
-            }
-        }
+        if (!userId) return;
+        router.push(`/legacy-creators/${userId}`);
     };
 
 
@@ -121,6 +78,11 @@ const LeagcyListing = ({ userData, loading }: any) => {
             setEmailCheckLoading(null);
         }
     };
+
+    const acceptedUsers = useMemo(
+        () => userData?.filter((user: any) => user.invitationStatus === 'accepted') || [],
+        [userData]
+    );
 
     return (
         <Box>
@@ -217,7 +179,7 @@ const LeagcyListing = ({ userData, loading }: any) => {
                                             </TableRow>
                                         ))
                                     ) : (
-                                        userData.filter((user: any) => user.invitationStatus === 'accepted').map((user: any, index: any) => (
+                                        acceptedUsers.map((user: any, index: any) => (
                                             <TableRow
                                                 key={index}
                                                 sx={{

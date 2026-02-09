@@ -327,7 +327,7 @@ const TrifoldObituaryPage = () => {
             const templateId = customTemplateData.id || customTemplateData._id;
             if (templateId && isCustomTemplate(templateId)) {
                 templateCache.current[templateId] = customTemplateData;
-                console.log('💾 [EDITOR] Cached current template state:', templateId);
+
             }
         }
     }, [customTemplateData]);
@@ -342,18 +342,18 @@ const TrifoldObituaryPage = () => {
                 // Restore from cache immediately if available to avoid flicker/null state
                 const cached = templateCache.current[templateId];
                 if (cached && !customTemplateData) {
-                    console.log('🚀 [EDITOR] Restoring template from cache:', templateId);
+
                     setCustomTemplateData(cached);
                 }
 
                 // If we've already synced this template in this session AND we have data, we can skip API fetch
                 if (lastSyncedTemplateId.current === templateId && (customTemplateData || cached)) {
-                    console.log('🔵 [EDITOR] Template already synced this session:', templateId);
+
                     return;
                 }
                 
                 try {
-                    console.log('🔵 [EDITOR] Fetching custom template:', templateId);
+
                     // Use dedicated custom templates API
                     const response = await appServiceInstance.getCustomTemplateById(templateId);
                     if (response?.status === 200) {
@@ -361,8 +361,6 @@ const TrifoldObituaryPage = () => {
                         const template = response?.data?.data?.customTemplate || response?.data?.customTemplate;
                         if (template) {
                             // Debug: Log full template structure
-                            console.log('🔍 [EDITOR] Full template response:', template);
-                            
                             // Store raw template data with merge logic
                             setCustomTemplateData((current: any) => {
                                 // Mark as synced
@@ -373,17 +371,17 @@ const TrifoldObituaryPage = () => {
                                 
                                 // If no cache but we have current state for this template, use current as prev
                                 if (!prev && current && (current.id === templateId || current._id === templateId)) {
-                                    console.log('Using currently loaded snapshot as base for merge');
+
                                     prev = current;
                                 }
 
                                 if (!prev || (prev.id !== templateId && prev._id !== templateId)) {
-                                    console.log('✅ [EDITOR] First load of template (no prev state):', template.name);
+
                                     // If we have no previous state, just return the API template
                                     return template;
                                 }
                                 
-                                console.log('🔄 [EDITOR] Syncing existing template with latest definition...');
+
                                 // Merge logic: prefer latest template definition as base
                                 const merged = JSON.parse(JSON.stringify(template));
                                 
@@ -401,7 +399,7 @@ const TrifoldObituaryPage = () => {
                                             ];
                                             
                                             if (allDeletedIds.length > 0) {
-                                                console.log(`🗑️ [MERGE] Panel ${panelKey}: Preserving deletions:`, allDeletedIds);
+
                                                 apiPanel._deletedElementIds = Array.from(new Set(allDeletedIds));
                                             }
 
@@ -410,7 +408,7 @@ const TrifoldObituaryPage = () => {
                                                 const initialCount = apiPanel.elements.length;
                                                 apiPanel.elements = apiPanel.elements.filter((el: any) => !apiPanel._deletedElementIds.includes(el.id));
                                                 if (apiPanel.elements.length < initialCount) {
-                                                    console.log(`🗑️ [MERGE] Panel ${panelKey}: Filtered out ${initialCount - apiPanel.elements.length} deleted elements`);
+
                                                 }
                                             }
 
@@ -454,7 +452,7 @@ const TrifoldObituaryPage = () => {
                                                 const userAddedElements = userPanel.elements.filter((e: any) => !currentIds.has(e.id));
                                                 
                                                 if (userAddedElements.length > 0) {
-                                                    console.log(`➕ [MERGE] Panel ${panelKey}: Preserving ${userAddedElements.length} user-added elements`);
+
                                                     apiPanel.elements = [...apiPanel.elements, ...userAddedElements];
                                                 }
                                             }
@@ -467,7 +465,7 @@ const TrifoldObituaryPage = () => {
                                 
                                 return merged;
                             });
-                            console.log('✅ [EDITOR] Loaded/Synced custom template data:', template.name);
+
                         } else {
                             console.warn('⚠️ [EDITOR] Template data not found in response');
                             setCustomTemplateData(null);
@@ -764,12 +762,6 @@ const TrifoldObituaryPage = () => {
                 }
             };
         
-        console.log('🔵 [EDITOR] Submitting obituary data:', payload);
-        console.log('🔵 [EDITOR] Selected template:', selectedTemplate);
-        console.log('🔵 [EDITOR] Template in payload:', payload.content.template);
-        console.log('🔵 [EDITOR] Background color in payload:', payload.content.backgroundColor);
-        console.log('🔵 [EDITOR] Auth token present:', !!token);
-        
             // Log image URLs to check their length
             const images = [
                 trifoldData.page1.section3.bgImg,
@@ -817,7 +809,7 @@ const TrifoldObituaryPage = () => {
                     // Check different possible response structures
                     const newId = getObituaryIdFromResponse(response);
                     if (newId) {
-                        console.log('Setting obituary ID to:', newId);
+
                         setObituaryId(newId);
                     }
                 }
@@ -849,8 +841,6 @@ const TrifoldObituaryPage = () => {
     const fetchData = async () => {
         try {
             setIsLoading(true);
-            console.log('Starting to fetch obituary data...');
-            
             if (!appServiceInstance || !appServiceInstance.getObituaryContent) {
                 console.error('AppService instance not properly initialized');
                 return;
@@ -863,8 +853,6 @@ const TrifoldObituaryPage = () => {
             } else {
                 response = await appServiceInstance.getObituaryContent('trifold');
             }
-            console.log('Fetched obituary data:', response?.data);
-            
             if (response?.status === 200) {
                 const obituaries = response?.data?.data?.obituaries;
                 // Filter for trifold type if editing as trustee (since trustee API returns all types)
@@ -872,7 +860,7 @@ const TrifoldObituaryPage = () => {
                     ? obituaries?.filter((obit: any) => obit.type === 'trifold')
                     : obituaries;
                 if (trifold && trifold.length > 0 && trifold[0]?.content) {
-                    console.log('Loading existing obituary:', trifold[0]);
+
                     // Ensure pallbearers array exists when loading data
                     // fieldOrder might be at the root level or in content
                     const loadedData = trifold[0].content;
@@ -975,22 +963,22 @@ const TrifoldObituaryPage = () => {
                     // Remove old description field
                     delete loadedData.page1.section3.description;
                     // Set template if it exists, otherwise use default
-                    console.log('🔵 [EDITOR] Loading template from data:', loadedData.template);
+
                     if (loadedData.template) {
                         // Check if it's a predefined template or custom template
                         if (Object.keys(TRIFOLD_TEMPLATES).includes(loadedData.template)) {
-                            console.log('🔵 [EDITOR] Valid predefined template found, setting to:', loadedData.template);
+
                             setSelectedTemplate(loadedData.template);
                         } else if (isCustomTemplate(loadedData.template)) {
-                            console.log('🔵 [EDITOR] Custom template found, setting to:', loadedData.template);
+
                             setSelectedTemplate(loadedData.template);
                         } else {
-                            console.log('🔵 [EDITOR] Invalid template found, using default:', DEFAULT_TEMPLATE);
+
                             loadedData.template = DEFAULT_TEMPLATE;
                             setSelectedTemplate(DEFAULT_TEMPLATE);
                         }
                     } else {
-                        console.log('🔵 [EDITOR] No template found, using default:', DEFAULT_TEMPLATE);
+
                         loadedData.template = DEFAULT_TEMPLATE;
                         setSelectedTemplate(DEFAULT_TEMPLATE);
                     }
@@ -1000,34 +988,34 @@ const TrifoldObituaryPage = () => {
                     }
                     // Load custom template data snapshot
                     if (loadedData.customTemplateData) {
-                        console.log('🔵 [EDITOR] Loading custom template snapshot from obituary');
+
                         setCustomTemplateData(loadedData.customTemplateData);
                         
                         // Mark as synced so we don't re-fetch and overwrite with the original template
                         if (loadedData.template) {
-                            console.log('🔵 [EDITOR] Marking template as synced:', loadedData.template);
+
                             lastSyncedTemplateId.current = loadedData.template;
                         }
                     }
                     
                     // Load imageFrame if it exists
                     if (loadedData.imageFrame) {
-                        console.log('🔵 [EDITOR] Loading imageFrame:', loadedData.imageFrame);
+
                         setImageFrame(loadedData.imageFrame);
                     }
                     // Load backgroundColor if it exists
                     if (loadedData.backgroundColor) {
-                        console.log('🔵 [EDITOR] Loading backgroundColor:', loadedData.backgroundColor);
+
                     }
                     // Load fieldOrder if it exists
-                    console.log('🔵 [EDITOR] Checking for fieldOrder in loadedData:', loadedData.fieldOrder);
+
                     if (loadedData.fieldOrder) {
                         const template = loadedData.template || DEFAULT_TEMPLATE;
                         const defaultOrder = isCustomTemplate(template)
                             ? getDefaultFieldOrder(DEFAULT_TEMPLATE)
                             : getDefaultFieldOrder(template as TrifoldTemplateType);
                         const validatedOrder = validateFieldOrder(loadedData.fieldOrder, defaultOrder);
-                        console.log('🔵 [EDITOR] Loaded fieldOrder:', validatedOrder);
+
                         setFieldOrder(validatedOrder);
                         setHasUnsavedFieldOrder(false);
                     } else {
@@ -1035,7 +1023,7 @@ const TrifoldObituaryPage = () => {
                         // This prevents resetting the order after a save if the server doesn't return it
                         const currentFieldOrder = fieldOrder;
                         if (currentFieldOrder && Object.keys(currentFieldOrder).length > 0) {
-                            console.log('🔵 [EDITOR] No fieldOrder in loaded data, preserving current order:', currentFieldOrder);
+
                             // Keep the current fieldOrder, don't reset it
                         } else {
                             // Initialize with default order only if we don't have a current order
@@ -1043,7 +1031,7 @@ const TrifoldObituaryPage = () => {
                             const defaultOrder = isCustomTemplate(template)
                                 ? getDefaultFieldOrder(DEFAULT_TEMPLATE)
                                 : getDefaultFieldOrder(template as TrifoldTemplateType);
-                            console.log('🔵 [EDITOR] Initializing with default order:', defaultOrder);
+
                             setFieldOrder(defaultOrder);
                         }
                         setHasUnsavedFieldOrder(false);
@@ -1051,7 +1039,7 @@ const TrifoldObituaryPage = () => {
                     setTrifoldData(loadedData);
                     setObituaryId(trifold[0]._id); // Set the obituary ID for updates
                 } else {
-                    console.log('No existing trifold obituary found');
+
                     // Keep the default empty state
                 }
             } else if (response?.status === 404) {
@@ -1110,7 +1098,7 @@ const TrifoldObituaryPage = () => {
     }, []);
 
     const persistTemplateSelection = useCallback(async (updatedContent: TrifoldData, templateId: string) => {
-        console.log('🔵 [EDITOR] persistTemplateSelection called with template:', templateId);
+
         setIsTemplateSaving(true);
         const payload = {
             type: 'trifold',
@@ -1119,7 +1107,7 @@ const TrifoldObituaryPage = () => {
                 template: templateId,
             },
         };
-        console.log('🔵 [EDITOR] Template save payload:', payload.content.template);
+
 
         try {
             let response;
@@ -1162,10 +1150,9 @@ const TrifoldObituaryPage = () => {
     }, [editingUserId, obituaryId, getObituaryIdFromResponse]);
 
     const handleTemplateSelection = useCallback(async (templateId: string) => {
-        console.log('🔵 [EDITOR] handleTemplateSelection called with:', templateId);
-        console.log('🔵 [EDITOR] Current selectedTemplate:', selectedTemplate);
+
         if (isTemplateSaving) {
-            console.log('🔵 [EDITOR] Template save already in progress, skipping');
+
             return;
         }
 
@@ -1173,7 +1160,7 @@ const TrifoldObituaryPage = () => {
         
         // Cache the current custom template state before switching
         if (isCustomTemplate(previousTemplateId) && customTemplateData) {
-            console.log('Using cache for template:', previousTemplateId);
+
             templateCache.current[previousTemplateId] = JSON.parse(JSON.stringify(customTemplateData));
         }
 
@@ -1182,12 +1169,12 @@ const TrifoldObituaryPage = () => {
             template: templateId,
         };
 
-        console.log('🔵 [EDITOR] Setting selectedTemplate to:', templateId);
+
         setSelectedTemplate(templateId);
         setTrifoldData(updatedContent);
 
         const success = await persistTemplateSelection(updatedContent, templateId);
-        console.log('🔵 [EDITOR] Template save result:', success);
+
 
         // Reset sync flag so we re-fetch/re-sync the new template
         lastSyncedTemplateId.current = null;
@@ -1339,7 +1326,7 @@ const TrifoldObituaryPage = () => {
                 // Set the value at the target path
                 currentLevel[pathParts[pathParts.length - 1]] = imageUrl;
                 
-                console.log('🔵 [EDITOR] Updated trifold data for field', currentImageField);
+
                 return newData;
             });
             
@@ -1569,7 +1556,7 @@ const TrifoldObituaryPage = () => {
     };
 
     const handleOpenGallery = (path: string) => {
-        console.log('Opening gallery for field:', path);
+
         setCurrentImageField(path);
         setOpenGalleryDialog(true);
     };

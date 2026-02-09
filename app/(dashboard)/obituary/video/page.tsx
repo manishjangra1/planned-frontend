@@ -3,8 +3,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import appServiceInstance from '@/app/services/AppServices';
-import AllMediaDialog from '@/app/components/obituary/AllMediaDialog';
-import QRCode from 'react-qr-code';
+import dynamic from 'next/dynamic';
+const AllMediaDialog = dynamic(() => import('@/app/components/obituary/AllMediaDialog'), { ssr: false });
+import QRCode from '@/app/components/shared/LazyQRCode';
 import FeatureGate from '@/app/components/packages/FeatureGate';
 import { usePageAccess } from '@/app/hooks/usePageAccess';
 import {

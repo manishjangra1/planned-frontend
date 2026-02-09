@@ -2,7 +2,8 @@
 
 import React, { useEffect, useState } from "react";
 import AlertDialog from "@/app/components/popups/AlertDialog";
-import SelectContentDialogEnhanced from "@/app/components/popups/SelectContentDialogEnhanced";
+import dynamic from "next/dynamic";
+const SelectContentDialogEnhanced = dynamic(() => import("@/app/components/popups/SelectContentDialogEnhanced"), { ssr: false });
 import SpinnerCustom from "@/app/components/shared/SpinnerCustom";
 import { useMediaManagement } from "@/app/hooks/useMediaManagement";
 import { usePageAccess } from "@/app/hooks/usePageAccess";

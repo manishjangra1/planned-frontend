@@ -7,9 +7,7 @@ import {
     MapPin, Heart, Calendar, Clock, Book, ChevronLeft,
     ChevronRight, Download, Printer, BookOpen, Eye, ArrowLeft
 } from 'lucide-react';
-import QRCode from 'react-qr-code';
-import html2canvas from 'html2canvas';
-import jsPDF from 'jspdf';
+import QRCode from '@/app/components/shared/LazyQRCode';
 import { toast } from 'sonner';
 import { safeRemoveElementById } from '@/app/utils/domUtils';
 import { urlService } from '@/app/utils/urlService';
@@ -537,6 +535,11 @@ const BookletView: React.FC<BookletProps> = ({ bookletData, obituaryId, publicSl
     const exportToPDF = async () => {
         setIsExporting(true);
         try {
+            const [{ default: html2canvas }, { default: jsPDF }] = await Promise.all([
+                import('html2canvas'),
+                import('jspdf')
+            ]);
+
             // Handle template format differently
             if (isTemplateFormat) {
                 // For template format, we'll capture each page separately using html2canvas

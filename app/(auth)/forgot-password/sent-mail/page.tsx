@@ -1,5 +1,4 @@
 "use client";
-import { isNull, isUndefined } from "lodash";
 import { RefreshCcw } from "lucide-react";
 import { useRouter } from "next/navigation";
 import React, { useState, useEffect } from "react";
@@ -12,7 +11,7 @@ export default function Page() {
 
 
   useEffect(() => {
-    if (!isUndefined(typeof window)) {
+    if (typeof window !== "undefined") {
       const emailFromStorage = localStorage.getItem("reset-email");
       setStoredEmail(emailFromStorage);
       setIsLoading(false); // Once localStorage is accessed, stop loading
@@ -20,7 +19,7 @@ export default function Page() {
   }, []);
 
   useEffect(() => {
-    if (!isLoading && isNull(storedEmail)) {
+    if (!isLoading && storedEmail === null) {
       router.push("/login")
     }
   }, [storedEmail, isLoading])

@@ -20,13 +20,13 @@ import {
   Users,
   Star
 } from 'lucide-react';
-import { 
-  FaFacebook, 
-  FaTwitter, 
-  FaInstagram, 
-  FaLinkedin, 
-  FaYoutube 
-} from 'react-icons/fa';
+import {
+  Facebook,
+  Twitter,
+  Instagram,
+  Linkedin,
+  Youtube
+} from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { toast } from 'sonner';
 import appServiceInstance from '@/app/services/AppServices';
@@ -134,11 +134,11 @@ const ContactUsEnhanced: React.FC<ContactUsEnhancedProps> = ({ useEnhancedDesign
 
   // Social media links
   const socialLinks: SocialLink[] = [
-    { icon: FaFacebook, name: 'Facebook', url: 'https://facebook.com/mylifemystory', color: 'hover:text-blue-600' },
-    { icon: FaTwitter, name: 'Twitter', url: 'https://twitter.com/mylifemystory', color: 'hover:text-sky-500' },
-    { icon: FaInstagram, name: 'Instagram', url: 'https://instagram.com/mylifemystory', color: 'hover:text-pink-600' },
-    { icon: FaLinkedin, name: 'LinkedIn', url: 'https://linkedin.com/company/mylifemystory', color: 'hover:text-blue-700' },
-    { icon: FaYoutube, name: 'YouTube', url: 'https://youtube.com/mylifemystory', color: 'hover:text-red-600' }
+    { icon: Facebook, name: 'Facebook', url: 'https://facebook.com/mylifemystory', color: 'hover:text-blue-600' },
+    { icon: Twitter, name: 'Twitter', url: 'https://twitter.com/mylifemystory', color: 'hover:text-sky-500' },
+    { icon: Instagram, name: 'Instagram', url: 'https://instagram.com/mylifemystory', color: 'hover:text-pink-600' },
+    { icon: Linkedin, name: 'LinkedIn', url: 'https://linkedin.com/company/mylifemystory', color: 'hover:text-blue-700' },
+    { icon: Youtube, name: 'YouTube', url: 'https://youtube.com/mylifemystory', color: 'hover:text-red-600' }
   ];
 
   // Office hours

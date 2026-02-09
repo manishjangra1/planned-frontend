@@ -674,6 +674,15 @@ class AppService {
     }
   }
 
+  async updateRespectCount(slug: string, action: 'add' | 'remove') {
+    try {
+      const response = await instance.put(`${ApiConfig.slugFetch}/${slug}/respect`, { action });
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
   // <---------Admin--------->
   async getAllUsersAdmin({
     page,

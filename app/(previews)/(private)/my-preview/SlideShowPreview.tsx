@@ -177,7 +177,8 @@ const SlideShowPreview: React.FC<SimpleSlideshowProps> = ({
   const [isPlaying, setIsPlaying] = useState(true);
   const swiperRef = useRef<any>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const videoRef = useRef<HTMLVideoElement | null>(null);
+  // Changed from single ref to a map of refs to handle multiple videos
+  const videoRefs = useRef<{ [key: number]: HTMLVideoElement | null }>({});
   const isFirstSlide = currentSlide === 0;
   const isLastSlide = currentSlide === slidesWithText?.length - 1;
 
@@ -188,6 +189,13 @@ const SlideShowPreview: React.FC<SimpleSlideshowProps> = ({
 
   console.log(currentSlides)
   const togglePlayPause = () => {
+    if (!isPlaying) {
+      // Try to play immediately to capture user gesture
+      const currentVideo = videoRefs.current[currentSlide];
+      if (currentVideo) {
+        currentVideo.play().catch(console.error);
+      }
+    }
     setIsPlaying((prev) => !prev);
   };
 
@@ -202,18 +210,31 @@ const SlideShowPreview: React.FC<SimpleSlideshowProps> = ({
   }, [isPlaying]);
 
   useEffect(() => {
-    if (videoRef.current) {
-      if (isPlaying) {
-        videoRef.current.play();
-      } else {
-        videoRef.current.pause();
+    // Pause all videos first
+    Object.values(videoRefs.current).forEach(video => {
+      if (video) video.pause();
+    });
+
+    // Play the current video if valid and isPlaying is true
+    const currentVideo = videoRefs.current[currentSlide];
+    if (currentVideo && isPlaying) {
+      const playPromise = currentVideo.play();
+      if (playPromise !== undefined) {
+        playPromise.catch(error => {
+          console.error("Video play failed:", error);
+          if (error.name === 'NotAllowedError') {
+            setIsPlaying(false);
+          }
+        });
       }
     }
   }, [isPlaying, currentSlide]);
 
-  // Single Responsibility Principle: Separate rendering logic for each media type
-  const renderMedia = (slide: MediaItem) => {
-    switch (slide.fileType) {
+  /* Updated renderMedia to handle missing fileType */
+  const renderMedia = (slide: MediaItem, index: number) => {
+    const fileType = slide.fileType || (slide.downloadUrl ? 'image' : null);
+
+    switch (fileType) {
       case 'image':
         // When image has slideText, show unified 70/30 layout
         if (slide.slideText) {
@@ -236,10 +257,15 @@ const SlideShowPreview: React.FC<SimpleSlideshowProps> = ({
       case 'video':
         return (
           <video
-            ref={videoRef}
+            ref={(el) => {
+              if (el) videoRefs.current[index] = el;
+              else delete videoRefs.current[index];
+            }}
             src={getAccessibleImageUrl(slide.downloadUrl) || ''}
             controls
-            autoPlay={isPlaying}
+            playsInline // Essential for mobile playback
+            // Removing autoPlay attribute here to control it fully via useEffect
+            // autoPlay={isPlaying} 
             onEnded={() => swiperRef.current?.slideNext()}
             className="w-full h-full object-contain"
           />
@@ -266,7 +292,21 @@ const SlideShowPreview: React.FC<SimpleSlideshowProps> = ({
           />
         );
       default:
-        return null;
+        // Fallback: If we have a download URL, try to render it as an image
+        if (slide.downloadUrl) {
+          return (
+            <ImageOnly
+              imageUrl={getAccessibleImageUrl(slide.downloadUrl) || ''}
+              alt={slide.title || 'Slide'}
+            />
+          );
+        }
+        return (
+          <div className="flex flex-col items-center justify-center text-white/50 p-10 text-center">
+            <p className="mb-2 text-lg font-semibold">Media not found or unsupported</p>
+            <p className="text-sm text-white/30">{slide.fileType || 'Unknown Type'}</p>
+          </div>
+        );
     }
   };
 
@@ -297,7 +337,7 @@ const SlideShowPreview: React.FC<SimpleSlideshowProps> = ({
       {/* Slideshow */}
       <div className="flex-1 flex items-center justify-center">
         <div className="relative w-full">
-          <div className="relative w-full h-[400px] md:h-[500px] xl:h-[80vh]">
+          <div className="relative w-full aspect-video max-h-[600px]">
             <Swiper
               slidesPerView={1}
               onSlideChange={(swiper) => setCurrentSlide(swiper.realIndex)}
@@ -310,11 +350,12 @@ const SlideShowPreview: React.FC<SimpleSlideshowProps> = ({
               className="h-full md:rounded-2xl rounded-[12px]"
               onSwiper={(swiper) => (swiperRef.current = swiper)}
             >
-              {slidesWithText.map((slide) => (
+              {slidesWithText.map((slide, index) => (
                 <SwiperSlide key={slide._id} className="!h-full">
-                  <div className="w-full h-full bg-gradient-to-br from-blue-400 to-purple-600 md:rounded-2xl rounded-[12px] flex items-center justify-center min-h-0">
-                    {renderMedia(slide)}
-                    {slide.fileType === 'image' && slide.title && !slide.slideText && (
+                  <div className="swiper-backface-hidden">
+                    {renderMedia(slide, index)}
+                    {/* Render title if it's treated as an image and has a title but no slide text */}
+                    {((slide.fileType === 'image' || (!slide.fileType && slide.downloadUrl)) && slide.title && !slide.slideText) && (
                       <div className="">
                         <div className="absolute bottom-[100px] w-fit left-1/2  -translate-x-1/2 bg-[#000]/50 rounded-[5px] right-0 flex items-center px-4 py-2">
                           <h3 className="text-white text-[17px] leading-[24px] font-bold line-clamp-2 lg:max-w-[600px] max-w-[300px]">

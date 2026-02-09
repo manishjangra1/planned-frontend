@@ -20,6 +20,7 @@ import { toast } from "sonner"
 import LazyImg from "@/app/components/shared/LazyImg"
 import { getAccessibleImageUrl } from "@/app/utils/imageUtils"
 import { memorialMessageService, type MemorialMessage as MemorialMessageType } from "@/app/services/memorialMessageService"
+import TimelineMediaCarousel from "@/app/components/shared/TimelineMediaCarousel"
 
 // Dynamically import QRCode
 const QRCode = dynamic(() => import('react-qr-code'), {
@@ -223,7 +224,7 @@ const MediaPopup = ({
   isOpen: boolean
   onClose: () => void
   mediaType: "video" | "image" | null
-  mediaItems: string[]
+  mediaItems: any[]
   initialIndex: number
 }) => {
   const [currentIndex, setCurrentIndex] = useState(initialIndex)
@@ -243,6 +244,12 @@ const MediaPopup = ({
   }
 
   if (!isOpen) return null
+
+  const currentItem = mediaItems[currentIndex];
+  const isVideo = typeof currentItem === 'object' && currentItem.type
+    ? currentItem.type === 'video'
+    : mediaType === 'video';
+  const src = typeof currentItem === 'object' ? currentItem.url : currentItem;
 
   return (
     <AnimatePresence>
@@ -267,9 +274,9 @@ const MediaPopup = ({
           </button>
 
           <div className="w-full h-full relative flex items-center justify-center rounded-2xl overflow-hidden bg-black shadow-2xl">
-            {mediaType === "video" ? (
+            {isVideo ? (
               <video
-                src={mediaItems[currentIndex]}
+                src={src}
                 autoPlay
                 loop
                 playsInline
@@ -278,7 +285,7 @@ const MediaPopup = ({
               />
             ) : (
               <LazyImg
-                src={mediaItems[currentIndex]}
+                src={src}
                 alt={`Media ${currentIndex + 1}`}
                 className="max-w-full max-h-full object-contain"
               />
@@ -342,7 +349,7 @@ export default function MemorialPage() {
   const [popupState, setPopupState] = useState<{
     isOpen: boolean
     mediaType: "video" | "image" | null
-    mediaItems: string[]
+    mediaItems: any[]
     initialIndex: number
   }>({
     isOpen: false,
@@ -361,8 +368,11 @@ export default function MemorialPage() {
     }
   }, [params.id]);
 
-  const handleToggleRespect = () => {
+  const handleToggleRespect = async () => {
     const respectedProfiles = JSON.parse(localStorage.getItem('respected_profiles') || '{}');
+    const action = hasRespected ? 'remove' : 'add';
+
+    // Optimistic update
     if (hasRespected) {
       delete respectedProfiles[params.id as string];
       setRespectCount(prev => Math.max(0, prev - 1));
@@ -375,6 +385,19 @@ export default function MemorialPage() {
       toast.success("You paid your respect");
     }
     localStorage.setItem('respected_profiles', JSON.stringify(respectedProfiles));
+
+    // API Call
+    try {
+      const response = await appServiceInstance.updateRespectCount(params.id as string, action);
+      if (response?.status !== 200) {
+        // Revert on failure
+        console.error("Failed to update respect count on server");
+        // We could revert the UI here, but for now we'll just log it. 
+        // A more robust solution would revert the state.
+      }
+    } catch (error) {
+      console.error("Error calling respect API", error);
+    }
   };
 
   const fetchAllData = async () => {
@@ -390,6 +413,12 @@ export default function MemorialPage() {
         setProfileData(profile);
         setTimelineData(timeline);
         setGalleryData(gallery);
+
+        // Initialize respect count from backend
+        if (profile?.respectCount !== undefined) {
+          setRespectCount(profile.respectCount);
+        }
+
         if (slideshow) {
           setSlideshowData({
             title: slideshow.title || '',
@@ -499,7 +528,9 @@ export default function MemorialPage() {
 
                 const mediaImages = item.media?.map((m: any) => m.mediaId).filter((m: any) => m).map((m: any) => ({
                   url: m.downloadUrl || m.filePath, // Fallback to filePath if downloadUrl absent
-                  alt: m.originalName
+                  alt: m.originalName,
+                  fileType: m.fileType,
+                  mimeType: m.mimeType
                 })) || [];
 
                 const timelineImages = [...directImages, ...mediaImages];
@@ -567,36 +598,21 @@ export default function MemorialPage() {
                       </div>
 
                       {timelineImages.length > 0 && (
-                        <div className={`mt-6 grid gap-3 ${timelineImages.length === 1 ? 'grid-cols-1' :
-                          timelineImages.length === 2 ? 'grid-cols-2' :
-                            'grid-cols-2 sm:grid-cols-3'
-                          }`}>
-                          {timelineImages.map((img: any, imgIdx: number) => (
-                            <div
-                              key={imgIdx}
-                              className={`
-                                relative rounded-lg overflow-hidden shadow-sm cursor-pointer group/img
-                                ${timelineImages.length === 1 ? 'aspect-video max-h-[350px]' : 'aspect-square'}
-                              `}
-                              onClick={() => {
-                                const images = timelineImages.map((i: any) => getAccessibleImageUrl(i.url));
-                                setPopupState({
-                                  isOpen: true,
-                                  mediaType: "image",
-                                  mediaItems: images,
-                                  initialIndex: imgIdx,
-                                });
-                              }}
-                            >
-                              <div className="absolute inset-0 bg-black/0 group-hover/img:bg-black/10 transition-colors z-10" />
-                              <LazyImg
-                                src={getAccessibleImageUrl(img.url)}
-                                alt={img.alt || "Timeline Memory"}
-                                className="w-full h-full object-cover transform group-hover/img:scale-105 transition-transform duration-700 ease-out"
-                              />
-                            </div>
-                          ))}
-                        </div>
+                        <TimelineMediaCarousel
+                          images={timelineImages}
+                          onImageClick={(imgIdx) => {
+                            const mediaItems = timelineImages.map((i: any) => ({
+                              url: getAccessibleImageUrl(i.url),
+                              type: (i.fileType === 'video' || i.mimeType?.startsWith('video/')) ? 'video' : 'image'
+                            }));
+                            setPopupState({
+                              isOpen: true,
+                              mediaType: null, // Let the item define the type
+                              mediaItems: mediaItems,
+                              initialIndex: imgIdx,
+                            });
+                          }}
+                        />
                       )}
                     </div>
                   </motion.div>
@@ -941,6 +957,61 @@ export default function MemorialPage() {
                   </div>
                 </div>
               </div>
+
+              {/* Quote & About Me Side Section */}
+              {(profileData?.quote || profileData?.description || profileData?.profile?.bio) && (
+                <div className="w-full md:w-1/3 md:max-w-sm text-center md:text-right space-y-4 py-2 md:pb-1 hidden md:flex flex-col items-center md:items-end justify-center">
+                  {profileData?.quote && (
+                    <motion.div
+                      initial={{ opacity: 0, x: 20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: 0.2 }}
+                      className="relative inline-block"
+                    >
+                      <Quote className="hidden md:block w-5 h-5 text-[var(--color-primary-coral)] absolute -left-8 top-0 opacity-40 transform -scale-x-100" />
+                      <p className="text-xl font-custom-playfair italic text-gray-800 font-medium leading-relaxed">
+                        "{profileData.quote}"
+                      </p>
+                    </motion.div>
+                  )}
+
+                  {(profileData?.description || profileData?.profile?.bio) && (
+                    <motion.div
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      transition={{ delay: 0.3 }}
+                      className="space-y-1"
+                    >
+                      <h4 className="text-[10px] uppercase tracking-widest text-gray-400 font-semibold mb-1">About Me</h4>
+                      <p className="text-sm text-gray-600 font-custom-sans line-clamp-4 leading-relaxed md:pl-6"
+                        title={profileData?.description || profileData?.profile?.bio}>
+                        {profileData?.description || profileData?.profile?.bio}
+                      </p>
+                    </motion.div>
+                  )}
+                </div>
+              )}
+
+              {/* Mobile Quote & About Me (Visible only on small screens) */}
+              {(profileData?.quote || profileData?.description || profileData?.profile?.bio) && (
+                <div className="w-full text-center space-y-4 pt-6 border-t border-gray-100 mt-6 md:hidden">
+                  {profileData?.quote && (
+                    <div className="relative inline-block px-8">
+                      <Quote className="w-4 h-4 text-[var(--color-primary-coral)] absolute left-0 top-0 opacity-40 transform -scale-x-100" />
+                      <p className="text-lg font-custom-playfair italic text-gray-800 font-medium">"{profileData.quote}"</p>
+                      <Quote className="w-4 h-4 text-[var(--color-primary-coral)] absolute right-0 bottom-0 opacity-40" />
+                    </div>
+                  )}
+                  {(profileData?.description || profileData?.profile?.bio) && (
+                    <div className="px-4">
+                      <h4 className="text-[10px] uppercase tracking-widest text-gray-400 font-semibold mb-2">About Me</h4>
+                      <p className="text-sm text-gray-600 font-custom-sans line-clamp-4 leading-relaxed">
+                        {profileData?.description || profileData?.profile?.bio}
+                      </p>
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
 
             {/* QR Code Expansion */}

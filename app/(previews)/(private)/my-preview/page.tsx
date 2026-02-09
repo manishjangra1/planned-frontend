@@ -297,7 +297,6 @@ export default function EnhancedMemorialPage() {
   }, []);
 
   const loadMockData = () => {
-    console.log("Loading mock data for demo");
     const mockData = {
       _id: 'demo123',
       name: 'John Anderson',
@@ -384,8 +383,6 @@ export default function EnhancedMemorialPage() {
       let hasValidUserData = false;
       if (profileResult && profileResult.status === 200) {
         const userData = profileResult.data?.data || profileResult.data?.user || profileResult.data;
-        console.log('User Data:', userData);
-
         // Check if userData is valid
         if (userData && Object.keys(userData).length > 0 && userData.name) {
           setProfileData(userData);
@@ -572,7 +569,6 @@ export default function EnhancedMemorialPage() {
 
       // Load mock data if no valid user data was found
       if (!hasValidUserData) {
-        console.log("No valid profile data found, loading mock data");
         loadMockData();
       }
     } catch (error: any) {

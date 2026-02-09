@@ -1,5 +1,6 @@
 'use client';
 import appServiceInstance from '@/app/services/AppServices';
+import { formatDateTime as formatDate } from '@/app/utils/helpers';
 import React, { useEffect, useState, useCallback } from 'react';
 import {
   Table,
@@ -128,15 +129,6 @@ const ReportsPage = () => {
     setSearchTerm(e.target.value);
   };
 
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
-    });
-  };
 
   const formatShortDate = (dateString: string) => {
     const date = new Date(dateString);

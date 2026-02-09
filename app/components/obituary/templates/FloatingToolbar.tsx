@@ -274,15 +274,6 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
           if (response?.status === 200) {
             // Custom templates API returns: { customTemplates: [...] }
             const templatesData = response.data?.data?.customTemplates || response.data?.customTemplates || [];
-            console.log('📦 Raw custom templates from API:', templatesData);
-            console.log('📦 Response structure:', {
-              hasData: !!response.data,
-              hasDataData: !!response.data?.data,
-              hasCustomTemplates: !!response.data?.data?.customTemplates,
-              templatesCount: templatesData.length,
-              firstTemplate: templatesData[0]
-            });
-            
             // Custom templates come exactly as created in admin - no conversion needed
             // They already have: name, description, category, panels, colorScheme, fonts, etc.
             const templates = templatesData
@@ -323,11 +314,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
                 };
               });
             setCustomTemplates(templates);
-            console.log('✅ Loaded custom templates:', templates.length);
-            if (templates.length > 0) {
-              console.log('✅ Template names:', templates.map((t: any) => t.name));
-              console.log('✅ Template structure preserved:', templates[0]);
-            } else {
+            if (templates.length === 0) {
               console.warn('⚠️ No templates found after filtering. Raw count:', templatesData.length);
             }
           } else {
@@ -1169,14 +1156,6 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
 
   // Render Custom Templates Panel
   const renderCustomTemplatesPanel = () => {
-    // Debug log to see what's happening
-    console.log('🎨 Rendering custom templates panel:', {
-      isLoading: isLoadingCustomTemplates,
-      templatesCount: customTemplates.length,
-      templateIds: customTemplates.map(t => t.id || t._id),
-      templateNames: customTemplates.map(t => t.name),
-    });
-
     if (isLoadingCustomTemplates) {
       return (
         <div className="space-y-4 p-4">

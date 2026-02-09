@@ -84,12 +84,8 @@ export default function EnhancedTrifold({ data, loading }: any) {
         );
 
     // Get template from data or use default
-    console.log('🟢 [PREVIEW] Raw data received:', data);
-    console.log('🟢 [PREVIEW] Template from data.content.template:', data?.content?.template);
-    
     const templateId = data?.content?.template || '';
     const isCustom = isCustomTemplate(templateId);
-    console.log('🟢 [PREVIEW] Is custom template:', isCustom, 'Template ID:', templateId);
     
     // Fetch custom template if needed
     useEffect(() => {
@@ -99,17 +95,13 @@ export default function EnhancedTrifold({ data, loading }: any) {
                 // Mark loading
                 setIsLoadingCustomTemplate(true);
                 try {
-                    console.log('🟢 [PREVIEW] Fetching latest custom template definition:', templateId);
                     const response = await appServiceInstance.getCustomTemplateById(templateId);
                     if (response?.status === 200) {
                         const templateData = response?.data?.data?.customTemplate || response?.data?.customTemplate;
                         if (templateData) {
-                            console.log('🟢 [PREVIEW] Custom template loaded from API:', templateData.name);
-                            
                             // Merge with user's saved snapshot to preserve manual moves
                             const userSnapshot = data?.content?.customTemplateData;
                             if (userSnapshot && userSnapshot.panels) {
-                                console.log('🟢 [PREVIEW] Merging API template with user snapshot positions');
                                 const merged = JSON.parse(JSON.stringify(templateData));
                                 
                                 Object.keys(merged.panels).forEach(panelKey => {
@@ -192,12 +184,9 @@ export default function EnhancedTrifold({ data, loading }: any) {
         Object.keys(TRIFOLD_TEMPLATES).includes(data.content.template)) 
         ? data.content.template 
         : DEFAULT_TEMPLATE;
-    console.log('🟢 [PREVIEW] Final template selected:', template);
-    console.log('🟢 [PREVIEW] Template config:', TRIFOLD_TEMPLATES[template]);
 
     // Extract formatting from saved data
     const formatting = data?.content?.formatting || {};
-    console.log('🟢 [PREVIEW] Formatting loaded:', formatting);
 
     // Extract fieldOrder from saved data
     const savedFieldOrder = data?.content?.fieldOrder || data?.fieldOrder;
@@ -205,12 +194,9 @@ export default function EnhancedTrifold({ data, loading }: any) {
     const fieldOrder: FieldOrder = savedFieldOrder 
         ? validateFieldOrder(savedFieldOrder, defaultFieldOrder)
         : defaultFieldOrder;
-    console.log('🟢 [PREVIEW] FieldOrder loaded:', fieldOrder);
-    console.log('🟢 [PREVIEW] Saved fieldOrder:', savedFieldOrder);
 
     // Extract backgroundColor from saved data
     const backgroundColor = data?.content?.backgroundColor;
-    console.log('🟢 [PREVIEW] BackgroundColor loaded:', backgroundColor);
 
     // Use actual data without demo fallbacks for new users
     const defaultContent = {
@@ -278,18 +264,7 @@ export default function EnhancedTrifold({ data, loading }: any) {
             section3: data?.content?.page2?.section3 || defaultContent.page2.section3
         }
     };
-    
-    console.log('🟢 [PREVIEW] Content structure prepared:', content);
-    console.log('🟢 [PREVIEW] Passing to EditableTrifoldTemplate:', {
-        template,
-        content,
-        formatting,
-        fieldOrder,
-        publicSlug: data?.publicSlug,
-        type: data?.type || 'trifold',
-        showPage: (isMobile || isTablet) ? (currentPage === 0 ? 'outside' : 'inside') : 'both',
-        readOnly: true
-    });
+
 
     return (
         <>

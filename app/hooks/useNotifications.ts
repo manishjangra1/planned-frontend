@@ -1,9 +1,10 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
-import { io, Socket } from 'socket.io-client';
 import AppService from '../services/AppServices';
 import { useAppSelector } from '../store/hooks';
 import { getUserId } from '../store/reducers/life.selector';
 import { toast } from 'sonner';
+
+type Socket = import('socket.io-client').Socket;
 
 export const useNotifications = () => {
     const [notifications, setNotifications] = useState<any[]>([]);
@@ -14,9 +15,7 @@ export const useNotifications = () => {
 
     const fetchNotifications = useCallback(async () => {
         try {
-            console.log('[useNotifications] Fetching notifications...');
             const response = await AppService.getNotifications({ limit: 20 });
-            console.log('[useNotifications] Fetch response:', response.data);
             if (response.data.success) {
                 setNotifications(response.data.data.notifications);
                 setUnreadCount(response.data.data.unreadCount);
@@ -32,31 +31,32 @@ export const useNotifications = () => {
             fetchNotifications();
 
             const socketUrl = process.env.NEXT_PUBLIC_BASE_URL || window.location.origin;
-            const newSocket = io(socketUrl, {
-                withCredentials: true,
-                transports: ['websocket', 'polling']
-            });
 
-            newSocket.on('connect', () => {
-                console.log('Socket connected');
-                newSocket.emit('join', userId);
-            });
-
-            newSocket.on('notification', (notification) => {
-                console.log('[useNotifications] Real-time notification received:', notification);
-                setNotifications(prev => [notification, ...prev]);
-                setUnreadCount(prev => prev + 1);
-                toast.info(notification.title, {
-                    description: notification.message,
-                    duration: 5000,
+            import('socket.io-client').then(({ io }) => {
+                const newSocket = io(socketUrl, {
+                    withCredentials: true,
+                    transports: ['websocket', 'polling']
                 });
-            });
 
-            setSocket(newSocket);
+                newSocket.on('connect', () => {
+                    newSocket.emit('join', userId);
+                });
+
+                newSocket.on('notification', (notification) => {
+                    setNotifications(prev => [notification, ...prev]);
+                    setUnreadCount(prev => prev + 1);
+                    toast.info(notification.title, {
+                        description: notification.message,
+                        duration: 5000,
+                    });
+                });
+
+                setSocket(newSocket);
+            });
 
             return () => {
-                if (newSocket) {
-                    newSocket.disconnect();
+                if (socket) {
+                    socket.disconnect();
                 }
                 initialized.current = false;
             };

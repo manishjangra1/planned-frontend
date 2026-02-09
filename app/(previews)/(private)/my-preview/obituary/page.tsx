@@ -37,9 +37,6 @@ const Page = () => {
   const router = useRouter();
   const type = params.get('type');
 
-  console.log(`User plan:`, userPlan);
-  
-
   // Format configurations for each type
   const formatConfig = {
     trifold: {
@@ -82,8 +79,6 @@ const Page = () => {
   const fetchSubscription = async () => {
     try {
       const res = await packageServiceInstance.getCurrentSubscription();
-      console.log("Subscription response:", res);
-
       if (res.subscription && res.subscription?.package?.features) {
         // Normalize structure
         const features =
@@ -106,8 +101,6 @@ const Page = () => {
     setLoading(true);
     try {
       const res = await appServiceInstance.getObituaryContent(type);
-      console.log('Obituary response:', res);
-      
       if (res.status === 200 && res.data) {
         let obituaryData = null;
         
@@ -119,8 +112,6 @@ const Page = () => {
         } else if (res.data.data && !Array.isArray(res.data.data)) {
           obituaryData = res.data.data;
         }
-        
-        console.log('Obituary data:', obituaryData);
         
         // For video type, ensure we have the correct structure
         if (type === 'video' && obituaryData) {
@@ -184,7 +175,6 @@ const Page = () => {
           
           // If still no video, don't use fallback - let the component handle empty state
           if (!obituaryData.content?.selectedMedia?.downloadUrl) {
-            console.log('No video found in obituary data');
             // Don't set a fallback video - let the VideoObituary component show "No Video Memorial Found"
           }
         }
@@ -195,7 +185,6 @@ const Page = () => {
         setViewCount(Math.floor(Math.random() * 500) + 100);
         setLikeCount(Math.floor(Math.random() * 50) + 10);
       } else {
-        console.log('No obituary data found');
         setData(null);
       }
     } catch (error) {

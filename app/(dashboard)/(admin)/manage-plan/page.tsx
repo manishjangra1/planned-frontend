@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { formatDateTime as formatDate } from '@/app/utils/helpers';
 import {
     Box,
     Typography,
@@ -169,15 +170,6 @@ const PlansAdminPage = () => {
         }
     };
 
-    const formatDate = (dateString: string) => {
-        return new Date(dateString).toLocaleString('en-US', {
-            year: 'numeric',
-            month: 'short',
-            day: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit',
-        });
-    };
 
     useEffect(() => {
         fetchAllPlans();

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
+import { formatDateTime as formatDate } from '@/app/utils/helpers';
 import {
   Box,
   Typography,
@@ -59,15 +60,6 @@ const Chart = dynamic(() => import('react-apexcharts'), { ssr: false });
 
 const CHART_COLORS = ['#425586', '#4A90E2', '#6B9BD1', '#8FB4E8', '#B8D4F0'];
 
-function formatDate(d: string) {
-  return new Date(d).toLocaleString('en-US', {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-}
 
 // ----------------------------------------------------------------------
 // Reusable Components

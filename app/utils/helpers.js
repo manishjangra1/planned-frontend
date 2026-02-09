@@ -11,6 +11,21 @@ export const formatDate = (date) => {
   });
 };
 
+export const formatDateTime = (date) => {
+  if (!date) return "Recently";
+  try {
+    return new Date(date).toLocaleString("en-US", {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  } catch {
+    return "Invalid Date";
+  }
+};
+
 export const formatFileSize = (bytes) => {
   if (bytes === 0) return '0 Bytes';
   const k = 1024;

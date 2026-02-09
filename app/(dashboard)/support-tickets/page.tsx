@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState, useMemo } from 'react';
+import { formatDateTime as formatDate } from '@/app/utils/helpers';
 import {
   HelpCircle,
   Search,
@@ -243,19 +244,6 @@ const SupportTicketsPage: React.FC = () => {
   }, [tickets, localTickets, debouncedSearchTerm, statusFilter, fromDate, toDate, sortBy]);
 
   // Format date
-  const formatDate = (dateString: string) => {
-    try {
-      return new Date(dateString).toLocaleString('en-US', {
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-      });
-    } catch {
-      return 'Invalid Date';
-    }
-  };
 
   // Get status color and icon
   const getStatusConfig = (status?: string) => {

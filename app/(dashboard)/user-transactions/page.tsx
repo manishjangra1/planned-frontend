@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState, useMemo } from 'react';
+import { formatDateTime as formatDate } from '@/app/utils/helpers';
 // import { usePageAccess } from '@/app/hooks/usePageAccess'; // Removed - no longer needed
 import { useDebounce } from '@/app/hooks/useDebounce';
 import {
@@ -196,19 +197,6 @@ const Page = () => {
         setSelectedTransaction(null);
     };
 
-    const formatDate = (dateString: string) => {
-        try {
-            return new Date(dateString).toLocaleString('en-US', {
-                year: 'numeric',
-                month: 'short',
-                day: 'numeric',
-                hour: '2-digit',
-                minute: '2-digit',
-            });
-        } catch (err) {
-            return 'Invalid Date';
-        }
-    };
 
     const getStatusColor = (status: string) => {
         switch (status) {

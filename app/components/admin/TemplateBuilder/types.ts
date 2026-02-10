@@ -7,7 +7,7 @@ import { TrifoldTemplateConfig, TrifoldTemplateCategory } from '@/app/components
 
 export interface TemplateElement {
     id: string;
-    type: 'text' | 'image' | 'shape' | 'divider';
+    type: 'text' | 'image' | 'shape' | 'divider' | 'graphic';
     label: string;
     position: {
         x: number;
@@ -89,6 +89,7 @@ export interface CustomTemplateData {
     createdAt?: string;
     updatedAt?: string;
     isActive?: boolean;
+    isTemporary?: boolean;
     sortOrder?: number; // Order for drag and drop sorting
 }
 

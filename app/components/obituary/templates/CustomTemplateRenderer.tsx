@@ -247,6 +247,11 @@ const mapElementToImagePath = (element: TemplateElement, panelKey: string): stri
  * Maps element to image URL from content
  */
 const mapElementToImageUrl = (element: TemplateElement, content: TrifoldContent, panelKey: string): string | null => {
+  // If element.content is a URL, it's a static graphic
+  if (element.content && (element.content.startsWith('/') || element.content.startsWith('http') || element.content.startsWith('data:'))) {
+    return element.content;
+  }
+
   const imagePath = mapElementToImagePath(element, panelKey);
 
   if (imagePath) {
@@ -282,7 +287,7 @@ const renderElement = (
     zIndex: elementStyles.transform ? 20 : 10,
   };
 
-    if (element.type === 'text') {
+  if (element.type === 'text') {
     const textContent = mapElementToContent(element, content, panelKey);
 
     // Don't render if content is empty or just placeholder
@@ -383,6 +388,35 @@ const renderElement = (
     );
   }
 
+  if (element.type === 'graphic') {
+    const imageUrl = mapElementToImageUrl(element, content, panelKey);
+    return (
+      <div
+        key={element.id}
+        style={elementStyle}
+      >
+        {imageUrl ? (
+          <div
+            className="w-full h-full relative"
+            style={{
+              borderRadius: elementStyles.borderRadius,
+              border: elementStyles.border,
+              backgroundColor: 'transparent',
+              overflow: 'hidden',
+            }}
+          >
+            <Image
+              src={imageUrl}
+              alt={element.label || 'Graphic'}
+              fill
+              className="object-contain"
+            />
+          </div>
+        ) : null}
+      </div>
+    );
+  }
+
   if (element.type === 'shape') {
     return (
       <div
@@ -396,6 +430,12 @@ const renderElement = (
           boxShadow: elementStyles.boxShadow,
           maskImage: elementStyles.maskImage,
           WebkitMaskImage: elementStyles.WebkitMaskImage,
+          maskSize: elementStyles.maskSize,
+          WebkitMaskSize: elementStyles.WebkitMaskSize,
+          maskRepeat: elementStyles.maskRepeat,
+          WebkitMaskRepeat: elementStyles.WebkitMaskRepeat,
+          maskPosition: elementStyles.maskPosition,
+          WebkitMaskPosition: elementStyles.WebkitMaskPosition,
         }}
       />
     );

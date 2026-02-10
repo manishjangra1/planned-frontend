@@ -116,6 +116,10 @@ const ApiConfig = {
   // Custom Templates (separate from predefined templates)
   customTemplates: `${apiURL}/custom-templates`,
   customTemplatesActive: `${apiURL}/custom-templates/active`,
+
+  // Template Graphics
+  templateGraphics: `${apiURL}/template-graphics`,
+  templateGraphicsUpload: `${apiURL}/template-graphics/upload`,
 };
 
 export default ApiConfig;

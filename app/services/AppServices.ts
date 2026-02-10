@@ -1702,6 +1702,48 @@ class AppService {
       return error.response;
     }
   }
+
+  // <---------Template Graphics--------->
+  async uploadTemplateGraphic(payload: FormData, onUploadProgress?: (progress: number) => void) {
+    try {
+      const config = {
+        onUploadProgress: (progressEvent: any) => {
+          if (progressEvent.total && onUploadProgress) {
+            const percentCompleted = Math.round(
+              (progressEvent.loaded * 100) / progressEvent.total
+            );
+            onUploadProgress(percentCompleted);
+          }
+        },
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      };
+
+      const response = await instance.post(`${ApiConfig.templateGraphicsUpload}`, payload, config);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async getAllTemplateGraphics(params?: { category?: string; search?: string; templateId?: string; templateType?: string }) {
+    try {
+      const response = await instance.get(`${ApiConfig.templateGraphics}`, { params });
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async deleteTemplateGraphic(id: string) {
+    try {
+      const response = await instance.delete(`${ApiConfig.templateGraphics}/${id}`);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
 }
 
 const appServiceInstance = new AppService();

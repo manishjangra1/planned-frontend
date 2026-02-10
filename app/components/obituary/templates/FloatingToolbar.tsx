@@ -1,10 +1,10 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import { 
-  Type, 
-  Image as ImageIcon, 
-  Palette, 
+import {
+  Type,
+  Image as ImageIcon,
+  Palette,
   Grid3x3,
   Save,
   Eye,
@@ -140,7 +140,7 @@ const PREDEFINED_TEMPLATE_IMAGES = [
  */
 const isValidColor = (color: string): boolean => {
   if (!color || color.trim() === '' || typeof document === 'undefined') return false;
-  
+
   try {
     const tempElement = document.createElement('div');
     tempElement.style.color = '';
@@ -158,14 +158,14 @@ const colorToHex = (color: string): string => {
   if (!color || color.trim() === '' || typeof document === 'undefined' || typeof window === 'undefined') {
     return '#FAFAF7';
   }
-  
+
   if (/^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/.test(color)) {
     if (color.length === 4) {
       return `#${color[1]}${color[1]}${color[2]}${color[2]}${color[3]}${color[3]}`.toUpperCase();
     }
     return color.toUpperCase();
   }
-  
+
   try {
     const tempElement = document.createElement('div');
     tempElement.style.color = color;
@@ -182,7 +182,7 @@ const colorToHex = (color: string): string => {
   } catch {
     // If conversion failed, return default
   }
-  
+
   return '#FAFAF7';
 };
 
@@ -243,16 +243,20 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
   const [showElementBgColorPicker, setShowElementBgColorPicker] = useState(false);
   const [customColor, setCustomColor] = useState(currentFormatting.fontColor || '#000000');
   const [customBackgroundColor, setCustomBackgroundColor] = useState(
-    selectedBackgroundColor && !BACKGROUND_COLOR_LIST.find(bg => bg.color === selectedBackgroundColor) 
-      ? selectedBackgroundColor 
+    selectedBackgroundColor && !BACKGROUND_COLOR_LIST.find(bg => bg.color === selectedBackgroundColor)
+      ? selectedBackgroundColor
       : '#FAFAF7'
   );
-  
+
+  // Graphics state
+  const [graphicsList, setGraphicsList] = useState<GraphicAsset[]>([]);
+  const [isLoadingGraphics, setIsLoadingGraphics] = useState(false);
+
   const toolbarRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
 
   // Get template config - handle both predefined and custom templates
-  const templateConfig = selectedTemplate in TRIFOLD_TEMPLATES 
+  const templateConfig = selectedTemplate in TRIFOLD_TEMPLATES
     ? TRIFOLD_TEMPLATES[selectedTemplate as TrifoldTemplateType]
     : null; // Custom templates will be handled by the parent component
 
@@ -311,8 +315,8 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
               .filter((t: any) => {
                 // EXCLUDE BOOKLETS: They should only appear in the Booklet editor
                 const isBooklet = t.type === 'booklet' ||
-                                 t.templateData != null ||
-                                 t.panels?.backCover?.elements?.some((el: any) => el.id === 'BOOKLET_DATA_MARKER');
+                  t.templateData != null ||
+                  t.panels?.backCover?.elements?.some((el: any) => el.id === 'BOOKLET_DATA_MARKER');
 
                 if (isBooklet) return false;
 
@@ -352,6 +356,37 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
     return () => { cancelled = true; };
   }, [activePanel]);
 
+  // Fetch graphics when images panel is opened for custom templates
+  useEffect(() => {
+    if (activePanel === 'images' && isCustomTemplate(selectedTemplate)) {
+      const fetchGraphics = async () => {
+        const tId = customTemplateData?.id || customTemplateData?._id || (isCustomTemplate(selectedTemplate) ? selectedTemplate : undefined);
+        if (!tId) return;
+
+        setIsLoadingGraphics(true);
+        try {
+          const response = await appServiceInstance.getAllTemplateGraphics({
+            templateId: tId,
+            templateType: 'trifold'
+          });
+          if (response?.status === 200 && response.data?.data?.graphics) {
+            setGraphicsList(response.data.data.graphics.map((g: any) => ({
+              name: g.name,
+              path: g.url,
+              category: g.category || 'Decorative'
+            })));
+          }
+        } catch (error) {
+          console.error('Failed to fetch graphics:', error);
+        } finally {
+          setIsLoadingGraphics(false);
+        }
+      };
+
+      fetchGraphics();
+    }
+  }, [activePanel, selectedTemplate]);
+
   // Sync activePanel with activeTool (only if not from user interaction)
   useEffect(() => {
     if (isUserInteraction) {
@@ -360,7 +395,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
       const timer = setTimeout(() => setIsUserInteraction(false), 0);
       return () => clearTimeout(timer);
     }
-    
+
     if (activeTool === 'text') {
       setActivePanel('text');
     } else if (activeTool === 'images') {
@@ -410,7 +445,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
   const handleToolClick = (panel: 'text' | 'images' | 'frames' | 'colors' | 'templates' | 'customTemplates') => {
     // Mark as user interaction to prevent sync effect from interfering
     setIsUserInteraction(true);
-    
+
     // Always set the panel state immediately for responsive UI
     if (activePanel === panel) {
       // Toggle off if clicking the same panel
@@ -494,7 +529,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
         >
           <Type className="w-4 h-4 shrink-0" />
           <span className="flex-1 truncate">
-            {activeField 
+            {activeField
               ? (FONT_FAMILIES.find(f => f.value === currentFormatting.fontFamily)?.label || 'Font Family')
               : (currentTypography.fontFamily ? FONT_FAMILIES.find(f => f.value === currentTypography.fontFamily)?.label || 'Font Family' : 'Font Family')
             }
@@ -612,7 +647,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
             }}
             className="flex-1 px-3 py-2 bg-gray-50 hover:bg-gray-100 rounded-lg border border-gray-300 transition-colors text-sm min-w-[80px]"
           >
-            {activeField 
+            {activeField
               ? (currentFormatting.fontSize || '12pt')
               : `${currentTypography.fontSize || 16}pt`
             }
@@ -674,7 +709,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
             style={{ backgroundColor: activeField ? (currentFormatting.fontColor || '#000000') : '#000000' }}
           />
           <span className="flex-1 text-sm text-left">
-            {activeField 
+            {activeField
               ? (currentFormatting.fontColor || '#000000')
               : '#000000'
             }
@@ -738,8 +773,8 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
         <div className="flex justify-between items-center">
           <label className="text-xs text-gray-600">Line Height</label>
           <span className="text-xs font-medium text-gray-700">
-            {activeField && currentFormatting.lineHeight 
-              ? currentFormatting.lineHeight 
+            {activeField && currentFormatting.lineHeight
+              ? currentFormatting.lineHeight
               : lineHeight.toFixed(1)
             }
           </span>
@@ -749,8 +784,8 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
           min="1"
           max="3"
           step="0.1"
-          value={activeField && currentFormatting.lineHeight 
-            ? parseFloat(currentFormatting.lineHeight) 
+          value={activeField && currentFormatting.lineHeight
+            ? parseFloat(currentFormatting.lineHeight)
             : lineHeight
           }
           onChange={(e) => {
@@ -770,14 +805,14 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
           <span>3.0</span>
         </div>
       </div>
-      
+
       {/* Letter Spacing */}
       <div className="space-y-2">
         <div className="flex justify-between items-center">
           <label className="text-xs text-gray-600">Letter Spacing</label>
           <span className="text-xs font-medium text-gray-700">
-            {activeField && currentFormatting.letterSpacing 
-              ? currentFormatting.letterSpacing 
+            {activeField && currentFormatting.letterSpacing
+              ? currentFormatting.letterSpacing
               : (letterSpacing > 0 ? `+${letterSpacing}` : letterSpacing) + 'px'
             }
           </span>
@@ -787,8 +822,8 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
           min="-2"
           max="5"
           step="0.1"
-          value={activeField && currentFormatting.letterSpacing 
-            ? parseFloat(currentFormatting.letterSpacing.replace('px', '')) 
+          value={activeField && currentFormatting.letterSpacing
+            ? parseFloat(currentFormatting.letterSpacing.replace('px', ''))
             : letterSpacing
           }
           onChange={(e) => {
@@ -808,7 +843,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
           <span>+5px</span>
         </div>
       </div>
-      
+
       {/* Element Background Color - Only for custom templates where boxes are more common */}
       {activeField && isCustomTemplate(selectedTemplate) && (
         <div className="relative formatting-dropdown">
@@ -911,17 +946,15 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
                 e.stopPropagation();
                 setLocalImageFrame(id);
               }}
-              className={`flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all duration-200 ${
-                isSelected
-                  ? 'border-indigo-600 bg-indigo-50 shadow-md'
-                  : 'border-gray-200 hover:border-indigo-300 hover:bg-gray-50'
-              }`}
+              className={`flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all duration-200 ${isSelected
+                ? 'border-indigo-600 bg-indigo-50 shadow-md'
+                : 'border-gray-200 hover:border-indigo-300 hover:bg-gray-50'
+                }`}
               title={label}
             >
               <div
-                className={`w-12 h-12 flex items-center justify-center rounded-lg ${
-                  isSelected ? 'bg-indigo-100 text-indigo-700' : 'bg-gray-100 text-gray-600'
-                }`}
+                className={`w-12 h-12 flex items-center justify-center rounded-lg ${isSelected ? 'bg-indigo-100 text-indigo-700' : 'bg-gray-100 text-gray-600'
+                  }`}
               >
                 <Icon className="w-6 h-6" />
               </div>
@@ -949,9 +982,9 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
             </h3>
           </div>
           <p className="text-[11px] text-gray-500 leading-tight">
-            Select a specific section below to upload or change its primary photo. 
+            Select a specific section below to upload or change its primary photo.
           </p>
-          
+
           <div className="space-y-2 mt-4">
             {PREDEFINED_TEMPLATE_IMAGES.map((img) => (
               <button
@@ -977,15 +1010,15 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
           </div>
 
           <div className="mt-8 pt-4 border-t border-gray-100">
-             <div className="p-4 bg-purple-50 rounded-xl border border-purple-100 flex gap-4">
-                <Sparkles className="w-5 h-5 text-purple-500 shrink-0 mt-0.5" />
-                <div className="space-y-1">
-                   <p className="text-[10px] font-bold text-purple-900">Add Doves, Crosses & More</p>
-                   <p className="text-[10px] text-purple-800 leading-relaxed">
-                     Decorative graphics require a <strong>Custom Template</strong>. Click the "Custom" tool at the end of the toolbar to switch designs and unlock graphic placement!
-                   </p>
-                </div>
-             </div>
+            <div className="p-4 bg-purple-50 rounded-xl border border-purple-100 flex gap-4">
+              <Sparkles className="w-5 h-5 text-purple-500 shrink-0 mt-0.5" />
+              <div className="space-y-1">
+                <p className="text-[10px] font-bold text-purple-900">Add Doves, Crosses & More</p>
+                <p className="text-[10px] text-purple-800 leading-relaxed">
+                  Decorative graphics require a <strong>Custom Template</strong>. Click the "Custom" tool at the end of the toolbar to switch designs and unlock graphic placement!
+                </p>
+              </div>
+            </div>
           </div>
         </div>
       );
@@ -995,120 +1028,120 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
     if (selectedGraphicForPlacement) {
       return (
         <div className="p-4 space-y-5">
-            {/* Header */}
-            <div className="flex items-center gap-2 pb-2 border-b border-gray-100">
-                <button 
-                  onClick={() => setSelectedGraphicForPlacement(null)} 
-                  className="p-1.5 hover:bg-gray-100 rounded-full transition-colors text-gray-500 hover:text-gray-700"
-                  title="Back to graphics list"
+          {/* Header */}
+          <div className="flex items-center gap-2 pb-2 border-b border-gray-100">
+            <button
+              onClick={() => setSelectedGraphicForPlacement(null)}
+              className="p-1.5 hover:bg-gray-100 rounded-full transition-colors text-gray-500 hover:text-gray-700"
+              title="Back to graphics list"
+            >
+              <ArrowLeft className="w-4 h-4" />
+            </button>
+            <div className="flex items-center gap-3">
+              <img
+                src={selectedGraphicForPlacement.path}
+                alt="Selected"
+                className="w-8 h-8 object-contain bg-gray-50 rounded border border-gray-200 p-1"
+              />
+              <div>
+                <h3 className="text-sm font-semibold text-gray-800">Place Graphic</h3>
+                <p className="text-[10px] text-gray-500">Select a panel below</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="space-y-4">
+            {/* Visual Map: Outside */}
+            <div>
+              <span className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-2 block pl-1">Outside View</span>
+              <div className="flex gap-2 w-full h-24">
+                {/* Outside Left (Flap) */}
+                <button
+                  onClick={() => {
+                    onAddGraphic?.(selectedGraphicForPlacement, { page: 'outside', section: 'left' });
+                    setSelectedGraphicForPlacement(null);
+                  }}
+                  className="flex-1 border-2 border-dashed border-gray-300 rounded-l-lg bg-gray-50 hover:bg-blue-50 hover:border-blue-400 hover:border-solid transition-all group flex flex-col items-center justify-center p-1 relative overflow-hidden"
+                  title="Inside Flap"
                 >
-                     <ArrowLeft className="w-4 h-4" />
+                  <div className="absolute inset-0 bg-blue-100 opacity-0 group-hover:opacity-20 transition-opacity" />
+                  <span className="text-xs font-semibold text-gray-600 group-hover:text-blue-700">Flap</span>
+                  <span className="text-[9px] text-gray-400 group-hover:text-blue-600">(Left)</span>
                 </button>
-                <div className="flex items-center gap-3">
-                    <img 
-                      src={selectedGraphicForPlacement.path} 
-                      alt="Selected"
-                      className="w-8 h-8 object-contain bg-gray-50 rounded border border-gray-200 p-1" 
-                    />
-                    <div>
-                        <h3 className="text-sm font-semibold text-gray-800">Place Graphic</h3>
-                        <p className="text-[10px] text-gray-500">Select a panel below</p>
-                    </div>
-                </div>
+
+                {/* Outside Center (Back Cover) */}
+                <button
+                  onClick={() => {
+                    onAddGraphic?.(selectedGraphicForPlacement, { page: 'outside', section: 'center' });
+                    setSelectedGraphicForPlacement(null);
+                  }}
+                  className="flex-1 border-2 border-gray-200 bg-white hover:bg-blue-50 hover:border-blue-500 hover:shadow-md transition-all group flex flex-col items-center justify-center p-1 z-10"
+                  title="Back Cover"
+                >
+                  <span className="text-xs font-bold text-gray-700 group-hover:text-blue-700">Back</span>
+                  <span className="text-[9px] text-gray-400 group-hover:text-blue-600">Cover</span>
+                </button>
+
+                {/* Outside Right (Front Cover) */}
+                <button
+                  onClick={() => {
+                    onAddGraphic?.(selectedGraphicForPlacement, { page: 'outside', section: 'right' });
+                    setSelectedGraphicForPlacement(null);
+                  }}
+                  className="flex-1 border-2 border-blue-200 bg-blue-50/30 rounded-r-lg hover:bg-blue-100 hover:border-blue-600 hover:shadow-md transition-all group flex flex-col items-center justify-center p-1 relative overflow-hidden"
+                  title="Front Cover"
+                >
+                  <div className="absolute top-0 right-0 p-1">
+                    <span className="flex h-2 w-2 rounded-full bg-blue-500"></span>
+                  </div>
+                  <span className="text-sm font-extrabold text-blue-900 group-hover:scale-110 transition-transform">Front</span>
+                  <span className="text-[10px] text-blue-700">Cover</span>
+                </button>
+              </div>
             </div>
-            
-            <div className="space-y-4">
-                {/* Visual Map: Outside */}
-                <div>
-                    <span className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-2 block pl-1">Outside View</span>
-                    <div className="flex gap-2 w-full h-24">
-                        {/* Outside Left (Flap) */}
-                        <button 
-                             onClick={() => {
-                                 onAddGraphic?.(selectedGraphicForPlacement, { page: 'outside', section: 'left' });
-                                 setSelectedGraphicForPlacement(null);
-                             }}
-                            className="flex-1 border-2 border-dashed border-gray-300 rounded-l-lg bg-gray-50 hover:bg-blue-50 hover:border-blue-400 hover:border-solid transition-all group flex flex-col items-center justify-center p-1 relative overflow-hidden"
-                            title="Inside Flap"
-                        >
-                            <div className="absolute inset-0 bg-blue-100 opacity-0 group-hover:opacity-20 transition-opacity" />
-                            <span className="text-xs font-semibold text-gray-600 group-hover:text-blue-700">Flap</span>
-                            <span className="text-[9px] text-gray-400 group-hover:text-blue-600">(Left)</span>
-                        </button>
-                        
-                        {/* Outside Center (Back Cover) */}
-                        <button 
-                             onClick={() => {
-                                 onAddGraphic?.(selectedGraphicForPlacement, { page: 'outside', section: 'center' });
-                                 setSelectedGraphicForPlacement(null);
-                             }}
-                            className="flex-1 border-2 border-gray-200 bg-white hover:bg-blue-50 hover:border-blue-500 hover:shadow-md transition-all group flex flex-col items-center justify-center p-1 z-10"
-                            title="Back Cover"
-                        >
-                            <span className="text-xs font-bold text-gray-700 group-hover:text-blue-700">Back</span>
-                            <span className="text-[9px] text-gray-400 group-hover:text-blue-600">Cover</span>
-                        </button>
 
-                        {/* Outside Right (Front Cover) */}
-                        <button 
-                             onClick={() => {
-                                 onAddGraphic?.(selectedGraphicForPlacement, { page: 'outside', section: 'right' });
-                                 setSelectedGraphicForPlacement(null);
-                             }}
-                            className="flex-1 border-2 border-blue-200 bg-blue-50/30 rounded-r-lg hover:bg-blue-100 hover:border-blue-600 hover:shadow-md transition-all group flex flex-col items-center justify-center p-1 relative overflow-hidden"
-                            title="Front Cover"
-                        >
-                            <div className="absolute top-0 right-0 p-1">
-                                <span className="flex h-2 w-2 rounded-full bg-blue-500"></span>
-                            </div>
-                            <span className="text-sm font-extrabold text-blue-900 group-hover:scale-110 transition-transform">Front</span>
-                            <span className="text-[10px] text-blue-700">Cover</span>
-                        </button>
-                    </div>
-                </div>
+            {/* Visual Map: Inside */}
+            <div>
+              <span className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-2 block pl-1">Inside View</span>
+              <div className="flex gap-2 w-full h-24">
+                {/* Inside Left */}
+                <button
+                  onClick={() => {
+                    onAddGraphic?.(selectedGraphicForPlacement, { page: 'inside', section: 'left' });
+                    setSelectedGraphicForPlacement(null);
+                  }}
+                  className="flex-1 border-2 border-gray-200 rounded-l-lg bg-white hover:bg-purple-50 hover:border-purple-500 transition-all group flex flex-col items-center justify-center p-1"
+                >
+                  <span className="text-xs font-medium text-gray-600 group-hover:text-purple-700">Left</span>
+                  <span className="text-[9px] text-gray-400 group-hover:text-purple-600">Order</span>
+                </button>
 
-                {/* Visual Map: Inside */}
-                <div>
-                    <span className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-2 block pl-1">Inside View</span>
-                    <div className="flex gap-2 w-full h-24">
-                        {/* Inside Left */}
-                        <button 
-                             onClick={() => {
-                                 onAddGraphic?.(selectedGraphicForPlacement, { page: 'inside', section: 'left' });
-                                 setSelectedGraphicForPlacement(null);
-                             }}
-                            className="flex-1 border-2 border-gray-200 rounded-l-lg bg-white hover:bg-purple-50 hover:border-purple-500 transition-all group flex flex-col items-center justify-center p-1"
-                        >
-                            <span className="text-xs font-medium text-gray-600 group-hover:text-purple-700">Left</span>
-                            <span className="text-[9px] text-gray-400 group-hover:text-purple-600">Order</span>
-                        </button>
-                        
-                        {/* Inside Center */}
-                        <button 
-                             onClick={() => {
-                                 onAddGraphic?.(selectedGraphicForPlacement, { page: 'inside', section: 'center' });
-                                 setSelectedGraphicForPlacement(null);
-                             }}
-                            className="flex-1 border-2 border-gray-200 bg-white hover:bg-purple-50 hover:border-purple-500 transition-all group flex flex-col items-center justify-center p-1"
-                        >
-                            <span className="text-xs font-bold text-gray-800 group-hover:text-purple-700">Center</span>
-                            <span className="text-[9px] text-gray-400 group-hover:text-purple-600">Obituary</span>
-                        </button>
+                {/* Inside Center */}
+                <button
+                  onClick={() => {
+                    onAddGraphic?.(selectedGraphicForPlacement, { page: 'inside', section: 'center' });
+                    setSelectedGraphicForPlacement(null);
+                  }}
+                  className="flex-1 border-2 border-gray-200 bg-white hover:bg-purple-50 hover:border-purple-500 transition-all group flex flex-col items-center justify-center p-1"
+                >
+                  <span className="text-xs font-bold text-gray-800 group-hover:text-purple-700">Center</span>
+                  <span className="text-[9px] text-gray-400 group-hover:text-purple-600">Obituary</span>
+                </button>
 
-                        {/* Inside Right */}
-                        <button 
-                             onClick={() => {
-                                 onAddGraphic?.(selectedGraphicForPlacement, { page: 'inside', section: 'right' });
-                                 setSelectedGraphicForPlacement(null);
-                             }}
-                            className="flex-1 border-2 border-gray-200 rounded-r-lg bg-white hover:bg-purple-50 hover:border-purple-500 transition-all group flex flex-col items-center justify-center p-1"
-                        >
-                            <span className="text-xs font-medium text-gray-600 group-hover:text-purple-700">Right</span>
-                            <span className="text-[9px] text-gray-400 group-hover:text-purple-600">Ackn.</span>
-                        </button>
-                    </div>
-                </div>
+                {/* Inside Right */}
+                <button
+                  onClick={() => {
+                    onAddGraphic?.(selectedGraphicForPlacement, { page: 'inside', section: 'right' });
+                    setSelectedGraphicForPlacement(null);
+                  }}
+                  className="flex-1 border-2 border-gray-200 rounded-r-lg bg-white hover:bg-purple-50 hover:border-purple-500 transition-all group flex flex-col items-center justify-center p-1"
+                >
+                  <span className="text-xs font-medium text-gray-600 group-hover:text-purple-700">Right</span>
+                  <span className="text-[9px] text-gray-400 group-hover:text-purple-600">Ackn.</span>
+                </button>
+              </div>
             </div>
+          </div>
         </div>
       );
     }
@@ -1124,22 +1157,35 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
           Select a graphic to add it to your obituary. You can resize and move it after placing.
         </p>
         <div className="grid grid-cols-3 gap-3">
-          {GRAPHIC_ASSETS.map((graphic) => (
-            <button
-              key={graphic.name}
-              onClick={() => setSelectedGraphicForPlacement(graphic)}
-              className="flex flex-col items-center p-2 bg-white border border-gray-200 rounded-lg hover:border-purple-500 hover:shadow-md hover:scale-105 transition-all group relative aspect-square justify-center"
-              title={graphic.name}
-            >
-              <div className="w-full h-full flex items-center justify-center bg-gray-50 rounded-md group-hover:bg-purple-50 transition-colors p-2">
-                <img 
-                  src={graphic.path} 
-                  alt={graphic.name}
-                  className="max-w-full max-h-full object-contain"
-                />
-              </div>
-            </button>
-          ))}
+          {isLoadingGraphics ? (
+            <div className="col-span-3 py-8 flex flex-col items-center justify-center text-gray-400">
+              <div className="w-6 h-6 border-2 border-gray-200 border-t-purple-500 rounded-full animate-spin mb-2" />
+              <span className="text-xs">Loading graphics...</span>
+            </div>
+          ) : graphicsList.length === 0 ? (
+            <div className="col-span-3 py-8 text-center bg-gray-50 rounded-lg border border-dashed border-gray-200">
+              <Sparkles className="w-6 h-6 text-gray-300 mx-auto mb-2" />
+              <p className="text-xs text-gray-500 font-medium">No graphics found</p>
+              <p className="text-[10px] text-gray-400">Upload graphics in Admin &gt; Templates</p>
+            </div>
+          ) : (
+            graphicsList.map((graphic) => (
+              <button
+                key={graphic.path} // Use path as key since name might be duplicate
+                onClick={() => setSelectedGraphicForPlacement(graphic)}
+                className="flex flex-col items-center p-2 bg-white border border-gray-200 rounded-lg hover:border-purple-500 hover:shadow-md hover:scale-105 transition-all group relative aspect-square justify-center"
+                title={graphic.name}
+              >
+                <div className="w-full h-full flex items-center justify-center bg-gray-50 rounded-md group-hover:bg-purple-50 transition-colors p-2">
+                  <img
+                    src={graphic.path}
+                    alt={graphic.name}
+                    className="max-w-full max-h-full object-contain"
+                  />
+                </div>
+              </button>
+            ))
+          )}
         </div>
       </div>
     );
@@ -1152,7 +1198,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
         <Palette className="w-4 h-4 text-purple-600" />
         Paper Background Color
       </h3>
-      
+
       {onBackgroundColorChange && (
         <>
           {/* Custom Color Picker */}
@@ -1188,7 +1234,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
                 onChange={(e) => {
                   const newColor = e.target.value;
                   setCustomBackgroundColor(newColor);
-                  
+
                   if (newColor.trim() && isValidColor(newColor.trim())) {
                     const hexColor = colorToHex(newColor.trim());
                     const colorInput = e.target.parentElement?.querySelector('input[type="color"]') as HTMLInputElement;
@@ -1224,11 +1270,10 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
                   }
                 }}
                 placeholder="#FAFAF7, rgb(250,250,247), hsl(60,50%,97%)"
-                className={`flex-1 px-3 py-2 text-xs bg-gray-50 border-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-colors ${
-                  selectedBackgroundColor && !BACKGROUND_COLOR_LIST.find(bg => bg.color === selectedBackgroundColor)
-                    ? 'border-purple-500'
-                    : 'border-gray-300'
-                }`}
+                className={`flex-1 px-3 py-2 text-xs bg-gray-50 border-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-colors ${selectedBackgroundColor && !BACKGROUND_COLOR_LIST.find(bg => bg.color === selectedBackgroundColor)
+                  ? 'border-purple-500'
+                  : 'border-gray-300'
+                  }`}
                 title="Enter color in any format: hex (#FAFAF7), rgb(250,250,247), rgba(250,250,247,1), hsl(60,50%,97%), or named color (white, blue, etc.)"
               />
             </div>
@@ -1236,7 +1281,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
               Enter color in hex (#FAFAF7), rgb/rgba, hsl/hsla, or named colors
             </p>
           </div>
-          
+
           {/* Predefined Colors */}
           <div className="grid grid-cols-2 gap-2 max-h-[280px] overflow-y-auto pr-1">
             {BACKGROUND_COLOR_LIST.map((bgColor) => {
@@ -1247,11 +1292,10 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
                 <button
                   key={bgColor.id}
                   onClick={() => onBackgroundColorChange(normalizedColor)}
-                  className={`relative p-2.5 rounded-lg border-2 transition-all duration-200 hover:shadow-md ${
-                    isSelected
-                      ? 'border-purple-600 shadow-lg ring-2 ring-purple-200'
-                      : 'border-gray-200 hover:border-purple-300'
-                  }`}
+                  className={`relative p-2.5 rounded-lg border-2 transition-all duration-200 hover:shadow-md ${isSelected
+                    ? 'border-purple-600 shadow-lg ring-2 ring-purple-200'
+                    : 'border-gray-200 hover:border-purple-300'
+                    }`}
                   style={{
                     backgroundColor: bgColor.color,
                     color: bgColor.textColor
@@ -1268,7 +1312,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
               );
             })}
           </div>
-          
+
           {selectedBackgroundColor && (
             <button
               onClick={() => {
@@ -1328,7 +1372,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
         <div className="grid grid-cols-1 gap-3 overflow-y-auto max-h-[calc(80vh-200px)] pr-1">
           {customTemplates.map((template) => {
             const isSelected = isCustomTemplate(selectedTemplate) && (selectedTemplate === template.id || selectedTemplate === template._id);
-            
+
             return (
               <button
                 key={template.id || template._id}
@@ -1338,11 +1382,10 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
                     onTemplateChange(templateId);
                   }
                 }}
-                className={`relative p-3 rounded-lg border-2 transition-all duration-200 text-left bg-white hover:shadow-md ${
-                  isSelected
-                    ? 'border-purple-600 shadow-lg ring-2 ring-purple-200'
-                    : 'border-gray-200 hover:border-purple-300'
-                }`}
+                className={`relative p-3 rounded-lg border-2 transition-all duration-200 text-left bg-white hover:shadow-md ${isSelected
+                  ? 'border-purple-600 shadow-lg ring-2 ring-purple-200'
+                  : 'border-gray-200 hover:border-purple-300'
+                  }`}
               >
                 {/* Mini Trifold Preview */}
                 <div className="flex gap-1 mb-3 rounded-lg overflow-hidden shadow-lg border-2 border-gray-200 bg-white">
@@ -1355,31 +1398,31 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
                     }}
                   >
                     <div className="relative z-10 w-full space-y-1">
-                      <div 
+                      <div
                         className="h-1 w-10 mx-auto rounded"
                         style={{ backgroundColor: template.colorScheme?.primary || '#425586' }}
                       />
-                      <div 
+                      <div
                         className="text-[7px] font-bold leading-tight"
-                        style={{ 
+                        style={{
                           color: template.colorScheme?.text || '#1F2937',
                           fontFamily: template.fonts?.heading || "'Playfair Display', serif"
                         }}
                       >
                         Title
                       </div>
-                      <div 
+                      <div
                         className="text-[6px] leading-tight"
-                        style={{ 
+                        style={{
                           color: template.colorScheme?.secondary || '#4A90E2',
                           fontFamily: template.fonts?.body || "'Lato', sans-serif"
                         }}
                       >
                         Location
                       </div>
-                      <div 
+                      <div
                         className="h-4 w-8 mx-auto rounded border-2 mt-1"
-                        style={{ 
+                        style={{
                           backgroundColor: template.colorScheme?.background || '#FFFFFF',
                           borderColor: template.colorScheme?.accent || '#D4AF37'
                         }}
@@ -1395,22 +1438,22 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
                     }}
                   >
                     <div className="relative z-10 w-full space-y-1">
-                      <div 
+                      <div
                         className="text-[7px] font-bold mb-0.5 leading-tight"
-                        style={{ 
+                        style={{
                           color: template.colorScheme?.primary || '#425586',
                           fontFamily: template.fonts?.heading || "'Playfair Display', serif"
                         }}
                       >
                         Service
                       </div>
-                      <div 
+                      <div
                         className="h-1 w-8 mx-auto rounded mb-1"
                         style={{ backgroundColor: template.colorScheme?.accent || '#D4AF37' }}
                       />
-                      <div 
+                      <div
                         className="text-[6px] space-y-0.5 leading-tight"
-                        style={{ 
+                        style={{
                           color: template.colorScheme?.text || '#1F2937',
                           fontFamily: template.fonts?.body || "'Lato', sans-serif"
                         }}
@@ -1418,9 +1461,9 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
                         <div>Date</div>
                         <div>Time</div>
                       </div>
-                      <div 
+                      <div
                         className="h-3 w-7 mx-auto rounded mt-1 border-2"
-                        style={{ 
+                        style={{
                           backgroundColor: (template.colorScheme?.accent || '#D4AF37') + '40',
                           borderColor: template.colorScheme?.accent || '#D4AF37'
                         }}
@@ -1435,38 +1478,38 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
                     }}
                   >
                     <div className="relative z-10 w-full space-y-1">
-                      <div 
+                      <div
                         className="text-[6px] mb-0.5 leading-tight font-semibold"
-                        style={{ 
+                        style={{
                           color: 'rgba(255,255,255,0.95)',
                           fontFamily: template.fonts?.heading || "'Playfair Display', serif"
                         }}
                       >
                         IN MEMORY
                       </div>
-                      <div 
+                      <div
                         className="h-5 w-7 mx-auto rounded border-2 mb-1"
-                        style={{ 
+                        style={{
                           backgroundColor: template.colorScheme?.background || '#FFFFFF',
                           borderColor: 'rgba(255,255,255,0.8)'
                         }}
                       />
-                      <div 
+                      <div
                         className="text-[7px] font-bold leading-tight"
-                        style={{ 
+                        style={{
                           color: 'white',
                           fontFamily: template.fonts?.heading || "'Playfair Display', serif"
                         }}
                       >
                         Name
                       </div>
-                      <div 
+                      <div
                         className="h-0.5 w-5 mx-auto rounded mt-0.5"
                         style={{ backgroundColor: 'rgba(255,255,255,0.6)' }}
                       />
-                      <div 
+                      <div
                         className="text-[6px] leading-tight"
-                        style={{ 
+                        style={{
                           color: 'rgba(255,255,255,0.9)',
                           fontFamily: template.fonts?.body || "'Lato', sans-serif"
                         }}
@@ -1476,7 +1519,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
                     </div>
                   </div>
                 </div>
-                
+
                 {/* Template Info */}
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex-1 min-w-0">
@@ -1514,11 +1557,10 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
                   <button
                     key={key}
                     onClick={() => onTemplateChange?.(key)}
-                    className={`relative p-3 rounded-lg border-2 transition-all duration-200 text-left bg-white hover:shadow-md ${
-                      isSelected
-                        ? 'border-purple-600 shadow-lg ring-2 ring-purple-200'
-                        : 'border-gray-200 hover:border-purple-300'
-                    }`}
+                    className={`relative p-3 rounded-lg border-2 transition-all duration-200 text-left bg-white hover:shadow-md ${isSelected
+                      ? 'border-purple-600 shadow-lg ring-2 ring-purple-200'
+                      : 'border-gray-200 hover:border-purple-300'
+                      }`}
                   >
                     {/* Mini Trifold Preview */}
                     <div className="flex gap-1 mb-3 rounded-lg overflow-hidden shadow-lg border-2 border-gray-200 bg-white">
@@ -1531,7 +1573,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
                         }}
                       >
                         {template.pattern && (
-                          <div 
+                          <div
                             className="absolute inset-0 opacity-8"
                             style={{
                               backgroundImage: `url("data:image/svg+xml,%3Csvg width='20' height='20' viewBox='0 0 20 20' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.1'%3E%3Cpath d='M10 10.5V9H0v-1h10v-1H0v-1h10v-1H0V4h10V3H0V2h10V1H0V0h11v10h1V0h1v10h1V0h1v10h1V0h1v10h1V0h1v10h1V0h1v10h1V0h1v10h1v1H10v-0.5zM0 10h1v10H0V10zm2 0h1v10H2V10zm2 0h1v10H4V10zm2 0h1v10H6V10zm2 0h1v10H8V10zm2 2h10v1H10v-1zm0 2h10v1H10v-1zm0 2h10v1H10v-1zm0 2h10v1H10v-1z'/%3E%3C/g%3E%3C/svg%3E")`,
@@ -1542,31 +1584,31 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
                           />
                         )}
                         <div className="relative z-10 w-full space-y-1">
-                          <div 
+                          <div
                             className="h-1 w-10 mx-auto rounded"
                             style={{ backgroundColor: template.colorScheme.primary }}
                           />
-                          <div 
+                          <div
                             className="text-[7px] font-bold leading-tight"
-                            style={{ 
+                            style={{
                               color: template.colorScheme.text,
                               fontFamily: template.fonts.heading
                             }}
                           >
                             Title
                           </div>
-                          <div 
+                          <div
                             className="text-[6px] leading-tight"
-                            style={{ 
+                            style={{
                               color: template.colorScheme.secondary,
                               fontFamily: template.fonts.body
                             }}
                           >
                             Location
                           </div>
-                          <div 
+                          <div
                             className="h-4 w-8 mx-auto rounded border-2 mt-1"
-                            style={{ 
+                            style={{
                               backgroundColor: template.colorScheme.background,
                               borderColor: template.colorScheme.accent
                             }}
@@ -1582,22 +1624,22 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
                         }}
                       >
                         <div className="relative z-10 w-full space-y-1">
-                          <div 
+                          <div
                             className="text-[7px] font-bold mb-0.5 leading-tight"
-                            style={{ 
+                            style={{
                               color: template.colorScheme.primary,
                               fontFamily: template.fonts.heading
                             }}
                           >
                             Service
                           </div>
-                          <div 
+                          <div
                             className="h-1 w-8 mx-auto rounded mb-1"
                             style={{ backgroundColor: template.colorScheme.accent }}
                           />
-                          <div 
+                          <div
                             className="text-[6px] space-y-0.5 leading-tight"
-                            style={{ 
+                            style={{
                               color: template.colorScheme.text,
                               fontFamily: template.fonts.body
                             }}
@@ -1605,9 +1647,9 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
                             <div>Date</div>
                             <div>Time</div>
                           </div>
-                          <div 
+                          <div
                             className="h-3 w-7 mx-auto rounded mt-1 border-2"
-                            style={{ 
+                            style={{
                               backgroundColor: template.colorScheme.accent + '40',
                               borderColor: template.colorScheme.accent
                             }}
@@ -1624,38 +1666,38 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
                         }}
                       >
                         <div className="relative z-10 w-full space-y-1">
-                          <div 
+                          <div
                             className="text-[6px] mb-0.5 leading-tight font-semibold"
-                            style={{ 
+                            style={{
                               color: 'rgba(255,255,255,0.95)',
                               fontFamily: template.fonts.heading
                             }}
                           >
                             IN MEMORY
                           </div>
-                          <div 
+                          <div
                             className="h-5 w-7 mx-auto rounded border-2 mb-1"
-                            style={{ 
+                            style={{
                               backgroundColor: template.colorScheme.background,
                               borderColor: 'rgba(255,255,255,0.8)'
                             }}
                           />
-                          <div 
+                          <div
                             className="text-[7px] font-bold leading-tight"
-                            style={{ 
+                            style={{
                               color: 'white',
                               fontFamily: template.fonts.heading
                             }}
                           >
                             Name
                           </div>
-                          <div 
+                          <div
                             className="h-0.5 w-5 mx-auto rounded mt-0.5"
                             style={{ backgroundColor: 'rgba(255,255,255,0.6)' }}
                           />
-                          <div 
+                          <div
                             className="text-[6px] leading-tight"
-                            style={{ 
+                            style={{
                               color: 'rgba(255,255,255,0.9)',
                               fontFamily: template.fonts.body
                             }}
@@ -1665,7 +1707,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
                         </div>
                       </div>
                     </div>
-                    
+
                     {/* Template Info */}
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex-1 min-w-0">
@@ -1693,7 +1735,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
   const handleToggleCollapse = () => {
     const next = !isCollapsed;
     setIsCollapsed(next);
-    try { localStorage.setItem('trifold-sidebar-collapsed', String(next)); } catch {}
+    try { localStorage.setItem('trifold-sidebar-collapsed', String(next)); } catch { }
   };
 
   // -- Mobile bottom-sheet handlers --
@@ -1753,11 +1795,10 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
                   <button
                     key={tool.id}
                     onClick={() => handleMobileToolClick(tool.panel)}
-                    className={`flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-xl transition-all duration-200 min-w-0 flex-1 ${
-                      isActive
-                        ? 'bg-amber-50 text-amber-700'
-                        : 'text-stone-500'
-                    }`}
+                    className={`flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-xl transition-all duration-200 min-w-0 flex-1 ${isActive
+                      ? 'bg-amber-50 text-amber-700'
+                      : 'text-stone-500'
+                      }`}
                   >
                     <Icon className="w-4 h-4" />
                     <span className="text-[9px] font-medium leading-none truncate">{tool.label}</span>
@@ -1774,9 +1815,8 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
     return (
       <aside
         ref={toolbarRef}
-        className={`h-full flex flex-col bg-white/95 backdrop-blur-md border-r border-stone-200/80 transition-[width] duration-300 ease-in-out overflow-hidden ${
-          isCollapsed ? 'w-14' : 'w-80'
-        }`}
+        className={`h-full flex flex-col bg-white/95 backdrop-blur-md border-r border-stone-200/80 transition-[width] duration-300 ease-in-out overflow-hidden ${isCollapsed ? 'w-14' : 'w-80'
+          }`}
       >
         {/* Sidebar header */}
         <div className={`flex items-center border-b border-stone-100 shrink-0 ${isCollapsed ? 'justify-center py-3' : 'justify-between px-4 py-3'}`}>
@@ -1803,14 +1843,13 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
                   key={tool.id}
                   onClick={() => {
                     setIsCollapsed(false);
-                    try { localStorage.setItem('trifold-sidebar-collapsed', 'false'); } catch {}
+                    try { localStorage.setItem('trifold-sidebar-collapsed', 'false'); } catch { }
                     handleToolClick(tool.panel);
                   }}
-                  className={`p-2.5 rounded-xl transition-all duration-200 ${
-                    isActive
-                      ? 'bg-amber-50 text-amber-700 shadow-sm shadow-amber-100'
-                      : 'text-stone-500 hover:text-stone-700 hover:bg-stone-50'
-                  }`}
+                  className={`p-2.5 rounded-xl transition-all duration-200 ${isActive
+                    ? 'bg-amber-50 text-amber-700 shadow-sm shadow-amber-100'
+                    : 'text-stone-500 hover:text-stone-700 hover:bg-stone-50'
+                    }`}
                   title={tool.label}
                 >
                   <Icon className="w-[18px] h-[18px]" />
@@ -1829,11 +1868,10 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
                   <button
                     key={tool.id}
                     onClick={() => handleToolClick(tool.panel)}
-                    className={`flex flex-col items-center gap-0.5 px-3 py-2.5 flex-1 min-w-0 transition-all duration-200 border-b-2 ${
-                      isActive
-                        ? 'border-amber-500 text-amber-700 bg-white'
-                        : 'border-transparent text-stone-500 hover:text-stone-700 hover:bg-stone-50'
-                    }`}
+                    className={`flex flex-col items-center gap-0.5 px-3 py-2.5 flex-1 min-w-0 transition-all duration-200 border-b-2 ${isActive
+                      ? 'border-amber-500 text-amber-700 bg-white'
+                      : 'border-transparent text-stone-500 hover:text-stone-700 hover:bg-stone-50'
+                      }`}
                     title={tool.label}
                   >
                     <Icon className="w-4 h-4" />
@@ -1877,11 +1915,10 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
           {/* Text Button */}
           <button
             onClick={() => handleToolClick('text')}
-            className={`group flex flex-col items-center gap-0.5 px-2.5 sm:px-3 py-1.5 rounded-xl transition-all duration-200 ${
-              activePanel === 'text'
-                ? 'bg-amber-50 text-amber-700 shadow-sm shadow-amber-100'
-                : 'text-stone-500 hover:text-stone-700 hover:bg-stone-50'
-            }`}
+            className={`group flex flex-col items-center gap-0.5 px-2.5 sm:px-3 py-1.5 rounded-xl transition-all duration-200 ${activePanel === 'text'
+              ? 'bg-amber-50 text-amber-700 shadow-sm shadow-amber-100'
+              : 'text-stone-500 hover:text-stone-700 hover:bg-stone-50'
+              }`}
             title="Text Formatting"
           >
             <Type className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
@@ -1891,11 +1928,10 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
           {/* Images Button */}
           <button
             onClick={() => handleToolClick('images')}
-            className={`group flex flex-col items-center gap-0.5 px-2.5 sm:px-3 py-1.5 rounded-xl transition-all duration-200 ${
-              activePanel === 'images'
-                ? 'bg-amber-50 text-amber-700 shadow-sm shadow-amber-100'
-                : 'text-stone-500 hover:text-stone-700 hover:bg-stone-50'
-            }`}
+            className={`group flex flex-col items-center gap-0.5 px-2.5 sm:px-3 py-1.5 rounded-xl transition-all duration-200 ${activePanel === 'images'
+              ? 'bg-amber-50 text-amber-700 shadow-sm shadow-amber-100'
+              : 'text-stone-500 hover:text-stone-700 hover:bg-stone-50'
+              }`}
             title="Images"
           >
             <ImageIcon className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
@@ -1905,11 +1941,10 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
           {/* Frames Button */}
           <button
             onClick={() => handleToolClick('frames')}
-            className={`group flex flex-col items-center gap-0.5 px-2.5 sm:px-3 py-1.5 rounded-xl transition-all duration-200 ${
-              activePanel === 'frames'
-                ? 'bg-amber-50 text-amber-700 shadow-sm shadow-amber-100'
-                : 'text-stone-500 hover:text-stone-700 hover:bg-stone-50'
-            }`}
+            className={`group flex flex-col items-center gap-0.5 px-2.5 sm:px-3 py-1.5 rounded-xl transition-all duration-200 ${activePanel === 'frames'
+              ? 'bg-amber-50 text-amber-700 shadow-sm shadow-amber-100'
+              : 'text-stone-500 hover:text-stone-700 hover:bg-stone-50'
+              }`}
             title="Image Frames"
           >
             <Square className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
@@ -1919,11 +1954,10 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
           {/* Colors Button */}
           <button
             onClick={() => handleToolClick('colors')}
-            className={`group flex flex-col items-center gap-0.5 px-2.5 sm:px-3 py-1.5 rounded-xl transition-all duration-200 ${
-              activePanel === 'colors'
-                ? 'bg-amber-50 text-amber-700 shadow-sm shadow-amber-100'
-                : 'text-stone-500 hover:text-stone-700 hover:bg-stone-50'
-            }`}
+            className={`group flex flex-col items-center gap-0.5 px-2.5 sm:px-3 py-1.5 rounded-xl transition-all duration-200 ${activePanel === 'colors'
+              ? 'bg-amber-50 text-amber-700 shadow-sm shadow-amber-100'
+              : 'text-stone-500 hover:text-stone-700 hover:bg-stone-50'
+              }`}
             title="Background Colors"
           >
             <Palette className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
@@ -1933,11 +1967,10 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
           {/* Templates Button */}
           <button
             onClick={() => handleToolClick('templates')}
-            className={`group flex flex-col items-center gap-0.5 px-2.5 sm:px-3 py-1.5 rounded-xl transition-all duration-200 ${
-              activePanel === 'templates'
-                ? 'bg-amber-50 text-amber-700 shadow-sm shadow-amber-100'
-                : 'text-stone-500 hover:text-stone-700 hover:bg-stone-50'
-            }`}
+            className={`group flex flex-col items-center gap-0.5 px-2.5 sm:px-3 py-1.5 rounded-xl transition-all duration-200 ${activePanel === 'templates'
+              ? 'bg-amber-50 text-amber-700 shadow-sm shadow-amber-100'
+              : 'text-stone-500 hover:text-stone-700 hover:bg-stone-50'
+              }`}
             title="Templates"
           >
             <Grid3x3 className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
@@ -1947,11 +1980,10 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
           {/* Custom Templates Button */}
           <button
             onClick={() => handleToolClick('customTemplates')}
-            className={`group flex flex-col items-center gap-0.5 px-2.5 sm:px-3 py-1.5 rounded-xl transition-all duration-200 ${
-              activePanel === 'customTemplates'
-                ? 'bg-amber-50 text-amber-700 shadow-sm shadow-amber-100'
-                : 'text-stone-500 hover:text-stone-700 hover:bg-stone-50'
-            }`}
+            className={`group flex flex-col items-center gap-0.5 px-2.5 sm:px-3 py-1.5 rounded-xl transition-all duration-200 ${activePanel === 'customTemplates'
+              ? 'bg-amber-50 text-amber-700 shadow-sm shadow-amber-100'
+              : 'text-stone-500 hover:text-stone-700 hover:bg-stone-50'
+              }`}
             title="Custom Templates"
           >
             <Sparkles className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
@@ -1968,11 +2000,10 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
           <button
             onClick={onUndo}
             disabled={!canUndo}
-            className={`flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-xl transition-all duration-200 ${
-              !canUndo
-                ? 'text-stone-300 cursor-not-allowed'
-                : 'text-stone-500 hover:text-stone-700 hover:bg-stone-50'
-            }`}
+            className={`flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-xl transition-all duration-200 ${!canUndo
+              ? 'text-stone-300 cursor-not-allowed'
+              : 'text-stone-500 hover:text-stone-700 hover:bg-stone-50'
+              }`}
             title="Undo"
           >
             <Undo2 className="w-4 h-4" />
@@ -1983,11 +2014,10 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
           <button
             onClick={onRedo}
             disabled={!canRedo}
-            className={`flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-xl transition-all duration-200 ${
-              !canRedo
-                ? 'text-stone-300 cursor-not-allowed'
-                : 'text-stone-500 hover:text-stone-700 hover:bg-stone-50'
-            }`}
+            className={`flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-xl transition-all duration-200 ${!canRedo
+              ? 'text-stone-300 cursor-not-allowed'
+              : 'text-stone-500 hover:text-stone-700 hover:bg-stone-50'
+              }`}
             title="Redo"
           >
             <Redo2 className="w-4 h-4" />
@@ -2014,11 +2044,10 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
           <button
             onClick={handleSaveClick}
             disabled={isSaving}
-            className={`flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-xl transition-all duration-200 ${
-              isSaving
-                ? 'text-stone-300 cursor-not-allowed'
-                : 'text-amber-600 hover:text-amber-700 hover:bg-amber-50'
-            }`}
+            className={`flex flex-col items-center gap-0.5 px-2.5 py-1.5 rounded-xl transition-all duration-200 ${isSaving
+              ? 'text-stone-300 cursor-not-allowed'
+              : 'text-amber-600 hover:text-amber-700 hover:bg-amber-50'
+              }`}
             title="Save"
           >
             <Save className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />

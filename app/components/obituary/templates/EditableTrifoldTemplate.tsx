@@ -36,6 +36,20 @@ interface EditableTrifoldTemplateProps {
   onFieldOrderChange?: (page: 'page1' | 'page2', section: 'section1' | 'section2' | 'section3', newOrder: string[]) => void; // Handler for field order changes
   /** Frame shape for images only (not graphics): square, rectangle, oval, circle */
   imageFrame?: 'square' | 'rectangle' | 'oval' | 'circle';
+  // Graphics support for predefined templates
+  graphics?: Array<{
+    id: string;
+    name: string;
+    url: string;
+    position: { x: number; y: number };
+    size: { width: number; height: number };
+    page: 'page1' | 'page2';
+    rotation?: number;
+  }>;
+  onAddGraphic?: (graphic: any, dropData?: { x: number; y: number; page: 'page1' | 'page2' }) => void;
+  onMoveGraphic?: (graphicId: string, newPosition: { x: number; y: number }) => void;
+  onResizeGraphic?: (graphicId: string, newSize: { width: number; height: number }) => void;
+  onDeleteGraphic?: (graphicId: string) => void;
 }
 
 // Wrapper that makes the template editable by intercepting text elements
@@ -60,6 +74,11 @@ const EditableTrifoldTemplate: React.FC<EditableTrifoldTemplateProps> = ({
   fieldOrder,
   onFieldOrderChange,
   imageFrame = 'rectangle',
+  graphics,
+  onAddGraphic,
+  onMoveGraphic,
+  onResizeGraphic,
+  onDeleteGraphic,
 }) => {
   const [activeField, setActiveField] = useState<string | null>(null);
   // Use custom template config if provided, otherwise look up in TRIFOLD_TEMPLATES
@@ -120,6 +139,19 @@ const EditableTrifoldTemplate: React.FC<EditableTrifoldTemplateProps> = ({
     readOnly?: boolean;
     fieldOrder?: FieldOrder;
     onFieldOrderChange?: (page: 'page1' | 'page2', section: 'section1' | 'section2' | 'section3', newOrder: string[]) => void;
+    graphics?: Array<{
+      id: string;
+      name: string;
+      url: string;
+      position: { x: number; y: number };
+      size: { width: number; height: number };
+      page: 'page1' | 'page2';
+      rotation?: number;
+    }>;
+    onAddGraphic?: (graphic: any, dropData?: { x: number; y: number; page: 'page1' | 'page2' }) => void;
+    onMoveGraphic?: (graphicId: string, newPosition: { x: number; y: number }) => void;
+    onResizeGraphic?: (graphicId: string, newSize: { width: number; height: number }) => void;
+    onDeleteGraphic?: (graphicId: string) => void;
   } = {
     content,
     config,
@@ -139,11 +171,16 @@ const EditableTrifoldTemplate: React.FC<EditableTrifoldTemplateProps> = ({
     fieldOrder,
     onFieldOrderChange,
     imageFrame,
+    graphics,
+    onAddGraphic,
+    onMoveGraphic,
+    onResizeGraphic,
+    onDeleteGraphic,
   };
 
   // Render editable layout based on template
   let editableLayout: React.ReactElement;
-  
+
   switch (template) {
     case 'classic':
     case 'elegant':

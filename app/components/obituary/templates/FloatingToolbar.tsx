@@ -366,9 +366,9 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
     return () => { cancelled = true; };
   }, [activePanel]);
 
-  // Fetch graphics when images panel is opened for custom templates
+  // Fetch graphics when images panel is opened for both custom AND predefined templates
   useEffect(() => {
-    if (activePanel === 'images' && isCustomTemplate(selectedTemplate)) {
+    if (activePanel === 'images') {
       const fetchGraphics = async () => {
         setIsLoadingGraphics(true);
         try {
@@ -974,116 +974,108 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
     </div>
   );
 
-  // Render Images Panel (Behaves differently for Predefined vs Custom templates)
+  // Render Images Panel (Shows both photos and graphics for all templates)
   const renderImagesPanel = () => {
     const isCustom = isCustomTemplate(selectedTemplate);
 
-    // PREDEFINED TEMPLATES: Show the "Old Way" - simple field selection for photos
-    if (!isCustom) {
-      return (
-        <div className="p-4 space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-              <ImageIcon className="w-4 h-4 text-blue-600" />
-              Template Photos
-            </h3>
-          </div>
-          <p className="text-[11px] text-gray-500 leading-tight">
-            Select a specific section below to upload or change its primary photo.
-          </p>
-
-          <div className="space-y-2 mt-4">
-            {PREDEFINED_TEMPLATE_IMAGES.map((img) => (
-              <button
-                key={img.id}
-                onClick={(e) => {
-                  e.preventDefault();
-                  onImageSelect?.(img.id);
-                }}
-                className="w-full flex items-center justify-between p-3 rounded-xl border-2 border-gray-100 bg-white hover:border-blue-400 hover:bg-blue-50/50 transition-all text-left group"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-lg bg-gray-100 flex items-center justify-center text-gray-400 group-hover:bg-blue-100 group-hover:text-blue-500 transition-colors shadow-sm">
-                    <ImageIcon className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <div className="text-xs font-bold text-gray-800 group-hover:text-blue-700">{img.label}</div>
-                    <div className="text-[10px] text-gray-500">{img.description}</div>
-                  </div>
-                </div>
-                <PlusCircle className="w-4 h-4 text-gray-300 group-hover:text-blue-400" />
-              </button>
-            ))}
-          </div>
-
-          <div className="mt-8 pt-4 border-t border-gray-100">
-            <div className="p-4 bg-purple-50 rounded-xl border border-purple-100 flex gap-4">
-              <Sparkles className="w-5 h-5 text-purple-500 shrink-0 mt-0.5" />
-              <div className="space-y-1">
-                <p className="text-[10px] font-bold text-purple-900">Add Doves, Crosses & More</p>
-                <p className="text-[10px] text-purple-800 leading-relaxed">
-                  Decorative graphics require a <strong>Custom Template</strong>. Click the "Custom" tool at the end of the toolbar to switch designs and unlock graphic placement!
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      );
-    }
-
-    // CUSTOM TEMPLATES: Graphics grid with drag-and-drop
     return (
-      <div className="space-y-4 p-4">
-        <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-          <Sparkles className="w-4 h-4 text-purple-600" />
-          Graphics & Symbols
-        </h3>
-        <p className="text-[11px] text-gray-500 leading-tight">
-          Drag and drop graphics onto your template. You can resize and move them after placing.
-        </p>
-        <div className="grid grid-cols-3 gap-3">
-          {isLoadingGraphics ? (
-            <div className="col-span-3 py-8 flex flex-col items-center justify-center text-gray-400">
-              <div className="w-6 h-6 border-2 border-gray-200 border-t-purple-500 rounded-full animate-spin mb-2" />
-              <span className="text-xs">Loading graphics...</span>
+      <div className="p-4 space-y-4">
+        {/* Photos Section - Only for predefined templates */}
+        {!isCustom && (
+          <>
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
+                <ImageIcon className="w-4 h-4 text-blue-600" />
+                Template Photos
+              </h3>
             </div>
-          ) : graphicsList.length === 0 ? (
-            <div className="col-span-3 py-8 text-center bg-gray-50 rounded-lg border border-dashed border-gray-200">
-              <Sparkles className="w-6 h-6 text-gray-300 mx-auto mb-2" />
-              <p className="text-xs text-gray-500 font-medium">No graphics found</p>
-              <p className="text-[10px] text-gray-400">Upload graphics in Admin &gt; Templates</p>
+            <p className="text-[11px] text-gray-500 leading-tight">
+              Select a specific section below to upload or change its primary photo.
+            </p>
+
+            <div className="space-y-2 mt-4">
+              {PREDEFINED_TEMPLATE_IMAGES.map((img) => (
+                <button
+                  key={img.id}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onImageSelect?.(img.id);
+                  }}
+                  className="w-full flex items-center justify-between p-3 rounded-xl border-2 border-gray-100 bg-white hover:border-blue-400 hover:bg-blue-50/50 transition-all text-left group"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-lg bg-gray-100 flex items-center justify-center text-gray-400 group-hover:bg-blue-100 group-hover:text-blue-500 transition-colors shadow-sm">
+                      <ImageIcon className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <div className="text-xs font-bold text-gray-800 group-hover:text-blue-700">{img.label}</div>
+                      <div className="text-[10px] text-gray-500">{img.description}</div>
+                    </div>
+                  </div>
+                  <PlusCircle className="w-4 h-4 text-gray-300 group-hover:text-blue-400" />
+                </button>
+              ))}
             </div>
-          ) : (
-            graphicsList.map((graphic) => (
-              <div
-                key={graphic.path}
-                draggable
-                onDragStart={(e) => {
-                  // Store graphic data in dataTransfer for use when dropped
-                  e.dataTransfer.setData('application/json', JSON.stringify(graphic));
-                  e.dataTransfer.effectAllowed = 'copy';
-                }}
-                className="flex flex-col items-center p-2 bg-white border border-gray-200 rounded-lg hover:border-purple-500 hover:shadow-md hover:scale-105 transition-all group relative aspect-square justify-center cursor-grab active:cursor-grabbing"
-                title={`Drag ${graphic.name} to template`}
-              >
-                <div className="w-full h-full flex items-center justify-center bg-gray-50 rounded-md group-hover:bg-purple-50 transition-colors p-2">
-                  <img
-                    src={graphic.path}
-                    alt={graphic.name}
-                    className="max-w-full max-h-full object-contain pointer-events-none"
-                  />
-                </div>
-                <span className="text-[9px] text-gray-500 mt-1 text-center truncate w-full px-1">
-                  {graphic.name}
-                </span>
-              </div>
-            ))
-          )}
-        </div>
-        <div className="mt-4 p-3 bg-purple-50 rounded-lg border border-purple-100">
-          <p className="text-[10px] text-purple-700 leading-relaxed">
-            💡 <strong>Tip:</strong> Drag any graphic and drop it anywhere on your template. It will be added to the nearest panel.
+
+            {/* Divider */}
+            <div className="mt-6 pt-4 border-t border-gray-200"></div>
+          </>
+        )}
+
+        {/* Graphics Section - For ALL templates (both predefined and custom) */}
+        <div className="space-y-3">
+          <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
+            <Sparkles className="w-4 h-4 text-purple-600" />
+            Graphics & Symbols
+          </h3>
+          <p className="text-[11px] text-gray-500 leading-tight">
+            Drag and drop graphics onto your template. You can resize and move them after placing.
           </p>
+
+          <div className="grid grid-cols-3 gap-3">
+            {isLoadingGraphics ? (
+              <div className="col-span-3 py-8 flex flex-col items-center justify-center text-gray-400">
+                <div className="w-6 h-6 border-2 border-gray-200 border-t-purple-500 rounded-full animate-spin mb-2" />
+                <span className="text-xs">Loading graphics...</span>
+              </div>
+            ) : graphicsList.length === 0 ? (
+              <div className="col-span-3 py-8 text-center bg-gray-50 rounded-lg border border-dashed border-gray-200">
+                <Sparkles className="w-6 h-6 text-gray-300 mx-auto mb-2" />
+                <p className="text-xs text-gray-500 font-medium">No graphics found</p>
+                <p className="text-[10px] text-gray-400">Upload graphics in Admin &gt; Templates</p>
+              </div>
+            ) : (
+              graphicsList.map((graphic) => (
+                <div
+                  key={graphic.path}
+                  draggable
+                  onDragStart={(e) => {
+                    // Store graphic data in dataTransfer for use when dropped
+                    e.dataTransfer.setData('application/json', JSON.stringify(graphic));
+                    e.dataTransfer.effectAllowed = 'copy';
+                  }}
+                  className="flex flex-col items-center p-2 bg-white border border-gray-200 rounded-lg hover:border-purple-500 hover:shadow-md hover:scale-105 transition-all group relative aspect-square justify-center cursor-grab active:cursor-grabbing"
+                  title={`Drag ${graphic.name} to template`}
+                >
+                  <div className="w-full h-full flex items-center justify-center bg-gray-50 rounded-md group-hover:bg-purple-50 transition-colors p-2">
+                    <img
+                      src={graphic.path}
+                      alt={graphic.name}
+                      className="max-w-full max-h-full object-contain pointer-events-none"
+                    />
+                  </div>
+                  <span className="text-[9px] text-gray-500 mt-1 text-center truncate w-full px-1">
+                    {graphic.name}
+                  </span>
+                </div>
+              ))
+            )}
+          </div>
+          <div className="mt-4 p-3 bg-purple-50 rounded-lg border border-purple-100">
+            <p className="text-[10px] text-purple-700 leading-relaxed">
+              💡 <strong>Tip:</strong> Drag any graphic and drop it anywhere on your template. It will be added to the nearest panel.
+            </p>
+          </div>
         </div>
       </div>
     );

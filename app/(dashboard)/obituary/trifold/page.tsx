@@ -94,6 +94,7 @@ interface TrifoldData {
         size: { width: number; height: number };
         page: 'page1' | 'page2';
         rotation?: number;
+        templateId?: string;
     }>;
 }
 
@@ -1470,31 +1471,37 @@ const TrifoldObituaryPage = () => {
         }));
     };
 
-    const handleAddGraphic = useCallback((graphic: GraphicAsset, location: { page: 'outside' | 'inside', section: 'left' | 'center' | 'right' }) => {
+    const handleAddGraphic = useCallback((graphic: GraphicAsset, dropData?: { x: number; y: number; page: 'page1' | 'page2' } | { page: 'outside' | 'inside', section: 'left' | 'center' | 'right' }) => {
         if (isCustomTemplate(selectedTemplate) && customTemplateData) {
             // Custom Template Logic: Add as an element to the specific panel
             setCustomTemplateData((prev: any) => {
                 if (!prev) return prev;
                 const newData = JSON.parse(JSON.stringify(prev));
 
-                // Map location to panel keys (Standard Trifold Mapping)
+                // Check if dropData has coordinates (new drag-and-drop) or location (old method)
                 let targetPanelKey = '';
 
-                if (location.page === 'outside') {
-                    if (location.section === 'right') targetPanelKey = 'frontCover';       // Front
-                    else if (location.section === 'center') targetPanelKey = 'backCover';  // Back
-                    else targetPanelKey = 'poemScripture';                                 // Flap (Left)
-                } else {
-                    if (location.section === 'center') targetPanelKey = 'obituary';                  // Center
-                    else if (location.section === 'right') targetPanelKey = 'familyAcknowledgments'; // Right
-                    else targetPanelKey = 'orderOfService';                                          // Left
+                if (dropData && 'x' in dropData) {
+                    // New drag-and-drop with coordinates - determine panel from position
+                    // For now, default to frontCover, but this could be enhanced
+                    targetPanelKey = 'frontCover';
+                } else if (dropData && 'section' in dropData) {
+                    // Old location-based method
+                    const location = dropData;
+                    if (location.page === 'outside') {
+                        if (location.section === 'right') targetPanelKey = 'frontCover';       // Front
+                        else if (location.section === 'center') targetPanelKey = 'backCover';  // Back
+                        else targetPanelKey = 'poemScripture';                                 // Flap (Left)
+                    } else {
+                        if (location.section === 'center') targetPanelKey = 'obituary';                  // Center
+                        else if (location.section === 'right') targetPanelKey = 'familyAcknowledgments'; // Right
+                        else targetPanelKey = 'orderOfService';                                          // Left
+                    }
                 }
 
                 // Fallback: If mapped panel doesn't exist, default to main panels
                 if (!newData.panels[targetPanelKey]) {
-                    if (location.page === 'outside') targetPanelKey = 'frontCover';
-                    else targetPanelKey = 'obituary';
-
+                    targetPanelKey = 'frontCover';
                     // If defaults don't exist, use first available
                     if (!newData.panels[targetPanelKey]) {
                         targetPanelKey = Object.keys(newData.panels)[0];
@@ -1506,7 +1513,7 @@ const TrifoldObituaryPage = () => {
                     type: 'image',
                     label: graphic.name,
                     content: graphic.path,
-                    position: { x: 50, y: 50, z: 10 }, // Center of the panel
+                    position: dropData && 'x' in dropData ? { x: dropData.x, y: dropData.y, z: 10 } : { x: 50, y: 50, z: 10 },
                     size: { width: 100, height: 100 },
                     styles: {
                         borderRadius: '0px',
@@ -1524,15 +1531,27 @@ const TrifoldObituaryPage = () => {
                 }
                 return newData;
             });
-            toast.success(`${graphic.name} added to ${location.page === 'outside' ? 'Outside' : 'Inside'} ${location.section}`);
+            toast.success(`${graphic.name} added to template`);
         } else {
-            // Predefined Template Logic (Store in TrifoldData with position)
-
-            // Calculate X position based on section (assuming 3 panels per page)
+            // Predefined Template Logic: Store in TrifoldData.graphics with position
             let xPos = 50;
-            if (location.section === 'left') xPos = 16.5;
-            else if (location.section === 'right') xPos = 83.5;
-            // center stays 50
+            let yPos = 50;
+            let page: 'page1' | 'page2' = 'page1';
+
+            if (dropData) {
+                if ('x' in dropData) {
+                    // New drag-and-drop with coordinates
+                    xPos = dropData.x;
+                    yPos = dropData.y;
+                    page = dropData.page;
+                } else if ('section' in dropData) {
+                    // Old location-based method (fallback)
+                    const location = dropData;
+                    if (location.section === 'left') xPos = 16.5;
+                    else if (location.section === 'right') xPos = 83.5;
+                    page = location.page === 'inside' ? 'page2' : 'page1';
+                }
+            }
 
             setTrifoldData((prev) => ({
                 ...prev,
@@ -1542,15 +1561,45 @@ const TrifoldObituaryPage = () => {
                         id: `g-${Date.now()}`,
                         name: graphic.name,
                         url: graphic.path,
-                        position: { x: xPos, y: 50 },
+                        position: { x: xPos, y: yPos },
                         size: { width: 100, height: 100 },
-                        page: location.page === 'inside' ? 'page2' : 'page1'
+                        page: page,
+                        templateId: selectedTemplate
                     }
                 ]
             }));
-            toast.success(`${graphic.name} added to ${location.page === 'outside' ? 'Outside' : 'Inside'} ${location.section}`);
+            toast.success(`${graphic.name} added to template`);
         }
     }, [selectedTemplate, customTemplateData]);
+
+    // Handler for moving graphics in predefined templates
+    const handleMoveGraphic = useCallback((graphicId: string, newPosition: { x: number; y: number }) => {
+        setTrifoldData((prev) => ({
+            ...prev,
+            graphics: (prev.graphics || []).map(g =>
+                g.id === graphicId ? { ...g, position: newPosition } : g
+            )
+        }));
+    }, []);
+
+    // Handler for resizing graphics in predefined templates
+    const handleResizeGraphic = useCallback((graphicId: string, newSize: { width: number; height: number }) => {
+        setTrifoldData((prev) => ({
+            ...prev,
+            graphics: (prev.graphics || []).map(g =>
+                g.id === graphicId ? { ...g, size: newSize } : g
+            )
+        }));
+    }, []);
+
+    // Handler for deleting graphics in predefined templates
+    const handleDeleteGraphic = useCallback((graphicId: string) => {
+        setTrifoldData((prev) => ({
+            ...prev,
+            graphics: (prev.graphics || []).filter(g => g.id !== graphicId)
+        }));
+        toast.success('Graphic removed');
+    }, []);
 
     const handlePallbearerChange = (index: number, value: string) => {
         setTrifoldData((prevData) => {
@@ -1989,6 +2038,11 @@ const TrifoldObituaryPage = () => {
                                                     }}
                                                     formatting={formatting}
                                                     showPage={previewView}
+                                                    graphics={trifoldData.graphics?.filter(g => !g.templateId || g.templateId === selectedTemplate)}
+                                                    onAddGraphic={handleAddGraphic}
+                                                    onMoveGraphic={handleMoveGraphic}
+                                                    onResizeGraphic={handleResizeGraphic}
+                                                    onDeleteGraphic={handleDeleteGraphic}
                                                 />
                                             )}
                                         </div>

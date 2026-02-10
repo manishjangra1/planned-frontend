@@ -32,6 +32,20 @@ interface EditableClassicLayoutProps extends TrifoldLayoutProps {
   readOnly?: boolean;
   fieldOrder?: FieldOrder;
   onFieldOrderChange?: (page: 'page1' | 'page2', section: 'section1' | 'section2' | 'section3', newOrder: string[]) => void;
+  // Graphics support
+  graphics?: Array<{
+    id: string;
+    name: string;
+    url: string;
+    position: { x: number; y: number };
+    size: { width: number; height: number };
+    page: 'page1' | 'page2';
+    rotation?: number;
+  }>;
+  onAddGraphic?: (graphic: any, dropData?: { x: number; y: number; page: 'page1' | 'page2' }) => void;
+  onMoveGraphic?: (graphicId: string, newPosition: { x: number; y: number }) => void;
+  onResizeGraphic?: (graphicId: string, newSize: { width: number; height: number }) => void;
+  onDeleteGraphic?: (graphicId: string) => void;
 }
 
 /** Helper to parse dimension value (e.g., '2.5in', '150px') to number */
@@ -101,6 +115,201 @@ function getImageFrameStyle(frame: ImageFrameType = 'rectangle', baseStyle?: Rea
   }
 }
 
+// Free Drag Graphic Component for Predefined Templates
+const FreeDragGraphic = ({
+  graphic,
+  isSelected,
+  onSelect,
+  onMove,
+  onResize,
+  onDelete,
+  readOnly
+}: {
+  graphic: { id: string; url: string; name: string; position: { x: number; y: number }; size: { width: number; height: number }; rotation?: number };
+  isSelected: boolean;
+  onSelect: (e: React.MouseEvent) => void;
+  onMove: (id: string, pos: { x: number; y: number }) => void;
+  onResize: (id: string, size: { width: number; height: number }) => void;
+  onDelete: (id: string) => void;
+  readOnly?: boolean;
+}) => {
+  const resizeMoveRef = React.useRef<((e: PointerEvent) => void) | null>(null);
+  const resizeUpRef = React.useRef<(() => void) | null>(null);
+  const dragMoveRef = React.useRef<((e: PointerEvent) => void) | null>(null);
+  const dragUpRef = React.useRef<(() => void) | null>(null);
+
+  // Cleanup listeners
+  React.useEffect(() => {
+    return () => {
+      if (resizeMoveRef.current) window.removeEventListener('pointermove', resizeMoveRef.current);
+      if (resizeUpRef.current) window.removeEventListener('pointerup', resizeUpRef.current);
+      if (dragMoveRef.current) window.removeEventListener('pointermove', dragMoveRef.current);
+      if (dragUpRef.current) window.removeEventListener('pointerup', dragUpRef.current);
+    };
+  }, []);
+
+  const handlePointerDown = (e: React.PointerEvent) => {
+    if (readOnly) return;
+    e.stopPropagation(); // Prevent ensuring parent click
+    e.preventDefault(); // Prevent text selection
+    onSelect(e);
+
+    const startX = e.clientX;
+    const startY = e.clientY;
+    const startLeft = graphic.position.x;
+    const startTop = graphic.position.y;
+
+    // Calculate scale to handle zoom
+    const target = e.currentTarget as HTMLElement;
+    const parentRect = target.parentElement?.getBoundingClientRect();
+    // Default width is 1098px (3 panels * 366). If parentRect is different, we are zoomed.
+    const scale = parentRect ? parentRect.width / 1098 : 1;
+
+    const handleMouseMove = (moveEvent: PointerEvent) => {
+      moveEvent.preventDefault();
+      const deltaX = (moveEvent.clientX - startX) / scale;
+      const deltaY = (moveEvent.clientY - startY) / scale;
+
+      onMove(graphic.id, {
+        x: startLeft + deltaX,
+        y: startTop + deltaY
+      });
+    };
+
+    const handleMouseUp = () => {
+      window.removeEventListener('pointermove', handleMouseMove);
+      window.removeEventListener('pointerup', handleMouseUp);
+      dragMoveRef.current = null;
+      dragUpRef.current = null;
+    };
+
+    dragMoveRef.current = handleMouseMove;
+    dragUpRef.current = handleMouseUp;
+    window.addEventListener('pointermove', handleMouseMove);
+    window.addEventListener('pointerup', handleMouseUp);
+  };
+
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        left: `${graphic.position.x}px`,
+        top: `${graphic.position.y}px`,
+        width: `${graphic.size.width}px`,
+        height: `${graphic.size.height}px`,
+        transform: graphic.rotation ? `rotate(${graphic.rotation}deg)` : 'none',
+        cursor: readOnly ? 'default' : 'move',
+        zIndex: isSelected ? 100 : 10,
+        touchAction: 'none'
+      }}
+      onPointerDown={handlePointerDown}
+      onClick={(e) => e.stopPropagation()}
+      className={`group ${isSelected ? 'ring-2 ring-purple-500' : 'hover:ring-1 hover:ring-purple-300'}`}
+    >
+      <img
+        src={graphic.url}
+        alt={graphic.name}
+        style={{ width: '100%', height: '100%', objectFit: 'contain', pointerEvents: 'none' }}
+      />
+
+      {/* Selection Controls */}
+      {isSelected && !readOnly && (
+        <>
+          {/* Delete Button */}
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              onDelete(graphic.id);
+            }}
+            className="absolute -top-3 -right-3 w-6 h-6 bg-red-500 text-white rounded-full flex items-center justify-center shadow-md hover:bg-red-600 transition-colors z-50"
+            title="Remove graphic"
+          >
+            <X className="w-3 h-3" />
+          </button>
+
+          {/* Resize Handles */}
+          {['nw', 'ne', 'sw', 'se'].map((handle) => (
+            <div
+              key={handle}
+              className={`absolute w-3 h-3 bg-white border border-purple-500 rounded-full z-10
+                ${handle === 'nw' ? '-top-1.5 -left-1.5 cursor-nwse-resize' : ''}
+                ${handle === 'ne' ? '-top-1.5 -right-1.5 cursor-nesw-resize' : ''}
+                ${handle === 'sw' ? '-bottom-1.5 -left-1.5 cursor-nesw-resize' : ''}
+                ${handle === 'se' ? '-bottom-1.5 -right-1.5 cursor-nwse-resize' : ''}
+              `}
+              onPointerDown={(e) => {
+                e.stopPropagation();
+                e.preventDefault();
+
+                const startX = e.clientX;
+                const startY = e.clientY;
+                const startWidth = graphic.size.width;
+                const startHeight = graphic.size.height;
+                const startLeft = graphic.position.x;
+                const startTop = graphic.position.y;
+
+                const target = e.currentTarget as HTMLElement;
+                const parentRect = target.closest('.trifold-page-container')?.getBoundingClientRect();
+                const scale = parentRect ? parentRect.width / 1098 : 1;
+
+                const handleResizeMove = (moveEvent: PointerEvent) => {
+                  moveEvent.preventDefault();
+                  const deltaX = (moveEvent.clientX - startX) / scale;
+                  const deltaY = (moveEvent.clientY - startY) / scale;
+
+                  let newWidth = startWidth;
+                  let newHeight = startHeight;
+                  let newX = startLeft;
+                  let newY = startTop;
+
+                  if (handle.includes('e')) {
+                    newWidth = Math.max(20, startWidth + deltaX);
+                  }
+                  if (handle.includes('w')) {
+                    const proposedWidth = startWidth - deltaX;
+                    if (proposedWidth >= 20) {
+                      newWidth = proposedWidth;
+                      newX = startLeft + deltaX;
+                    }
+                  }
+
+                  if (handle.includes('s')) {
+                    newHeight = Math.max(20, startHeight + deltaY);
+                  }
+                  if (handle.includes('n')) {
+                    const proposedHeight = startHeight - deltaY;
+                    if (proposedHeight >= 20) {
+                      newHeight = proposedHeight;
+                      newY = startTop + deltaY;
+                    }
+                  }
+
+                  onResize(graphic.id, { width: newWidth, height: newHeight });
+                  if (newX !== startLeft || newY !== startTop) {
+                    onMove(graphic.id, { x: newX, y: newY });
+                  }
+                };
+
+                const handleResizeUp = () => {
+                  window.removeEventListener('pointermove', handleResizeMove);
+                  window.removeEventListener('pointerup', handleResizeUp);
+                  resizeMoveRef.current = null;
+                  resizeUpRef.current = null;
+                };
+
+                resizeMoveRef.current = handleResizeMove;
+                resizeUpRef.current = handleResizeUp;
+                window.addEventListener('pointermove', handleResizeMove);
+                window.addEventListener('pointerup', handleResizeUp);
+              }}
+            />
+          ))}
+        </>
+      )}
+    </div>
+  );
+};
+
 const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
   content,
   config,
@@ -120,6 +329,11 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
   readOnly = false,
   fieldOrder,
   onFieldOrderChange,
+  graphics,
+  onAddGraphic,
+  onMoveGraphic,
+  onResizeGraphic,
+  onDeleteGraphic
 }) => {
   // Helper to get frame style for an image with its base style
   // This applies the selected imageFrame to all photo images (not graphics)
@@ -148,6 +362,50 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
       coordinateGetter: sortableKeyboardCoordinates,
     })
   );
+
+  // Graphic selection state
+  const [selectedGraphicId, setSelectedGraphicId] = React.useState<string | null>(null);
+
+  // Clear selection when clicking elsewhere (if not handled by graphic itself)
+  React.useEffect(() => {
+    const handleClickOutside = () => setSelectedGraphicId(null);
+    window.addEventListener('click', handleClickOutside);
+    return () => window.removeEventListener('click', handleClickOutside);
+  }, []);
+
+  const handleGraphicDrop = (e: React.DragEvent, page: 'page1' | 'page2') => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!onAddGraphic) return;
+
+    try {
+      const dataStr = e.dataTransfer.getData('application/json');
+      if (!dataStr) return;
+
+      const graphicData = JSON.parse(dataStr);
+      const pageRect = e.currentTarget.getBoundingClientRect();
+
+      // Calculate scale factor to handle responsive resizing
+      const scale = pageRect.width / TOTAL_WIDTH;
+
+      // Calculate position relative to page, adjusted for scale
+      let x = (e.clientX - pageRect.left) / scale;
+      let y = (e.clientY - pageRect.top) / scale;
+
+      // Center the graphic on cursor (assuming ~100px size)
+      x = Math.max(0, x - 50);
+      y = Math.max(0, y - 50);
+
+      onAddGraphic(graphicData, { x, y, page });
+    } catch (err) {
+      console.error('Drop failed', err);
+    }
+  };
+
+  const handleGraphicDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+  };
 
   // Handle drag end event
   const handleDragEnd = (event: DragEndEvent, page: 'page1' | 'page2', section: 'section1' | 'section2' | 'section3', allFieldNames: string[]) => {
@@ -413,6 +671,8 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
     <>
       {/* OUTSIDE PANELS - always rendered for PDF capture; hidden off-screen when not active on mobile */}
       <div
+        onDrop={(e) => handleGraphicDrop(e, 'page1')}
+        onDragOver={handleGraphicDragOver}
         className="print-container trifold-outside-panel trifold-responsive mx-auto mb-8 trifold-page-container"
         style={{
           backgroundColor: config?.colorScheme?.background || '#ffffff',
@@ -1430,11 +1690,25 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
               return renderDraggableSection('page1', 'section3', section3Fields);
             })()}
           </div>
+          {graphics?.filter(g => g.page === 'page1').map(g => (
+            <FreeDragGraphic
+              key={g.id}
+              graphic={g}
+              isSelected={selectedGraphicId === g.id}
+              onSelect={() => setSelectedGraphicId(g.id)}
+              onMove={onMoveGraphic || (() => { })}
+              onResize={onResizeGraphic || (() => { })}
+              onDelete={onDeleteGraphic || (() => { })}
+              readOnly={readOnly}
+            />
+          ))}
         </div>
-      </div>
+      </div >
 
       {/* INSIDE PANELS - always rendered for PDF capture; hidden off-screen when not active on mobile */}
-      <div
+      < div
+        onDrop={(e) => handleGraphicDrop(e, 'page2')}
+        onDragOver={handleGraphicDragOver}
         className="print-container trifold-inside-panel trifold-responsive mx-auto shadow-xl trifold-page-container"
         style={{
           backgroundColor: config?.colorScheme?.background || '#ffffff',
@@ -1956,6 +2230,18 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
             )}
           </div>
         </div>
+        {graphics?.filter(g => g.page === 'page2').map(g => (
+          <FreeDragGraphic
+            key={g.id}
+            graphic={g}
+            isSelected={selectedGraphicId === g.id}
+            onSelect={() => setSelectedGraphicId(g.id)}
+            onMove={onMoveGraphic || (() => { })}
+            onResize={onResizeGraphic || (() => { })}
+            onDelete={onDeleteGraphic || (() => { })}
+            readOnly={readOnly}
+          />
+        ))}
       </div>
     </>
   );

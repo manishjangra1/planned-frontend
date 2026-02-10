@@ -97,15 +97,11 @@ const BookletFloatingToolbar: React.FC<BookletFloatingToolbarProps> = ({
     // For booklets, we want a SHARED library of graphics.
     // If we filter by templateId, graphics uploaded to Template A won't show in Template B or User Side.
     // So for booklets, we fetch ALL graphics of type 'booklet'.
-    // For Trifolds (which use strict scoping), we keep using templateId.
-
-    // Strictly fetch graphics scoped to the current template ID
-    if (!templateId) return;
 
     setIsLoadingGraphics(true);
     try {
+      // Fetch ALL graphics, not filtered by template
       const response = await appServiceInstance.getAllTemplateGraphics({
-        templateId,
         templateType
       });
       if (response?.status === 200 && response.data?.data?.graphics) {

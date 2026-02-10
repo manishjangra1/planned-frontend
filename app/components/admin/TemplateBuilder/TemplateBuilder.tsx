@@ -192,8 +192,8 @@ const TemplateBuilderContent: React.FC = () => {
   const fetchGraphics = async () => {
     setIsLoadingGraphics(true);
     try {
+      // Fetch ALL graphics, not filtered by template
       const response = await appServiceInstance.getAllTemplateGraphics({
-        templateId,
         templateType
       });
       if (response?.status === 200 && response.data?.data?.graphics) {

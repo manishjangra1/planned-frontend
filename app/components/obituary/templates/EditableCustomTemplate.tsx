@@ -26,12 +26,12 @@ interface TrifoldContent {
 /**
  * A specialized component to handle contentEditable without cursor jumping
  */
-const EditableTextField = ({ 
-  value, 
-  onChange, 
-  onFocus, 
-  onBlur, 
-  style, 
+const EditableTextField = ({
+  value,
+  onChange,
+  onFocus,
+  onBlur,
+  style,
   className,
   readOnly,
   suppressContentEditableWarning = true,
@@ -48,7 +48,7 @@ const EditableTextField = ({
   placeholder?: string;
 }) => {
   const contentRef = React.useRef<HTMLDivElement>(null);
-  
+
   // Update the DOM only if the prop value is different from the current DOM content
   // This is the key to preventing cursor jumps
   React.useEffect(() => {
@@ -155,7 +155,7 @@ const mapElementToContentPath = (element: TemplateElement, panelKey: string): st
 
   const label = element.label?.toLowerCase() || '';
   const elementContent = element.content?.toLowerCase() || '';
-  
+
   // Skip heuristic mapping for elements that look like static titles/headers
   const isStaticLabel = label.includes('title') || label.includes('header') || label.includes('heading') || label.includes('label');
 
@@ -166,7 +166,7 @@ const mapElementToContentPath = (element: TemplateElement, panelKey: string): st
     if (label.includes('reception')) return 'page1.section1.receptionDetails';
     if (label.includes('final message') || (label.includes('message') && !label.includes('title'))) return 'page1.section1.finalMessage';
   }
-  
+
   if (panelKey === 'orderOfService') {
     if (label.includes('heading') && (label.includes('order') || label.includes('service'))) return 'page1.section2.heading';
     if (!isStaticLabel && label === 'date') return 'page1.section2.date';
@@ -177,7 +177,7 @@ const mapElementToContentPath = (element: TemplateElement, panelKey: string): st
     if (label.includes('preceded')) return 'page1.section2.precededBy';
     if (label.includes('acknowledgment') || label.includes('acknowledgement')) return 'page1.section2.acknowledgement';
   }
-  
+
   if (panelKey === 'frontCover') {
     if (!isStaticLabel && (label === 'name' || label === 'full name' || elementContent === '[full name]')) return 'page1.section3.name';
     if (!isStaticLabel && (label.includes('birth') || label.includes('born') || elementContent.includes('[date of birth]'))) return 'page1.section3.DOB';
@@ -185,23 +185,23 @@ const mapElementToContentPath = (element: TemplateElement, panelKey: string): st
     if (label.includes('bible verse') || elementContent.includes('verse')) return 'page1.section3.bibleVerse';
     if (label.includes('bible reference') || elementContent.includes('reference')) return 'page1.section3.bibleVerseReference';
   }
-  
+
   if (panelKey === 'obituary') {
     if (!isStaticLabel && (label === 'obituary heading' || (label === 'heading' && panelKey === 'obituary'))) return 'page2.section1.heading';
     if (label.includes('obituary text') || label.includes('obituary description') || (label === 'description' && panelKey === 'obituary')) return 'page2.section1.description';
   }
-  
+
   if (panelKey === 'familyAcknowledgments') {
     if (!isStaticLabel && (label.includes('acknowledgment heading') || (label === 'heading' && panelKey === 'familyAcknowledgments'))) return 'page2.section2.heading';
     if (label.includes('acknowledgment text') || (label === 'description' && panelKey === 'familyAcknowledgments')) return 'page2.section2.description';
   }
-  
+
   if (panelKey === 'poemScripture') {
     if (!isStaticLabel && (label.includes('poem title') || (label === 'title' && panelKey === 'poemScripture'))) return 'page2.section3.title';
     if (label.includes('poem content') || label.includes('scripture content')) return 'page2.section3.content';
     if (label.includes('author')) return 'page2.section3.author';
   }
-  
+
   // Fallback: use element ID under a verified section to ensure persistence
   // We use page1.section1 as it is a common stable path in the obituary content structure
   return `page1.section1.customText.${element.id}`;
@@ -217,21 +217,21 @@ const mapElementToImagePath = (element: TemplateElement, panelKey: string): stri
   }
 
   const label = element.label?.toLowerCase() || '';
-  
+
   if (panelKey === 'frontCover') {
     if (label.includes('image') || label.includes('photo')) return 'page1.section3.bgImg';
   }
-  
+
   if (panelKey === 'obituary') {
     if (label.includes('image 1') || label.includes('photo 1') || label.includes('first image')) return 'page2.section1.bgImg1';
     if (label.includes('image 2') || label.includes('photo 2') || label.includes('second image')) return 'page2.section1.bgImg2';
     if (label.includes('image') || label.includes('photo')) return 'page2.section1.bgImg1';
   }
-  
+
   if (panelKey === 'familyAcknowledgments') {
     if (label.includes('image') || label.includes('photo')) return 'page2.section2.bgImg';
   }
-  
+
   // Fallback: use element ID under a verified section to ensure persistence
   return `page1.section1.customImages.${element.id}`;
 };
@@ -242,14 +242,14 @@ const mapElementToImagePath = (element: TemplateElement, panelKey: string): stri
 const getElementContent = (element: TemplateElement, content: TrifoldContent, panelKey: string): string => {
   const contentPath = mapElementToContentPath(element, panelKey);
   if (!contentPath) return element.content || '';
-  
+
   const pathParts = contentPath.split('.');
   let value: any = content;
   for (const part of pathParts) {
     value = value?.[part];
     if (value === undefined) break;
   }
-  
+
   return value !== undefined && value !== null ? String(value) : '';
 };
 
@@ -258,7 +258,7 @@ const getElementContent = (element: TemplateElement, content: TrifoldContent, pa
  */
 const getElementImageUrl = (element: TemplateElement, content: TrifoldContent, panelKey: string): string | null => {
   const imagePath = mapElementToImagePath(element, panelKey);
-  
+
   if (imagePath) {
     const pathParts = imagePath.split('.');
     let value: any = content;
@@ -266,15 +266,15 @@ const getElementImageUrl = (element: TemplateElement, content: TrifoldContent, p
       value = value?.[part];
       if (value === undefined) break;
     }
-    
+
     if (value !== undefined && value !== null) return value;
   }
-  
+
   // 2. If no saved data, check if element has fixed content (like a graphic)
   if (element.content && (element.content.startsWith('/') || element.content.startsWith('http') || element.content.startsWith('data:'))) {
     return element.content;
   }
-  
+
   return null;
 };
 
@@ -356,7 +356,7 @@ const DraggableElement = ({
       className={`group ${!isEditing && !props.readOnly ? 'hover:ring-2 hover:ring-blue-400/50 hover:ring-offset-1 rounded-sm' : ''} ${isDragging ? 'opacity-70 ring-2 ring-blue-500 shadow-2xl' : ''}`}
     >
       {renderEditableElement(element, content, panelKey, template, props)}
-      
+
       {/* Resize Handles - Only when editing/focused */}
       {!props.readOnly && isEditing && (
         <>
@@ -372,7 +372,7 @@ const DraggableElement = ({
               onPointerDown={(e) => {
                 e.stopPropagation(); // Prevent drag start
                 e.preventDefault();
-                
+
                 const startX = e.clientX;
                 const startY = e.clientY;
                 const startWidth = element.position?.width || 100;
@@ -385,7 +385,7 @@ const DraggableElement = ({
                 const parentRect = target.parentElement?.getBoundingClientRect();
                 // Scale is rendered width / logic width
                 const scale = parentRect ? parentRect.width / startWidth : 1;
-                
+
                 // Remove any previously active resize listeners
                 if (resizeMoveRef.current) {
                   window.removeEventListener('pointermove', resizeMoveRef.current);
@@ -406,7 +406,7 @@ const DraggableElement = ({
 
                   // Width & X logic
                   if (handle.includes('e')) {
-                     newWidth = Math.max(20, startWidth + deltaX);
+                    newWidth = Math.max(20, startWidth + deltaX);
                   }
                   if (handle.includes('w')) {
                     const maxDelta = startWidth - 20;
@@ -545,22 +545,22 @@ const EditableImageElement = ({
           }}
         >
           {imageUrl.startsWith('/') || imageUrl.startsWith('http') || imageUrl.startsWith('data:') ? (
-             <Image
-               src={imageUrl}
-               alt={element.label || 'Image'}
-               fill
-               className={`transition-transform ${isGraphic ? 'object-contain' : 'object-cover group-hover:scale-105'}`}
-               style={{
-                 maskImage: elementStyles.maskImage,
-                 WebkitMaskImage: elementStyles.WebkitMaskImage,
-                 maskSize: elementStyles.maskSize,
-                 WebkitMaskSize: elementStyles.WebkitMaskSize,
-                 maskRepeat: elementStyles.maskRepeat,
-                 WebkitMaskRepeat: elementStyles.WebkitMaskRepeat,
-                 maskPosition: elementStyles.maskPosition,
-                 WebkitMaskPosition: elementStyles.WebkitMaskPosition,
-               }}
-             />
+            <Image
+              src={imageUrl}
+              alt={element.label || 'Image'}
+              fill
+              className={`transition-transform ${isGraphic ? 'object-contain' : 'object-cover group-hover:scale-105'}`}
+              style={{
+                maskImage: elementStyles.maskImage,
+                WebkitMaskImage: elementStyles.WebkitMaskImage,
+                maskSize: elementStyles.maskSize,
+                WebkitMaskSize: elementStyles.WebkitMaskSize,
+                maskRepeat: elementStyles.maskRepeat,
+                WebkitMaskRepeat: elementStyles.WebkitMaskRepeat,
+                maskPosition: elementStyles.maskPosition,
+                WebkitMaskPosition: elementStyles.WebkitMaskPosition,
+              }}
+            />
           ) : null}
           {!props.readOnly && !isGraphic && (
             <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex flex-col items-center justify-center opacity-0 group-hover:opacity-100">
@@ -767,7 +767,7 @@ const renderEditableElement = (
           }}
           className={`w-full h-full transition-all ${isFocused ? 'ring-2 ring-blue-500' : 'hover:ring-1 hover:ring-blue-300'}`}
         />
-        
+
         {/* Delete button on hover or focus */}
         {!props.readOnly && props.onDeleteElement && (
           <button
@@ -793,8 +793,8 @@ const renderEditableElement = (
         key={element.id}
         className="group relative h-full w-full flex items-center"
         onClick={(e) => {
-            e.stopPropagation();
-            props.onFieldFocus?.(fieldPath);
+          e.stopPropagation();
+          props.onFieldFocus?.(fieldPath);
         }}
       >
         <div
@@ -840,7 +840,7 @@ const renderEditablePanel = (
 ): React.ReactNode => {
   // Normalize panel data structure - handle different possible structures
   const normalizedPanel: PanelConfig = panelData || { id: panelKey, name: panelKey, elements: [] };
-  
+
   // Get elements - try multiple possible paths
   let elements: TemplateElement[] = [];
   if (normalizedPanel.elements && Array.isArray(normalizedPanel.elements)) {
@@ -848,7 +848,7 @@ const renderEditablePanel = (
   } else if ((panelData as any)?.panelData?.elements && Array.isArray((panelData as any).panelData.elements)) {
     elements = (panelData as any).panelData.elements;
   }
-  
+
   // Map panelKey to page/section for fieldOrder
   let page: 'page1' | 'page2';
   let section: 'section1' | 'section2' | 'section3';
@@ -864,10 +864,10 @@ const renderEditablePanel = (
   }
 
   const sectionFieldOrder = props.fieldOrder ? getSectionFieldOrder(props.fieldOrder, page, section) : [];
-  
+
   // Filter out deleted elements first
   const activeElements = elements.filter((el: any) => !el._deleted);
-  
+
   // Sort elements based on fieldOrder
   const sortedElements = [...activeElements];
   if (sectionFieldOrder && sectionFieldOrder.length > 0) {
@@ -880,7 +880,7 @@ const renderEditablePanel = (
       return indexA - indexB;
     });
   }
-  
+
   // Debug logging
   if (sortedElements.length === 0) {
     console.warn(`⚠️ [RENDERER] Panel "${panelKey}" has no elements:`, {
@@ -892,7 +892,7 @@ const renderEditablePanel = (
     });
   } else {
   }
-  
+
   const panelStyle: React.CSSProperties = {
     borderRight: normalizedPanel.styles?.border || (panelKey !== 'frontCover' && panelKey !== 'poemScripture' ? '1px solid rgba(0,0,0,0.1)' : 'none'),
     padding: normalizedPanel.styles?.padding || '0',
@@ -917,6 +917,66 @@ const renderEditablePanel = (
       key={panelKey}
       style={panelStyle}
       className="custom-panel-container"
+      onDragOver={(e) => {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'copy';
+      }}
+      onDrop={(e) => {
+        e.preventDefault();
+        try {
+          const graphicData = e.dataTransfer.getData('application/json');
+          if (!graphicData) return;
+
+          const graphic = JSON.parse(graphicData);
+
+          // Calculate drop position relative to the panel
+          const panelRect = e.currentTarget.getBoundingClientRect();
+          const x = e.clientX - panelRect.left;
+          const y = e.clientY - panelRect.top;
+
+          // Create new graphic element
+          const newElement = {
+            id: `graphic-${Date.now()}`,
+            type: 'image',
+            label: graphic.name,
+            content: graphic.path,
+            position: { x, y, z: 10, width: 100, height: 100 },
+            size: { width: 100, height: 100 },
+            styles: {
+              borderRadius: '0px',
+              backgroundColor: 'transparent',
+              opacity: 1
+            },
+            _deleted: false
+          };
+
+          // Determine which page/section this panel corresponds to
+          let page: 'page1' | 'page2' = 'page1';
+          let section: 'section1' | 'section2' | 'section3' = 'section1';
+
+          switch (panelKey) {
+            case 'backCover': page = 'page1'; section = 'section1'; break;
+            case 'orderOfService': page = 'page1'; section = 'section2'; break;
+            case 'frontCover': page = 'page1'; section = 'section3'; break;
+            case 'obituary': page = 'page2'; section = 'section1'; break;
+            case 'familyAcknowledgments': page = 'page2'; section = 'section2'; break;
+            case 'poemScripture': page = 'page2'; section = 'section3'; break;
+            default: return;
+          }
+
+          // Add the element to the template via parent's handler
+          if (props.onContentChange) {
+            // We need to notify the parent to add this element to the correct panel
+            // This will be handled through a custom event or callback
+            const event = new CustomEvent('addGraphicElement', {
+              detail: { panelKey, element: newElement }
+            });
+            window.dispatchEvent(event);
+          }
+        } catch (error) {
+          console.error('Error handling graphic drop:', error);
+        }
+      }}
     >
       <div className="relative w-full h-full" style={{ padding: normalizedPanel.styles?.padding || '24px' }}>
         {sortedElements && sortedElements.length > 0 ? (
@@ -987,7 +1047,7 @@ const EditableCustomTemplate: React.FC<EditableCustomTemplateProps> = ({
 
   const handleDragEnd = (event: DragEndEvent, panelKey: string) => {
     const { active, over, delta } = event;
-    
+
     // 1. Handle free movement - update X, Y coordinates
     if (onMoveElement) {
       const position = (active.data.current as any)?.position;
@@ -1024,7 +1084,7 @@ const EditableCustomTemplate: React.FC<EditableCustomTemplateProps> = ({
         const newOrder = [...activeOrder];
         newOrder.splice(oldIndex, 1);
         newOrder.splice(newIndex, 0, active.id as string);
-        
+
         onFieldOrderChange(page, section, newOrder);
       }
     }
@@ -1062,40 +1122,40 @@ const EditableCustomTemplate: React.FC<EditableCustomTemplateProps> = ({
   return (
     <div className="flex flex-col items-center gap-12 py-10 w-full overflow-visible z-[1]">
       {/* Page 1: Outside panels (3 upper) - always rendered for PDF capture */}
-        <div className="flex flex-col items-center gap-4" style={!showOutside ? { position: 'absolute', left: '-9999px', pointerEvents: 'none' } : undefined}>
-          <div className="text-xs font-bold text-gray-400 uppercase tracking-[0.2em]">Outside Panels (Back, Middle, Front)</div>
-          <div
-            className="flex shadow-[0_20px_60px_-15px_rgba(0,0,0,0.3)] bg-white overflow-visible trifold-page-container trifold-outside-panel"
-            style={{
-              width: `${PANEL_WIDTH * 3}px`,
-              height: `${PANEL_HEIGHT}px`,
-              minWidth: `${PANEL_WIDTH * 3}px`,
-              transition: 'all 0.3s ease'
-            }}
-          >
-            {renderEditablePanel('backCover', template.panels.backCover, template, content, sharedProps)}
-            {renderEditablePanel('orderOfService', template.panels.orderOfService, template, content, sharedProps)}
-            {renderEditablePanel('frontCover', template.panels.frontCover, template, content, sharedProps)}
-          </div>
+      <div className="flex flex-col items-center gap-4" style={!showOutside ? { position: 'absolute', left: '-9999px', pointerEvents: 'none' } : undefined}>
+        <div className="text-xs font-bold text-gray-400 uppercase tracking-[0.2em]">Outside Panels (Back, Middle, Front)</div>
+        <div
+          className="flex shadow-[0_20px_60px_-15px_rgba(0,0,0,0.3)] bg-white overflow-visible trifold-page-container trifold-outside-panel"
+          style={{
+            width: `${PANEL_WIDTH * 3}px`,
+            height: `${PANEL_HEIGHT}px`,
+            minWidth: `${PANEL_WIDTH * 3}px`,
+            transition: 'all 0.3s ease'
+          }}
+        >
+          {renderEditablePanel('backCover', template.panels.backCover, template, content, sharedProps)}
+          {renderEditablePanel('orderOfService', template.panels.orderOfService, template, content, sharedProps)}
+          {renderEditablePanel('frontCover', template.panels.frontCover, template, content, sharedProps)}
         </div>
+      </div>
 
       {/* Page 2: Inside panels (3 lower) - always rendered for PDF capture */}
-        <div className="flex flex-col items-center gap-4" style={!showInside ? { position: 'absolute', left: '-9999px', pointerEvents: 'none' } : undefined}>
-          <div className="text-xs font-bold text-gray-400 uppercase tracking-[0.2em]">Inside Panels (Left, Center, Right)</div>
-          <div
-            className="flex shadow-[0_20px_60px_-15px_rgba(0,0,0,0.3)] bg-white overflow-visible trifold-page-container trifold-inside-panel"
-            style={{
-              width: `${PANEL_WIDTH * 3}px`,
-              height: `${PANEL_HEIGHT}px`,
-              minWidth: `${PANEL_WIDTH * 3}px`,
-              transition: 'all 0.3s ease'
-            }}
-          >
-            {renderEditablePanel('obituary', template.panels.obituary, template, content, sharedProps)}
-            {renderEditablePanel('familyAcknowledgments', template.panels.familyAcknowledgments, template, content, sharedProps)}
-            {renderEditablePanel('poemScripture', template.panels.poemScripture, template, content, sharedProps)}
-          </div>
+      <div className="flex flex-col items-center gap-4" style={!showInside ? { position: 'absolute', left: '-9999px', pointerEvents: 'none' } : undefined}>
+        <div className="text-xs font-bold text-gray-400 uppercase tracking-[0.2em]">Inside Panels (Left, Center, Right)</div>
+        <div
+          className="flex shadow-[0_20px_60px_-15px_rgba(0,0,0,0.3)] bg-white overflow-visible trifold-page-container trifold-inside-panel"
+          style={{
+            width: `${PANEL_WIDTH * 3}px`,
+            height: `${PANEL_HEIGHT}px`,
+            minWidth: `${PANEL_WIDTH * 3}px`,
+            transition: 'all 0.3s ease'
+          }}
+        >
+          {renderEditablePanel('obituary', template.panels.obituary, template, content, sharedProps)}
+          {renderEditablePanel('familyAcknowledgments', template.panels.familyAcknowledgments, template, content, sharedProps)}
+          {renderEditablePanel('poemScripture', template.panels.poemScripture, template, content, sharedProps)}
         </div>
+      </div>
     </div>
   );
 };

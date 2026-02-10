@@ -27,6 +27,7 @@ import {
   ChevronRight,
   PanelLeftClose,
   PanelLeft,
+  Shapes,
 } from 'lucide-react';
 import { GRAPHIC_ASSETS, GraphicAsset } from '../assets/GraphicAssets';
 import { TrifoldTemplateType, TRIFOLD_TEMPLATES } from './trifoldTemplates';
@@ -84,15 +85,24 @@ interface FloatingToolbarProps {
   mode?: 'floating' | 'sidebar';
 }
 
-// Sidebar tool definitions
-const SIDEBAR_TOOLS = [
-  { id: 'text' as const, panel: 'text' as const, icon: Type, label: 'Text' },
-  { id: 'images' as const, panel: 'images' as const, icon: ImageIcon, label: 'Photos' },
-  { id: 'frames' as const, panel: 'frames' as const, icon: Square, label: 'Frames' },
-  { id: 'colors' as const, panel: 'colors' as const, icon: Palette, label: 'Colors' },
-  { id: 'templates' as const, panel: 'templates' as const, icon: Grid3x3, label: 'Layouts' },
-  { id: 'customTemplates' as const, panel: 'customTemplates' as const, icon: Sparkles, label: 'Custom' },
-];
+// Sidebar tool definitions - function to support conditional labels/icons
+const getSidebarTools = (selectedTemplate: string) => {
+  const isCustom = isCustomTemplate(selectedTemplate);
+
+  return [
+    { id: 'text' as const, panel: 'text' as const, icon: Type, label: 'Text' },
+    {
+      id: 'images' as const,
+      panel: 'images' as const,
+      icon: isCustom ? Shapes : ImageIcon,
+      label: isCustom ? 'Graphics' : 'Photos'
+    },
+    { id: 'frames' as const, panel: 'frames' as const, icon: Square, label: 'Frames' },
+    { id: 'colors' as const, panel: 'colors' as const, icon: Palette, label: 'Colors' },
+    { id: 'templates' as const, panel: 'templates' as const, icon: Grid3x3, label: 'Layouts' },
+    { id: 'customTemplates' as const, panel: 'customTemplates' as const, icon: Sparkles, label: 'Custom' },
+  ];
+};
 
 // Hook for responsive breakpoint
 function useIsMobile(breakpoint = 768) {
@@ -360,13 +370,10 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
   useEffect(() => {
     if (activePanel === 'images' && isCustomTemplate(selectedTemplate)) {
       const fetchGraphics = async () => {
-        const tId = customTemplateData?.id || customTemplateData?._id || (isCustomTemplate(selectedTemplate) ? selectedTemplate : undefined);
-        if (!tId) return;
-
         setIsLoadingGraphics(true);
         try {
+          // Fetch ALL graphics, not filtered by template
           const response = await appServiceInstance.getAllTemplateGraphics({
-            templateId: tId,
             templateType: 'trifold'
           });
           if (response?.status === 200 && response.data?.data?.graphics) {
@@ -1024,129 +1031,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
       );
     }
 
-    // CUSTOM TEMPLATES: Show the new Graphics & Symbols workflow
-    if (selectedGraphicForPlacement) {
-      return (
-        <div className="p-4 space-y-5">
-          {/* Header */}
-          <div className="flex items-center gap-2 pb-2 border-b border-gray-100">
-            <button
-              onClick={() => setSelectedGraphicForPlacement(null)}
-              className="p-1.5 hover:bg-gray-100 rounded-full transition-colors text-gray-500 hover:text-gray-700"
-              title="Back to graphics list"
-            >
-              <ArrowLeft className="w-4 h-4" />
-            </button>
-            <div className="flex items-center gap-3">
-              <img
-                src={selectedGraphicForPlacement.path}
-                alt="Selected"
-                className="w-8 h-8 object-contain bg-gray-50 rounded border border-gray-200 p-1"
-              />
-              <div>
-                <h3 className="text-sm font-semibold text-gray-800">Place Graphic</h3>
-                <p className="text-[10px] text-gray-500">Select a panel below</p>
-              </div>
-            </div>
-          </div>
-
-          <div className="space-y-4">
-            {/* Visual Map: Outside */}
-            <div>
-              <span className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-2 block pl-1">Outside View</span>
-              <div className="flex gap-2 w-full h-24">
-                {/* Outside Left (Flap) */}
-                <button
-                  onClick={() => {
-                    onAddGraphic?.(selectedGraphicForPlacement, { page: 'outside', section: 'left' });
-                    setSelectedGraphicForPlacement(null);
-                  }}
-                  className="flex-1 border-2 border-dashed border-gray-300 rounded-l-lg bg-gray-50 hover:bg-blue-50 hover:border-blue-400 hover:border-solid transition-all group flex flex-col items-center justify-center p-1 relative overflow-hidden"
-                  title="Inside Flap"
-                >
-                  <div className="absolute inset-0 bg-blue-100 opacity-0 group-hover:opacity-20 transition-opacity" />
-                  <span className="text-xs font-semibold text-gray-600 group-hover:text-blue-700">Flap</span>
-                  <span className="text-[9px] text-gray-400 group-hover:text-blue-600">(Left)</span>
-                </button>
-
-                {/* Outside Center (Back Cover) */}
-                <button
-                  onClick={() => {
-                    onAddGraphic?.(selectedGraphicForPlacement, { page: 'outside', section: 'center' });
-                    setSelectedGraphicForPlacement(null);
-                  }}
-                  className="flex-1 border-2 border-gray-200 bg-white hover:bg-blue-50 hover:border-blue-500 hover:shadow-md transition-all group flex flex-col items-center justify-center p-1 z-10"
-                  title="Back Cover"
-                >
-                  <span className="text-xs font-bold text-gray-700 group-hover:text-blue-700">Back</span>
-                  <span className="text-[9px] text-gray-400 group-hover:text-blue-600">Cover</span>
-                </button>
-
-                {/* Outside Right (Front Cover) */}
-                <button
-                  onClick={() => {
-                    onAddGraphic?.(selectedGraphicForPlacement, { page: 'outside', section: 'right' });
-                    setSelectedGraphicForPlacement(null);
-                  }}
-                  className="flex-1 border-2 border-blue-200 bg-blue-50/30 rounded-r-lg hover:bg-blue-100 hover:border-blue-600 hover:shadow-md transition-all group flex flex-col items-center justify-center p-1 relative overflow-hidden"
-                  title="Front Cover"
-                >
-                  <div className="absolute top-0 right-0 p-1">
-                    <span className="flex h-2 w-2 rounded-full bg-blue-500"></span>
-                  </div>
-                  <span className="text-sm font-extrabold text-blue-900 group-hover:scale-110 transition-transform">Front</span>
-                  <span className="text-[10px] text-blue-700">Cover</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Visual Map: Inside */}
-            <div>
-              <span className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-2 block pl-1">Inside View</span>
-              <div className="flex gap-2 w-full h-24">
-                {/* Inside Left */}
-                <button
-                  onClick={() => {
-                    onAddGraphic?.(selectedGraphicForPlacement, { page: 'inside', section: 'left' });
-                    setSelectedGraphicForPlacement(null);
-                  }}
-                  className="flex-1 border-2 border-gray-200 rounded-l-lg bg-white hover:bg-purple-50 hover:border-purple-500 transition-all group flex flex-col items-center justify-center p-1"
-                >
-                  <span className="text-xs font-medium text-gray-600 group-hover:text-purple-700">Left</span>
-                  <span className="text-[9px] text-gray-400 group-hover:text-purple-600">Order</span>
-                </button>
-
-                {/* Inside Center */}
-                <button
-                  onClick={() => {
-                    onAddGraphic?.(selectedGraphicForPlacement, { page: 'inside', section: 'center' });
-                    setSelectedGraphicForPlacement(null);
-                  }}
-                  className="flex-1 border-2 border-gray-200 bg-white hover:bg-purple-50 hover:border-purple-500 transition-all group flex flex-col items-center justify-center p-1"
-                >
-                  <span className="text-xs font-bold text-gray-800 group-hover:text-purple-700">Center</span>
-                  <span className="text-[9px] text-gray-400 group-hover:text-purple-600">Obituary</span>
-                </button>
-
-                {/* Inside Right */}
-                <button
-                  onClick={() => {
-                    onAddGraphic?.(selectedGraphicForPlacement, { page: 'inside', section: 'right' });
-                    setSelectedGraphicForPlacement(null);
-                  }}
-                  className="flex-1 border-2 border-gray-200 rounded-r-lg bg-white hover:bg-purple-50 hover:border-purple-500 transition-all group flex flex-col items-center justify-center p-1"
-                >
-                  <span className="text-xs font-medium text-gray-600 group-hover:text-purple-700">Right</span>
-                  <span className="text-[9px] text-gray-400 group-hover:text-purple-600">Ackn.</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      );
-    }
-
-    // Default view for Custom Templates: Grid of Graphics
+    // CUSTOM TEMPLATES: Graphics grid with drag-and-drop
     return (
       <div className="space-y-4 p-4">
         <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
@@ -1154,7 +1039,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
           Graphics & Symbols
         </h3>
         <p className="text-[11px] text-gray-500 leading-tight">
-          Select a graphic to add it to your obituary. You can resize and move it after placing.
+          Drag and drop graphics onto your template. You can resize and move them after placing.
         </p>
         <div className="grid grid-cols-3 gap-3">
           {isLoadingGraphics ? (
@@ -1170,22 +1055,35 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
             </div>
           ) : (
             graphicsList.map((graphic) => (
-              <button
-                key={graphic.path} // Use path as key since name might be duplicate
-                onClick={() => setSelectedGraphicForPlacement(graphic)}
-                className="flex flex-col items-center p-2 bg-white border border-gray-200 rounded-lg hover:border-purple-500 hover:shadow-md hover:scale-105 transition-all group relative aspect-square justify-center"
-                title={graphic.name}
+              <div
+                key={graphic.path}
+                draggable
+                onDragStart={(e) => {
+                  // Store graphic data in dataTransfer for use when dropped
+                  e.dataTransfer.setData('application/json', JSON.stringify(graphic));
+                  e.dataTransfer.effectAllowed = 'copy';
+                }}
+                className="flex flex-col items-center p-2 bg-white border border-gray-200 rounded-lg hover:border-purple-500 hover:shadow-md hover:scale-105 transition-all group relative aspect-square justify-center cursor-grab active:cursor-grabbing"
+                title={`Drag ${graphic.name} to template`}
               >
                 <div className="w-full h-full flex items-center justify-center bg-gray-50 rounded-md group-hover:bg-purple-50 transition-colors p-2">
                   <img
                     src={graphic.path}
                     alt={graphic.name}
-                    className="max-w-full max-h-full object-contain"
+                    className="max-w-full max-h-full object-contain pointer-events-none"
                   />
                 </div>
-              </button>
+                <span className="text-[9px] text-gray-500 mt-1 text-center truncate w-full px-1">
+                  {graphic.name}
+                </span>
+              </div>
             ))
           )}
+        </div>
+        <div className="mt-4 p-3 bg-purple-50 rounded-lg border border-purple-100">
+          <p className="text-[10px] text-purple-700 leading-relaxed">
+            💡 <strong>Tip:</strong> Drag any graphic and drop it anywhere on your template. It will be added to the nearest panel.
+          </p>
         </div>
       </div>
     );
@@ -1767,7 +1665,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
             <div className="fixed bottom-14 left-0 right-0 z-[9998] bg-white border-t border-stone-200/80 rounded-t-2xl shadow-2xl shadow-stone-300/40 max-h-[60vh] overflow-y-auto">
               <div className="sticky top-0 z-10 flex items-center justify-between px-4 py-2.5 bg-white/95 backdrop-blur-sm border-b border-stone-100">
                 <span className="text-sm font-semibold text-stone-700">
-                  {SIDEBAR_TOOLS.find(t => t.panel === mobilePanel)?.label}
+                  {getSidebarTools(selectedTemplate).find(t => t.panel === mobilePanel)?.label}
                 </span>
                 <button
                   onClick={() => setMobilePanel(null)}
@@ -1788,7 +1686,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
           {/* Fixed bottom tab bar */}
           <div className="fixed bottom-0 left-0 right-0 z-[9999] bg-white/95 backdrop-blur-md border-t border-stone-200/80 shadow-lg shadow-stone-200/50">
             <div className="flex items-center justify-around px-1 py-1.5">
-              {SIDEBAR_TOOLS.map((tool) => {
+              {getSidebarTools(selectedTemplate).map((tool) => {
                 const Icon = tool.icon;
                 const isActive = mobilePanel === tool.panel;
                 return (
@@ -1835,7 +1733,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
         {/* Collapsed: icon strip */}
         {isCollapsed ? (
           <div className="flex flex-col items-center gap-1 py-2">
-            {SIDEBAR_TOOLS.map((tool) => {
+            {getSidebarTools(selectedTemplate).map((tool) => {
               const Icon = tool.icon;
               const isActive = activePanel === tool.panel;
               return (
@@ -1861,7 +1759,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
           <>
             {/* Tab navigation */}
             <div className="flex border-b border-stone-100 shrink-0 overflow-x-auto">
-              {SIDEBAR_TOOLS.map((tool) => {
+              {getSidebarTools(selectedTemplate).map((tool) => {
                 const Icon = tool.icon;
                 const isActive = activePanel === tool.panel;
                 return (
@@ -1932,10 +1830,16 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
               ? 'bg-amber-50 text-amber-700 shadow-sm shadow-amber-100'
               : 'text-stone-500 hover:text-stone-700 hover:bg-stone-50'
               }`}
-            title="Images"
+            title={isCustomTemplate(selectedTemplate) ? "Graphics" : "Images"}
           >
-            <ImageIcon className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
-            <span className="text-[9px] sm:text-[10px] font-medium leading-none">Photos</span>
+            {isCustomTemplate(selectedTemplate) ? (
+              <Shapes className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
+            ) : (
+              <ImageIcon className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
+            )}
+            <span className="text-[9px] sm:text-[10px] font-medium leading-none">
+              {isCustomTemplate(selectedTemplate) ? 'Graphics' : 'Photos'}
+            </span>
           </button>
 
           {/* Frames Button */}

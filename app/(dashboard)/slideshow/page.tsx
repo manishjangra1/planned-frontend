@@ -152,10 +152,10 @@ const SlideshowPage: React.FC = () => {
     setCurrentSlides(prev => {
       const newSlides = [...prev];
       if (newSlides[currentSlide]) {
-         newSlides[currentSlide] = {
-           ...newSlides[currentSlide],
-           frameShape: frameShape 
-         };
+        newSlides[currentSlide] = {
+          ...newSlides[currentSlide],
+          frameShape: frameShape
+        };
       }
       return newSlides;
     });
@@ -181,8 +181,8 @@ const SlideshowPage: React.FC = () => {
       if (newSlides[currentSlide]) {
         const currentGraphics = newSlides[currentSlide].graphics || [];
         newSlides[currentSlide] = {
-           ...newSlides[currentSlide],
-           graphics: [...currentGraphics, newGraphic]
+          ...newSlides[currentSlide],
+          graphics: [...currentGraphics, newGraphic]
         };
       }
       return newSlides;
@@ -196,10 +196,10 @@ const SlideshowPage: React.FC = () => {
     setCurrentSlides(prev => {
       const newSlides = [...prev];
       if (newSlides[currentSlide]) {
-         newSlides[currentSlide] = {
-           ...newSlides[currentSlide],
-           graphics: graphics
-         };
+        newSlides[currentSlide] = {
+          ...newSlides[currentSlide],
+          graphics: graphics
+        };
       }
       return newSlides;
     });
@@ -209,10 +209,10 @@ const SlideshowPage: React.FC = () => {
     setCurrentSlides(prev => {
       const newSlides = [...prev];
       if (newSlides[currentSlide]) {
-         newSlides[currentSlide] = {
-           ...newSlides[currentSlide],
-           imageSettings: settings
-         };
+        newSlides[currentSlide] = {
+          ...newSlides[currentSlide],
+          imageSettings: settings
+        };
       }
       return newSlides;
     });
@@ -565,10 +565,10 @@ const SlideshowPage: React.FC = () => {
         }));
         // Note: editSlides is usually ephemeral/modal state, but if it's being used:
         if (editSlides.length > 0) {
-           setEditSlides(prev => prev.map(slide => {
-              const hydrated = hydratedSlides.find(h => h._id === slide._id);
-              return hydrated ? { ...slide, downloadUrl: hydrated.downloadUrl } : slide;
-           }));
+          setEditSlides(prev => prev.map(slide => {
+            const hydrated = hydratedSlides.find(h => h._id === slide._id);
+            return hydrated ? { ...slide, downloadUrl: hydrated.downloadUrl } : slide;
+          }));
         }
       }
     }
@@ -830,12 +830,12 @@ const SlideshowPage: React.FC = () => {
           {/* Slideshow Container */}
           <div
             ref={slideshowContainerRef}
-            className={`bg-white rounded-lg sm:rounded-xl shadow-sm overflow-hidden border border-gray-200 max-w-7xl mx-auto ${isFullscreen ? 'w-full h-full flex flex-col rounded-none max-w-none border-0 fixed inset-0 z-50' : ''
+            className={`bg-white rounded-lg sm:rounded-xl shadow-sm border border-gray-200 max-w-7xl mx-auto ${isFullscreen ? 'w-full h-full flex flex-col rounded-none max-w-none border-0 fixed inset-0 z-50' : 'relative'
               }`}
           >
             {/* Playback Controls Bar */}
             {currentSlides.length > 0 && (
-              <div className="bg-gray-50 p-3 sm:p-4 border-b border-gray-200">
+              <div className="bg-gray-50 p-3 sm:p-4 border-b border-gray-200 relative z-20">
                 <div className="flex flex-col sm:flex-row items-center justify-between gap-3 mb-3">
                   <div className="flex items-center gap-2 w-full sm:w-auto">
                     <button
@@ -886,17 +886,17 @@ const SlideshowPage: React.FC = () => {
                             <Frame className="w-4 h-4" />
                           </button>
                         </Tooltip>
-                        
+
                         {/* Frame Dropdown */}
                         {showFrameSelector && (
-                          <div className="absolute top-full mt-2 left-0 bg-white rounded-lg shadow-xl p-3 z-50 border border-gray-200 min-w-[250px] max-h-[400px] overflow-hidden flex flex-col">
+                          <div className="absolute top-full mt-2 right-0 bg-white rounded-lg shadow-xl p-3 z-50 border border-gray-200 min-w-[250px] max-h-[400px] overflow-hidden flex flex-col">
                             <div className="flex items-center justify-between mb-2">
                               <span className="text-xs font-bold text-gray-500 uppercase">Frame Shape</span>
                               <button onClick={() => setShowFrameSelector(false)}>
                                 <X className="w-4 h-4 text-gray-400" />
                               </button>
                             </div>
-                            
+
                             <div className="space-y-1 overflow-y-auto pr-1">
                               {frameOptions.map((frame) => (
                                 <button
@@ -928,7 +928,7 @@ const SlideshowPage: React.FC = () => {
 
                         {/* Graphics Dropdown */}
                         {showGraphicsDropdown && (
-                          <div className="absolute top-full mt-2 left-0 bg-white rounded-lg shadow-xl p-3 z-50 border border-gray-200 w-64">
+                          <div className="absolute top-full mt-2 right-0 bg-white rounded-lg shadow-xl p-3 z-50 border border-gray-200 w-64">
                             <div className="flex items-center justify-between mb-2">
                               <span className="text-xs font-bold text-gray-500 uppercase">Select Graphic</span>
                               <button onClick={() => setShowGraphicsDropdown(false)}>
@@ -943,8 +943,8 @@ const SlideshowPage: React.FC = () => {
                                   className="flex flex-col items-center p-1.5 bg-gray-50 border border-gray-200 rounded hover:border-blue-500 hover:bg-blue-50 transition-all group aspect-square justify-center text-gray-600"
                                   title={graphic.name}
                                 >
-                                  <img 
-                                    src={graphic.path} 
+                                  <img
+                                    src={graphic.path}
                                     alt={graphic.name}
                                     className="max-w-full max-h-full object-contain"
                                   />
@@ -963,7 +963,7 @@ const SlideshowPage: React.FC = () => {
                         className="p-2 bg-white border border-gray-200 rounded-lg hover:shadow-md transition-all duration-200"
                         title="Save changes"
                       >
-                         <Save className="w-4 h-4 text-green-600" />
+                        <Save className="w-4 h-4 text-green-600" />
                       </button>
 
                       {/* <button

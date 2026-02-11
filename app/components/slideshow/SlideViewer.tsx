@@ -31,20 +31,20 @@ interface SlideGraphic {
 }
 
 // Graphic Component
-const DraggableGraphic = ({ 
-  graphic, 
-  onUpdate, 
-  onDelete, 
-  isSelected, 
-  onSelect, 
-  parentRef 
-}: { 
-  graphic: SlideGraphic, 
-  onUpdate: (g: SlideGraphic) => void, 
+const DraggableGraphic = ({
+  graphic,
+  onUpdate,
+  onDelete,
+  isSelected,
+  onSelect,
+  parentRef
+}: {
+  graphic: SlideGraphic,
+  onUpdate: (g: SlideGraphic) => void,
   onDelete: (id: string) => void,
   isSelected: boolean,
   onSelect: (id: string) => void,
-  parentRef: React.RefObject<HTMLDivElement> 
+  parentRef: React.RefObject<HTMLDivElement>
 }) => {
   const [isDragging, setIsDragging] = useState(false);
   const [isResizing, setIsResizing] = useState(false);
@@ -68,11 +68,11 @@ const DraggableGraphic = ({
     setIsResizing(true);
     resizeHandleRef.current = handle;
     dragStartRef.current = { x: e.clientX, y: e.clientY };
-    graphicStartRef.current = { 
-      x: graphic.x, 
-      y: graphic.y, 
-      width: graphic.width, 
-      height: graphic.height 
+    graphicStartRef.current = {
+      x: graphic.x,
+      y: graphic.y,
+      width: graphic.width,
+      height: graphic.height
     };
   };
 
@@ -93,7 +93,7 @@ const DraggableGraphic = ({
       } else if (isResizing && resizeHandleRef.current) {
         const dxPx = e.clientX - dragStartRef.current.x;
         const dyPx = e.clientY - dragStartRef.current.y;
-        
+
         // Convert pixel delta to percentage delta for position updates
         const dxPercent = (dxPx / parentRect.width) * 100;
         const dyPercent = (dyPx / parentRect.height) * 100;
@@ -181,7 +181,7 @@ const DraggableGraphic = ({
         className={`w-full h-full object-contain pointer-events-none transition-all ${isSelected ? 'drop-shadow-lg' : ''}`}
         draggable={false}
       />
-      
+
       {/* Selection Border */}
       {isSelected && (
         <div className="absolute inset-0 border-2 border-blue-500 rounded-sm pointer-events-none"></div>
@@ -236,11 +236,11 @@ interface SlideViewerProps {
 }
 
 // Frame types matching booklet
-export type ImageFrameType = 
-  | 'none' 
-  | 'square' 
-  | 'rounded' 
-  | 'oval' 
+export type ImageFrameType =
+  | 'none'
+  | 'square'
+  | 'rounded'
+  | 'oval'
   | 'circle'
   | 'roundedRectangle'
   | 'vignette'
@@ -260,8 +260,8 @@ const getFrameStyles = (frameShape?: ImageFrameType): React.CSSProperties => {
     case 'oval':
       return { borderRadius: '50%', clipPath: 'none' };
     case 'circle':
-      return { 
-        borderRadius: '50%', 
+      return {
+        borderRadius: '50%',
         clipPath: 'circle(50% at 50% 50%)',
         WebkitClipPath: 'circle(50% at 50% 50%)'
       };
@@ -375,29 +375,29 @@ const ImageWithTextSlide = React.memo<ImageWithTextSlideProps & { textBackground
     return () => window.removeEventListener('resize', adjustFontSize);
   }, [text]);
 
-  const displayZoom = imageLoading ? zoom * 1.05 : zoom;
+  const displayZoom = zoom;
 
   return (
     <div ref={rootContainerRef} className="relative w-full h-full flex min-h-0 rounded-2xl overflow-hidden bg-black">
-      
-       {/* Graphics render here to float over entire slide (image + text) */}
-       {graphics?.map(g => (
-          <DraggableGraphic 
-            key={g.id} 
-            graphic={g} 
-            onUpdate={onUpdateGraphic!} 
-            onDelete={onDeleteGraphic || (() => {})}
-            isSelected={selectedGraphicId === g.id}
-            onSelect={onSelectGraphic || (() => {})}
-            parentRef={rootContainerRef} 
-          />
-        ))}
 
-      <div 
+      {/* Graphics render here to float over entire slide (image + text) */}
+      {graphics?.map(g => (
+        <DraggableGraphic
+          key={g.id}
+          graphic={g}
+          onUpdate={onUpdateGraphic!}
+          onDelete={onDeleteGraphic || (() => { })}
+          isSelected={selectedGraphicId === g.id}
+          onSelect={onSelectGraphic || (() => { })}
+          parentRef={rootContainerRef}
+        />
+      ))}
+
+      <div
         ref={imageContainerRef}
-        className="relative flex-[0_0_70%] h-full flex items-center justify-center p-4 overflow-hidden" 
+        className="relative flex-[0_0_70%] h-full flex items-center justify-center p-4 overflow-hidden"
       >
-        <div 
+        <div
           className="relative w-full h-full text-center overflow-hidden transition-all duration-300 flex items-center justify-center"
           style={{
             ...getFrameStyles(frameShape),
@@ -412,7 +412,7 @@ const ImageWithTextSlide = React.memo<ImageWithTextSlideProps & { textBackground
             ref={imageRef}
             src={imageUrl}
             alt={alt}
-            className={`transition-all duration-700 ease-out ${isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
+            className={`${isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
             style={{
               position: 'absolute',
               top: '50%',
@@ -423,8 +423,7 @@ const ImageWithTextSlide = React.memo<ImageWithTextSlideProps & { textBackground
               maxHeight: 'none',
               width: 'auto',
               height: 'auto',
-              transform: `translate(calc(-50% + ${pan.x}px), calc(-50% + ${pan.y}px)) scale(${displayZoom}) rotate(${rotation}deg)`,
-              transition: isDragging ? 'none' : 'transform 0.3s ease',
+              transform: `translate(calc(-50% + ${pan.x}px), calc(-50% + ${pan.y}px)) scale(${zoom}) rotate(${rotation}deg)`,
               objectFit: 'contain'
             }}
             onLoad={onImageLoad}
@@ -484,7 +483,7 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
   const [isDragging, setIsDragging] = useState(false);
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
   const [selectedGraphicId, setSelectedGraphicId] = useState<string | null>(null);
-  
+
   const [imageLoading, setImageLoading] = useState(true);
   const [touchStart, setTouchStart] = useState(0);
   const [touchEnd, setTouchEnd] = useState(0);
@@ -502,12 +501,12 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
   }, []);
 
   // Update parent when settings change
-  const updateSettings = (newZoom: number, newRotation: number, newPan: {x: number, y: number}) => {
+  const updateSettings = (newZoom: number, newRotation: number, newPan: { x: number, y: number }) => {
     if (onUpdateImageSettings) {
       onUpdateImageSettings({
-         zoom: newZoom,
-         rotation: newRotation,
-         pan: newPan
+        zoom: newZoom,
+        rotation: newRotation,
+        pan: newPan
       });
     }
   };
@@ -538,9 +537,9 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
 
   const handleRotate = () => {
     setRotation((prev) => {
-       const next = (prev + 90) % 360;
-       updateSettings(zoom, next, pan);
-       return next;
+      const next = (prev + 90) % 360;
+      updateSettings(zoom, next, pan);
+      return next;
     });
   };
 
@@ -549,7 +548,7 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
     // If clicking on the background/image, deselect graphic
     // We check defaultPrevented to see if a graphic handled it
     if (!e.defaultPrevented) {
-        setSelectedGraphicId(null);
+      setSelectedGraphicId(null);
     }
 
     e.preventDefault();
@@ -566,7 +565,7 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
     if (isDragging && dragRef.current) {
       const dx = (e.clientX - dragRef.current.startX) / zoom;
       const dy = (e.clientY - dragRef.current.startY) / zoom;
-      
+
       setPan({
         x: dragRef.current.initialPanX + dx,
         y: dragRef.current.initialPanY + dy
@@ -576,23 +575,23 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
 
   const handleMouseUp = React.useCallback(() => {
     if (isDragging && dragRef.current) {
-         // Save final pan state
-         // We need current pan calculation or just rely on state? 
-         // State 'pan' might be stale in callback if not in dependency. 
-         // But we updated state during move.
-         // However, access to 'pan' inside useCallback depends on deps.
-         // Let's use functional update or refs if needed. 
-         // But basically we just need to trigger the save.
-         // Since we can't easily get the 'final' pan here without recalculating or adding 'pan' to deps (which re-adds listener)
-         // A safe way is to call updateSettings with the latest pan from state? 
-         // BUT handleMouseUp doesn't have access to latest 'pan' due to closure if not in deps.
-         // And adding 'pan' to deps makes it re-bind on every move.
-         // Solution: Use the dragRef to calculate final pos OR assume effect handles it?
-         // No, effect shouldn't auto-save on drag.
-         // Let's update updateSettings in the MouseMove? No, expensive.
-         
-         // Let's just defer the save logic to a separate useEffect that watches isDragging?
-         // When isDragging goes true -> false, save.
+      // Save final pan state
+      // We need current pan calculation or just rely on state? 
+      // State 'pan' might be stale in callback if not in dependency. 
+      // But we updated state during move.
+      // However, access to 'pan' inside useCallback depends on deps.
+      // Let's use functional update or refs if needed. 
+      // But basically we just need to trigger the save.
+      // Since we can't easily get the 'final' pan here without recalculating or adding 'pan' to deps (which re-adds listener)
+      // A safe way is to call updateSettings with the latest pan from state? 
+      // BUT handleMouseUp doesn't have access to latest 'pan' due to closure if not in deps.
+      // And adding 'pan' to deps makes it re-bind on every move.
+      // Solution: Use the dragRef to calculate final pos OR assume effect handles it?
+      // No, effect shouldn't auto-save on drag.
+      // Let's update updateSettings in the MouseMove? No, expensive.
+
+      // Let's just defer the save logic to a separate useEffect that watches isDragging?
+      // When isDragging goes true -> false, save.
     }
     setIsDragging(false);
     dragRef.current = null;
@@ -600,10 +599,10 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
 
   // Effect to save pan when dragging stops
   useEffect(() => {
-     if (!isDragging && onUpdateImageSettings) {
-        onUpdateImageSettings({ zoom, rotation, pan });
-     }
-  }, [isDragging, onUpdateImageSettings]); 
+    if (!isDragging && onUpdateImageSettings) {
+      onUpdateImageSettings({ zoom, rotation, pan });
+    }
+  }, [isDragging, onUpdateImageSettings]);
   // Note: we need zoom, rotation, pan in deps here. But only trigger when !isDragging. 
   // Wait, if I add pan to deps, it will trigger on every pan update even if isDragging is true (but we check !isDragging).
   // Yes, but pan updates happen WHILE dragging.
@@ -643,12 +642,12 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
     // Only swipe if zoom is 1 and not actively intent on panning details
     // But since panning handles mouse, we might leave touch for swipe for now unless requested
     if (zoom === 1) {
-       if (isLeftSwipe) {
-         onNextSlide();
-       }
-       if (isRightSwipe) {
-         onPrevSlide();
-       }
+      if (isLeftSwipe) {
+        onNextSlide();
+      }
+      if (isRightSwipe) {
+        onPrevSlide();
+      }
     }
   };
 
@@ -672,16 +671,16 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
   // Graphics update helper
   const handleGraphicUpdate = (updatedGraphic: SlideGraphic) => {
     if (!onUpdateGraphics || !slides[currentSlide]?.graphics) return;
-    
-    const updatedGraphics = slides[currentSlide].graphics.map((g: SlideGraphic) => 
+
+    const updatedGraphics = slides[currentSlide].graphics.map((g: SlideGraphic) =>
       g.id === updatedGraphic.id ? updatedGraphic : g
     );
     onUpdateGraphics(updatedGraphics);
   };
-  
+
   const handleGraphicDelete = (graphicId: string) => {
     if (!onUpdateGraphics || !slides[currentSlide]?.graphics) return;
-    
+
     const updatedGraphics = slides[currentSlide].graphics.filter((g: SlideGraphic) => g.id !== graphicId);
     onUpdateGraphics(updatedGraphics);
     setSelectedGraphicId(null);
@@ -736,7 +735,7 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
         >
           <div className={`relative w-full h-full ${getTransitionClass()}`}>
             {slides && slides.length > 0 ? (
-              <div 
+              <div
                 ref={containerRef}
                 className="w-full h-full flex items-center justify-center p-4 relative"
               >
@@ -790,62 +789,62 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
                         onSelectGraphic={handleSelectGraphic}
                       />
                     ) : (
-                      <div 
-                         className="relative w-full h-full overflow-hidden flex items-center justify-center bg-black rounded-2xl"
+                      <div
+                        className="relative w-full h-full overflow-hidden flex items-center justify-center bg-black rounded-2xl"
                       >
-                         {/* Render Graphics */}
-                         {slides[currentSlide]?.graphics?.map((g: SlideGraphic) => (
-                              <DraggableGraphic 
-                                key={g.id} 
-                                graphic={g} 
-                                onUpdate={handleGraphicUpdate} 
-                                onDelete={handleGraphicDelete}
-                                isSelected={selectedGraphicId === g.id}
-                                onSelect={handleSelectGraphic}
-                                parentRef={containerRef} 
-                              />
-                            ))}
+                        {/* Render Graphics */}
+                        {slides[currentSlide]?.graphics?.map((g: SlideGraphic) => (
+                          <DraggableGraphic
+                            key={g.id}
+                            graphic={g}
+                            onUpdate={handleGraphicUpdate}
+                            onDelete={handleGraphicDelete}
+                            isSelected={selectedGraphicId === g.id}
+                            onSelect={handleSelectGraphic}
+                            parentRef={containerRef}
+                          />
+                        ))}
 
-                           <div 
-                              className="relative overflow-hidden transition-all duration-300 flex items-center justify-center"
-                              style={{
-                                ...getFrameStyles(slides[currentSlide]?.frameShape),
-                                // Use flexible width/height but constrain
-                                width: slides[currentSlide]?.frameShape && slides[currentSlide]?.frameShape !== 'none' ? '85%' : '100%',
-                                height: slides[currentSlide]?.frameShape && slides[currentSlide]?.frameShape !== 'none' ? '85%' : '100%',
-                                // For certain shapes, aspect ratio 1:1 looks better
-                                aspectRatio: ['circle', 'square', 'halo'].includes(slides[currentSlide]?.frameShape || '') ? '1/1' : 'auto',
-                                position: 'relative'
-                              }}
-                              onMouseDown={handleMouseDown}
-                           >
-                            <img
-                              ref={imageRef}
-                              src={slides[currentSlide]?.downloadUrl}
-                              alt={slides[currentSlide]?.title || 'Slide'}
-                              className={`transition-all duration-700 ease-out ${isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
-                              style={{
-                                position: 'absolute',
-                                top: '50%',
-                                left: '50%',
-                                minWidth: '100%',
-                                minHeight: '100%',
-                                maxWidth: 'none',
-                                maxHeight: 'none',
-                                width: 'auto',
-                                height: 'auto',
-                               transform: `translate(calc(-50% + ${pan.x}px), calc(-50% + ${pan.y}px)) scale(${zoom}) rotate(${rotation}deg)`,
-                                transition: isDragging ? 'none' : 'transform 0.3s ease'
-                              }}
-                              onLoad={handleImageLoad}
-                              onError={handleImageLoad}
-                              crossOrigin="anonymous"
-                              referrerPolicy="no-referrer"
-                              draggable={false}
-                            />
-                          </div>
+                        <div
+                          className="relative overflow-hidden transition-all duration-300 flex items-center justify-center"
+                          style={{
+                            ...getFrameStyles(slides[currentSlide]?.frameShape),
+                            // Use flexible width/height but constrain
+                            width: slides[currentSlide]?.frameShape && slides[currentSlide]?.frameShape !== 'none' ? '85%' : '100%',
+                            height: slides[currentSlide]?.frameShape && slides[currentSlide]?.frameShape !== 'none' ? '85%' : '100%',
+                            // For certain shapes, aspect ratio 1:1 looks better
+                            aspectRatio: ['circle', 'square', 'halo'].includes(slides[currentSlide]?.frameShape || '') ? '1/1' : 'auto',
+                            position: 'relative'
+                          }}
+                          onMouseDown={handleMouseDown}
+                        >
+                          <img
+                            ref={imageRef}
+                            src={slides[currentSlide]?.downloadUrl}
+                            alt={slides[currentSlide]?.title || 'Slide'}
+                            className={`transition-all duration-700 ease-out ${isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
+                            style={{
+                              position: 'absolute',
+                              top: '50%',
+                              left: '50%',
+                              minWidth: '100%',
+                              minHeight: '100%',
+                              maxWidth: 'none',
+                              maxHeight: 'none',
+                              width: 'auto',
+                              height: 'auto',
+                              transform: `translate(calc(-50% + ${pan.x}px), calc(-50% + ${pan.y}px)) scale(${zoom}) rotate(${rotation}deg)`,
+                              transition: isDragging ? 'none' : 'transform 0.3s ease'
+                            }}
+                            onLoad={handleImageLoad}
+                            onError={handleImageLoad}
+                            crossOrigin="anonymous"
+                            referrerPolicy="no-referrer"
+                            draggable={false}
+                          />
                         </div>
-                      )
+                      </div>
+                    )
                     }
                   </>
                 )}

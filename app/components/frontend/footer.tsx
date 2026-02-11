@@ -60,7 +60,7 @@ const Footer = () => {
             {!userInfo ? (
               <div className='flex gap-4 md:mb-0 mb-4 items-center'>
                 <Link href="/login" className="cursor-pointer">
-                  <button className="px-8 py-2 font-custom-sans cursor-pointer text-[15px] leading-[100%] rounded-full h-[43px] flex justify-center items-center border border-[#425586] bg-[#425586] text-white transition-all duration-200">
+                  <button className="px-8 py-2 font-custom-sans cursor-pointer text-[15px] leading-[100%] rounded-full h-[43px] flex justify-center items-center border border-[#425586] bg-custom-primary text-white transition-all duration-200">
                     Login
                   </button>
                 </Link>
@@ -90,7 +90,7 @@ const Footer = () => {
                   </div>
                 </div>
                 <div
-                  className={`cursor-pointer text-left font-custom-sans font-[600] text-[14px] border px-[16px] rounded-[30px] h-[45px] flex items-center hover:[box-shadow:-1px_-1px_0_#000,0px_1px_0_#000,1px_0px_0_#000,-1px_3px_0_#000,0px_5px_0_#000] hover:bg-[#425586] hover:border-[#425586] hover:text-white transition-shadow duration-300 ease-in-out bg-[#425586] text-[#fff] border-[#fff]`}
+                  className={`cursor-pointer text-left font-custom-sans font-[600] text-[14px] border px-[16px] rounded-[30px] h-[45px] flex items-center hover:[box-shadow:-1px_-1px_0_#000,0px_1px_0_#000,1px_0px_0_#000,-1px_3px_0_#000,0px_5px_0_#000] hover:bg-custom-primary hover:border-[#425586] hover:text-white transition-shadow duration-300 ease-in-out bg-custom-primary text-[#fff] border-[#fff]`}
                   onClick={handleNavigateDashboard}
                 >
                   Dashboard <ChevronRight />

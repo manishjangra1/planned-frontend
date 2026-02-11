@@ -31,15 +31,20 @@ const BookletObituary: React.FC<BookletProps> = ({ data, loading, isPublic = fal
     const [isFlipping, setIsFlipping] = useState(false);
     const [touchStart, setTouchStart] = useState<number | null>(null);
     const [touchEnd, setTouchEnd] = useState<number | null>(null);
-    const [pageSize, setPageSize] = useState<'A4' | 'A5'>('A4'); // Page size state
+    const [showCover, setShowCover] = useState(true);
+    const [showBack, setShowBack] = useState(true);
+    const [isInitialized, setIsInitialized] = useState(false);
+
+    // Detect if bookletData is in new template format or old format
+    const isTemplateFormat = data?.content && 'pages' in data.content && Array.isArray(data.content.pages);
+    const isOldFormat = data?.content && 'section1' in data.content && 'section2' in data.content && 'section3' in data.content;
+
+    const [pageSize, setPageSize] = useState<'A4' | 'A5'>(data?.content?.pageSize || 'A4'); // Page size state
     const [isScrolled, setIsScrolled] = useState(false);
     const [headerHeight, setHeaderHeight] = useState(0);
     const controlBarRef = useRef<HTMLDivElement>(null);
     const [showPageSettings, setShowPageSettings] = useState(false);
     const [selectedPageIndices, setSelectedPageIndices] = useState<number[]>([]);
-    const [showCover, setShowCover] = useState(true);
-    const [showBack, setShowBack] = useState(true);
-    const [isInitialized, setIsInitialized] = useState(false);
 
     // Detect screen size and update mobile state
     useEffect(() => {
@@ -229,6 +234,66 @@ const BookletObituary: React.FC<BookletProps> = ({ data, loading, isPublic = fal
     };
 
     const pageDimensions = getPageDimensions();
+
+    // Helper function to get frame styles based on frame shape (from BookletView)
+    const getFrameStyles = (frameShape?: string): React.CSSProperties => {
+        switch (frameShape) {
+            case 'square':
+                return { borderRadius: '0', clipPath: 'none' };
+            case 'rounded':
+                return { borderRadius: '12px', clipPath: 'none' };
+            case 'oval':
+                return { borderRadius: '50%', clipPath: 'none' };
+            case 'circle':
+                return {
+                    borderRadius: '50%',
+                    clipPath: 'circle(50% at 50% 50%)',
+                    WebkitClipPath: 'circle(50% at 50% 50%)'
+                };
+            case 'roundedRectangle':
+                return {
+                    borderRadius: '24px',
+                    clipPath: 'none'
+                };
+            case 'vignette':
+                return {
+                    borderRadius: '8px',
+                    maskImage: 'radial-gradient(ellipse 80% 80% at center, black 40%, transparent 100%)',
+                    WebkitMaskImage: 'radial-gradient(ellipse 80% 80% at center, black 40%, transparent 100%)',
+                };
+            case 'featheredEdge':
+                return {
+                    borderRadius: '16px',
+                    maskImage: 'radial-gradient(ellipse 90% 90% at center, black 50%, transparent 100%)',
+                    WebkitMaskImage: 'radial-gradient(ellipse 90% 90% at center, black 50%, transparent 100%)',
+                    boxShadow: 'inset 0 0 40px rgba(0, 0, 0, 0.1)'
+                };
+            case 'cathedral':
+                return {
+                    clipPath: 'polygon(50% 0%, 80% 10%, 95% 30%, 100% 50%, 100% 100%, 0% 100%, 0% 50%, 5% 30%, 20% 10%)',
+                    WebkitClipPath: 'polygon(50% 0%, 80% 10%, 95% 30%, 100% 50%, 100% 100%, 0% 100%, 0% 50%, 5% 30%, 20% 10%)',
+                };
+            case 'cross':
+                return {
+                    clipPath: 'polygon(40% 0%, 60% 0%, 60% 35%, 100% 35%, 100% 65%, 60% 65%, 60% 100%, 40% 100%, 40% 65%, 0% 65%, 0% 35%, 40% 35%)',
+                    WebkitClipPath: 'polygon(40% 0%, 60% 0%, 60% 35%, 100% 35%, 100% 65%, 60% 65%, 60% 100%, 40% 100%, 40% 65%, 0% 65%, 0% 35%, 40% 35%)',
+                };
+            case 'halo':
+                return {
+                    borderRadius: '50%',
+                    boxShadow: '0 0 30px 10px rgba(255, 255, 255, 0.6), 0 0 60px 20px rgba(255, 223, 186, 0.4), inset 0 0 40px rgba(255, 255, 255, 0.3)',
+                    border: '2px solid rgba(255, 255, 255, 0.8)'
+                };
+            case 'arched':
+                return {
+                    borderRadius: '50% 50% 8px 8px',
+                    clipPath: 'none'
+                };
+            case 'none':
+            default:
+                return { borderRadius: '8px', clipPath: 'none' };
+        }
+    };
 
     // Page Components with Print-Ready Styling
     const PageTemplate = ({ children, pageNum, isLeft = true }: any) => {
@@ -465,20 +530,99 @@ const BookletObituary: React.FC<BookletProps> = ({ data, loading, isPublic = fal
     // Generate all active pages
     const allPages: React.ReactElement[] = [];
 
-    if (showCover) {
-        allPages.push(<CoverPage key="cover" />);
-    }
+    if (isTemplateFormat) {
+        // RENDER NEW TEMPLATE FORMAT
+        data.content.pages.forEach((page: any, pageIdx: number) => {
+            allPages.push(
+                <div
+                    key={`template-page-${pageIdx}`}
+                    className="booklet-page bg-white relative shadow-sm"
+                    style={{
+                        width: isMobile ? '100%' : (pageSize === 'A5' ? '315px' : '420px'),
+                        height: isMobile ? 'auto' : (pageSize === 'A5' ? '420px' : '595px'),
+                        minHeight: isMobile ? '420px' : (pageSize === 'A5' ? '420px' : '595px'),
+                        backgroundColor: page.backgroundColor || '#FFFFFF',
+                        overflow: 'hidden',
+                        position: 'relative'
+                    }}
+                >
+                    {page.elements
+                        .sort((a: any, b: any) => (a.zIndex || 0) - (b.zIndex || 0))
+                        .map((element: any) => {
+                            const isText = ['text', 'heading', 'name', 'date', 'bio'].includes(element.type);
 
-    activeSection2.forEach((item: any, index: number) => {
-        const pageNum = allPages.length + 1;
-        // Use the original index from bookletData.section2 as key to maintain stability
-        const originalIndex = bookletData.section2.findIndex(s => s === item);
-        allPages.push(<ContentPage key={`content-${originalIndex}`} item={item} pageNum={pageNum} />);
-    });
+                            return (
+                                <div
+                                    key={element.id}
+                                    style={{
+                                        position: 'absolute',
+                                        left: `${element.position.x}px`,
+                                        top: `${element.position.y}px`,
+                                        width: `${element.size.width}px`,
+                                        height: `${element.size.height}px`,
+                                        zIndex: element.zIndex,
+                                        ...element.style,
+                                        transform: element.rotation ? `rotate(${element.rotation}deg)` : undefined,
+                                        pointerEvents: 'none'
+                                    }}
+                                >
+                                    {isText && (
+                                        <div dangerouslySetInnerHTML={{ __html: element.content || '' }} />
+                                    )}
+                                    {(element.type === 'image' || element.type === 'graphic') && (
+                                        <div
+                                            className="w-full h-full overflow-hidden"
+                                            style={{
+                                                ...(element.frameShape ? getFrameStyles(element.frameShape) : {}),
+                                            }}
+                                        >
+                                            <img
+                                                src={element.content || '/img/placeholder.png'}
+                                                alt="Element"
+                                                className="w-full h-full"
+                                                style={{ objectFit: element.type === 'graphic' ? 'contain' : 'cover' }}
+                                            />
+                                        </div>
+                                    )}
+                                    {element.type === 'qrcode' && (
+                                        <div className="flex items-center justify-center w-full h-full bg-white p-2">
+                                            <QRCode
+                                                value={element.content || uniqueQrUrl}
+                                                size={Math.min(element.size.width, element.size.height) - 10}
+                                                fgColor="#425586"
+                                            />
+                                        </div>
+                                    )}
+                                </div>
+                            );
+                        })}
 
-    if (showBack) {
-        const pageNum = allPages.length + 1;
-        allPages.push(<BackPage key="back" pageNum={pageNum} />);
+                    {/* Add page number if requested */}
+                    {data.content.showPageNumbers !== false && (
+                        <div className="absolute bottom-4 right-4 text-xs text-gray-400">
+                            {pageIdx + 1}
+                        </div>
+                    )}
+                </div>
+            );
+        });
+    } else {
+        // RENDER OLD SECTION FORMAT
+        if (showCover) {
+            allPages.push(<CoverPage key="cover" />);
+        }
+
+        activeSection2.forEach((item: any, index: number) => {
+            const pageNum = allPages.length + 1;
+            // Use the original index from bookletData.section2 as key to maintain stability
+            const originalIndex = bookletData.section2.findIndex(s => s === item);
+            allPages.push(<ContentPage key={`content-${originalIndex}`} item={item} pageNum={pageNum} />);
+        });
+
+        if (showBack) {
+            const pageNum = allPages.length + 1;
+            allPages.push(<BackPage key="back" pageNum={pageNum} />);
+        }
     }
 
     // Ensure we don't have an empty booklet

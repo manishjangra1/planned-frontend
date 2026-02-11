@@ -122,29 +122,38 @@ const BookletObituaryPage = () => {
           ? obituaries?.filter((obit: any) => obit.type === 'booklet')
           : obituaries;
 
-        if (booklet && booklet.length > 0 && booklet[0]?.content) {
-          const loadedData = booklet[0].content;
-
-          // Check if data needs migration
-          if (isOldFormat(loadedData)) {
-            const migratedData = migrateBookletData(loadedData);
-            migratedData.publicSlug = booklet[0].publicSlug || '';
-            migratedData.type = booklet[0].type || 'booklet';
-            setBookletData(migratedData);
-            toast.info('Your booklet has been upgraded to the new template editor!');
-          } else if (isTemplateFormat(loadedData)) {
-            setBookletData({
-              ...loadedData,
-              publicSlug: booklet[0].publicSlug || '',
-              type: booklet[0].type || 'booklet',
-            });
-            // Restore template ID if it was saved
-            if (loadedData.sourceTemplateId) {
-              setCurrentTemplateId(loadedData.sourceTemplateId);
-            }
+        if (booklet && booklet.length > 0) {
+          // If we have an initial ID from URL, try to find that specific one first
+          let selectedBooklet = booklet[0];
+          if (initialObituaryId) {
+            const found = booklet.find((b: any) => b._id === initialObituaryId);
+            if (found) selectedBooklet = found;
           }
 
-          setObituaryId(booklet[0]._id);
+          if (selectedBooklet?.content) {
+            const loadedData = selectedBooklet.content;
+
+            // Check if data needs migration
+            if (isOldFormat(loadedData)) {
+              const migratedData = migrateBookletData(loadedData);
+              migratedData.publicSlug = selectedBooklet.publicSlug || '';
+              migratedData.type = selectedBooklet.type || 'booklet';
+              setBookletData(migratedData);
+              toast.info('Your booklet has been upgraded to the new template editor!');
+            } else if (isTemplateFormat(loadedData)) {
+              setBookletData({
+                ...loadedData,
+                publicSlug: selectedBooklet.publicSlug || '',
+                type: selectedBooklet.type || 'booklet',
+              });
+              // Restore template ID if it was saved
+              if (loadedData.sourceTemplateId) {
+                setCurrentTemplateId(loadedData.sourceTemplateId);
+              }
+            }
+
+            setObituaryId(selectedBooklet._id);
+          }
         }
       }
     } catch (err: any) {

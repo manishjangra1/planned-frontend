@@ -1106,11 +1106,12 @@ class AppService {
     }
   }
 
-  async getObituaryContentPublic(slug: string) {
+  async getObituaryContentPublic(slug: string, type?: string) {
     try {
-      const response = await instance.get(
-        `${ApiConfig.obituary}/public/${slug}`
-      );
+      const url = type
+        ? `${ApiConfig.obituary}/public/${slug}?type=${type}`
+        : `${ApiConfig.obituary}/public/${slug}`;
+      const response = await instance.get(url);
       return response;
     } catch (error: any) {
       return error.response;

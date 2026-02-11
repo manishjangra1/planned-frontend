@@ -7,7 +7,7 @@ import TriFoldObituary from '@/app/components/obituary/TrifoldObituary';
 import VideoObituary from '@/app/components/obituary/VideoObituary';
 import VoiceObituary from '@/app/components/obituary/VoiceObituary';
 import appServiceInstance from '@/app/services/AppServices';
-import { useParams, useRouter } from 'next/navigation';
+import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { ExternalLink } from 'lucide-react';
 import GenerateQr from '@/app/components/shared/GenerateQr';
 import BookletObituary from '@/app/components/obituary/BookletObituary';
@@ -19,12 +19,14 @@ const Page = () => {
   const [unpublish, setUnpublish] = useState(false);
   const { id: slug } = useParams();
   const [showQr, setShowQr] = useState(false);
+  const searchParams = useSearchParams();
+  const typeParam = searchParams.get('type') || '';
 
   const fetchData = async () => {
     if (!slug) return;
     setLoading(true);
     try {
-      const response = await appServiceInstance.getObituaryContentPublic(slug as string);
+      const response = await appServiceInstance.getObituaryContentPublic(slug as string, typeParam);
       if (response.status === 200) {
         setObituary(response.data.data.obituary);
       }

@@ -44,7 +44,9 @@ const GalleryDialog: React.FC<GalleryDialogProps> = ({
   if (!isOpen) return null;
 
   // Filter media by selected type (only image and text for slideshow)
-  const filteredMedia = allMedia.filter((item) => item.fileType === selectMedia);
+  const filteredMedia = allMedia.filter((item) => 
+    item.fileType === selectMedia && (item.fileType === 'image' || item.fileType === 'text')
+  );
   
   // Calculate pagination
   const totalPages = Math.ceil(filteredMedia.length / itemsPerPage);
@@ -59,6 +61,8 @@ const GalleryDialog: React.FC<GalleryDialogProps> = ({
   const handleNextPage = () => {
     setCurrentPage((prev) => Math.min(prev + 1, totalPages));
   };
+console.log(allMedia, 'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk');
+
   return (
     <div className="fixed inset-0 flex items-center justify-center bg-black/60 z-50">
       <div className="bg-white px-4 py-6 rounded-lg shadow-lg xl:max-w-[820px] max-w-[90%]">

@@ -30,20 +30,6 @@ interface SlideGraphic {
   rotation?: number;
 }
 
-// Sanitize graphic URLs to prevent XSS via data: or javascript: URIs
-const sanitizeGraphicUrl = (url: string): string => {
-  if (!url) return '';
-  try {
-    const parsed = new URL(url, window.location.origin);
-    if (!['http:', 'https:', 'blob:'].includes(parsed.protocol)) {
-      return '';
-    }
-    return url;
-  } catch {
-    return '';
-  }
-};
-
 // Graphic Component
 const DraggableGraphic = ({ 
   graphic, 
@@ -65,10 +51,6 @@ const DraggableGraphic = ({
   const dragStartRef = React.useRef({ x: 0, y: 0 });
   const graphicStartRef = React.useRef({ x: 0, y: 0, width: 0, height: 0 });
   const resizeHandleRef = React.useRef<string | null>(null);
-  const handleMouseMoveRef = React.useRef<((e: MouseEvent) => void)>(() => {});
-  const handleMouseUpRef = React.useRef<(() => void)>(() => {});
-  const graphicIdRef = React.useRef(graphic.id);
-  graphicIdRef.current = graphic.id;
 
   const handleMouseDown = (e: React.MouseEvent) => {
     e.stopPropagation(); // Prevent sliding swipe
@@ -76,7 +58,7 @@ const DraggableGraphic = ({
     onSelect(graphic.id);
     setIsDragging(true);
     dragStartRef.current = { x: e.clientX, y: e.clientY };
-    graphicStartRef.current = { x: graphic.x, y: graphic.y, width: graphic.width, height: graphic.height };
+    graphicStartRef.current = { x: graphic.x, y: graphic.y, width: 0, height: 0 };
   };
 
   const handleResizeStart = (e: React.MouseEvent, handle: string) => {
@@ -86,45 +68,13 @@ const DraggableGraphic = ({
     setIsResizing(true);
     resizeHandleRef.current = handle;
     dragStartRef.current = { x: e.clientX, y: e.clientY };
-    graphicStartRef.current = {
-      x: graphic.x,
-      y: graphic.y,
-      width: graphic.width,
-      height: graphic.height
+    graphicStartRef.current = { 
+      x: graphic.x, 
+      y: graphic.y, 
+      width: graphic.width, 
+      height: graphic.height 
     };
   };
-
-  // Touch version of resize start for mobile
-  const handleResizeTouchStart = (e: React.TouchEvent, handle: string) => {
-    e.stopPropagation();
-    onSelect(graphic.id);
-    setIsResizing(true);
-    resizeHandleRef.current = handle;
-    dragStartRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-    graphicStartRef.current = { x: graphic.x, y: graphic.y, width: graphic.width, height: graphic.height };
-  };
-
-  // Touch version of drag start for mobile
-  const handleDragTouchStart = (e: React.TouchEvent) => {
-    e.stopPropagation();
-    onSelect(graphic.id);
-    setIsDragging(true);
-    dragStartRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-    graphicStartRef.current = { x: graphic.x, y: graphic.y, width: graphic.width, height: graphic.height };
-  };
-
-  const handleTouchMoveRef = React.useRef<((e: TouchEvent) => void)>(() => {});
-  const handleTouchEndRef = React.useRef<(() => void)>(() => {});
-
-  // Force cleanup on unmount to prevent lingering listeners mid-drag
-  React.useEffect(() => {
-    return () => {
-      window.removeEventListener('mousemove', handleMouseMoveRef.current);
-      window.removeEventListener('mouseup', handleMouseUpRef.current);
-      window.removeEventListener('touchmove', handleTouchMoveRef.current);
-      window.removeEventListener('touchend', handleTouchEndRef.current);
-    };
-  }, []);
 
   React.useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
@@ -136,18 +86,14 @@ const DraggableGraphic = ({
         const dy = ((e.clientY - dragStartRef.current.y) / parentRect.height) * 100;
 
         onUpdate({
-          id: graphicIdRef.current,
-          url: graphic.url,
-          rotation: graphic.rotation,
-          width: graphicStartRef.current.width,
-          height: graphicStartRef.current.height,
+          ...graphic,
           x: graphicStartRef.current.x + dx,
           y: graphicStartRef.current.y + dy
         });
       } else if (isResizing && resizeHandleRef.current) {
         const dxPx = e.clientX - dragStartRef.current.x;
         const dyPx = e.clientY - dragStartRef.current.y;
-
+        
         // Convert pixel delta to percentage delta for position updates
         const dxPercent = (dxPx / parentRect.width) * 100;
         const dyPercent = (dyPx / parentRect.height) * 100;
@@ -187,20 +133,10 @@ const DraggableGraphic = ({
             break;
         }
 
-        // Clamp dimensions to prevent negative values from intermediate calculations
-        newWidth = Math.max(20, newWidth);
-        newHeight = Math.max(20, newHeight);
-
-        // Clamp position to stay within bounds (0 to 100)
-        newX = Math.max(0, Math.min(100 - newWidth, newX));
-        newY = Math.max(0, Math.min(100 - newHeight, newY));
-
         onUpdate({
-          id: graphicIdRef.current,
-          url: graphic.url,
-          rotation: graphic.rotation,
-          width: newWidth,
-          height: newHeight,
+          ...graphic,
+          width: Math.max(20, newWidth),
+          height: Math.max(20, newHeight),
           x: newX,
           y: newY
         });
@@ -213,65 +149,16 @@ const DraggableGraphic = ({
       resizeHandleRef.current = null;
     };
 
-    // Touch equivalents: extract touch coordinates and delegate to mouse logic
-    const handleTouchMove = (e: TouchEvent) => {
-      if (e.touches.length > 0) {
-        e.preventDefault();
-        const fakeMouseEvent = { clientX: e.touches[0].clientX, clientY: e.touches[0].clientY } as MouseEvent;
-        handleMouseMove(fakeMouseEvent);
-      }
-    };
-    const handleTouchEnd = () => {
-      handleMouseUp();
-    };
-
-    // Store in refs so unmount cleanup can reliably remove them
-    handleMouseMoveRef.current = handleMouseMove;
-    handleMouseUpRef.current = handleMouseUp;
-    handleTouchMoveRef.current = handleTouchMove;
-    handleTouchEndRef.current = handleTouchEnd;
-
     if (isDragging || isResizing) {
       window.addEventListener('mousemove', handleMouseMove);
       window.addEventListener('mouseup', handleMouseUp);
-      window.addEventListener('touchmove', handleTouchMove, { passive: false });
-      window.addEventListener('touchend', handleTouchEnd);
     }
 
     return () => {
       window.removeEventListener('mousemove', handleMouseMove);
       window.removeEventListener('mouseup', handleMouseUp);
-      window.removeEventListener('touchmove', handleTouchMove);
-      window.removeEventListener('touchend', handleTouchEnd);
     };
   }, [isDragging, isResizing, graphic, onUpdate, parentRef]);
-
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    const step = 1; // 1% increment
-    switch (e.key) {
-      case 'ArrowLeft':
-        e.preventDefault();
-        onUpdate({ ...graphic, x: graphic.x - step });
-        break;
-      case 'ArrowRight':
-        e.preventDefault();
-        onUpdate({ ...graphic, x: graphic.x + step });
-        break;
-      case 'ArrowUp':
-        e.preventDefault();
-        onUpdate({ ...graphic, y: graphic.y - step });
-        break;
-      case 'ArrowDown':
-        e.preventDefault();
-        onUpdate({ ...graphic, y: graphic.y + step });
-        break;
-      case 'Delete':
-      case 'Backspace':
-        e.preventDefault();
-        onDelete(graphic.id);
-        break;
-    }
-  };
 
   return (
     <div
@@ -286,15 +173,10 @@ const DraggableGraphic = ({
         zIndex: isSelected ? 30 : 20, // High z-index when selected
       }}
       onMouseDown={handleMouseDown}
-      onTouchStart={handleDragTouchStart}
-      onKeyDown={handleKeyDown}
-      tabIndex={0}
-      role="img"
-      aria-label={`Graphic sticker at position ${Math.round(graphic.x)}%, ${Math.round(graphic.y)}%`}
       className="group"
     >
       <img
-        src={sanitizeGraphicUrl(graphic.url)}
+        src={graphic.url}
         alt="Graphic"
         className={`w-full h-full object-contain pointer-events-none transition-all ${isSelected ? 'drop-shadow-lg' : ''}`}
         draggable={false}
@@ -330,7 +212,6 @@ const DraggableGraphic = ({
                 ${handle === 'se' ? '-bottom-1.5 -right-1.5 cursor-se-resize' : ''}
               `}
               onMouseDown={(e) => handleResizeStart(e, handle)}
-              onTouchStart={(e) => handleResizeTouchStart(e, handle)}
             />
           ))}
         </>
@@ -345,7 +226,7 @@ interface SlideViewerProps {
   onPrevSlide: () => void;
   onNextSlide: () => void;
   onSelectSlide: (index: number) => void;
-  viewMode?: 'grid' | 'list' | 'filmstrip';
+  viewMode?: 'grid' | 'list' | 'filmstrip' | 'none';
   isPlaying?: boolean;
   transition?: string;
   textBackgroundColor?: string;
@@ -544,7 +425,7 @@ const ImageWithTextSlide = React.memo<ImageWithTextSlideProps & { textBackground
               height: 'auto',
               transform: `translate(calc(-50% + ${pan.x}px), calc(-50% + ${pan.y}px)) scale(${displayZoom}) rotate(${rotation}deg)`,
               transition: isDragging ? 'none' : 'transform 0.3s ease',
-              objectFit: 'contain' // Fallback, though layout sizing overrides mostly
+              objectFit: 'contain'
             }}
             onLoad={onImageLoad}
             onError={onImageLoad}
@@ -605,23 +486,11 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
   const [selectedGraphicId, setSelectedGraphicId] = useState<string | null>(null);
   
   const [imageLoading, setImageLoading] = useState(true);
-  const touchStartRef = React.useRef<number | null>(null);
-  const touchEndRef = React.useRef<number | null>(null);
-  const pinchStartDistRef = React.useRef<number | null>(null);
-  const pinchStartZoomRef = React.useRef<number>(1);
+  const [touchStart, setTouchStart] = useState(0);
+  const [touchEnd, setTouchEnd] = useState(0);
   const imageRef = React.useRef<HTMLImageElement>(null);
   const containerRef = React.useRef<HTMLDivElement>(null); // Main viewer container
   const dragRef = React.useRef<{ startX: number, startY: number, initialPanX: number, initialPanY: number } | null>(null);
-
-  // Helper to calculate distance between two touch points (for pinch-to-zoom)
-  const getTouchDistance = (touches: React.TouchList) => {
-    const dx = touches[0].clientX - touches[1].clientX;
-    const dy = touches[0].clientY - touches[1].clientY;
-    return Math.sqrt(dx * dx + dy * dy);
-  };
-
-  // Accessibility: respect prefers-reduced-motion
-  const prefersReducedMotion = React.useMemo(() => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches, []);
 
   // Stable callback for image loading to prevent re-renders
   const handleImageLoad = React.useCallback(() => {
@@ -752,65 +621,27 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
     };
   }, [isDragging, handleMouseMove, handleMouseUp]);
 
-  // Touch handlers for mobile swipe (using refs to avoid unnecessary re-renders)
+  // Touch handlers for mobile swipe
   const handleTouchStart = (e: React.TouchEvent) => {
-    touchStartRef.current = e.targetTouches[0].clientX;
-    touchEndRef.current = null;
-
-    // Pinch-to-zoom: track initial distance between two fingers
-    if (e.touches.length === 2) {
-      pinchStartDistRef.current = getTouchDistance(e.touches);
-      pinchStartZoomRef.current = zoom;
-    }
-
-    // Touch-based panning when zoomed in
-    if (zoom > 1 && e.touches.length === 1) {
-      setIsDragging(true);
-      dragRef.current = {
-        startX: e.touches[0].clientX,
-        startY: e.touches[0].clientY,
-        initialPanX: pan.x,
-        initialPanY: pan.y
-      };
-    }
+    // Only handle swipe if not zoomed in significantly
+    // If zoomed, maybe we should allow panning instead?
+    // For now, keep existing logic but respect panning could overlap
+    setTouchStart(e.targetTouches[0].clientX);
   };
 
   const handleTouchMove = (e: React.TouchEvent) => {
-    touchEndRef.current = e.targetTouches[0].clientX;
-
-    // Pinch-to-zoom: calculate new zoom from finger distance ratio
-    if (e.touches.length === 2 && pinchStartDistRef.current !== null) {
-      e.preventDefault();
-      const currentDist = getTouchDistance(e.touches);
-      const scale = currentDist / pinchStartDistRef.current;
-      const newZoom = Math.min(3, Math.max(0.5, pinchStartZoomRef.current * scale));
-      setZoom(newZoom);
-    }
-
-    // Touch-based panning when zoomed in
-    if (isDragging && dragRef.current && e.touches.length === 1) {
-      const dx = (e.touches[0].clientX - dragRef.current.startX) / zoom;
-      const dy = (e.touches[0].clientY - dragRef.current.startY) / zoom;
-      setPan({ x: dragRef.current.initialPanX + dx, y: dragRef.current.initialPanY + dy });
-    }
+    setTouchEnd(e.targetTouches[0].clientX);
   };
 
-  const handleTouchEnd = (e: React.TouchEvent) => {
-    // End touch-based panning
-    if (isDragging) setIsDragging(false);
+  const handleTouchEnd = () => {
+    if (!touchStart || !touchEnd) return;
 
-    // Reset pinch state when fewer than 2 fingers remain
-    if (e.touches.length < 2) {
-      pinchStartDistRef.current = null;
-    }
-
-    if (touchStartRef.current === null || touchEndRef.current === null) return;
-
-    const distance = touchStartRef.current - touchEndRef.current;
-    const isLeftSwipe = distance > 30;
-    const isRightSwipe = distance < -30;
+    const distance = touchStart - touchEnd;
+    const isLeftSwipe = distance > 50;
+    const isRightSwipe = distance < -50;
 
     // Only swipe if zoom is 1 and not actively intent on panning details
+    // But since panning handles mouse, we might leave touch for swipe for now unless requested
     if (zoom === 1) {
        if (isLeftSwipe) {
          onNextSlide();
@@ -819,9 +650,6 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
          onPrevSlide();
        }
     }
-
-    touchStartRef.current = null;
-    touchEndRef.current = null;
   };
 
   // Restoring saved settings
@@ -840,10 +668,6 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
     setSelectedGraphicId(null);
   }, [currentSlide]); // Only update when switching slides, not when slides updates (avoids loop)
 
-  // Reset image loading state when slide changes so the loading indicator shows again
-  React.useEffect(() => {
-    setImageLoading(true);
-  }, [currentSlide]);
 
   // Graphics update helper
   const handleGraphicUpdate = (updatedGraphic: SlideGraphic) => {
@@ -867,18 +691,12 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
     setSelectedGraphicId(id);
   };
 
-  // Memoize current slide's graphics array to prevent unnecessary re-renders
-  const currentGraphics = React.useMemo(() => slides[currentSlide]?.graphics || [], [slides, currentSlide]);
-
   // Get transition class
   // ... (rest of the file stays same)
 
-  // Get transition class - returns empty string for 'none' or when user prefers reduced motion
+  // Get transition class
   const getTransitionClass = () => {
-    if (prefersReducedMotion) return 'transition-none';
     switch (transition) {
-      case 'none':
-        return ''; // No transition
       case 'slide':
         return 'transition-transform duration-500 ease-in-out';
       case 'zoom':
@@ -972,12 +790,11 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
                         onSelectGraphic={handleSelectGraphic}
                       />
                     ) : (
-                      <>
-                        <div 
-                           className="relative w-full h-full overflow-hidden flex items-center justify-center"
-                        >
-                           {/* Render Graphics */}
-                           {currentGraphics.map((g: SlideGraphic) => (
+                      <div 
+                         className="relative w-full h-full overflow-hidden flex items-center justify-center bg-black rounded-2xl"
+                      >
+                         {/* Render Graphics */}
+                         {slides[currentSlide]?.graphics?.map((g: SlideGraphic) => (
                               <DraggableGraphic 
                                 key={g.id} 
                                 graphic={g} 
@@ -989,7 +806,7 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
                               />
                             ))}
 
-                           <div
+                           <div 
                               className="relative overflow-hidden transition-all duration-300 flex items-center justify-center"
                               style={{
                                 ...getFrameStyles(slides[currentSlide]?.frameShape),
@@ -1000,63 +817,13 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
                                 aspectRatio: ['circle', 'square', 'halo'].includes(slides[currentSlide]?.frameShape || '') ? '1/1' : 'auto',
                                 position: 'relative'
                               }}
-                              tabIndex={0}
                               onMouseDown={handleMouseDown}
-                              onKeyDown={(e) => {
-                                if (zoom > 1) {
-                                  const step = 10;
-                                  if (e.key === 'ArrowLeft') { e.preventDefault(); setPan(p => ({ ...p, x: p.x + step })); }
-                                  if (e.key === 'ArrowRight') { e.preventDefault(); setPan(p => ({ ...p, x: p.x - step })); }
-                                  if (e.key === 'ArrowUp') { e.preventDefault(); setPan(p => ({ ...p, y: p.y + step })); }
-                                  if (e.key === 'ArrowDown') { e.preventDefault(); setPan(p => ({ ...p, y: p.y - step })); }
-                                }
-                              }}
-                              onTouchStart={(e) => {
-                                // Pinch-to-zoom: track initial distance between two fingers
-                                if (e.touches.length === 2) {
-                                  pinchStartDistRef.current = getTouchDistance(e.touches);
-                                  pinchStartZoomRef.current = zoom;
-                                }
-                                // Touch-based panning when zoomed in
-                                if (zoom > 1 && e.touches.length === 1) {
-                                  setIsDragging(true);
-                                  dragRef.current = {
-                                    startX: e.touches[0].clientX,
-                                    startY: e.touches[0].clientY,
-                                    initialPanX: pan.x,
-                                    initialPanY: pan.y
-                                  };
-                                }
-                              }}
-                              onTouchMove={(e) => {
-                                // Pinch-to-zoom: calculate new zoom from finger distance ratio
-                                if (e.touches.length === 2 && pinchStartDistRef.current !== null) {
-                                  e.preventDefault();
-                                  const currentDist = getTouchDistance(e.touches);
-                                  const scale = currentDist / pinchStartDistRef.current;
-                                  const newZoom = Math.min(3, Math.max(0.5, pinchStartZoomRef.current * scale));
-                                  setZoom(newZoom);
-                                }
-                                // Touch-based panning when zoomed in
-                                if (isDragging && dragRef.current && e.touches.length === 1) {
-                                  const dx = (e.touches[0].clientX - dragRef.current.startX) / zoom;
-                                  const dy = (e.touches[0].clientY - dragRef.current.startY) / zoom;
-                                  setPan({ x: dragRef.current.initialPanX + dx, y: dragRef.current.initialPanY + dy });
-                                }
-                              }}
-                              onTouchEnd={(e) => {
-                                if (isDragging) setIsDragging(false);
-                                // Reset pinch state when fewer than 2 fingers remain
-                                if (e.touches.length < 2) {
-                                  pinchStartDistRef.current = null;
-                                }
-                              }}
                            >
                             <img
                               ref={imageRef}
                               src={slides[currentSlide]?.downloadUrl}
                               alt={slides[currentSlide]?.title || 'Slide'}
-                              className={`transition-all duration-700 ease-out ${imageLoading ? 'opacity-0' : 'opacity-100'} ${isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
+                              className={`transition-all duration-700 ease-out ${isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
                               style={{
                                 position: 'absolute',
                                 top: '50%',
@@ -1067,19 +834,19 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
                                 maxHeight: 'none',
                                 width: 'auto',
                                 height: 'auto',
-                                transform: `translate(calc(-50% + ${pan.x}px), calc(-50% + ${pan.y}px)) scale(${zoom}) rotate(${rotation}deg)`,
-                                transition: isDragging ? 'none' : 'transform 0.3s ease, opacity 0.5s ease'
+                               transform: `translate(calc(-50% + ${pan.x}px), calc(-50% + ${pan.y}px)) scale(${zoom}) rotate(${rotation}deg)`,
+                                transition: isDragging ? 'none' : 'transform 0.3s ease'
                               }}
-                              onLoad={() => setImageLoading(false)}
-                              onError={() => setImageLoading(false)}
+                              onLoad={handleImageLoad}
+                              onError={handleImageLoad}
                               crossOrigin="anonymous"
                               referrerPolicy="no-referrer"
                               draggable={false}
                             />
                           </div>
                         </div>
-                      </>
-                    )}
+                      )
+                    }
                   </>
                 )}
                 {slides[currentSlide]?.fileType === 'audio' && (
@@ -1106,18 +873,18 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
               <>
                 <button
                   onClick={onPrevSlide}
-                  className="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-14 sm:h-14 bg-white/10 backdrop-blur-md rounded-full flex items-center justify-center text-white hover:bg-white/20 transition-all group"
+                  className="absolute left-4 top-1/2 -translate-y-1/2 w-14 h-14 bg-white/10 backdrop-blur-md rounded-full flex items-center justify-center text-white hover:bg-white/20 transition-all group"
                   aria-label="Previous slide"
                 >
-                  <ChevronLeft className="w-5 h-5 sm:w-8 sm:h-8 group-hover:scale-110 transition-transform" />
+                  <ChevronLeft className="w-8 h-8 group-hover:scale-110 transition-transform" />
                 </button>
 
                 <button
                   onClick={onNextSlide}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-14 sm:h-14 bg-white/10 backdrop-blur-md rounded-full flex items-center justify-center text-white hover:bg-white/20 transition-all group"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 w-14 h-14 bg-white/10 backdrop-blur-md rounded-full flex items-center justify-center text-white hover:bg-white/20 transition-all group"
                   aria-label="Next slide"
                 >
-                  <ChevronRight className="w-5 h-5 sm:w-8 sm:h-8 group-hover:scale-110 transition-transform" />
+                  <ChevronRight className="w-8 h-8 group-hover:scale-110 transition-transform" />
                 </button>
 
                 {/* Slide Counter */}
@@ -1139,7 +906,7 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
                       </button>
                     </Tooltip>
 
-                    <span className="text-white text-sm font-medium px-2" aria-live="polite" aria-atomic="true">
+                    <span className="text-white text-sm font-medium px-2">
                       {Math.round(zoom * 100)}%
                     </span>
 
@@ -1183,106 +950,107 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
         </div>
       </div>
 
-      {/* Thumbnail Strip */}
-      <div className="bg-gradient-to-b from-gray-100 to-gray-50 p-4">
-        {viewMode === 'filmstrip' && (
-          <div className="flex items-center space-x-4 overflow-x-auto pb-2 px-2">
-            {slides && slides.map((slide, index) => (
-              <button
-                key={slide._id}
-                onClick={() => onSelectSlide(index)}
-                className={`relative flex-shrink-0 w-32 h-20 md:w-40 md:h-24 rounded-xl overflow-hidden transition-all duration-300 ${currentSlide === index
-                  ? 'ring-4 ring-[#425586] shadow-xl scale-105'
-                  : 'hover:shadow-lg hover:scale-102 active:scale-100 opacity-70 hover:opacity-100'
-                  }`}
-              >
-                {slide.fileType === 'image' && (
-                  <img
-                    src={slide.downloadUrl}
-                    alt={slide.title || `Slide ${index + 1}`}
-                    className="w-full h-full object-cover"
-                    crossOrigin="anonymous"
-                    referrerPolicy="no-referrer"
-                  />
-                )}
-                {slide.fileType === 'video' && (
-                  <video
-                    src={slide.downloadUrl}
-                    muted
-                    className="w-full h-full object-cover"
-                  />
-                )}
-                {slide.fileType === 'text' && (
-                  <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-blue-100 to-purple-100 p-2">
-                    <Type className="w-6 h-6 text-gray-600" />
-                  </div>
-                )}
-                {slide.fileType === 'audio' && (
-                  <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-pink-100 to-orange-100 p-2">
-                    <Music className="w-6 h-6 text-gray-600" />
-                  </div>
-                )}
+      {viewMode !== 'none' && (
+        <div className="bg-gradient-to-b from-gray-100 to-gray-50 p-4">
+          {viewMode === 'filmstrip' && (
+            <div className="flex items-center space-x-4 overflow-x-auto pb-2 px-2">
+              {slides && slides.map((slide, index) => (
+                <button
+                  key={slide._id}
+                  onClick={() => onSelectSlide(index)}
+                  className={`relative flex-shrink-0 w-32 h-20 md:w-40 md:h-24 rounded-xl overflow-hidden transition-all duration-300 ${currentSlide === index
+                    ? 'ring-4 ring-[#425586] shadow-xl scale-105'
+                    : 'hover:shadow-lg hover:scale-102 opacity-70 hover:opacity-100'
+                    }`}
+                >
+                  {slide.fileType === 'image' && (
+                    <img
+                      src={slide.downloadUrl}
+                      alt={slide.title || `Slide ${index + 1}`}
+                      className="w-full h-full object-cover"
+                      crossOrigin="anonymous"
+                      referrerPolicy="no-referrer"
+                    />
+                  )}
+                  {slide.fileType === 'video' && (
+                    <video
+                      src={slide.downloadUrl}
+                      muted
+                      className="w-full h-full object-cover"
+                    />
+                  )}
+                  {slide.fileType === 'text' && (
+                    <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-blue-100 to-purple-100 p-2">
+                      <Type className="w-6 h-6 text-gray-600" />
+                    </div>
+                  )}
+                  {slide.fileType === 'audio' && (
+                    <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-pink-100 to-orange-100 p-2">
+                      <Music className="w-6 h-6 text-gray-600" />
+                    </div>
+                  )}
 
-                {currentSlide === index && (
-                  <div className="absolute inset-0 bg-[#425586]/20 flex items-center justify-center">
-                    <div className="w-3 h-3 bg-white rounded-full animate-pulse"></div>
-                  </div>
-                )}
+                  {currentSlide === index && (
+                    <div className="absolute inset-0 bg-[#425586]/20 flex items-center justify-center">
+                      <div className="w-3 h-3 bg-white rounded-full animate-pulse"></div>
+                    </div>
+                  )}
 
-                <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-1">
-                  <p className="text-white text-xs font-medium text-center">{index + 1}</p>
-                </div>
-              </button>
-            ))}
-          </div>
-        )}
+                  <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-1">
+                    <p className="text-white text-xs font-medium text-center">{index + 1}</p>
+                  </div>
+                </button>
+              ))}
+            </div>
+          )}
 
-        {viewMode === 'grid' && (
-          <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-3 p-2">
-            {slides && slides.map((slide, index) => (
-              <button
-                key={slide._id}
-                onClick={() => onSelectSlide(index)}
-                className={`relative aspect-square rounded-lg overflow-hidden transition-all duration-300 ${currentSlide === index
-                  ? 'ring-2 ring-[#425586] shadow-lg scale-105'
-                  : 'hover:shadow-md hover:scale-102 active:scale-100'
-                  }`}
-              >
-                {slide.fileType === 'image' && (
-                  <img
-                    src={slide.downloadUrl}
-                    alt={slide.title || `Slide ${index + 1}`}
-                    className="w-full h-full object-cover"
-                    crossOrigin="anonymous"
-                    referrerPolicy="no-referrer"
-                  />
-                )}
-                {slide.fileType === 'video' && (
-                  <div className="w-full h-full flex items-center justify-center bg-gray-200">
-                    <Film className="w-6 h-6 text-gray-500" />
-                  </div>
-                )}
-                {slide.fileType === 'text' && (
-                  <div className="w-full h-full flex items-center justify-center bg-blue-100">
-                    <Type className="w-6 h-6 text-blue-600" />
-                  </div>
-                )}
-                {slide.fileType === 'audio' && (
-                  <div className="w-full h-full flex items-center justify-center bg-pink-100">
-                    <Music className="w-6 h-6 text-pink-600" />
-                  </div>
-                )}
+          {viewMode === 'grid' && (
+            <div className="grid grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-3 p-2">
+              {slides && slides.map((slide, index) => (
+                <button
+                  key={slide._id}
+                  onClick={() => onSelectSlide(index)}
+                  className={`relative aspect-square rounded-lg overflow-hidden transition-all duration-300 ${currentSlide === index
+                    ? 'ring-2 ring-[#425586] shadow-lg scale-105'
+                    : 'hover:shadow-md hover:scale-102'
+                    }`}
+                >
+                  {slide.fileType === 'image' && (
+                    <img
+                      src={slide.downloadUrl}
+                      alt={slide.title || `Slide ${index + 1}`}
+                      className="w-full h-full object-cover"
+                      crossOrigin="anonymous"
+                      referrerPolicy="no-referrer"
+                    />
+                  )}
+                  {slide.fileType === 'video' && (
+                    <div className="w-full h-full flex items-center justify-center bg-gray-200">
+                      <Film className="w-6 h-6 text-gray-500" />
+                    </div>
+                  )}
+                  {slide.fileType === 'text' && (
+                    <div className="w-full h-full flex items-center justify-center bg-blue-100">
+                      <Type className="w-6 h-6 text-blue-600" />
+                    </div>
+                  )}
+                  {slide.fileType === 'audio' && (
+                    <div className="w-full h-full flex items-center justify-center bg-pink-100">
+                      <Music className="w-6 h-6 text-pink-600" />
+                    </div>
+                  )}
 
-                <div className="absolute top-1 right-1 bg-black/50 rounded px-1 py-0.5">
-                  <p className="text-white text-xs font-bold">{index + 1}</p>
-                </div>
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
+                  <div className="absolute top-1 right-1 bg-black/50 rounded px-1 py-0.5">
+                    <p className="text-white text-xs font-bold">{index + 1}</p>
+                  </div>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
     </>
   );
 };
 
-export default React.memo(SlideViewer);
+export default SlideViewer;

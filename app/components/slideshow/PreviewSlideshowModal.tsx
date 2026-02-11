@@ -15,6 +15,13 @@ interface MediaItem {
     slideText?: string // Optional text for image slides
     fileType: "image" | "audio" | "video" | "text"
     animation?: "zoom" | "rotate" | "flip" | "bounce"
+    frameShape?: string
+    graphics?: any[]
+    imageSettings?: {
+        zoom: number
+        rotation: number
+        pan: { x: number; y: number }
+    }
 }
 
 interface SlideshowMetaData {
@@ -28,6 +35,13 @@ interface SlideshowMetaData {
         duration?: string
         transition?: string
         text?: string
+        frameShape?: string
+        graphics?: any[]
+        imageSettings?: {
+            zoom: number
+            rotation: number
+            pan: { x: number; y: number }
+        }
     }>
 }
 
@@ -64,6 +78,9 @@ const mapMediaWithText = (
         return {
             ...media,
             slideText: mediaMeta?.text || media.slideText || '',
+            frameShape: mediaMeta?.frameShape || media.frameShape,
+            graphics: mediaMeta?.graphics || media.graphics,
+            imageSettings: mediaMeta?.imageSettings || media.imageSettings,
         }
     })
 }
@@ -77,23 +94,17 @@ interface PreviewSlideshowModalProps {
 }
 
 const animationVariants: Record<string, any> = {
-    fade: {
-        initial: { opacity: 0 },
-        animate: { opacity: 1 },
-        exit: { opacity: 0 },
-        transition: { duration: 0.6, ease: "easeInOut" },
-    },
-    slide: {
-        initial: { x: "100%", opacity: 0 },
-        animate: { x: 0, opacity: 1 },
-        exit: { x: "-100%", opacity: 0 },
-        transition: { duration: 0.6, ease: [0.25, 0.46, 0.45, 0.94] },
-    },
     zoom: {
         initial: { scale: 0.7, opacity: 0, filter: "blur(5px)" },
         animate: { scale: 1, opacity: 1, filter: "blur(0px)" },
         exit: { scale: 1.2, opacity: 0, filter: "blur(5px)" },
         transition: { duration: 0.8, ease: [0.25, 0.46, 0.45, 0.94] },
+    },
+    rotate: {
+        initial: { rotate: -180, scale: 0.4, opacity: 0, filter: "brightness(0.5)" },
+        animate: { rotate: 0, scale: 1, opacity: 1, filter: "brightness(1)" },
+        exit: { rotate: 180, scale: 0.4, opacity: 0, filter: "brightness(0.5)" },
+        transition: { duration: 1.1, ease: [0.25, 0.46, 0.45, 0.94] },
     },
     flip: {
         initial: { rotateY: -90, opacity: 0, scale: 0.8 },
@@ -101,11 +112,99 @@ const animationVariants: Record<string, any> = {
         exit: { rotateY: 90, opacity: 0, scale: 0.8 },
         transition: { duration: 0.9, ease: [0.25, 0.46, 0.45, 0.94] },
     },
+    bounce: {
+        initial: { y: "-120%", scale: 0.2, opacity: 0, rotate: -45 },
+        animate: { y: 0, scale: 1, opacity: 1, rotate: 0 },
+        exit: { y: "120%", scale: 0.2, opacity: 0, rotate: 45 },
+        transition: { duration: 1.4 },
+    },
 }
+
+// Frame types matching booklet
+type ImageFrameType = 
+  | 'none' 
+  | 'square' 
+  | 'rounded' 
+  | 'oval' 
+  | 'circle'
+  | 'roundedRectangle'
+  | 'vignette'
+  | 'featheredEdge'
+  | 'cathedral'
+  | 'cross'
+  | 'halo'
+  | 'arched';
+
+// Helper to get frame styles
+const getFrameStyles = (frameShape?: string): React.CSSProperties => {
+  switch (frameShape) {
+    case 'square':
+      return { borderRadius: '0', clipPath: 'none' };
+    case 'rounded':
+      return { borderRadius: '12px', clipPath: 'none' };
+    case 'oval':
+      return { borderRadius: '50%', clipPath: 'none' };
+    case 'circle':
+      return { 
+        borderRadius: '50%', 
+        clipPath: 'circle(50% at 50% 50%)',
+        WebkitClipPath: 'circle(50% at 50% 50%)'
+      };
+    case 'roundedRectangle':
+      return { borderRadius: '24px', clipPath: 'none' };
+    case 'vignette':
+      return {
+        borderRadius: '8px',
+        maskImage: 'radial-gradient(ellipse 80% 80% at center, black 40%, transparent 100%)',
+        WebkitMaskImage: 'radial-gradient(ellipse 80% 80% at center, black 40%, transparent 100%)',
+      };
+    case 'featheredEdge':
+      return {
+        borderRadius: '16px',
+        maskImage: 'radial-gradient(ellipse 90% 90% at center, black 50%, transparent 100%)',
+        WebkitMaskImage: 'radial-gradient(ellipse 90% 90% at center, black 50%, transparent 100%)',
+        boxShadow: 'inset 0 0 40px rgba(0, 0, 0, 0.1)'
+      };
+    case 'cathedral':
+      return {
+        clipPath: 'polygon(50% 0%, 80% 10%, 95% 30%, 100% 50%, 100% 100%, 0% 100%, 0% 50%, 5% 30%, 20% 10%)',
+        WebkitClipPath: 'polygon(50% 0%, 80% 10%, 95% 30%, 100% 50%, 100% 100%, 0% 100%, 0% 50%, 5% 30%, 20% 10%)',
+      };
+    case 'cross':
+      return {
+        clipPath: 'polygon(40% 0%, 60% 0%, 60% 35%, 100% 35%, 100% 65%, 60% 65%, 60% 100%, 40% 100%, 40% 65%, 0% 65%, 0% 35%, 40% 35%)',
+        WebkitClipPath: 'polygon(40% 0%, 60% 0%, 60% 35%, 100% 35%, 100% 65%, 60% 65%, 60% 100%, 40% 100%, 40% 65%, 0% 65%, 0% 35%, 40% 35%)',
+      };
+    case 'halo':
+      return {
+        borderRadius: '50%',
+        boxShadow: '0 0 30px 10px rgba(255, 255, 255, 0.6), 0 0 60px 20px rgba(255, 223, 186, 0.4), inset 0 0 40px rgba(255, 255, 255, 0.3)',
+        border: '2px solid rgba(255, 255, 255, 0.8)'
+      };
+    case 'arched':
+      return { borderRadius: '50% 50% 8px 8px', clipPath: 'none' };
+    case 'none':
+    default:
+      return { borderRadius: '0', clipPath: 'none' };
+  }
+};
 
 const ImageWithTextAutoSize: React.FC<{ slide: MediaItem; textBackgroundColor?: string }> = ({ slide, textBackgroundColor = '#0d1324' }) => {
     const textRef = useRef<HTMLParagraphElement>(null);
     const containerRef = useRef<HTMLDivElement>(null);
+
+    // Get settings safely
+    const frameShape = slide.frameShape || 'none';
+    const graphics = slide.graphics || [];
+    const savedSettings = slide.imageSettings;
+    const settings = {
+        zoom: savedSettings?.zoom ?? 1,
+        rotation: savedSettings?.rotation ?? 0,
+        pan: { 
+            x: savedSettings?.pan?.x ?? 0, 
+            y: savedSettings?.pan?.y ?? 0 
+        }
+    };
 
     useEffect(() => {
         const adjustFontSize = () => {
@@ -138,14 +237,63 @@ const ImageWithTextAutoSize: React.FC<{ slide: MediaItem; textBackgroundColor?: 
     }, [slide.slideText]);
 
     return (
-        <div className="w-full h-full flex min-h-0 rounded-2xl overflow-hidden bg-black">
-            <div className="relative flex-[0_0_70%] h-full">
-                <img
-                    src={slide.downloadUrl || "/placeholder.svg"}
-                    alt={slide.title || "Slide"}
-                    className="absolute inset-0 w-full h-full object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-tr from-black/30 via-transparent to-black/25" />
+        <div className="relative w-full h-full flex min-h-0 rounded-2xl overflow-hidden bg-black">
+             {/* Read-Only Graphics Overlay */}
+             {graphics?.map((g: any) => (
+                <div
+                    key={g.id}
+                    style={{
+                        position: 'absolute',
+                        top: `${g.y}%`,
+                        left: `${g.x}%`,
+                        width: `${g.width}px`,
+                        height: `${g.height}px`,
+                        transform: `translate(-50%, -50%) rotate(${g.rotation || 0}deg)`,
+                        zIndex: 20,
+                        pointerEvents: 'none' 
+                    }}
+                >
+                    <img 
+                        src={g.url} 
+                        alt="Graphic" 
+                        className="w-full h-full object-contain" 
+                    />
+                </div>
+            ))}
+
+            <div className="relative flex-[0_0_70%] h-full flex items-center justify-center p-4 overflow-hidden">
+                <div 
+                    className="relative w-full h-full transition-all duration-300 flex items-center justify-center"
+                    style={{
+                        ...getFrameStyles(frameShape),
+                        width: frameShape !== 'none' ? '90%' : '100%',
+                        height: frameShape !== 'none' ? '90%' : '100%',
+                        aspectRatio: ['circle', 'square', 'halo'].includes(frameShape) ? '1/1' : 'auto',
+                    }} 
+                >
+                    <img
+                        src={slide.downloadUrl || "/placeholder.svg"}
+                        alt={slide.title || "Slide"}
+                        className="transition-all"
+                        crossOrigin="anonymous"
+                        referrerPolicy="no-referrer"
+                        draggable={false}
+                        style={{
+                            position: 'absolute',
+                            top: '50%',
+                            left: '50%',
+                            minWidth: '100%',
+                            minHeight: '100%',
+                            width: 'auto',
+                            height: 'auto',
+                            maxWidth: 'none',
+                            maxHeight: 'none',
+                            transform: `translate(calc(-50% + ${settings.pan.x}px), calc(-50% + ${settings.pan.y}px)) scale(${settings.zoom}) rotate(${settings.rotation}deg)`,
+                            objectFit: 'contain'
+                        }}
+                    />
+                </div>
+                <div className="absolute inset-0 bg-gradient-to-tr from-black/30 via-transparent to-black/25 pointer-events-none" />
             </div>
 
             <div
@@ -186,19 +334,23 @@ const PreviewSlideshowModal: React.FC<PreviewSlideshowModalProps> = ({
     // const [imageLoaded, setImageLoaded] = useState(false)
     const [hasUserInteracted, setHasUserInteracted] = useState(false)
     const audioRef = useRef<HTMLAudioElement | null>(null)
-    const videoRefs = useRef<Map<number, HTMLVideoElement>>(new Map())
+    const videoRef = useRef<HTMLVideoElement | null>(null)
     const intervalRef = useRef<NodeJS.Timeout | null>(null)
-    const previousFocusRef = useRef<HTMLElement | null>(null)
 
-    // Accessibility: reduced motion preference
-    const prefersReducedMotion = useMemo(() =>
-      typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-    [])
-
-    // Use transition from API - matches the canonical set: fade, slide, zoom, flip
+    // Use transition from API instead of hardcoded animations
     const getTransitionVariant = (transition: string) => {
-        const key = transition.toLowerCase();
-        return animationVariants[key] || animationVariants.fade;
+        switch (transition.toLowerCase()) {
+            case 'zoom':
+                return animationVariants.zoom;
+            case 'rotate':
+                return animationVariants.rotate;
+            case 'flip':
+                return animationVariants.flip;
+            case 'bounce':
+                return animationVariants.bounce;
+            default:
+                return animationVariants.zoom; // fallback
+        }
     };
 
     // Map media with text from slideshowMetaData.media
@@ -246,14 +398,6 @@ const PreviewSlideshowModal: React.FC<PreviewSlideshowModalProps> = ({
 
     // Auto-advance slides
     useEffect(() => {
-        if (!isOpen) {
-            if (intervalRef.current) {
-                clearInterval(intervalRef.current)
-                intervalRef.current = null
-            }
-            return
-        }
-
         if (!isPlaying) {
             if (intervalRef.current) {
                 clearInterval(intervalRef.current)
@@ -272,57 +416,41 @@ const PreviewSlideshowModal: React.FC<PreviewSlideshowModalProps> = ({
                 intervalRef.current = null
             }
         }
-    }, [isOpen, isPlaying, nextSlide, slideshowData.slideShowMetaData.duration])
+    }, [isPlaying, nextSlide, slideshowData.slideShowMetaData.duration])
 
-    // Handle video playback for current slide
+    // Handle video playback
     useEffect(() => {
-        const currentVideo = videoRefs.current.get(currentSlide)
-        if (currentVideo) {
+        if (videoRef.current) {
             if (isPlaying) {
-                currentVideo.play().catch(() => {})
+                videoRef.current.play()
             } else {
-                currentVideo.pause()
+                videoRef.current.pause()
             }
         }
-        // Pause all other videos
-        videoRefs.current.forEach((video, index) => {
-            if (index !== currentSlide) {
-                video.pause()
-            }
-        })
     }, [isPlaying, currentSlide])
 
     // Handle background music playback
     useEffect(() => {
         if (audioRef.current && backgroundMusic.length > 0) {
+            console.log('Background music control:', { isPlaying, hasUserInteracted })
             if (isPlaying && hasUserInteracted) {
                 // Try to play the audio, handle autoplay restrictions
+                console.log('Attempting to play background music')
                 const playPromise = audioRef.current.play()
                 if (playPromise !== undefined) {
                     playPromise.catch((error) => {
+                        console.log('Autoplay prevented:', error)
                         // If autoplay is prevented, we can show a user interaction prompt
                         // For now, we'll just log it
                     })
                 }
             } else {
                 // Always pause when not playing, regardless of user interaction
+                console.log('Pausing background music')
                 audioRef.current.pause()
             }
         }
     }, [isPlaying, hasUserInteracted, backgroundMusic.length])
-
-    // Cleanup audio and reset state when modal closes
-    useEffect(() => {
-        if (!isOpen) {
-            if (audioRef.current) {
-                audioRef.current.pause()
-                audioRef.current.currentTime = 0
-            }
-            setIsPlaying(false)
-            setHasUserInteracted(false)
-            setCurrentSlide(0)
-        }
-    }, [isOpen])
 
     // Handle audio muting when current slide is audio/video
     useEffect(() => {
@@ -359,64 +487,14 @@ const PreviewSlideshowModal: React.FC<PreviewSlideshowModalProps> = ({
         return () => window.removeEventListener("keydown", handleKeyPress)
     }, [nextSlide, prevSlide, isOpen, onClose])
 
-    // Focus restore on close
-    useEffect(() => {
-        if (isOpen) {
-            previousFocusRef.current = document.activeElement as HTMLElement;
-        } else if (previousFocusRef.current) {
-            previousFocusRef.current.focus();
-            previousFocusRef.current = null;
-        }
-    }, [isOpen])
-
-    // Basic focus trap
-    useEffect(() => {
-        if (!isOpen) return;
-
-        const modal = document.querySelector('[role="dialog"]');
-        if (!modal) return;
-
-        const focusableElements = modal.querySelectorAll(
-            'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-        );
-        const firstFocusable = focusableElements[0] as HTMLElement;
-        const lastFocusable = focusableElements[focusableElements.length - 1] as HTMLElement;
-
-        firstFocusable?.focus();
-
-        const handleTab = (e: KeyboardEvent) => {
-            if (e.key !== 'Tab') return;
-            if (e.shiftKey) {
-                if (document.activeElement === firstFocusable) {
-                    e.preventDefault();
-                    lastFocusable?.focus();
-                }
-            } else {
-                if (document.activeElement === lastFocusable) {
-                    e.preventDefault();
-                    firstFocusable?.focus();
-                }
-            }
-        };
-
-        document.addEventListener('keydown', handleTab);
-        return () => document.removeEventListener('keydown', handleTab);
-    }, [isOpen])
-
     if (!isOpen) return null
 
     const currentSlideData = enhancedSlides[currentSlide]
-    const activeVariant = prefersReducedMotion ? 'fade' : (slideshowData.slideShowMetaData.transition || 'zoom');
-    const variant = getTransitionVariant(activeVariant)
+    const variant = getTransitionVariant(slideshowData.slideShowMetaData.transition || 'zoom')
 
-    // Reduce animation durations for users who prefer reduced motion
-    if (prefersReducedMotion) {
-        Object.keys(animationVariants).forEach(key => {
-            animationVariants[key].transition = { duration: 0 };
-        });
-    }
 
-    const renderMedia = (slide: MediaItem, slideIndex: number) => {
+
+    const renderMedia = (slide: MediaItem) => {
         switch (slide.fileType) {
             case "image":
                 return slide.slideText ? (
@@ -431,13 +509,12 @@ const PreviewSlideshowModal: React.FC<PreviewSlideshowModalProps> = ({
             case "video":
                 return (
                     <video
-                        ref={(el) => {
-                            if (el) videoRefs.current.set(slideIndex, el)
-                            else videoRefs.current.delete(slideIndex)
-                        }}
+                        ref={videoRef}
                         src={slide.downloadUrl}
-                        autoPlay={isPlaying && slideIndex === currentSlide}
+                        // controls
+                        autoPlay={isPlaying}
                         onEnded={nextSlide}
+                        // onLoadedData={() => setImageLoaded(true)}
                         className="w-full h-full object-contain"
                     />
                 )
@@ -460,12 +537,7 @@ const PreviewSlideshowModal: React.FC<PreviewSlideshowModalProps> = ({
     }
 
     return (
-        <div
-            className="fixed inset-0 bg-black z-40"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="preview-slideshow-title"
-        >
+        <div className="fixed inset-0 bg-black z-40">
             <div className="relative h-full max-w-[90%] px-[20px] md:px-[30px] w-full mx-auto flex flex-col">
                 {backgroundMusic.length > 0 && (
                     <audio
@@ -478,6 +550,7 @@ const PreviewSlideshowModal: React.FC<PreviewSlideshowModalProps> = ({
                             console.error('Background music failed to load:', e)
                         }}
                         onCanPlayThrough={() => {
+                            console.log('Background music ready to play')
                         }}
                     />
                 )}
@@ -496,7 +569,7 @@ const PreviewSlideshowModal: React.FC<PreviewSlideshowModalProps> = ({
                             animate={{ opacity: 1, x: 0 }}
                             transition={{ duration: 0.8, delay: 0.2 }}
                         >
-                            <h3 id="preview-slideshow-title" className="text-2xl font-bold line-clamp-2">{slideshowData.title}</h3>
+                            <h3 className="text-2xl font-bold line-clamp-2">{slideshowData.title}</h3>
                             <p className="text-white/80 mt-1 line-clamp-5">{slideshowData.description}</p>
                         </motion.div>
                         <motion.button
@@ -553,7 +626,8 @@ const PreviewSlideshowModal: React.FC<PreviewSlideshowModalProps> = ({
                                             else if (swipePower > 1000) prevSlide();
                                         }}
                                     >
-                                        {currentSlideData && renderMedia(currentSlideData as any, currentSlide)}
+                                        {currentSlideData && renderMedia(currentSlideData as any)}
+
 
                                         {currentSlideData?.fileType === "image" && currentSlideData.title && !currentSlideData.slideText && (
                                             <AnimatePresence mode="wait">
@@ -609,37 +683,37 @@ const PreviewSlideshowModal: React.FC<PreviewSlideshowModalProps> = ({
                     transition={{ duration: 0.6, delay: 0.4 }}
                 >
                     <div className="max-w-7xl mx-auto">
-                        <div className="flex items-center justify-center space-x-3 sm:space-x-6">
+                        <div className="flex items-center justify-center space-x-6">
                             <motion.button
                                 onClick={prevSlide}
                                 disabled={isFirstSlide && !isPlaying}
-                                className="w-8 h-8 sm:w-12 sm:h-12 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center text-white hover:bg-white/30 transition-all disabled:opacity-50"
+                                className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center text-white hover:bg-white/30 transition-all disabled:opacity-50"
                                 aria-label="Previous slide"
                                 whileHover={{ scale: 1.1 }}
                                 whileTap={{ scale: 0.9 }}
                             >
-                                <ChevronLeft className="w-4 h-4 sm:w-6 sm:h-6" />
+                                <ChevronLeft className="w-6 h-6" />
                             </motion.button>
 
                             <motion.button
                                 onClick={togglePlayPause}
-                                className="w-12 h-12 sm:w-16 sm:h-16 bg-blue-600 rounded-full flex items-center justify-center text-white hover:bg-blue-700 transition-all shadow-lg"
+                                className="w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center text-white hover:bg-blue-700 transition-all shadow-lg"
                                 aria-label={isPlaying ? "Pause slideshow" : "Play slideshow"}
                                 whileHover={{ scale: 1.1 }}
                                 whileTap={{ scale: 0.9 }}
                             >
-                                {isPlaying ? <Pause className="w-6 h-6 sm:w-8 sm:h-8" /> : <Play className="w-6 h-6 sm:w-8 sm:h-8 ml-0.5" />}
+                                {isPlaying ? <Pause className="w-8 h-8" /> : <Play className="w-8 h-8 ml-0.5" />}
                             </motion.button>
 
                             <motion.button
                                 onClick={nextSlide}
                                 disabled={isLastSlide && !isPlaying}
-                                className="w-8 h-8 sm:w-12 sm:h-12 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center text-white hover:bg-white/30 transition-all disabled:opacity-50"
+                                className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center text-white hover:bg-white/30 transition-all disabled:opacity-50"
                                 aria-label="Next slide"
                                 whileHover={{ scale: 1.1 }}
                                 whileTap={{ scale: 0.9 }}
                             >
-                                <ChevronRight className="w-4 h-4 sm:w-6 sm:h-6" />
+                                <ChevronRight className="w-6 h-6" />
                             </motion.button>
                         </div>
 

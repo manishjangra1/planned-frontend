@@ -41,7 +41,7 @@ const SupportTicketDialog: React.FC<SupportTicketDialogProps> = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!formData.description.trim()) {
       toast.error('Description is required');
       return;
@@ -57,22 +57,25 @@ const SupportTicketDialog: React.FC<SupportTicketDialogProps> = ({
       const response = await appServiceInstance.submitSupportTicket(payload);
       if (response.status === 200 || response.status === 201) {
         toast.success('Support ticket submitted successfully!');
-        
+
         // Call the success callback with the created ticket data
-        if (onSuccess && response.data?.data) {
+        // Call the success callback with the created ticket data
+        const reportData = response.data?.data?.report || response.data?.data;
+
+        if (onSuccess && reportData) {
           const newTicket = {
-            _id: response.data.data._id || `local-${Date.now()}`,
+            _id: reportData._id || `local-${Date.now()}`,
             relationship: formData.relationship,
             description: formData.description,
             status: 'open',
             priority: 'medium',
             createdAt: new Date().toISOString(),
             updatedAt: new Date().toISOString(),
-            ...response.data.data // Include any additional data from response
+            ...reportData // Include any additional data from response
           };
           onSuccess(newTicket);
         }
-        
+
         handleClose();
       } else {
         console.error('Failed to submit:', response);
@@ -89,8 +92,8 @@ const SupportTicketDialog: React.FC<SupportTicketDialogProps> = ({
   if (!hasMounted) return null;
 
   return (
-    <Dialog 
-      open={open} 
+    <Dialog
+      open={open}
       onClose={handleClose}
       maxWidth="sm"
       fullWidth

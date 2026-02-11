@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { usePathname } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
@@ -97,6 +97,7 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
             <div className="flex order-1 md:order-[unset] w-full md:w-fit gap-4 items-center md:justify-center justify-between">
               <div id="topbar-portal-root" className="flex items-center gap-2" />
               <div className='flex items-center gap-3 md:gap-4'>
+
                 <NotificationBell />
                 <div className="flex items-center space-x-3 bg-gradient-to-r from-white to-[#F8FAFC] px-5 py-2.5 md:rounded-2xl rounded-[12px] shadow-xl border border-[#425586]/10 hover:shadow-2xl transition-all duration-300">
                   <div className="relative">

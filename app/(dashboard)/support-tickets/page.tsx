@@ -82,9 +82,14 @@ const SupportTicketsPage: React.FC = () => {
         : await appServiceInstance.getUserTickets();
 
       if (response?.status === 200) {
+        // Check if data is directly an array or inside reports property
         const ticketsData = response?.data?.data;
-        if (Array.isArray(ticketsData)) {
-          setTickets(ticketsData);
+        const ticketsList = Array.isArray(ticketsData)
+          ? ticketsData
+          : (ticketsData?.reports || []);
+
+        if (Array.isArray(ticketsList)) {
+          setTickets(ticketsList);
         } else {
           setTickets([]);
         }

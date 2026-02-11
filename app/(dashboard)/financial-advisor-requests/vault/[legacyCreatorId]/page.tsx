@@ -97,20 +97,6 @@ const AdvisorVaultViewPage = () => {
     });
   };
 
-  // Calculate stats
-  const stats = {
-    total: vaultData.bankDetails.length +
-      vaultData.propertyDocuments.length +
-      vaultData.insurancePolicies.length +
-      vaultData.healthcareDirectives.length +
-      vaultData.legalFinancialInfo.length,
-    bank: vaultData.bankDetails.length,
-    property: vaultData.propertyDocuments.length,
-    insurance: vaultData.insurancePolicies.length,
-    healthcare: vaultData.healthcareDirectives.length,
-    legal: vaultData.legalFinancialInfo.length,
-  };
-
   if (loading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4">
@@ -139,6 +125,20 @@ const AdvisorVaultViewPage = () => {
       </div>
     );
   }
+
+  // Calculate stats (after loading and error checks)
+  const stats = {
+    total: (vaultData?.bankDetails?.length || 0) +
+      (vaultData?.propertyDocuments?.length || 0) +
+      (vaultData?.insurancePolicies?.length || 0) +
+      (vaultData?.healthcareDirectives?.length || 0) +
+      (vaultData?.legalFinancialInfo?.length || 0),
+    bank: vaultData?.bankDetails?.length || 0,
+    property: vaultData?.propertyDocuments?.length || 0,
+    insurance: vaultData?.insurancePolicies?.length || 0,
+    healthcare: vaultData?.healthcareDirectives?.length || 0,
+    legal: vaultData?.legalFinancialInfo?.length || 0,
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
@@ -252,18 +252,18 @@ const AdvisorVaultViewPage = () => {
             isLocked={false}
             isExpanded={expandedSections.bank}
             onToggleExpand={() => toggleSection("bank")}
-            onAdd={() => {}}
-            onUnlock={() => {}}
+            onAdd={() => { }}
+            onUnlock={() => { }}
             addButtonText=""
           >
             <SectionContent
               type="bank"
-              data={filterData(vaultData.bankDetails, searchQuery)}
+              data={filterData(vaultData?.bankDetails || [], searchQuery)}
               loading={false}
               isLocked={false}
-              onEdit={() => {}}
-              onDelete={() => {}}
-              onAdd={() => {}}
+              onEdit={() => { }}
+              onDelete={() => { }}
+              onAdd={() => { }}
               emptyIcon={Building2}
               emptyTitle="No bank accounts found"
               emptyDescription="This legacy creator has not added any bank details yet."
@@ -280,18 +280,18 @@ const AdvisorVaultViewPage = () => {
             isLocked={false}
             isExpanded={expandedSections.property}
             onToggleExpand={() => toggleSection("property")}
-            onAdd={() => {}}
-            onUnlock={() => {}}
+            onAdd={() => { }}
+            onUnlock={() => { }}
             addButtonText=""
           >
             <SectionContent
               type="property"
-              data={filterData(vaultData.propertyDocuments, searchQuery)}
+              data={filterData(vaultData?.propertyDocuments || [], searchQuery)}
               loading={false}
               isLocked={false}
-              onEdit={() => {}}
-              onDelete={() => {}}
-              onAdd={() => {}}
+              onEdit={() => { }}
+              onDelete={() => { }}
+              onAdd={() => { }}
               emptyIcon={Home}
               emptyTitle="No property documents found"
               emptyDescription="This legacy creator has not added any property documents yet."
@@ -308,18 +308,18 @@ const AdvisorVaultViewPage = () => {
             isLocked={false}
             isExpanded={expandedSections.insurance}
             onToggleExpand={() => toggleSection("insurance")}
-            onAdd={() => {}}
-            onUnlock={() => {}}
+            onAdd={() => { }}
+            onUnlock={() => { }}
             addButtonText=""
           >
             <SectionContent
               type="insurance"
-              data={filterData(vaultData.insurancePolicies, searchQuery)}
+              data={filterData(vaultData?.insurancePolicies || [], searchQuery)}
               loading={false}
               isLocked={false}
-              onEdit={() => {}}
-              onDelete={() => {}}
-              onAdd={() => {}}
+              onEdit={() => { }}
+              onDelete={() => { }}
+              onAdd={() => { }}
               emptyIcon={Shield}
               emptyTitle="No insurance policies found"
               emptyDescription="This legacy creator has not added any insurance policies yet."
@@ -336,18 +336,18 @@ const AdvisorVaultViewPage = () => {
             isLocked={false}
             isExpanded={expandedSections.healthcare}
             onToggleExpand={() => toggleSection("healthcare")}
-            onAdd={() => {}}
-            onUnlock={() => {}}
+            onAdd={() => { }}
+            onUnlock={() => { }}
             addButtonText=""
           >
             <SectionContent
               type="healthcare"
-              data={filterData(vaultData.healthcareDirectives, searchQuery)}
+              data={filterData(vaultData?.healthcareDirectives || [], searchQuery)}
               loading={false}
               isLocked={false}
-              onEdit={() => {}}
-              onDelete={() => {}}
-              onAdd={() => {}}
+              onEdit={() => { }}
+              onDelete={() => { }}
+              onAdd={() => { }}
               emptyIcon={Bandage}
               emptyTitle="No healthcare directives found"
               emptyDescription="This legacy creator has not added any healthcare directives yet."
@@ -364,18 +364,18 @@ const AdvisorVaultViewPage = () => {
             isLocked={false}
             isExpanded={expandedSections.legal}
             onToggleExpand={() => toggleSection("legal")}
-            onAdd={() => {}}
-            onUnlock={() => {}}
+            onAdd={() => { }}
+            onUnlock={() => { }}
             addButtonText=""
           >
             <SectionContent
               type="legal"
-              data={filterData(vaultData.legalFinancialInfo, searchQuery)}
+              data={filterData(vaultData?.legalFinancialInfo || [], searchQuery)}
               loading={false}
               isLocked={false}
-              onEdit={() => {}}
-              onDelete={() => {}}
-              onAdd={() => {}}
+              onEdit={() => { }}
+              onDelete={() => { }}
+              onAdd={() => { }}
               emptyIcon={Gavel}
               emptyTitle="No legal documents found"
               emptyDescription="This legacy creator has not added any legal documents yet."

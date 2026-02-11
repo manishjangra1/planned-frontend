@@ -7,6 +7,8 @@ interface VideoCardProps {
   item: MediaItem;
   onClick: () => void;
   onDelete: () => void;
+  selectionMode?: boolean;
+  isSelected?: boolean;
 }
 
 const formatDuration = (seconds: number) => {
@@ -15,7 +17,7 @@ const formatDuration = (seconds: number) => {
   return `${mins}:${secs.toString().padStart(2, '0')} min`;
 };
 
-const VideoCard: React.FC<VideoCardProps> = ({ item, onClick, onDelete }) => {
+const VideoCard: React.FC<VideoCardProps> = ({ item, onClick, onDelete, selectionMode, isSelected }) => {
   const handleDeleteClick = (e: React.MouseEvent) => {
     e.stopPropagation();
     onDelete();
@@ -23,9 +25,21 @@ const VideoCard: React.FC<VideoCardProps> = ({ item, onClick, onDelete }) => {
 
   return (
     <div
-      className="bg-white rounded-lg sm:rounded-xl lg:rounded-2xl flex flex-col overflow-hidden shadow-lg h-full hover:shadow-xl transition-all duration-300 hover:scale-[1.02] cursor-pointer"
+      className={`bg-white rounded-lg sm:rounded-xl lg:rounded-2xl flex flex-col overflow-hidden shadow-lg h-full transition-all duration-300 hover:scale-[1.02] cursor-pointer relative ${isSelected ? "ring-4 ring-blue-500 transform scale-[1.02]" : "hover:shadow-xl"
+        }`}
       onClick={onClick}
     >
+      {/* Selection Overlay */}
+      {selectionMode && isSelected && (
+        <div className="absolute inset-0 bg-blue-500/20 z-10 flex items-start justify-end p-2 pointer-events-none">
+          <div className="bg-blue-500 text-white rounded-full p-1">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </div>
+        </div>
+      )}
+
       <div className="h-32 sm:h-40 lg:h-48 bg-gradient-to-br from-red-200 to-pink-200 flex justify-center items-center overflow-hidden relative">
         {item?.downloadUrl ? (
           <div className="relative w-full h-full">
@@ -61,13 +75,15 @@ const VideoCard: React.FC<VideoCardProps> = ({ item, onClick, onDelete }) => {
             <span className="truncate mr-2">{formatFileSize(item.fileSize)}</span>
             <span className="text-[10px] text-gray-400">{formatDate(item.createdAt)}</span>
           </div>
-          <div className="flex items-center bg-red-100 p-1.5 sm:p-2 rounded-full flex-shrink-0">
-            <Trash2
-              color="red"
-              onClick={handleDeleteClick}
-              className="w-3 h-3 sm:w-4 sm:h-4 cursor-pointer"
-            />
-          </div>
+          {!selectionMode && (
+            <div className="flex items-center bg-red-100 p-1.5 sm:p-2 rounded-full flex-shrink-0">
+              <Trash2
+                color="red"
+                onClick={handleDeleteClick}
+                className="w-3 h-3 sm:w-4 sm:h-4 cursor-pointer"
+              />
+            </div>
+          )}
         </div>
       </div>
     </div>

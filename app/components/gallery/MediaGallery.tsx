@@ -127,11 +127,10 @@ const AudioPreviewPlayer: React.FC<{ item: MediaItem; onClose: () => void }> = (
               return (
                 <div
                   key={i}
-                  className={`w-1.5 rounded-full transition-all duration-150 ${
-                    isActive
+                  className={`w-1.5 rounded-full transition-all duration-150 ${isActive
                       ? "bg-gradient-to-t from-violet-400 to-fuchsia-400"
                       : "bg-white/20"
-                  }`}
+                    }`}
                   style={{
                     height: `${activeHeight}%`,
                     opacity: isActive ? 1 : 0.5,
@@ -327,6 +326,8 @@ const MediaGallery: React.FC<MediaGalleryProps> = ({
                 item={item}
                 onClick={() => handleItemClick(item)}
                 onDelete={() => handleDeleteClick(item._id)}
+                selectionMode={selectionMode}
+                isSelected={selectedIds.includes(item._id)}
               />
             )}
 

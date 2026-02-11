@@ -7,14 +7,18 @@ import Footer from "@/app/components/frontend/footer"
 import appServiceInstance from "@/app/services/AppServices"
 import { Skeleton } from "@mui/material"
 import AudioPlayer from "@/app/components/slideshow/AudioPlayer"
-import { ExternalLink, MoveLeft, MoveRight, X, QrCode } from "lucide-react"
+import { ExternalLink, MoveLeft, MoveRight, X, QrCode, Star, Play } from "lucide-react"
 import SlideShowPreview from "@/app/(previews)/(private)/my-preview/SlideShowPreview"
 import { useParams, useRouter } from "next/navigation"
 import dynamic from 'next/dynamic'
 import { urlService } from '@/app/utils/urlService'
+import { motion, AnimatePresence } from "framer-motion"
 import { toast } from "sonner"
 import LazyImg from "@/app/components/shared/LazyImg"
 import { getAccessibleImageUrl } from "@/app/utils/imageUtils"
+import { memorialMessageService, type MemorialMessage } from "@/app/services/memorialMessageService"
+import { Heart, MessageCircle } from "lucide-react"
+
 
 // Dynamically import QRCode to avoid SSR issues
 const QRCode = dynamic(() => import('react-qr-code'), {
@@ -33,6 +37,7 @@ const TABS_CONFIG = [
   { id: "tab4", label: "Audio ", position: "right" },
   { id: "tab5", label: "SlideShow", position: "right" },
   { id: "tab6", label: "Obituary ", position: "right" },
+  { id: "tab7", label: "Tributes", position: "right" },
 ]
 
 const DateInfo = ({
@@ -57,41 +62,53 @@ const DateInfo = ({
 )
 
 const PostCard = ({ post, profileData }: { post: any, profileData: any }) => (
-  <div className="card-warm rounded-2xl p-5 space-y-4 hover:shadow-large group">
-    <div className="flex items-start gap-3">
+  <div className="card-warm rounded-3xl p-6 space-y-5 hover:shadow-large group transition-all duration-500 border-none bg-white/80 backdrop-blur-sm">
+    <div className="flex items-center gap-4">
       <div className="relative">
+        <div className="absolute inset-0 bg-coral-200 rounded-full blur-sm opacity-0 group-hover:opacity-50 transition-opacity"></div>
         <LazyImg
           src={getAccessibleImageUrl(profileData?.profileImage?.downloadUrl)}
           alt="avatar"
-          className="w-12 h-12 rounded-full object-cover shadow-soft ring-2 ring-white"
+          className="relative w-14 h-14 rounded-full object-cover shadow-soft ring-4 ring-white transition-transform duration-500 group-hover:scale-110"
         />
-        <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-coral-500 rounded-full border-2 border-white"></div>
+        <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-gradient-to-br from-coral-400 to-coral-600 rounded-full border-4 border-white shadow-soft"></div>
       </div>
       <div className="min-w-0 flex-1">
-        <p className="text-base text-warm-primary font-bold group-hover:text-coral-600 transition-colors">
+        <p className="text-lg text-warm-primary font-bold group-hover:text-coral-600 transition-colors truncate">
           {post.name || profileData.name}
-          <span className="text-warm-secondary font-normal text-sm ml-2">
+        </p>
+        <div className="flex items-center gap-2">
+          <span className="text-xs text-warm-secondary font-medium">
             @{profileData.name?.toLowerCase().replace(/\s+/g, '')}
           </span>
-        </p>
-        <p className="text-xs text-warm-secondary">{post.date}</p>
+          <span className="w-1 h-1 bg-sage-300 rounded-full"></span>
+          <span className="text-xs text-sage-500 font-bold">{post.date || 'Memory shared'}</span>
+        </div>
       </div>
     </div>
 
-    {post.title && <h3 className="font-bold font-custom-sans text-[16px] text-warm-primary">{post.title}</h3>}
-    <p className="text-warm-secondary text-base leading-relaxed">{post.textContent || post.description}</p>
+    {post.title && (
+      <h3 className="font-bold font-custom-playfair text-xl text-warm-primary group-hover:text-coral-700 transition-colors leading-tight">
+        {post.title}
+      </h3>
+    )}
+
+    <p className="text-warm-secondary text-base leading-relaxed line-clamp-4 group-hover:line-clamp-none transition-all duration-500">
+      {post.textContent || post.description}
+    </p>
 
     {(post.downloadUrl || post.image) && (
-      <div className="overflow-hidden rounded-xl shadow-medium">
+      <div className="overflow-hidden rounded-2xl shadow-medium ring-1 ring-coral-50">
         <LazyImg
           src={getAccessibleImageUrl(post.downloadUrl || post.image)}
           alt="post"
-          className="w-full h-auto transform transition duration-500 group-hover:scale-105"
+          className="w-full h-auto transform transition duration-700 group-hover:scale-110 object-cover max-h-[300px]"
         />
       </div>
     )}
   </div>
 )
+
 
 const VideoPlayer = ({ src, isMain = false, onPlay }: { src: string; isMain?: boolean; onPlay?: () => void }) => {
   const videoRef = useRef<HTMLVideoElement>(null)
@@ -288,6 +305,99 @@ const TabButton = ({
     </button>
   </div>
 )
+
+const TimelineImageSlideshow = ({ items, onMediaClick, isRight }: { items: { url: string, type: "image" | "video" }[], onMediaClick: (index: number) => void, isRight: boolean }) => {
+  const [currentIndex, setCurrentIndex] = useState(0);
+
+  useEffect(() => {
+    if (items.length <= 1) return;
+
+    // If current item is a video, don't set interval, wait for onEnded
+    if (items[currentIndex]?.type === "video") return;
+
+    const interval = setInterval(() => {
+      setCurrentIndex((prev) => (prev + 1) % items.length);
+    }, 4000);
+    return () => clearInterval(interval);
+  }, [items.length, currentIndex]);
+
+  if (!items || items.length === 0) return null;
+
+  if (items.length === 1) {
+    return (
+      <div className={`flex ${isRight ? 'md:justify-start' : 'md:justify-end'}`}>
+        <div
+          className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-xl overflow-hidden border-2 border-white shadow-soft cursor-pointer transition-transform duration-300 hover:scale-110 flex-shrink-0"
+          onClick={() => onMediaClick(0)}
+        >
+          {items[0].type === "video" ? (
+            <div className="w-full h-full bg-black flex items-center justify-center relative">
+              <video src={items[0].url} className="w-full h-full object-cover" />
+              <div className="absolute inset-0 flex items-center justify-center bg-black/20">
+                <Play className="w-6 h-6 text-white fill-white" />
+              </div>
+            </div>
+          ) : (
+            <LazyImg src={items[0].url} alt="Timeline event" className="w-full h-full object-cover" />
+          )}
+          <div className="absolute inset-0 bg-black/0 hover:bg-black/10 transition-colors"></div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className={`flex ${isRight ? 'md:justify-start' : 'md:justify-end'}`}>
+      <div
+        className="relative w-32 h-32 sm:w-40 sm:h-40 rounded-2xl overflow-hidden border-4 border-white shadow-large cursor-pointer transition-all duration-500 hover:scale-[1.05] group"
+        onClick={() => onMediaClick(currentIndex)}
+      >
+        {items.map((item, idx) => (
+          <div
+            key={idx}
+            className={`absolute inset-0 transition-all duration-1000 ease-in-out ${idx === currentIndex ? 'opacity-100 scale-100' : 'opacity-0 scale-110'}`}
+          >
+            {item.type === "video" ? (
+              <div className="w-full h-full bg-black flex items-center justify-center relative">
+                <video
+                  src={item.url}
+                  className="w-full h-full object-cover"
+                  autoPlay={idx === currentIndex}
+                  muted
+                  playsInline
+                  onEnded={() => setCurrentIndex((prev) => (prev + 1) % items.length)}
+                />
+                <div className="absolute inset-0 flex items-center justify-center bg-black/20 pointer-events-none">
+                  <Play className="w-8 h-8 text-white fill-white" />
+                </div>
+              </div>
+            ) : (
+              <LazyImg src={item.url} alt={`Slide ${idx}`} className="w-full h-full object-cover" />
+            )}
+          </div>
+        ))}
+
+        {/* Slideshow Indicators */}
+        <div className="absolute bottom-3 left-0 right-0 flex justify-center gap-1.5 z-10">
+          {items.map((_, idx) => (
+            <div
+              key={idx}
+              className={`h-1 rounded-full transition-all duration-500 ${idx === currentIndex ? 'w-4 bg-white shadow-sm' : 'w-1 bg-white/50'}`}
+            />
+          ))}
+        </div>
+
+        {/* Play Icon Overlay */}
+        <div className="absolute inset-0 bg-black/10 group-hover:bg-black/20 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+          <div className="w-10 h-10 rounded-full bg-white/30 backdrop-blur-sm border border-white/50 flex items-center justify-center">
+            <Star className="w-5 h-5 text-white fill-white" />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 const MediaPopup = ({
   isOpen,
   onClose,
@@ -298,10 +408,30 @@ const MediaPopup = ({
   isOpen: boolean
   onClose: () => void
   mediaType: "video" | "image"
-  mediaItems: string[]
+  mediaItems: { url: string; type: "video" | "image" }[]
   initialIndex: number
 }) => {
   const [currentIndex, setCurrentIndex] = useState(initialIndex)
+  const [isPlaying, setIsPlaying] = useState(true)
+
+  useEffect(() => {
+    setCurrentIndex(initialIndex);
+    setIsPlaying(true);
+  }, [initialIndex, isOpen]);
+
+  useEffect(() => {
+    if (!isOpen || !isPlaying || mediaItems.length <= 1) return;
+
+    // Only auto-play if the current item is an image
+    // If it's a video, it will use onEnded to go to next
+    if (mediaItems[currentIndex]?.type !== "image") return;
+
+    const interval = setInterval(() => {
+      setCurrentIndex((prev) => (prev + 1) % mediaItems.length);
+    }, 4000);
+
+    return () => clearInterval(interval);
+  }, [isOpen, isPlaying, mediaItems.length, currentIndex]);
 
   const handleNext = () => {
     setCurrentIndex((prev) => (prev + 1) % mediaItems.length)
@@ -327,21 +457,48 @@ const MediaPopup = ({
 
         {/* Media Container */}
         <div className="relative w-full flex items-center justify-center h-full bg-black rounded-lg overflow-hidden">
-          {mediaType === "video" ? (
+          {mediaItems[currentIndex]?.type === "video" ? (
             <video
-              src={mediaItems[currentIndex]}
+              key={mediaItems[currentIndex].url}
+              src={mediaItems[currentIndex].url}
               autoPlay
-              loop
               playsInline
               controls
               className="w-full h-full object-contain"
+              onEnded={() => {
+                if (isPlaying) {
+                  setCurrentIndex((prev) => (prev + 1) % mediaItems.length);
+                }
+              }}
             />
           ) : (
             <LazyImg
-              src={mediaItems[currentIndex]}
+              src={mediaItems[currentIndex]?.url}
               alt={`Media ${currentIndex + 1}`}
               className="w-full h-full object-contain"
             />
+          )}
+
+          {mediaType === "image" && mediaItems.length > 1 && (
+            <button
+              onClick={() => setIsPlaying(!isPlaying)}
+              className="absolute bottom-5 left-1/2 -translate-x-1/2 z-50 bg-black/40 backdrop-blur-md text-white px-5 py-2 rounded-full border border-white/20 hover:bg-black/60 transition-all flex items-center gap-2 text-sm font-medium"
+            >
+              {isPlaying ? (
+                <>
+                  <div className="flex gap-1">
+                    <div className="w-1 h-3 bg-white rounded-full"></div>
+                    <div className="w-1 h-3 bg-white rounded-full"></div>
+                  </div>
+                  <span>Pause</span>
+                </>
+              ) : (
+                <>
+                  <div className="w-0 h-0 border-t-[6px] border-t-transparent border-l-[10px] border-l-white border-b-[6px] border-b-transparent"></div>
+                  <span>Play</span>
+                </>
+              )}
+            </button>
           )}
 
           {/* Navigation Buttons */}
@@ -383,6 +540,56 @@ const generateShareUrl = (profileData: any) => {
   return '';
 }
 
+// Helper function to extract all media from a timeline item
+const getMediaFromTimeline = (item: any) => {
+  const mediaItems: { url: string; type: "image" | "video" }[] = [];
+
+  // 1. Linked Media from Gallery
+  if (item.media && Array.isArray(item.media)) {
+    item.media.forEach((m: any) => {
+      if (m.mediaId) {
+        const media = m.mediaId;
+        const url = getAccessibleImageUrl(media.downloadUrl || media.filePath);
+        if (url) {
+          mediaItems.push({
+            url,
+            type: media.fileType === "video" ? "video" : "image"
+          });
+        }
+      }
+    });
+  }
+
+  // 2. Direct Images
+  if (item.images && Array.isArray(item.images)) {
+    item.images.forEach((img: any) => {
+      const url = typeof img === 'string' ? img : img.url || img.downloadUrl;
+      if (url) {
+        mediaItems.push({ url, type: "image" });
+      }
+    });
+  }
+
+  // 3. Standalone Video
+  if (item.video) {
+    let videoUrl = "";
+    if (typeof item.video === 'string') {
+      videoUrl = item.video;
+    } else if (item.video.downloadUrl) {
+      videoUrl = item.video.downloadUrl;
+    } else if (item.video.url) {
+      videoUrl = item.video.url;
+    }
+
+    const url = getAccessibleImageUrl(videoUrl);
+    if (url) {
+      mediaItems.push({ url, type: "video" });
+    }
+  }
+
+  return mediaItems;
+};
+
 export default function MemorialPage() {
   const params = useParams();
   const router = useRouter();
@@ -394,6 +601,12 @@ export default function MemorialPage() {
   const [obituariesData, setObituariesData] = useState([]);
   const [showNotPublishedPopup, setShowNotPublishedPopup] = useState(false);
   const [showQRCode, setShowQRCode] = useState(false);
+  const [likeCount, setLikeCount] = useState(0);
+  const [isLiked, setIsLiked] = useState(false);
+  const [memorialMessages, setMemorialMessages] = useState<MemorialMessage[]>([]);
+  const [showAddMessage, setShowAddMessage] = useState(false);
+  const [newMessage, setNewMessage] = useState({ name: "", message: "" });
+  const [loadingMessages, setLoadingMessages] = useState(false);
 
   // const [backgroundMusic, setB]
   const [loading, setLoading] = useState({
@@ -405,7 +618,7 @@ export default function MemorialPage() {
   const [popupState, setPopupState] = useState<{
     isOpen: boolean
     mediaType: "video" | "image" | null
-    mediaItems: string[]
+    mediaItems: { url: string; type: "video" | "image" }[]
     initialIndex: number
   }>({
     isOpen: false,
@@ -413,6 +626,66 @@ export default function MemorialPage() {
     mediaItems: [],
     initialIndex: 0,
   })
+
+  const fetchMemorialMessages = async (profileId: string) => {
+    setLoadingMessages(true);
+    try {
+      const messagesRes: any = await memorialMessageService.getMessages(profileId);
+      const validMessages = Array.isArray(messagesRes) ? messagesRes : (messagesRes.messages || []);
+      setMemorialMessages(validMessages);
+    } catch (error) {
+      console.error('Error fetching memorial messages:', error);
+    } finally {
+      setLoadingMessages(false);
+    }
+  };
+
+  const handleLike = () => {
+    const profileId = profileData?._id || profileData?.id;
+    if (!profileId) return;
+
+    const newLikedState = !isLiked;
+    setIsLiked(newLikedState);
+
+    // Save to localStorage for persistence in this browser
+    const likedProfiles = JSON.parse(localStorage.getItem('likedProfiles') || '{}');
+    if (newLikedState) {
+      likedProfiles[profileId] = true;
+      setLikeCount(prev => prev + 1);
+      toast.success('Memorial profile liked');
+    } else {
+      delete likedProfiles[profileId];
+      setLikeCount(prev => Math.max(0, prev - 1));
+    }
+    localStorage.setItem('likedProfiles', JSON.stringify(likedProfiles));
+  };
+
+  const handleAddMessage = async () => {
+    if (newMessage.name.trim() && newMessage.message.trim()) {
+      const profileId = profileData?.id || profileData?._id;
+      if (!profileId) {
+        toast.error('Unable to add tribute: Profile not found');
+        return;
+      }
+
+      const newMsg = await memorialMessageService.createMessage({
+        profileId,
+        name: newMessage.name.trim(),
+        message: newMessage.message.trim()
+      });
+
+      if (newMsg) {
+        setMemorialMessages(prev => [newMsg, ...prev]);
+        setNewMessage({ name: '', message: '' });
+        setShowAddMessage(false);
+        toast.success('Your tribute has been added');
+      } else {
+        toast.error('Failed to add tribute. Please try again.');
+      }
+    } else {
+      toast.error('Please fill in both name and message');
+    }
+  };
   const fetchAllData = async () => {
     setLoading({ profile: true, timeline: true, gallery: true, obituaries: true });
     try {
@@ -444,6 +717,21 @@ export default function MemorialPage() {
           }
         } catch (obituaryError) {
           setObituariesData([]);
+        }
+
+        // Fetch messages
+        if (profile?._id || profile?.id) {
+          fetchMemorialMessages(profile._id || profile.id);
+
+          // Load likes from local storage for public view
+          const profileId = profile._id || profile.id;
+          const likedProfiles = JSON.parse(localStorage.getItem('likedProfiles') || '{}');
+          const isPreviouslyLiked = !!likedProfiles[profileId];
+          setIsLiked(isPreviouslyLiked);
+
+          // Restore like count - if locally liked but server hasn't updated, show +1
+          const serverLikeCount = profile.likeCount || 0;
+          setLikeCount(isPreviouslyLiked ? serverLikeCount + 1 : serverLikeCount);
         }
       } else if (response?.status === 404) {
         setShowNotPublishedPopup(true);
@@ -483,7 +771,7 @@ export default function MemorialPage() {
     setPopupState({
       isOpen: true,
       mediaType,
-      mediaItems,
+      mediaItems: mediaItems.map(url => ({ url, type: mediaType })),
       initialIndex: index,
     })
   }
@@ -496,97 +784,122 @@ export default function MemorialPage() {
     switch (activeTab) {
       case "tab1":
         return (
-          <div className="mx-auto w-full space-y-12">
-            <div className="relative pl-8 sm:pl-12 border-l-2 border-sage-100 py-4">
-              {timelineData.sort((a: any, b: any) => a.year - b.year).map((item: any, idx) => (
-                <div key={`timeline-item-${idx}`} className={`relative mb-12 last:mb-0 ${item.isHighlight ? 'scale-[1.02]' : ''}`}>
-                  {/* Timeline Point */}
-                  <div className={`absolute -left-[41px] sm:-left-[49px] top-0 w-8 h-8 rounded-full shadow-soft flex items-center justify-center z-10 
-                    ${item.isHighlight ? 'bg-coral-500 border-4 border-white animate-pulse' : 'bg-white border-4 border-sage-400'}`}>
-                    <div className={`w-2 h-2 rounded-full ${item.isHighlight ? 'bg-white' : 'bg-sage-400'}`}></div>
-                  </div>
+          <div className="mx-auto w-full py-10">
+            {/* Main Timeline Container */}
+            <div className="relative">
+              {/* Central Vertical Line (visible on md+) */}
+              <div className="absolute left-[31px] md:left-1/2 top-0 bottom-0 w-0.5 bg-gradient-to-b from-coral-200 via-sage-200 to-coral-100 hidden md:block transform -translate-x-1/2"></div>
 
-                  <div className="flex flex-col sm:flex-row sm:items-baseline gap-2 sm:gap-6">
-                    <div className={`${item.isHighlight ? 'bg-coral-500 shadow-coral-200' : 'bg-sage-400 text-white shadow-soft'} text-white px-4 py-1 rounded-full text-sm font-bold w-fit`}>
-                      {item.year}
-                    </div>
-                    <div className="flex-1">
-                      <h4 className={`text-lg sm:text-xl font-bold mb-2 font-custom-playfair ${item.isHighlight ? 'text-coral-600' : 'text-warm-primary'}`}>
-                        {item.heading}
-                      </h4>
-                      <div className={`card-warm rounded-xl p-6 transition-all group ${item.isHighlight ? 'border-coral-200 bg-coral-50/50 shadow-medium' : 'hover:shadow-medium'}`}>
-                        <strong className="text-coral-600 block mb-2 text-lg">
-                          {item?.title}
-                        </strong>
-                        <p className="text-warm-secondary leading-relaxed">
-                          {item.description}
-                        </p>
+              {/* Side Vertical Line (visible on mobile) */}
+              <div className="absolute left-[31px] md:left-1/2 top-0 bottom-0 w-0.5 bg-gradient-to-b from-coral-200 via-sage-200 to-coral-100 md:hidden"></div>
 
-                        {/* Timeline Images */}
-                        {(item.media?.length > 0 || item.images?.length > 0) && (
-                          <div className="mt-6 flex flex-wrap gap-3">
-                            {item.media?.map((m: any, mIdx: number) => (
-                              <div
-                                key={`tm-${mIdx}`}
-                                className="relative w-24 h-24 rounded-lg overflow-hidden border border-white shadow-soft cursor-pointer hover:scale-105 transition-transform"
-                                onClick={() => {
-                                  // Open popup for timeline image
-                                  setPopupState({
-                                    isOpen: true,
-                                    mediaType: "image",
-                                    mediaItems: item.media.map((med: any) => getAccessibleImageUrl(med.mediaId?.downloadUrl || med.mediaId?.filePath)),
-                                    initialIndex: mIdx
-                                  });
-                                }}
-                              >
-                                <LazyImg
-                                  src={getAccessibleImageUrl(m.mediaId?.downloadUrl || m.mediaId?.filePath)}
-                                  alt="Timeline event"
-                                  className="w-full h-full object-cover"
-                                />
-                              </div>
-                            ))}
-                            {item.images?.map((img: any, imgIdx: number) => (
-                              <div
-                                key={`ti-${imgIdx}`}
-                                className="relative w-24 h-24 rounded-lg overflow-hidden border border-white shadow-soft cursor-pointer hover:scale-105 transition-transform"
-                                onClick={() => {
-                                  setPopupState({
-                                    isOpen: true,
-                                    mediaType: "image",
-                                    mediaItems: item.images.map((i: any) => i.url),
-                                    initialIndex: imgIdx
-                                  });
-                                }}
-                              >
-                                <LazyImg
-                                  src={img.url}
-                                  alt="Timeline event"
-                                  className="w-full h-full object-cover"
-                                />
-                              </div>
-                            ))}
-                          </div>
+              <div className="space-y-16 md:space-y-24">
+                {timelineData.sort((a: any, b: any) => a.year - b.year).map((item: any, idx) => {
+                  const isRight = idx % 2 === 0;
+                  return (
+                    <div
+                      key={`timeline-item-${idx}`}
+                      className={`relative flex flex-col md:flex-row items-center gap-8 md:gap-0 ${isRight ? 'md:flex-row-reverse' : ''}`}
+                    >
+                      {/* Date/Year Marker - Centered on MD+, Left on Mobile */}
+                      <div className="absolute left-[31px] md:left-1/2 top-0 md:top-1/2 -translate-y-0 md:-translate-y-1/2 z-20 md:-translate-x-1/2">
+                        <div className={`relative flex items-center justify-center w-12 h-12 rounded-full border-4 border-white shadow-large transition-all duration-500 overflow-hidden
+                          ${item.isHighlight ? 'bg-amber-500 scale-125 ring-4 ring-amber-200' : 'bg-sage-400'}`}>
+                          {item.isHighlight && (
+                            <div className="absolute inset-0 bg-white/20 animate-pulse"></div>
+                          )}
+                          <span className="text-[10px] font-bold text-warm-primary relative z-10">{item.year}</span>
+                        </div>
+                        {item.isHighlight && (
+                          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-20 h-20 bg-amber-200/30 rounded-full animate-ping -z-10"></div>
                         )}
                       </div>
+
+                      {/* Content Section */}
+                      <div className={`w-full md:w-[45%] pl-16 md:pl-0 ${isRight ? 'md:pl-12 md:text-left' : 'md:pr-12 md:text-right'}`}>
+                        <div className={`group relative transition-all duration-500 hover:scale-[1.03] ${item.isHighlight ? 'scale-[1.02]' : ''}`}>
+                          {item.isHighlight && (
+                            <div className={`flex items-center gap-1.5 mb-2 ${isRight ? 'justify-start' : 'justify-end'}`}>
+                              <div className="px-3 py-1 bg-amber-100 border border-amber-200 rounded-full flex items-center gap-1.5 shadow-sm">
+                                <Star fill="#D97706" className="w-3 h-3 text-amber-600" />
+                                <span className="text-[10px] font-bold text-amber-700 uppercase tracking-wider">Highlight</span>
+                              </div>
+                            </div>
+                          )}
+
+                          <div className="flex flex-col gap-1 mb-4">
+                            <span className={`text-[10px] font-bold uppercase tracking-[0.2em] transition-colors ${item.isHighlight ? 'text-amber-600' : 'text-sage-500'}`}>
+                              {item.year} • {item.heading}
+                            </span>
+                            <h4 className={`text-xl sm:text-2xl font-bold font-custom-playfair leading-tight transition-colors ${item.isHighlight ? 'text-amber-800' : 'text-warm-primary'}`}>
+                              {item.title}
+                            </h4>
+                          </div>
+
+                          <div className={`card-warm rounded-2xl p-5 sm:p-6 backdrop-blur-sm transition-all duration-500 border-none shadow-soft group-hover:shadow-large relative overflow-hidden
+                            ${item.isHighlight ? 'bg-amber-50/70 border-l-4 border-amber-400' : 'bg-white/70'}`}>
+
+                            {item.isHighlight && (
+                              <div className={`absolute top-0 ${isRight ? 'right-0' : 'left-0'} text-amber-200 opacity-10 transform translate-x-1/4 -translate-y-1/4 rotate-12`}>
+                                <Star fill="currentColor" className="w-32 h-32" />
+                              </div>
+                            )}
+
+                            <p className="text-sm sm:text-base leading-relaxed mb-5 font-medium relative z-10">
+                              {item.description}
+                            </p>
+
+                            {/* Timeline Images - Automatic Slideshow for multiple images */}
+                            {(() => {
+                              const timelineMedia = getMediaFromTimeline(item);
+                              return timelineMedia.length > 0 && (
+                                <TimelineImageSlideshow
+                                  items={timelineMedia}
+                                  isRight={isRight}
+                                  onMediaClick={(index) => {
+                                    setPopupState({
+                                      isOpen: true,
+                                      mediaType: timelineMedia[index].type,
+                                      mediaItems: timelineMedia,
+                                      initialIndex: index
+                                    });
+                                  }}
+                                />
+                              );
+                            })()}
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Empty Spacer for alternating layout */}
+                      <div className="hidden md:block md:w-[45%]"></div>
                     </div>
-                  </div>
-                </div>
-              ))}
+                  );
+                })}
+              </div>
             </div>
 
-            {/* Gallery/Posts Section */}
-            <div className="mx-auto grid grid-cols-1 md:mt-16 lg:mt-20 mt-12 sm:mt-14 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6">
-              {galleryData
-                ?.filter((item: any) => item?.fileType === "text" || item?.textContent)
-                .map((post, index) => (
-                  <div key={index} className="w-full">
-                    <PostCard post={post} profileData={profileData} />
-                  </div>
-                ))}
-            </div>
+            {/* Gallery/Posts Section - More refined grid */}
+            {galleryData?.some((item: any) => item?.fileType === "text" || item?.textContent) && (
+              <div className="mt-24 md:mt-32">
+                <div className="text-center mb-16">
+                  <h3 className="text-3xl sm:text-4xl font-custom-playfair font-bold text-warm-primary mb-4">Shared Memories</h3>
+                  <div className="w-20 h-1 bg-coral-200 mx-auto rounded-full"></div>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                  {galleryData
+                    ?.filter((item: any) => item?.fileType === "text" || item?.textContent)
+                    .map((post, index) => (
+                      <div key={index} className="w-full animate-fadeIn" style={{ animationDelay: `${index * 0.1}s` }}>
+                        <PostCard post={post} profileData={profileData} />
+                      </div>
+                    ))}
+                </div>
+              </div>
+            )}
           </div>
         )
+
       case "tab2":
         return (
           <div className="w-full">
@@ -696,13 +1009,97 @@ export default function MemorialPage() {
             )}
           </div>
         )
+      case "tab7":
+        return (
+          <div className="mx-auto w-full py-10">
+            <div className="flex flex-col sm:flex-row items-center justify-between mb-12 gap-6">
+              <div className="text-center sm:text-left">
+                <h3 className="text-3xl sm:text-4xl font-custom-playfair font-bold text-warm-primary mb-2">Tributes & Condolences</h3>
+                <p className="text-warm-secondary">Share your cherished memories and messages of love.</p>
+              </div>
+              <button
+                onClick={() => setShowAddMessage(true)}
+                className="px-8 py-3 bg-gradient-to-r from-coral-400 to-coral-600 text rounded-full font-bold shadow-lg hover:shadow-xl hover:scale-105 transition-all flex items-center gap-2"
+              >
+                <MessageCircle className="w-5 h-5" />
+                Leave a Tribute
+              </button>
+            </div>
+
+            {loadingMessages ? (
+              <div className="flex justify-center py-20">
+                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-coral-500"></div>
+              </div>
+            ) : memorialMessages.length === 0 ? (
+              <div className="text-center py-20 bg-white/50 backdrop-blur-sm rounded-3xl border-2 border-dashed border-coral-100">
+                <MessageCircle className="w-16 h-16 text-coral-200 mx-auto mb-4" />
+                <h4 className="text-xl font-bold text-warm-primary mb-2">No Tributes Yet</h4>
+                <p className="text-warm-secondary max-w-md mx-auto">Be the first to share a beautiful memory or message of support for the family.</p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {memorialMessages.map((msg, index) => {
+                  const tributeId = msg._id || `tribute-${index}`;
+                  const isTributeLiked = JSON.parse(localStorage.getItem('likedTributes') || '{}')[tributeId];
+
+                  return (
+                    <motion.div
+                      key={tributeId}
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: index * 0.1 }}
+                      className="bg-white/80 backdrop-blur-sm rounded-3xl p-6 shadow-soft hover:shadow-medium transition-all border border-coral-50 relative overflow-hidden group"
+                    >
+                      <div className="absolute top-0 right-0 p-6 opacity-5 group-hover:opacity-10 transition-opacity">
+                        <Heart className="w-24 h-24 text-coral-500" fill="currentColor" />
+                      </div>
+                      <div className="flex items-start justify-between mb-4 relative z-10">
+                        <div className="flex items-start gap-4">
+                          <div className="w-12 h-12 rounded-full bg-gradient-to-br from-coral-100 to-coral-200 flex items-center justify-center text-coral-600 font-bold text-xl shadow-inner">
+                            {msg.name?.charAt(0).toUpperCase()}
+                          </div>
+                          <div>
+                            <h4 className="font-bold text-warm-primary text-lg">{msg.name}</h4>
+                            <p className="text-xs text-warm-secondary font-medium uppercase tracking-wider">
+                              {msg.createdAt ? new Date(msg.createdAt).toLocaleDateString() : 'Shared recently'}
+                            </p>
+                          </div>
+                        </div>
+                        <button
+                          onClick={() => {
+                            const likedTributes = JSON.parse(localStorage.getItem('likedTributes') || '{}');
+                            if (likedTributes[tributeId]) {
+                              delete likedTributes[tributeId];
+                            } else {
+                              likedTributes[tributeId] = true;
+                            }
+                            localStorage.setItem('likedTributes', JSON.stringify(likedTributes));
+                            // Force re-render by updating messages state or just a local toggle
+                            setMemorialMessages([...memorialMessages]);
+                          }}
+                          className={`p-2 rounded-full transition-all ${isTributeLiked ? 'bg-coral-100 text-coral-500' : 'bg-gray-50 text-gray-300 hover:text-coral-400'}`}
+                        >
+                          <Heart className={`w-5 h-5 ${isTributeLiked ? 'fill-coral-500' : ''}`} />
+                        </button>
+                      </div>
+                      <p className="text-warm-secondary leading-relaxed italic relative z-10">
+                        "{msg.message}"
+                      </p>
+                    </motion.div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )
       default:
         return null
+
     }
   }
 
   return (
-    <div className="min-h-screen section-cream">
+    <div className="min-h-screen section-white">
       <Header profileData={profileData} loading={loading.profile} />
 
       {/* Hero Section */}
@@ -806,6 +1203,28 @@ export default function MemorialPage() {
                   <span>View Full Story</span>
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
                 </div>
+              </div>
+
+              {/* Like Action Card */}
+              <div className="mt-6 bg-white/60 backdrop-blur-md rounded-2xl p-4 border border-white shadow-card flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="bg-coral-50 p-2 rounded-xl">
+                    <Heart className={`w-6 h-6 ${isLiked ? 'text-coral-500 fill-coral-500' : 'text-coral-300'}`} />
+                  </div>
+                  <div>
+                    <p className="text-sm font-bold text-warm-primary">{likeCount} Likes</p>
+                    <p className="text-xs text-warm-secondary">Share your love</p>
+                  </div>
+                </div>
+                <button
+                  onClick={handleLike}
+                  className={`px-6 py-2 rounded-xl font-bold transition-all ${isLiked
+                    ? 'bg-coral-100 text-coral-600'
+                    : 'bg-gradient-to-r from-coral-400 to-coral-600 text shadow-lg hover:shadow-xl hover:scale-105 active:scale-95'
+                    }`}
+                >
+                  {isLiked ? 'Liked' : 'Like Profile'}
+                </button>
               </div>
             </div>
 
@@ -947,6 +1366,79 @@ export default function MemorialPage() {
           <QrCode className="w-5 h-5" />
         </button>
       </div>
+
+      {/* Add Tribute Modal */}
+      <AnimatePresence>
+        {showAddMessage && (
+          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setShowAddMessage(false)}
+              className="absolute inset-0 bg-warm-primary/40 backdrop-blur-md"
+            />
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0, y: 20 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.9, opacity: 0, y: 20 }}
+              className="relative bg-white rounded-[32px] shadow-2xl w-full max-w-lg overflow-hidden border border-coral-50"
+            >
+              <div className="bg-gray-50 p-8 text-black relative border-b border-gray-100">
+                <button
+                  onClick={() => setShowAddMessage(false)}
+                  className="absolute top-6 right-6 p-2 rounded-full bg-gray-200 hover:bg-gray-300 transition-colors"
+                >
+                  <X className="w-5 h-5 text-gray-600" />
+                </button>
+                <div className="w-16 h-16 bg-coral-100 rounded-2xl flex items-center justify-center mb-4">
+                  <MessageCircle className="w-8 h-8 text-coral-600" />
+                </div>
+                <h3 className="text-3xl font-custom-playfair font-bold text-black">Leave a Tribute</h3>
+                <p className="text-gray-600 mt-2">Write a message of love and remembrance.</p>
+              </div>
+
+              <div className="p-8 space-y-6">
+                <div className="space-y-2">
+                  <label className="text-sm font-bold text-warm-primary uppercase tracking-widest ml-1">Your Name</label>
+                  <input
+                    type="text"
+                    value={newMessage.name}
+                    onChange={(e) => setNewMessage({ ...newMessage, name: e.target.value })}
+                    className="w-full px-6 py-4 bg-gray-50 border-2 border-gray-100 rounded-2xl focus:border-coral-400 focus:bg-white transition-all outline-none text-black"
+                    placeholder="Enter your name"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <label className="text-sm font-bold text-warm-primary uppercase tracking-widest ml-1">Your Message</label>
+                  <textarea
+                    value={newMessage.message}
+                    onChange={(e) => setNewMessage({ ...newMessage, message: e.target.value })}
+                    className="w-full px-6 py-4 bg-gray-50 border-2 border-gray-100 rounded-2xl focus:border-coral-400 focus:bg-white transition-all outline-none h-40 resize-none text-black"
+                    placeholder="Share your cherished memory..."
+                  />
+                </div>
+
+                <div className="flex gap-4 pt-2">
+                  <button
+                    onClick={() => setShowAddMessage(false)}
+                    className="flex-1 py-4 bg-gray-100 text-warm-primary font-bold rounded-2xl hover:bg-gray-200 transition-all"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    onClick={handleAddMessage}
+                    className="flex-[2] py-4 bg-white border-2 border-gray-100 text-black font-bold rounded-2xl shadow-lg hover:shadow-xl hover:scale-[1.02] transition-all active:scale-95"
+                  >
+                    Submit Tribute
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
 
       <Footer />
     </div>

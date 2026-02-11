@@ -9,6 +9,7 @@ import { getRole, getUserInfoData } from '../store/reducers/life.selector';
 import { X, Menu, Link } from 'lucide-react';
 import Sidebar from '../components/sidebar/Sidebar';
 import { usePackageFeatures } from '../hooks/usePackageFeatures';
+import NotificationBell from '../components/shared/NotificationBell';
 // import CurrentPlanBadge from '../components/shared/CurrentPlanBadge';
 
 const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
@@ -95,8 +96,8 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
 
             <div className="flex order-1 md:order-[unset] w-full md:w-fit gap-4 items-center md:justify-center justify-between">
               <div id="topbar-portal-root" className="flex items-center gap-2" />
-              <div className='flex flex-col gap-1 justify-center items-center'>
-
+              <div className='flex items-center gap-3 md:gap-4'>
+                <NotificationBell />
                 <div className="flex items-center space-x-3 bg-gradient-to-r from-white to-[#F8FAFC] px-5 py-2.5 md:rounded-2xl rounded-[12px] shadow-xl border border-[#425586]/10 hover:shadow-2xl transition-all duration-300">
                   <div className="relative">
                     <div className="w-12 h-12 bg-gradient-to-r from-[#425586] to-[#4A90E2] rounded-full flex items-center justify-center shadow-lg">

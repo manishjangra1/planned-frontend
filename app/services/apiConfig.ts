@@ -117,6 +117,11 @@ const ApiConfig = {
   customTemplates: `${apiURL}/custom-templates`,
   customTemplatesActive: `${apiURL}/custom-templates/active`,
 
+  // Notifications
+  notifications: `${apiURL}/notifications`,
+  notificationsUnread: `${apiURL}/notifications/unread-count`,
+  notificationsReadAll: `${apiURL}/notifications/read-all`,
+
   // Template Graphics
   templateGraphics: `${apiURL}/template-graphics`,
   templateGraphicsUpload: `${apiURL}/template-graphics/upload`,

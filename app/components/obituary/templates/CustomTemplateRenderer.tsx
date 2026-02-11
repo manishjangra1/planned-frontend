@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import Image from 'next/image';
 import { CustomTemplateData, TemplateElement } from '@/app/components/admin/TemplateBuilder/types';
 
@@ -317,8 +317,8 @@ const renderElement = (
             boxShadow: elementStyles.boxShadow,
             width: '100%',
             height: '100%',
-            overflow: 'hidden',
-            whiteSpace: 'pre-wrap',
+            wordBreak: 'break-word',
+            overflowWrap: 'break-word',
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'center',
@@ -480,10 +480,10 @@ const renderPanel = (
 
   const panelStyle: React.CSSProperties = {
     borderRight: normalizedPanel.styles?.border || (panelKey !== 'frontCover' && panelKey !== 'poemScripture' ? '1px solid rgba(0,0,0,0.1)' : 'none'),
-    padding: normalizedPanel.styles?.padding || '24px',
+    // padding: normalizedPanel.styles?.padding || '24px', // Removed to prevent double padding
     position: 'relative',
     height: '100%',
-    overflow: 'visible', // Changed from 'hidden' to 'visible'
+    overflow: 'visible',
   };
 
   if (normalizedPanel.styles?.background) {
@@ -524,7 +524,26 @@ const CustomTemplateRenderer: React.FC<CustomTemplateRendererProps> = ({
   showPage = 'both',
   backgroundColor,
 }) => {
-  // Debug logging
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(1);
+  const [containerWidth, setContainerWidth] = useState(1098); // Default 366 * 3
+
+  useEffect(() => {
+    const updateScale = () => {
+      if (containerRef.current) {
+        const width = containerRef.current.offsetWidth;
+        setContainerWidth(width);
+        // Total expected width is 1098px (366 * 3)
+        const newScale = Math.min(1, width / 1098);
+        setScale(newScale);
+      }
+    };
+
+    updateScale();
+    window.addEventListener('resize', updateScale);
+    return () => window.removeEventListener('resize', updateScale);
+  }, []);
+
   // Apply background color override if provided
   const finalColorScheme = backgroundColor
     ? {
@@ -542,24 +561,42 @@ const CustomTemplateRenderer: React.FC<CustomTemplateRendererProps> = ({
   const panelHeight = 850;
 
   return (
-    <div className="w-full relative" style={{ backgroundColor: finalColorScheme.background }}>
-      {/* Page 1: Outside panels (backCover, orderOfService, frontCover) */}
-      {showOutside && (
-        <div className="flex mx-auto" style={{ width: `${panelWidth * 3}px`, height: `${panelHeight}px`, minWidth: `${panelWidth * 3}px` }}>
-          {renderPanel('backCover', template.panels.backCover, { ...template, colorScheme: finalColorScheme }, content, 'Back Cover')}
-          {renderPanel('orderOfService', template.panels.orderOfService, { ...template, colorScheme: finalColorScheme }, content, 'Order of Service')}
-          {renderPanel('frontCover', template.panels.frontCover, { ...template, colorScheme: finalColorScheme }, content, 'Front Cover')}
-        </div>
-      )}
+    <div ref={containerRef} className="w-full relative overflow-visible" style={{ backgroundColor: finalColorScheme.background }}>
+      <div className="mx-auto overflow-visible" style={{
+        width: `${panelWidth * 3 * scale}px`,
+        height: `${panelHeight * scale * (showOutside && showInside ? 2.1 : 1.1)}px`,
+        transition: 'all 0.3s ease'
+      }}>
+        {/* Page 1: Outside panels (backCover, orderOfService, frontCover) */}
+        {showOutside && (
+          <div className="mb-10" style={{
+            width: `${panelWidth * 3}px`,
+            height: `${panelHeight}px`,
+            transform: `scale(${scale})`,
+            transformOrigin: 'top left',
+            display: 'flex'
+          }}>
+            {renderPanel('backCover', template.panels.backCover, { ...template, colorScheme: finalColorScheme }, content, 'Back Cover')}
+            {renderPanel('orderOfService', template.panels.orderOfService, { ...template, colorScheme: finalColorScheme }, content, 'Order of Service')}
+            {renderPanel('frontCover', template.panels.frontCover, { ...template, colorScheme: finalColorScheme }, content, 'Front Cover')}
+          </div>
+        )}
 
-      {/* Page 2: Inside panels (obituary, familyAcknowledgments, poemScripture) */}
-      {showInside && (
-        <div className="flex mx-auto" style={{ width: `${panelWidth * 3}px`, height: `${panelHeight}px`, minWidth: `${panelWidth * 3}px` }}>
-          {renderPanel('obituary', template.panels.obituary, { ...template, colorScheme: finalColorScheme }, content, 'Obituary')}
-          {renderPanel('familyAcknowledgments', template.panels.familyAcknowledgments, { ...template, colorScheme: finalColorScheme }, content, 'Family Acknowledgments')}
-          {renderPanel('poemScripture', template.panels.poemScripture, { ...template, colorScheme: finalColorScheme }, content, 'Poem/Scripture')}
-        </div>
-      )}
+        {/* Page 2: Inside panels (obituary, familyAcknowledgments, poemScripture) */}
+        {showInside && (
+          <div style={{
+            width: `${panelWidth * 3}px`,
+            height: `${panelHeight}px`,
+            transform: `scale(${scale})`,
+            transformOrigin: 'top left',
+            display: 'flex'
+          }}>
+            {renderPanel('obituary', template.panels.obituary, { ...template, colorScheme: finalColorScheme }, content, 'Obituary')}
+            {renderPanel('familyAcknowledgments', template.panels.familyAcknowledgments, { ...template, colorScheme: finalColorScheme }, content, 'Family Acknowledgments')}
+            {renderPanel('poemScripture', template.panels.poemScripture, { ...template, colorScheme: finalColorScheme }, content, 'Poem/Scripture')}
+          </div>
+        )}
+      </div>
     </div>
   );
 };

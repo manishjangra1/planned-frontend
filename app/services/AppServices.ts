@@ -2,6 +2,39 @@ import ApiConfig from "./apiConfig";
 import instance from "./interceptor";
 
 class AppService {
+  async getNotifications(params?: { limit?: number; skip?: number; unreadOnly?: boolean }) {
+    try {
+      console.log('[AppService] Fetching notifications with params:', params);
+      const response = await instance.get(`${ApiConfig.notifications}`, { params });
+      console.log('[AppService] GetNotifications Response:', response.data);
+      return response;
+    } catch (error: any) {
+      console.error('[AppService] GetNotifications Error:', error);
+      return error.response;
+    }
+  }
+
+  async markNotificationAsRead(id: string) {
+    try {
+      console.log('[AppService] Marking notification as read:', id);
+      const response = await instance.put(`${ApiConfig.notifications}/${id}/read`);
+      console.log('[AppService] MarkAsRead Response:', response.data);
+      return response;
+    } catch (error: any) {
+      console.error('[AppService] MarkAsRead Error:', error);
+      return error.response;
+    }
+  }
+
+  async markAllNotificationsAsRead() {
+    try {
+      const response = await instance.put(`${ApiConfig.notificationsReadAll}`);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
   async signUp(payload: any) {
     try {
       const response = await instance.post(`${ApiConfig.signup}`, payload);

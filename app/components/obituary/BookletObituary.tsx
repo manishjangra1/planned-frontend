@@ -531,75 +531,154 @@ const BookletObituary: React.FC<BookletProps> = ({ data, loading, isPublic = fal
     const allPages: React.ReactElement[] = [];
 
     if (isTemplateFormat) {
-        // RENDER NEW TEMPLATE FORMAT
+        // Get actual page dimensions from constants (matching BookletView)
+        const PAGE_SIZES = {
+            A4: { pixelWidth: 794, pixelHeight: 1123 },
+            A5: { pixelWidth: 559, pixelHeight: 794 }
+        };
+
+        const actualPageSize = PAGE_SIZES[pageSize] || PAGE_SIZES.A4;
+
+        // Scale factor for display
+        // On desktop, we scale down to fit the container elegantly
+        // On mobile, we scale to fit the screen width
+        const displayScale = isMobile
+            ? (typeof window !== 'undefined' ? (window.innerWidth - 32) / actualPageSize.pixelWidth : 0.4)
+            : (viewMode === 'spread' ? 0.5 : 0.7);
+
         data.content.pages.forEach((page: any, pageIdx: number) => {
             allPages.push(
                 <div
                     key={`template-page-${pageIdx}`}
-                    className="booklet-page bg-white relative shadow-sm"
+                    className="booklet-page bg-white relative shadow-md mx-auto"
                     style={{
-                        width: isMobile ? '100%' : (pageSize === 'A5' ? '315px' : '420px'),
-                        height: isMobile ? 'auto' : (pageSize === 'A5' ? '420px' : '595px'),
-                        minHeight: isMobile ? '420px' : (pageSize === 'A5' ? '420px' : '595px'),
+                        width: `${actualPageSize.pixelWidth * displayScale}px`,
+                        height: `${actualPageSize.pixelHeight * displayScale}px`,
+                        minHeight: `${actualPageSize.pixelHeight * displayScale}px`,
                         backgroundColor: page.backgroundColor || '#FFFFFF',
                         overflow: 'hidden',
-                        position: 'relative'
+                        position: 'relative',
+                        marginBottom: isMobile ? '1rem' : '0'
                     }}
                 >
-                    {page.elements
-                        .sort((a: any, b: any) => (a.zIndex || 0) - (b.zIndex || 0))
-                        .map((element: any) => {
-                            const isText = ['text', 'heading', 'name', 'date', 'bio'].includes(element.type);
+                    {/* Background Image */}
+                    {page.backgroundImage && (
+                        <div className="absolute inset-0 z-0">
+                            <img
+                                src={page.backgroundImage}
+                                alt=""
+                                style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                            />
+                        </div>
+                    )}
 
-                            return (
-                                <div
-                                    key={element.id}
-                                    style={{
-                                        position: 'absolute',
-                                        left: `${element.position.x}px`,
-                                        top: `${element.position.y}px`,
-                                        width: `${element.size.width}px`,
-                                        height: `${element.size.height}px`,
-                                        zIndex: element.zIndex,
-                                        ...element.style,
-                                        transform: element.rotation ? `rotate(${element.rotation}deg)` : undefined,
-                                        pointerEvents: 'none'
-                                    }}
-                                >
-                                    {isText && (
-                                        <div dangerouslySetInnerHTML={{ __html: element.content || '' }} />
-                                    )}
-                                    {(element.type === 'image' || element.type === 'graphic') && (
-                                        <div
-                                            className="w-full h-full overflow-hidden"
-                                            style={{
-                                                ...(element.frameShape ? getFrameStyles(element.frameShape) : {}),
-                                            }}
-                                        >
-                                            <img
-                                                src={element.content || '/img/placeholder.png'}
-                                                alt="Element"
+                    {/* Content container with scaling to match editor exactly */}
+                    <div
+                        style={{
+                            position: 'relative',
+                            width: `${actualPageSize.pixelWidth}px`,
+                            height: `${actualPageSize.pixelHeight}px`,
+                            transform: `scale(${displayScale})`,
+                            transformOrigin: 'top left',
+                            zIndex: 1
+                        }}
+                    >
+                        {page.elements
+                            .sort((a: any, b: any) => (a.zIndex || 0) - (b.zIndex || 0))
+                            .map((element: any) => {
+                                const isText = ['text', 'heading', 'name', 'date', 'bio'].includes(element.type);
+
+                                return (
+                                    <div
+                                        key={element.id}
+                                        style={{
+                                            position: 'absolute',
+                                            left: `${element.position.x}px`,
+                                            top: `${element.position.y}px`,
+                                            width: `${element.size.width}px`,
+                                            height: `${element.size.height}px`,
+                                            zIndex: element.zIndex,
+                                            ...element.style,
+                                            transform: element.rotation ? `rotate(${element.rotation}deg)` : undefined,
+                                            pointerEvents: 'none'
+                                        }}
+                                    >
+                                        {isText && (
+                                            <div
                                                 className="w-full h-full"
-                                                style={{ objectFit: element.type === 'graphic' ? 'contain' : 'cover' }}
+                                                style={{
+                                                    fontSize: element.style?.fontSize,
+                                                    fontFamily: element.style?.fontFamily,
+                                                    color: element.style?.color,
+                                                    textAlign: element.style?.textAlign,
+                                                    fontWeight: element.style?.fontWeight,
+                                                    fontStyle: element.style?.fontStyle,
+                                                    lineHeight: element.style?.lineHeight,
+                                                    display: 'flex',
+                                                    flexDirection: 'column',
+                                                    justifyContent: 'center',
+                                                    wordBreak: 'break-word',
+                                                    overflowWrap: 'break-word',
+                                                    whiteSpace: 'pre-wrap'
+                                                }}
+                                                dangerouslySetInnerHTML={{ __html: element.content || '' }}
                                             />
-                                        </div>
-                                    )}
-                                    {element.type === 'qrcode' && (
-                                        <div className="flex items-center justify-center w-full h-full bg-white p-2">
-                                            <QRCode
-                                                value={element.content || uniqueQrUrl}
-                                                size={Math.min(element.size.width, element.size.height) - 10}
-                                                fgColor="#425586"
+                                        )}
+                                        {(element.type === 'image' || element.type === 'graphic') && (
+                                            <div
+                                                className="w-full h-full overflow-hidden"
+                                                style={{
+                                                    ...(element.frameShape ? getFrameStyles(element.frameShape) : {}),
+                                                }}
+                                            >
+                                                <img
+                                                    src={element.content || '/img/placeholder.png'}
+                                                    alt="Element"
+                                                    className="w-full h-full"
+                                                    style={{ objectFit: element.type === 'graphic' ? 'contain' : 'cover' }}
+                                                />
+                                            </div>
+                                        )}
+                                        {element.type === 'qrcode' && (
+                                            <div className="flex items-center justify-center w-full h-full bg-white p-2">
+                                                <QRCode
+                                                    value={element.content || uniqueQrUrl}
+                                                    size={Math.min(element.size.width, element.size.height) - 10}
+                                                    fgColor="#425586"
+                                                />
+                                            </div>
+                                        )}
+                                        {element.type === 'shape' && (
+                                            <div
+                                                className="w-full h-full"
+                                                style={{
+                                                    backgroundColor: element.style?.backgroundColor,
+                                                    borderRadius: element.style?.borderRadius,
+                                                    border: element.style?.border,
+                                                    opacity: element.style?.opacity,
+                                                }}
                                             />
-                                        </div>
-                                    )}
-                                </div>
-                            );
-                        })}
+                                        )}
+                                        {element.type === 'divider' && (
+                                            <div
+                                                className="w-full"
+                                                style={{
+                                                    height: '2px',
+                                                    backgroundColor: element.style?.backgroundColor || '#E5E7EB',
+                                                    opacity: element.style?.opacity,
+                                                    marginTop: 'auto',
+                                                    marginBottom: 'auto'
+                                                }}
+                                            />
+                                        )}
+                                    </div>
+                                );
+                            })}
+                    </div>
 
-                    {/* Add page number if requested */}
+                    {/* Add page number if requested (positioned outside the scaled container) */}
                     {data.content.showPageNumbers !== false && (
-                        <div className="absolute bottom-4 right-4 text-xs text-gray-400">
+                        <div className="absolute bottom-2 right-2 text-[10px] text-gray-400 z-10 font-medium">
                             {pageIdx + 1}
                         </div>
                     )}
@@ -1245,11 +1324,11 @@ const BookletObituary: React.FC<BookletProps> = ({ data, loading, isPublic = fal
             )}
 
             {/* Book Display */}
-            <div className={`booklet-container ${isScrolled
+            <div className={`booklet-container overflow-visible ${isScrolled
                 ? 'pt-3 sm:pt-4 md:pt-5 pb-4 sm:pb-6 md:pb-8'
                 : 'py-4 sm:py-6 md:py-8'
                 }`}>
-                <div className="max-w-6xl mt-20 mx-auto px-3 sm:px-4">
+                <div className="w-full mt-20 mx-auto px-1 sm:px-4 flex justify-center">
                     {viewMode === 'spread' && !isMobile ? (
                         <>
                             {/* Book Spread View - Desktop Only */}
@@ -1307,9 +1386,10 @@ const BookletObituary: React.FC<BookletProps> = ({ data, loading, isPublic = fal
                     ) : (
                         <>
                             {/* Single Page View */}
-                            <div className="max-w-xs sm:max-w-lg md:max-w-2xl mx-auto">
+                            <div className="flex justify-center w-full">
                                 <div
-                                    className="bg-white rounded-lg shadow-2xl overflow-hidden"
+                                    className="bg-white rounded-lg shadow-2xl overflow-hidden mx-auto"
+                                    style={{ width: 'fit-content' }}
                                     onTouchStart={onTouchStart}
                                     onTouchMove={onTouchMove}
                                     onTouchEnd={onTouchEnd}

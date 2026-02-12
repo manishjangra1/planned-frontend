@@ -1554,6 +1554,16 @@ const VideoObituaryPage = () => {
                             animate={{ opacity: 1, y: 0 }}
                             className={`${isMobile ? 'col-span-1 order-1' : isTablet ? 'col-span-1 lg:col-span-2 order-1 lg:order-2' : 'lg:col-span-2'} space-y-6`}
                         >
+                            {/* Global Video Timeline Editor */}
+                            {videoObituary.segments?.length > 0 && (
+                                <VideoTimelineEditor
+                                    segments={videoObituary.segments}
+                                    onUpdateSegment={updateSegment}
+                                    isFullscreen={isFullscreen}
+                                    onToggleFullscreen={() => setIsFullscreen(!isFullscreen)}
+                                />
+                            )}
+
                             {/* Video Info */}
                             <div className={`bg-white rounded-xl shadow-sm border border-gray-200 ${isMobile ? 'p-4' : 'p-6'}`}>
                                 <div className={`grid ${isMobile ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-2'} gap-4`}>
@@ -1759,116 +1769,6 @@ const VideoObituaryPage = () => {
                                         </AnimatePresence>
                                     </div>
                                 </div>
-
-                                {/* Logo Settings */}
-                                <motion.div
-                                    initial={{ opacity: 0, x: -20 }}
-                                    animate={{ opacity: 1, x: 0 }}
-                                    transition={{ delay: 0.15 }}
-                                    className={`bg-white rounded-xl shadow-sm border border-gray-200 ${isMobile ? 'p-4' : 'p-6'}`}
-                                >
-                                    <h2 className={`${isMobile ? 'text-base' : 'text-lg'} font-semibold text-gray-800 ${isMobile ? 'mb-3' : 'mb-4'} flex items-center gap-2`}>
-                                        <ImageIcon className={`${isMobile ? 'w-4 h-4' : 'w-5 h-5'} text-indigo-600`} />
-                                        Logo Settings
-                                    </h2>
-                                    <label className="flex items-center gap-2 cursor-pointer">
-                                        <input
-                                            type="checkbox"
-                                            checked={showLogo}
-                                            onChange={(e) => setShowLogo(e.target.checked)}
-                                            className={`${isMobile ? 'w-4 h-4' : 'w-4 h-4'} text-indigo-600 rounded`}
-                                        />
-                                        <span className={`${isMobile ? 'text-xs' : 'text-sm'} text-gray-700`}>Show logo in video</span>
-                                    </label>
-                                </motion.div>
-
-                                {/* Background Music */}
-                                <motion.div
-                                    initial={{ opacity: 0, x: -20 }}
-                                    animate={{ opacity: 1, x: 0 }}
-                                    transition={{ delay: 0.2 }}
-                                    className={`bg-white rounded-xl shadow-sm border border-gray-200 ${isMobile ? 'p-4' : 'p-6'}`}
-                                >
-                                    <h2 className={`${isMobile ? 'text-base' : 'text-lg'} font-semibold text-gray-800 ${isMobile ? 'mb-3' : 'mb-4'} flex items-center gap-2`}>
-                                        <Music className={`${isMobile ? 'w-4 h-4' : 'w-5 h-5'} text-purple-600`} />
-                                        Background Music
-                                    </h2>
-                                    <select
-                                        className={`w-full ${isMobile ? 'p-3 text-sm' : 'p-2'} border border-gray-300 rounded-lg`}
-                                        value={videoObituary.backgroundMusic || ''}
-                                        onChange={(e) => {
-                                            setVideoObituary(prev => ({
-                                                ...prev,
-                                                backgroundMusic: e.target.value
-                                            }));
-                                            if (e.target.value) {
-                                                toast.success('Background music selected!');
-                                            }
-                                        }}
-                                    >
-                                        <option value="">No music</option>
-                                        {musicOptions.map(music => (
-                                            <option key={music.id} value={music.url}>
-                                                {music.name}
-                                            </option>
-                                        ))}
-                                    </select>
-                                    {videoObituary.backgroundMusic && (
-                                        <p className={`${isMobile ? 'text-xs' : 'text-xs'} text-green-600 ${isMobile ? 'mt-2' : 'mt-2'} flex items-center gap-1`}>
-                                            <Volume2 className={`${isMobile ? 'w-3 h-3' : 'w-3 h-3'}`} />
-                                            Music selected
-                                        </p>
-                                    )}
-                                </motion.div>
-                            </div>
-
-                            <motion.div
-                                initial={{ opacity: 0, y: 20 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                className={`${isMobile ? 'col-span-1 order-1' : isTablet ? 'col-span-1 lg:col-span-2 order-1 lg:order-2' : 'lg:col-span-2'} space-y-6`}
-                            >
-                                {/* Global Video Timeline Editor */}
-                                {videoObituary.segments?.length > 0 && (
-                                    <VideoTimelineEditor
-                                        segments={videoObituary.segments}
-                                        onUpdateSegment={updateSegment}
-                                        isFullscreen={isFullscreen}
-                                        onToggleFullscreen={() => setIsFullscreen(!isFullscreen)}
-
-                                    />
-                                )}
-                                {/* Video Info */}
-                                <div className={`bg-white rounded-xl shadow-sm border border-gray-200 ${isMobile ? 'p-4' : 'p-6'}`}>
-                                    <div className={`grid ${isMobile ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-2'} gap-4`}>
-                                        <div>
-                                            <label className={`${isMobile ? 'text-xs' : 'text-sm'} font-semibold text-gray-700`}>Title</label>
-                                            <input
-                                                type="text"
-                                                value={videoObituary.title}
-                                                onChange={(e) => setVideoObituary(prev => ({
-                                                    ...prev,
-                                                    title: e.target.value
-                                                }))}
-                                                className={`w-full mt-1 ${isMobile ? 'p-3 text-sm' : 'p-2'} border border-gray-300 rounded-lg`}
-                                                placeholder="Enter memorial title"
-                                            />
-                                        </div>
-                                        <div>
-                                            <label className={`${isMobile ? 'text-xs' : 'text-sm'} font-semibold text-gray-700`}>Subtitle</label>
-                                            <input
-                                                type="text"
-                                                value={videoObituary.subtitle}
-                                                onChange={(e) => setVideoObituary(prev => ({
-                                                    ...prev,
-                                                    subtitle: e.target.value
-                                                }))}
-                                                className={`w-full mt-1 ${isMobile ? 'p-3 text-sm' : 'p-2'} border border-gray-300 rounded-lg`}
-                                                placeholder="Enter subtitle"
-                                            />
-                                        </div>
-                                    </div>
-                                </div>
-
 
 
                                 {/* Video Recording Section */}

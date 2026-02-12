@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState } from 'react';
 import dayjs from 'dayjs';
-import dayjs from 'dayjs';
 import { z } from 'zod';
 import Button from '@/app/components/ui/Button';
 import InputWithLabel from '@/app/components/ui/InputWithLabel';
@@ -134,6 +133,7 @@ const InviteFinancialAdvisorPage = () => {
         ...prev,
         datetime: selected.toISOString(),
       }));
+    }
 
     if (errors.datetime) {
       setErrors((prev) => ({
@@ -157,8 +157,6 @@ const InviteFinancialAdvisorPage = () => {
     }
 
     if (advisor.datetime) {
-      const selectedDate = dayjs(advisor.datetime);
-      const now = dayjs();
       const selectedDate = dayjs(advisor.datetime);
       const now = dayjs();
 
@@ -592,9 +590,6 @@ const InviteFinancialAdvisorPage = () => {
               <label htmlFor="datetime" className="block text-sm font-medium text-gray-700 mb-2">
                 Scheduled Date & Time *
               </label>
-              <input
-                type="datetime-local"
-                value={advisor.datetime ? dayjs(advisor.datetime).format('YYYY-MM-DDTHH:mm') : ''}
               <input
                 type="datetime-local"
                 value={advisor.datetime ? dayjs(advisor.datetime).format('YYYY-MM-DDTHH:mm') : ''}

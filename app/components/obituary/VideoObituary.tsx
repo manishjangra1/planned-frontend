@@ -20,9 +20,14 @@ import {
   Eye,
   RotateCcw,
   RotateCw,
-  PictureInPicture2
+  PictureInPicture2,
+  Sparkles,
+  Image as ImageIcon,
+  Link as LinkIcon
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+
+const MdPictureInPictureAlt = PictureInPicture2;
 import QRCode from "react-qr-code";
 import { toast } from "sonner";
 import { urlService } from "@/app/utils/urlService";
@@ -554,13 +559,16 @@ export default function VideoObituary({ data, loading, userPlan, isPublic = fals
                                 className="w-20 h-1 accent-white"
                               />
                             </div>
-                          </div>
-                          <div className="flex gap-2">
-                            <button onClick={handlePictureInPicture} className="p-2 hover:bg-white/10 rounded-lg"><MdPictureInPictureAlt className="w-6 h-6" /></button>
-                            <button onClick={handleFullscreen} className="p-2 hover:bg-white/10 rounded-lg"><Maximize className="w-6 h-6" /></button>
-                          </div>
+                          )}
                         </div>
-                      </motion.div>
+                      </div>
+                      <div className="flex gap-2">
+                        <button onClick={handlePictureInPicture} className="p-2 hover:bg-white/10 rounded-lg"><MdPictureInPictureAlt className="w-6 h-6" /></button>
+                        <button onClick={handleFullscreen} className="p-2 hover:bg-white/10 rounded-lg"><Maximize className="w-6 h-6" /></button>
+                      </div>
+                    </div>
+                  </div>
+                </motion.div>
                     )}
                   </AnimatePresence>
                 </>
@@ -584,9 +592,8 @@ export default function VideoObituary({ data, loading, userPlan, isPublic = fals
                 <p className="text-xl text-gray-700 leading-relaxed whitespace-pre-wrap font-light">
                   {description}
                 </p>
-              </div>
-            </motion.div>
-          )}
+              </section>
+            </div>
 
           {/* Memorial Actions */}
           <motion.div
@@ -615,17 +622,6 @@ export default function VideoObituary({ data, loading, userPlan, isPublic = fals
               <p className="text-sm text-gray-600 mt-1">Spread memories</p>
             </button>
 
-              <button
-                onClick={() => setShowShareModal(true)}
-                className="p-6 bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl hover:shadow-lg transition group"
-              >
-                <div className="p-4 bg-blue-100 rounded-2xl w-fit mb-6 text-blue-600 group-hover:scale-110 transition-transform">
-                  <Share2 className="w-8 h-8" />
-                </div>
-                <h3 className="text-2xl font-bold text-gray-900 mb-2">Share Memorial</h3>
-                <p className="text-gray-600">Spread the legacy with family & friends.</p>
-              </button>
-            )} */}
 
             <button
               onClick={() => setShowTributeModal(true)}
@@ -664,7 +660,7 @@ export default function VideoObituary({ data, loading, userPlan, isPublic = fals
                   level="H"
                 />
               </div>
-            </div>
+            </motion.div>
           </div>
         </div>
       </div>

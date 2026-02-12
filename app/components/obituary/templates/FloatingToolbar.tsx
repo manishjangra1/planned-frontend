@@ -268,6 +268,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
     try { return localStorage.getItem('trifold-sidebar-collapsed') === 'true'; } catch { return false; }
   });
   const isMobile = useIsMobile();
+  const isCustom = isCustomTemplate(selectedTemplate);
 
   const toolbarRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);

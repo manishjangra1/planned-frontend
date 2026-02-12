@@ -7,7 +7,7 @@ import Footer from "@/app/components/frontend/footer"
 import appServiceInstance from "@/app/services/AppServices"
 import { Skeleton } from "@mui/material"
 import AudioPlayer from "@/app/components/slideshow/AudioPlayer"
-import { ExternalLink, MoveLeft, MoveRight, X, QrCode, Star, Play } from "lucide-react"
+import { ExternalLink, MoveLeft, MoveRight, X, QrCode, Star, Play, Image as ImageIcon, Send, Quote } from "lucide-react"
 import SlideShowPreview from "@/app/(previews)/(private)/my-preview/SlideShowPreview"
 import { useParams, useRouter } from "next/navigation"
 import dynamic from 'next/dynamic'
@@ -103,7 +103,7 @@ const PostCard = ({ post, profileData }: { post: any, profileData: any }) => (
         />
       </div>
     )}
-  </div>
+  </motion.div>
 )
 
 
@@ -558,6 +558,9 @@ export default function MemorialPage() {
   const [showAddMessage, setShowAddMessage] = useState(false);
   const [newMessage, setNewMessage] = useState({ name: "", message: "" });
   const [loadingMessages, setLoadingMessages] = useState(false);
+  const [newTribute, setNewTribute] = useState({ name: "", message: "" });
+  const [tributes, setTributes] = useState<any[]>([]);
+  const [isSubmittingTribute, setIsSubmittingTribute] = useState(false);
 
   // const [backgroundMusic, setB]
   const [loading, setLoading] = useState({
@@ -588,6 +591,24 @@ export default function MemorialPage() {
       console.error('Error fetching memorial messages:', error);
     } finally {
       setLoadingMessages(false);
+    }
+  };
+
+  const handleSubmitTribute = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newTribute.name.trim() || !newTribute.message.trim()) {
+      toast.error("Please fill in both name and message");
+      return;
+    }
+    setIsSubmittingTribute(true);
+    try {
+      setTributes(prev => [{ ...newTribute, createdAt: new Date().toISOString() }, ...prev]);
+      setNewTribute({ name: "", message: "" });
+      toast.success("Tribute posted successfully");
+    } catch {
+      toast.error("Failed to post tribute");
+    } finally {
+      setIsSubmittingTribute(false);
     }
   };
 
@@ -739,6 +760,7 @@ export default function MemorialPage() {
             <div className="relative border-l-2 border-[var(--color-primary-lavender)]/30 ml-4 sm:ml-8 space-y-12 pb-12">
               {timelineData.sort((a: any, b: any) => a.year - b.year).map((item: any, idx) => {
                 const isHighlight = item.isHighlight;
+                const isRight = idx % 2 !== 0;
 
                 // Aggregate images from both 'images' field and 'media' relation
                 const directImages = item.images?.map((img: any) => ({
@@ -826,15 +848,10 @@ export default function MemorialPage() {
                             })()}
                           </div>
                         </div>
-                      </div>
-
-                      {/* Empty Spacer for alternating layout */}
-                      <div className="hidden md:block md:w-[45%]"></div>
-                    </div>
+                  </motion.div>
                   );
                 })}
               </div>
-            </div>
 
             {/* Gallery/Posts Section - More refined grid */}
             {galleryData?.some((item: any) => item?.fileType === "text" || item?.textContent) && (
@@ -881,7 +898,7 @@ export default function MemorialPage() {
       case "tab3":
         return (
           <div className="columns-1 sm:columns-2 lg:columns-3 gap-4 space-y-4">
-            {images.map((item: any, idx) => (
+            {galleryData.filter((item: any) => item?.fileType === "image").map((item: any, idx) => (
               <motion.div
                 key={idx}
                 initial={{ opacity: 0, scale: 0.9 }}
@@ -1448,55 +1465,14 @@ export default function MemorialPage() {
                   />
                 </div>
 
-      {/* --- CONTENT SECTION --- */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 pb-20">
-        <div className="flex flex-col lg:flex-row gap-8">
-
-          {/* Navigation Tabs (Sidebar on Desktop, Scrollable top bar on Mobile) */}
-          <div className="lg:w-64 flex-shrink-0">
-            <div className="sticky top-24 z-30">
-              <div className="bg-white/80 backdrop-blur-lg rounded-2xl shadow-sm border border-white/50 p-2 flex lg:flex-col overflow-x-auto lg:overflow-visible gap-1 lg:gap-2 no-scrollbar">
-                {TABS_CONFIG.map((tab) => {
-                  const Icon = tab.icon;
-                  const isActive = activeTab === tab.id;
-                  return (
-                    <button
-                      key={tab.id}
-                      onClick={() => setActiveTab(tab.id)}
-                      className={`relative flex items-center gap-3 px-4 py-3 rounded-xl transition duration-300 w-full whitespace-nowrap ${isActive
-                        ? "bg-[var(--color-primary-coral)] text-white shadow-md"
-                        : "text-gray-600 hover:bg-[var(--color-bg-mist)]"
-                        }`}
-                    >
-                      <Icon className={`w-5 h-5 ${isActive ? "text-white" : "text-gray-400"}`} />
-                      <span className={`font-medium ${isActive ? "" : ""}`}>{tab.label}</span>
-                      {isActive && (
-                        <motion.div
-                          layoutId="activeTabIndicator"
-                          className="absolute left-0 w-1 h-6 bg-white/30 rounded-r-full hidden lg:block"
-                        />
-                      )}
-                    </button>
-                  )
-                })}
+                <button
+                  onClick={handleAddMessage}
+                  className="w-full py-5 bg-[#425586] hover:bg-[#35446b] text-white rounded-[20px] font-black text-sm uppercase tracking-[0.15em] transition-all shadow-xl hover:shadow-2xl active:scale-[0.98]"
+                >
+                  Post Tribute
+                </button>
               </div>
-            </div>
-          </div>
-
-          {/* Main Content Area */}
-          <div className="flex-1 min-h-[500px]">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={activeTab}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                transition={{ duration: 0.3 }}
-                className="bg-white/50 backdrop-blur-sm rounded-3xl p-1 sm:p-0"
-              >
-                {renderContent()}
-              </motion.div>
-            </AnimatePresence>
+            </motion.div>
           </div>
         )}
       </AnimatePresence>

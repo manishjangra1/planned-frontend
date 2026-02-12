@@ -61,7 +61,6 @@ const Page = () => {
   const [editData, setEditData] = useState<Partial<TimelineItem>>({});
   const [selectedId, setSelectedId] = useState('');
   const [selectedDate, setSelectedDate] = useState<string>('');
-  const [selectedDate, setSelectedDate] = useState<string>('');
   const [formData, setFormData] = useState({
     heading: '',
     title: '',
@@ -159,10 +158,8 @@ const Page = () => {
         ...prev,
         year,
         month,
-        month,
       }));
 
-      setSelectedDate(value);
       setSelectedDate(value);
     } else {
       setSelectedDate('');
@@ -1004,9 +1001,6 @@ const Page = () => {
                     <label className="block text-sm font-semibold text-gray-700 mb-1 sm:mb-2">
                       Month & Year *
                     </label>
-                    <input
-                      type="month"
-                      value={selectedDate}
                     <input
                       type="month"
                       value={selectedDate}

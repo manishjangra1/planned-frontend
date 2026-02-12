@@ -538,6 +538,22 @@ const CustomTemplateRenderer: React.FC<CustomTemplateRendererProps> = ({
   const panelWidth = 366;
   const panelHeight = 850;
 
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(1);
+
+  useEffect(() => {
+    const updateScale = () => {
+      if (containerRef.current) {
+        const containerWidth = containerRef.current.offsetWidth;
+        const totalWidth = panelWidth * 3;
+        setScale(Math.min(containerWidth / totalWidth, 1));
+      }
+    };
+    updateScale();
+    window.addEventListener('resize', updateScale);
+    return () => window.removeEventListener('resize', updateScale);
+  }, []);
+
   return (
     <div ref={containerRef} className="w-full relative overflow-visible" style={{ backgroundColor: finalColorScheme.background }}>
       <div className="mx-auto overflow-visible" style={{

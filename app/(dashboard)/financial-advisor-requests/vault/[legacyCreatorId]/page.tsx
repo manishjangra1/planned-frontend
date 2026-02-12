@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { ArrowLeft, Building2, Home, Shield, Bandage, Gavel, Loader2, AlertCircle, Eye, Lock } from "lucide-react";
+import { ArrowLeft, Building2, Home, Shield, Bandage, Gavel, Loader2, AlertCircle, Eye, EyeOff, Lock, X } from "lucide-react";
 import appServiceInstance from "@/app/services/AppServices";
 import VaultSection from "@/app/components/vault/sections/VaultSection";
 import SectionContent from "@/app/components/vault/sections/SectionContent";
@@ -59,6 +59,11 @@ const AdvisorVaultViewPage = () => {
   const [newPassword, setNewPassword] = useState("");
   const [confirmNewPassword, setConfirmNewPassword] = useState("");
   const [passwordError, setPasswordError] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [passwordInput, setPasswordInput] = useState("");
+  const [confirmPasswordInput, setConfirmPasswordInput] = useState("");
+  const [submittingPassword, setSubmittingPassword] = useState(false);
 
   useEffect(() => {
     if (legacyCreatorId) {
@@ -146,6 +151,21 @@ const AdvisorVaultViewPage = () => {
       setPasswordError(err.message || "An error occurred while setting password");
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handlePasswordSubmit = async () => {
+    if (!passwordInput) {
+      setPasswordError("Please enter the password");
+      return;
+    }
+    setSubmittingPassword(true);
+    try {
+      await fetchVaultData(passwordInput);
+    } catch {
+      setPasswordError("Invalid password");
+    } finally {
+      setSubmittingPassword(false);
     }
   };
 

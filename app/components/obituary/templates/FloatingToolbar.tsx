@@ -262,6 +262,9 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
   const [graphicsList, setGraphicsList] = useState<GraphicAsset[]>([]);
   const [isLoadingGraphics, setIsLoadingGraphics] = useState(false);
 
+  const [mobilePanel, setMobilePanel] = useState<'text' | 'images' | 'frames' | 'colors' | 'templates' | 'customTemplates' | null>(null);
+  const isMobile = useIsMobile();
+
   const toolbarRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
 

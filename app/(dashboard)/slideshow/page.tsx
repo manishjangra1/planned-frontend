@@ -26,7 +26,8 @@ import {
   Frame,
   Palette,
   X,
-  Save
+  Save,
+  Layout
 } from 'lucide-react';
 import { GRAPHIC_ASSETS } from '@/app/components/obituary/assets/GraphicAssets';
 import appServiceInstance from '@/app/services/AppServices';
@@ -40,7 +41,9 @@ const EditSlideshowModal = dynamic(() => import('@/app/components/slideshow/Edit
 const PreviewSlideshowModal = dynamic(() => import('@/app/components/slideshow/PreviewSlideshowModal'), { ssr: false });
 const GalleryDialog = dynamic(() => import('@/app/components/slideshow/GalleryDialog'), { ssr: false });
 const DeleteConfirmationDialog = dynamic(() => import('@/app/components/slideshow/DeleteConfirmationDialog'), { ssr: false });
+const SlideTemplatePicker = dynamic(() => import('@/app/components/slideshow/templates/SlideTemplatePicker'), { ssr: false });
 import { usePageAccess } from '@/app/hooks/usePageAccess';
+import type { SlideTemplateId, SlideElement } from '@/app/components/slideshow/types/slideshow.types';
 
 // Graphic interface for slideshow
 interface SlideGraphic {
@@ -69,6 +72,8 @@ interface MediaItem {
     rotation: number;
     pan: { x: number; y: number };
   };
+  templateId?: SlideTemplateId;
+  elements?: SlideElement[];
 }
 
 interface SlideshowMetaData {
@@ -131,6 +136,7 @@ const SlideshowPage: React.FC = () => {
 
   const [showFrameSelector, setShowFrameSelector] = useState(false);
   const [showGraphicsDropdown, setShowGraphicsDropdown] = useState(false);
+  const [showTemplatePicker, setShowTemplatePicker] = useState(false);
 
   // Frame options
   const frameOptions = [
@@ -223,6 +229,47 @@ const SlideshowPage: React.FC = () => {
         newSlides[currentSlide] = {
           ...newSlides[currentSlide],
           imageSettings: settings
+        };
+      }
+      return newSlides;
+    });
+  }, [currentSlide]);
+
+  const handleTemplateChange = useCallback((templateId: SlideTemplateId) => {
+    if (currentSlides.length === 0) return;
+
+    setCurrentSlides(prev => {
+      const newSlides = [...prev];
+      if (newSlides[currentSlide]) {
+        newSlides[currentSlide] = {
+          ...newSlides[currentSlide],
+          templateId,
+        };
+      }
+      return newSlides;
+    });
+
+    toast.success(`Layout applied: ${templateId}`);
+  }, [currentSlide, currentSlides.length]);
+
+  const handleApplyTemplateToAll = useCallback((templateId: SlideTemplateId) => {
+    if (currentSlides.length === 0) return;
+
+    setCurrentSlides(prev =>
+      prev.map(slide => ({ ...slide, templateId }))
+    );
+
+    toast.success('Layout applied to all slides');
+    setShowTemplatePicker(false);
+  }, [currentSlides.length]);
+
+  const handleUpdateElements = useCallback((elements: SlideElement[]) => {
+    setCurrentSlides(prev => {
+      const newSlides = [...prev];
+      if (newSlides[currentSlide]) {
+        newSlides[currentSlide] = {
+          ...newSlides[currentSlide],
+          elements,
         };
       }
       return newSlides;
@@ -423,6 +470,8 @@ const SlideshowPage: React.FC = () => {
         frameShape: e.frameShape || undefined,
         graphics: e.graphics || undefined,
         imageSettings: e.imageSettings || undefined,
+        templateId: e.templateId || undefined,
+        elements: e.elements || undefined,
       })),
       type: 'slideshow',
       slideshowMetaData: slideshowData.slideShowMetaData,
@@ -489,10 +538,11 @@ const SlideshowPage: React.FC = () => {
         frameShape: e.frameShape || undefined,
         graphics: e.graphics || undefined,
         imageSettings: e.imageSettings || undefined,
+        templateId: e.templateId || undefined,
+        elements: e.elements || undefined,
       })),
       type: 'slideshow',
       slideshowMetaData: slideshowData.slideShowMetaData,
-
     };
     try {
       const response = await appServiceInstance.updateContent(slideshowId, payload);
@@ -928,6 +978,27 @@ const SlideshowPage: React.FC = () => {
                   <div className="flex items-center gap-2 w-full sm:w-auto justify-center sm:justify-end">
                     <div className="flex items-center gap-1 rounded-xl p-1" style={{ background: '#FFFEFB', border: '1px solid rgba(184, 169, 217, 0.2)' }}>
                       <div className="relative">
+                        <Tooltip title="Layout">
+                          <button
+                            onClick={() => setShowTemplatePicker(!showTemplatePicker)}
+                            className="p-1.5 rounded-lg transition-colors"
+                            style={{ background: showTemplatePicker ? 'rgba(255, 155, 133, 0.12)' : 'transparent', color: showTemplatePicker ? '#FF9B85' : '#6B6570' }}
+                          >
+                            <Layout className="w-4 h-4" />
+                          </button>
+                        </Tooltip>
+
+                        {showTemplatePicker && (
+                          <SlideTemplatePicker
+                            currentTemplateId={currentSlides[currentSlide]?.templateId}
+                            onSelectTemplate={handleTemplateChange}
+                            onApplyToAll={handleApplyTemplateToAll}
+                            onClose={() => setShowTemplatePicker(false)}
+                          />
+                        )}
+                      </div>
+
+                      <div className="relative">
                         <Tooltip title="Frames">
                           <button
                             onClick={() => setShowFrameSelector(!showFrameSelector)}
@@ -1075,6 +1146,7 @@ const SlideshowPage: React.FC = () => {
               className={isFullscreen ? "relative flex-1 bg-black overflow-hidden" : ""}
               onUpdateGraphics={handleUpdateGraphics}
               onUpdateImageSettings={handleUpdateImageSettings}
+              onUpdateElements={handleUpdateElements}
             />
           </div>
 

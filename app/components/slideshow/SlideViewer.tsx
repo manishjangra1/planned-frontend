@@ -17,7 +17,8 @@ import {
 } from 'lucide-react';
 import AudioPlayer from './AudioPlayer';
 import { Tooltip } from '@mui/material';
-// import LazyImg from '@/app/components/shared/LazyImg';
+import SlideCanvas from './canvas/SlideCanvas';
+import type { SlideElement } from './types/slideshow.types';
 
 // Graphic interface for slideshow
 interface SlideGraphic {
@@ -233,6 +234,7 @@ interface SlideViewerProps {
   className?: string;
   onUpdateGraphics?: (graphics: SlideGraphic[]) => void;
   onUpdateImageSettings?: (settings: { zoom: number; rotation: number; pan: { x: number; y: number } }) => void;
+  onUpdateElements?: (elements: SlideElement[]) => void;
 }
 
 // Frame types matching booklet
@@ -474,7 +476,8 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
   textBackgroundColor = '#0d1324',
   className = '',
   onUpdateGraphics,
-  onUpdateImageSettings
+  onUpdateImageSettings,
+  onUpdateElements
 }) => {
 
   const [zoom, setZoom] = useState(1);
@@ -739,6 +742,13 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
                 ref={containerRef}
                 className="w-full h-full flex items-center justify-center p-4 relative"
               >
+                <SlideCanvas
+                  templateId={slides[currentSlide]?.templateId}
+                  elements={slides[currentSlide]?.elements}
+                  slideImageUrl={slides[currentSlide]?.downloadUrl}
+                  isPlaying={isPlaying}
+                  onUpdateElements={onUpdateElements}
+                >
                 {slides[currentSlide]?.fileType === 'video' && (
                   <video
                     src={slides[currentSlide]?.downloadUrl}
@@ -860,6 +870,7 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
                     </div>
                   </div>
                 )}
+                </SlideCanvas>
               </div>
             ) : (
               <div className="w-full h-full flex items-center justify-center">

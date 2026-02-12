@@ -1,0 +1,228 @@
+'use client';
+
+import React, { useState, useRef, useCallback, useMemo } from 'react';
+import {
+  SlideElement,
+  SlideTemplateConfig,
+  SlideTemplateElement,
+  SlideTemplateId,
+} from '../types/slideshow.types';
+import { getTemplateById } from '../templates/slideTemplates';
+import CanvasElement from './CanvasElement';
+
+interface SlideCanvasProps {
+  templateId?: SlideTemplateId;
+  elements?: SlideElement[];
+  slideImageUrl?: string;
+  slideText?: string;
+  textBackgroundColor?: string;
+  isPlaying?: boolean;
+  onUpdateElements?: (elements: SlideElement[]) => void;
+  children?: React.ReactNode;
+}
+
+/**
+ * Convert a SlideTemplateElement into a default SlideElement.
+ * This is used when there is no saved element matching the template element id.
+ */
+function templateElementToSlideElement(
+  tplEl: SlideTemplateElement,
+): SlideElement {
+  return {
+    id: tplEl.id,
+    type: tplEl.type,
+    position: { ...tplEl.position },
+    content: tplEl.defaultContent ?? '',
+    fontSize: tplEl.fontSize,
+    fontFamily: tplEl.fontFamily,
+    fontColor: tplEl.fontColor,
+    textAlign: tplEl.textAlign,
+    frameShape: tplEl.frameShape,
+  };
+}
+
+/**
+ * Merge template elements with any user-saved element overrides.
+ *
+ * 1. For every element in the template, check if there is a matching saved
+ *    element (by id). If found, use the saved version. Otherwise, create a
+ *    default from the template definition.
+ * 2. Append any saved elements whose ids are NOT in the template (user-added).
+ * 3. Also include decorative elements from the template config.
+ */
+function mergeElements(
+  template: SlideTemplateConfig,
+  savedElements?: SlideElement[],
+): SlideElement[] {
+  const savedMap = new Map<string, SlideElement>();
+  if (savedElements) {
+    for (const el of savedElements) {
+      savedMap.set(el.id, el);
+    }
+  }
+
+  // Template elements (normal + decorative)
+  const allTemplateElements: SlideTemplateElement[] = [
+    ...template.elements,
+    ...(template.decorativeElements ?? []),
+  ];
+
+  const templateIds = new Set(allTemplateElements.map((t) => t.id));
+
+  // Build merged array from template order
+  const merged: SlideElement[] = allTemplateElements.map((tplEl) => {
+    const saved = savedMap.get(tplEl.id);
+    if (saved) {
+      return saved;
+    }
+    return templateElementToSlideElement(tplEl);
+  });
+
+  // Append user-added elements not present in the template
+  if (savedElements) {
+    for (const el of savedElements) {
+      if (!templateIds.has(el.id)) {
+        merged.push(el);
+      }
+    }
+  }
+
+  return merged;
+}
+
+const SlideCanvas: React.FC<SlideCanvasProps> = ({
+  templateId,
+  elements,
+  slideImageUrl,
+  isPlaying = false,
+  onUpdateElements,
+  children,
+}) => {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [selectedElementId, setSelectedElementId] = useState<string | null>(
+    null,
+  );
+
+  // ── Look up template config ──────────────────────────────────────────
+  const template: SlideTemplateConfig | undefined = useMemo(() => {
+    if (!templateId) return undefined;
+    return getTemplateById(templateId);
+  }, [templateId]);
+
+  // ── Merge template + saved elements ──────────────────────────────────
+  const mergedElements: SlideElement[] = useMemo(() => {
+    if (!template) return elements ?? [];
+    const merged = mergeElements(template, elements);
+
+    // Inject the slide's image URL into the first image element that has no
+    // content yet — this bridges the per-slide downloadUrl with the
+    // template's image placeholder(s).
+    if (slideImageUrl) {
+      let injected = false;
+      return merged.map((el) => {
+        if (!injected && el.type === 'image' && !el.content) {
+          injected = true;
+          return { ...el, content: slideImageUrl };
+        }
+        return el;
+      });
+    }
+
+    return merged;
+  }, [template, elements, slideImageUrl]);
+
+  // ── Deselect on background click ─────────────────────────────────────
+  const handleBackgroundClick = useCallback(() => {
+    setSelectedElementId(null);
+  }, []);
+
+  // ── Select an element ────────────────────────────────────────────────
+  const handleSelect = useCallback((id: string) => {
+    setSelectedElementId(id);
+  }, []);
+
+  // ── Update a single element in the array ─────────────────────────────
+  const handleUpdate = useCallback(
+    (updatedElement: SlideElement) => {
+      if (!onUpdateElements) return;
+      const updated = mergedElements.map((el) =>
+        el.id === updatedElement.id ? updatedElement : el,
+      );
+      onUpdateElements(updated);
+    },
+    [mergedElements, onUpdateElements],
+  );
+
+  // ── Delete an element ────────────────────────────────────────────────
+  const handleDelete = useCallback(
+    (id: string) => {
+      if (!onUpdateElements) return;
+      const filtered = mergedElements.filter((el) => el.id !== id);
+      onUpdateElements(filtered);
+      if (selectedElementId === id) {
+        setSelectedElementId(null);
+      }
+    },
+    [mergedElements, onUpdateElements, selectedElementId],
+  );
+
+  // ── Background style from template ──────────────────────────────────
+  const backgroundStyle: React.CSSProperties = useMemo(() => {
+    if (!template) return {};
+    const styles: React.CSSProperties = {};
+    if (template.backgroundGradient) {
+      styles.background = template.backgroundGradient;
+    }
+    if (template.backgroundStyle) {
+      Object.assign(styles, template.backgroundStyle);
+    }
+    return styles;
+  }, [template]);
+
+  // ── Legacy mode: no templateId, render children directly ─────────────
+  if (!templateId || !template) {
+    return (
+      <div
+        ref={containerRef}
+        style={{
+          position: 'relative',
+          width: '100%',
+          height: '100%',
+          overflow: 'hidden',
+        }}
+      >
+        {children}
+      </div>
+    );
+  }
+
+  // ── Template mode: render interactive canvas elements ────────────────
+  return (
+    <div
+      ref={containerRef}
+      onClick={handleBackgroundClick}
+      style={{
+        position: 'relative',
+        width: '100%',
+        height: '100%',
+        overflow: 'hidden',
+        ...backgroundStyle,
+      }}
+    >
+      {mergedElements.map((el) => (
+        <CanvasElement
+          key={el.id}
+          element={el}
+          isSelected={selectedElementId === el.id}
+          onSelect={handleSelect}
+          onUpdate={handleUpdate}
+          onDelete={handleDelete}
+          parentRef={containerRef as React.RefObject<HTMLDivElement>}
+          isPlaying={isPlaying}
+        />
+      ))}
+    </div>
+  );
+};
+
+export default SlideCanvas;

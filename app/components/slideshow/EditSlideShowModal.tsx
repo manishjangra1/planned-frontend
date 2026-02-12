@@ -2,7 +2,7 @@ import React, { useEffect, useState, useMemo } from 'react';
 import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, DragEndEvent } from '@dnd-kit/core';
 import { SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy, useSortable, arrayMove } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { GripVertical, Trash2, X, Image, Play, FileText, Plus, Timer, Palette, Music, Edit2 } from 'lucide-react';
+import { GripVertical, Trash2, X, Image, Play, FileText, Plus, Timer, Palette, Music, Edit2, Layout } from 'lucide-react';
 import dynamic from 'next/dynamic';
 const AllMediaDialog = dynamic(() => import('../obituary/AllMediaDialog'), { ssr: false });
 import { toast } from 'sonner'
@@ -14,6 +14,7 @@ interface MediaItem {
     fileType: 'image' | 'audio' | 'video' | 'text';
     fileName?: string;
     slideText?: string; // Optional text for image slides
+    templateId?: string;
 }
 
 interface SortableSlideItemProps {
@@ -55,7 +56,15 @@ function SortableSlideItem({ slide, index, editingTextIndex, editTextValue, setE
             <div className="flex gap-3 flex-wrap md:justify-between w-full items-center">
                 <div className="flex-1 [overflow-wrap:anywhere]">
                     <h5 className="font-medium text-gray-800">{slide.fileName || slide.title}</h5>
-                    <p className="text-sm text-gray-500">{slide.fileType}</p>
+                    <div className="flex items-center gap-2">
+                        <p className="text-sm text-gray-500">{slide.fileType}</p>
+                        {slide.templateId && (
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium" style={{ background: 'rgba(255, 155, 133, 0.1)', color: '#FF9B85' }}>
+                                <Layout className="w-3 h-3" />
+                                {slide.templateId}
+                            </span>
+                        )}
+                    </div>
                     {slide.fileType === 'image' && slide.slideText && (
                         <p className="text-xs text-gray-600 mt-1 line-clamp-2">Text: {slide.slideText}</p>
                     )}

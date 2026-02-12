@@ -1,4 +1,5 @@
 import React from "react";
+import { createPortal } from "react-dom";
 import { LogOut, X, AlertCircle } from "lucide-react";
 
 interface LogoutDialogProps {
@@ -18,9 +19,9 @@ const LogoutDialog: React.FC<LogoutDialogProps> = ({
 }) => {
   if (!isOpen) return null;
 
-  return (
+  return createPortal(
     <div
-      className="absolute inset-0 bg-black/50 backdrop-blur-sm z-[999] w-[100vw] flex items-center justify-center p-4"
+      className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[999] flex items-center justify-center p-4"
       role="dialog"
       aria-labelledby="logout-dialog-title"
     >
@@ -97,7 +98,8 @@ const LogoutDialog: React.FC<LogoutDialogProps> = ({
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
 

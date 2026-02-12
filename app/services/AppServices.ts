@@ -1383,9 +1383,19 @@ class AppService {
     }
   }
 
-  async getLegacyCreatorVaultForAdvisor(legacyCreatorId: string) {
+  async getLegacyCreatorVaultForAdvisor(legacyCreatorId: string, password?: string) {
     try {
-      const response = await instance.get(`${ApiConfig.financialAdvisor}/vault/${legacyCreatorId}`);
+      const config = password ? { headers: { 'x-vault-password': password } } : {};
+      const response = await instance.get(`${ApiConfig.financialAdvisor}/vault/${legacyCreatorId}`, config);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async setVaultPasswordForAdvisor(legacyCreatorId: string, payload: any) {
+    try {
+      const response = await instance.post(`${ApiConfig.financialAdvisor}/vault/${legacyCreatorId}/password`, payload);
       return response;
     } catch (error: any) {
       return error.response;
@@ -1457,6 +1467,17 @@ class AppService {
   async sendMassMail(id: string) {
     try {
       const response = await instance.post(`${ApiConfig.massMail}/${id}/send`);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async getMassMailRecipients(id: string, params?: { page?: number; limit?: number }) {
+    try {
+      const response = await instance.get(`${ApiConfig.massMail}/${id}/recipients`, {
+        params,
+      });
       return response;
     } catch (error: any) {
       return error.response;

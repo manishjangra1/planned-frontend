@@ -44,17 +44,17 @@ const DateInfo = ({
   icon,
   label,
   value,
-  color = "var(--color-text-primary)",
+  color = "#425586",
 }: { icon: React.ReactNode; label: string; value: string; color?: string }) => (
   <div className="flex items-center gap-3 group">
-    <div className="flex-shrink-0 w-10 h-10 rounded-full bg-white/50 backdrop-blur-sm flex items-center justify-center shadow-soft transition-transform group-hover:scale-110">
+    <div className="flex-shrink-0 w-10 h-10 rounded-full bg-blue-50/50 backdrop-blur-sm flex items-center justify-center shadow-sm transition-transform group-hover:scale-110 border border-blue-100/50">
       {icon}
     </div>
     <div className="flex flex-col">
-      <span className="text-xs text-warm-secondary uppercase tracking-wider font-semibold">
+      <span className="text-[10px] text-[#425586]/60 uppercase tracking-[0.15em] font-black">
         {label}
       </span>
-      <span className="font-custom-sans text-base" style={{ color }}>
+      <span className="font-custom-sans text-[15px] font-black" style={{ color }}>
         {value}
       </span>
     </div>
@@ -62,47 +62,47 @@ const DateInfo = ({
 )
 
 const PostCard = ({ post, profileData }: { post: any, profileData: any }) => (
-  <div className="card-warm rounded-3xl p-6 space-y-5 hover:shadow-large group transition-all duration-500 border-none bg-white/80 backdrop-blur-sm">
+  <div className="bg-white rounded-3xl p-6 space-y-5 hover:shadow-xl group transition-all duration-500 border border-slate-100">
     <div className="flex items-center gap-4">
       <div className="relative">
-        <div className="absolute inset-0 bg-coral-200 rounded-full blur-sm opacity-0 group-hover:opacity-50 transition-opacity"></div>
+        <div className="absolute inset-0 bg-blue-200 rounded-full blur-sm opacity-0 group-hover:opacity-50 transition-opacity"></div>
         <LazyImg
           src={getAccessibleImageUrl(profileData?.profileImage?.downloadUrl)}
           alt="avatar"
-          className="relative w-14 h-14 rounded-full object-cover shadow-soft ring-4 ring-white transition-transform duration-500 group-hover:scale-110"
+          className="relative w-14 h-14 rounded-full object-cover shadow-md ring-4 ring-white transition-transform duration-500 group-hover:scale-110"
         />
-        <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-gradient-to-br from-coral-400 to-coral-600 rounded-full border-4 border-white shadow-soft"></div>
+        <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-gradient-to-br from-[#425586] to-[#4A90E2] rounded-full border-4 border-white shadow-sm"></div>
       </div>
       <div className="min-w-0 flex-1">
-        <p className="text-lg text-warm-primary font-bold group-hover:text-coral-600 transition-colors truncate">
+        <p className="text-lg text-slate-800 font-bold group-hover:text-[#425586] transition-colors truncate">
           {post.name || profileData.name}
         </p>
         <div className="flex items-center gap-2">
-          <span className="text-xs text-warm-secondary font-medium">
+          <span className="text-xs text-slate-500 font-medium">
             @{profileData.name?.toLowerCase().replace(/\s+/g, '')}
           </span>
-          <span className="w-1 h-1 bg-sage-300 rounded-full"></span>
-          <span className="text-xs text-sage-500 font-bold">{post.date || 'Memory shared'}</span>
+          <span className="w-1.5 h-1.5 bg-blue-200 rounded-full"></span>
+          <span className="text-xs text-[#4A90E2] font-bold">{post.date || 'Memory shared'}</span>
         </div>
       </div>
     </div>
 
     {post.title && (
-      <h3 className="font-bold font-custom-playfair text-xl text-warm-primary group-hover:text-coral-700 transition-colors leading-tight">
+      <h3 className="font-bold font-custom-playfair text-2xl text-slate-900 group-hover:text-[#425586] transition-colors leading-tight">
         {post.title}
       </h3>
     )}
 
-    <p className="text-warm-secondary text-base leading-relaxed line-clamp-4 group-hover:line-clamp-none transition-all duration-500">
+    <p className="text-slate-600 text-base leading-relaxed line-clamp-4 group-hover:line-clamp-none transition-all duration-500">
       {post.textContent || post.description}
     </p>
 
     {(post.downloadUrl || post.image) && (
-      <div className="overflow-hidden rounded-2xl shadow-medium ring-1 ring-coral-50">
+      <div className="overflow-hidden rounded-2xl shadow-lg ring-1 ring-slate-100">
         <LazyImg
           src={getAccessibleImageUrl(post.downloadUrl || post.image)}
           alt="post"
-          className="w-full h-auto transform transition duration-700 group-hover:scale-110 object-cover max-h-[300px]"
+          className="w-full h-auto transform transition duration-700 group-hover:scale-110 object-cover max-h-[400px]"
         />
       </div>
     )}
@@ -171,17 +171,17 @@ const VideoPlayer = ({ src, isMain = false, onPlay }: { src: string; isMain?: bo
 
 const AudioCard = ({ audio }: { audio: any }) => {
   return (
-    <div className="card-warm rounded-2xl p-4 shadow-soft hover:shadow-medium transition-all group">
-      <div className="flex items-center gap-4 mb-3">
-        <div className="w-12 h-12 rounded-full bg-coral-100 flex items-center justify-center text-coral-600">
+    <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 hover:shadow-md transition-all group">
+      <div className="flex items-center gap-4 mb-4">
+        <div className="w-12 h-12 rounded-full bg-blue-50 flex items-center justify-center text-[#425586] border border-blue-100">
           <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z" /></svg>
         </div>
         <div className="flex-1 min-w-0">
-          <h4 className="text-sm font-bold text-warm-primary truncate">{audio.name || "Memory Audio"}</h4>
-          <p className="text-xs text-warm-secondary uppercase tracking-widest">{audio.fileSize ? `${(audio.fileSize / 1024 / 1024).toFixed(2)} MB` : "Audio Record"}</p>
+          <h4 className="text-base font-bold text-slate-800 truncate">{audio.name || "Memory Audio"}</h4>
+          <p className="text-[10px] text-[#4A90E2] font-bold uppercase tracking-[0.1em]">{audio.fileSize ? `${(audio.fileSize / 1024 / 1024).toFixed(2)} MB` : "Audio Record"}</p>
         </div>
       </div>
-      <AudioPlayer item={audio} className="!bg-coral-500 hover:!bg-coral-600 !rounded-xl" isDetail={false} />
+      <AudioPlayer item={audio} className="!bg-[#425586] hover:!bg-[#35446b] !rounded-xl" isDetail={false} />
     </div>
   )
 }
@@ -190,50 +190,25 @@ const ObituaryCard = ({ obituary }: { obituary: any }) => {
   const getObituaryTypeIcon = (type: string) => {
     switch (type) {
       case 'trifold':
-        return (
-          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-          </svg>
-        );
+        return <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>;
       case 'video':
-        return (
-          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
-          </svg>
-        );
+        return <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" /></svg>;
       case 'audio':
-        return (
-          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
-          </svg>
-        );
+        return <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" /></svg>;
       case 'booklet':
-        return (
-          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-          </svg>
-        );
+        return <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg>;
       default:
-        return (
-          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-          </svg>
-        );
+        return <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>;
     }
   };
 
   const getObituaryTypeLabel = (type: string) => {
     switch (type) {
-      case 'trifold':
-        return 'Trifold Obituary';
-      case 'video':
-        return 'Video Obituary';
-      case 'audio':
-        return 'Audio Obituary';
-      case 'booklet':
-        return 'Memorial Booklet';
-      default:
-        return 'Obituary';
+      case 'trifold': return 'Trifold Obituary';
+      case 'video': return 'Video Obituary';
+      case 'audio': return 'Audio Obituary';
+      case 'booklet': return 'Memorial Booklet';
+      default: return 'Obituary';
     }
   };
 
@@ -246,35 +221,35 @@ const ObituaryCard = ({ obituary }: { obituary: any }) => {
 
   return (
     <div
-      className="card-warm rounded-2xl overflow-hidden cursor-pointer hover:shadow-large transition-all group border-none"
+      className="bg-white rounded-2xl overflow-hidden cursor-pointer shadow-sm hover:shadow-xl transition-all group border border-slate-100"
       onClick={handleObituaryClick}
     >
       <div className="p-6">
         <div className="flex items-center gap-4 mb-4">
-          <div className="p-3 bg-gradient-to-br from-coral-400 to-coral-600 text-white rounded-xl shadow-soft group-hover:scale-110 transition-transform">
+          <div className="p-3 bg-gradient-to-br from-[#425586] to-[#4A90E2] text-white rounded-xl shadow-lg group-hover:scale-110 transition-transform">
             {getObituaryTypeIcon(obituary.type)}
           </div>
           <div>
-            <h3 className="font-bold text-warm-primary text-base sm:text-lg font-custom-playfair">
+            <h3 className="font-bold text-slate-900 text-lg font-custom-playfair">
               {getObituaryTypeLabel(obituary.type)}
             </h3>
-            <p className="text-xs text-warm-secondary font-semibold uppercase tracking-widest">
+            <p className="text-[10px] text-[#4A90E2] font-bold uppercase tracking-[0.1em]">
               {obituary.type} format
             </p>
           </div>
         </div>
 
         {obituary.content?.section1?.heading && (
-          <p className="text-sm text-warm-secondary mb-4 line-clamp-2 leading-relaxed italic">
+          <p className="text-sm text-slate-600 mb-4 line-clamp-2 leading-relaxed italic border-l-2 border-blue-100 pl-3">
             "{obituary.content.section1.heading}"
           </p>
         )}
 
-        <div className="flex items-center justify-between mt-auto pt-4 border-t border-coral-50">
-          <span className="text-xs text-warm-secondary font-medium">
+        <div className="flex items-center justify-between mt-auto pt-4 border-t border-slate-50">
+          <span className="text-xs text-slate-400 font-medium">
             {obituary.createdAt ? new Date(obituary.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Recently shared'}
           </span>
-          <div className="flex items-center gap-1 text-coral-500 text-xs font-bold uppercase tracking-wider">
+          <div className="flex items-center gap-1.5 text-[#425586] text-[11px] font-bold uppercase tracking-wider group-hover:translate-x-1 transition-transform">
             <span>Read More</span>
             <ExternalLink className="w-3 h-3" />
           </div>
@@ -292,13 +267,13 @@ const TabButton = ({
   <div className="relative" key={tab.id}>
     <button
       onClick={onClick}
-      className={`relative px-6 py-2.5 rounded-full text-sm font-semibold tracking-wide transition-all duration-300
+      className={`relative px-6 py-3 rounded-full text-[13px] font-bold tracking-[0.05em] transition-all duration-300
         ${isActive
-          ? "bg-white text-coral-600 shadow-medium scale-105"
-          : "text-warm-secondary hover:text-warm-primary hover:bg-white/20"}
+          ? "bg-[#425586] text-white shadow-[0_4px_20px_rgba(66,85,134,0.3)] scale-105"
+          : "text-slate-500 hover:text-slate-800 hover:bg-slate-100/50"}
       `}
     >
-      <span className="relative z-10">{tab.label}</span>
+      <span className="relative z-10 uppercase">{tab.label}</span>
       {isActive && (
         <span className="absolute inset-0 rounded-full bg-white opacity-10 blur-sm animate-pulse"></span>
       )}
@@ -788,10 +763,10 @@ export default function MemorialPage() {
             {/* Main Timeline Container */}
             <div className="relative">
               {/* Central Vertical Line (visible on md+) */}
-              <div className="absolute left-[31px] md:left-1/2 top-0 bottom-0 w-0.5 bg-gradient-to-b from-coral-200 via-sage-200 to-coral-100 hidden md:block transform -translate-x-1/2"></div>
+              <div className="absolute left-[31px] md:left-1/2 top-0 bottom-0 w-1 bg-gradient-to-b from-[#425586] via-[#4A90E2] to-[#425586]/20 hidden md:block transform -translate-x-1/2 rounded-full"></div>
 
               {/* Side Vertical Line (visible on mobile) */}
-              <div className="absolute left-[31px] md:left-1/2 top-0 bottom-0 w-0.5 bg-gradient-to-b from-coral-200 via-sage-200 to-coral-100 md:hidden"></div>
+              <div className="absolute left-[31px] md:left-1/2 top-0 bottom-0 w-1 bg-gradient-to-b from-[#425586] via-[#4A90E2] to-[#425586]/20 md:hidden rounded-full"></div>
 
               <div className="space-y-16 md:space-y-24">
                 {timelineData.sort((a: any, b: any) => a.year - b.year).map((item: any, idx) => {
@@ -803,15 +778,15 @@ export default function MemorialPage() {
                     >
                       {/* Date/Year Marker - Centered on MD+, Left on Mobile */}
                       <div className="absolute left-[31px] md:left-1/2 top-0 md:top-1/2 -translate-y-0 md:-translate-y-1/2 z-20 md:-translate-x-1/2">
-                        <div className={`relative flex items-center justify-center w-12 h-12 rounded-full border-4 border-white shadow-large transition-all duration-500 overflow-hidden
-                          ${item.isHighlight ? 'bg-amber-500 scale-125 ring-4 ring-amber-200' : 'bg-sage-400'}`}>
+                        <div className={`relative flex items-center justify-center w-14 h-14 rounded-full border-[5px] border-white shadow-2xl transition-all duration-700 overflow-hidden
+                          ${item.isHighlight ? 'bg-amber-500 scale-125 ring-8 ring-amber-100' : 'bg-[#425586] group-hover:scale-110'}`}>
                           {item.isHighlight && (
                             <div className="absolute inset-0 bg-white/20 animate-pulse"></div>
                           )}
-                          <span className="text-[10px] font-bold text-warm-primary relative z-10">{item.year}</span>
+                          <span className="text-[11px] font-black text-white relative z-10 tracking-tighter">{item.year}</span>
                         </div>
                         {item.isHighlight && (
-                          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-20 h-20 bg-amber-200/30 rounded-full animate-ping -z-10"></div>
+                          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-24 h-24 bg-amber-400/20 rounded-full animate-ping -z-10"></div>
                         )}
                       </div>
 
@@ -828,16 +803,16 @@ export default function MemorialPage() {
                           )}
 
                           <div className="flex flex-col gap-1 mb-4">
-                            <span className={`text-[10px] font-bold uppercase tracking-[0.2em] transition-colors ${item.isHighlight ? 'text-amber-600' : 'text-sage-500'}`}>
+                            <span className={`text-[10px] font-bold uppercase tracking-[0.2em] transition-colors ${item.isHighlight ? 'text-amber-600' : 'text-slate-400'}`}>
                               {item.year} • {item.heading}
                             </span>
-                            <h4 className={`text-xl sm:text-2xl font-bold font-custom-playfair leading-tight transition-colors ${item.isHighlight ? 'text-amber-800' : 'text-warm-primary'}`}>
+                            <h4 className={`text-xl sm:text-2xl font-bold font-custom-playfair leading-tight transition-colors ${item.isHighlight ? 'text-amber-800' : 'text-slate-900'}`}>
                               {item.title}
                             </h4>
                           </div>
 
-                          <div className={`card-warm rounded-2xl p-5 sm:p-6 backdrop-blur-sm transition-all duration-500 border-none shadow-soft group-hover:shadow-large relative overflow-hidden
-                            ${item.isHighlight ? 'bg-amber-50/70 border-l-4 border-amber-400' : 'bg-white/70'}`}>
+                          <div className={`rounded-[40px] p-8 sm:p-10 backdrop-blur-xl transition-all duration-700 border border-white/40 shadow-2xl group-hover:shadow-[0_30px_60px_rgba(66,85,134,0.15)] relative overflow-hidden
+                            ${item.isHighlight ? 'bg-amber-50/80 border-l-[12px] border-l-amber-400' : 'bg-white/80'}`}>
 
                             {item.isHighlight && (
                               <div className={`absolute top-0 ${isRight ? 'right-0' : 'left-0'} text-amber-200 opacity-10 transform translate-x-1/4 -translate-y-1/4 rotate-12`}>
@@ -883,8 +858,8 @@ export default function MemorialPage() {
             {galleryData?.some((item: any) => item?.fileType === "text" || item?.textContent) && (
               <div className="mt-24 md:mt-32">
                 <div className="text-center mb-16">
-                  <h3 className="text-3xl sm:text-4xl font-custom-playfair font-bold text-warm-primary mb-4">Shared Memories</h3>
-                  <div className="w-20 h-1 bg-coral-200 mx-auto rounded-full"></div>
+                  <h3 className="text-4xl sm:text-5xl font-custom-playfair font-black text-[#425586] mb-6">Shared Memories</h3>
+                  <div className="w-24 h-1.5 bg-blue-100 mx-auto rounded-full"></div>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                   {galleryData
@@ -1014,12 +989,12 @@ export default function MemorialPage() {
           <div className="mx-auto w-full py-10">
             <div className="flex flex-col sm:flex-row items-center justify-between mb-12 gap-6">
               <div className="text-center sm:text-left">
-                <h3 className="text-3xl sm:text-4xl font-custom-playfair font-bold text-warm-primary mb-2">Tributes & Condolences</h3>
-                <p className="text-warm-secondary">Share your cherished memories and messages of love.</p>
+                <h3 className="text-3xl sm:text-4xl font-custom-playfair font-bold text-slate-900 mb-2">Tributes & Condolences</h3>
+                <p className="text-slate-500">Share your cherished memories and messages of love.</p>
               </div>
               <button
                 onClick={() => setShowAddMessage(true)}
-                className="px-8 py-3 bg-gradient-to-r from-coral-400 to-coral-600 text rounded-full font-bold shadow-lg hover:shadow-xl hover:scale-105 transition-all flex items-center gap-2"
+                className="px-8 py-3.5 bg-[#425586] text-white rounded-full font-bold shadow-lg hover:shadow-2xl hover:scale-105 transition-all flex items-center gap-2.5 active:scale-95"
               >
                 <MessageCircle className="w-5 h-5" />
                 Leave a Tribute
@@ -1028,13 +1003,13 @@ export default function MemorialPage() {
 
             {loadingMessages ? (
               <div className="flex justify-center py-20">
-                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-coral-500"></div>
+                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#425586]"></div>
               </div>
             ) : memorialMessages.length === 0 ? (
-              <div className="text-center py-20 bg-white/50 backdrop-blur-sm rounded-3xl border-2 border-dashed border-coral-100">
-                <MessageCircle className="w-16 h-16 text-coral-200 mx-auto mb-4" />
-                <h4 className="text-xl font-bold text-warm-primary mb-2">No Tributes Yet</h4>
-                <p className="text-warm-secondary max-w-md mx-auto">Be the first to share a beautiful memory or message of support for the family.</p>
+              <div className="text-center py-24 bg-slate-50/50 backdrop-blur-sm rounded-[32px] border border-dashed border-slate-200">
+                <MessageCircle className="w-16 h-16 text-slate-300 mx-auto mb-6" />
+                <h4 className="text-2xl font-bold text-slate-800 mb-3">No Tributes Yet</h4>
+                <p className="text-slate-500 max-w-md mx-auto">Be the first to share a beautiful memory or message of support for the family.</p>
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -1048,19 +1023,19 @@ export default function MemorialPage() {
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: index * 0.1 }}
-                      className="bg-white/80 backdrop-blur-sm rounded-3xl p-6 shadow-soft hover:shadow-medium transition-all border border-coral-50 relative overflow-hidden group"
+                      className="bg-white/80 backdrop-blur-sm rounded-3xl p-6 shadow-soft hover:shadow-medium transition-all border border-slate-100 relative overflow-hidden group"
                     >
                       <div className="absolute top-0 right-0 p-6 opacity-5 group-hover:opacity-10 transition-opacity">
-                        <Heart className="w-24 h-24 text-coral-500" fill="currentColor" />
+                        <Heart className="w-24 h-24 text-[#425586]" fill="currentColor" />
                       </div>
                       <div className="flex items-start justify-between mb-4 relative z-10">
                         <div className="flex items-start gap-4">
-                          <div className="w-12 h-12 rounded-full bg-gradient-to-br from-coral-100 to-coral-200 flex items-center justify-center text-coral-600 font-bold text-xl shadow-inner">
+                          <div className="w-12 h-12 rounded-full bg-gradient-to-br from-blue-50 to-blue-100 flex items-center justify-center text-[#425586] font-bold text-xl shadow-inner">
                             {msg.name?.charAt(0).toUpperCase()}
                           </div>
                           <div>
-                            <h4 className="font-bold text-warm-primary text-lg">{msg.name}</h4>
-                            <p className="text-xs text-warm-secondary font-medium uppercase tracking-wider">
+                            <h4 className="font-bold text-slate-900 text-lg">{msg.name}</h4>
+                            <p className="text-xs text-slate-500 font-medium uppercase tracking-wider">
                               {msg.createdAt ? new Date(msg.createdAt).toLocaleDateString() : 'Shared recently'}
                             </p>
                           </div>
@@ -1077,12 +1052,12 @@ export default function MemorialPage() {
                             // Force re-render by updating messages state or just a local toggle
                             setMemorialMessages([...memorialMessages]);
                           }}
-                          className={`p-2 rounded-full transition-all ${isTributeLiked ? 'bg-coral-100 text-coral-500' : 'bg-gray-50 text-gray-300 hover:text-coral-400'}`}
+                          className={`p-2 rounded-full transition-all ${isTributeLiked ? 'bg-red-50 text-red-500' : 'bg-gray-50 text-gray-300 hover:text-red-400'}`}
                         >
-                          <Heart className={`w-5 h-5 ${isTributeLiked ? 'fill-coral-500' : ''}`} />
+                          <Heart className={`w-5 h-5 ${isTributeLiked ? 'fill-red-500' : ''}`} />
                         </button>
                       </div>
-                      <p className="text-warm-secondary leading-relaxed italic relative z-10">
+                      <p className="text-slate-600 leading-relaxed italic relative z-10">
                         "{msg.message}"
                       </p>
                     </motion.div>
@@ -1099,34 +1074,35 @@ export default function MemorialPage() {
   }
 
   return (
-    <div className="min-h-screen section-white">
+    <div className="min-h-screen bg-[#F8FAFC]">
       <Header profileData={profileData} loading={loading.profile} />
 
       {/* Hero Section */}
-      <div className="relative overflow-hidden pt-8 pb-12">
-        {/* Animated Background Elements */}
+      <div className="relative overflow-hidden pt-12 pb-20">
+        {/* Animated Background Elements - Consistent with Website Theme */}
         <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
-          <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-coral-100/30 rounded-full blur-3xl animate-float-slow"></div>
-          <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-sage-100/30 rounded-full blur-3xl animate-float-slow" style={{ animationDelay: '-2s' }}></div>
+          <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] bg-blue-50/50 rounded-full blur-[120px] animate-float-slow"></div>
+          <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-[#425586]/5 rounded-full blur-[120px] animate-float-slow" style={{ animationDelay: '-5s' }}></div>
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[60%] h-[60%] bg-[#4A90E2]/3 rounded-full blur-[150px]"></div>
         </div>
 
         <div className="relative max-w-[1400px] px-4 sm:px-6 lg:px-8 mx-auto">
           <div className="flex flex-col lg:flex-row items-start justify-between gap-12 sm:gap-16">
 
             {/* Left Column: Info */}
-            <div className="flex-1 text-center lg:text-left z-10">
-              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-coral-50 border border-coral-100 text-coral-600 text-sm font-bold mb-4 animate-fadeIn">
+            <div className="flex-1 text-center lg:text-left z-10 pt-10">
+              <div className="inline-flex items-center gap-2.5 px-5 py-2 rounded-full bg-white border border-slate-200 text-[#425586] text-[11px] font-black uppercase tracking-[0.2em] mb-8 animate-fadeIn shadow-sm">
                 <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-coral-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-coral-500"></span>
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#425586] opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-[#425586]"></span>
                 </span>
                 Life Celebration
               </div>
 
-              <div className="flex flex-wrap justify-center lg:justify-start gap-8 mb-6 animate-fadeIn" style={{ animationDelay: '0.2s' }}>
+              <div className="flex flex-wrap justify-center lg:justify-start gap-10 mb-8 animate-fadeIn" style={{ animationDelay: '0.2s' }}>
                 <DateInfo
                   icon={
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-coral-600">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-[#425586]">
                       <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
                       <line x1="16" y1="2" x2="16" y2="6"></line>
                       <line x1="8" y1="2" x2="8" y2="6"></line>
@@ -1139,7 +1115,7 @@ export default function MemorialPage() {
                 {profileData?.dateOfDeath && (
                   <DateInfo
                     icon={
-                      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-sage-600">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-[#4A90E2]">
                         <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path>
                       </svg>
                     }
@@ -1149,11 +1125,11 @@ export default function MemorialPage() {
                 )}
               </div>
 
-              <h1 className="text-5xl sm:text-6xl md:text-7xl font-custom-playfair font-bold text-warm-primary mb-2 leading-tight capitalize">
+              <h1 className="text-6xl sm:text-7xl md:text-8xl font-custom-playfair font-black text-[#425586] mb-6 leading-[1.1] capitalize tracking-tight">
                 {!isMounted || loading.profile ? (
                   <div className="space-y-4">
-                    <Skeleton height={80} width="80%" />
-                    <Skeleton height={80} width="60%" />
+                    <Skeleton height={100} width="80%" className="rounded-2xl" />
+                    <Skeleton height={100} width="60%" className="rounded-2xl" />
                   </div>
                 ) : (
                   <>
@@ -1163,10 +1139,10 @@ export default function MemorialPage() {
               </h1>
 
               <div className="relative max-w-xl mx-auto lg:mx-0">
-                <div className="absolute -left-4 -top-4 text-coral-200/50">
-                  <svg width="40" height="40" viewBox="0 0 24 24" fill="currentColor"><path d="M14.017 21L14.017 18C14.017 16.8954 14.9124 16 16.017 16H19.017C19.5693 16 20.017 15.5523 20.017 15V9C20.017 8.44772 19.5693 8 19.017 8H16.017C14.9124 8 14.017 7.10457 14.017 6V3L22.017 3V15C22.017 18.3137 19.3307 21 16.017 21H14.017ZM2.01695 21L2.01695 18C2.01695 16.8954 2.91238 16 4.01695 16H7.01695C7.56923 16 8.01695 15.5523 8.01695 15V9C8.01695 8.44772 7.56923 8 7.01695 8H4.01695C2.91238 8 2.01695 7.10457 2.01695 6V3L10.017 3V15C10.017 18.3137 7.33066 21 4.01695 21H2.01695Z" /></svg>
+                <div className="absolute -left-6 -top-6 text-[#425586]/10">
+                  <svg width="60" height="60" viewBox="0 0 24 24" fill="currentColor"><path d="M14.017 21L14.017 18C14.017 16.8954 14.9124 16 16.017 16H19.017C19.5693 16 20.017 15.5523 20.017 15V9C20.017 8.44772 19.5693 8 19.017 8H16.017C14.9124 8 14.017 7.10457 14.017 6V3L22.017 3V15C22.017 18.3137 19.3307 21 16.017 21H14.017ZM2.01695 21L2.01695 18C2.01695 16.8954 2.91238 16 4.01695 16H7.01695C7.56923 16 8.01695 15.5523 8.01695 15V9C8.01695 8.44772 7.56923 8 7.01695 8H4.01695C2.91238 8 2.01695 7.10457 2.01695 6V3L10.017 3V15C10.017 18.3137 7.33066 21 4.01695 21H2.01695Z" /></svg>
                 </div>
-                <p className="text-lg sm:text-xl text-warm-secondary italic leading-relaxed pl-6">
+                <p className="text-xl sm:text-2xl text-slate-500 italic leading-relaxed pl-8 font-serif">
                   {profileData?.quote || "Every life has a story worth telling."}
                 </p>
               </div>
@@ -1174,56 +1150,59 @@ export default function MemorialPage() {
             </div>
 
             {/* Middle Column: Profile Image */}
-            <div className="relative w-full max-w-[400px] aspect-square order-first lg:order-none">
-              <div className="absolute inset-0 bg-gradient-to-tr from-coral-200 to-sage-200 rounded-full blur-2xl opacity-40 animate-pulse"></div>
-              <div className="relative w-full h-full rounded-full border-8 border-white shadow-large overflow-hidden animate-gentle-float">
+            <div className="relative w-full max-w-[450px] aspect-square order-first lg:order-none mx-auto lg:mx-0">
+              <div className="absolute inset-0 bg-gradient-to-tr from-[#425586]/20 to-[#4A90E2]/20 rounded-full blur-3xl opacity-60 animate-pulse"></div>
+              <div className="relative w-full h-full rounded-full border-[12px] border-white shadow-[0_20px_60px_rgba(66,85,134,0.15)] overflow-hidden animate-gentle-float ring-1 ring-slate-100">
                 <LazyImg
                   src={getAccessibleImageUrl(profileData?.profileImage?.downloadUrl)}
                   alt={profileData?.name}
                   className="object-cover w-full h-full"
                 />
               </div>
-              {/* Decorative Arrow */}
-              <div className="absolute -bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2">
-                <span className="text-xs font-bold text-coral-400 uppercase tracking-widest">Discover</span>
-                <div className="w-10 h-10 rounded-full bg-white shadow-soft flex items-center justify-center animate-bounce">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M7 13l5 5 5-5M7 6l5 5 5-5" /></svg>
+              {/* Decorative Scroll Down Indicator */}
+              <div className="absolute -bottom-16 left-1/2 -translate-x-1/2 flex flex-col items-center gap-3">
+                <span className="text-[10px] font-black text-[#425586] uppercase tracking-[0.3em] opacity-40">Memorial</span>
+                <div className="w-12 h-12 rounded-full bg-white shadow-xl flex items-center justify-center animate-bounce border border-slate-50">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#425586" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M7 13l5 5 5-5M7 6l5 5 5-5" /></svg>
                 </div>
               </div>
             </div>
 
             {/* Right Column: Bio Summary */}
-            <div className="lg:w-1/4 z-10">
-              <div className="bg-white/60 backdrop-blur-md rounded-2xl p-6 border border-white shadow-card animate-fadeInSlide">
-                <h3 className="text-sm font-bold text-warm-primary uppercase tracking-widest mb-4 border-b border-coral-100 pb-2">Eternal Legacy</h3>
-                <p className="text-warm-secondary text-base leading-relaxed line-clamp-6">
+            <div className="lg:w-1/4 z-10 pt-10">
+              <div className="bg-white/80 backdrop-blur-xl rounded-[32px] p-8 border border-white shadow-2xl animate-fadeInSlide">
+                <h3 className="text-[11px] font-black text-[#425586] uppercase tracking-[0.2em] mb-6 flex items-center gap-3">
+                  <span className="w-8 h-[2px] bg-blue-100"></span>
+                  Eternal Legacy
+                </h3>
+                <p className="text-slate-600 text-lg leading-relaxed line-clamp-6 font-medium">
                   {profileData?.profile?.bio || "Remembering the beautiful life and enduring legacy."}
                 </p>
-                <div className="mt-4 flex items-center gap-2 text-coral-500 font-bold text-sm cursor-pointer hover:gap-3 transition-all">
-                  <span>View Full Story</span>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
+                <div className="mt-6 flex items-center gap-3 text-[#4A90E2] font-black text-xs cursor-pointer hover:gap-5 transition-all uppercase tracking-widest group">
+                  {/* <span>View Full Story</span> */}
+                  {/* <svg className="group-hover:translate-x-1 transition-transform" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M12 5l7 7-7 7" /></svg> */}
                 </div>
               </div>
 
               {/* Like Action Card */}
-              <div className="mt-6 bg-white/60 backdrop-blur-md rounded-2xl p-4 border border-white shadow-card flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="bg-coral-50 p-2 rounded-xl">
-                    <Heart className={`w-6 h-6 ${isLiked ? 'text-coral-500 fill-coral-500' : 'text-coral-300'}`} />
+              <div className="mt-8 bg-white/80 backdrop-blur-xl rounded-[28px] p-5 border border-white shadow-2xl flex items-center justify-between group">
+                <div className="flex items-center gap-4">
+                  <div className={`p-3 rounded-2xl transition-all duration-500 ${isLiked ? 'bg-red-50' : 'bg-blue-50/50 group-hover:bg-[#425586]/10'}`}>
+                    <Heart className={`w-7 h-7 transition-all duration-500 ${isLiked ? 'text-red-500 fill-red-500 scale-110' : 'text-[#425586]/40 group-hover:text-[#425586]'}`} />
                   </div>
                   <div>
-                    <p className="text-sm font-bold text-warm-primary">{likeCount} Likes</p>
-                    <p className="text-xs text-warm-secondary">Share your love</p>
+                    <p className="text-xl font-black text-[#425586]">{likeCount}</p>
+                    <p className="text-[10px] text-[#425586]/60 uppercase font-black tracking-widest leading-none">Appreciations</p>
                   </div>
                 </div>
                 <button
                   onClick={handleLike}
-                  className={`px-6 py-2 rounded-xl font-bold transition-all ${isLiked
-                    ? 'bg-coral-100 text-coral-600'
-                    : 'bg-gradient-to-r from-coral-400 to-coral-600 text shadow-lg hover:shadow-xl hover:scale-105 active:scale-95'
+                  className={`px-10 py-3.5 rounded-2xl font-black text-xs uppercase tracking-widest transition-all duration-500 shadow-xl hover:shadow-[0_20px_40px_rgba(66,85,134,0.3)] ${isLiked
+                    ? 'bg-red-50 text-red-500 border border-red-100'
+                    : 'bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white hover:scale-105 active:scale-95 hover:brightness-110'
                     }`}
                 >
-                  {isLiked ? 'Liked' : 'Like Profile'}
+                  {isLiked ? 'Hearted' : 'Like'}
                 </button>
               </div>
             </div>
@@ -1244,7 +1223,7 @@ export default function MemorialPage() {
               />
             ))}
           </div>
-          <div className="w-[2px] h-8 bg-warm-secondary/20 hidden sm:block"></div>
+          <div className="w-[2px] h-8 bg-slate-200 hidden sm:block"></div>
           <div className="flex items-center gap-1 sm:gap-2">
             {rightTabs.map((tab) => (
               <TabButton
@@ -1277,7 +1256,7 @@ export default function MemorialPage() {
 
             <div className="flex justify-center mb-3 sm:mb-4">
               <svg
-                className="w-[100px] h-[100px] sm:w-[120px] sm:h-[120px] md:w-[150px] md:h-[150px] text-[var(--color-primary-coral)]"
+                className="w-[100px] h-[100px] sm:w-[120px] sm:h-[120px] md:w-[150px] md:h-[150px] text-[#425586]"
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="1.5"
@@ -1291,14 +1270,14 @@ export default function MemorialPage() {
               </svg>
             </div>
 
-            <h2 className="text-xl sm:text-2xl font-bold text-[var(--color-primary-coral)] mb-3 sm:mb-4">Page Not Published</h2>
+            <h2 className="text-xl sm:text-2xl font-bold text-[#425586] mb-3 sm:mb-4">Page Not Published</h2>
             <p className="text-gray-700 my-4 sm:my-6 text-sm sm:text-base">
               This memorial page is not yet published. It may still be under review or being updated by the family. Please check back later.
             </p>
 
             <button
               onClick={() => router.push('/')}
-              className="bg-[var(--color-primary-coral)] text-white px-4 sm:px-5 py-2 sm:py-2.5 rounded-lg inline-flex items-center justify-center gap-2 hover:bg-[#2f3f5a] transition-colors text-sm sm:text-base w-full sm:w-auto"
+              className="bg-[#425586] text-white px-4 sm:px-5 py-2 sm:py-2.5 rounded-lg inline-flex items-center justify-center gap-2 hover:bg-[#2f3f5a] transition-colors text-sm sm:text-base w-full sm:w-auto"
             >
               Go to Homepage <ExternalLink className="w-4 h-4" />
             </button>
@@ -1311,7 +1290,7 @@ export default function MemorialPage() {
         <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-3 sm:p-4" onClick={() => setShowQRCode(false)}>
           <div className="bg-white rounded-xl p-4 sm:p-6 lg:p-8 max-w-sm w-full" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-3 sm:mb-4">
-              <h3 className="text-lg sm:text-xl font-semibold text-[var(--color-primary-coral)] flex items-center gap-2">
+              <h3 className="text-lg sm:text-xl font-semibold text-[#425586] flex items-center gap-2">
                 <QrCode className="w-5 h-5" />
                 Share This Profile
               </h3>
@@ -1327,7 +1306,7 @@ export default function MemorialPage() {
                   size={150}
                   style={{ height: "auto", maxWidth: "100%", width: "100%" }}
                   viewBox={`0 0 256 256`}
-                  fgColor="var(--color-primary-coral)"
+                  fgColor="#425586"
                   bgColor="#FFFFFF"
                 />
               </div>
@@ -1341,7 +1320,7 @@ export default function MemorialPage() {
                   navigator.clipboard.writeText(generateShareUrl(profileData));
                   toast.success('Link copied to clipboard');
                 }}
-                className="flex-1 bg-[var(--color-primary-coral)] text-white px-4 py-2 rounded-lg hover:bg-[#2f3f5a] transition-colors text-sm font-medium"
+                className="flex-1 bg-[#425586] text-white px-4 py-2 rounded-lg hover:bg-[#2f3f5a] transition-colors text-sm font-medium"
               >
                 Copy Link
               </button>
@@ -1360,7 +1339,7 @@ export default function MemorialPage() {
       <div className="fixed bottom-4 right-4 z-40">
         <button
           onClick={() => setShowQRCode(true)}
-          className="bg-[var(--color-primary-coral)] text-white p-3 rounded-full shadow-lg hover:bg-[#2f3f5a] transition-all duration-300 hover:scale-105 focus:outline-none focus:ring-2 focus:ring-[var(--color-primary-coral)] focus:ring-offset-2"
+          className="bg-[#425586] text-white p-3 rounded-full shadow-lg hover:bg-[#2f3f5a] transition-all duration-300 hover:scale-105 focus:outline-none focus:ring-2 focus:ring-[#425586] focus:ring-offset-2"
           aria-label="Show QR Code"
         >
           <QrCode className="w-5 h-5" />
@@ -1376,60 +1355,60 @@ export default function MemorialPage() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setShowAddMessage(false)}
-              className="absolute inset-0 bg-warm-primary/40 backdrop-blur-md"
+              className="absolute inset-0 bg-slate-900/40 backdrop-blur-md"
             />
             <motion.div
               initial={{ scale: 0.9, opacity: 0, y: 20 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.9, opacity: 0, y: 20 }}
-              className="relative bg-white rounded-[32px] shadow-2xl w-full max-w-lg overflow-hidden border border-coral-50"
+              className="relative bg-white rounded-[32px] shadow-2xl w-full max-w-lg overflow-hidden border border-slate-100"
             >
-              <div className="bg-gray-50 p-8 text-black relative border-b border-gray-100">
+              <div className="bg-slate-900 p-10 text-white relative border-b border-slate-800">
                 <button
                   onClick={() => setShowAddMessage(false)}
-                  className="absolute top-6 right-6 p-2 rounded-full bg-gray-200 hover:bg-gray-300 transition-colors"
+                  className="absolute top-8 right-8 p-3 rounded-full bg-white/10 hover:bg-white/20 transition-all backdrop-blur-md"
                 >
-                  <X className="w-5 h-5 text-gray-600" />
+                  <X className="w-5 h-5 text-white" />
                 </button>
-                <div className="w-16 h-16 bg-coral-100 rounded-2xl flex items-center justify-center mb-4">
-                  <MessageCircle className="w-8 h-8 text-coral-600" />
+                <div className="w-20 h-20 bg-blue-500/20 rounded-[24px] flex items-center justify-center mb-6 backdrop-blur-md border border-white/10">
+                  <MessageCircle className="w-10 h-10 text-blue-400" />
                 </div>
-                <h3 className="text-3xl font-custom-playfair font-bold text-black">Leave a Tribute</h3>
-                <p className="text-gray-600 mt-2">Write a message of love and remembrance.</p>
+                <h3 className="text-4xl font-custom-playfair font-black tracking-tight">Leave a Tribute</h3>
+                <p className="text-blue-100/60 mt-3 text-lg">Your words of comfort mean the world to the family.</p>
               </div>
 
-              <div className="p-8 space-y-6">
-                <div className="space-y-2">
-                  <label className="text-sm font-bold text-warm-primary uppercase tracking-widest ml-1">Your Name</label>
+              <div className="p-10 space-y-8 bg-white">
+                <div className="space-y-3">
+                  <label className="text-[11px] font-black text-[#425586] uppercase tracking-[0.2em] ml-1">Your Name</label>
                   <input
                     type="text"
                     value={newMessage.name}
                     onChange={(e) => setNewMessage({ ...newMessage, name: e.target.value })}
-                    className="w-full px-6 py-4 bg-gray-50 border-2 border-gray-100 rounded-2xl focus:border-coral-400 focus:bg-white transition-all outline-none text-black"
+                    className="w-full px-8 py-5 bg-slate-50 border-2 border-slate-100 rounded-[20px] focus:border-[#425586] focus:bg-white transition-all outline-none text-slate-900 font-bold placeholder:text-slate-300"
                     placeholder="Enter your name"
                   />
                 </div>
 
-                <div className="space-y-2">
-                  <label className="text-sm font-bold text-warm-primary uppercase tracking-widest ml-1">Your Message</label>
+                <div className="space-y-3">
+                  <label className="text-[11px] font-black text-[#425586] uppercase tracking-[0.2em] ml-1">Your Message</label>
                   <textarea
                     value={newMessage.message}
                     onChange={(e) => setNewMessage({ ...newMessage, message: e.target.value })}
-                    className="w-full px-6 py-4 bg-gray-50 border-2 border-gray-100 rounded-2xl focus:border-coral-400 focus:bg-white transition-all outline-none h-40 resize-none text-black"
+                    className="w-full px-8 py-5 bg-slate-50 border-2 border-slate-100 rounded-[20px] focus:border-[#425586] focus:bg-white transition-all outline-none h-48 resize-none text-slate-900 font-medium placeholder:text-slate-300"
                     placeholder="Share your cherished memory..."
                   />
                 </div>
 
-                <div className="flex gap-4 pt-2">
+                <div className="flex gap-4 pt-4">
                   <button
                     onClick={() => setShowAddMessage(false)}
-                    className="flex-1 py-4 bg-gray-100 text-warm-primary font-bold rounded-2xl hover:bg-gray-200 transition-all"
+                    className="flex-1 py-5 bg-slate-100 text-slate-600 font-black text-xs uppercase tracking-widest rounded-[20px] hover:bg-slate-200 transition-all"
                   >
                     Cancel
                   </button>
                   <button
                     onClick={handleAddMessage}
-                    className="flex-[2] py-4 bg-white border-2 border-gray-100 text-black font-bold rounded-2xl shadow-lg hover:shadow-xl hover:scale-[1.02] transition-all active:scale-95"
+                    className="flex-[2] py-5 bg-[#425586] text-white font-black text-xs uppercase tracking-widest rounded-[20px] shadow-xl hover:shadow-2xl hover:scale-[1.02] transition-all active:scale-95"
                   >
                     Submit Tribute
                   </button>

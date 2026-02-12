@@ -794,10 +794,10 @@ const FinancialAdvisorsPage = () => {
                       <td className="py-4 px-4">
                         <div className="flex items-center gap-3">
                           <div className={`relative w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 shadow-sm ${advisor.status === 'accepted'
-                              ? 'bg-gradient-to-br from-[#425586] to-[#4A90E2]'
-                              : advisor.status === 'pending'
-                                ? 'bg-gradient-to-br from-amber-400 to-yellow-500'
-                                : 'bg-gradient-to-br from-gray-400 to-gray-500'
+                            ? 'bg-gradient-to-br from-[#425586] to-[#4A90E2]'
+                            : advisor.status === 'pending'
+                              ? 'bg-gradient-to-br from-amber-400 to-yellow-500'
+                              : 'bg-gradient-to-br from-gray-400 to-gray-500'
                             }`}>
                             {advisor.status === 'accepted' ? (
                               <UserCheck className="w-5 h-5 text-white" />
@@ -1038,8 +1038,8 @@ const FinancialAdvisorsPage = () => {
                                   <label
                                     key={doc._id}
                                     className={`flex items-center gap-2.5 p-2.5 rounded-lg border-2 cursor-pointer transition-all ${isSelected
-                                        ? 'bg-blue-50 border-blue-500'
-                                        : 'bg-white border-gray-200 hover:border-gray-300'
+                                      ? 'bg-blue-50 border-blue-500'
+                                      : 'bg-white border-gray-200 hover:border-gray-300'
                                       }`}
                                   >
                                     <input
@@ -1276,8 +1276,8 @@ const FinancialAdvisorsPage = () => {
                                   <label
                                     key={doc._id}
                                     className={`flex items-center gap-2.5 p-2.5 rounded-lg border-2 cursor-pointer transition-all ${isSelected
-                                        ? 'bg-blue-50 border-blue-500'
-                                        : 'bg-white border-gray-200 hover:border-gray-300'
+                                      ? 'bg-blue-50 border-blue-500'
+                                      : 'bg-white border-gray-200 hover:border-gray-300'
                                       }`}
                                   >
                                     <input

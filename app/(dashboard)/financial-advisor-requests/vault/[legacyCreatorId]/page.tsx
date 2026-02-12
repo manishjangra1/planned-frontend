@@ -3,11 +3,13 @@
 import React, { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { ArrowLeft, Building2, Home, Shield, Bandage, Gavel, Loader2, AlertCircle, Eye } from "lucide-react";
+import { ArrowLeft, Building2, Home, Shield, Bandage, Gavel, Loader2, AlertCircle, Eye, Lock } from "lucide-react";
 import appServiceInstance from "@/app/services/AppServices";
 import VaultSection from "@/app/components/vault/sections/VaultSection";
 import SectionContent from "@/app/components/vault/sections/SectionContent";
 import { getVaultField } from "@/app/utils/vaultDisplayHelper";
+import UnlockDialog from "@/app/components/vault/dialogs/UnlockDialog";
+import SetPasswordDialog from "@/app/components/vault/dialogs/SetPasswordDialog";
 
 interface VaultData {
   bankDetails: any[];
@@ -48,33 +50,100 @@ const AdvisorVaultViewPage = () => {
     legal: true,
   });
 
+  // Password States
+  const [requirePassword, setRequirePassword] = useState(false);
+  const [isPasswordSet, setIsPasswordSet] = useState(false);
+  const [showUnlockDialog, setShowUnlockDialog] = useState(false);
+  const [showSetPasswordDialog, setShowSetPasswordDialog] = useState(false);
+  const [vaultPassword, setVaultPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmNewPassword, setConfirmNewPassword] = useState("");
+  const [passwordError, setPasswordError] = useState("");
+
   useEffect(() => {
     if (legacyCreatorId) {
       fetchVaultData();
     }
   }, [legacyCreatorId]);
 
-  const fetchVaultData = async () => {
+  const fetchVaultData = async (password?: string) => {
     setLoading(true);
     setError(null);
+    setPasswordError("");
 
     try {
-      const response = await appServiceInstance.getLegacyCreatorVaultForAdvisor(legacyCreatorId);
+      const response = await appServiceInstance.getLegacyCreatorVaultForAdvisor(legacyCreatorId, password);
 
       if (response?.status === 200 && response?.data?.success) {
         const data = response.data.data;
+
+        if (data.requirePassword) {
+          setRequirePassword(true);
+          setIsPasswordSet(data.isPasswordSet);
+          setLegacyCreator(data.legacyCreator);
+          if (data.isPasswordSet) {
+            setShowUnlockDialog(true);
+          } else {
+            setShowSetPasswordDialog(true);
+          }
+          setLoading(false);
+          return;
+        }
+
         setLegacyCreator(data.legacyCreator);
         setVaultData(data.vault);
         setPermissions(data.permissions || []);
+        setRequirePassword(false);
+        setShowUnlockDialog(false);
+        setShowSetPasswordDialog(false);
       } else {
         const errorMessage = response?.data?.message || "Failed to load vault data";
-        setError(errorMessage);
-        toast.error(errorMessage);
+        if (password) {
+          setPasswordError(errorMessage);
+        } else {
+          setError(errorMessage);
+          toast.error(errorMessage);
+        }
       }
     } catch (err: any) {
       const errorMessage = err?.response?.data?.message || err?.message || "An error occurred while loading vault data";
       setError(errorMessage);
       toast.error(errorMessage);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleUnlock = () => {
+    if (!vaultPassword) {
+      setPasswordError("Please enter the password");
+      return;
+    }
+    fetchVaultData(vaultPassword);
+  };
+
+  const handleSetPassword = async () => {
+    if (!newPassword || newPassword.length < 4) {
+      setPasswordError("Password must be at least 4 characters");
+      return;
+    }
+    if (newPassword !== confirmNewPassword) {
+      setPasswordError("Passwords do not match");
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const response = await appServiceInstance.setVaultPasswordForAdvisor(legacyCreatorId, { password: newPassword });
+      if (response?.status === 200) {
+        toast.success("Vault password set successfully");
+        setShowSetPasswordDialog(false);
+        fetchVaultData(newPassword);
+      } else {
+        setPasswordError(response?.data?.message || "Failed to set password");
+      }
+    } catch (err: any) {
+      setPasswordError(err.message || "An error occurred while setting password");
     } finally {
       setLoading(false);
     }
@@ -121,6 +190,32 @@ const AdvisorVaultViewPage = () => {
           >
             Back to Requests
           </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (requirePassword && !showUnlockDialog && !showSetPasswordDialog) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-4">
+        <div className="bg-white rounded-xl shadow-lg p-8 max-w-md w-full text-center">
+          <Lock className="w-16 h-16 text-amber-500 mx-auto mb-4" />
+          <h2 className="text-2xl font-bold text-gray-900 mb-2">Vault Locked</h2>
+          <p className="text-gray-600 mb-6">A password is required to view documents from {legacyCreator?.name}.</p>
+          <div className="flex flex-col gap-3">
+            <button
+              onClick={() => isPasswordSet ? setShowUnlockDialog(true) : setShowSetPasswordDialog(true)}
+              className="px-6 py-3 bg-[#425586] text-white rounded-lg hover:bg-[#5165a6] transition-colors font-medium"
+            >
+              {isPasswordSet ? "Unlock Vault" : "Set Vault Password"}
+            </button>
+            <button
+              onClick={() => router.push("/financial-advisor-requests")}
+              className="px-6 py-3 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors font-medium"
+            >
+              Back to Requests
+            </button>
+          </div>
         </div>
       </div>
     );
@@ -384,6 +479,27 @@ const AdvisorVaultViewPage = () => {
           </VaultSection>
         </div>
       </div>
+
+      <UnlockDialog
+        open={showUnlockDialog}
+        onClose={() => setShowUnlockDialog(false)}
+        unlockCode={vaultPassword}
+        onUnlockCodeChange={setVaultPassword}
+        unlockError={passwordError}
+        onUnlock={handleUnlock}
+        unlockingSection={null}
+      />
+
+      <SetPasswordDialog
+        open={showSetPasswordDialog}
+        onClose={() => setShowSetPasswordDialog(false)}
+        newPassword={newPassword}
+        onNewPasswordChange={setNewPassword}
+        confirmNewPassword={confirmNewPassword}
+        onConfirmNewPasswordChange={setConfirmNewPassword}
+        error={passwordError}
+        onSetPassword={handleSetPassword}
+      />
     </div>
   );
 };

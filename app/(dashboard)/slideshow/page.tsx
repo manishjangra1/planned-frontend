@@ -706,7 +706,7 @@ const SlideshowPage: React.FC = () => {
   }, [currentSlide, currentSlides, isMuted, backgroundAudioRef]);
 
   return (
-    <div className="min-h-screen bg-gray-50 p-3 sm:p-4 md:p-6">
+    <div className="min-h-screen p-3 sm:p-4 md:p-6" style={{ background: 'linear-gradient(135deg, #FFF8F3 0%, #FFF5F0 40%, #F7F9FB 100%)' }}>
       {/* Background Music Audio Element - only render when we have a fresh URL from allMedia */}
       {backgroundMusicUrl && allMedia.length > 0 && (
         <audio
@@ -723,21 +723,27 @@ const SlideshowPage: React.FC = () => {
           }}
         />
       )}
-      {/* Clean Professional Header */}
-      <div className="bg-white rounded-lg sm:rounded-xl p-4 sm:p-6 mb-4 sm:mb-6 shadow-sm border border-gray-200 max-w-7xl mx-auto">
+
+      {/* Header */}
+      <div className="rounded-2xl p-4 sm:p-6 mb-4 sm:mb-6 max-w-7xl mx-auto" style={{ background: 'linear-gradient(135deg, #FFFEFB 0%, #FFF8F3 50%, #FFF5F0 100%)', boxShadow: '0 2px 20px rgba(255, 155, 133, 0.08)', border: '1px solid rgba(255, 155, 133, 0.12)' }}>
         <div className="flex flex-col sm:flex-row sm:flex-wrap gap-4 justify-between items-start sm:items-center">
           <div className="flex-1 min-w-0">
-            <h1 className="text-xl sm:text-2xl font-bold text-gray-800 mb-1">
-              Slideshow Studio
-            </h1>
-            <p className="text-xs sm:text-sm text-gray-600">
+            <div className="flex items-center gap-2.5 mb-1">
+              <div className="p-1.5 rounded-lg" style={{ background: 'linear-gradient(135deg, #FF9B85 0%, #FFB5A0 100%)' }}>
+                <Film className="w-4 h-4 text-white" />
+              </div>
+              <h1 className="text-xl sm:text-2xl font-bold" style={{ color: '#3D3B40', fontFamily: 'var(--font-playfair-display, Georgia, serif)' }}>
+                Slideshow Studio
+              </h1>
+            </div>
+            <p className="text-xs sm:text-sm ml-[38px]" style={{ color: '#6B6570' }}>
               Create beautiful slideshows with your photos and memories
             </p>
             {slideshowData.title && (
-              <div className="mt-3">
-                <p className="text-base sm:text-lg font-semibold text-[#425586]">{slideshowData.title}</p>
+              <div className="mt-3 ml-[38px]">
+                <p className="text-base sm:text-lg font-semibold" style={{ color: '#5E6B85' }}>{slideshowData.title}</p>
                 {slideshowData.description && (
-                  <p className="text-xs sm:text-sm text-gray-600 mt-1">{slideshowData.description}</p>
+                  <p className="text-xs sm:text-sm mt-1" style={{ color: '#6B6570' }}>{slideshowData.description}</p>
                 )}
               </div>
             )}
@@ -746,7 +752,8 @@ const SlideshowPage: React.FC = () => {
           {!slideshowId ? (
             <button
               onClick={handleCreateSlideshow}
-              className="w-full sm:w-auto px-4 py-2 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-lg font-medium flex items-center justify-center gap-2 hover:shadow-lg transition duration-300"
+              className="w-full sm:w-auto px-5 py-2.5 text-white rounded-xl font-medium flex items-center justify-center gap-2 hover:shadow-lg transition-all duration-300 hover:-translate-y-0.5"
+              style={{ background: 'linear-gradient(135deg, #FF9B85 0%, #FFB5A0 100%)', boxShadow: '0 4px 14px rgba(255, 155, 133, 0.3)' }}
               aria-label="Create new slideshow"
             >
               <Plus className="w-4 h-4" />
@@ -757,24 +764,27 @@ const SlideshowPage: React.FC = () => {
             <div className="flex gap-2 w-full sm:w-auto">
               <button
                 onClick={handleEditSlideshow}
-                className="flex-1 sm:flex-none p-2 bg-white border border-gray-200 rounded-lg hover:shadow-md transition duration-200"
+                className="flex-1 sm:flex-none p-2.5 rounded-xl hover:shadow-md transition-all duration-200 hover:-translate-y-0.5"
+                style={{ background: '#FFFEFB', border: '1px solid rgba(158, 186, 168, 0.3)' }}
                 aria-label="Edit slideshow"
               >
-                <Edit2 className="w-4 h-4 text-[#425586] mx-auto" />
+                <Edit2 className="w-4 h-4 mx-auto" style={{ color: '#7B9A85' }} />
               </button>
               <button
                 onClick={handleViewSlideshow}
-                className="flex-1 sm:flex-none p-2 bg-white border border-gray-200 rounded-lg hover:shadow-md transition duration-200"
+                className="flex-1 sm:flex-none p-2.5 rounded-xl hover:shadow-md transition-all duration-200 hover:-translate-y-0.5"
+                style={{ background: '#FFFEFB', border: '1px solid rgba(184, 169, 217, 0.3)' }}
                 aria-label="View slideshow"
               >
-                <Eye className="w-4 h-4 text-[#425586] mx-auto" />
+                <Eye className="w-4 h-4 mx-auto" style={{ color: '#B8A9D9' }} />
               </button>
               <button
                 onClick={() => setShowDeleteDialog(true)}
-                className="flex-1 sm:flex-none p-2 bg-white border border-red-200 rounded-lg hover:bg-red-50 hover:shadow-md transition duration-200"
+                className="flex-1 sm:flex-none p-2.5 rounded-xl hover:shadow-md transition-all duration-200 hover:-translate-y-0.5"
+                style={{ background: '#FFFEFB', border: '1px solid rgba(232, 180, 184, 0.3)' }}
                 aria-label="Delete slideshow"
               >
-                <Trash2 className="w-4 h-4 text-red-500 mx-auto" />
+                <Trash2 className="w-4 h-4 mx-auto" style={{ color: '#E8B4B8' }} />
               </button>
             </div>
           )}
@@ -783,54 +793,54 @@ const SlideshowPage: React.FC = () => {
         {/* Stats Cards */}
         {slideshowId && (
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mt-4 sm:mt-6">
-            <div className="bg-white rounded-lg sm:rounded-xl border border-gray-200 p-3 sm:p-4 hover:shadow-md transition">
+            <div className="rounded-xl p-3 sm:p-4 hover:shadow-md transition-all duration-300 hover:-translate-y-0.5" style={{ background: 'linear-gradient(135deg, #FFF8F3 0%, #FFF5F0 100%)', border: '1px solid rgba(255, 155, 133, 0.15)' }}>
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-xs text-gray-500 uppercase tracking-wider font-medium">Photos</p>
-                  <p className="text-lg sm:text-2xl font-bold text-gray-900 mt-1">{stats.imageCount}</p>
+                  <p className="text-xs uppercase tracking-wider font-medium" style={{ color: '#9B959F' }}>Photos</p>
+                  <p className="text-lg sm:text-2xl font-bold mt-1" style={{ color: '#3D3B40' }}>{stats.imageCount}</p>
                 </div>
-                <div className="p-2 rounded-lg bg-blue-50">
-                  <Image className="w-4 h-4 sm:w-5 sm:h-5 text-[#4A90E2]" />
+                <div className="p-2 rounded-xl" style={{ background: 'linear-gradient(135deg, rgba(255, 155, 133, 0.15) 0%, rgba(255, 181, 160, 0.15) 100%)' }}>
+                  <Image className="w-4 h-4 sm:w-5 sm:h-5" style={{ color: '#FF9B85' }} />
                 </div>
               </div>
             </div>
 
-            <div className="bg-white rounded-lg sm:rounded-xl border border-gray-200 p-3 sm:p-4 hover:shadow-md transition">
+            <div className="rounded-xl p-3 sm:p-4 hover:shadow-md transition-all duration-300 hover:-translate-y-0.5" style={{ background: 'linear-gradient(135deg, #F7F4FB 0%, #F0EBF5 100%)', border: '1px solid rgba(184, 169, 217, 0.15)' }}>
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-xs text-gray-500 uppercase tracking-wider font-medium">Duration</p>
-                  <p className="text-lg sm:text-2xl font-bold text-gray-900 mt-1">{stats.totalDuration}s</p>
+                  <p className="text-xs uppercase tracking-wider font-medium" style={{ color: '#9B959F' }}>Duration</p>
+                  <p className="text-lg sm:text-2xl font-bold mt-1" style={{ color: '#3D3B40' }}>{stats.totalDuration}s</p>
                 </div>
-                <div className="p-2 rounded-lg bg-purple-50">
-                  <Clock className="w-4 h-4 sm:w-5 sm:h-5 text-purple-500" />
+                <div className="p-2 rounded-xl" style={{ background: 'linear-gradient(135deg, rgba(184, 169, 217, 0.15) 0%, rgba(197, 201, 232, 0.15) 100%)' }}>
+                  <Clock className="w-4 h-4 sm:w-5 sm:h-5" style={{ color: '#B8A9D9' }} />
                 </div>
               </div>
             </div>
 
-            <div className="bg-white rounded-lg sm:rounded-xl border border-gray-200 p-3 sm:p-4 hover:shadow-md transition">
+            <div className="rounded-xl p-3 sm:p-4 hover:shadow-md transition-all duration-300 hover:-translate-y-0.5" style={{ background: 'linear-gradient(135deg, #FFF9F0 0%, #FFF5E6 100%)', border: '1px solid rgba(229, 197, 144, 0.2)' }}>
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-xs text-gray-500 uppercase tracking-wider font-medium">Music</p>
-                  <p className="text-lg sm:text-2xl font-bold text-gray-900 mt-1">
+                  <p className="text-xs uppercase tracking-wider font-medium" style={{ color: '#9B959F' }}>Music</p>
+                  <p className="text-lg sm:text-2xl font-bold mt-1" style={{ color: '#3D3B40' }}>
                     {slideshowData.slideShowMetaData.backgroundMusic.length}
                   </p>
                 </div>
-                <div className="p-2 rounded-lg bg-amber-50">
-                  <Music className="w-4 h-4 sm:w-5 sm:h-5 text-amber-500" />
+                <div className="p-2 rounded-xl" style={{ background: 'linear-gradient(135deg, rgba(229, 197, 144, 0.2) 0%, rgba(229, 197, 144, 0.1) 100%)' }}>
+                  <Music className="w-4 h-4 sm:w-5 sm:h-5" style={{ color: '#E5C590' }} />
                 </div>
               </div>
             </div>
 
-            <div className="bg-white rounded-lg sm:rounded-xl border border-gray-200 p-3 sm:p-4 hover:shadow-md transition">
+            <div className="rounded-xl p-3 sm:p-4 hover:shadow-md transition-all duration-300 hover:-translate-y-0.5" style={{ background: 'linear-gradient(135deg, #F2F7F4 0%, #ECF3EF 100%)', border: '1px solid rgba(158, 186, 168, 0.2)' }}>
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-xs text-gray-500 uppercase tracking-wider font-medium">Transition</p>
-                  <p className="text-sm sm:text-lg font-bold text-gray-900 mt-1 capitalize">
+                  <p className="text-xs uppercase tracking-wider font-medium" style={{ color: '#9B959F' }}>Transition</p>
+                  <p className="text-sm sm:text-lg font-bold mt-1 capitalize" style={{ color: '#3D3B40' }}>
                     {slideshowData.slideShowMetaData.transition}
                   </p>
                 </div>
-                <div className="p-2 rounded-lg bg-indigo-50">
-                  <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 text-indigo-500" />
+                <div className="p-2 rounded-xl" style={{ background: 'linear-gradient(135deg, rgba(158, 186, 168, 0.15) 0%, rgba(181, 213, 197, 0.15) 100%)' }}>
+                  <Sparkles className="w-4 h-4 sm:w-5 sm:h-5" style={{ color: '#9EBAA8' }} />
                 </div>
               </div>
             </div>
@@ -840,18 +850,20 @@ const SlideshowPage: React.FC = () => {
 
       {/* Main Content Area */}
       {!slideshowId ? (
-        <div className="bg-white rounded-lg sm:rounded-xl p-8 sm:p-16 shadow-sm border border-gray-200 max-w-7xl mx-auto">
+        <div className="rounded-2xl p-8 sm:p-16 max-w-7xl mx-auto" style={{ background: 'linear-gradient(135deg, #FFFEFB 0%, #FFF8F3 100%)', boxShadow: '0 2px 20px rgba(255, 155, 133, 0.08)', border: '1px solid rgba(255, 155, 133, 0.12)' }}>
           <div className="text-center max-w-lg mx-auto">
             <div className="mb-4 sm:mb-6">
-              <div className="w-16 h-16 sm:w-24 sm:h-24 bg-gradient-to-r from-[#425586] to-[#4A90E2] rounded-full flex items-center justify-center mx-auto shadow-lg">
-                <Camera className="w-8 h-8 sm:w-12 sm:h-12 text-white" />
+              <div className="w-20 h-20 sm:w-28 sm:h-28 rounded-full flex items-center justify-center mx-auto relative" style={{ background: 'linear-gradient(135deg, #FF9B85 0%, #FFB5A0 50%, #E8B4B8 100%)', boxShadow: '0 8px 32px rgba(255, 155, 133, 0.25)' }}>
+                <Camera className="w-9 h-9 sm:w-12 sm:h-12 text-white" />
+                <div className="absolute -inset-2 rounded-full animate-pulse-slow" style={{ border: '2px solid rgba(255, 155, 133, 0.2)' }} />
               </div>
             </div>
-            <h3 className="text-xl sm:text-2xl font-bold text-gray-800 mb-2">No Slideshow Yet</h3>
-            <p className="text-sm sm:text-base text-gray-600 mb-6 sm:mb-8">Create your first slideshow to showcase your memories with beautiful transitions and music</p>
+            <h3 className="text-xl sm:text-2xl font-bold mb-2" style={{ color: '#3D3B40', fontFamily: 'var(--font-playfair-display, Georgia, serif)' }}>No Slideshow Yet</h3>
+            <p className="text-sm sm:text-base mb-6 sm:mb-8" style={{ color: '#6B6570' }}>Create your first slideshow to showcase your memories with beautiful transitions and music</p>
             <button
               onClick={handleCreateSlideshow}
-              className="w-full sm:w-auto px-6 py-3 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-lg font-medium hover:shadow-lg transition duration-300"
+              className="w-full sm:w-auto px-8 py-3.5 text-white rounded-xl font-medium hover:shadow-lg transition-all duration-300 hover:-translate-y-0.5"
+              style={{ background: 'linear-gradient(135deg, #FF9B85 0%, #FFB5A0 100%)', boxShadow: '0 4px 14px rgba(255, 155, 133, 0.3)' }}
               aria-label="Create new slideshow"
             >
               <span className="hidden sm:inline">Create Your First Slideshow</span>
@@ -864,58 +876,63 @@ const SlideshowPage: React.FC = () => {
           {/* Slideshow Container */}
           <div
             ref={slideshowContainerRef}
-            className={`bg-white rounded-lg sm:rounded-xl shadow-sm border border-gray-200 max-w-7xl mx-auto ${isFullscreen ? 'w-full h-full flex flex-col rounded-none max-w-none border-0 fixed inset-0 z-50' : 'relative'
-              }`}
+            className={`rounded-2xl max-w-7xl mx-auto overflow-hidden ${isFullscreen ? 'w-full h-full flex flex-col rounded-none max-w-none border-0 fixed inset-0 z-50' : 'relative'}`}
+            style={isFullscreen ? {} : { background: '#FFFEFB', boxShadow: '0 4px 30px rgba(184, 169, 217, 0.1)', border: '1px solid rgba(184, 169, 217, 0.12)' }}
           >
             {/* Playback Controls Bar */}
             {currentSlides.length > 0 && (
-              <div className="bg-gray-50 p-3 sm:p-4 border-b border-gray-200 relative z-20">
+              <div className="p-3 sm:p-4 relative z-20" style={{ background: 'linear-gradient(135deg, #FFFEFB 0%, #FFF8F3 100%)', borderBottom: '1px solid rgba(255, 155, 133, 0.1)' }}>
                 <div className="flex flex-col sm:flex-row items-center justify-between gap-3 mb-3">
                   <div className="flex items-center gap-2 w-full sm:w-auto">
                     <button
                       onClick={handlePrevSlide}
-                      className="p-2 bg-white border border-gray-200 rounded-lg hover:shadow-md transition duration-200"
+                      className="p-2 rounded-xl hover:shadow-md transition-all duration-200"
+                      style={{ background: '#FFFEFB', border: '1px solid rgba(158, 186, 168, 0.25)' }}
                       aria-label="Previous slide"
                     >
-                      <SkipBack className="w-4 h-4 text-[#425586]" />
+                      <SkipBack className="w-4 h-4" style={{ color: '#7B9A85' }} />
                     </button>
                     <button
                       onClick={togglePlayPause}
-                      className="p-2.5 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-lg hover:shadow-lg transition duration-200"
+                      className="p-2.5 text-white rounded-xl hover:shadow-lg transition-all duration-200 hover:-translate-y-0.5"
+                      style={{ background: 'linear-gradient(135deg, #FF9B85 0%, #FFB5A0 100%)', boxShadow: '0 4px 14px rgba(255, 155, 133, 0.25)' }}
                       aria-label={isPlaying ? "Pause" : "Play"}
                     >
                       {isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5" />}
                     </button>
                     <button
                       onClick={handleNextSlide}
-                      className="p-2 bg-white border border-gray-200 rounded-lg hover:shadow-md transition duration-200"
+                      className="p-2 rounded-xl hover:shadow-md transition-all duration-200"
+                      style={{ background: '#FFFEFB', border: '1px solid rgba(158, 186, 168, 0.25)' }}
                       aria-label="Next slide"
                     >
-                      <SkipForward className="w-4 h-4 text-[#425586]" />
+                      <SkipForward className="w-4 h-4" style={{ color: '#7B9A85' }} />
                     </button>
 
-                    <div className="h-6 w-px bg-gray-300 mx-2 hidden sm:block"></div>
+                    <div className="h-6 w-px mx-2 hidden sm:block" style={{ background: 'rgba(158, 186, 168, 0.25)' }} />
 
                     <button
                       onClick={() => setIsMuted(!isMuted)}
-                      className="p-2 bg-white border border-gray-200 rounded-lg hover:shadow-md transition duration-200"
+                      className="p-2 rounded-xl hover:shadow-md transition-all duration-200"
+                      style={{ background: '#FFFEFB', border: `1px solid ${isMuted ? 'rgba(232, 180, 184, 0.3)' : 'rgba(229, 197, 144, 0.3)'}` }}
                       aria-label={isMuted ? "Unmute" : "Mute"}
                     >
-                      {isMuted ? <VolumeX className="w-4 h-4 text-gray-400" /> : <Volume2 className="w-4 h-4 text-[#425586]" />}
+                      {isMuted ? <VolumeX className="w-4 h-4" style={{ color: '#E8B4B8' }} /> : <Volume2 className="w-4 h-4" style={{ color: '#E5C590' }} />}
                     </button>
 
-                    <span className="text-xs sm:text-sm text-gray-600 ml-2">
+                    <span className="text-xs sm:text-sm ml-2 font-medium" style={{ color: '#6B6570' }}>
                       Slide {currentSlide + 1} / {currentSlides.length}
                     </span>
                   </div>
 
                   <div className="flex items-center gap-2 w-full sm:w-auto justify-center sm:justify-end">
-                    <div className="flex items-center gap-1 bg-white border border-gray-200 rounded-lg p-1">
+                    <div className="flex items-center gap-1 rounded-xl p-1" style={{ background: '#FFFEFB', border: '1px solid rgba(184, 169, 217, 0.2)' }}>
                       <div className="relative">
                         <Tooltip title="Frames">
                           <button
                             onClick={() => setShowFrameSelector(!showFrameSelector)}
-                            className={`p-1.5 rounded transition-colors ${showFrameSelector ? 'bg-indigo-100 text-indigo-700' : 'text-gray-600 hover:bg-gray-100'}`}
+                            className="p-1.5 rounded-lg transition-colors"
+                            style={{ background: showFrameSelector ? 'rgba(255, 155, 133, 0.12)' : 'transparent', color: showFrameSelector ? '#FF9B85' : '#6B6570' }}
                           >
                             <Frame className="w-4 h-4" />
                           </button>
@@ -923,11 +940,11 @@ const SlideshowPage: React.FC = () => {
 
                         {/* Frame Dropdown */}
                         {showFrameSelector && (
-                          <div className="absolute top-full mt-2 right-0 bg-white rounded-lg shadow-xl p-3 z-50 border border-gray-200 min-w-[250px] max-h-[400px] overflow-hidden flex flex-col">
+                          <div className="absolute top-full mt-2 right-0 rounded-xl p-3 z-50 min-w-[250px] max-h-[400px] overflow-hidden flex flex-col" style={{ background: '#FFFEFB', boxShadow: '0 10px 50px rgba(255, 155, 133, 0.15)', border: '1px solid rgba(255, 155, 133, 0.12)' }}>
                             <div className="flex items-center justify-between mb-2">
-                              <span className="text-xs font-bold text-gray-500 uppercase">Frame Shape</span>
+                              <span className="text-xs font-bold uppercase" style={{ color: '#9B959F' }}>Frame Shape</span>
                               <button onClick={() => setShowFrameSelector(false)}>
-                                <X className="w-4 h-4 text-gray-400" />
+                                <X className="w-4 h-4" style={{ color: '#9B959F' }} />
                               </button>
                             </div>
 
@@ -936,12 +953,15 @@ const SlideshowPage: React.FC = () => {
                                 <button
                                   key={frame.value}
                                   onClick={() => handleFrameChange(frame.value)}
-                                  className="w-full flex items-start gap-2 px-3 py-2 rounded-lg transition text-left hover:bg-gray-100 text-gray-700"
+                                  className="w-full flex items-start gap-2 px-3 py-2 rounded-lg transition text-left"
+                                  style={{ color: '#3D3B40' }}
+                                  onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(255, 155, 133, 0.06)'; }}
+                                  onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}
                                 >
                                   <span className="text-lg mt-0.5 flex-shrink-0">{frame.icon}</span>
                                   <div className="flex-1 min-w-0">
                                     <div className="text-sm font-semibold">{frame.label}</div>
-                                    <div className="text-xs text-gray-500 truncate">{frame.description}</div>
+                                    <div className="text-xs truncate" style={{ color: '#9B959F' }}>{frame.description}</div>
                                   </div>
                                 </button>
                               ))}
@@ -954,7 +974,8 @@ const SlideshowPage: React.FC = () => {
                         <Tooltip title="Graphics">
                           <button
                             onClick={() => setShowGraphicsDropdown(!showGraphicsDropdown)}
-                            className={`p-1.5 rounded transition-colors ${showGraphicsDropdown ? 'bg-indigo-100 text-indigo-700' : 'text-gray-600 hover:bg-gray-100'}`}
+                            className="p-1.5 rounded-lg transition-colors"
+                            style={{ background: showGraphicsDropdown ? 'rgba(184, 169, 217, 0.15)' : 'transparent', color: showGraphicsDropdown ? '#B8A9D9' : '#6B6570' }}
                           >
                             <Palette className="w-4 h-4" />
                           </button>
@@ -962,11 +983,11 @@ const SlideshowPage: React.FC = () => {
 
                         {/* Graphics Dropdown */}
                         {showGraphicsDropdown && (
-                          <div className="absolute top-full mt-2 right-0 bg-white rounded-lg shadow-xl p-3 z-50 border border-gray-200 w-64">
+                          <div className="absolute top-full mt-2 right-0 rounded-xl p-3 z-50 w-64" style={{ background: '#FFFEFB', boxShadow: '0 10px 50px rgba(184, 169, 217, 0.15)', border: '1px solid rgba(184, 169, 217, 0.15)' }}>
                             <div className="flex items-center justify-between mb-2">
-                              <span className="text-xs font-bold text-gray-500 uppercase">Select Graphic</span>
+                              <span className="text-xs font-bold uppercase" style={{ color: '#9B959F' }}>Select Graphic</span>
                               <button onClick={() => setShowGraphicsDropdown(false)}>
-                                <X className="w-4 h-4 text-gray-400" />
+                                <X className="w-4 h-4" style={{ color: '#9B959F' }} />
                               </button>
                             </div>
                             <div className="grid grid-cols-3 gap-2 max-h-60 overflow-y-auto pr-1">
@@ -974,7 +995,10 @@ const SlideshowPage: React.FC = () => {
                                 <button
                                   key={graphic.name}
                                   onClick={() => handleGraphicAdd(graphic.path)}
-                                  className="flex flex-col items-center p-1.5 bg-gray-50 border border-gray-200 rounded hover:border-blue-500 hover:bg-blue-50 transition group aspect-square justify-center text-gray-600"
+                                  className="flex flex-col items-center p-1.5 rounded-lg transition group aspect-square justify-center"
+                                  style={{ background: '#FFF8F3', border: '1px solid rgba(255, 155, 133, 0.1)' }}
+                                  onMouseEnter={(e) => { e.currentTarget.style.borderColor = '#FF9B85'; e.currentTarget.style.background = 'rgba(255, 155, 133, 0.06)'; }}
+                                  onMouseLeave={(e) => { e.currentTarget.style.borderColor = 'rgba(255, 155, 133, 0.1)'; e.currentTarget.style.background = '#FFF8F3'; }}
                                   title={graphic.name}
                                 >
                                   <img
@@ -988,34 +1012,26 @@ const SlideshowPage: React.FC = () => {
                           </div>
                         )}
                       </div>
-                      <div className="w-px h-4 bg-gray-200 mx-1"></div>
+                      <div className="w-px h-4 mx-1" style={{ background: 'rgba(184, 169, 217, 0.2)' }} />
                     </div>
 
                     <div className="flex items-center gap-1">
                       <button
                         onClick={() => slideshowId ? handleUpdateSlideShow() : setShowCreateModal(true)}
-                        className="p-2 bg-white border border-gray-200 rounded-lg hover:shadow-md transition duration-200"
+                        className="p-2 rounded-xl hover:shadow-md transition-all duration-200"
+                        style={{ background: '#FFFEFB', border: '1px solid rgba(158, 186, 168, 0.3)' }}
                         title="Save changes"
                       >
-                        <Save className="w-4 h-4 text-green-600" />
+                        <Save className="w-4 h-4" style={{ color: '#7B9A85' }} />
                       </button>
-
-                      {/* <button
-                        onClick={handleShareSlideshow}
-                        className="p-2 bg-white border border-gray-200 rounded-lg hover:shadow-md transition duration-200"
-                        aria-label="Share"
-                      >
-                        <Share2 className="w-4 h-4 text-[#425586]" />
-                      </button> */}
-
-
 
                       <button
                         onClick={toggleFullscreen}
-                        className="p-2 bg-white border border-gray-200 rounded-lg hover:shadow-md transition duration-200"
+                        className="p-2 rounded-xl hover:shadow-md transition-all duration-200"
+                        style={{ background: '#FFFEFB', border: '1px solid rgba(184, 169, 217, 0.25)' }}
                         aria-label="Toggle fullscreen"
                       >
-                        <Maximize2 className="w-4 h-4 text-[#425586]" />
+                        <Maximize2 className="w-4 h-4" style={{ color: '#B8A9D9' }} />
                       </button>
                     </div>
                   </div>
@@ -1029,9 +1045,9 @@ const SlideshowPage: React.FC = () => {
                     className="rounded-full"
                     sx={{
                       height: 4,
-                      backgroundColor: 'rgba(66, 85, 134, 0.1)',
+                      backgroundColor: 'rgba(255, 155, 133, 0.1)',
                       '& .MuiLinearProgress-bar': {
-                        background: 'linear-gradient(90deg, #425586 0%, #4A90E2 100%)',
+                        background: 'linear-gradient(90deg, #FF9B85 0%, #FFB5A0 50%, #E8B4B8 100%)',
                         borderRadius: 2,
                       }
                     }}
@@ -1065,27 +1081,27 @@ const SlideshowPage: React.FC = () => {
           {/* Keyboard Shortcuts Info */}
           {currentSlides.length > 0 && (
             <div className="mt-4 max-w-7xl mx-auto">
-              <div className="bg-white rounded-lg sm:rounded-xl p-4 shadow-sm border border-gray-200">
+              <div className="rounded-2xl p-4" style={{ background: 'linear-gradient(135deg, #FFFEFB 0%, #FFF8F3 100%)', boxShadow: '0 2px 15px rgba(184, 169, 217, 0.08)', border: '1px solid rgba(184, 169, 217, 0.1)' }}>
                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                   <div className="flex items-center gap-2">
-                    <Settings className="w-4 h-4 text-gray-500" />
-                    <span className="text-sm font-medium text-gray-700">Keyboard Shortcuts</span>
+                    <Settings className="w-4 h-4" style={{ color: '#9B959F' }} />
+                    <span className="text-sm font-medium" style={{ color: '#6B6570' }}>Keyboard Shortcuts</span>
                   </div>
-                  <div className="grid grid-cols-2 sm:flex gap-2 sm:gap-4 text-xs text-gray-600 w-full sm:w-auto">
+                  <div className="grid grid-cols-2 sm:flex gap-2 sm:gap-4 text-xs w-full sm:w-auto" style={{ color: '#6B6570' }}>
                     <span className="flex items-center gap-1">
-                      <kbd className="px-1.5 py-0.5 bg-gray-100 rounded border border-gray-300">←</kbd> Previous
+                      <kbd className="px-1.5 py-0.5 rounded-md text-xs font-medium" style={{ background: 'rgba(255, 155, 133, 0.08)', border: '1px solid rgba(255, 155, 133, 0.15)', color: '#FF9B85' }}>←</kbd> Previous
                     </span>
                     <span className="flex items-center gap-1">
-                      <kbd className="px-1.5 py-0.5 bg-gray-100 rounded border border-gray-300">→</kbd> Next
+                      <kbd className="px-1.5 py-0.5 rounded-md text-xs font-medium" style={{ background: 'rgba(255, 155, 133, 0.08)', border: '1px solid rgba(255, 155, 133, 0.15)', color: '#FF9B85' }}>→</kbd> Next
                     </span>
                     <span className="flex items-center gap-1">
-                      <kbd className="px-1.5 py-0.5 bg-gray-100 rounded border border-gray-300">Space</kbd> Play/Pause
+                      <kbd className="px-1.5 py-0.5 rounded-md text-xs font-medium" style={{ background: 'rgba(184, 169, 217, 0.1)', border: '1px solid rgba(184, 169, 217, 0.15)', color: '#B8A9D9' }}>Space</kbd> Play/Pause
                     </span>
                     <span className="flex items-center gap-1">
-                      <kbd className="px-1.5 py-0.5 bg-gray-100 rounded border border-gray-300">F</kbd> Fullscreen
+                      <kbd className="px-1.5 py-0.5 rounded-md text-xs font-medium" style={{ background: 'rgba(158, 186, 168, 0.1)', border: '1px solid rgba(158, 186, 168, 0.15)', color: '#7B9A85' }}>F</kbd> Fullscreen
                     </span>
                     <span className="flex items-center gap-1">
-                      <kbd className="px-1.5 py-0.5 bg-gray-100 rounded border border-gray-300">M</kbd> Mute
+                      <kbd className="px-1.5 py-0.5 rounded-md text-xs font-medium" style={{ background: 'rgba(229, 197, 144, 0.12)', border: '1px solid rgba(229, 197, 144, 0.2)', color: '#E5C590' }}>M</kbd> Mute
                     </span>
                   </div>
                 </div>

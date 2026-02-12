@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import vaultServiceInstance from "@/app/services/vaultService";
 import { toast } from "sonner";
 
@@ -111,23 +111,19 @@ function useVaultCRUD<T extends { _id: string }>(
   config: VaultCRUDConfig<T>,
   options: UseVaultDataOptions = { autoFetch: true },
 ) {
-  const {
-    fetchFn,
-    createFn,
-    updateFn,
-    deleteFn,
-    dataKey,
-    entityName,
-    entityNamePlural = `${entityName.toLowerCase()}s`,
-    optimisticCreate,
-    refetchOnDeleteError = false,
-  } = config;
+  // Store config in a ref so callback dependencies stay stable across renders.
+  // Without this, every render creates new inline arrow functions for fetchFn,
+  // createFn, etc., which would cause useCallback to recreate fetchData on every
+  // render, triggering the autoFetch useEffect in an infinite loop.
+  const configRef = useRef(config);
+  configRef.current = config;
 
   const [data, setData] = useState<T[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const fetchData = useCallback(async () => {
+    const { fetchFn, dataKey, entityNamePlural = `${configRef.current.entityName.toLowerCase()}s` } = configRef.current;
     setLoading(true);
     setError(null);
     try {
@@ -142,11 +138,12 @@ function useVaultCRUD<T extends { _id: string }>(
     } finally {
       setLoading(false);
     }
-  }, [fetchFn, dataKey, entityNamePlural, options.page, options.limit]);
+  }, [options.page, options.limit]);
 
   // --- Create ---
   const create = useCallback(
     async (payload: any) => {
+      const { createFn, entityName, optimisticCreate } = configRef.current;
       try {
         if (optimisticCreate) {
           // Optimistic: insert temp item immediately
@@ -186,18 +183,19 @@ function useVaultCRUD<T extends { _id: string }>(
         }
       } catch (err: any) {
         toast.error(err?.message || "An error occurred");
-        if (optimisticCreate) {
+        if (configRef.current.optimisticCreate) {
           setData((prev) => prev.filter((item) => !item._id?.startsWith("temp-")));
         }
         return false;
       }
     },
-    [createFn, entityName, optimisticCreate],
+    [],
   );
 
   // --- Update ---
   const update = useCallback(
     async (id: string, payload: any) => {
+      const { updateFn, entityName } = configRef.current;
       // Capture snapshot via functional setter to avoid stale closure
       let snapshot: T[] = [];
       setData((prev) => {
@@ -228,12 +226,13 @@ function useVaultCRUD<T extends { _id: string }>(
         return false;
       }
     },
-    [updateFn, entityName],
+    [],
   );
 
   // --- Delete ---
   const deleteItem = useCallback(
     async (id: string) => {
+      const { deleteFn, entityName, refetchOnDeleteError = false } = configRef.current;
       // Capture snapshot via functional setter to avoid stale closure
       let snapshot: T[] = [];
       setData((prev) => {
@@ -261,7 +260,7 @@ function useVaultCRUD<T extends { _id: string }>(
         return false;
       }
     },
-    [deleteFn, entityName, refetchOnDeleteError, fetchData],
+    [fetchData],
   );
 
   useEffect(() => {

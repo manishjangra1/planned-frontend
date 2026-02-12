@@ -565,9 +565,9 @@ const DashboardPage = () => {
                   whileHover={{ scale: 1.05, y: -5 }}
                   className="group cursor-pointer"
                 >
-                  <Link href={stat.link}>
+                  <Link href={stat.link} className="h-full block">
                     <div
-                      className={`bg-gradient-to-br ${stat.bgGradient} backdrop-blur-xl rounded-xl sm:rounded-2xl p-3 sm:p-4 shadow-xl hover:shadow-3xl transition duration-300 border border-white/50 relative overflow-hidden`}
+                      className={`bg-gradient-to-br ${stat.bgGradient} backdrop-blur-xl rounded-xl sm:rounded-2xl p-3 sm:p-4 shadow-xl hover:shadow-3xl transition duration-300 border border-white/50 relative overflow-hidden h-full`}
                     >
                       {/* Hover Glow Effect */}
                       <div

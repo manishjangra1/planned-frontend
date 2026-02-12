@@ -219,7 +219,7 @@ export default function FooterEnhanced({ useEnhancedDesign = true }: any) {
         </div>
 
         {/* Compact Links Grid */}
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8 mb-10">
+        <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-8 mb-10">
           {/* Quick Links */}
           <div>
             <h4 className="font-semibold text-gray-900 mb-4">Quick Links</h4>
@@ -252,9 +252,9 @@ export default function FooterEnhanced({ useEnhancedDesign = true }: any) {
           <div>
             <h4 className="font-semibold text-gray-900 mb-4">Get in Touch</h4>
             <div className="space-y-3">
-              <div className="flex items-center gap-2 text-sm text-gray-600">
+              <div className="flex items-center gap-2 text-sm text-gray-600 min-w-0">
                 <Mail size={16} className="text-[#425586] flex-shrink-0" />
-                hello@mylifemystory.com
+                <span className="break-all">hello@mylifemystory.com</span>
               </div>
               <div className="flex items-center gap-2 text-sm text-gray-600">
                 <Phone size={16} className="text-green-600 flex-shrink-0" />

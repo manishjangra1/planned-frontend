@@ -98,11 +98,11 @@ const ForgotPasswordPage = () => {
     };
 
     return (
-        <> 
+        <div className="w-full flex flex-col min-h-screen">
             {/* <Header login={false} /> */}
             <Nav className="bg-[#4255860D]" menuColorClass="!text-[#0F1419]" />
             <div className="md:h-[190px] h-[130px]" />
-            <section className="w-full mb-12 flex-col md:min-h-[calc(100vh-450px)] flex items-center justify-center">
+            <section className="w-full mb-12 flex-col md:min-h-[calc(100vh-450px)] flex items-center justify-center flex-1">
                 <div className="container-fluid w-full">
                     <div className="row login-container w-full">
                         <div className="max-w-[90%] flex w-full mx-auto flex-col justify-center">
@@ -153,7 +153,7 @@ const ForgotPasswordPage = () => {
             <div className="w-full">
                 <Footer />
             </div>
-        </>
+        </div>
     );
 };
 

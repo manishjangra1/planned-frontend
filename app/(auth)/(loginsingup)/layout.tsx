@@ -276,7 +276,7 @@ export default function LoginSignupLayout({ children }: { children: React.ReactN
     }, []);
 
     return (
-        <>
+        <div>
             <Nav className="bg-white shadow-sm" menuColorClass="!text-[#0F1419]" />
 
             {/* Main content wrapper with top padding for fixed nav */}
@@ -447,6 +447,6 @@ export default function LoginSignupLayout({ children }: { children: React.ReactN
 
                 <Footer />
             </div>
-        </>
+        </div>
     );
 }

@@ -37,7 +37,10 @@ const VaultDeleteConfirmationDialog: React.FC<VaultDeleteConfirmationDialogProps
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4"
-            onClick={onClose}
+            onClick={loading ? undefined : onClose}
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="vault-delete-title"
           >
             {/* Dialog */}
             <motion.div
@@ -53,7 +56,7 @@ const VaultDeleteConfirmationDialog: React.FC<VaultDeleteConfirmationDialogProps
                   <div className="p-2 bg-red-100 rounded-xl">
                     <AlertTriangle className="w-6 h-6 text-red-600" />
                   </div>
-                  <h3 className="text-xl sm:text-2xl font-bold text-gray-900">
+                  <h3 id="vault-delete-title" className="text-xl sm:text-2xl font-bold text-gray-900">
                     {title}
                   </h3>
                 </div>
@@ -87,7 +90,7 @@ const VaultDeleteConfirmationDialog: React.FC<VaultDeleteConfirmationDialogProps
                         Warning: Permanent Deletion
                       </p>
                       <p className="text-sm text-red-700">
-                        This action cannot be undone. All data will be permanently and cannot be recovered.
+                        This action cannot be undone. All data will be permanently deleted and cannot be recovered.
                       </p>
                     </div>
                   </div>

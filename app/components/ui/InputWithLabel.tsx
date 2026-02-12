@@ -12,12 +12,13 @@ interface InputProps {
   value?: string;
   required?: boolean;
   onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
-  onBlur?: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  onBlur?: (e: React.FocusEvent<HTMLInputElement>) => void;
   error?: string | boolean;
   helperText?: string;
   className?: string;
   nextRef?: React.RefObject<HTMLInputElement> | null;
   readOnly?: boolean;
+  autoComplete?: string;
 }
 
 const InputWithLabel = forwardRef<HTMLInputElement, InputProps>(
@@ -37,6 +38,7 @@ const InputWithLabel = forwardRef<HTMLInputElement, InputProps>(
       className = "",
       nextRef,
       readOnly,
+      autoComplete,
     },
     ref
   ) => {
@@ -74,14 +76,17 @@ const InputWithLabel = forwardRef<HTMLInputElement, InputProps>(
               required={required}
               suppressHydrationWarning
               readOnly={readOnly}
+              autoComplete={autoComplete}
             />
             {type === "password" && (
-              <span
-                className="absolute cursor-pointer inset-y-0 right-4 flex items-center pl-3"
+              <button
+                type="button"
+                className="absolute cursor-pointer inset-y-0 right-4 flex items-center pl-3 bg-transparent border-none"
                 onClick={() => setShowPassword(!showPassword)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
               >
                 {showPassword ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
-              </span>
+              </button>
             )}
           </div>
           {(helperText || error) && (

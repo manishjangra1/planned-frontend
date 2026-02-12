@@ -84,9 +84,13 @@ const LegalFinancialInfoModal: React.FC<LegalFinancialInfoModalProps> = ({
     }
     if (!formData.effectiveDate) {
       newErrors.effectiveDate = "Effective date is required";
+    } else if (formData.documentDate && formData.effectiveDate && formData.effectiveDate < formData.documentDate) {
+      newErrors.effectiveDate = "Effective date must be on or after document date";
     }
     if (!formData.expirationDate) {
       newErrors.expirationDate = "Expiration date is required";
+    } else if (formData.effectiveDate && formData.expirationDate && formData.expirationDate < formData.effectiveDate) {
+      newErrors.expirationDate = "Expiration date must be on or after effective date";
     }
     if (!formData.attorneyName.trim()) {
       newErrors.attorneyName = "Attorney name is required";
@@ -172,6 +176,7 @@ const LegalFinancialInfoModal: React.FC<LegalFinancialInfoModalProps> = ({
           <button
             onClick={onClose}
             className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+            aria-label="Close"
           >
             <X className="w-5 h-5 text-gray-600" />
           </button>
@@ -198,10 +203,11 @@ const LegalFinancialInfoModal: React.FC<LegalFinancialInfoModalProps> = ({
           {/* Row 1: Category | Title */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="legal-category" className="block text-sm font-medium text-gray-700 mb-2">
                 Category *
               </label>
               <select
+                id="legal-category"
                 value={formData.category}
                 onChange={(e) => handleInputChange("category", e.target.value)}
                 className={`w-full px-4 py-3 bg-blue-50/40 border ${

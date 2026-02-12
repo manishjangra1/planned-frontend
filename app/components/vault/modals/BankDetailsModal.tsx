@@ -72,8 +72,7 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
     }
     if (!formData.accountNumber.trim()) {
       newErrors.accountNumber = "Account number is required";
-    }
-    if (!/^\d+$/.test(formData.accountNumber.trim())) {
+    } else if (!/^\d+$/.test(formData.accountNumber.trim())) {
       newErrors.accountNumber = "Account number must contain only digits";
     }
     if (!formData.accountType.trim()) {
@@ -148,6 +147,7 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
           <button
             onClick={onClose}
             className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+            aria-label="Close"
           >
             <X className="w-5 h-5 text-gray-600" />
           </button>
@@ -192,10 +192,11 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="bank-account-type" className="block text-sm font-medium text-gray-700 mb-2">
                 Account Type *
               </label>
               <select
+                id="bank-account-type"
                 value={formData.accountType}
                 onChange={(e) => handleInputChange("accountType", e.target.value)}
                 className={`w-full px-4 py-3 bg-blue-50/40 border ${

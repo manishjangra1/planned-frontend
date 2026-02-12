@@ -38,7 +38,11 @@ export default function VaultSection({
       className="bg-white rounded-xl p-3 sm:p-4 md:p-5 shadow-sm border border-gray-200 relative"
     >
       {isLocked && (
-        <div className="absolute inset-0 bg-white/95 backdrop-blur-sm rounded-xl z-10 flex flex-col items-center justify-center p-3 sm:p-4">
+        <div
+          className="absolute inset-0 bg-white rounded-xl z-10 flex flex-col items-center justify-center p-3 sm:p-4"
+          role="alert"
+          aria-label={`${title} section is locked`}
+        >
           <Lock className="w-6 h-6 sm:w-8 sm:h-8 text-gray-400 mb-2" />
           <h3 className="text-sm sm:text-base font-semibold text-gray-700 mb-1">Section Locked</h3>
           <p className="text-xs text-gray-500 text-center px-4 mb-3">Unlock the vault to access this section</p>
@@ -51,9 +55,9 @@ export default function VaultSection({
           </button>
         </div>
       )}
-      
+
       {/* Header Bar */}
-      <div className="flex items-center justify-between mb-3 gap-2 sm:gap-3">
+      <div className="flex items-center justify-between mb-3 gap-2 sm:gap-3" aria-hidden={isLocked || undefined}>
         <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
           <div className={`w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-gradient-to-br ${iconColor} flex items-center justify-center shrink-0`}>
             <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white" />
@@ -84,18 +88,20 @@ export default function VaultSection({
       </div>
 
       {/* Content */}
-      <AnimatePresence>
-        {isExpanded && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            className="overflow-hidden"
-          >
-            {children}
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <div aria-hidden={isLocked || undefined}>
+        <AnimatePresence>
+          {isExpanded && (
+            <motion.div
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: "auto", opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              className="overflow-hidden"
+            >
+              {children}
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
     </motion.div>
   );
 }

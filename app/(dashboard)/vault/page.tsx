@@ -11,11 +11,13 @@ import {
   useLegalFinancialInfo,
 } from "@/app/hooks/useVaultData";
 import { useVaultLock } from "@/app/hooks/useVaultLock";
-import BankDetailsModal from "@/app/components/vault/modals/BankDetailsModal";
-import PropertyDocumentModal from "@/app/components/vault/modals/PropertyDocumentModal";
-import InsurancePolicyModal from "@/app/components/vault/modals/InsurancePolicyModal";
-import HealthcareDirectiveModal from "@/app/components/vault/modals/HealthcareDirectiveModal";
-import LegalFinancialInfoModal from "@/app/components/vault/modals/LegalFinancialInfoModal";
+import dynamic from "next/dynamic";
+
+const BankDetailsModal = dynamic(() => import("@/app/components/vault/modals/BankDetailsModal"), { ssr: false });
+const PropertyDocumentModal = dynamic(() => import("@/app/components/vault/modals/PropertyDocumentModal"), { ssr: false });
+const InsurancePolicyModal = dynamic(() => import("@/app/components/vault/modals/InsurancePolicyModal"), { ssr: false });
+const HealthcareDirectiveModal = dynamic(() => import("@/app/components/vault/modals/HealthcareDirectiveModal"), { ssr: false });
+const LegalFinancialInfoModal = dynamic(() => import("@/app/components/vault/modals/LegalFinancialInfoModal"), { ssr: false });
 import VaultDeleteConfirmationDialog from "@/app/components/vault/VaultDeleteConfirmationDialog";
 import VaultHeader from "@/app/components/vault/VaultHeader";
 import VaultStats from "@/app/components/vault/VaultStats";
@@ -24,6 +26,7 @@ import VaultSection from "@/app/components/vault/sections/VaultSection";
 import SectionContent from "@/app/components/vault/sections/SectionContent";
 import UnlockDialog from "@/app/components/vault/dialogs/UnlockDialog";
 import SetPasswordDialog from "@/app/components/vault/dialogs/SetPasswordDialog";
+import VaultErrorBoundary from "@/app/components/vault/VaultErrorBoundary";
 import { Building2, Home, Shield, Bandage, Gavel, Users } from "lucide-react";
 import vaultServiceInstance from "@/app/services/vaultService";
 import { getVaultField } from "@/app/utils/vaultDisplayHelper";
@@ -74,7 +77,7 @@ const VaultPage = () => {
   const legalFinancialInfoHook = useLegalFinancialInfo({ autoFetch: !lockedSections.legal });
 
   // Modal states
-  const [editingItem, setEditingItem] = useState<any>(null);
+  const [editingItem, setEditingItem] = useState<Record<string, any> | null>(null);
   const [modalType, setModalType] = useState<string>("");
   const [showModal, setShowModal] = useState(false);
 
@@ -106,7 +109,7 @@ const VaultPage = () => {
   };
 
   // Handle edit item
-  const handleEditItem = (item: any, type: string) => {
+  const handleEditItem = (item: Record<string, any>, type: string) => {
     if (lockedSections[type as keyof typeof lockedSections]) {
       setUnlockingSection(type);
       setShowUnlockDialog(true);
@@ -170,7 +173,7 @@ const VaultPage = () => {
   };
 
   // Handle modal submit
-  const handleModalSubmit = async (data: any) => {
+  const handleModalSubmit = async (data: Record<string, any> | FormData) => {
     let success = false;
     switch (modalType) {
       case "bank":
@@ -316,16 +319,76 @@ const VaultPage = () => {
     }
   };
 
+  // Filter data based on search query
+  const filterData = (data: any[], type: string) => {
+    if (!searchQuery.trim()) return data;
+    const query = searchQuery.toLowerCase().trim();
+
+    return data.filter((item: any) => {
+      // Safely get string value, handling encrypted objects
+      const safeStr = (val: any): string => {
+        if (!val) return "";
+        if (typeof val === "object" && val.iv !== undefined) return "";
+        return String(val).toLowerCase();
+      };
+
+      switch (type) {
+        case "bank":
+          return (
+            safeStr(item.bankName).includes(query) ||
+            safeStr(item.accountHolderName).includes(query) ||
+            safeStr(item.accountType).includes(query) ||
+            safeStr(item.branchName).includes(query)
+          );
+        case "property":
+          return (
+            safeStr(item.propertyType).includes(query) ||
+            safeStr(item.propertyAddress).includes(query) ||
+            safeStr(item.documentType).includes(query) ||
+            safeStr(item.fileName).includes(query)
+          );
+        case "insurance":
+          return (
+            safeStr(item.policyType).includes(query) ||
+            safeStr(item.insuranceCompany).includes(query) ||
+            safeStr(item.policyHolderName).includes(query)
+          );
+        case "healthcare":
+          return (
+            safeStr(item.directiveType).includes(query) ||
+            safeStr(item.title).includes(query) ||
+            safeStr(item.fileName).includes(query) ||
+            safeStr(item.provider).includes(query)
+          );
+        case "legal":
+          return (
+            safeStr(item.title).includes(query) ||
+            safeStr(item.category).includes(query) ||
+            safeStr(item.description).includes(query) ||
+            safeStr(item.fileName).includes(query)
+          );
+        default:
+          return true;
+      }
+    });
+  };
+
+  const getFilteredCount = (data: any[], type: string) => {
+    if (!searchQuery.trim()) return data.length;
+    return filterData(data, type).length;
+  };
+
   const stats = [
-    { label: "Bank Details", value: bankDetailsHook.data.length, icon: Building2, color: "from-blue-500 to-blue-600" },
-    { label: "Properties", value: propertyDocumentsHook.data.length, icon: Home, color: "from-green-500 to-green-600" },
-    { label: "Insurance", value: insurancePoliciesHook.data.length, icon: Shield, color: "from-purple-500 to-purple-600" },
-    { label: "Healthcare", value: healthcareDirectivesHook.data.length, icon: Bandage, color: "from-red-500 to-red-600" },
-    { label: "Legal Docs", value: legalFinancialInfoHook.data.length, icon: Gavel, color: "from-orange-500 to-orange-600" },
+    { label: "Bank Details", value: getFilteredCount(bankDetailsHook.data, "bank"), icon: Building2, color: "from-blue-500 to-blue-600" },
+    { label: "Properties", value: getFilteredCount(propertyDocumentsHook.data, "property"), icon: Home, color: "from-green-500 to-green-600" },
+    { label: "Insurance", value: getFilteredCount(insurancePoliciesHook.data, "insurance"), icon: Shield, color: "from-purple-500 to-purple-600" },
+    { label: "Healthcare", value: getFilteredCount(healthcareDirectivesHook.data, "healthcare"), icon: Bandage, color: "from-red-500 to-red-600" },
+    { label: "Legal Docs", value: getFilteredCount(legalFinancialInfoHook.data, "legal"), icon: Gavel, color: "from-orange-500 to-orange-600" },
   ];
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#F9FAFB] via-[#F8FAFC] to-[#F1F5F9] p-3 sm:p-4 md:p-6">
+      <VaultErrorBoundary>
       <div className="w-full">
         <VaultHeader
           lockedSections={lockedSections}
@@ -333,7 +396,11 @@ const VaultPage = () => {
           onControlAccessClick={handleControlAccessClick}
         />
         <VaultStats stats={stats} />
-        <VaultSearch searchQuery={searchQuery} onSearchChange={setSearchQuery} />
+        <VaultSearch
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+          totalResults={searchQuery.trim() ? stats.reduce((sum, s) => sum + s.value, 0) : undefined}
+        />
 
         {/* Main Content */}
         <div className="space-y-3 sm:space-y-4">
@@ -355,7 +422,7 @@ const VaultPage = () => {
           >
             <SectionContent
               type="bank"
-              data={bankDetailsHook.data}
+              data={filterData(bankDetailsHook.data, "bank")}
               loading={bankDetailsHook.loading}
               isLocked={lockedSections.bank}
               onEdit={(item) => handleEditItem(item, "bank")}
@@ -386,7 +453,7 @@ const VaultPage = () => {
           >
             <SectionContent
               type="property"
-              data={propertyDocumentsHook.data}
+              data={filterData(propertyDocumentsHook.data, "property")}
               loading={propertyDocumentsHook.loading}
               isLocked={lockedSections.property}
               onEdit={(item) => handleEditItem(item, "property")}
@@ -417,7 +484,7 @@ const VaultPage = () => {
           >
             <SectionContent
               type="insurance"
-              data={insurancePoliciesHook.data}
+              data={filterData(insurancePoliciesHook.data, "insurance")}
               loading={insurancePoliciesHook.loading}
               isLocked={lockedSections.insurance}
               onEdit={(item) => handleEditItem(item, "insurance")}
@@ -448,7 +515,7 @@ const VaultPage = () => {
           >
             <SectionContent
               type="healthcare"
-              data={healthcareDirectivesHook.data}
+              data={filterData(healthcareDirectivesHook.data, "healthcare")}
               loading={healthcareDirectivesHook.loading}
               isLocked={lockedSections.healthcare}
               onEdit={(item) => handleEditItem(item, "healthcare")}
@@ -479,7 +546,7 @@ const VaultPage = () => {
           >
             <SectionContent
               type="legal"
-              data={legalFinancialInfoHook.data}
+              data={filterData(legalFinancialInfoHook.data, "legal")}
               loading={legalFinancialInfoHook.loading}
               isLocked={lockedSections.legal}
               onEdit={(item) => handleEditItem(item, "legal")}
@@ -589,6 +656,7 @@ const VaultPage = () => {
         itemName={deleteItemName}
         loading={isDeleting}
       />
+      </VaultErrorBoundary>
     </div>
   );
 };

@@ -1,11 +1,9 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { Edit, Trash2, Eye, FileText, Calendar } from "lucide-react";
+import { Edit, Trash2, Eye, FileText, Calendar, LucideIcon } from "lucide-react";
 import SkeletonLoader from "@/app/components/vault/SkeletonLoader";
-import Button from "@/app/components/ui/Button";
 import { safeVaultField, getVaultField, formatVaultDate } from "@/app/utils/vaultDisplayHelper";
-import { CreditCard, Home, Shield, Heart, Scale, LucideIcon } from "lucide-react";
 
 interface SectionContentProps {
   type: "bank" | "property" | "insurance" | "healthcare" | "legal";
@@ -35,6 +33,26 @@ export default function SectionContent({
   addButtonText,
 }: SectionContentProps) {
   const router = useRouter();
+
+  const getExpiryStatus = (endDate: any): { label: string; className: string } | null => {
+    if (!endDate) return null;
+    try {
+      const expiry = new Date(endDate);
+      if (isNaN(expiry.getTime())) return null;
+      const now = new Date();
+      const thirtyDaysFromNow = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
+
+      if (expiry < now) {
+        return { label: "Expired", className: "bg-red-100 text-red-700 border-red-200" };
+      }
+      if (expiry < thirtyDaysFromNow) {
+        return { label: "Expiring Soon", className: "bg-amber-100 text-amber-700 border-amber-200" };
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  };
 
   if (loading) {
     return <SkeletonLoader count={type === "property" || type === "healthcare" ? 3 : 2} variant="card" />;
@@ -73,20 +91,14 @@ export default function SectionContent({
         >
           {addButtonText}
         </button>
-        {/* Refresh icon on the right */}
-        <button className="absolute bottom-2 right-2 w-7 h-7 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center transition-colors">
-          <svg className="w-3.5 h-3.5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-          </svg>
-        </button>
       </div>
     );
   }
 
   const renderBankContent = () => (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+    <div role="list" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
       {data.map((bank: any) => (
-        <div key={bank._id} className="bg-white rounded-xl p-3 sm:p-4 border border-gray-200 shadow-sm hover:shadow-md hover:border-gray-300 transition">
+        <div role="listitem" key={bank._id} className="bg-white rounded-xl p-3 sm:p-4 border border-gray-200 shadow-sm hover:shadow-md hover:border-gray-300 transition">
           <div className="flex items-start justify-between mb-2">
             <div className="flex-1 min-w-0">
               <h3 className="font-semibold text-gray-800 text-sm sm:text-base mb-0.5 truncate">{safeVaultField(bank.bankName) || "Bank Detail"}</h3>
@@ -98,6 +110,7 @@ export default function SectionContent({
                 className="p-1.5 hover:bg-white/50 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 disabled={isLocked}
                 title="View details"
+                aria-label="View details"
               >
                 <Eye className="w-3.5 h-3.5 text-gray-600" />
               </button>
@@ -105,6 +118,8 @@ export default function SectionContent({
                 onClick={() => onEdit(bank)}
                 className="p-1.5 hover:bg-white/50 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 disabled={isLocked}
+                title="Edit"
+                aria-label="Edit"
               >
                 <Edit className="w-3.5 h-3.5 text-gray-600" />
               </button>
@@ -112,6 +127,8 @@ export default function SectionContent({
                 onClick={() => onDelete(bank._id, getVaultField(bank.bankName, "Bank Detail"))}
                 className="p-1.5 hover:bg-white/50 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 disabled={isLocked}
+                title="Delete"
+                aria-label="Delete"
               >
                 <Trash2 className="w-3.5 h-3.5 text-red-600" />
               </button>
@@ -148,9 +165,9 @@ export default function SectionContent({
   );
 
   const renderPropertyContent = () => (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+    <div role="list" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
       {data.map((doc: any) => (
-        <div key={doc._id} className="bg-white rounded-xl p-3 sm:p-4 border border-gray-200 shadow-sm hover:shadow-md hover:border-gray-300 transition">
+        <div role="listitem" key={doc._id} className="bg-white rounded-xl p-3 sm:p-4 border border-gray-200 shadow-sm hover:shadow-md hover:border-gray-300 transition">
           <div className="flex items-start justify-between mb-2">
             <div className="flex-1 min-w-0">
               <h3 className="font-semibold text-gray-800 text-sm sm:text-base mb-0.5 capitalize truncate">{safeVaultField(doc.propertyType) || "Property Document"}</h3>
@@ -166,6 +183,7 @@ export default function SectionContent({
                 className="p-1.5 hover:bg-white/50 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 disabled={isLocked}
                 title="View document"
+                aria-label="View document"
               >
                 <Eye className="w-3.5 h-3.5 text-gray-600" />
               </button>
@@ -173,6 +191,8 @@ export default function SectionContent({
                 onClick={() => onEdit(doc)}
                 className="p-1.5 hover:bg-white/50 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 disabled={isLocked}
+                title="Edit"
+                aria-label="Edit"
               >
                 <Edit className="w-3.5 h-3.5 text-gray-600" />
               </button>
@@ -180,6 +200,8 @@ export default function SectionContent({
                 onClick={() => onDelete(doc._id, getVaultField(doc.propertyType, getVaultField(doc.fileName, "Property Document")))}
                 className="p-1.5 hover:bg-white/50 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 disabled={isLocked}
+                title="Delete"
+                aria-label="Delete"
               >
                 <Trash2 className="w-3.5 h-3.5 text-red-600" />
               </button>
@@ -194,9 +216,12 @@ export default function SectionContent({
   );
 
   const renderInsuranceContent = () => (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+    <div role="list" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
       {data.map((policy: any) => (
-        <div key={policy._id} className="bg-white rounded-xl p-3 sm:p-4 border border-gray-200 shadow-sm hover:shadow-md hover:border-gray-300 transition">
+        <div role="listitem" key={policy._id} className={`bg-white rounded-xl p-3 sm:p-4 border border-gray-200 shadow-sm hover:shadow-md hover:border-gray-300 transition ${
+          getExpiryStatus(policy.endDate)?.label === "Expired" ? "border-l-4 border-l-red-400" :
+          getExpiryStatus(policy.endDate)?.label === "Expiring Soon" ? "border-l-4 border-l-amber-400" : ""
+        }`}>
           <div className="flex items-start justify-between mb-2">
             <div className="flex-1 min-w-0">
               <h3 className="font-semibold text-gray-800 text-sm sm:text-base mb-0.5 capitalize truncate">{safeVaultField(policy.policyType) || "Insurance Policy"}</h3>
@@ -213,10 +238,20 @@ export default function SectionContent({
                   </div>
                 )}
                 {policy.endDate && (
-                  <div className="flex items-center gap-1.5 min-w-0">
-                    <Calendar className="w-3 h-3 text-gray-400 flex-shrink-0" />
-                    <span className="text-gray-600 text-xs truncate">Expires: {formatVaultDate(policy.endDate)}</span>
-                  </div>
+                  <>
+                    {(() => {
+                      const expiryStatus = getExpiryStatus(policy.endDate);
+                      return expiryStatus ? (
+                        <span className={`inline-block px-1.5 py-0.5 text-[10px] font-semibold rounded border ${expiryStatus.className}`}>
+                          {expiryStatus.label}
+                        </span>
+                      ) : null;
+                    })()}
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      <Calendar className="w-3 h-3 text-gray-400 flex-shrink-0" />
+                      <span className="text-gray-600 text-xs truncate">Expires: {formatVaultDate(policy.endDate)}</span>
+                    </div>
+                  </>
                 )}
               </div>
             </div>
@@ -226,6 +261,7 @@ export default function SectionContent({
                 className="p-1.5 hover:bg-white/50 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 disabled={isLocked}
                 title="View details"
+                aria-label="View details"
               >
                 <Eye className="w-3.5 h-3.5 text-gray-600" />
               </button>
@@ -233,6 +269,8 @@ export default function SectionContent({
                 onClick={() => onEdit(policy)}
                 className="p-1.5 hover:bg-white/50 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 disabled={isLocked}
+                title="Edit"
+                aria-label="Edit"
               >
                 <Edit className="w-3.5 h-3.5 text-gray-600" />
               </button>
@@ -240,6 +278,8 @@ export default function SectionContent({
                 onClick={() => onDelete(policy._id, getVaultField(policy.policyType, getVaultField(policy.insuranceCompany, "Insurance Policy")))}
                 className="p-1.5 hover:bg-white/50 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 disabled={isLocked}
+                title="Delete"
+                aria-label="Delete"
               >
                 <Trash2 className="w-3.5 h-3.5 text-red-600" />
               </button>
@@ -251,17 +291,32 @@ export default function SectionContent({
   );
 
   const renderHealthcareContent = () => (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+    <div role="list" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
       {data.map((directive: any) => (
-        <div key={directive._id} className="bg-white rounded-xl p-3 sm:p-4 border border-gray-200 shadow-sm hover:shadow-md hover:border-gray-300 transition">
+        <div role="listitem" key={directive._id} className={`bg-white rounded-xl p-3 sm:p-4 border border-gray-200 shadow-sm hover:shadow-md hover:border-gray-300 transition ${
+          getExpiryStatus(directive.expirationDate)?.label === "Expired" ? "border-l-4 border-l-red-400" :
+          getExpiryStatus(directive.expirationDate)?.label === "Expiring Soon" ? "border-l-4 border-l-amber-400" : ""
+        }`}>
           <div className="flex items-start justify-between mb-2">
             <div className="flex-1 min-w-0">
-              <h3 className="font-semibold text-gray-800 text-sm sm:text-base mb-0.5 capitalize truncate">{safeVaultField(directive.directiveType)?.replace('_', ' ') || "Healthcare Directive"}</h3>
+              <h3 className="font-semibold text-gray-800 text-sm sm:text-base mb-0.5 capitalize truncate">{safeVaultField(directive.directiveType)?.replaceAll('_', ' ') || "Healthcare Directive"}</h3>
               <p className="text-xs sm:text-sm text-gray-600 mb-1.5 truncate">{safeVaultField(directive.title)}</p>
               <div className="flex items-center gap-1.5 text-xs text-gray-500">
                 <FileText className="w-3 h-3 flex-shrink-0" />
                 <span className="truncate">{safeVaultField(directive.fileName)}</span>
               </div>
+              {directive.expirationDate && (
+                <>
+                  {(() => {
+                    const expiryStatus = getExpiryStatus(directive.expirationDate);
+                    return expiryStatus ? (
+                      <span className={`inline-block mt-1 px-1.5 py-0.5 text-[10px] font-semibold rounded border ${expiryStatus.className}`}>
+                        {expiryStatus.label}
+                      </span>
+                    ) : null;
+                  })()}
+                </>
+              )}
             </div>
             <div className="flex gap-0.5 ml-2 flex-shrink-0">
               <button
@@ -269,6 +324,7 @@ export default function SectionContent({
                 className="p-1.5 hover:bg-white/50 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 disabled={isLocked}
                 title="View document"
+                aria-label="View document"
               >
                 <Eye className="w-3.5 h-3.5 text-gray-600" />
               </button>
@@ -276,6 +332,8 @@ export default function SectionContent({
                 onClick={() => onEdit(directive)}
                 className="p-1.5 hover:bg-white/50 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 disabled={isLocked}
+                title="Edit"
+                aria-label="Edit"
               >
                 <Edit className="w-3.5 h-3.5 text-gray-600" />
               </button>
@@ -283,6 +341,8 @@ export default function SectionContent({
                 onClick={() => onDelete(directive._id, getVaultField(directive.title, getVaultField(directive.directiveType, getVaultField(directive.fileName, "Healthcare Directive"))))}
                 className="p-1.5 hover:bg-white/50 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 disabled={isLocked}
+                title="Delete"
+                aria-label="Delete"
               >
                 <Trash2 className="w-3.5 h-3.5 text-red-600" />
               </button>
@@ -297,13 +357,24 @@ export default function SectionContent({
   );
 
   const renderLegalContent = () => (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+    <div role="list" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
       {data.map((item: any) => (
-        <div key={item._id} className="bg-white rounded-xl p-3 sm:p-4 border border-gray-200 shadow-sm hover:shadow-md hover:border-gray-300 transition">
+        <div role="listitem" key={item._id} className={`bg-white rounded-xl p-3 sm:p-4 border border-gray-200 shadow-sm hover:shadow-md hover:border-gray-300 transition ${
+          getExpiryStatus(item.expirationDate)?.label === "Expired" ? "border-l-4 border-l-red-400" :
+          getExpiryStatus(item.expirationDate)?.label === "Expiring Soon" ? "border-l-4 border-l-amber-400" : ""
+        }`}>
           <div className="flex items-start justify-between mb-2">
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-1.5 mb-1">
-                <span className="px-2 py-0.5 bg-amber-200/50 text-amber-800 text-xs rounded-full capitalize truncate">{safeVaultField(item.category)?.replace('_', ' ') || "Document"}</span>
+                <span className="px-2 py-0.5 bg-amber-200/50 text-amber-800 text-xs rounded-full capitalize truncate">{safeVaultField(item.category)?.replaceAll('_', ' ') || "Document"}</span>
+                {(() => {
+                  const expiryStatus = getExpiryStatus(item.expirationDate);
+                  return expiryStatus ? (
+                    <span className={`px-1.5 py-0.5 text-[10px] font-semibold rounded border ${expiryStatus.className}`}>
+                      {expiryStatus.label}
+                    </span>
+                  ) : null;
+                })()}
               </div>
               <h3 className="font-semibold text-gray-800 text-sm sm:text-base mb-0.5 truncate">{safeVaultField(item.title) || "Legal/Financial Document"}</h3>
               {item.description && safeVaultField(item.description) && (
@@ -322,6 +393,7 @@ export default function SectionContent({
                 className="p-1.5 hover:bg-white/50 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 disabled={isLocked}
                 title="View document"
+                aria-label="View document"
               >
                 <Eye className="w-3.5 h-3.5 text-gray-600" />
               </button>
@@ -329,6 +401,8 @@ export default function SectionContent({
                 onClick={() => onEdit(item)}
                 className="p-1.5 hover:bg-white/50 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 disabled={isLocked}
+                title="Edit"
+                aria-label="Edit"
               >
                 <Edit className="w-3.5 h-3.5 text-gray-600" />
               </button>
@@ -336,6 +410,8 @@ export default function SectionContent({
                 onClick={() => onDelete(item._id, getVaultField(item.title, getVaultField(item.category, getVaultField(item.fileName, "Legal/Financial Document"))))}
                 className="p-1.5 hover:bg-white/50 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 disabled={isLocked}
+                title="Delete"
+                aria-label="Delete"
               >
                 <Trash2 className="w-3.5 h-3.5 text-red-600" />
               </button>

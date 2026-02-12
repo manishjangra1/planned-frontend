@@ -13,7 +13,7 @@ const SkeletonLoader: React.FC<SkeletonLoaderProps> = ({
 }) => {
   if (variant === "card") {
     return (
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+      <div role="status" aria-label="Loading" className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
         {Array.from({ length: count }).map((_, index) => (
           <div
             key={index}
@@ -41,7 +41,7 @@ const SkeletonLoader: React.FC<SkeletonLoaderProps> = ({
 
   if (variant === "list") {
     return (
-      <div className="space-y-4">
+      <div role="status" aria-label="Loading" className="space-y-4">
         {Array.from({ length: count }).map((_, index) => (
           <div
             key={index}
@@ -62,7 +62,7 @@ const SkeletonLoader: React.FC<SkeletonLoaderProps> = ({
   }
 
   return (
-    <div className="space-y-3">
+    <div role="status" aria-label="Loading" className="space-y-3">
       {Array.from({ length: count }).map((_, index) => (
         <div
           key={index}

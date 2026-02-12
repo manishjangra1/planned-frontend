@@ -81,6 +81,8 @@ const HealthcareDirectiveModal: React.FC<HealthcareDirectiveModalProps> = ({
     }
     if (!formData.expirationDate) {
       newErrors.expirationDate = "Expiration date is required";
+    } else if (formData.effectiveDate && formData.expirationDate && formData.expirationDate < formData.effectiveDate) {
+      newErrors.expirationDate = "Expiration date must be on or after effective date";
     }
     if (!formData.healthcareAgentName.trim()) {
       newErrors.healthcareAgentName = "Healthcare agent name is required";
@@ -177,6 +179,7 @@ const HealthcareDirectiveModal: React.FC<HealthcareDirectiveModalProps> = ({
           <button
             onClick={onClose}
             className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+            aria-label="Close"
           >
             <X className="w-5 h-5 text-gray-600" />
           </button>
@@ -203,10 +206,11 @@ const HealthcareDirectiveModal: React.FC<HealthcareDirectiveModalProps> = ({
           {/* Row 1: Directive Type | Title */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="healthcare-directive-type" className="block text-sm font-medium text-gray-700 mb-2">
                 Directive Type *
               </label>
               <select
+                id="healthcare-directive-type"
                 value={formData.directiveType}
                 onChange={(e) =>
                   handleInputChange("directiveType", e.target.value)

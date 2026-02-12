@@ -85,13 +85,13 @@ const PropertyDocumentModal: React.FC<PropertyDocumentModalProps> = ({
     }
     if (!formData.purchasePrice.trim()) {
       newErrors.purchasePrice = "Purchase price is required";
-    } else if (!/^\d+$/.test(formData.purchasePrice.trim())) {
-      newErrors.purchasePrice = "Purchase price must contain only digits";
+    } else if (!/^\d+(\.\d{1,2})?$/.test(formData.purchasePrice.trim())) {
+      newErrors.purchasePrice = "Purchase price must be a valid number";
     }
     if (!formData.currentValue.trim()) {
       newErrors.currentValue = "Current value is required";
-    } else if (!/^\d+$/.test(formData.currentValue.trim())) {
-      newErrors.currentValue = "Current value must contain only digits";
+    } else if (!/^\d+(\.\d{1,2})?$/.test(formData.currentValue.trim())) {
+      newErrors.currentValue = "Current value must be a valid number";
     }
     if (!editingItem && !file) {
       newErrors.file = "File is required";
@@ -161,6 +161,7 @@ const PropertyDocumentModal: React.FC<PropertyDocumentModalProps> = ({
           <button
             onClick={onClose}
             className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+            aria-label="Close"
           >
             <X className="w-5 h-5 text-gray-600" />
           </button>
@@ -187,10 +188,11 @@ const PropertyDocumentModal: React.FC<PropertyDocumentModalProps> = ({
           {/* Row 1: Property Type | Document Type */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="property-type" className="block text-sm font-medium text-gray-700 mb-2">
                 Property Type *
               </label>
               <select
+                id="property-type"
                 value={formData.propertyType}
                 onChange={(e) => handleInputChange("propertyType", e.target.value)}
                 className={`w-full px-4 py-3 bg-blue-50/40 border ${
@@ -212,10 +214,11 @@ const PropertyDocumentModal: React.FC<PropertyDocumentModalProps> = ({
               )}
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="property-doc-type" className="block text-sm font-medium text-gray-700 mb-2">
                 Document Type *
               </label>
               <select
+                id="property-doc-type"
                 value={formData.documentType}
                 onChange={(e) => handleInputChange("documentType", e.target.value)}
                 className={`w-full px-4 py-3 bg-blue-50/40 border ${

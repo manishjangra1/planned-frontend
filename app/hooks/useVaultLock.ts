@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import vaultServiceInstance from "@/app/services/vaultService";
 
-const INACTIVITY_TIMEOUT = 60 * 1000; // 1 minute in milliseconds
+const INACTIVITY_TIMEOUT = 5 * 60 * 1000; // 5 minutes in milliseconds
 const STORAGE_KEY = "vault_unlocked_timestamp";
 const VAULT_UNLOCKED_KEY = "vault_is_unlocked";
 
@@ -25,6 +25,18 @@ export const useVaultLock = () => {
   const [unlockingSection, setUnlockingSection] = useState<string | null>(null);
   const [unlockCode, setUnlockCode] = useState("");
   const [unlockError, setUnlockError] = useState("");
+
+  // Throttle activity events (mousemove fires hundreds of times per second)
+  const lastActivityRef = useRef<number>(0);
+  const THROTTLE_MS = 1000; // Only process activity events once per second
+
+  // Track whether any section is unlocked via ref to avoid re-setting up event listeners
+  const hasUnlockedSectionRef = useRef(false);
+
+  // Update ref whenever lockedSections changes
+  useEffect(() => {
+    hasUnlockedSectionRef.current = Object.values(lockedSections).some(locked => !locked);
+  }, [lockedSections]);
 
   // Initialize lock state based on API password status and session storage
   useEffect(() => {
@@ -182,12 +194,9 @@ export const useVaultLock = () => {
     };
   }, [hasVaultPassword]);
 
-  // Auto-lock after inactivity (1 minute)
+  // Auto-lock after inactivity (5 minutes)
   useEffect(() => {
     if (!hasVaultPassword) return;
-    // Check if any section is unlocked
-    const hasUnlockedSection = Object.values(lockedSections).some(locked => !locked);
-    if (!hasUnlockedSection) return;
 
     let inactivityTimer: NodeJS.Timeout;
     let lastActivityTime = Date.now();
@@ -195,8 +204,10 @@ export const useVaultLock = () => {
     const resetTimer = () => {
       lastActivityTime = Date.now();
       clearTimeout(inactivityTimer);
-      
+
       inactivityTimer = setTimeout(() => {
+        // Only lock if there are still unlocked sections
+        if (!hasUnlockedSectionRef.current) return;
         // Check if user is still active
         const timeSinceLastActivity = Date.now() - lastActivityTime;
         if (timeSinceLastActivity >= INACTIVITY_TIMEOUT) {
@@ -215,6 +226,10 @@ export const useVaultLock = () => {
     };
 
     const handleActivity = () => {
+      const now = Date.now();
+      if (now - lastActivityRef.current < THROTTLE_MS) return;
+      lastActivityRef.current = now;
+      sessionStorage.setItem(STORAGE_KEY, now.toString());
       resetTimer();
     };
 
@@ -281,7 +296,7 @@ export const useVaultLock = () => {
       });
       document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
-  }, [hasVaultPassword, lockedSections]);
+  }, [hasVaultPassword]);
 
   const handleUnlock = async () => {
     setUnlockError("");

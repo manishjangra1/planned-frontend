@@ -35,12 +35,24 @@ export default function UnlockDialog({
     return names[section] || "Section";
   };
 
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    onUnlock();
+  };
+
+  const dialogLabel = unlockingSection
+    ? `Unlock ${getSectionName(unlockingSection)}`
+    : "Unlock Vault";
+
   return (
     <Dialog
       open={open}
       onClose={onClose}
       maxWidth="sm"
       fullWidth
+      aria-label={dialogLabel}
+      role="alertdialog"
+      aria-describedby="unlock-dialog-description"
       PaperProps={{
         sx: {
           borderRadius: { xs: '0px', sm: '20px' },
@@ -55,9 +67,9 @@ export default function UnlockDialog({
             </div>
             <div>
               <h3 className="text-lg sm:text-xl font-bold text-gray-800">
-                {unlockingSection ? `Unlock ${getSectionName(unlockingSection)}` : "Unlock Vault"}
+                {dialogLabel}
               </h3>
-              <p className="text-sm text-gray-600">
+              <p id="unlock-dialog-description" className="text-sm text-gray-600">
                 {unlockingSection ? `Enter your password to unlock this section` : "Enter your unlock code to access all vault details"}
               </p>
             </div>
@@ -65,42 +77,51 @@ export default function UnlockDialog({
           <button
             onClick={onClose}
             className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+            aria-label="Close dialog"
           >
             <X className="w-5 h-5 text-gray-600" />
           </button>
         </div>
-        <div className="space-y-4">
-          <div>
-            <InputWithLabel
-              label="Unlock Code"
-              type="password"
-              placeholder="Enter unlock code"
-              value={unlockCode}
-              onChange={(e) => onUnlockCodeChange(e.target.value)}
-            />
-            {unlockError && (
-              <p className="mt-2 text-sm text-red-600 flex items-center gap-1">
-                <AlertCircle className="w-4 h-4" />
-                {unlockError}
-              </p>
-            )}
+        <form onSubmit={handleSubmit}>
+          <div className="space-y-4">
+            <div>
+              <InputWithLabel
+                label="Unlock Code"
+                type="password"
+                placeholder="Enter unlock code"
+                value={unlockCode}
+                onChange={(e) => onUnlockCodeChange(e.target.value)}
+                autoComplete="off"
+              />
+              {unlockError && (
+                <p
+                  className="mt-2 text-sm text-red-600 flex items-center gap-1"
+                  role="alert"
+                  aria-live="polite"
+                >
+                  <AlertCircle className="w-4 h-4" />
+                  {unlockError}
+                </p>
+              )}
+            </div>
+            <div className="flex gap-3 justify-end">
+              <button
+                type="button"
+                onClick={onClose}
+                className="px-4 py-2.5 rounded-xl bg-white border border-gray-300 text-gray-700 font-medium hover:bg-gray-50 transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-500 to-blue-600 text-white font-medium hover:from-blue-600 hover:to-blue-700 transition flex items-center gap-2 shadow-md"
+              >
+                <Lock className="w-4 h-4" />
+                Unlock
+              </button>
+            </div>
           </div>
-          <div className="flex gap-3 justify-end">
-            <button
-              onClick={onClose}
-              className="px-4 py-2.5 rounded-xl bg-white border border-gray-300 text-gray-700 font-medium hover:bg-gray-50 transition-colors"
-            >
-              Cancel
-            </button>
-            <button
-              onClick={onUnlock}
-              className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-500 to-blue-600 text-white font-medium hover:from-blue-600 hover:to-blue-700 transition flex items-center gap-2 shadow-md"
-            >
-              <Lock className="w-4 h-4" />
-              Unlock
-            </button>
-          </div>
-        </div>
+        </form>
       </div>
     </Dialog>
   );

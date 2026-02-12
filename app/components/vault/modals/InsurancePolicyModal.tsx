@@ -105,6 +105,8 @@ const InsurancePolicyModal: React.FC<InsurancePolicyModalProps> = ({
     }
     if (!formData.endDate) {
       newErrors.endDate = "End date is required";
+    } else if (formData.startDate && formData.endDate && formData.endDate < formData.startDate) {
+      newErrors.endDate = "End date must be on or after start date";
     }
     if (!formData.premiumAmount) {
       newErrors.premiumAmount = "Premium amount is required";
@@ -237,6 +239,7 @@ const InsurancePolicyModal: React.FC<InsurancePolicyModalProps> = ({
           <button
             onClick={onClose}
             className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+            aria-label="Close"
           >
             <X className="w-5 h-5 text-gray-600" />
           </button>
@@ -248,10 +251,11 @@ const InsurancePolicyModal: React.FC<InsurancePolicyModalProps> = ({
           {/* Row 1: Policy Type | Insurance Company */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="insurance-policy-type" className="block text-sm font-medium text-gray-700 mb-2">
                 Policy Type *
               </label>
               <select
+                id="insurance-policy-type"
                 value={formData.policyType}
                 onChange={(e) => handleInputChange("policyType", e.target.value)}
                 className={`w-full px-4 py-3 bg-blue-50/40 border ${
@@ -349,10 +353,11 @@ const InsurancePolicyModal: React.FC<InsurancePolicyModalProps> = ({
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="insurance-premium-frequency" className="block text-sm font-medium text-gray-700 mb-2">
                 Premium Frequency *
               </label>
               <select
+                id="insurance-premium-frequency"
                 value={formData.premiumFrequency}
                 onChange={(e) =>
                   handleInputChange("premiumFrequency", e.target.value)

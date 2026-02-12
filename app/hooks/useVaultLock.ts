@@ -11,7 +11,7 @@ const VAULT_UNLOCKED_KEY = "vault_is_unlocked";
 export const useVaultLock = () => {
   const pathname = usePathname();
   const previousPathnameRef = useRef<string>("");
-
+  
   const [lockedSections, setLockedSections] = useState<Record<string, boolean>>({
     bank: false,
     property: false,
@@ -19,7 +19,7 @@ export const useVaultLock = () => {
     healthcare: false,
     legal: false,
   });
-
+  
   const [hasVaultPassword, setHasVaultPassword] = useState(false);
   const [showUnlockDialog, setShowUnlockDialog] = useState(false);
   const [unlockingSection, setUnlockingSection] = useState<string | null>(null);
@@ -34,12 +34,12 @@ export const useVaultLock = () => {
         if (response?.status === 200 && response?.data?.success) {
           const { hasPassword } = response.data.data;
           setHasVaultPassword(hasPassword);
-
+          
           if (hasPassword) {
             // Check if vault was unlocked in this session
             const vaultUnlocked = sessionStorage.getItem(VAULT_UNLOCKED_KEY) === "true";
             const unlockTimestamp = sessionStorage.getItem(STORAGE_KEY);
-
+            
             // If not unlocked in session or timestamp is missing, lock all sections
             if (!vaultUnlocked || !unlockTimestamp) {
               setLockedSections({
@@ -153,7 +153,7 @@ export const useVaultLock = () => {
   useEffect(() => {
     // Store hasVaultPassword in a ref to access it in cleanup
     const vaultPasswordRef = { hasPassword: hasVaultPassword };
-
+    
     return () => {
       // Cleanup: lock all sections when component unmounts (navigating away)
       // This handles cases where route changes but component unmounts before pathname updates
@@ -195,7 +195,7 @@ export const useVaultLock = () => {
     const resetTimer = () => {
       lastActivityTime = Date.now();
       clearTimeout(inactivityTimer);
-
+      
       inactivityTimer = setTimeout(() => {
         // Check if user is still active
         const timeSinceLastActivity = Date.now() - lastActivityTime;
@@ -289,7 +289,7 @@ export const useVaultLock = () => {
       setUnlockError("Please enter your password");
       return;
     }
-
+    
     try {
       const response = await vaultServiceInstance.verifyVaultPassword({
         password: unlockCode,
@@ -303,12 +303,12 @@ export const useVaultLock = () => {
             ...prev,
             [unlockingSection]: false,
           }));
-
+          
           // Save unlock state to sessionStorage
           const now = Date.now();
           sessionStorage.setItem(VAULT_UNLOCKED_KEY, "true");
           sessionStorage.setItem(STORAGE_KEY, now.toString());
-
+          
           // Save unlocked sections
           const currentUnlocked = JSON.parse(sessionStorage.getItem("vault_unlocked_sections") || "{}");
           currentUnlocked[unlockingSection] = true;
@@ -322,7 +322,7 @@ export const useVaultLock = () => {
             healthcare: false,
             legal: false,
           });
-
+          
           // Save unlock state to sessionStorage
           const now = Date.now();
           sessionStorage.setItem(VAULT_UNLOCKED_KEY, "true");
@@ -335,7 +335,7 @@ export const useVaultLock = () => {
             legal: true,
           }));
         }
-
+        
         setShowUnlockDialog(false);
         setUnlockCode("");
         setUnlockError("");

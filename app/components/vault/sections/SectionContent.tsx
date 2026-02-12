@@ -93,7 +93,7 @@ export default function SectionContent({
               <p className="text-xs sm:text-sm text-gray-600 capitalize">{safeVaultField(bank.accountType)}</p>
             </div>
             <div className="flex gap-0.5 ml-2 flex-shrink-0">
-              <button 
+              <button
                 onClick={() => router.push(`/vault/view/bank/${bank._id}`)}
                 className="p-1.5 hover:bg-white/50 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 disabled={isLocked}
@@ -101,14 +101,14 @@ export default function SectionContent({
               >
                 <Eye className="w-3.5 h-3.5 text-gray-600" />
               </button>
-              <button 
+              <button
                 onClick={() => onEdit(bank)}
                 className="p-1.5 hover:bg-white/50 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 disabled={isLocked}
               >
                 <Edit className="w-3.5 h-3.5 text-gray-600" />
               </button>
-              <button 
+              <button
                 onClick={() => onDelete(bank._id, getVaultField(bank.bankName, "Bank Detail"))}
                 className="p-1.5 hover:bg-white/50 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 disabled={isLocked}
@@ -161,7 +161,7 @@ export default function SectionContent({
               </div>
             </div>
             <div className="flex gap-0.5 ml-2 flex-shrink-0">
-              <button 
+              <button
                 onClick={() => router.push(`/vault/view/property/${doc._id}`)}
                 className="p-1.5 hover:bg-white/50 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 disabled={isLocked}
@@ -169,14 +169,14 @@ export default function SectionContent({
               >
                 <Eye className="w-3.5 h-3.5 text-gray-600" />
               </button>
-              <button 
+              <button
                 onClick={() => onEdit(doc)}
                 className="p-1.5 hover:bg-white/50 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 disabled={isLocked}
               >
                 <Edit className="w-3.5 h-3.5 text-gray-600" />
               </button>
-              <button 
+              <button
                 onClick={() => onDelete(doc._id, getVaultField(doc.propertyType, getVaultField(doc.fileName, "Property Document")))}
                 className="p-1.5 hover:bg-white/50 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 disabled={isLocked}
@@ -221,7 +221,7 @@ export default function SectionContent({
               </div>
             </div>
             <div className="flex gap-0.5 ml-2 flex-shrink-0">
-              <button 
+              <button
                 onClick={() => router.push(`/vault/view/insurance/${policy._id}`)}
                 className="p-1.5 hover:bg-white/50 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 disabled={isLocked}
@@ -229,14 +229,14 @@ export default function SectionContent({
               >
                 <Eye className="w-3.5 h-3.5 text-gray-600" />
               </button>
-              <button 
+              <button
                 onClick={() => onEdit(policy)}
                 className="p-1.5 hover:bg-white/50 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 disabled={isLocked}
               >
                 <Edit className="w-3.5 h-3.5 text-gray-600" />
               </button>
-              <button 
+              <button
                 onClick={() => onDelete(policy._id, getVaultField(policy.policyType, getVaultField(policy.insuranceCompany, "Insurance Policy")))}
                 className="p-1.5 hover:bg-white/50 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 disabled={isLocked}
@@ -264,7 +264,7 @@ export default function SectionContent({
               </div>
             </div>
             <div className="flex gap-0.5 ml-2 flex-shrink-0">
-              <button 
+              <button
                 onClick={() => router.push(`/vault/view/healthcare/${directive._id}`)}
                 className="p-1.5 hover:bg-white/50 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 disabled={isLocked}
@@ -272,14 +272,14 @@ export default function SectionContent({
               >
                 <Eye className="w-3.5 h-3.5 text-gray-600" />
               </button>
-              <button 
+              <button
                 onClick={() => onEdit(directive)}
                 className="p-1.5 hover:bg-white/50 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 disabled={isLocked}
               >
                 <Edit className="w-3.5 h-3.5 text-gray-600" />
               </button>
-              <button 
+              <button
                 onClick={() => onDelete(directive._id, getVaultField(directive.title, getVaultField(directive.directiveType, getVaultField(directive.fileName, "Healthcare Directive"))))}
                 className="p-1.5 hover:bg-white/50 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 disabled={isLocked}
@@ -317,7 +317,7 @@ export default function SectionContent({
               )}
             </div>
             <div className="flex gap-0.5 ml-2 flex-shrink-0">
-              <button 
+              <button
                 onClick={() => router.push(`/vault/view/legal/${item._id}`)}
                 className="p-1.5 hover:bg-white/50 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 disabled={isLocked}
@@ -325,14 +325,14 @@ export default function SectionContent({
               >
                 <Eye className="w-3.5 h-3.5 text-gray-600" />
               </button>
-              <button 
+              <button
                 onClick={() => onEdit(item)}
                 className="p-1.5 hover:bg-white/50 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 disabled={isLocked}
               >
                 <Edit className="w-3.5 h-3.5 text-gray-600" />
               </button>
-              <button 
+              <button
                 onClick={() => onDelete(item._id, getVaultField(item.title, getVaultField(item.category, getVaultField(item.fileName, "Legal/Financial Document"))))}
                 className="p-1.5 hover:bg-white/50 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 disabled={isLocked}

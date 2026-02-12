@@ -44,14 +44,14 @@ export default function EditBookletTemplatePage() {
       try {
         setIsLoading(true);
         const response = await appServiceInstance.getCustomTemplateById(templateId);
-        
+
         if (response?.status === 200) {
           // Handle various response structures
-          const template = response.data?.data?.customTemplate || 
-                           response.data?.customTemplate || 
-                           response.data?.data || 
-                           response.data;
-          
+          const template = response.data?.data?.customTemplate ||
+            response.data?.customTemplate ||
+            response.data?.data ||
+            response.data;
+
           if (!template) {
             toast.error('Template not found in response');
             router.push('/manage-templates?tab=booklet');
@@ -59,19 +59,19 @@ export default function EditBookletTemplatePage() {
           }
 
           setCurrentResult(template);
-          
+
           setTemplateName(template.name || '');
           setTemplateDescription(template.description || '');
 
           // Extract booklet data
           let extractedData: BookletTemplateData | null = null;
-          
+
           // 1. Try templateData property
           if (template.templateData) {
-            extractedData = typeof template.templateData === 'string' 
-              ? JSON.parse(template.templateData) 
+            extractedData = typeof template.templateData === 'string'
+              ? JSON.parse(template.templateData)
               : template.templateData;
-          } 
+          }
           // 2. Try marker in backCover
           else if (template.panels?.backCover?.elements) {
             const marker = template.panels.backCover.elements.find((el: any) => el.id === 'BOOKLET_DATA_MARKER');
@@ -92,7 +92,7 @@ export default function EditBookletTemplatePage() {
               showPageNumbers: extractedData.showPageNumbers ?? false,
               pages: extractedData.pages || [],
             };
-            
+
             setBookletData(validatedData);
             // Ensure valid page index
             if (validatedData.pages && validatedData.pages.length > 0) {
@@ -126,15 +126,15 @@ export default function EditBookletTemplatePage() {
     const newElement: BookletElement = {
       id: crypto.randomUUID(),
       type: type,
-      content: type === 'text' ? 'Double click to edit text' : 
-               type === 'heading' ? 'Double-click to edit heading' :
-               type === 'name' ? 'Full Name' :
-               type === 'date' ? 'Date' : 
-               type === 'qrcode' ? 'https://mylifemystory.com' : '',
+      content: type === 'text' ? 'Double click to edit text' :
+        type === 'heading' ? 'Double-click to edit heading' :
+          type === 'name' ? 'Full Name' :
+            type === 'date' ? 'Date' :
+              type === 'qrcode' ? 'https://mylifemystory.com' : '',
       position: { x: 50, y: 50 }, // Default position
-      size: { 
-        width: type === 'image' || type === 'graphic' ? 200 : 300, 
-        height: type === 'image' || type === 'graphic' ? 200 : type === 'heading' ? 50 : 100 
+      size: {
+        width: type === 'image' || type === 'graphic' ? 200 : 300,
+        height: type === 'image' || type === 'graphic' ? 200 : type === 'heading' ? 50 : 100
       },
       pageIndex: activePageIndex, // Explicitly set current active page
       zIndex: 1, // Default zIndex
@@ -151,24 +151,24 @@ export default function EditBookletTemplatePage() {
 
     // Calculate zIndex based on existing elements on the page
     if (bookletData.pages[activePageIndex]) {
-        const pageElements = bookletData.pages[activePageIndex].elements;
-        if (pageElements.length > 0) {
-            const maxZ = Math.max(...pageElements.map(el => el.zIndex || 0));
-            newElement.zIndex = maxZ + 1;
-        }
+      const pageElements = bookletData.pages[activePageIndex].elements;
+      if (pageElements.length > 0) {
+        const maxZ = Math.max(...pageElements.map(el => el.zIndex || 0));
+        newElement.zIndex = maxZ + 1;
+      }
     }
 
     // Update state
     const updatedPages = [...bookletData.pages];
     if (!updatedPages[activePageIndex]) {
-        updatedPages[activePageIndex] = { 
-            id: `page-${activePageIndex}`, 
-            type: 'content', 
-            elements: [], 
-            backgroundColor: '#ffffff' 
-        };
+      updatedPages[activePageIndex] = {
+        id: `page-${activePageIndex}`,
+        type: 'content',
+        elements: [],
+        backgroundColor: '#ffffff'
+      };
     }
-    
+
     updatedPages[activePageIndex] = {
       ...updatedPages[activePageIndex],
       elements: [...updatedPages[activePageIndex].elements, newElement],
@@ -178,65 +178,65 @@ export default function EditBookletTemplatePage() {
       ...bookletData,
       pages: updatedPages,
     });
-    
+
     setSelectedElementId(newElement.id);
   };
 
   // Handle graphic selection
   const handleSelectGraphic = (url: string) => {
-      // Find the currently selected graphic element or create a new one if none selected
-      const currentPages = [...bookletData.pages];
-      const currentPage = currentPages[activePageIndex];
-      
-      if (!currentPage) return;
-      
-      // If a graphic element is selected, update it
-      if (selectedElementId) {
-          const elementIndex = currentPage.elements.findIndex(el => el.id === selectedElementId);
-          if (elementIndex >= 0 && currentPage.elements[elementIndex].type === 'graphic') {
-              const updatedElements = [...currentPage.elements];
-              updatedElements[elementIndex] = {
-                  ...updatedElements[elementIndex],
-                  content: url
-              };
-              
-              currentPages[activePageIndex] = {
-                  ...currentPage,
-                  elements: updatedElements
-              };
-              
-              setBookletData({ ...bookletData, pages: currentPages });
-              return;
-          }
-      }
-      
-      // Otherwise add a new graphic element
-      const newElement: any = {
-          id: crypto.randomUUID(),
-          type: 'graphic',
-          content: url,
-          position: { x: 100, y: 100 },
-          size: { width: 150, height: 150 },
-          pageIndex: activePageIndex,
-          rotation: 0,
-          zIndex: 1, // Will be updated
-          style: {}, // No default text style
-          locked: false
-      };
-      
-      // Calculate zIndex
-      if (currentPage.elements.length > 0) {
-          const maxZ = Math.max(...currentPage.elements.map(el => el.zIndex || 0));
-          newElement.zIndex = maxZ + 1;
-      }
-      
-      currentPages[activePageIndex] = {
+    // Find the currently selected graphic element or create a new one if none selected
+    const currentPages = [...bookletData.pages];
+    const currentPage = currentPages[activePageIndex];
+
+    if (!currentPage) return;
+
+    // If a graphic element is selected, update it
+    if (selectedElementId) {
+      const elementIndex = currentPage.elements.findIndex(el => el.id === selectedElementId);
+      if (elementIndex >= 0 && currentPage.elements[elementIndex].type === 'graphic') {
+        const updatedElements = [...currentPage.elements];
+        updatedElements[elementIndex] = {
+          ...updatedElements[elementIndex],
+          content: url
+        };
+
+        currentPages[activePageIndex] = {
           ...currentPage,
-          elements: [...currentPage.elements, newElement]
-      };
-      
-      setBookletData({ ...bookletData, pages: currentPages });
-      setSelectedElementId(newElement.id);
+          elements: updatedElements
+        };
+
+        setBookletData({ ...bookletData, pages: currentPages });
+        return;
+      }
+    }
+
+    // Otherwise add a new graphic element
+    const newElement: any = {
+      id: crypto.randomUUID(),
+      type: 'graphic',
+      content: url,
+      position: { x: 100, y: 100 },
+      size: { width: 150, height: 150 },
+      pageIndex: activePageIndex,
+      rotation: 0,
+      zIndex: 1, // Will be updated
+      style: {}, // No default text style
+      locked: false
+    };
+
+    // Calculate zIndex
+    if (currentPage.elements.length > 0) {
+      const maxZ = Math.max(...currentPage.elements.map(el => el.zIndex || 0));
+      newElement.zIndex = maxZ + 1;
+    }
+
+    currentPages[activePageIndex] = {
+      ...currentPage,
+      elements: [...currentPage.elements, newElement]
+    };
+
+    setBookletData({ ...bookletData, pages: currentPages });
+    setSelectedElementId(newElement.id);
   };
 
   // Save template
@@ -260,21 +260,21 @@ export default function EditBookletTemplatePage() {
         // Update both templateData and the marker for compatibility
         templateData: bookletDataString,
         panels: {
-             ...currentResult.panels,
-             backCover: {
-                 ...currentResult.panels?.backCover,
-                 elements: [
-                     ...(currentResult.panels?.backCover?.elements || []).filter((el: any) => el.id !== 'BOOKLET_DATA_MARKER'),
-                     {
-                        id: 'BOOKLET_DATA_MARKER',
-                        type: 'text',
-                        label: 'Booklet Data',
-                        position: { x: 0, y: 0, width: 0, height: 0 },
-                        styles: { display: 'none' },
-                        content: bookletDataString
-                     }
-                 ]
-             }
+          ...currentResult.panels,
+          backCover: {
+            ...currentResult.panels?.backCover,
+            elements: [
+              ...(currentResult.panels?.backCover?.elements || []).filter((el: any) => el.id !== 'BOOKLET_DATA_MARKER'),
+              {
+                id: 'BOOKLET_DATA_MARKER',
+                type: 'text',
+                label: 'Booklet Data',
+                position: { x: 0, y: 0, width: 0, height: 0 },
+                styles: { display: 'none' },
+                content: bookletDataString
+              }
+            ]
+          }
         }
       };
 
@@ -283,7 +283,7 @@ export default function EditBookletTemplatePage() {
 
       if (response?.status === 200) {
         toast.success('Booklet template updated successfully!');
-        
+
         // Redirect back
         setTimeout(() => {
           router.push('/manage-templates?tab=booklet');
@@ -322,9 +322,9 @@ export default function EditBookletTemplatePage() {
             <ArrowLeft className="w-5 h-5" />
             <span>Back to Templates</span>
           </button>
-          
+
           <div className="flex items-center gap-3">
-             <button
+            <button
               onClick={saveTemplate}
               disabled={isSaving}
               className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 shadow-sm"
@@ -376,6 +376,9 @@ export default function EditBookletTemplatePage() {
           onPageSizeChange={(size) => setBookletData({ ...bookletData, pageSize: size })}
           onSave={saveTemplate}
           isSaving={isSaving}
+          isAdmin={true}
+          templateId={templateId}
+          templateType="booklet"
         />
       </div>
 

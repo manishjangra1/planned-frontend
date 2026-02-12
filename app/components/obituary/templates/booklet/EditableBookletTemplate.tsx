@@ -23,11 +23,11 @@ export const PAGE_SIZES = {
   }
 };
 
-export type ImageFrameType = 
-  | 'none' 
-  | 'square' 
-  | 'rounded' 
-  | 'oval' 
+export type ImageFrameType =
+  | 'none'
+  | 'square'
+  | 'rounded'
+  | 'oval'
   | 'circle'
   | 'roundedRectangle'  // Gentle, modern, warm
   | 'vignette'          // Soft fade edges, emotional tone
@@ -79,6 +79,7 @@ export interface BookletTemplateData {
   qrCodeUrl?: string;
   publicSlug?: string;
   type?: string;
+  sourceTemplateId?: string; // Track which admin template was applied
 }
 
 interface EditableBookletTemplateProps {
@@ -120,27 +121,27 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
     switch (frameShape) {
       case 'square':
         return { borderRadius: '0', clipPath: 'none' };
-      
+
       case 'rounded':
         return { borderRadius: '12px', clipPath: 'none' };
-      
+
       case 'oval':
         return { borderRadius: '50%', clipPath: 'none' };
-      
+
       case 'circle':
-        return { 
-          borderRadius: '50%', 
+        return {
+          borderRadius: '50%',
           clipPath: 'circle(50% at 50% 50%)',
           WebkitClipPath: 'circle(50% at 50% 50%)'
         };
-      
+
       case 'roundedRectangle':
         // Gentle, modern, warm - softer rounded corners
-        return { 
+        return {
           borderRadius: '24px',
           clipPath: 'none'
         };
-      
+
       case 'vignette':
         // Soft fade edges - using mask for soft edge effect
         return {
@@ -148,7 +149,7 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
           maskImage: 'radial-gradient(ellipse 80% 80% at center, black 40%, transparent 100%)',
           WebkitMaskImage: 'radial-gradient(ellipse 80% 80% at center, black 40%, transparent 100%)',
         };
-      
+
       case 'featheredEdge':
         // Peaceful and comforting - soft feathered edges
         return {
@@ -157,21 +158,21 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
           WebkitMaskImage: 'radial-gradient(ellipse 90% 90% at center, black 50%, transparent 100%)',
           boxShadow: 'inset 0 0 40px rgba(0, 0, 0, 0.1)'
         };
-      
+
       case 'cathedral':
         // Cathedral window - gothic arch shape
         return {
           clipPath: 'polygon(50% 0%, 80% 10%, 95% 30%, 100% 50%, 100% 100%, 0% 100%, 0% 50%, 5% 30%, 20% 10%)',
           WebkitClipPath: 'polygon(50% 0%, 80% 10%, 95% 30%, 100% 50%, 100% 100%, 0% 100%, 0% 50%, 5% 30%, 20% 10%)',
         };
-      
+
       case 'cross':
         // Cross-inspired frame - Christian symbolism
         return {
           clipPath: 'polygon(40% 0%, 60% 0%, 60% 35%, 100% 35%, 100% 65%, 60% 65%, 60% 100%, 40% 100%, 40% 65%, 0% 65%, 0% 35%, 40% 35%)',
           WebkitClipPath: 'polygon(40% 0%, 60% 0%, 60% 35%, 100% 35%, 100% 65%, 60% 65%, 60% 100%, 40% 100%, 40% 65%, 0% 65%, 0% 35%, 40% 35%)',
         };
-      
+
       case 'halo':
         // Halo light - glowing radial effect
         return {
@@ -179,14 +180,14 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
           boxShadow: '0 0 30px 10px rgba(255, 255, 255, 0.6), 0 0 60px 20px rgba(255, 223, 186, 0.4), inset 0 0 40px rgba(255, 255, 255, 0.3)',
           border: '2px solid rgba(255, 255, 255, 0.8)'
         };
-      
+
       case 'arched':
         // Church-window arch - traditional memorial style
         return {
           borderRadius: '50% 50% 8px 8px',
           clipPath: 'none'
         };
-      
+
       case 'none':
       default:
         return { borderRadius: '8px', clipPath: 'none' };
@@ -216,14 +217,14 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
   const handleMouseDown = (e: React.MouseEvent, elementId: string) => {
     const element = currentPage.elements.find(el => el.id === elementId);
     if (!element || element.locked || isEditing) return;
-    
+
     e.stopPropagation();
-    
+
     // Select element immediately on mouse down
     if (selectedElementId !== elementId) {
       onSelectElement(elementId);
     }
-    
+
     // Store initial mouse position and element position for threshold check
     setDragInitialMouse({ x: e.clientX, y: e.clientY });
     setDragStart({
@@ -232,7 +233,7 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
     });
     setDragHasMoved(false);
     setIsDragging(true);
-    
+
     document.body.style.cursor = 'grabbing';
   };
 
@@ -243,10 +244,10 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
     if (isDragging) {
       // Check for threshold (3 pixels)
       const dist = Math.sqrt(
-        Math.pow(e.clientX - dragInitialMouse.x, 2) + 
+        Math.pow(e.clientX - dragInitialMouse.x, 2) +
         Math.pow(e.clientY - dragInitialMouse.y, 2)
       );
-      
+
       if (!dragHasMoved && dist < 3) return;
       if (!dragHasMoved) setDragHasMoved(true);
 
@@ -299,13 +300,13 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
   // Start resizing
   const handleResizeStart = (e: React.MouseEvent, handle: string) => {
     if (!selectedElement || selectedElement.locked) return;
-    
+
     e.stopPropagation();
     e.preventDefault();
-    
+
     setIsResizing(true);
     setResizeHandle(handle);
-    
+
     setResizeStart({
       x: e.clientX,
       y: e.clientY,
@@ -314,7 +315,7 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
       startX: selectedElement.position.x,
       startY: selectedElement.position.y,
     });
-    
+
     document.body.style.cursor = `${handle}-resize`;
   };
 
@@ -501,16 +502,16 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
       transform: isSelected ? 'scale(1.001)' : 'scale(1)',
       // For images and graphics, only show selection outline, no default shadow/border/background
       boxShadow: (element.type === 'image' || element.type === 'graphic')
-        ? (isSelected 
-          ? '0 0 0 2px #3b82f6, 0 4px 12px rgba(59, 130, 246, 0.3)' 
+        ? (isSelected
+          ? '0 0 0 2px #3b82f6, 0 4px 12px rgba(59, 130, 246, 0.3)'
           : isHovered
-          ? '0 0 0 2px #93c5fd, 0 2px 8px rgba(147, 197, 253, 0.2)'
-          : 'none')
-        : (isSelected 
-          ? '0 0 0 2px #3b82f6, 0 4px 12px rgba(59, 130, 246, 0.3)' 
-          : isHovered 
-          ? '0 0 0 2px #93c5fd, 0 2px 8px rgba(147, 197, 253, 0.2)' 
-          : '0 1px 3px rgba(0, 0, 0, 0.1)'),
+            ? '0 0 0 2px #93c5fd, 0 2px 8px rgba(147, 197, 253, 0.2)'
+            : 'none')
+        : (isSelected
+          ? '0 0 0 2px #3b82f6, 0 4px 12px rgba(59, 130, 246, 0.3)'
+          : isHovered
+            ? '0 0 0 2px #93c5fd, 0 2px 8px rgba(147, 197, 253, 0.2)'
+            : '0 1px 3px rgba(0, 0, 0, 0.1)'),
       ...element.style,
       // For images and graphics, force transparent background and no border (must be AFTER element.style spread)
       ...(element.type === 'image' || element.type === 'graphic' ? {
@@ -590,35 +591,25 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
               ...getFrameStyles(element.frameShape),
             }}
           >
-           <img
-            src={element.content || 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="400" height="300"%3E%3Crect width="400" height="300" fill="%23f3f4f6"/%3E%3Ctext x="50%25" y="50%25" dominant-baseline="middle" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" fill="%239ca3af"%3ENo Image%3C/text%3E%3C/svg%3E'}
-            alt="Element"
-            style={{
-              width: '100%',
-              height: '100%',
-              objectFit: element.type === 'graphic' ? 'contain' : 'cover', // Contain for graphics to preserve transparency
-              pointerEvents: 'none',
-              userSelect: 'none',
-            }}
-            onError={(e) => {
-              (e.target as HTMLImageElement).src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="400" height="300"%3E%3Crect width="400" height="300" fill="%23f3f4f6"/%3E%3Ctext x="50%25" y="50%25" dominant-baseline="middle" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" fill="%239ca3af"%3ENo Image%3C/text%3E%3C/svg%3E';
-            }}
-            draggable={false}
-          />
+            <img
+              src={element.content || 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="400" height="300"%3E%3Crect width="400" height="300" fill="%23f3f4f6"/%3E%3Ctext x="50%25" y="50%25" dominant-baseline="middle" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" fill="%239ca3af"%3ENo Image%3C/text%3E%3C/svg%3E'}
+              alt="Element"
+              style={{
+                width: '100%',
+                height: '100%',
+                objectFit: element.type === 'graphic' ? 'contain' : 'cover', // Contain for graphics to preserve transparency
+                pointerEvents: 'none',
+                userSelect: 'none',
+              }}
+              onError={(e) => {
+                (e.target as HTMLImageElement).src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="400" height="300"%3E%3Crect width="400" height="300" fill="%23f3f4f6"/%3E%3Ctext x="50%25" y="50%25" dominant-baseline="middle" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" fill="%239ca3af"%3ENo Image%3C/text%3E%3C/svg%3E';
+              }}
+              draggable={false}
+            />
           </div>
         ) : element.type === 'qrcode' ? (
-          <div className="flex items-center justify-center w-full h-full bg-white p-2"
-            style={{
-               // Allow click to pass through to underlying div for selection
-               pointerEvents: 'none'
-            }}
-          >
-             <QRCode 
-              value={element.content || (data.publicSlug ? `${typeof window !== 'undefined' ? window.location.origin : ''}/memorial/${data.publicSlug}` : 'https://myliifemystory.com')} 
-              size={Math.min(element.size.width, element.size.height) - 10}
-              fgColor="#425586"
-              style={{ height: "auto", maxWidth: "100%", width: "100%" }}
-            />
+          <div className="flex items-center justify-center w-full h-full bg-white p-2">
+            <div className="text-xs text-gray-500 text-center pointer-events-none">QR Code<br />{element.content}</div>
           </div>
         ) : null}
 
@@ -728,7 +719,7 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
           width: `${pageSize.pixelWidth * zoom}px`,
           height: `${pageSize.pixelHeight * zoom}px`,
           transformOrigin: 'top center',
-          backgroundImage: showGrid 
+          backgroundImage: showGrid
             ? 'linear-gradient(rgba(0,0,0,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,0.05) 1px, transparent 1px)'
             : 'none',
           backgroundSize: showGrid ? `${10 * zoom}px ${10 * zoom}px` : 'auto',
@@ -774,7 +765,7 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
             currentPageIndex === 0
               ? 'bg-gray-300 text-gray-500 cursor-not-allowed opacity-50'
               : 'bg-white text-gray-800 hover:bg-blue-500 hover:text-white hover:scale-110 hover:shadow-2xl'
-          }`}
+            }`}
           title={currentPageIndex === 0 ? 'First page' : 'Previous page'}
         >
           <ChevronLeft className="w-6 h-6" />
@@ -793,7 +784,7 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
             currentPageIndex === data.pages.length - 1
               ? 'bg-gray-300 text-gray-500 cursor-not-allowed opacity-50'
               : 'bg-white text-gray-800 hover:bg-blue-500 hover:text-white hover:scale-110 hover:shadow-2xl'
-          }`}
+            }`}
           title={currentPageIndex === data.pages.length - 1 ? 'Last page' : 'Next page'}
         >
           <ChevronRight className="w-6 h-6" />

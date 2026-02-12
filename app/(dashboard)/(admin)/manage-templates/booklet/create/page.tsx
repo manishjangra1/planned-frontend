@@ -18,6 +18,7 @@ const CreateBookletTemplatePage = () => {
   const [templateName, setTemplateName] = useState('');
   const [templateDescription, setTemplateDescription] = useState('');
   const [isSaving, setIsSaving] = useState(false);
+  const [templateId, setTemplateId] = useState<string | null>(null);
 
   // Initialize with default template data
   const [bookletData, setBookletData] = useState<BookletTemplateData>({
@@ -49,6 +50,44 @@ const CreateBookletTemplatePage = () => {
     showPageNumbers: true,
   });
 
+  // Auto-create draft template on mount
+  React.useEffect(() => {
+    const initDraft = async () => {
+      try {
+        const draftPayload = {
+          name: 'Untitled Booklet Draft',
+          description: '',
+          category: 'design',
+          isActive: true, // It is active, but temporary
+          isTemporary: true, // Mark as draft
+          panels: { // Dummy panels to satisfy schema
+            backCover: { id: 'backCover', name: 'Back Cover', elements: [] },
+            orderOfService: { id: 'orderOfService', name: 'Order of Service', elements: [] },
+            frontCover: { id: 'frontCover', name: 'Front Cover', elements: [] },
+            obituary: { id: 'obituary', name: 'Obituary', elements: [] },
+            familyAcknowledgments: { id: 'familyAcknowledgments', name: 'Family Acknowledgments', elements: [] },
+            poemScripture: { id: 'poemScripture', name: 'Poem/Scripture', elements: [] },
+          },
+          // We can store initial booklet data here if needed, or just update later
+        };
+
+        const response = await appServiceInstance.createCustomTemplate(draftPayload);
+        if (response?.status === 201) {
+          const savedTemplate = response.data.data?.customTemplate || response.data.customTemplate;
+          if (savedTemplate) {
+            setTemplateId(savedTemplate._id || savedTemplate.id);
+            // Optionally set initial name if returned
+          }
+        }
+      } catch (error) {
+        console.error('Failed to create draft booklet template:', error);
+        toast.error('Failed to initialize template workspace');
+      }
+    };
+
+    initDraft();
+  }, []);
+
   // Save template
   const saveTemplate = async () => {
     if (!templateName.trim()) {
@@ -63,14 +102,15 @@ const CreateBookletTemplatePage = () => {
       // workaround: Store booklet data inside a special element in the dummy panels
       // because the backend strips unknown fields like 'templateData'
       const bookletDataString = JSON.stringify(bookletData);
-      
+
       const payload = {
         name: templateName,
         description: templateDescription,
         category: 'design', // Booklet templates are design templates
-        isActive: true, // removed type: 'booklet' as it likely gets stripped
+        isActive: true,
+        isTemporary: false, // Publish it
         previewImage: null,
-        
+
         // Add dummy data for required fields (trifold specific)
         colorScheme: {
           primary: '#000000',
@@ -84,9 +124,9 @@ const CreateBookletTemplatePage = () => {
           body: 'Inter',
         },
         panels: {
-          backCover: { 
-            id: 'backCover', 
-            name: 'Back Cover', 
+          backCover: {
+            id: 'backCover',
+            name: 'Back Cover',
             elements: [
               {
                 id: 'BOOKLET_DATA_MARKER', // Special ID to identify booklet pages
@@ -96,7 +136,7 @@ const CreateBookletTemplatePage = () => {
                 styles: { display: 'none' },
                 content: bookletDataString // Store the actual data here
               }
-            ] 
+            ]
           },
           orderOfService: { id: 'orderOfService', name: 'Order of Service', elements: [] },
           frontCover: { id: 'frontCover', name: 'Front Cover', elements: [] },
@@ -106,12 +146,17 @@ const CreateBookletTemplatePage = () => {
         },
       };
 
-      // Call API to create template
-      const response = await appServiceInstance.createCustomTemplate(payload);
+      // Call API to create or update template
+      let response;
+      if (templateId) {
+        response = await appServiceInstance.updateCustomTemplate(templateId, payload);
+      } else {
+        response = await appServiceInstance.createCustomTemplate(payload);
+      }
 
       if (response?.status === 200 || response?.status === 201) {
         toast.success('Booklet template created successfully!');
-        
+
         // Redirect back to manage templates
         setTimeout(() => {
           router.push('/manage-templates?tab=booklet');
@@ -298,6 +343,9 @@ const CreateBookletTemplatePage = () => {
           onAddElement={addElement}
           onAddGraphic={handleSelectGraphic}
           onPageSizeChange={handlePageSizeChange}
+          isAdmin={true}
+          templateId={templateId || undefined}
+          templateType="booklet"
         />
       </div>
 

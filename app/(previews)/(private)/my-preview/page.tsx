@@ -372,13 +372,6 @@ export default function EnhancedMemorialPage() {
       const contentResult = contentRes.status === 'fulfilled' ? contentRes.value : null;
       const obetuaryResult = obetuaryRes.status === 'fulfilled' ? obetuaryRes.value : null;
 
-
-      // console.log('Profile Response:', profileResult);
-      // console.log('Media Response:', mediaResult);
-      // console.log('Timeline Response:', timelineResult);
-      // console.log('Content Response:', contentResult);
-
-
       // Handle profile data
       let hasValidUserData = false;
       if (profileResult && profileResult.status === 200) {

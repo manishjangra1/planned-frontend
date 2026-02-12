@@ -19,35 +19,24 @@ const Page = () => {
 
     const getAllLeagcyUsers = async () => {
         setLoading(true);
-        try {
+        try{
             const response = await appServiceInstance.getAllLeagcyCreator();
-            console.log('API Response:', response);
-            if (response.status === 200) {
-                console.log("Legacy creators data:", response.data.data.legacyCreators);
+            if(response.status === 200) {
                 const users = response.data.data.legacyCreators;
-                console.log('Users array length:', users?.length);
-                if (users && users.length > 0) {
-                    console.log('First user structure:', users[0]);
-                    console.log('User ID fields in first user:', {
-                        _id: users[0]._id,
-                        id: users[0].id,
-                        hasValidId: !!(users[0]._id || users[0].id)
-                    });
-                }
                 setUsersData(users);
             } else {
                 console.error('API Error:', response);
             }
-        } catch (err) {
+        }catch(err){
             console.error('API Call Error:', err);
-        } finally {
+        }finally{
             setLoading(false);
         }
     }
 
     useEffect(() => {
         getAllLeagcyUsers();
-    }, [])
+    },[])
 
     // Calculate statistics
     const stats = {
@@ -80,28 +69,28 @@ const Page = () => {
                 {/* Compact Statistics Grid */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
                     {[
-                        {
-                            label: 'Total',
-                            value: stats.total,
-                            icon: Users,
+                        { 
+                            label: 'Total', 
+                            value: stats.total, 
+                            icon: Users, 
                             color: 'text-blue-200'
                         },
-                        {
-                            label: 'Active',
-                            value: stats.active,
-                            icon: UserCheck,
+                        { 
+                            label: 'Active', 
+                            value: stats.active, 
+                            icon: UserCheck, 
                             color: 'text-green-200'
                         },
-                        {
-                            label: 'Pending',
-                            value: stats.pending,
-                            icon: Calendar,
+                        { 
+                            label: 'Pending', 
+                            value: stats.pending, 
+                            icon: Calendar, 
                             color: 'text-yellow-200'
                         },
-                        {
-                            label: 'Memorials',
-                            value: stats.withObituaries,
-                            icon: BarChart3,
+                        { 
+                            label: 'Memorials', 
+                            value: stats.withObituaries, 
+                            icon: BarChart3, 
                             color: 'text-purple-200'
                         }
                     ].map((stat, index) => (
@@ -129,7 +118,7 @@ const Page = () => {
                             className="w-full pl-9 sm:pl-10 pr-3 sm:pr-4 py-2 sm:py-2.5 rounded-lg border border-gray-200 focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 focus:outline-none transition duration-300 text-sm sm:text-base"
                         />
                     </div>
-
+                    
                     <div className="flex gap-2 sm:gap-3 items-center w-full sm:w-auto">
                         <select
                             value={filterStatus}
@@ -152,9 +141,9 @@ const Page = () => {
             </div>
 
             {/* Legacy Listing Component */}
-            <LeagcyListing
-                userData={usersData}
-                loading={loading}
+            <LeagcyListing 
+                userData={usersData} 
+                loading={loading} 
                 searchTerm={debouncedSearchTerm}
                 filterStatus={filterStatus}
             />
@@ -172,7 +161,7 @@ const Page = () => {
                                 <p className="text-xs sm:text-sm text-gray-600">Key performance metrics</p>
                             </div>
                         </div>
-
+                        
                         <div className="grid grid-cols-3 gap-3 sm:gap-6">
                             <div className="text-center">
                                 <div className="text-lg sm:text-xl font-bold text-blue-600 mb-1">

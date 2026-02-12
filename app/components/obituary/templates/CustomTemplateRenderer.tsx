@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import Image from 'next/image';
 import { CustomTemplateData, TemplateElement } from '@/app/components/admin/TemplateBuilder/types';
 
@@ -191,12 +191,8 @@ const mapElementToContent = (element: TemplateElement, content: TrifoldContent, 
   }
 
   // Return original content if no match, but filter out placeholder patterns
-  // If content looks like a placeholder (e.g., "[Full Name]", "[Date]", etc.), return empty string
-  if (originalContent.match(/^\[.*\]$/)) {
-    return '';
-  }
-  // Also filter out common placeholder patterns
-  if (originalContent.match(/\[.*\]/)) {
+  // Only strip if the entire content is a placeholder like "[Full Name]" or "[Date of Birth]"
+  if (/^\[[\w\s]+\]$/.test(originalContent.trim())) {
     return '';
   }
   // If original content exists and doesn't look like a placeholder, use it
@@ -249,6 +245,11 @@ const mapElementToImagePath = (element: TemplateElement, panelKey: string): stri
  * Maps element to image URL from content
  */
 const mapElementToImageUrl = (element: TemplateElement, content: TrifoldContent, panelKey: string): string | null => {
+  // If element.content is a URL, it's a static graphic
+  if (element.content && (element.content.startsWith('/') || element.content.startsWith('http') || element.content.startsWith('data:'))) {
+    return element.content;
+  }
+
   const imagePath = mapElementToImagePath(element, panelKey);
 
   if (imagePath) {
@@ -284,7 +285,7 @@ const renderElement = (
     zIndex: elementStyles.transform ? 20 : 10,
   };
 
-    if (element.type === 'text') {
+  if (element.type === 'text') {
     const textContent = mapElementToContent(element, content, panelKey);
 
     // Don't render if content is empty or just placeholder
@@ -314,8 +315,8 @@ const renderElement = (
             boxShadow: elementStyles.boxShadow,
             width: '100%',
             height: '100%',
-            overflow: 'hidden',
-            whiteSpace: 'pre-wrap',
+            wordBreak: 'break-word',
+            overflowWrap: 'break-word',
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'center',
@@ -385,6 +386,35 @@ const renderElement = (
     );
   }
 
+  if (element.type === 'graphic') {
+    const imageUrl = mapElementToImageUrl(element, content, panelKey);
+    return (
+      <div
+        key={element.id}
+        style={elementStyle}
+      >
+        {imageUrl ? (
+          <div
+            className="w-full h-full relative"
+            style={{
+              borderRadius: elementStyles.borderRadius,
+              border: elementStyles.border,
+              backgroundColor: 'transparent',
+              overflow: 'hidden',
+            }}
+          >
+            <Image
+              src={imageUrl}
+              alt={element.label || 'Graphic'}
+              fill
+              className="object-contain"
+            />
+          </div>
+        ) : null}
+      </div>
+    );
+  }
+
   if (element.type === 'shape') {
     return (
       <div
@@ -398,6 +428,12 @@ const renderElement = (
           boxShadow: elementStyles.boxShadow,
           maskImage: elementStyles.maskImage,
           WebkitMaskImage: elementStyles.WebkitMaskImage,
+          maskSize: elementStyles.maskSize,
+          WebkitMaskSize: elementStyles.WebkitMaskSize,
+          maskRepeat: elementStyles.maskRepeat,
+          WebkitMaskRepeat: elementStyles.WebkitMaskRepeat,
+          maskPosition: elementStyles.maskPosition,
+          WebkitMaskPosition: elementStyles.WebkitMaskPosition,
         }}
       />
     );
@@ -442,10 +478,10 @@ const renderPanel = (
 
   const panelStyle: React.CSSProperties = {
     borderRight: normalizedPanel.styles?.border || (panelKey !== 'frontCover' && panelKey !== 'poemScripture' ? '1px solid rgba(0,0,0,0.1)' : 'none'),
-    padding: normalizedPanel.styles?.padding || '24px',
+    // padding: normalizedPanel.styles?.padding || '24px', // Removed to prevent double padding
     position: 'relative',
     height: '100%',
-    overflow: 'visible', // Changed from 'hidden' to 'visible'
+    overflow: 'visible',
   };
 
   if (normalizedPanel.styles?.background) {
@@ -503,24 +539,42 @@ const CustomTemplateRenderer: React.FC<CustomTemplateRendererProps> = ({
   const panelHeight = 850;
 
   return (
-    <div className="w-full relative" style={{ backgroundColor: finalColorScheme.background }}>
-      {/* Page 1: Outside panels (backCover, orderOfService, frontCover) */}
-      {showOutside && (
-        <div className="flex mx-auto" style={{ width: `${panelWidth * 3}px`, height: `${panelHeight}px`, minWidth: `${panelWidth * 3}px` }}>
-          {renderPanel('backCover', template.panels.backCover, { ...template, colorScheme: finalColorScheme }, content, 'Back Cover')}
-          {renderPanel('orderOfService', template.panels.orderOfService, { ...template, colorScheme: finalColorScheme }, content, 'Order of Service')}
-          {renderPanel('frontCover', template.panels.frontCover, { ...template, colorScheme: finalColorScheme }, content, 'Front Cover')}
-        </div>
-      )}
+    <div ref={containerRef} className="w-full relative overflow-visible" style={{ backgroundColor: finalColorScheme.background }}>
+      <div className="mx-auto overflow-visible" style={{
+        width: `${panelWidth * 3 * scale}px`,
+        height: `${panelHeight * scale * (showOutside && showInside ? 2.1 : 1.1)}px`,
+        transition: 'all 0.3s ease'
+      }}>
+        {/* Page 1: Outside panels (backCover, orderOfService, frontCover) */}
+        {showOutside && (
+          <div className="mb-10" style={{
+            width: `${panelWidth * 3}px`,
+            height: `${panelHeight}px`,
+            transform: `scale(${scale})`,
+            transformOrigin: 'top left',
+            display: 'flex'
+          }}>
+            {renderPanel('backCover', template.panels.backCover, { ...template, colorScheme: finalColorScheme }, content, 'Back Cover')}
+            {renderPanel('orderOfService', template.panels.orderOfService, { ...template, colorScheme: finalColorScheme }, content, 'Order of Service')}
+            {renderPanel('frontCover', template.panels.frontCover, { ...template, colorScheme: finalColorScheme }, content, 'Front Cover')}
+          </div>
+        )}
 
-      {/* Page 2: Inside panels (obituary, familyAcknowledgments, poemScripture) */}
-      {showInside && (
-        <div className="flex mx-auto" style={{ width: `${panelWidth * 3}px`, height: `${panelHeight}px`, minWidth: `${panelWidth * 3}px` }}>
-          {renderPanel('obituary', template.panels.obituary, { ...template, colorScheme: finalColorScheme }, content, 'Obituary')}
-          {renderPanel('familyAcknowledgments', template.panels.familyAcknowledgments, { ...template, colorScheme: finalColorScheme }, content, 'Family Acknowledgments')}
-          {renderPanel('poemScripture', template.panels.poemScripture, { ...template, colorScheme: finalColorScheme }, content, 'Poem/Scripture')}
-        </div>
-      )}
+        {/* Page 2: Inside panels (obituary, familyAcknowledgments, poemScripture) */}
+        {showInside && (
+          <div style={{
+            width: `${panelWidth * 3}px`,
+            height: `${panelHeight}px`,
+            transform: `scale(${scale})`,
+            transformOrigin: 'top left',
+            display: 'flex'
+          }}>
+            {renderPanel('obituary', template.panels.obituary, { ...template, colorScheme: finalColorScheme }, content, 'Obituary')}
+            {renderPanel('familyAcknowledgments', template.panels.familyAcknowledgments, { ...template, colorScheme: finalColorScheme }, content, 'Family Acknowledgments')}
+            {renderPanel('poemScripture', template.panels.poemScripture, { ...template, colorScheme: finalColorScheme }, content, 'Poem/Scripture')}
+          </div>
+        )}
+      </div>
     </div>
   );
 };

@@ -12,14 +12,6 @@ import { TrifoldLayoutProps } from './types';
 import { createThemedColors } from './utils';
 
 const ElegantLayout: React.FC<TrifoldLayoutProps> = ({ content, config, memorialUrl, showPage = 'both', backgroundColor }) => {
-  console.log('🟣 [ELEGANT LAYOUT] Rendering ElegantLayout with:', {
-    showPage,
-    configName: config?.name,
-    hasContent: !!content,
-    backgroundColor: backgroundColor,
-    configBackground: config?.colorScheme?.background
-  });
-  
   const showOutside = showPage === 'both' || showPage === 'outside';
   const showInside = showPage === 'both' || showPage === 'inside';
 

@@ -29,7 +29,6 @@ const Page = () => {
         setObituaries(response.data.data.obituaries || []);
       }
     } catch (error: any) {
-      console.log(error?.message || 'Something went wrong!');
     } finally {
       setLoading(false);
     }

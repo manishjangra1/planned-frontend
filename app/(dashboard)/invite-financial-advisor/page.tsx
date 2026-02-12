@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import dayjs from 'dayjs';
+import dayjs from 'dayjs';
 import { z } from 'zod';
 import Button from '@/app/components/ui/Button';
 import InputWithLabel from '@/app/components/ui/InputWithLabel';
@@ -134,12 +135,11 @@ const InviteFinancialAdvisorPage = () => {
         datetime: selected.toISOString(),
       }));
 
-      if (errors.datetime) {
-        setErrors((prev) => ({
-          ...prev,
-          datetime: '',
-        }));
-      }
+    if (errors.datetime) {
+      setErrors((prev) => ({
+        ...prev,
+        datetime: '',
+      }));
     }
   };
 
@@ -159,6 +159,8 @@ const InviteFinancialAdvisorPage = () => {
     if (advisor.datetime) {
       const selectedDate = dayjs(advisor.datetime);
       const now = dayjs();
+      const selectedDate = dayjs(advisor.datetime);
+      const now = dayjs();
 
       if (selectedDate.isBefore(now)) {
         setErrors((prev) => ({
@@ -171,7 +173,6 @@ const InviteFinancialAdvisorPage = () => {
 
     const result = financialAdvisorSchema.safeParse(advisor);
     if (!result.success) {
-      console.log('Validation errors:', result.error.format());
       setErrors((prev: any) => ({
         ...prev,
         datetime: result?.error?.format()?.datetime?._errors?.[0] || 'Invalid datetime',
@@ -591,6 +592,9 @@ const InviteFinancialAdvisorPage = () => {
               <label htmlFor="datetime" className="block text-sm font-medium text-gray-700 mb-2">
                 Scheduled Date & Time *
               </label>
+              <input
+                type="datetime-local"
+                value={advisor.datetime ? dayjs(advisor.datetime).format('YYYY-MM-DDTHH:mm') : ''}
               <input
                 type="datetime-local"
                 value={advisor.datetime ? dayjs(advisor.datetime).format('YYYY-MM-DDTHH:mm') : ''}

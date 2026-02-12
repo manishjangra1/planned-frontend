@@ -284,7 +284,7 @@ const templateReducer = (state: TemplateBuilderState, action: TemplateAction): T
 
     case 'MOVE_ELEMENT': {
       const { sourcePanelId, targetPanelId, element } = action.payload;
-      
+
       const newTemplate = {
         ...state.template,
         panels: {
@@ -302,7 +302,7 @@ const templateReducer = (state: TemplateBuilderState, action: TemplateAction): T
 
       // Preserve element selection and update active panel if element was selected
       const shouldUpdatePanel = state.selectedElement === element.id;
-      
+
       return {
         ...state,
         template: newTemplate,
@@ -615,10 +615,10 @@ export const TemplateBuilderProvider: React.FC<{ children: React.ReactNode; init
     saveTemplate: useCallback(async () => {
       try {
         const appServiceInstance = (await import('@/app/services/AppServices')).default;
-        
+
         // Prepare template data - remove fields that shouldn't be sent to API
         const { id, _id, createdAt, updatedAt, ...templateData } = state.template;
-        
+
         const templateToSave = {
           name: templateData.name || '',
           description: templateData.description || '',
@@ -644,52 +644,45 @@ export const TemplateBuilderProvider: React.FC<{ children: React.ReactNode; init
           },
           previewImage: templateData.previewImage || null,
           isActive: templateData.isActive !== undefined ? templateData.isActive : true,
+          // If we are saving (user initiated), we should publish if it was temporary
+          isTemporary: false
         };
 
         let response;
         const templateId = state.template.id || state.template._id;
         if (templateId) {
           // Update existing custom template using dedicated API
-          console.log('🔄 Updating custom template:', templateId);
           response = await appServiceInstance.updateCustomTemplate(templateId, templateToSave);
         } else {
           // Create new custom template using dedicated API
-          console.log('➕ Creating new custom template');
           response = await appServiceInstance.createCustomTemplate(templateToSave);
         }
 
         // Log response for debugging
-        console.log('📦 API Response:', {
-          status: response?.status,
-          statusText: response?.statusText,
-          data: response?.data,
-        });
-
         if (response?.status === 200 || response?.status === 201) {
           // Handle different response structures for custom templates API
           const savedTemplate = response?.data?.data?.customTemplate || response?.data?.customTemplate || response?.data?.template || response?.data;
-          
+
           if (savedTemplate) {
             // Update state with saved template ID
             const savedId = savedTemplate._id || savedTemplate.id;
-            const updatedTemplate = { 
-              ...templateToSave, 
+            const updatedTemplate = {
+              ...templateToSave,
               id: savedId,
               _id: savedTemplate._id,
               createdAt: savedTemplate.createdAt || new Date().toISOString(),
               updatedAt: savedTemplate.updatedAt || new Date().toISOString(),
             };
             dispatch({ type: 'LOAD_TEMPLATE', payload: updatedTemplate });
-            console.log('✅ Custom template saved successfully with ID:', savedId);
           } else {
             console.warn('⚠️ Template saved but no template data in response');
           }
         } else {
           // Better error message with response details
-          const errorMessage = response?.data?.message || 
-                              response?.data?.error?.message || 
-                              response?.statusText || 
-                              'Failed to save template';
+          const errorMessage = response?.data?.message ||
+            response?.data?.error?.message ||
+            response?.statusText ||
+            'Failed to save template';
           console.error('❌ Save failed:', {
             status: response?.status,
             message: errorMessage,
@@ -700,10 +693,10 @@ export const TemplateBuilderProvider: React.FC<{ children: React.ReactNode; init
       } catch (e: any) {
         console.error('❌ Failed to save template:', e);
         // Provide more detailed error message
-        const errorMessage = e?.response?.data?.message || 
-                            e?.response?.data?.error?.message || 
-                            e?.message || 
-                            'Failed to save template. Please check your connection and try again.';
+        const errorMessage = e?.response?.data?.message ||
+          e?.response?.data?.error?.message ||
+          e?.message ||
+          'Failed to save template. Please check your connection and try again.';
         throw new Error(errorMessage);
       }
     }, [state.template, dispatch]),

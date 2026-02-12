@@ -41,7 +41,7 @@ const PaymentSuccessPage: React.FC = () => {
     if (data) {
       // Immediately update localStorage with the fresh data
       const updateSuccess = updateUserDataInLocalStorage(data);
-      
+
       if (updateSuccess) {
         // Use the fresh data for display
         setDisplayData(data);
@@ -84,7 +84,7 @@ const PaymentSuccessPage: React.FC = () => {
 
   // Use displayData if available, otherwise fall back to data
   const currentData = displayData || data;
-  
+
   if (!currentData) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
@@ -92,7 +92,7 @@ const PaymentSuccessPage: React.FC = () => {
       </div>
     );
   }
-  
+
   const { activePlan, purchaseHistory } = currentData;
   const purchase = purchaseHistory?.[purchaseHistory.length - 1];
 

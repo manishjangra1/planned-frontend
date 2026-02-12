@@ -464,7 +464,6 @@ const FinancialAdvisorsPage = () => {
 
     const result = legacyAdvisorSchema.safeParse(legacyAdvisor);
     if (!result.success) {
-      console.log('Validation errors:', result.error.format());
       const errors = result.error.format();
       setInviteErrors((prev: any) => ({
         ...prev,
@@ -795,10 +794,10 @@ const FinancialAdvisorsPage = () => {
                       <td className="py-4 px-4">
                         <div className="flex items-center gap-3">
                           <div className={`relative w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 shadow-sm ${advisor.status === 'accepted'
-                              ? 'bg-gradient-to-br from-[#425586] to-[#4A90E2]'
-                              : advisor.status === 'pending'
-                                ? 'bg-gradient-to-br from-amber-400 to-yellow-500'
-                                : 'bg-gradient-to-br from-gray-400 to-gray-500'
+                            ? 'bg-gradient-to-br from-[#425586] to-[#4A90E2]'
+                            : advisor.status === 'pending'
+                              ? 'bg-gradient-to-br from-amber-400 to-yellow-500'
+                              : 'bg-gradient-to-br from-gray-400 to-gray-500'
                             }`}>
                             {advisor.status === 'accepted' ? (
                               <UserCheck className="w-5 h-5 text-white" />

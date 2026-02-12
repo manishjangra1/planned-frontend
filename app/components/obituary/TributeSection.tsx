@@ -137,7 +137,7 @@ function TributeSection({ obituaryId, currentUser, showModal, setShowModal }) {
             >
               {/* Modal Header */}
               <div className="flex justify-between items-center mb-4">
-                <h3 className="text-xl font-semibold text-gray-900">
+                <h3 className="text-xl font-semibold text-black">
                   Leave a Tribute
                 </h3>
                 <button
@@ -153,7 +153,7 @@ function TributeSection({ obituaryId, currentUser, showModal, setShowModal }) {
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 placeholder="Write your message..."
-                className="w-full border border-gray-200 rounded-xl px-3 py-2 min-h-[100px] focus:outline-none focus:ring-2 focus:ring-[#425586]"
+                className="w-full border border-gray-200 rounded-xl px-3 py-2 min-h-[100px] focus:outline-none focus:ring-2 focus:ring-[#425586] text-black"
               />
 
               {/* Actions */}

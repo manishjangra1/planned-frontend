@@ -64,17 +64,17 @@ const mapMediaWithText = (
     return mediaIds.map((media: MediaItem) => {
         // Find the corresponding media entry in slideshowMetaData.media
         const mediaMeta = slideshowMetaData.media?.find((m: any) => {
-            const mediaIdValue = typeof m.mediaId === 'object' 
+            const mediaIdValue = typeof m.mediaId === 'object'
                 ? (m.mediaId?._id || m.mediaId?.$oid || m.mediaId)
                 : m.mediaId
-            const mediaId = typeof mediaIdValue === 'object' 
-                ? mediaIdValue?.toString() 
+            const mediaId = typeof mediaIdValue === 'object'
+                ? mediaIdValue?.toString()
                 : mediaIdValue?.toString()
             const currentMediaId = media._id?.toString()
-            
+
             return mediaId === currentMediaId
         })
-        
+
         return {
             ...media,
             slideText: mediaMeta?.text || media.slideText || '',
@@ -121,72 +121,72 @@ const animationVariants: Record<string, any> = {
 }
 
 // Frame types matching booklet
-type ImageFrameType = 
-  | 'none' 
-  | 'square' 
-  | 'rounded' 
-  | 'oval' 
-  | 'circle'
-  | 'roundedRectangle'
-  | 'vignette'
-  | 'featheredEdge'
-  | 'cathedral'
-  | 'cross'
-  | 'halo'
-  | 'arched';
+type ImageFrameType =
+    | 'none'
+    | 'square'
+    | 'rounded'
+    | 'oval'
+    | 'circle'
+    | 'roundedRectangle'
+    | 'vignette'
+    | 'featheredEdge'
+    | 'cathedral'
+    | 'cross'
+    | 'halo'
+    | 'arched';
 
 // Helper to get frame styles
 const getFrameStyles = (frameShape?: string): React.CSSProperties => {
-  switch (frameShape) {
-    case 'square':
-      return { borderRadius: '0', clipPath: 'none' };
-    case 'rounded':
-      return { borderRadius: '12px', clipPath: 'none' };
-    case 'oval':
-      return { borderRadius: '50%', clipPath: 'none' };
-    case 'circle':
-      return { 
-        borderRadius: '50%', 
-        clipPath: 'circle(50% at 50% 50%)',
-        WebkitClipPath: 'circle(50% at 50% 50%)'
-      };
-    case 'roundedRectangle':
-      return { borderRadius: '24px', clipPath: 'none' };
-    case 'vignette':
-      return {
-        borderRadius: '8px',
-        maskImage: 'radial-gradient(ellipse 80% 80% at center, black 40%, transparent 100%)',
-        WebkitMaskImage: 'radial-gradient(ellipse 80% 80% at center, black 40%, transparent 100%)',
-      };
-    case 'featheredEdge':
-      return {
-        borderRadius: '16px',
-        maskImage: 'radial-gradient(ellipse 90% 90% at center, black 50%, transparent 100%)',
-        WebkitMaskImage: 'radial-gradient(ellipse 90% 90% at center, black 50%, transparent 100%)',
-        boxShadow: 'inset 0 0 40px rgba(0, 0, 0, 0.1)'
-      };
-    case 'cathedral':
-      return {
-        clipPath: 'polygon(50% 0%, 80% 10%, 95% 30%, 100% 50%, 100% 100%, 0% 100%, 0% 50%, 5% 30%, 20% 10%)',
-        WebkitClipPath: 'polygon(50% 0%, 80% 10%, 95% 30%, 100% 50%, 100% 100%, 0% 100%, 0% 50%, 5% 30%, 20% 10%)',
-      };
-    case 'cross':
-      return {
-        clipPath: 'polygon(40% 0%, 60% 0%, 60% 35%, 100% 35%, 100% 65%, 60% 65%, 60% 100%, 40% 100%, 40% 65%, 0% 65%, 0% 35%, 40% 35%)',
-        WebkitClipPath: 'polygon(40% 0%, 60% 0%, 60% 35%, 100% 35%, 100% 65%, 60% 65%, 60% 100%, 40% 100%, 40% 65%, 0% 65%, 0% 35%, 40% 35%)',
-      };
-    case 'halo':
-      return {
-        borderRadius: '50%',
-        boxShadow: '0 0 30px 10px rgba(255, 255, 255, 0.6), 0 0 60px 20px rgba(255, 223, 186, 0.4), inset 0 0 40px rgba(255, 255, 255, 0.3)',
-        border: '2px solid rgba(255, 255, 255, 0.8)'
-      };
-    case 'arched':
-      return { borderRadius: '50% 50% 8px 8px', clipPath: 'none' };
-    case 'none':
-    default:
-      return { borderRadius: '0', clipPath: 'none' };
-  }
+    switch (frameShape) {
+        case 'square':
+            return { borderRadius: '0', clipPath: 'none' };
+        case 'rounded':
+            return { borderRadius: '12px', clipPath: 'none' };
+        case 'oval':
+            return { borderRadius: '50%', clipPath: 'none' };
+        case 'circle':
+            return {
+                borderRadius: '50%',
+                clipPath: 'circle(50% at 50% 50%)',
+                WebkitClipPath: 'circle(50% at 50% 50%)'
+            };
+        case 'roundedRectangle':
+            return { borderRadius: '24px', clipPath: 'none' };
+        case 'vignette':
+            return {
+                borderRadius: '8px',
+                maskImage: 'radial-gradient(ellipse 80% 80% at center, black 40%, transparent 100%)',
+                WebkitMaskImage: 'radial-gradient(ellipse 80% 80% at center, black 40%, transparent 100%)',
+            };
+        case 'featheredEdge':
+            return {
+                borderRadius: '16px',
+                maskImage: 'radial-gradient(ellipse 90% 90% at center, black 50%, transparent 100%)',
+                WebkitMaskImage: 'radial-gradient(ellipse 90% 90% at center, black 50%, transparent 100%)',
+                boxShadow: 'inset 0 0 40px rgba(0, 0, 0, 0.1)'
+            };
+        case 'cathedral':
+            return {
+                clipPath: 'polygon(50% 0%, 80% 10%, 95% 30%, 100% 50%, 100% 100%, 0% 100%, 0% 50%, 5% 30%, 20% 10%)',
+                WebkitClipPath: 'polygon(50% 0%, 80% 10%, 95% 30%, 100% 50%, 100% 100%, 0% 100%, 0% 50%, 5% 30%, 20% 10%)',
+            };
+        case 'cross':
+            return {
+                clipPath: 'polygon(40% 0%, 60% 0%, 60% 35%, 100% 35%, 100% 65%, 60% 65%, 60% 100%, 40% 100%, 40% 65%, 0% 65%, 0% 35%, 40% 35%)',
+                WebkitClipPath: 'polygon(40% 0%, 60% 0%, 60% 35%, 100% 35%, 100% 65%, 60% 65%, 60% 100%, 40% 100%, 40% 65%, 0% 65%, 0% 35%, 40% 35%)',
+            };
+        case 'halo':
+            return {
+                borderRadius: '50%',
+                boxShadow: '0 0 30px 10px rgba(255, 255, 255, 0.6), 0 0 60px 20px rgba(255, 223, 186, 0.4), inset 0 0 40px rgba(255, 255, 255, 0.3)',
+                border: '2px solid rgba(255, 255, 255, 0.8)'
+            };
+        case 'arched':
+            return { borderRadius: '50% 50% 8px 8px', clipPath: 'none' };
+        case 'none':
+        default:
+            return { borderRadius: '0', clipPath: 'none' };
+    }
 };
 
 const ImageWithTextAutoSize: React.FC<{ slide: MediaItem; textBackgroundColor?: string }> = ({ slide, textBackgroundColor = '#0d1324' }) => {
@@ -200,30 +200,30 @@ const ImageWithTextAutoSize: React.FC<{ slide: MediaItem; textBackgroundColor?: 
     const settings = {
         zoom: savedSettings?.zoom ?? 1,
         rotation: savedSettings?.rotation ?? 0,
-        pan: { 
-            x: savedSettings?.pan?.x ?? 0, 
-            y: savedSettings?.pan?.y ?? 0 
+        pan: {
+            x: savedSettings?.pan?.x ?? 0,
+            y: savedSettings?.pan?.y ?? 0
         }
     };
 
     useEffect(() => {
         const adjustFontSize = () => {
             if (!textRef.current || !containerRef.current) return;
-            
+
             const container = containerRef.current;
             const textElement = textRef.current;
-            
+
             // Reset to base size
             textElement.style.fontSize = '';
-            
+
             // Get container dimensions
             const containerHeight = container.clientHeight;
             const containerWidth = container.clientWidth;
-            
+
             // Start with a reasonable font size
             let fontSize = Math.min(containerWidth * 0.1, containerHeight * 0.5);
             textElement.style.fontSize = `${fontSize}px`;
-            
+
             // Check if text fits, if not, reduce font size
             while (textElement.scrollHeight > containerHeight && fontSize > 14) {
                 fontSize -= 1;
@@ -238,8 +238,8 @@ const ImageWithTextAutoSize: React.FC<{ slide: MediaItem; textBackgroundColor?: 
 
     return (
         <div className="relative w-full h-full flex min-h-0 rounded-2xl overflow-hidden bg-black">
-             {/* Read-Only Graphics Overlay */}
-             {graphics?.map((g: any) => (
+            {/* Read-Only Graphics Overlay */}
+            {graphics?.map((g: any) => (
                 <div
                     key={g.id}
                     style={{
@@ -250,13 +250,13 @@ const ImageWithTextAutoSize: React.FC<{ slide: MediaItem; textBackgroundColor?: 
                         height: `${g.height}px`,
                         transform: `translate(-50%, -50%) rotate(${g.rotation || 0}deg)`,
                         zIndex: 20,
-                        pointerEvents: 'none' 
+                        pointerEvents: 'none'
                     }}
                 >
-                    <img 
-                        src={g.url} 
-                        alt="Graphic" 
-                        className="w-full h-full object-contain" 
+                    <img
+                        src={g.url}
+                        alt="Graphic"
+                        className="w-full h-full object-contain"
                     />
                 </div>
             ))}
@@ -269,7 +269,7 @@ const ImageWithTextAutoSize: React.FC<{ slide: MediaItem; textBackgroundColor?: 
                         width: frameShape !== 'none' ? '90%' : '100%',
                         height: frameShape !== 'none' ? '90%' : '100%',
                         aspectRatio: ['circle', 'square', 'halo'].includes(frameShape) ? '1/1' : 'auto',
-                    }} 
+                    }}
                 >
                     <img
                         src={slide.downloadUrl || "/placeholder.svg"}
@@ -317,6 +317,81 @@ const ImageWithTextAutoSize: React.FC<{ slide: MediaItem; textBackgroundColor?: 
                     </p>
                 </div>
             </div>
+        </div>
+    );
+};
+
+const ImageOnlySlide: React.FC<{ slide: MediaItem }> = ({ slide }) => {
+    // Get settings safely
+    const frameShape = slide.frameShape || 'none';
+    const graphics = slide.graphics || [];
+    const savedSettings = slide.imageSettings;
+    const settings = {
+        zoom: savedSettings?.zoom ?? 1,
+        rotation: savedSettings?.rotation ?? 0,
+        pan: {
+            x: savedSettings?.pan?.x ?? 0,
+            y: savedSettings?.pan?.y ?? 0
+        }
+    };
+
+    return (
+        <div className="relative w-full h-full flex items-center justify-center rounded-2xl overflow-hidden bg-black">
+            {/* Read-Only Graphics Overlay */}
+            {graphics?.map((g: any) => (
+                <div
+                    key={g.id}
+                    style={{
+                        position: 'absolute',
+                        top: `${g.y}%`,
+                        left: `${g.x}%`,
+                        width: `${g.width}px`,
+                        height: `${g.height}px`,
+                        transform: `translate(-50%, -50%) rotate(${g.rotation || 0}deg)`,
+                        zIndex: 20,
+                        pointerEvents: 'none'
+                    }}
+                >
+                    <img
+                        src={g.url}
+                        alt="Graphic"
+                        className="w-full h-full object-contain"
+                    />
+                </div>
+            ))}
+
+            <div
+                className="relative w-full h-full transition-all duration-300 flex items-center justify-center overflow-hidden"
+                style={{
+                    ...getFrameStyles(frameShape),
+                    width: frameShape !== 'none' ? '90%' : '100%',
+                    height: frameShape !== 'none' ? '90%' : '100%',
+                    aspectRatio: ['circle', 'square', 'halo'].includes(frameShape) ? '1/1' : 'auto',
+                }}
+            >
+                <img
+                    src={slide.downloadUrl || "/placeholder.svg"}
+                    alt={slide.title || "Slide"}
+                    className=""
+                    crossOrigin="anonymous"
+                    referrerPolicy="no-referrer"
+                    draggable={false}
+                    style={{
+                        position: 'absolute',
+                        top: '50%',
+                        left: '50%',
+                        minWidth: '100%',
+                        minHeight: '100%',
+                        width: 'auto',
+                        height: 'auto',
+                        maxWidth: 'none',
+                        maxHeight: 'none',
+                        transform: `translate(calc(-50% + ${settings.pan.x}px), calc(-50% + ${settings.pan.y}px)) scale(${settings.zoom}) rotate(${settings.rotation}deg)`,
+                        objectFit: 'contain'
+                    }}
+                />
+            </div>
+            <div className="absolute inset-0 bg-gradient-to-tr from-black/20 via-transparent to-black/10 pointer-events-none" />
         </div>
     );
 };
@@ -500,11 +575,7 @@ const PreviewSlideshowModal: React.FC<PreviewSlideshowModalProps> = ({
                 return slide.slideText ? (
                     <ImageWithTextAutoSize slide={slide} textBackgroundColor={slideshowData.slideShowMetaData.textBackgroundColor} />
                 ) : (
-                    <img
-                        src={slide.downloadUrl || "/placeholder.svg"}
-                        alt={slide.title || "Slide"}
-                        className="w-full h-full object-contain"
-                    />
+                    <ImageOnlySlide slide={slide} />
                 )
             case "video":
                 return (

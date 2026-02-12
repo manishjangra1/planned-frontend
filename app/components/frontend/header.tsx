@@ -52,7 +52,7 @@ const Nav = ({ profileData, loading, login = true }: { profileData?: any, loadin
               {!userInfo ? (
                 <>
                   <Link href="/login" className='cursor-pointer'>
-                    <button className="w-full cursor-pointer text-left font-custom-sans text-[15px] bg-[#425586] border border-[#425586] text-white p-[8px_30px] rounded-[30px] h-[40px] min-w-[100px] flex items-center">Log in</button>
+                    <button className="w-full cursor-pointer text-left font-custom-sans text-[15px] bg-custom-primary border border-[#425586] text-white p-[8px_30px] rounded-[30px] h-[40px] min-w-[100px] flex items-center">Log in</button>
                   </Link>
                   <Link href="/signup" className='cursor-pointer'>
                     <button className={`${isScrolled ? "text-[#000] border-[#000]" : "text-[#fff] border-[#fff]"} w-full border cursor-pointer text-left my-4 font-custom-sans text-[15px] rounded-[30px] h-[40px] min-w-[100px] flex items-center p-[8px_30px]`}>Sign Up</button>

@@ -1,12 +1,12 @@
 'use client';
 
 import React, { useState } from 'react';
-import { 
-  ChevronLeft, 
-  Save, 
-  Eye, 
-  Type, 
-  Palette, 
+import {
+  ChevronLeft,
+  Save,
+  Eye,
+  Type,
+  Palette,
   Image as ImageIcon,
   Minus,
   Plus,
@@ -24,7 +24,9 @@ import {
   Layers,
   Columns,
   Sparkles,
-  Sticker
+  Sticker,
+  Upload,
+  Trash2
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { TemplateBuilderProvider, useTemplateBuilder } from './TemplateBuilderContext';
@@ -33,15 +35,16 @@ import CanvasPanel from './panels/CanvasPanel';
 import PredefinedFieldsPanel from './panels/PredefinedFieldsPanel';
 import TrifoldEditorMode from './panels/TrifoldEditorMode';
 import { toast } from 'sonner';
+import appServiceInstance from '@/app/services/AppServices';
 
-const ColorPicker = ({ 
-  value, 
-  onChange, 
+const ColorPicker = ({
+  value,
+  onChange,
   label,
-  showTransparent = false 
-}: { 
-  value: string, 
-  onChange: (color: string) => void, 
+  showTransparent = false
+}: {
+  value: string,
+  onChange: (color: string) => void,
   label: string,
   showTransparent?: boolean
 }) => {
@@ -73,34 +76,34 @@ const ColorPicker = ({
               <div className="w-full h-full" style={{ backgroundColor: value }} />
             )}
           </button>
-          
+
           {showPicker && (
             <>
-              <div 
-                className="fixed inset-0 z-[60]" 
+              <div
+                className="fixed inset-0 z-[60]"
                 onMouseDown={(e) => {
                   e.stopPropagation();
                   setShowPicker(false);
-                }} 
+                }}
               />
-              <div 
+              <div
                 className="absolute top-full left-0 mt-2 p-4 bg-white border border-[#E5E7EB] rounded-xl shadow-2xl z-[70] min-w-[240px] animate-in fade-in zoom-in duration-200"
                 onMouseDown={(e) => e.stopPropagation()}
               >
                 <div className="flex items-center justify-between mb-3 pb-2 border-b border-gray-100">
                   <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Presets</span>
-                  <button 
+                  <button
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
                       setShowPicker(false);
-                    }} 
+                    }}
                     className="text-gray-400 hover:text-gray-600"
                   >
                     <X className="w-3 h-3" />
                   </button>
                 </div>
-                
+
                 <div className="grid grid-cols-5 gap-2 mb-4">
                   {presets.map(p => (
                     <button
@@ -173,10 +176,144 @@ const ColorPicker = ({
 const TemplateBuilderContent: React.FC = () => {
   const router = useRouter();
   const { state, actions } = useTemplateBuilder();
+  // Get templateId from state, as it might update after save
+  const templateId = state.template.id || state.template._id;
+  const templateType = 'trifold';
+
   const [activeSection, setActiveSection] = useState<string>('general');
   const [hoveredCategory, setHoveredCategory] = useState<string | null>(null);
   const [expandedCategory, setExpandedCategory] = useState<string | null>(null);
   const [isFullScreen, setIsFullScreen] = useState(false);
+  const fileInputRef = React.useRef<HTMLInputElement>(null);
+  const [graphicsList, setGraphicsList] = useState<any[]>([]);
+  const [isLoadingGraphics, setIsLoadingGraphics] = useState(false);
+  const [isUploadingGraphic, setIsUploadingGraphic] = useState(false);
+
+  const fetchGraphics = async () => {
+    setIsLoadingGraphics(true);
+    try {
+      // Fetch ALL graphics, not filtered by template
+      const response = await appServiceInstance.getAllTemplateGraphics({
+        templateType
+      });
+      if (response?.status === 200 && response.data?.data?.graphics) {
+        setGraphicsList(response.data.data.graphics.map((g: any) => ({
+          id: g._id,
+          name: g.name,
+          path: g.url,
+          category: g.category
+        })));
+      }
+    } catch (error) {
+      console.error("Error fetching graphics:", error);
+      toast.error("Failed to load graphics");
+    } finally {
+      setIsLoadingGraphics(false);
+    }
+  };
+
+  // Auto-create draft template on mount if new
+  React.useEffect(() => {
+    const initDraft = async () => {
+      // Only if we don't have an ID yet (meaning new template)
+      if (!templateId) {
+        try {
+          const draftData = {
+            name: 'Untitled Draft',
+            category: 'design',
+            isTemporary: true, // Mark as draft
+            panels: state.template.panels, // Use default empty panels
+            colorScheme: state.template.colorScheme,
+            fonts: state.template.fonts
+          };
+
+          const response = await appServiceInstance.createCustomTemplate(draftData);
+          if (response?.status === 201) {
+            const savedTemplate = response.data.data?.customTemplate || response.data.customTemplate;
+            if (savedTemplate) {
+              // Update context with the new draft template
+              actions.loadTemplate(savedTemplate);
+            }
+          }
+        } catch (error) {
+          console.error('Failed to create draft template:', error);
+        }
+      }
+    };
+
+    initDraft();
+  }, []); // Run once on mount
+
+  React.useEffect(() => {
+    if (templateId) {
+      fetchGraphics();
+    }
+  }, [templateId, templateType]);
+
+  const handleGraphicUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      toast.error('Please upload an image file');
+      return;
+    }
+
+    if (!templateId) {
+      toast.error('Initializing workspace...');
+      return;
+    }
+
+    setIsUploadingGraphic(true);
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('name', file.name.split('.')[0]);
+    formData.append('templateId', templateId);
+    formData.append('templateType', templateType);
+
+    try {
+      const response = await appServiceInstance.uploadTemplateGraphic(formData);
+      if (response?.status === 201 && response.data?.data?.graphic) {
+        const newGraphic = response.data.data.graphic;
+        setGraphicsList(prev => [
+          {
+            id: newGraphic._id,
+            name: newGraphic.name,
+            path: newGraphic.url,
+            category: newGraphic.category
+          },
+          ...prev
+        ]);
+        toast.success('Graphic uploaded successfully!');
+      } else {
+        toast.error(response?.data?.message || "Failed to upload graphic");
+      }
+    } catch (error) {
+      console.error("Error uploading graphic:", error);
+      toast.error("An error occurred during upload");
+    } finally {
+      setIsUploadingGraphic(false);
+      e.target.value = '';
+    }
+  };
+
+  const handleDeleteGraphic = async (id: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!window.confirm("Are you sure you want to delete this graphic?")) return;
+
+    try {
+      const response = await appServiceInstance.deleteTemplateGraphic(id);
+      if (response?.status === 200) {
+        setGraphicsList(prev => prev.filter(g => g.id !== id));
+        toast.success("Graphic deleted successfully");
+      } else {
+        toast.error(response?.data?.message || "Failed to delete graphic");
+      }
+    } catch (error) {
+      console.error("Error deleting graphic:", error);
+      toast.error("An error occurred during deletion");
+    }
+  };
 
   // Disable body scroll when in full screen
   React.useEffect(() => {
@@ -203,11 +340,13 @@ const TemplateBuilderContent: React.FC = () => {
 
     try {
       await actions.saveTemplate();
-      toast.success('Template saved successfully!');
+      toast.success('Template saved/published successfully!');
+
+      // Force refresh of template list or redirect if needed?
+      // Currently, just staying on page is fine as ID persists.
     } catch (error: any) {
-      const errorMessage = error?.message || 'Failed to save template. Please check your connection and try again.';
+      const errorMessage = error?.message || 'Failed to save template.';
       toast.error(errorMessage);
-      console.error('Save template error:', error);
     }
   };
 
@@ -215,12 +354,12 @@ const TemplateBuilderContent: React.FC = () => {
     const dataStr = JSON.stringify(state.template, null, 2);
     const dataUri = 'data:application/json;charset=utf-8,' + encodeURIComponent(dataStr);
     const exportFileDefaultName = `${state.template.name || 'template'}.json`;
-    
+
     const linkElement = document.createElement('a');
     linkElement.setAttribute('href', dataUri);
     linkElement.setAttribute('download', exportFileDefaultName);
     linkElement.click();
-    
+
     toast.success('Template exported successfully!');
   };
 
@@ -382,7 +521,7 @@ const TemplateBuilderContent: React.FC = () => {
   ];
 
   const currentPanel = state.template.panels[state.activePanel];
-  
+
   // Find selected element across all panels (in case it was moved)
   let selectedElement = null;
   let selectedElementPanel: keyof CustomTemplateData['panels'] | null = null;
@@ -428,7 +567,7 @@ const TemplateBuilderContent: React.FC = () => {
       {/* Top Bar */}
       <div className="bg-white border-b border-[#E2E8F0] px-4 md:px-6 py-4 flex flex-wrap items-center justify-between gap-4 shadow-sm z-20">
         <div className="flex items-center gap-4">
-          <button 
+          <button
             onClick={() => router.back()}
             className="p-2 hover:bg-[#F8FAFC] rounded-lg text-[#64748B] transition"
           >
@@ -439,7 +578,7 @@ const TemplateBuilderContent: React.FC = () => {
               {state.template.name || 'New Trifold Template'}
             </h1>
             <p className="text-[10px] md:text-xs text-[#64748B] mt-0.5">
-              {state.template.category === 'design' ? 'Design' : 'Graphics'} • 
+              {state.template.category === 'design' ? 'Design' : 'Graphics'} •
               {state.template.isActive ? ' Active' : ' Draft'}
             </p>
           </div>
@@ -447,7 +586,7 @@ const TemplateBuilderContent: React.FC = () => {
 
         <div className="flex items-center gap-2 flex-wrap">
           <div className="flex items-center gap-1">
-            <button 
+            <button
               onClick={actions.undo}
               disabled={state.historyIndex === 0}
               className="p-2 hover:bg-[#F8FAFC] rounded-lg text-[#64748B] transition disabled:opacity-30"
@@ -455,7 +594,7 @@ const TemplateBuilderContent: React.FC = () => {
             >
               <Undo2 className="w-4 h-4" />
             </button>
-            <button 
+            <button
               onClick={actions.redo}
               disabled={state.historyIndex === state.history.length - 1}
               className="p-2 hover:bg-[#F8FAFC] rounded-lg text-[#64748B] transition disabled:opacity-30"
@@ -465,14 +604,14 @@ const TemplateBuilderContent: React.FC = () => {
             </button>
           </div>
           <div className="hidden md:block w-px h-6 bg-[#E2E8F0] mx-1" />
-          <button 
+          <button
             onClick={handleExport}
             className="px-3 md:px-4 py-2 text-[#64748B] hover:bg-[#F8FAFC] rounded-lg transition text-xs md:text-sm font-medium flex items-center gap-2"
           >
             <Download className="w-4 h-4" />
             <span className="hidden sm:inline">Export</span>
           </button>
-          <button 
+          <button
             onClick={() => actions.setEditorMode(state.editorMode === 'builder' ? 'editor' : 'builder')}
             className={`px-3 md:px-4 py-2 rounded-lg transition text-xs md:text-sm font-medium flex items-center gap-2 ${
               state.editorMode === 'editor'
@@ -484,7 +623,7 @@ const TemplateBuilderContent: React.FC = () => {
             <Eye className="w-4 h-4" />
             <span className="hidden sm:inline">{state.editorMode === 'builder' ? 'Editor Mode' : 'Builder Mode'}</span>
           </button>
-          <button 
+          <button
             onClick={handleSave}
             className="px-4 md:px-6 py-2 bg-[#4F46E5] text-white font-semibold rounded-lg hover:bg-[#4338CA] transition text-xs md:text-sm whitespace-nowrap shadow-md hover:shadow-lg"
           >
@@ -509,109 +648,109 @@ const TemplateBuilderContent: React.FC = () => {
                     activeSection === item.id
                       ? 'bg-[#4F46E5] text-white'
                       : 'text-[#64748B] hover:bg-[#F8FAFC]'
-                  }`}
-                >
-                  <div className="flex items-center gap-3">
-                    <Icon className="w-4 h-4" />
-                    <span className="text-sm font-medium">{item.label}</span>
+                      }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <Icon className="w-4 h-4" />
+                      <span className="text-sm font-medium">{item.label}</span>
+                    </div>
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Content Area */}
+            <div className="flex-1 overflow-y-auto overflow-x-hidden p-4 custom-scrollbar pb-32">
+              {activeSection === 'general' && (
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-xs font-semibold text-[#374151] mb-2">Template Name</label>
+                    <input
+                      type="text"
+                      value={state.template.name}
+                      onChange={(e) => actions.setTemplateName(e.target.value)}
+                      placeholder="Enter template name"
+                      className="w-full px-3 py-2 border border-[#D1D5DB] rounded-lg text-sm focus:ring-2 focus:ring-[#4F46E5] focus:border-transparent"
+                    />
                   </div>
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-              );
-            })}
-          </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-[#374151] mb-2">Category</label>
+                    <select
+                      value={state.template.category}
+                      onChange={(e) => actions.setTemplateCategory(e.target.value as any)}
+                      className="w-full px-3 py-2 border border-[#D1D5DB] rounded-lg text-sm focus:ring-2 focus:ring-[#4F46E5] focus:border-transparent"
+                    >
+                      <option value="design">Design Template</option>
+                      <option value="graphics">Graphics Template</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-[#374151] mb-2">Description</label>
+                    <textarea
+                      value={state.template.description}
+                      onChange={(e) => actions.setTemplateDescription(e.target.value)}
+                      rows={4}
+                      placeholder="Describe your template..."
+                      className="w-full px-3 py-2 border border-[#D1D5DB] rounded-lg text-sm focus:ring-2 focus:ring-[#4F46E5] focus:border-transparent resize-none"
+                    />
+                  </div>
+                </div>
+              )}
 
-          {/* Content Area */}
-          <div className="flex-1 overflow-y-auto overflow-x-hidden p-4 custom-scrollbar pb-32">
-            {activeSection === 'general' && (
-              <div className="space-y-4">
-                <div>
-                  <label className="block text-xs font-semibold text-[#374151] mb-2">Template Name</label>
-                  <input 
-                    type="text" 
-                    value={state.template.name}
-                    onChange={(e) => actions.setTemplateName(e.target.value)}
-                    placeholder="Enter template name"
-                    className="w-full px-3 py-2 border border-[#D1D5DB] rounded-lg text-sm focus:ring-2 focus:ring-[#4F46E5] focus:border-transparent"
-                  />
+              {activeSection === 'colors' && (
+                <div className="space-y-4">
+                  {[
+                    { key: 'primary', label: 'Primary Color' },
+                    { key: 'secondary', label: 'Secondary Color' },
+                    { key: 'accent', label: 'Accent Color' },
+                    { key: 'background', label: 'Background Color' },
+                    { key: 'text', label: 'Text Color' },
+                  ].map(({ key, label }) => (
+                    <ColorPicker
+                      key={key}
+                      label={label}
+                      value={state.template.colorScheme[key as keyof typeof state.template.colorScheme]}
+                      onChange={(color) => actions.setColorScheme({ [key]: color })}
+                    />
+                  ))}
                 </div>
-                <div>
-                  <label className="block text-xs font-semibold text-[#374151] mb-2">Category</label>
-                  <select 
-                    value={state.template.category}
-                    onChange={(e) => actions.setTemplateCategory(e.target.value as any)}
-                    className="w-full px-3 py-2 border border-[#D1D5DB] rounded-lg text-sm focus:ring-2 focus:ring-[#4F46E5] focus:border-transparent"
-                  >
-                    <option value="design">Design Template</option>
-                    <option value="graphics">Graphics Template</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-[#374151] mb-2">Description</label>
-                  <textarea 
-                    value={state.template.description}
-                    onChange={(e) => actions.setTemplateDescription(e.target.value)}
-                    rows={4}
-                    placeholder="Describe your template..."
-                    className="w-full px-3 py-2 border border-[#D1D5DB] rounded-lg text-sm focus:ring-2 focus:ring-[#4F46E5] focus:border-transparent resize-none"
-                  />
-                </div>
-              </div>
-            )}
+              )}
 
-            {activeSection === 'colors' && (
-              <div className="space-y-4">
-                {[
-                  { key: 'primary', label: 'Primary Color' },
-                  { key: 'secondary', label: 'Secondary Color' },
-                  { key: 'accent', label: 'Accent Color' },
-                  { key: 'background', label: 'Background Color' },
-                  { key: 'text', label: 'Text Color' },
-                ].map(({ key, label }) => (
-                  <ColorPicker
-                    key={key}
-                    label={label}
-                    value={state.template.colorScheme[key as keyof typeof state.template.colorScheme]}
-                    onChange={(color) => actions.setColorScheme({ [key]: color })}
-                  />
-                ))}
-              </div>
-            )}
-
-            {activeSection === 'fonts' && (
-              <div className="space-y-4">
-                <div>
-                  <label className="block text-xs font-semibold text-[#374151] mb-2">Heading Font</label>
-                  <select
-                    value={state.template.fonts.heading}
-                    onChange={(e) => actions.setFonts({ heading: e.target.value })}
-                    className="w-full px-3 py-2 border border-[#D1D5DB] rounded-lg text-sm focus:ring-2 focus:ring-[#4F46E5] focus:border-transparent"
-                  >
-                    <option value="'Playfair Display', serif">Playfair Display</option>
-                    <option value="'Cormorant Garamond', serif">Cormorant Garamond</option>
-                    <option value="'Lora', serif">Lora</option>
-                    <option value="'Montserrat', sans-serif">Montserrat</option>
-                  </select>
+              {activeSection === 'fonts' && (
+                <div className="space-y-4">
+                  <div>
+                    <label className="block text-xs font-semibold text-[#374151] mb-2">Heading Font</label>
+                    <select
+                      value={state.template.fonts.heading}
+                      onChange={(e) => actions.setFonts({ heading: e.target.value })}
+                      className="w-full px-3 py-2 border border-[#D1D5DB] rounded-lg text-sm focus:ring-2 focus:ring-[#4F46E5] focus:border-transparent"
+                    >
+                      <option value="'Playfair Display', serif">Playfair Display</option>
+                      <option value="'Cormorant Garamond', serif">Cormorant Garamond</option>
+                      <option value="'Lora', serif">Lora</option>
+                      <option value="'Montserrat', sans-serif">Montserrat</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-[#374151] mb-2">Body Font</label>
+                    <select
+                      value={state.template.fonts.body}
+                      onChange={(e) => actions.setFonts({ body: e.target.value })}
+                      className="w-full px-3 py-2 border border-[#D1D5DB] rounded-lg text-sm focus:ring-2 focus:ring-[#4F46E5] focus:border-transparent"
+                    >
+                      <option value="'Lato', sans-serif">Lato</option>
+                      <option value="'Inter', sans-serif">Inter</option>
+                      <option value="'Open Sans', sans-serif">Open Sans</option>
+                      <option value="'Lora', serif">Lora</option>
+                    </select>
+                  </div>
                 </div>
-                <div>
-                  <label className="block text-xs font-semibold text-[#374151] mb-2">Body Font</label>
-                  <select
-                    value={state.template.fonts.body}
-                    onChange={(e) => actions.setFonts({ body: e.target.value })}
-                    className="w-full px-3 py-2 border border-[#D1D5DB] rounded-lg text-sm focus:ring-2 focus:ring-[#4F46E5] focus:border-transparent"
-                  >
-                    <option value="'Lato', sans-serif">Lato</option>
-                    <option value="'Inter', sans-serif">Inter</option>
-                    <option value="'Open Sans', sans-serif">Open Sans</option>
-                    <option value="'Lora', serif">Lora</option>
-                  </select>
-                </div>
-              </div>
-            )}
+              )}
 
-            {activeSection === 'predefinedFields' && (
-              <PredefinedFieldsPanel />
-            )}
+              {activeSection === 'predefinedFields' && (
+                <PredefinedFieldsPanel />
+              )}
 
             {activeSection === 'elements' && (
               <div className="space-y-4">
@@ -893,12 +1032,12 @@ const TemplateBuilderContent: React.FC = () => {
               </div>
             )}
 
-            {activeSection === 'sectionBackgrounds' && (
-              <div className="space-y-6">
-                <div className="pb-2 border-b border-gray-100">
-                  <h3 className="text-sm font-bold text-[#111827]">Section Backgrounds</h3>
-                  <p className="text-xs text-[#6B7280] mt-1">Set individual background colors for each section</p>
-                </div>
+              {activeSection === 'sectionBackgrounds' && (
+                <div className="space-y-6">
+                  <div className="pb-2 border-b border-gray-100">
+                    <h3 className="text-sm font-bold text-[#111827]">Section Backgrounds</h3>
+                    <p className="text-xs text-[#6B7280] mt-1">Set individual background colors for each section</p>
+                  </div>
 
                 <div className="space-y-6">
                   {/* Outside View */}
@@ -946,102 +1085,102 @@ const TemplateBuilderContent: React.FC = () => {
               </div>
             )}
 
-            {activeSection === 'design' && (
-              <div className="space-y-4">
-                {selectedElement ? (
-                   <>
-                    <div className="flex items-center justify-between pb-3 border-b border-[#E5E7EB]">
-                      <div>
-                        <h3 className="text-sm font-bold text-[#111827]">Selected Element</h3>
-                        <p className="text-xs text-[#6B7280] mt-0.5">{selectedElement.label}</p>
-                        <div className="mt-3">
-                          <label className="block text-[10px] font-bold text-[#374151] uppercase tracking-wider mb-1">Content Path Binding</label>
-                          <input
-                            type="text"
-                            value={selectedElement.contentPath || ''}
-                            onChange={(e) => selectedElementPanel && actions.updateElement(selectedElementPanel, selectedElement.id, { 
-                              contentPath: e.target.value 
-                            })}
-                            placeholder="e.g. page1.section3.name"
-                            className="w-full px-2 py-1.5 border border-[#D1D5DB] rounded-md text-[11px] font-mono focus:ring-1 focus:ring-[#4F46E5] focus:border-transparent bg-gray-50"
-                          />
+              {activeSection === 'design' && (
+                <div className="space-y-4">
+                  {selectedElement ? (
+                    <>
+                      <div className="flex items-center justify-between pb-3 border-b border-[#E5E7EB]">
+                        <div>
+                          <h3 className="text-sm font-bold text-[#111827]">Selected Element</h3>
+                          <p className="text-xs text-[#6B7280] mt-0.5">{selectedElement.label}</p>
+                          <div className="mt-3">
+                            <label className="block text-[10px] font-bold text-[#374151] uppercase tracking-wider mb-1">Content Path Binding</label>
+                            <input
+                              type="text"
+                              value={selectedElement.contentPath || ''}
+                              onChange={(e) => selectedElementPanel && actions.updateElement(selectedElementPanel, selectedElement.id, {
+                                contentPath: e.target.value
+                              })}
+                              placeholder="e.g. page1.section3.name"
+                              className="w-full px-2 py-1.5 border border-[#D1D5DB] rounded-md text-[11px] font-mono focus:ring-1 focus:ring-[#4F46E5] focus:border-transparent bg-gray-50"
+                            />
+                          </div>
                         </div>
+                        <button
+                          onClick={() => actions.selectElement(null)}
+                          className="p-1.5 hover:bg-[#F3F4F6] rounded-lg text-[#6B7280]"
+                        >
+                          <X className="w-4 h-4" />
+                        </button>
                       </div>
-                      <button
-                        onClick={() => actions.selectElement(null)}
-                        className="p-1.5 hover:bg-[#F3F4F6] rounded-lg text-[#6B7280]"
-                      >
-                        <X className="w-4 h-4" />
-                      </button>
-                    </div>
 
-                    {(() => {
-                      // Ensure styles object exists
-                      const elementStyles = selectedElement.styles || {};
-                      
-                      return (
-                        <>
-                          {selectedElement.type === 'text' && (
-                            <div className="space-y-4">
-                              <div>
-                                <label className="block text-xs font-semibold text-[#374151] mb-2">Text Content</label>
-                                <textarea
-                                  value={selectedElement.content || ''}
-                                  onChange={(e) => selectedElementPanel && actions.updateElement(selectedElementPanel, selectedElement.id, { content: e.target.value })}
-                                  rows={3}
-                                  placeholder="Enter text here"
-                                  className="w-full px-3 py-2 border border-[#D1D5DB] rounded-lg text-sm resize-none focus:ring-2 focus:ring-[#4F46E5] focus:border-transparent"
-                                />
-                              </div>
-                              
-                              <div className="grid grid-cols-2 gap-3">
+                      {(() => {
+                        // Ensure styles object exists
+                        const elementStyles = selectedElement.styles || {};
+
+                        return (
+                          <>
+                            {selectedElement.type === 'text' && (
+                              <div className="space-y-4">
                                 <div>
-                                  <label className="block text-xs font-semibold text-[#374151] mb-2">Font Size</label>
-                                  <input
-                                    type="text"
-                                    value={elementStyles.fontSize || '16px'}
-                                    onChange={(e) => selectedElementPanel && actions.updateElement(selectedElementPanel, selectedElement.id, { 
-                                      styles: { ...elementStyles, fontSize: e.target.value } 
-                                    })}
-                                    placeholder="16px"
-                                    className="w-full px-3 py-2 border border-[#D1D5DB] rounded-lg text-sm focus:ring-2 focus:ring-[#4F46E5] focus:border-transparent"
+                                  <label className="block text-xs font-semibold text-[#374151] mb-2">Text Content</label>
+                                  <textarea
+                                    value={selectedElement.content || ''}
+                                    onChange={(e) => selectedElementPanel && actions.updateElement(selectedElementPanel, selectedElement.id, { content: e.target.value })}
+                                    rows={3}
+                                    placeholder="Enter text here"
+                                    className="w-full px-3 py-2 border border-[#D1D5DB] rounded-lg text-sm resize-none focus:ring-2 focus:ring-[#4F46E5] focus:border-transparent"
                                   />
                                 </div>
+
+                                <div className="grid grid-cols-2 gap-3">
+                                  <div>
+                                    <label className="block text-xs font-semibold text-[#374151] mb-2">Font Size</label>
+                                    <input
+                                      type="text"
+                                      value={elementStyles.fontSize || '16px'}
+                                      onChange={(e) => selectedElementPanel && actions.updateElement(selectedElementPanel, selectedElement.id, {
+                                        styles: { ...elementStyles, fontSize: e.target.value }
+                                      })}
+                                      placeholder="16px"
+                                      className="w-full px-3 py-2 border border-[#D1D5DB] rounded-lg text-sm focus:ring-2 focus:ring-[#4F46E5] focus:border-transparent"
+                                    />
+                                  </div>
+                                  <div>
+                                    <label className="block text-xs font-semibold text-[#374151] mb-2">Weight</label>
+                                    <select
+                                      value={elementStyles.fontWeight || 'normal'}
+                                      onChange={(e) => selectedElementPanel && actions.updateElement(selectedElementPanel, selectedElement.id, {
+                                        styles: { ...elementStyles, fontWeight: e.target.value }
+                                      })}
+                                      className="w-full px-3 py-2 border border-[#D1D5DB] rounded-lg text-sm focus:ring-2 focus:ring-[#4F46E5] focus:border-transparent"
+                                    >
+                                      <option value="300">Light</option>
+                                      <option value="normal">Regular</option>
+                                      <option value="600">Semi Bold</option>
+                                      <option value="bold">Bold</option>
+                                      <option value="900">Black</option>
+                                    </select>
+                                  </div>
+                                </div>
+
                                 <div>
-                                  <label className="block text-xs font-semibold text-[#374151] mb-2">Weight</label>
+                                  <label className="block text-xs font-semibold text-[#374151] mb-2">Font Family</label>
                                   <select
-                                    value={elementStyles.fontWeight || 'normal'}
-                                    onChange={(e) => selectedElementPanel && actions.updateElement(selectedElementPanel, selectedElement.id, { 
-                                      styles: { ...elementStyles, fontWeight: e.target.value } 
+                                    value={elementStyles.fontFamily || state.template.fonts.body}
+                                    onChange={(e) => selectedElementPanel && actions.updateElement(selectedElementPanel, selectedElement.id, {
+                                      styles: { ...elementStyles, fontFamily: e.target.value }
                                     })}
                                     className="w-full px-3 py-2 border border-[#D1D5DB] rounded-lg text-sm focus:ring-2 focus:ring-[#4F46E5] focus:border-transparent"
                                   >
-                                    <option value="300">Light</option>
-                                    <option value="normal">Regular</option>
-                                    <option value="600">Semi Bold</option>
-                                    <option value="bold">Bold</option>
-                                    <option value="900">Black</option>
+                                    <option value={state.template.fonts.heading}>Heading Font</option>
+                                    <option value={state.template.fonts.body}>Body Font</option>
+                                    <option value="'Inter', sans-serif">Inter</option>
+                                    <option value="'Playfair Display', serif">Playfair Display</option>
+                                    <option value="'Lato', sans-serif">Lato</option>
+                                    <option value="'Roboto', sans-serif">Roboto</option>
                                   </select>
                                 </div>
-                              </div>
-
-                              <div>
-                                <label className="block text-xs font-semibold text-[#374151] mb-2">Font Family</label>
-                                <select
-                                  value={elementStyles.fontFamily || state.template.fonts.body}
-                                  onChange={(e) => selectedElementPanel && actions.updateElement(selectedElementPanel, selectedElement.id, { 
-                                    styles: { ...elementStyles, fontFamily: e.target.value } 
-                                  })}
-                                  className="w-full px-3 py-2 border border-[#D1D5DB] rounded-lg text-sm focus:ring-2 focus:ring-[#4F46E5] focus:border-transparent"
-                                >
-                                  <option value={state.template.fonts.heading}>Heading Font</option>
-                                  <option value={state.template.fonts.body}>Body Font</option>
-                                  <option value="'Inter', sans-serif">Inter</option>
-                                  <option value="'Playfair Display', serif">Playfair Display</option>
-                                  <option value="'Lato', sans-serif">Lato</option>
-                                  <option value="'Roboto', sans-serif">Roboto</option>
-                                </select>
-                              </div>
 
                               <div>
                                 <label className="block text-xs font-semibold text-[#374151] mb-2">Text Alignment</label>
@@ -1056,155 +1195,155 @@ const TemplateBuilderContent: React.FC = () => {
                                         elementStyles.textAlign === align 
                                           ? 'bg-white text-[#4F46E5] shadow-sm' 
                                           : 'text-[#6B7280] hover:text-[#374151]'
-                                      }`}
-                                    >
-                                      {align.charAt(0).toUpperCase() + align.slice(1)}
-                                    </button>
-                                  ))}
+                                          }`}
+                                      >
+                                        {align.charAt(0).toUpperCase() + align.slice(1)}
+                                      </button>
+                                    ))}
+                                  </div>
+                                </div>
+
+                                <ColorPicker
+                                  label="Text Color"
+                                  value={elementStyles.color || '#000000'}
+                                  onChange={(color) => selectedElementPanel && actions.updateElement(selectedElementPanel, selectedElement.id, {
+                                    styles: { ...elementStyles, color }
+                                  })}
+                                />
+                              </div>
+                            )}
+
+                            <div className="space-y-4 pt-4 border-t border-[#E5E7EB]">
+                              <h4 className="text-[10px] font-bold text-[#9CA3AF] uppercase tracking-wider">Appearance</h4>
+
+                              <ColorPicker
+                                label="Background Color"
+                                value={elementStyles.backgroundColor || 'transparent'}
+                                showTransparent
+                                onChange={(color) => selectedElementPanel && actions.updateElement(selectedElementPanel, selectedElement.id, {
+                                  styles: { ...elementStyles, backgroundColor: color }
+                                })}
+                              />
+
+                              <div className="grid grid-cols-2 gap-3">
+                                <div>
+                                  <label className="block text-xs font-semibold text-[#374151] mb-2">Border Radius</label>
+                                  <input
+                                    type="text"
+                                    value={elementStyles.borderRadius || '0px'}
+                                    onChange={(e) => selectedElementPanel && actions.updateElement(selectedElementPanel, selectedElement.id, {
+                                      styles: { ...elementStyles, borderRadius: e.target.value }
+                                    })}
+                                    placeholder="0px"
+                                    className="w-full px-3 py-2 border border-[#D1D5DB] rounded-lg text-sm focus:ring-2 focus:ring-[#4F46E5]"
+                                  />
+                                </div>
+                                <div>
+                                  <label className="block text-xs font-semibold text-[#374151] mb-2">Opacity</label>
+                                  <input
+                                    type="range"
+                                    min="0"
+                                    max="1"
+                                    step="0.1"
+                                    value={elementStyles.opacity ?? 1}
+                                    onChange={(e) => selectedElementPanel && actions.updateElement(selectedElementPanel, selectedElement.id, {
+                                      styles: { ...elementStyles, opacity: Number(e.target.value) }
+                                    })}
+                                    className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-[#4F46E5] mt-3"
+                                  />
                                 </div>
                               </div>
 
-                              <ColorPicker
-                                label="Text Color"
-                                value={elementStyles.color || '#000000'}
-                                onChange={(color) => selectedElementPanel && actions.updateElement(selectedElementPanel, selectedElement.id, { 
-                                  styles: { ...elementStyles, color } 
-                                })}
-                              />
-                            </div>
-                          )}
-
-                          <div className="space-y-4 pt-4 border-t border-[#E5E7EB]">
-                            <h4 className="text-[10px] font-bold text-[#9CA3AF] uppercase tracking-wider">Appearance</h4>
-                            
-                            <ColorPicker
-                              label="Background Color"
-                              value={elementStyles.backgroundColor || 'transparent'}
-                              showTransparent
-                              onChange={(color) => selectedElementPanel && actions.updateElement(selectedElementPanel, selectedElement.id, { 
-                                styles: { ...elementStyles, backgroundColor: color } 
-                              })}
-                            />
-
-                            <div className="grid grid-cols-2 gap-3">
                               <div>
-                                <label className="block text-xs font-semibold text-[#374151] mb-2">Border Radius</label>
+                                <label className="block text-xs font-semibold text-[#374151] mb-2">Border</label>
                                 <input
                                   type="text"
-                                  value={elementStyles.borderRadius || '0px'}
-                                  onChange={(e) => selectedElementPanel && actions.updateElement(selectedElementPanel, selectedElement.id, { 
-                                    styles: { ...elementStyles, borderRadius: e.target.value } 
+                                  value={elementStyles.border || 'none'}
+                                  onChange={(e) => selectedElementPanel && actions.updateElement(selectedElementPanel, selectedElement.id, {
+                                    styles: { ...elementStyles, border: e.target.value }
                                   })}
-                                  placeholder="0px"
+                                  placeholder="1px solid #000"
                                   className="w-full px-3 py-2 border border-[#D1D5DB] rounded-lg text-sm focus:ring-2 focus:ring-[#4F46E5]"
                                 />
                               </div>
+
                               <div>
-                                <label className="block text-xs font-semibold text-[#374151] mb-2">Opacity</label>
+                                <label className="block text-xs font-semibold text-[#374151] mb-2">Padding</label>
                                 <input
-                                  type="range"
-                                  min="0"
-                                  max="1"
-                                  step="0.1"
-                                  value={elementStyles.opacity ?? 1}
-                                  onChange={(e) => selectedElementPanel && actions.updateElement(selectedElementPanel, selectedElement.id, { 
-                                    styles: { ...elementStyles, opacity: Number(e.target.value) } 
+                                  type="text"
+                                  value={elementStyles.padding || '0px'}
+                                  onChange={(e) => selectedElementPanel && actions.updateElement(selectedElementPanel, selectedElement.id, {
+                                    styles: { ...elementStyles, padding: e.target.value }
                                   })}
-                                  className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-[#4F46E5] mt-3"
+                                  placeholder="8px"
+                                  className="w-full px-3 py-2 border border-[#D1D5DB] rounded-lg text-sm focus:ring-2 focus:ring-[#4F46E5]"
                                 />
                               </div>
                             </div>
 
-                            <div>
-                              <label className="block text-xs font-semibold text-[#374151] mb-2">Border</label>
-                              <input
-                                type="text"
-                                value={elementStyles.border || 'none'}
-                                onChange={(e) => selectedElementPanel && actions.updateElement(selectedElementPanel, selectedElement.id, { 
-                                  styles: { ...elementStyles, border: e.target.value } 
-                                })}
-                                placeholder="1px solid #000"
-                                className="w-full px-3 py-2 border border-[#D1D5DB] rounded-lg text-sm focus:ring-2 focus:ring-[#4F46E5]"
-                              />
-                            </div>
+                            <div className="space-y-4 pt-4 border-t border-[#E5E7EB]">
+                              <h4 className="text-[10px] font-bold text-[#9CA3AF] uppercase tracking-wider">Layout</h4>
+                              <div className="grid grid-cols-2 gap-3">
+                                <div>
+                                  <label className="block text-xs font-semibold text-[#374151] mb-2">Width</label>
+                                  <input
+                                    type="number"
+                                    value={selectedElement.position.width}
+                                    onChange={(e) => selectedElementPanel && actions.updateElement(selectedElementPanel, selectedElement.id, {
+                                      position: { ...selectedElement.position, width: Number(e.target.value) }
+                                    })}
+                                    className="w-full px-3 py-2 border border-[#D1D5DB] rounded-lg text-sm focus:ring-2 focus:ring-[#4F46E5] focus:border-transparent"
+                                  />
+                                </div>
+                                <div>
+                                  <label className="block text-xs font-semibold text-[#374151] mb-2">Height</label>
+                                  <input
+                                    type="number"
+                                    value={selectedElement.position.height}
+                                    onChange={(e) => selectedElementPanel && actions.updateElement(selectedElementPanel, selectedElement.id, {
+                                      position: { ...selectedElement.position, height: Number(e.target.value) }
+                                    })}
+                                    className="w-full px-3 py-2 border border-[#D1D5DB] rounded-lg text-sm focus:ring-2 focus:ring-[#4F46E5] focus:border-transparent"
+                                  />
+                                </div>
+                              </div>
 
-                            <div>
-                              <label className="block text-xs font-semibold text-[#374151] mb-2">Padding</label>
-                              <input
-                                type="text"
-                                value={elementStyles.padding || '0px'}
-                                onChange={(e) => selectedElementPanel && actions.updateElement(selectedElementPanel, selectedElement.id, { 
-                                  styles: { ...elementStyles, padding: e.target.value } 
-                                })}
-                                placeholder="8px"
-                                className="w-full px-3 py-2 border border-[#D1D5DB] rounded-lg text-sm focus:ring-2 focus:ring-[#4F46E5]"
-                              />
-                            </div>
-                          </div>
-
-                          <div className="space-y-4 pt-4 border-t border-[#E5E7EB]">
-                            <h4 className="text-[10px] font-bold text-[#9CA3AF] uppercase tracking-wider">Layout</h4>
-                            <div className="grid grid-cols-2 gap-3">
                               <div>
-                                <label className="block text-xs font-semibold text-[#374151] mb-2">Width</label>
-                                <input
-                                  type="number"
-                                  value={selectedElement.position.width}
-                                  onChange={(e) => selectedElementPanel && actions.updateElement(selectedElementPanel, selectedElement.id, { 
-                                    position: { ...selectedElement.position, width: Number(e.target.value) } 
-                                  })}
-                                  className="w-full px-3 py-2 border border-[#D1D5DB] rounded-lg text-sm focus:ring-2 focus:ring-[#4F46E5] focus:border-transparent"
-                                />
-                              </div>
-                              <div>
-                                <label className="block text-xs font-semibold text-[#374151] mb-2">Height</label>
-                                <input
-                                  type="number"
-                                  value={selectedElement.position.height}
-                                  onChange={(e) => selectedElementPanel && actions.updateElement(selectedElementPanel, selectedElement.id, { 
-                                    position: { ...selectedElement.position, height: Number(e.target.value) } 
-                                  })}
-                                  className="w-full px-3 py-2 border border-[#D1D5DB] rounded-lg text-sm focus:ring-2 focus:ring-[#4F46E5] focus:border-transparent"
-                                />
+                                <label className="block text-xs font-semibold text-[#374151] mb-2">Position</label>
+                                <div className="grid grid-cols-2 gap-2">
+                                  <button
+                                    onClick={() => selectedElementPanel && actions.bringToFront(selectedElementPanel, selectedElement.id)}
+                                    className="px-3 py-2 border border-[#E5E7EB] rounded-lg hover:bg-[#F8FAFC] text-xs font-medium text-[#374151] flex items-center justify-center gap-2"
+                                    title="Bring to Front"
+                                  >
+                                    To Front
+                                  </button>
+                                  <button
+                                    onClick={() => selectedElementPanel && actions.sendToBack(selectedElementPanel, selectedElement.id)}
+                                    className="px-3 py-2 border border-[#E5E7EB] rounded-lg hover:bg-[#F8FAFC] text-xs font-medium text-[#374151] flex items-center justify-center gap-2"
+                                    title="Send to Back"
+                                  >
+                                    To Back
+                                  </button>
+                                  <button
+                                    onClick={() => selectedElementPanel && actions.bringForward(selectedElementPanel, selectedElement.id)}
+                                    className="px-3 py-2 border border-[#E5E7EB] rounded-lg hover:bg-[#F8FAFC] text-xs font-medium text-[#374151] flex items-center justify-center gap-2"
+                                    title="Bring Forward"
+                                  >
+                                    Forward
+                                  </button>
+                                  <button
+                                    onClick={() => selectedElementPanel && actions.sendBackward(selectedElementPanel, selectedElement.id)}
+                                    className="px-3 py-2 border border-[#E5E7EB] rounded-lg hover:bg-[#F8FAFC] text-xs font-medium text-[#374151] flex items-center justify-center gap-2"
+                                    title="Send Backward"
+                                  >
+                                    Backward
+                                  </button>
+                                </div>
                               </div>
                             </div>
 
-                            <div>
-                              <label className="block text-xs font-semibold text-[#374151] mb-2">Position</label>
-                              <div className="grid grid-cols-2 gap-2">
-                                <button
-                                  onClick={() => selectedElementPanel && actions.bringToFront(selectedElementPanel, selectedElement.id)}
-                                  className="px-3 py-2 border border-[#E5E7EB] rounded-lg hover:bg-[#F8FAFC] text-xs font-medium text-[#374151] flex items-center justify-center gap-2"
-                                  title="Bring to Front"
-                                >
-                                  To Front
-                                </button>
-                                <button
-                                  onClick={() => selectedElementPanel && actions.sendToBack(selectedElementPanel, selectedElement.id)}
-                                  className="px-3 py-2 border border-[#E5E7EB] rounded-lg hover:bg-[#F8FAFC] text-xs font-medium text-[#374151] flex items-center justify-center gap-2"
-                                  title="Send to Back"
-                                >
-                                  To Back
-                                </button>
-                                <button
-                                  onClick={() => selectedElementPanel && actions.bringForward(selectedElementPanel, selectedElement.id)}
-                                  className="px-3 py-2 border border-[#E5E7EB] rounded-lg hover:bg-[#F8FAFC] text-xs font-medium text-[#374151] flex items-center justify-center gap-2"
-                                  title="Bring Forward"
-                                >
-                                  Forward
-                                </button>
-                                <button
-                                  onClick={() => selectedElementPanel && actions.sendBackward(selectedElementPanel, selectedElement.id)}
-                                  className="px-3 py-2 border border-[#E5E7EB] rounded-lg hover:bg-[#F8FAFC] text-xs font-medium text-[#374151] flex items-center justify-center gap-2"
-                                  title="Send Backward"
-                                >
-                                  Backward
-                                </button>
-                              </div>
-                            </div>
-                          </div>
-
-                          <div className="w-full h-px bg-[#E5E7EB] my-2" />
+                            <div className="w-full h-px bg-[#E5E7EB] my-2" />
 
                           <button
                             onClick={() => {
@@ -1235,25 +1374,25 @@ const TemplateBuilderContent: React.FC = () => {
         </div>
       )}
 
-      {/* Main Canvas Area */}
-      {state.editorMode === 'editor' ? (
-        <TrifoldEditorMode />
-      ) : (
-        <CanvasPanel />
-      )}
-    </div>
+        {/* Main Canvas Area */}
+        {state.editorMode === 'editor' ? (
+          <TrifoldEditorMode />
+        ) : (
+          <CanvasPanel />
+        )}
+      </div>
 
       {/* Bottom Controls - Show for both modes */}
       <div className="fixed bottom-6 left-1/2 -translate-x-1/2 bg-white px-4 py-2.5 rounded-xl shadow-2xl border border-[#E5E7EB] flex items-center gap-4 z-30">
         <div className="flex items-center gap-2">
-          <button 
+          <button
             onClick={() => actions.setZoom(state.zoom - 25)}
             className="p-1.5 hover:bg-[#F3F4F6] rounded-lg text-[#6B7280]"
           >
             <Minus className="w-4 h-4" />
           </button>
           <span className="text-sm font-semibold text-[#111827] min-w-[45px] text-center">{state.zoom}%</span>
-          <button 
+          <button
             onClick={() => actions.setZoom(state.zoom + 25)}
             className="p-1.5 hover:bg-[#F3F4F6] rounded-lg text-[#6B7280]"
           >
@@ -1261,7 +1400,7 @@ const TemplateBuilderContent: React.FC = () => {
           </button>
         </div>
         <div className="h-5 w-px bg-[#E5E7EB]" />
-        <button 
+        <button
           onClick={actions.toggleGrid}
           className={`p-1.5 rounded-lg transition ${
             state.showGrid ? 'bg-[#4F46E5] text-white' : 'hover:bg-[#F3F4F6] text-[#6B7280]'
@@ -1270,11 +1409,11 @@ const TemplateBuilderContent: React.FC = () => {
         >
           <Grid className="w-4 h-4" />
         </button>
-        <button 
+        <button
           onClick={() => {
             const nextFullscreenState = !isFullScreen;
             setIsFullScreen(nextFullscreenState);
-            
+
             // Recalculate zoom to fit the new available space (with a slight delay for transition)
             setTimeout(() => {
               const container = document.querySelector('.flex-1.relative.overflow-auto');
@@ -1291,7 +1430,7 @@ const TemplateBuilderContent: React.FC = () => {
         >
           <Maximize2 className="w-4 h-4" />
         </button>
-        <button 
+        <button
           onClick={() => actions.setZoom(100)}
           className="p-1.5 hover:bg-[#F3F4F6] rounded-lg text-[#6B7280] text-xs font-bold"
           title="100% Zoom"
@@ -1303,11 +1442,11 @@ const TemplateBuilderContent: React.FC = () => {
           <div className="w-2 h-2 bg-[#10B981] rounded-full" />
           <span className="text-xs font-medium text-[#374151]">
             {state.activePanel === 'backCover' ? 'Back Cover' :
-             state.activePanel === 'orderOfService' ? 'Order of Service' :
-             state.activePanel === 'frontCover' ? 'Front Cover' :
-             state.activePanel === 'obituary' ? 'Obituary' :
-             state.activePanel === 'familyAcknowledgments' ? 'Acknowledgments' :
-             'Poem/Scripture'}
+              state.activePanel === 'orderOfService' ? 'Order of Service' :
+                state.activePanel === 'frontCover' ? 'Front Cover' :
+                  state.activePanel === 'obituary' ? 'Obituary' :
+                    state.activePanel === 'familyAcknowledgments' ? 'Acknowledgments' :
+                      'Poem/Scripture'}
           </span>
         </div>
       </div>
@@ -1324,7 +1463,7 @@ const TemplateBuilder: React.FC<TemplateBuilderProps> = ({ initialData }) => {
   React.useEffect(() => {
     const headingFont = initialData?.fonts.heading || "'Playfair Display', serif";
     const bodyFont = initialData?.fonts.body || "'Lato', sans-serif";
-    
+
     // Extract font names from CSS font-family strings (e.g., "'Playfair Display', serif" -> "Playfair+Display")
     const extractFontName = (fontStr: string) => {
       const match = fontStr.match(/'([^']+)'/);

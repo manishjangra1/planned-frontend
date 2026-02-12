@@ -9,7 +9,6 @@ import Cookies from "js-cookie";
 import appServiceInstance from "@/app/services/AppServices";
 import { clearAuthData, getSidebarItemsByRole, handleRouteRedirection, getDefaultRouteForRole } from "../helper/sidebar.helper";
 
-
 export const useSidebar = (setShowLogoutDialog: (show: boolean) => void) => {
   const dispatch = useAppDispatch();
   const router = useRouter();

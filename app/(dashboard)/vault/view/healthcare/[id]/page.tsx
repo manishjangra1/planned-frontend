@@ -152,49 +152,59 @@ const HealthcareDirectiveViewPage = () => {
               <h2 className="text-lg font-semibold text-gray-900 mb-6">Document Details</h2>
 
               <div className="space-y-4">
-                <div>
-                  <div className="flex items-center gap-2 text-sm text-gray-500 mb-1">
-                    <Heart className="w-4 h-4" />
-                    <span>Directive Type</span>
+                {document.directiveType && (
+                  <div>
+                    <div className="flex items-center gap-2 text-sm text-gray-500 mb-1">
+                      <Heart className="w-4 h-4" />
+                      <span>Directive Type</span>
+                    </div>
+                    <p className="text-gray-900 font-medium capitalize">
+                      {safeVaultField(document.directiveType)?.replace('_', ' ')}
+                    </p>
                   </div>
-                  <p className="text-gray-900 font-medium capitalize">
-                    {safeVaultField(document.directiveType)?.replace('_', ' ')}
-                  </p>
-                </div>
+                )}
 
-                <div>
-                  <div className="text-sm text-gray-500 mb-1">Title</div>
-                  <p className="text-gray-900 font-medium">
-                    {safeVaultField(document.title)}
-                  </p>
-                </div>
-
-                <div>
-                  <div className="text-sm text-gray-500 mb-1">Description</div>
-                  <p className="text-gray-900">
-                    {safeVaultField(document.description)}
-                  </p>
-                </div>
-
-                <div>
-                  <div className="flex items-center gap-2 text-sm text-gray-500 mb-1">
-                    <Calendar className="w-4 h-4" />
-                    <span>Effective Date</span>
+                {document.title && (
+                  <div>
+                    <div className="text-sm text-gray-500 mb-1">Title</div>
+                    <p className="text-gray-900 font-medium">
+                      {safeVaultField(document.title)}
+                    </p>
                   </div>
-                  <p className="text-gray-900">
-                    {formatVaultDate(document.effectiveDate)}
-                  </p>
-                </div>
+                )}
 
-                <div>
-                  <div className="flex items-center gap-2 text-sm text-gray-500 mb-1">
-                    <Calendar className="w-4 h-4" />
-                    <span>Expiration Date</span>
+                {document.description && (
+                  <div>
+                    <div className="text-sm text-gray-500 mb-1">Description</div>
+                    <p className="text-gray-900">
+                      {safeVaultField(document.description)}
+                    </p>
                   </div>
-                  <p className="text-gray-900">
-                    {formatVaultDate(document.expirationDate)}
-                  </p>
-                </div>
+                )}
+
+                {document.effectiveDate && (
+                  <div>
+                    <div className="flex items-center gap-2 text-sm text-gray-500 mb-1">
+                      <Calendar className="w-4 h-4" />
+                      <span>Effective Date</span>
+                    </div>
+                    <p className="text-gray-900">
+                      {formatVaultDate(document.effectiveDate)}
+                    </p>
+                  </div>
+                )}
+
+                {document.expirationDate && (
+                  <div>
+                    <div className="flex items-center gap-2 text-sm text-gray-500 mb-1">
+                      <Calendar className="w-4 h-4" />
+                      <span>Expiration Date</span>
+                    </div>
+                    <p className="text-gray-900">
+                      {formatVaultDate(document.expirationDate)}
+                    </p>
+                  </div>
+                )}
 
                 {/* Healthcare Agent */}
                 {document.healthcareAgent && (

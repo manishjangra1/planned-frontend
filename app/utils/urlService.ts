@@ -95,7 +95,7 @@ export class URLService {
     if (!url) {
       throw new Error('URL is required for clipboard copy');
     }
-
+    
     if (navigator.clipboard && window.isSecureContext) {
       await navigator.clipboard.writeText(url);
     } else {
@@ -105,10 +105,10 @@ export class URLService {
       textArea.style.position = 'fixed';
       textArea.style.left = '-999999px';
       textArea.style.top = '-999999px';
-
+      
       // Use safe DOM manipulation to prevent removeChild errors
       const cleanup = safeAppendChild(textArea, document.body);
-
+      
       try {
         textArea.focus();
         textArea.select();

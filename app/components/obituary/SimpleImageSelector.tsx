@@ -41,14 +41,12 @@ const SimpleImageSelector: React.FC<SimpleImageSelectorProps> = ({ open, onClose
     };
 
     const handleImageClick = (imageUrl: string) => {
-        console.log('Image clicked:', imageUrl);
         setSelectedImage(imageUrl);
     };
 
     const handleConfirm = () => {
         try {
             if (selectedImage) {
-                console.log('Confirming image:', selectedImage);
                 onImageSelect(selectedImage);
                 setSelectedImage('');
                 onClose();

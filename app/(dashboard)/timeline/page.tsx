@@ -6,7 +6,7 @@ import {
   Download, Eye, EyeOff, Sparkles, Award, Heart, Star, TrendingUp, MapPin, Briefcase,
   GraduationCap, Baby, Plane, Home, Cake, Target, Zap, Activity, Gift, Camera, Music,
   Book, Trophy, Users, Flag, Rocket, Building, Car, Globe, Diamond, Palette, Film,
-  Image as ImageIcon, Video, Upload, ChevronLeft, ChevronRight, Play
+  Image as ImageIcon, Video, Upload, ChevronLeft, ChevronRight, Play, LayoutGrid
 } from 'lucide-react';
 import dayjs from 'dayjs';
 import React, { useEffect, useState, useMemo, useRef } from 'react';
@@ -60,6 +60,7 @@ const Page = () => {
   const [updateOpen, setUpdateOpen] = useState(false);
   const [editData, setEditData] = useState<Partial<TimelineItem>>({});
   const [selectedId, setSelectedId] = useState('');
+  const [selectedDate, setSelectedDate] = useState<string>('');
   const [selectedDate, setSelectedDate] = useState<string>('');
   const [formData, setFormData] = useState({
     heading: '',
@@ -158,10 +159,13 @@ const Page = () => {
         ...prev,
         year,
         month,
+        month,
       }));
 
       setSelectedDate(value);
+      setSelectedDate(value);
     } else {
+      setSelectedDate('');
       setSelectedDate('');
     }
   };
@@ -340,7 +344,6 @@ const Page = () => {
     setVideoPreview(null);
     setDeletedImages([]);
     setDeleteVideo(false);
-    setConfirmedGalleryItems([]);
   };
 
   // Cleanup preview URLs on unmount
@@ -411,6 +414,7 @@ const Page = () => {
         // Reset form
         setFormData({ heading: '', title: '', description: '', year: null, month: '', category: 'personal', isHighlight: false });
         setSelectedDate('');
+        setSelectedDate('');
 
         // Cleanup and reset media
         imagePreviews.forEach(url => URL.revokeObjectURL(url));
@@ -421,7 +425,6 @@ const Page = () => {
         setSelectedVideo(null);
         setImagePreviews([]);
         setVideoPreview(null);
-        setConfirmedGalleryItems([]);
 
         setShowForm(false);
       } else {
@@ -580,7 +583,6 @@ const Page = () => {
         setVideoPreview(null);
         setDeletedImages([]); // Reset deleted images after successful update
         setDeleteVideo(false); // Reset delete video flag after successful update
-        setConfirmedGalleryItems([]); // Reset gallery items after successful update
 
         setIsEdit(null);
         setEditData({});
@@ -688,21 +690,6 @@ const Page = () => {
   useEffect(() => {
     getTimeLine();
   }, []);
-
-  // Populate confirmedGalleryItems when opening edit modal with existing media
-  useEffect(() => {
-    if (updateOpen && editData && editData.media && Array.isArray(editData.media)) {
-      // Extract media items that are linked from gallery
-      const galleryItems = editData.media
-        .filter((m: any) => m.mediaId)
-        .map((m: any) => m.mediaId);
-
-      setConfirmedGalleryItems(galleryItems);
-    } else if (!updateOpen) {
-      // Clear confirmed gallery items when modal closes
-      setConfirmedGalleryItems([]);
-    }
-  }, [updateOpen, editData]);
 
   // Scroll to media section when opening update form if requested
   useEffect(() => {
@@ -1017,6 +1004,9 @@ const Page = () => {
                     <label className="block text-sm font-semibold text-gray-700 mb-1 sm:mb-2">
                       Month & Year *
                     </label>
+                    <input
+                      type="month"
+                      value={selectedDate}
                     <input
                       type="month"
                       value={selectedDate}
@@ -2617,9 +2607,32 @@ const Page = () => {
             </div>
           </div>
 
+          <div className="flex px-4 sm:px-6 py-2 bg-white border-b border-gray-100 gap-2 sm:gap-4 overflow-x-auto no-scrollbar">
+            {[
+              { id: '', label: 'All', icon: LayoutGrid },
+              { id: 'image', label: 'Images', icon: ImageIcon },
+              { id: 'video', label: 'Videos', icon: Video },
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                onClick={() => {
+                  setActiveTab(tab.id);
+                  setGalleryPage(1);
+                }}
+                className={`flex items-center gap-2 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all whitespace-nowrap ${activeTab === tab.id
+                  ? 'bg-[#425586] text-white shadow-md'
+                  : 'text-gray-500 hover:bg-gray-50'
+                  }`}
+              >
+                <tab.icon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
           <div className="flex-1 overflow-y-auto p-4 sm:p-6">
             <MediaGallery
-              allMedia={filteredMedia}
+              allMedia={filteredMedia.filter(m => m.fileType === 'image' || m.fileType === 'video')}
               activeTab={activeTab}
               setSelectedMediaId={() => { }}
               setOpenDeleteDialog={() => { }}
@@ -2636,6 +2649,53 @@ const Page = () => {
               hasMore={filteredMedia.length > galleryPage * 8}
             />
           </div>
+
+          {/* Selected Media Preview Bar */}
+          <AnimatePresence>
+            {selectedGalleryItems.length > 0 && (
+              <motion.div
+                initial={{ y: 50, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                exit={{ y: 50, opacity: 0 }}
+                className="p-4 bg-white border-t border-gray-200 flex items-center gap-4 overflow-x-auto no-scrollbar shadow-[0_-4px_10px_rgba(0,0,0,0.05)]"
+              >
+                <div className="flex items-center gap-2">
+                  <span className="px-2 py-1 bg-[#425586] text-white text-[10px] font-bold rounded uppercase whitespace-nowrap">Selected</span>
+                  <span className="text-sm font-bold text-gray-700">{selectedGalleryItems.length}</span>
+                </div>
+                <div className="flex gap-3">
+                  {selectedGalleryItems.map((item) => (
+                    <motion.div
+                      key={item._id}
+                      layout
+                      initial={{ scale: 0.8, opacity: 0 }}
+                      animate={{ scale: 1, opacity: 1 }}
+                      className="relative group w-14 h-14 flex-shrink-0"
+                    >
+                      {item.fileType === 'video' ? (
+                        <div className="w-full h-full rounded-lg border border-gray-200 bg-gray-900 flex items-center justify-center overflow-hidden">
+                          <video src={item.downloadUrl} className="w-full h-full object-cover opacity-60" />
+                          <Video className="w-4 h-4 text-white absolute" />
+                        </div>
+                      ) : (
+                        <img
+                          src={item.downloadUrl || item.url}
+                          alt=""
+                          className="w-full h-full object-cover rounded-lg border border-gray-200"
+                        />
+                      )}
+                      <button
+                        onClick={() => handleGallerySelectionToggle(item)}
+                        className="absolute -top-1.5 -right-1.5 bg-red-500 text-white rounded-full p-1 shadow-md hover:bg-red-600 transition-colors"
+                      >
+                        <X className="w-2.5 h-2.5" />
+                      </button>
+                    </motion.div>
+                  ))}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </DialogContent>
       </Dialog>
     </div>

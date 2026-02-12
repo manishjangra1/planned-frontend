@@ -1,10 +1,10 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import { 
-  Type, 
-  Image as ImageIcon, 
-  Palette, 
+import {
+  Type,
+  Image as ImageIcon,
+  Palette,
   Grid3x3,
   Save,
   Eye,
@@ -22,7 +22,12 @@ import {
   Circle,
   CircleDot,
   PlusCircle,
-  Shapes
+  ArrowLeft,
+  ChevronLeft,
+  ChevronRight,
+  PanelLeftClose,
+  PanelLeft,
+  Shapes,
 } from 'lucide-react';
 import { GRAPHIC_ASSETS, GraphicAsset } from '../assets/GraphicAssets';
 import { TrifoldTemplateType, TRIFOLD_TEMPLATES } from './trifoldTemplates';
@@ -77,6 +82,39 @@ interface FloatingToolbarProps {
   selectedImageFrame?: 'square' | 'rectangle' | 'oval' | 'circle';
   onImageFrameChange?: (frame: 'square' | 'rectangle' | 'oval' | 'circle') => void;
   onAddGraphic?: (graphic: GraphicAsset, location: { page: 'outside' | 'inside', section: 'left' | 'center' | 'right' }) => void;
+  mode?: 'floating' | 'sidebar';
+}
+
+// Sidebar tool definitions - function to support conditional labels/icons
+const getSidebarTools = (selectedTemplate: string) => {
+  const isCustom = isCustomTemplate(selectedTemplate);
+
+  return [
+    { id: 'text' as const, panel: 'text' as const, icon: Type, label: 'Text' },
+    {
+      id: 'images' as const,
+      panel: 'images' as const,
+      icon: isCustom ? Shapes : ImageIcon,
+      label: isCustom ? 'Graphics' : 'Photos'
+    },
+    { id: 'frames' as const, panel: 'frames' as const, icon: Square, label: 'Frames' },
+    { id: 'colors' as const, panel: 'colors' as const, icon: Palette, label: 'Colors' },
+    { id: 'templates' as const, panel: 'templates' as const, icon: Grid3x3, label: 'Layouts' },
+    { id: 'customTemplates' as const, panel: 'customTemplates' as const, icon: Sparkles, label: 'Custom' },
+  ];
+};
+
+// Hook for responsive breakpoint
+function useIsMobile(breakpoint = 768) {
+  const [isMobile, setIsMobile] = useState(false);
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const check = () => setIsMobile(window.innerWidth < breakpoint);
+    check();
+    window.addEventListener('resize', check);
+    return () => window.removeEventListener('resize', check);
+  }, [breakpoint]);
+  return isMobile;
 }
 
 export type ImageFrameType = 'square' | 'rectangle' | 'oval' | 'circle';
@@ -117,7 +155,7 @@ const PREDEFINED_TEMPLATE_IMAGES = [
  */
 const isValidColor = (color: string): boolean => {
   if (!color || color.trim() === '' || typeof document === 'undefined') return false;
-  
+
   try {
     const tempElement = document.createElement('div');
     tempElement.style.color = '';
@@ -135,14 +173,14 @@ const colorToHex = (color: string): string => {
   if (!color || color.trim() === '' || typeof document === 'undefined' || typeof window === 'undefined') {
     return '#FAFAF7';
   }
-  
+
   if (/^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/.test(color)) {
     if (color.length === 4) {
       return `#${color[1]}${color[1]}${color[2]}${color[2]}${color[3]}${color[3]}`.toUpperCase();
     }
     return color.toUpperCase();
   }
-  
+
   try {
     const tempElement = document.createElement('div');
     tempElement.style.color = color;
@@ -159,7 +197,7 @@ const colorToHex = (color: string): string => {
   } catch {
     // If conversion failed, return default
   }
-  
+
   return '#FAFAF7';
 };
 
@@ -197,10 +235,12 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
   selectedImageFrame = 'rectangle',
   onImageFrameChange,
   onAddGraphic,
+  mode = 'floating',
 }) => {
   const [activePanel, setActivePanel] = useState<'text' | 'images' | 'frames' | 'colors' | 'templates' | 'customTemplates' | null>(null);
   const [customTemplates, setCustomTemplates] = useState<CustomTemplateData[]>([]);
   const [isLoadingCustomTemplates, setIsLoadingCustomTemplates] = useState(false);
+  const [selectedGraphicForPlacement, setSelectedGraphicForPlacement] = useState<GraphicAsset | null>(null);
   const [isUserInteraction, setIsUserInteraction] = useState(false);
   // Local frame selection so UI updates immediately when clicking (avoids depending on parent re-render)
   const [localImageFrame, setLocalImageFrame] = useState<ImageFrameType>(selectedImageFrame);
@@ -213,17 +253,20 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
   const [showElementBgColorPicker, setShowElementBgColorPicker] = useState(false);
   const [customColor, setCustomColor] = useState(currentFormatting.fontColor || '#000000');
   const [customBackgroundColor, setCustomBackgroundColor] = useState(
-    selectedBackgroundColor && !BACKGROUND_COLOR_LIST.find(bg => bg.color === selectedBackgroundColor) 
-      ? selectedBackgroundColor 
+    selectedBackgroundColor && !BACKGROUND_COLOR_LIST.find(bg => bg.color === selectedBackgroundColor)
+      ? selectedBackgroundColor
       : '#FAFAF7'
   );
-  
+
+  // Graphics state
+  const [graphicsList, setGraphicsList] = useState<GraphicAsset[]>([]);
+  const [isLoadingGraphics, setIsLoadingGraphics] = useState(false);
+
   const toolbarRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
 
   // Get template config - handle both predefined and custom templates
-  const isCustom = isCustomTemplate(selectedTemplate);
-  const templateConfig = selectedTemplate in TRIFOLD_TEMPLATES 
+  const templateConfig = selectedTemplate in TRIFOLD_TEMPLATES
     ? TRIFOLD_TEMPLATES[selectedTemplate as TrifoldTemplateType]
     : null; // Custom templates will be handled by the parent component
 
@@ -263,6 +306,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
 
   // Fetch custom templates when custom templates panel is opened
   useEffect(() => {
+    let cancelled = false;
     if (activePanel === 'customTemplates' && !isLoadingCustomTemplates) {
       // Always fetch when panel opens to ensure fresh data
       const fetchTemplates = async () => {
@@ -270,7 +314,8 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
         try {
           // Use dedicated custom templates API (separate from predefined templates)
           const response = await appServiceInstance.getActiveCustomTemplates();
-          
+
+          if (cancelled) return;
           if (response?.status === 200) {
             // Custom templates API returns: { customTemplates: [...] }
             const templatesData = response.data?.data?.customTemplates || response.data?.customTemplates || [];
@@ -279,20 +324,14 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
             const templates = templatesData
               .filter((t: any) => {
                 // EXCLUDE BOOKLETS: They should only appear in the Booklet editor
-                const isBooklet = t.type === 'booklet' || 
-                                 t.templateData != null || 
-                                 t.panels?.backCover?.elements?.some((el: any) => el.id === 'BOOKLET_DATA_MARKER');
-                
+                const isBooklet = t.type === 'booklet' ||
+                  t.templateData != null ||
+                  t.panels?.backCover?.elements?.some((el: any) => el.id === 'BOOKLET_DATA_MARKER');
+
                 if (isBooklet) return false;
 
                 // Filter: must have panels (required for rendering)
                 const hasPanels = t.panels && typeof t.panels === 'object' && Object.keys(t.panels).length > 0;
-                if (!hasPanels) {
-                  console.warn('⚠️ Filtered out template (no panels):', {
-                    id: t._id || t.id,
-                    name: t.name,
-                  });
-                }
                 return hasPanels;
               })
               .map((t: any) => {
@@ -321,15 +360,44 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
             console.warn('⚠️ Failed to fetch custom templates:', response?.status, response?.data);
           }
         } catch (error) {
-          console.error('❌ Failed to fetch custom templates:', error);
+          if (!cancelled) console.error('Failed to fetch custom templates:', error);
         } finally {
-          setIsLoadingCustomTemplates(false);
+          if (!cancelled) setIsLoadingCustomTemplates(false);
         }
       };
 
       fetchTemplates();
     }
+    return () => { cancelled = true; };
   }, [activePanel]);
+
+  // Fetch graphics when images panel is opened for both custom AND predefined templates
+  useEffect(() => {
+    if (activePanel === 'images') {
+      const fetchGraphics = async () => {
+        setIsLoadingGraphics(true);
+        try {
+          // Fetch ALL graphics, not filtered by template
+          const response = await appServiceInstance.getAllTemplateGraphics({
+            templateType: 'trifold'
+          });
+          if (response?.status === 200 && response.data?.data?.graphics) {
+            setGraphicsList(response.data.data.graphics.map((g: any) => ({
+              name: g.name,
+              path: g.url,
+              category: g.category || 'Decorative'
+            })));
+          }
+        } catch (error) {
+          console.error('Failed to fetch graphics:', error);
+        } finally {
+          setIsLoadingGraphics(false);
+        }
+      };
+
+      fetchGraphics();
+    }
+  }, [activePanel, selectedTemplate]);
 
   // Sync activePanel with activeTool (only if not from user interaction)
   useEffect(() => {
@@ -339,7 +407,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
       const timer = setTimeout(() => setIsUserInteraction(false), 0);
       return () => clearTimeout(timer);
     }
-    
+
     if (activeTool === 'text') {
       setActivePanel('text');
     } else if (activeTool === 'images') {
@@ -357,21 +425,23 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
     }
   }, [activeTool, isUserInteraction]);
 
-  // Close panels when clicking outside
+  // Close panels when clicking outside (disabled in sidebar mode — panels stay open until tab switch)
   useEffect(() => {
+    if (mode === 'sidebar') return;
+
     const handleClickOutside = (event: MouseEvent) => {
       const target = event.target as HTMLElement;
-      
+
       // Don't close if clicking inside toolbar or panel
       if (toolbarRef.current?.contains(target) || panelRef.current?.contains(target)) {
         return;
       }
-      
+
       // Don't close if clicking inside formatting dropdowns
       if (target.closest('.formatting-dropdown')) {
         return;
       }
-      
+
       setActivePanel(null);
       setShowFontFamily(false);
       setShowFontSize(false);
@@ -382,12 +452,12 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
       document.addEventListener('mousedown', handleClickOutside);
       return () => document.removeEventListener('mousedown', handleClickOutside);
     }
-  }, [activePanel]);
+  }, [activePanel, mode]);
 
   const handleToolClick = (panel: 'text' | 'images' | 'frames' | 'colors' | 'templates' | 'customTemplates') => {
     // Mark as user interaction to prevent sync effect from interfering
     setIsUserInteraction(true);
-    
+
     // Always set the panel state immediately for responsive UI
     if (activePanel === panel) {
       // Toggle off if clicking the same panel
@@ -471,7 +541,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
         >
           <Type className="w-4 h-4 shrink-0" />
           <span className="flex-1 truncate">
-            {activeField 
+            {activeField
               ? (FONT_FAMILIES.find(f => f.value === currentFormatting.fontFamily)?.label || 'Font Family')
               : (currentTypography.fontFamily ? FONT_FAMILIES.find(f => f.value === currentTypography.fontFamily)?.label || 'Font Family' : 'Font Family')
             }
@@ -589,7 +659,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
             }}
             className="flex-1 px-3 py-2 bg-gray-50 hover:bg-gray-100 rounded-lg border border-gray-300 transition-colors text-sm min-w-[80px]"
           >
-            {activeField 
+            {activeField
               ? (currentFormatting.fontSize || '12pt')
               : `${currentTypography.fontSize || 16}pt`
             }
@@ -651,7 +721,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
             style={{ backgroundColor: activeField ? (currentFormatting.fontColor || '#000000') : '#000000' }}
           />
           <span className="flex-1 text-sm text-left">
-            {activeField 
+            {activeField
               ? (currentFormatting.fontColor || '#000000')
               : '#000000'
             }
@@ -715,8 +785,8 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
         <div className="flex justify-between items-center">
           <label className="text-xs text-gray-600">Line Height</label>
           <span className="text-xs font-medium text-gray-700">
-            {activeField && currentFormatting.lineHeight 
-              ? currentFormatting.lineHeight 
+            {activeField && currentFormatting.lineHeight
+              ? currentFormatting.lineHeight
               : lineHeight.toFixed(1)
             }
           </span>
@@ -726,8 +796,8 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
           min="1"
           max="3"
           step="0.1"
-          value={activeField && currentFormatting.lineHeight 
-            ? parseFloat(currentFormatting.lineHeight) 
+          value={activeField && currentFormatting.lineHeight
+            ? parseFloat(currentFormatting.lineHeight)
             : lineHeight
           }
           onChange={(e) => {
@@ -747,14 +817,14 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
           <span>3.0</span>
         </div>
       </div>
-      
+
       {/* Letter Spacing */}
       <div className="space-y-2">
         <div className="flex justify-between items-center">
           <label className="text-xs text-gray-600">Letter Spacing</label>
           <span className="text-xs font-medium text-gray-700">
-            {activeField && currentFormatting.letterSpacing 
-              ? currentFormatting.letterSpacing 
+            {activeField && currentFormatting.letterSpacing
+              ? currentFormatting.letterSpacing
               : (letterSpacing > 0 ? `+${letterSpacing}` : letterSpacing) + 'px'
             }
           </span>
@@ -764,8 +834,8 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
           min="-2"
           max="5"
           step="0.1"
-          value={activeField && currentFormatting.letterSpacing 
-            ? parseFloat(currentFormatting.letterSpacing.replace('px', '')) 
+          value={activeField && currentFormatting.letterSpacing
+            ? parseFloat(currentFormatting.letterSpacing.replace('px', ''))
             : letterSpacing
           }
           onChange={(e) => {
@@ -785,7 +855,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
           <span>+5px</span>
         </div>
       </div>
-      
+
       {/* Element Background Color - Only for custom templates where boxes are more common */}
       {activeField && isCustomTemplate(selectedTemplate) && (
         <div className="relative formatting-dropdown">
@@ -896,9 +966,8 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
               title={label}
             >
               <div
-                className={`w-12 h-12 flex items-center justify-center rounded-lg ${
-                  isSelected ? 'bg-indigo-100 text-indigo-700' : 'bg-gray-100 text-gray-600'
-                }`}
+                className={`w-12 h-12 flex items-center justify-center rounded-lg ${isSelected ? 'bg-indigo-100 text-indigo-700' : 'bg-gray-100 text-gray-600'
+                  }`}
               >
                 <Icon className="w-6 h-6" />
               </div>
@@ -911,7 +980,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
     </div>
   );
 
-  // Render Images Panel (Behaves differently for Predefined vs Custom templates)
+  // Render Images Panel (Shows both photos and graphics for all templates)
   const renderImagesPanel = () => {
     const isCustom = isCustomTemplate(selectedTemplate);
 
@@ -1020,7 +1089,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
         <Palette className="w-4 h-4 text-purple-600" />
         Paper Background Color
       </h3>
-      
+
       {onBackgroundColorChange && (
         <>
           {/* Custom Color Picker */}
@@ -1056,7 +1125,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
                 onChange={(e) => {
                   const newColor = e.target.value;
                   setCustomBackgroundColor(newColor);
-                  
+
                   if (newColor.trim() && isValidColor(newColor.trim())) {
                     const hexColor = colorToHex(newColor.trim());
                     const colorInput = e.target.parentElement?.querySelector('input[type="color"]') as HTMLInputElement;
@@ -1092,11 +1161,10 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
                   }
                 }}
                 placeholder="#FAFAF7, rgb(250,250,247), hsl(60,50%,97%)"
-                className={`flex-1 px-3 py-2 text-xs bg-gray-50 border-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-colors ${
-                  selectedBackgroundColor && !BACKGROUND_COLOR_LIST.find(bg => bg.color === selectedBackgroundColor)
-                    ? 'border-purple-500'
-                    : 'border-gray-300'
-                }`}
+                className={`flex-1 px-3 py-2 text-xs bg-gray-50 border-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-colors ${selectedBackgroundColor && !BACKGROUND_COLOR_LIST.find(bg => bg.color === selectedBackgroundColor)
+                  ? 'border-purple-500'
+                  : 'border-gray-300'
+                  }`}
                 title="Enter color in any format: hex (#FAFAF7), rgb(250,250,247), rgba(250,250,247,1), hsl(60,50%,97%), or named color (white, blue, etc.)"
               />
             </div>
@@ -1104,7 +1172,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
               Enter color in hex (#FAFAF7), rgb/rgba, hsl/hsla, or named colors
             </p>
           </div>
-          
+
           {/* Predefined Colors */}
           <div className="grid grid-cols-2 gap-2 max-h-[280px] overflow-y-auto pr-1">
             {BACKGROUND_COLOR_LIST.map((bgColor) => {
@@ -1136,7 +1204,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
               );
             })}
           </div>
-          
+
           {selectedBackgroundColor && (
             <button
               onClick={() => {
@@ -1195,7 +1263,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
         <div className="grid grid-cols-1 gap-3 overflow-y-auto max-h-[calc(80vh-200px)] pr-1">
           {customTemplates.map((template) => {
             const isSelected = isCustomTemplate(selectedTemplate) && (selectedTemplate === template.id || selectedTemplate === template._id);
-            
+
             return (
               <button
                 key={template.id || template._id}
@@ -1222,31 +1290,31 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
                     }}
                   >
                     <div className="relative z-10 w-full space-y-1">
-                      <div 
+                      <div
                         className="h-1 w-10 mx-auto rounded"
                         style={{ backgroundColor: template.colorScheme?.primary || '#425586' }}
                       />
-                      <div 
+                      <div
                         className="text-[7px] font-bold leading-tight"
-                        style={{ 
+                        style={{
                           color: template.colorScheme?.text || '#1F2937',
                           fontFamily: template.fonts?.heading || "'Playfair Display', serif"
                         }}
                       >
                         Title
                       </div>
-                      <div 
+                      <div
                         className="text-[6px] leading-tight"
-                        style={{ 
+                        style={{
                           color: template.colorScheme?.secondary || '#4A90E2',
                           fontFamily: template.fonts?.body || "'Lato', sans-serif"
                         }}
                       >
                         Location
                       </div>
-                      <div 
+                      <div
                         className="h-4 w-8 mx-auto rounded border-2 mt-1"
-                        style={{ 
+                        style={{
                           backgroundColor: template.colorScheme?.background || '#FFFFFF',
                           borderColor: template.colorScheme?.accent || '#D4AF37'
                         }}
@@ -1262,22 +1330,22 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
                     }}
                   >
                     <div className="relative z-10 w-full space-y-1">
-                      <div 
+                      <div
                         className="text-[7px] font-bold mb-0.5 leading-tight"
-                        style={{ 
+                        style={{
                           color: template.colorScheme?.primary || '#425586',
                           fontFamily: template.fonts?.heading || "'Playfair Display', serif"
                         }}
                       >
                         Service
                       </div>
-                      <div 
+                      <div
                         className="h-1 w-8 mx-auto rounded mb-1"
                         style={{ backgroundColor: template.colorScheme?.accent || '#D4AF37' }}
                       />
-                      <div 
+                      <div
                         className="text-[6px] space-y-0.5 leading-tight"
-                        style={{ 
+                        style={{
                           color: template.colorScheme?.text || '#1F2937',
                           fontFamily: template.fonts?.body || "'Lato', sans-serif"
                         }}
@@ -1285,9 +1353,9 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
                         <div>Date</div>
                         <div>Time</div>
                       </div>
-                      <div 
+                      <div
                         className="h-3 w-7 mx-auto rounded mt-1 border-2"
-                        style={{ 
+                        style={{
                           backgroundColor: (template.colorScheme?.accent || '#D4AF37') + '40',
                           borderColor: template.colorScheme?.accent || '#D4AF37'
                         }}
@@ -1302,38 +1370,38 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
                     }}
                   >
                     <div className="relative z-10 w-full space-y-1">
-                      <div 
+                      <div
                         className="text-[6px] mb-0.5 leading-tight font-semibold"
-                        style={{ 
+                        style={{
                           color: 'rgba(255,255,255,0.95)',
                           fontFamily: template.fonts?.heading || "'Playfair Display', serif"
                         }}
                       >
                         IN MEMORY
                       </div>
-                      <div 
+                      <div
                         className="h-5 w-7 mx-auto rounded border-2 mb-1"
-                        style={{ 
+                        style={{
                           backgroundColor: template.colorScheme?.background || '#FFFFFF',
                           borderColor: 'rgba(255,255,255,0.8)'
                         }}
                       />
-                      <div 
+                      <div
                         className="text-[7px] font-bold leading-tight"
-                        style={{ 
+                        style={{
                           color: 'white',
                           fontFamily: template.fonts?.heading || "'Playfair Display', serif"
                         }}
                       >
                         Name
                       </div>
-                      <div 
+                      <div
                         className="h-0.5 w-5 mx-auto rounded mt-0.5"
                         style={{ backgroundColor: 'rgba(255,255,255,0.6)' }}
                       />
-                      <div 
+                      <div
                         className="text-[6px] leading-tight"
-                        style={{ 
+                        style={{
                           color: 'rgba(255,255,255,0.9)',
                           fontFamily: template.fonts?.body || "'Lato', sans-serif"
                         }}
@@ -1343,7 +1411,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
                     </div>
                   </div>
                 </div>
-                
+
                 {/* Template Info */}
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex-1 min-w-0">
@@ -1398,7 +1466,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
                         }}
                       >
                         {template.pattern && (
-                          <div 
+                          <div
                             className="absolute inset-0 opacity-8"
                             style={{
                               backgroundImage: `url("data:image/svg+xml,%3Csvg width='20' height='20' viewBox='0 0 20 20' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.1'%3E%3Cpath d='M10 10.5V9H0v-1h10v-1H0v-1h10v-1H0V4h10V3H0V2h10V1H0V0h11v10h1V0h1v10h1V0h1v10h1V0h1v10h1V0h1v10h1V0h1v10h1V0h1v10h1v1H10v-0.5zM0 10h1v10H0V10zm2 0h1v10H2V10zm2 0h1v10H4V10zm2 0h1v10H6V10zm2 0h1v10H8V10zm2 2h10v1H10v-1zm0 2h10v1H10v-1zm0 2h10v1H10v-1zm0 2h10v1H10v-1z'/%3E%3C/g%3E%3C/svg%3E")`,
@@ -1409,31 +1477,31 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
                           />
                         )}
                         <div className="relative z-10 w-full space-y-1">
-                          <div 
+                          <div
                             className="h-1 w-10 mx-auto rounded"
                             style={{ backgroundColor: template.colorScheme.primary }}
                           />
-                          <div 
+                          <div
                             className="text-[7px] font-bold leading-tight"
-                            style={{ 
+                            style={{
                               color: template.colorScheme.text,
                               fontFamily: template.fonts.heading
                             }}
                           >
                             Title
                           </div>
-                          <div 
+                          <div
                             className="text-[6px] leading-tight"
-                            style={{ 
+                            style={{
                               color: template.colorScheme.secondary,
                               fontFamily: template.fonts.body
                             }}
                           >
                             Location
                           </div>
-                          <div 
+                          <div
                             className="h-4 w-8 mx-auto rounded border-2 mt-1"
-                            style={{ 
+                            style={{
                               backgroundColor: template.colorScheme.background,
                               borderColor: template.colorScheme.accent
                             }}
@@ -1449,22 +1517,22 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
                         }}
                       >
                         <div className="relative z-10 w-full space-y-1">
-                          <div 
+                          <div
                             className="text-[7px] font-bold mb-0.5 leading-tight"
-                            style={{ 
+                            style={{
                               color: template.colorScheme.primary,
                               fontFamily: template.fonts.heading
                             }}
                           >
                             Service
                           </div>
-                          <div 
+                          <div
                             className="h-1 w-8 mx-auto rounded mb-1"
                             style={{ backgroundColor: template.colorScheme.accent }}
                           />
-                          <div 
+                          <div
                             className="text-[6px] space-y-0.5 leading-tight"
-                            style={{ 
+                            style={{
                               color: template.colorScheme.text,
                               fontFamily: template.fonts.body
                             }}
@@ -1472,9 +1540,9 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
                             <div>Date</div>
                             <div>Time</div>
                           </div>
-                          <div 
+                          <div
                             className="h-3 w-7 mx-auto rounded mt-1 border-2"
-                            style={{ 
+                            style={{
                               backgroundColor: template.colorScheme.accent + '40',
                               borderColor: template.colorScheme.accent
                             }}
@@ -1491,38 +1559,38 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
                         }}
                       >
                         <div className="relative z-10 w-full space-y-1">
-                          <div 
+                          <div
                             className="text-[6px] mb-0.5 leading-tight font-semibold"
-                            style={{ 
+                            style={{
                               color: 'rgba(255,255,255,0.95)',
                               fontFamily: template.fonts.heading
                             }}
                           >
                             IN MEMORY
                           </div>
-                          <div 
+                          <div
                             className="h-5 w-7 mx-auto rounded border-2 mb-1"
-                            style={{ 
+                            style={{
                               backgroundColor: template.colorScheme.background,
                               borderColor: 'rgba(255,255,255,0.8)'
                             }}
                           />
-                          <div 
+                          <div
                             className="text-[7px] font-bold leading-tight"
-                            style={{ 
+                            style={{
                               color: 'white',
                               fontFamily: template.fonts.heading
                             }}
                           >
                             Name
                           </div>
-                          <div 
+                          <div
                             className="h-0.5 w-5 mx-auto rounded mt-0.5"
                             style={{ backgroundColor: 'rgba(255,255,255,0.6)' }}
                           />
-                          <div 
+                          <div
                             className="text-[6px] leading-tight"
-                            style={{ 
+                            style={{
                               color: 'rgba(255,255,255,0.9)',
                               fontFamily: template.fonts.body
                             }}
@@ -1532,7 +1600,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
                         </div>
                       </div>
                     </div>
-                    
+
                     {/* Template Info */}
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex-1 min-w-0">
@@ -1556,6 +1624,181 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
     </div>
   );
 
+  // Persist sidebar collapsed state
+  const handleToggleCollapse = () => {
+    const next = !isCollapsed;
+    setIsCollapsed(next);
+    try { localStorage.setItem('trifold-sidebar-collapsed', String(next)); } catch { }
+  };
+
+  // -- Mobile bottom-sheet handlers --
+  const handleMobileToolClick = (panel: typeof mobilePanel) => {
+    if (mobilePanel === panel) {
+      setMobilePanel(null);
+    } else {
+      setMobilePanel(panel);
+      // Also sync the activePanel / tool so panel content data loads
+      setActivePanel(panel);
+      if (onToolChange) {
+        if (panel === 'templates') onToolChange('settings');
+        else if (panel === 'customTemplates') onToolChange('customTemplates');
+        else if (panel) onToolChange(panel);
+        else onToolChange('');
+      }
+    }
+  };
+
+  // ─── Sidebar mode ───────────────────────────────────────────────────────────
+  if (mode === 'sidebar') {
+
+    // ── MOBILE: Fixed bottom tab bar + slide-up panel ──
+    if (isMobile) {
+      return (
+        <>
+          {/* Slide-up panel */}
+          {mobilePanel && (
+            <div className="fixed bottom-14 left-0 right-0 z-[9998] bg-white border-t border-stone-200/80 rounded-t-2xl shadow-2xl shadow-stone-300/40 max-h-[60vh] overflow-y-auto">
+              <div className="sticky top-0 z-10 flex items-center justify-between px-4 py-2.5 bg-white/95 backdrop-blur-sm border-b border-stone-100">
+                <span className="text-sm font-semibold text-stone-700">
+                  {getSidebarTools(selectedTemplate).find(t => t.panel === mobilePanel)?.label}
+                </span>
+                <button
+                  onClick={() => setMobilePanel(null)}
+                  className="p-1.5 rounded-lg hover:bg-stone-100 text-stone-400 hover:text-stone-600 transition-colors"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              {mobilePanel === 'text' && renderTextPanel()}
+              {mobilePanel === 'images' && renderImagesPanel()}
+              {mobilePanel === 'frames' && renderFramesPanel()}
+              {mobilePanel === 'colors' && renderColorsPanel()}
+              {mobilePanel === 'templates' && renderTemplatesPanel()}
+              {mobilePanel === 'customTemplates' && renderCustomTemplatesPanel()}
+            </div>
+          )}
+
+          {/* Fixed bottom tab bar */}
+          <div className="fixed bottom-0 left-0 right-0 z-[9999] bg-white/95 backdrop-blur-md border-t border-stone-200/80 shadow-lg shadow-stone-200/50">
+            <div className="flex items-center justify-around px-1 py-1.5">
+              {getSidebarTools(selectedTemplate).map((tool) => {
+                const Icon = tool.icon;
+                const isActive = mobilePanel === tool.panel;
+                return (
+                  <button
+                    key={tool.id}
+                    onClick={() => handleMobileToolClick(tool.panel)}
+                    className={`flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-xl transition-all duration-200 min-w-0 flex-1 ${isActive
+                      ? 'bg-amber-50 text-amber-700'
+                      : 'text-stone-500'
+                      }`}
+                  >
+                    <Icon className="w-4 h-4" />
+                    <span className="text-[9px] font-medium leading-none truncate">{tool.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </>
+      );
+    }
+
+    // ── DESKTOP: Persistent sidebar ──
+    return (
+      <aside
+        ref={toolbarRef}
+        className={`h-full flex flex-col bg-white/95 backdrop-blur-md border-r border-stone-200/80 transition-[width] duration-300 ease-in-out overflow-hidden ${isCollapsed ? 'w-14' : 'w-80'
+          }`}
+      >
+        {/* Sidebar header */}
+        <div className={`flex items-center border-b border-stone-100 shrink-0 ${isCollapsed ? 'justify-center py-3' : 'justify-between px-4 py-3'}`}>
+          {!isCollapsed && (
+            <span className="text-sm font-semibold text-stone-700 tracking-tight">Edit Tools</span>
+          )}
+          <button
+            onClick={handleToggleCollapse}
+            className="p-1.5 rounded-lg text-stone-400 hover:text-amber-600 hover:bg-amber-50 transition-colors"
+            title={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          >
+            {isCollapsed ? <PanelLeft className="w-4 h-4" /> : <PanelLeftClose className="w-4 h-4" />}
+          </button>
+        </div>
+
+        {/* Collapsed: icon strip */}
+        {isCollapsed ? (
+          <div className="flex flex-col items-center gap-1 py-2">
+            {getSidebarTools(selectedTemplate).map((tool) => {
+              const Icon = tool.icon;
+              const isActive = activePanel === tool.panel;
+              return (
+                <button
+                  key={tool.id}
+                  onClick={() => {
+                    setIsCollapsed(false);
+                    try { localStorage.setItem('trifold-sidebar-collapsed', 'false'); } catch { }
+                    handleToolClick(tool.panel);
+                  }}
+                  className={`p-2.5 rounded-xl transition-all duration-200 ${isActive
+                    ? 'bg-amber-50 text-amber-700 shadow-sm shadow-amber-100'
+                    : 'text-stone-500 hover:text-stone-700 hover:bg-stone-50'
+                    }`}
+                  title={tool.label}
+                >
+                  <Icon className="w-[18px] h-[18px]" />
+                </button>
+              );
+            })}
+          </div>
+        ) : (
+          <>
+            {/* Tab navigation */}
+            <div className="flex border-b border-stone-100 shrink-0 overflow-x-auto">
+              {getSidebarTools(selectedTemplate).map((tool) => {
+                const Icon = tool.icon;
+                const isActive = activePanel === tool.panel;
+                return (
+                  <button
+                    key={tool.id}
+                    onClick={() => handleToolClick(tool.panel)}
+                    className={`flex flex-col items-center gap-0.5 px-3 py-2.5 flex-1 min-w-0 transition-all duration-200 border-b-2 ${isActive
+                      ? 'border-amber-500 text-amber-700 bg-white'
+                      : 'border-transparent text-stone-500 hover:text-stone-700 hover:bg-stone-50'
+                      }`}
+                    title={tool.label}
+                  >
+                    <Icon className="w-4 h-4" />
+                    <span className="text-[9px] font-medium leading-none truncate">{tool.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Panel content (scrollable) */}
+            <div ref={panelRef} className="flex-1 overflow-y-auto">
+              {activePanel === 'text' && renderTextPanel()}
+              {activePanel === 'images' && renderImagesPanel()}
+              {activePanel === 'frames' && renderFramesPanel()}
+              {activePanel === 'colors' && renderColorsPanel()}
+              {activePanel === 'templates' && renderTemplatesPanel()}
+              {activePanel === 'customTemplates' && renderCustomTemplatesPanel()}
+              {!activePanel && (
+                <div className="flex flex-col items-center justify-center h-full text-center px-6 py-12">
+                  <div className="w-12 h-12 rounded-xl bg-stone-100 flex items-center justify-center mb-3">
+                    <Type className="w-5 h-5 text-stone-400" />
+                  </div>
+                  <p className="text-sm text-stone-500 font-medium mb-1">Select a tool</p>
+                  <p className="text-xs text-stone-400 leading-relaxed">Choose a tab above to start editing your trifold memorial.</p>
+                </div>
+              )}
+            </div>
+          </>
+        )}
+      </aside>
+    );
+  }
+
+  // ─── Floating mode (original) ───────────────────────────────────────────────
   return (
     <div className="sticky top-0 flex justify-center py-2 z-[9999]" ref={toolbarRef}>
       {/* Toolbar */}
@@ -1639,7 +1882,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
         </button>
 
         {/* Divider */}
-        <div className="w-px h-7 bg-gray-700 mx-2" />
+        <div className="w-px h-8 bg-stone-200 mx-1 sm:mx-2" />
 
         {/* Undo Button */}
         <button
@@ -1679,7 +1922,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
         </button>
 
         {/* Divider */}
-        <div className="w-px h-7 bg-gray-700 mx-2" />
+        <div className="w-px h-8 bg-stone-200 mx-1 sm:mx-2" />
 
         {/* Save Button */}
         <button
@@ -1709,12 +1952,12 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
       {activePanel && (
         <div
           ref={panelRef}
-          className="absolute top-full left-1/2 -translate-x-1/2 mt-2 bg-white rounded-lg shadow-2xl border border-gray-200 min-w-[320px] max-w-md max-h-[80vh] overflow-y-auto z-[10000]"
+          className="absolute top-full left-1/2 -translate-x-1/2 mt-3 bg-white rounded-xl shadow-xl shadow-stone-200/40 border border-stone-200/80 min-w-[320px] max-w-md max-h-[80vh] overflow-y-auto z-[10000]"
           style={{ width: (activePanel === 'templates' || activePanel === 'customTemplates') ? '420px' : 'auto' }}
         >
           {/* Arrow pointing up */}
-          <div className="absolute -top-2 left-1/2 -translate-x-1/2 w-4 h-4 bg-white border-l border-t border-gray-200 transform rotate-45" />
-          
+          <div className="absolute -top-2 left-1/2 -translate-x-1/2 w-4 h-4 bg-white border-l border-t border-stone-200/80 transform rotate-45" />
+
           {activePanel === 'text' && renderTextPanel()}
           {activePanel === 'images' && renderImagesPanel()}
           {activePanel === 'frames' && renderFramesPanel()}

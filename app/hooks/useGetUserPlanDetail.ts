@@ -21,7 +21,6 @@ const useGetUserPlanDetail = () => {
         dispatch(setUserPlan(response.data.data.activePlan));
         
         // Update localStorage with the latest user plan data
-        console.log('useGetUserPlanDetail - API response:', response.data.data);
         updateUserDataInLocalStorage(response.data.data);
       } else {
         setError(new Error("Unexpected response format"));
@@ -44,7 +43,6 @@ const useGetUserPlanDetail = () => {
           dispatch(setUserPlan(response.data.data));
           
           // Update localStorage with the latest user plan data
-          console.log('useGetUserPlanDetail useEffect - API response:', response.data.data);
           updateUserDataInLocalStorage(response.data.data);
         }
       } catch (err) {

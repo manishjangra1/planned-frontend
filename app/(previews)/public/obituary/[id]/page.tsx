@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import HeaderEnhanced from '@/app/components/frontend/common-components/headerEnhanced';
 import FooterEnhanced from '@/app/components/frontend/common-components/FooterEnhanced';
 import appServiceInstance from '@/app/services/AppServices';
-import { useParams, useRouter } from 'next/navigation';
+import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { ExternalLink } from 'lucide-react';
 import GenerateQr from '@/app/components/shared/GenerateQr';
 import dynamic from 'next/dynamic';
@@ -21,12 +21,14 @@ const Page = () => {
   const [unpublish, setUnpublish] = useState(false);
   const { id: slug } = useParams();
   const [showQr, setShowQr] = useState(false);
+  const searchParams = useSearchParams();
+  const typeParam = searchParams.get('type') || '';
 
   const fetchData = async () => {
     if (!slug) return;
     setLoading(true);
     try {
-      const response = await appServiceInstance.getObituaryContentPublic(slug as string);
+      const response = await appServiceInstance.getObituaryContentPublic(slug as string, typeParam);
       if (response.status === 200) {
         setObituary(response.data.data.obituary);
       }

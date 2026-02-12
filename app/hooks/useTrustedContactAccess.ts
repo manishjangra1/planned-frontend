@@ -24,6 +24,7 @@ export function useTrustedContactAccess() {
       // Check if we're on a legacy creator detail page
       const pathname = window.location.pathname;
 
+
       if (!pathname.startsWith('/legacy-creators/') || pathname === '/legacy-creators') {
         setHasAccess(true);
         return;
@@ -35,11 +36,14 @@ export function useTrustedContactAccess() {
         return;
       }
 
+
       setIsValidating(true);
+
 
       try {
         // Try to fetch the creator details
         const response = await appServiceInstance.getCreatorDetail(creatorId);
+
 
         if (response?.status === 200) {
           setHasAccess(true);
@@ -53,6 +57,7 @@ export function useTrustedContactAccess() {
           router.push('/legacy-creators');
         }
       } catch (error: any) {
+        console.error('Error validating trusted contact access:', error);
         console.error('Error validating trusted contact access:', error);
         setHasAccess(false);
         toast.error('Unable to verify access to this profile.');

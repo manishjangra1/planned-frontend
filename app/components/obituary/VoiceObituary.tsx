@@ -34,8 +34,6 @@ const VoiceObituary = ({ data, loading, isPublic = false }: any) => {
   const [isLoading, setIsLoading] = useState(true);
   const [showShareModal, setShowShareModal] = useState(false);
 
-  console.log(data);
-
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;

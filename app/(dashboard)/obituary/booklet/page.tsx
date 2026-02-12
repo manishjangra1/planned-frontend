@@ -42,8 +42,9 @@ const BookletObituaryPage = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const editingUserId = searchParams.get('userId');
-  
-  const [obituaryId, setObituaryId] = useState<string | null>(null);
+  const initialObituaryId = searchParams.get('id');
+
+  const [obituaryId, setObituaryId] = useState<string | null>(initialObituaryId);
   const [showPreview, setShowPreview] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -54,6 +55,9 @@ const BookletObituaryPage = () => {
   const [adminTemplates, setAdminTemplates] = useState<any[]>([]);
   const [templateTab, setTemplateTab] = useState<'admin' | 'local'>('admin');
   const [showHelpPanel, setShowHelpPanel] = useState(false);
+  const [currentTemplateId, setCurrentTemplateId] = useState<string | null>(null); // Track applied template
+  const [saveStatus, setSaveStatus] = useState<'saved' | 'saving' | 'unsaved'>('saved');
+  const [lastSavedTime, setLastSavedTime] = useState<Date | null>(null);
 
   // Tips bridge ref (to trigger tip events from outside the provider)
   const tipsRef = useRef<{ triggerEvent: (e: any) => void } | null>(null);
@@ -111,31 +115,42 @@ const BookletObituaryPage = () => {
           ? obituaries?.filter((obit: any) => obit.type === 'booklet')
           : obituaries;
 
-        if (booklet && booklet.length > 0 && booklet[0]?.content) {
-          const loadedData = booklet[0].content;
-
-          // Check if data needs migration
-          if (isOldFormat(loadedData)) {
-            console.log('Migrating old booklet data to new template format...');
-            const migratedData = migrateBookletData(loadedData);
-            migratedData.publicSlug = booklet[0].publicSlug || '';
-            migratedData.type = booklet[0].type || 'booklet';
-            setBookletData(migratedData);
-            toast.info('Your booklet has been upgraded to the new template editor!');
-          } else if (isTemplateFormat(loadedData)) {
-            setBookletData({
-              ...loadedData,
-              publicSlug: booklet[0].publicSlug || '',
-              type: booklet[0].type || 'booklet',
-            });
+        if (booklet && booklet.length > 0) {
+          // If we have an initial ID from URL, try to find that specific one first
+          let selectedBooklet = booklet[0];
+          if (initialObituaryId) {
+            const found = booklet.find((b: any) => b._id === initialObituaryId);
+            if (found) selectedBooklet = found;
           }
 
-          setObituaryId(booklet[0]._id);
+          if (selectedBooklet?.content) {
+            const loadedData = selectedBooklet.content;
+
+            // Check if data needs migration
+            if (isOldFormat(loadedData)) {
+              const migratedData = migrateBookletData(loadedData);
+              migratedData.publicSlug = selectedBooklet.publicSlug || '';
+              migratedData.type = selectedBooklet.type || 'booklet';
+              setBookletData(migratedData);
+              toast.info('Your booklet has been upgraded to the new template editor!');
+            } else if (isTemplateFormat(loadedData)) {
+              setBookletData({
+                ...loadedData,
+                publicSlug: selectedBooklet.publicSlug || '',
+                type: selectedBooklet.type || 'booklet',
+              });
+              // Restore template ID if it was saved
+              if (loadedData.sourceTemplateId) {
+                setCurrentTemplateId(loadedData.sourceTemplateId);
+              }
+            }
+
+            setObituaryId(selectedBooklet._id);
+          }
         }
       }
     } catch (err: any) {
       if (err?.response?.status === 404) {
-        console.log('No existing booklet found - ready to create new one');
       } else if (err?.response) {
         console.warn('Error fetching booklet:', err?.response?.status, err?.response?.data?.message);
       }
@@ -151,12 +166,12 @@ const BookletObituaryPage = () => {
       const response = await appServiceInstance.getActiveCustomTemplates();
       if (response?.status === 200) {
         const allTemplates = response.data?.data?.customTemplates || response.data?.customTemplates || [];
-        
+
         // Filter for booklets (containing templateData or BOOKLET_DATA_MARKER or type 'booklet')
         const booklets = allTemplates.filter((temp: any) => {
-            if (temp.type === 'booklet' || temp.templateData) return true;
-            if (temp.panels?.backCover?.elements?.some((el: any) => el.id === 'BOOKLET_DATA_MARKER')) return true;
-            return false;
+          if (temp.type === 'booklet' || temp.templateData) return true;
+          if (temp.panels?.backCover?.elements?.some((el: any) => el.id === 'BOOKLET_DATA_MARKER')) return true;
+          return false;
         });
 
         setAdminTemplates(booklets);
@@ -167,182 +182,42 @@ const BookletObituaryPage = () => {
   };
 
   useEffect(() => {
-    fetchData();
-    fetchAdminTemplates();
+    let cancelled = false;
+    const loadAll = async () => {
+      await Promise.all([fetchData(), fetchAdminTemplates()]);
+    };
+    loadAll();
+    return () => { cancelled = true; };
   }, []);
-
-  // Default Library Template (Always present)
-  const DEFAULT_BOOKLET_LIBRARY_TEMPLATE = {
-    id: 'builtin-default',
-    name: 'Classic Booklet Standard',
-    data: {
-      pages: [
-        // Cover page
-        {
-          id: 'page-cover',
-          type: 'cover',
-          elements: [
-            {
-               id: 'def-heading-1',
-               type: 'heading',
-               content: 'In Loving Memory',
-               position: { x: 197, y: 80 }, // Centered roughly on A4
-               size: { width: 400, height: 60 },
-               style: { fontSize: 36, fontWeight: 'bold', color: '#1F2937', textAlign: 'center', fontFamily: "'Playfair Display', serif" },
-               pageIndex: 0,
-               zIndex: 10
-            },
-            {
-               id: 'def-image-1',
-               type: 'image',
-               content: '', // Empty placeholder
-               position: { x: 197, y: 180 },
-               size: { width: 400, height: 500 },
-               style: { border: 'none' },
-               frameShape: 'oval',
-               pageIndex: 0,
-               zIndex: 5
-            },
-            {
-               id: 'def-text-name',
-               type: 'heading',
-               content: '[Enter Name]',
-               position: { x: 197, y: 720 },
-               size: { width: 400, height: 50 },
-               style: { fontSize: 28, fontWeight: 'bold', color: '#374151', textAlign: 'center' },
-               pageIndex: 0,
-               zIndex: 10
-            },
-            {
-               id: 'def-text-dates',
-               type: 'text',
-               content: 'Sunrise: Jan 1, 1950 - Sunset: Dec 31, 2025',
-               position: { x: 197, y: 780 },
-               size: { width: 400, height: 40 },
-               style: { fontSize: 18, color: '#4B5563', textAlign: 'center', fontStyle: 'italic' },
-               pageIndex: 0,
-               zIndex: 10
-            }
-          ],
-          backgroundColor: '#FFFFFF',
-        },
-        // First content page
-        {
-          id: 'page-content-1',
-          type: 'content',
-          elements: [
-               {
-               id: 'def-order-heading',
-               type: 'heading',
-               content: 'Order of Service',
-               position: { x: 50, y: 50 },
-               size: { width: 694, height: 50 },
-               style: { fontSize: 24, fontWeight: 'bold', color: '#1F2937', textAlign: 'center', borderBottom: '2px solid #E5E7EB' },
-               pageIndex: 1,
-               zIndex: 10
-            },
-          ],
-          backgroundColor: '#FFFFFF',
-          pageNumber: 2,
-        },
-        // Back page
-        {
-          id: 'page-back',
-          type: 'back',
-          elements: [
-            {
-               id: 'def-ack-heading',
-               type: 'heading',
-               content: 'Acknowledgments',
-               position: { x: 100, y: 100 },
-               size: { width: 594, height: 50 },
-               style: { fontSize: 24, fontWeight: 'bold', color: '#1F2937', textAlign: 'center' },
-               pageIndex: 2,
-               zIndex: 10
-            },
-            {
-               id: 'def-ack-text',
-               type: 'text',
-               content: 'The family wishes to acknowledge with deep appreciation the many expressions of love, concern and kindness shown to them during this hour of bereavement.',
-               position: { x: 150, y: 170 },
-               size: { width: 494, height: 200 },
-               style: { fontSize: 16, color: '#4B5563', textAlign: 'center', lineHeight: '1.6' },
-               pageIndex: 2,
-               zIndex: 10
-            },
-            {
-               id: 'def-pall-heading',
-               type: 'heading',
-               content: 'Pallbearers',
-               position: { x: 100, y: 500 },
-               size: { width: 594, height: 50 },
-               style: { fontSize: 22, fontWeight: 'bold', color: '#1F2937', textAlign: 'center' },
-               pageIndex: 2,
-               zIndex: 10
-            },
-             {
-               id: 'def-pall-text',
-               type: 'text',
-               content: 'Family & Friends',
-               position: { x: 150, y: 560 },
-               size: { width: 494, height: 50 },
-               style: { fontSize: 16, color: '#4B5563', textAlign: 'center' },
-               pageIndex: 2,
-               zIndex: 10
-            },
-            {
-               id: 'def-qrcode',
-               type: 'qrcode',
-               content: '',
-               position: { x: 347, y: 650 },
-               size: { width: 100, height: 100 },
-               style: { },
-               pageIndex: 2,
-               zIndex: 10
-            },
-            {
-               id: 'def-qrcode-text',
-               type: 'text',
-               content: 'Scan to visit online memorial',
-               position: { x: 197, y: 760 },
-               size: { width: 400, height: 30 },
-               style: { fontSize: 12, color: '#6B7280', textAlign: 'center' },
-               pageIndex: 2,
-               zIndex: 10
-            }
-          ],
-          backgroundColor: '#FFFFFF',
-        },
-      ],
-      pageSize: 'A4',
-      showPageNumbers: true,
-    },
-    createdAt: new Date().toISOString(),
-  };
 
   // Load local templates from localStorage
   useEffect(() => {
     const savedTemplates = localStorage.getItem('bookletTemplates');
-    let loadedTemplates = [];
     if (savedTemplates) {
       try {
-        loadedTemplates = JSON.parse(savedTemplates);
-        // Clean out duplicates of the default if they accidentally got saved with different properties but same ID logic in past
-        loadedTemplates = loadedTemplates.filter((t: any) => t.id !== 'builtin-default');
+        setTemplates(JSON.parse(savedTemplates));
       } catch (error) {
         console.error('Error loading templates:', error);
       }
     }
-    
-    // Always preach the default template at the top
-    setTemplates([DEFAULT_BOOKLET_LIBRARY_TEMPLATE, ...loadedTemplates]);
   }, []);
 
   // Apply a template (admin or local)
   const applyTemplate = (template: any, isLocal: boolean = false) => {
     try {
       if (isLocal) {
-        setBookletData(JSON.parse(JSON.stringify(template.data)));
+        const localData = JSON.parse(JSON.stringify(template.data));
+        setBookletData(localData);
+
+        // Restore the source template ID if it was originally from an admin template
+        // This allows graphics to load properly
+        if (localData.sourceTemplateId) {
+          setCurrentTemplateId(localData.sourceTemplateId);
+        } else {
+          // If no source template ID, clear it (user created from scratch)
+          setCurrentTemplateId(null);
+        }
+
         setShowTemplateModal(false);
         toast.success(`Template "${template.name}" applied!`);
         return;
@@ -351,18 +226,24 @@ const BookletObituaryPage = () => {
       // Handle Admin Template
       let extractedData: BookletTemplateData | null = null;
       if (template.templateData) {
-        extractedData = typeof template.templateData === 'string' 
-          ? JSON.parse(template.templateData) 
+        extractedData = typeof template.templateData === 'string'
+          ? JSON.parse(template.templateData)
           : template.templateData;
       } else if (template.panels?.backCover?.elements) {
         const marker = template.panels.backCover.elements.find((el: any) => el.id === 'BOOKLET_DATA_MARKER');
         if (marker && marker.content) {
-          try { extractedData = JSON.parse(marker.content); } catch(e) {}
+          try { extractedData = JSON.parse(marker.content); } catch (e) { console.error('Failed to parse marker content:', e); }
         }
       }
 
       if (extractedData) {
-        setBookletData(extractedData);
+        const templateId = template._id || template.id || null;
+        setBookletData({
+          ...extractedData,
+          sourceTemplateId: templateId // Persist template ID in the data itself
+        });
+        // Track the template ID so we can fetch its graphics
+        setCurrentTemplateId(templateId);
         setShowTemplateModal(false);
         toast.success(`Professional template "${template.name}" applied!`);
       } else {
@@ -374,10 +255,43 @@ const BookletObituaryPage = () => {
     }
   };
 
-  // Save booklet
-  const saveBooklet = async () => {
+  // Save current design to local templates for easy access
+  const saveToLocalTemplates = () => {
     try {
-      setIsSaving(true);
+      const savedTemplates = localStorage.getItem('bookletTemplates');
+      const templatesList = savedTemplates ? JSON.parse(savedTemplates) : [];
+
+      // Check if "My Current Design" already exists
+      const existingIndex = templatesList.findIndex((t: any) => t.name === 'My Current Design');
+
+      const templateToSave = {
+        name: 'My Current Design',
+        data: bookletData,
+        timestamp: new Date().toISOString()
+      };
+
+      if (existingIndex >= 0) {
+        // Update existing
+        templatesList[existingIndex] = templateToSave;
+      } else {
+        // Add new at the beginning
+        templatesList.unshift(templateToSave);
+      }
+
+      localStorage.setItem('bookletTemplates', JSON.stringify(templatesList));
+      setTemplates(templatesList);
+    } catch (error) {
+      console.error('Error saving to local templates:', error);
+    }
+  };
+
+  // Save booklet
+  const saveBooklet = async (silent: boolean = false) => {
+    try {
+      if (!silent) {
+        setIsSaving(true);
+      }
+      setSaveStatus('saving');
 
       const payload = { type: 'booklet', content: bookletData };
 
@@ -397,11 +311,19 @@ const BookletObituaryPage = () => {
       }
 
       if (response?.status === 200 || response?.status === 201) {
-        toast.success(obituaryId ? 'Booklet updated successfully!' : 'Booklet created successfully!');
+        setSaveStatus('saved');
+        setLastSavedTime(new Date());
+
+        if (!silent) {
+          toast.success(obituaryId ? 'Booklet updated successfully!' : 'Booklet created successfully!');
+          // Save to local templates only on manual save
+          saveToLocalTemplates();
+        }
+
         tipsRef.current?.triggerEvent('first-save');
         if (!obituaryId && response?.data?.data?.obituary?._id) {
           setObituaryId(response.data.data.obituary._id);
-          
+
           // Update booklet data with publicSlug and type from response
           if (response.data.data.obituary.publicSlug) {
             setBookletData(prev => ({
@@ -411,8 +333,12 @@ const BookletObituaryPage = () => {
             }));
           }
         }
+
       } else {
-        toast.error('Failed to save booklet');
+        setSaveStatus('unsaved');
+        if (!silent) {
+          toast.error('Failed to save booklet');
+        }
       }
     } catch (err: any) {
       console.error('Error saving booklet:', err);
@@ -426,10 +352,10 @@ const BookletObituaryPage = () => {
   const addElement = (type: BookletElement['type']) => {
     const pageSize = PAGE_SIZES[bookletData.pageSize];
     const currentPage = bookletData.pages[currentPageIndex];
-    
+
     let newElement: BookletElement;
     const elementId = `element-${Date.now()}-${Math.random()}`;
-    const maxZIndex = Math.max(...currentPage.elements.map(el => el.zIndex), 0);
+    const maxZIndex = currentPage.elements.reduce((max, el) => Math.max(max, el.zIndex ?? 0), 0);
 
     switch (type) {
       case 'text':
@@ -487,19 +413,6 @@ const BookletObituaryPage = () => {
         // No longer using modal
         return;
 
-      case 'qrcode':
-        newElement = {
-          id: elementId,
-          type: 'qrcode',
-          content: '',
-          position: { x: pageSize.pixelWidth / 2 - 50, y: pageSize.pixelHeight / 2 - 50 },
-          size: { width: 100, height: 100 },
-          style: {},
-          pageIndex: currentPageIndex,
-          zIndex: maxZIndex + 1,
-        };
-        break;
-
       default:
         return;
     }
@@ -524,7 +437,7 @@ const BookletObituaryPage = () => {
   const handleSelectGraphic = (url: string) => {
     const pageSize = PAGE_SIZES[bookletData.pageSize];
     const currentPage = bookletData.pages[currentPageIndex];
-    const maxZIndex = Math.max(...currentPage.elements.map(el => el.zIndex), 0);
+    const maxZIndex = currentPage.elements.reduce((max, el) => Math.max(max, el.zIndex ?? 0), 0);
 
     const newElement: BookletElement = {
       id: `element-${Date.now()}-${Math.random()}`,
@@ -665,7 +578,7 @@ const BookletObituaryPage = () => {
         </div>
       </div>
 
-      {/* Graphics Library Modal Removed */}
+        {/* Graphics Library Modal Removed */}
 
       {/* Template Management Modal - Studio UI */}
       {showTemplateModal && (
@@ -691,14 +604,14 @@ const BookletObituaryPage = () => {
                       templateTab === 'admin'
                         ? 'bg-white text-[#4A90E2] shadow-sm ring-1 ring-slate-200'
                         : 'text-slate-500 hover:bg-slate-100'
-                    }`}
-                  >
-                    <div className="flex items-center gap-3">
-                      <Sparkles className={`w-4 h-4 ${templateTab === 'admin' ? 'text-[#4A90E2]' : 'text-slate-400'}`} />
-                      Professional
-                    </div>
-                    <span className="text-[10px] bg-slate-200 text-slate-500 px-2 py-0.5 rounded-full">{adminTemplates.length}</span>
-                  </button>
+                        }`}
+                    >
+                      <div className="flex items-center gap-3">
+                        <Sparkles className={`w-4 h-4 ${templateTab === 'admin' ? 'text-[#4A90E2]' : 'text-slate-400'}`} />
+                        Professional
+                      </div>
+                      <span className="text-[10px] bg-slate-200 text-slate-500 px-2 py-0.5 rounded-full">{adminTemplates.length}</span>
+                    </button>
 
                   <button
                     onClick={() => setTemplateTab('local')}
@@ -706,15 +619,15 @@ const BookletObituaryPage = () => {
                       templateTab === 'local'
                         ? 'bg-white text-[#425586] shadow-sm ring-1 ring-slate-200'
                         : 'text-slate-500 hover:bg-slate-100'
-                    }`}
-                  >
-                    <div className="flex items-center gap-3">
-                      <BookOpen className={`w-4 h-4 ${templateTab === 'local' ? 'text-[#425586]' : 'text-slate-400'}`} />
-                      My Library
-                    </div>
-                    <span className="text-[10px] bg-slate-200 text-slate-500 px-2 py-0.5 rounded-full">{templates.length}</span>
-                  </button>
-                </nav>
+                        }`}
+                    >
+                      <div className="flex items-center gap-3">
+                        <BookOpen className={`w-4 h-4 ${templateTab === 'local' ? 'text-[#425586]' : 'text-slate-400'}`} />
+                        My Library
+                      </div>
+                      <span className="text-[10px] bg-slate-200 text-slate-500 px-2 py-0.5 rounded-full">{templates.length}</span>
+                    </button>
+                  </nav>
 
                 <div className="pt-6 border-t border-slate-200">
                    <button
@@ -726,16 +639,16 @@ const BookletObituaryPage = () => {
                 </div>
               </div>
 
-              {/* Main Content Area */}
-              <div className="flex-1 flex flex-col bg-white overflow-hidden">
-                {/* Header with Search & Global Save */}
-                <div className="px-10 py-6 flex items-center justify-between border-b border-slate-50">
-                  <div>
-                    <h3 className="text-2xl font-bold text-[#425586]">
-                      {templateTab === 'admin' ? 'Featured Layouts' : 'Your Saved Creations'}
-                    </h3>
-                    <p className="text-sm text-slate-400">Select a design to start or continue editing</p>
-                  </div>
+                {/* Main Content Area */}
+                <div className="flex-1 flex flex-col bg-white overflow-hidden">
+                  {/* Header with Search & Global Save */}
+                  <div className="px-10 py-6 flex items-center justify-between border-b border-slate-50">
+                    <div>
+                      <h3 className="text-2xl font-bold text-[#425586]">
+                        {templateTab === 'admin' ? 'Featured Layouts' : 'Your Saved Creations'}
+                      </h3>
+                      <p className="text-sm text-slate-400">Select a design to start or continue editing</p>
+                    </div>
 
                   <div className="flex items-center gap-4">
                     {/* Search Bar Placeholder */}
@@ -887,12 +800,12 @@ const BookletObituaryPage = () => {
         </div>
       )}
 
-      {/* Welcome Guide + Tour */}
-      <BookletWelcomeGuideWrapper />
+        {/* Welcome Guide + Tour */}
+        <BookletWelcomeGuideWrapper />
 
-      {/* Help Panel */}
-      <BookletHelpPanel isOpen={showHelpPanel} onClose={() => setShowHelpPanel(false)} />
-    </div>
+        {/* Help Panel */}
+        <BookletHelpPanel isOpen={showHelpPanel} onClose={() => setShowHelpPanel(false)} />
+      </div>
     </BookletTipsProvider>
   );
 };

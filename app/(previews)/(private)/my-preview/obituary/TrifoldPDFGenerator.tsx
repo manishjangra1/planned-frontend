@@ -47,7 +47,6 @@ export default function TrifoldPDFGenerator({ contentRef, data }: TrifoldPDFGene
             });
 
             // Capture outside panel
-            console.log('Capturing outside panel...');
             const canvasOutside = await html2canvas(outsidePanel, {
                 scale: 1.5,
                 useCORS: true,
@@ -69,7 +68,6 @@ export default function TrifoldPDFGenerator({ contentRef, data }: TrifoldPDFGene
             pdf.addImage(imgDataOutside, 'JPEG', 0, 0, 11, 8.5);
 
             // Capture inside panel
-            console.log('Capturing inside panel...');
             const canvasInside = await html2canvas(insidePanel, {
                 scale: 1.5,
                 useCORS: true,

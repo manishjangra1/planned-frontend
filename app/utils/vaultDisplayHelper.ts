@@ -5,17 +5,7 @@
 export const safeVaultField = (value: any): string => {
   // Handle null/undefined
   if (value === null || value === undefined) {
-    return "N/A";
-  }
-
-  // Handle empty strings
-  if (typeof value === "string" && value.trim() === "") {
-    return "N/A";
-  }
-
-  // Handle empty objects (dates often become {} if serialization fails)
-  if (typeof value === "object" && !Array.isArray(value) && Object.keys(value).length === 0) {
-    return "N/A";
+    return "";
   }
 
   // Check if it's an encrypted object (has iv and content keys)
@@ -34,8 +24,8 @@ export const safeVaultField = (value: any): string => {
     return String(value);
   }
 
-  // For other types, return N/A
-  return "N/A";
+  // For other types, return empty string
+  return "";
 };
 
 /**

@@ -61,8 +61,6 @@ const ProfileSettings: React.FC = () => {
     return 'text-red-600 font-bold animate-pulse';
   };
 
-
-
   const handleInputChange = (field: keyof ProfileData, value: string) => {
     // Handle YouTube consent as boolean
     if (field === 'youtubeConsent') {
@@ -193,7 +191,6 @@ const ProfileSettings: React.FC = () => {
       if (response?.status === 200) {
         const allFiles = response?.data?.data?.files || [];
         const images = allFiles.filter((e: any) => e.fileType === 'image');
-        console.log('Gallery loaded:', images.length, 'images');
         setAllImages(images);
       } else {
         console.error('Failed to fetch images. Status:', response?.status);
@@ -243,7 +240,6 @@ const ProfileSettings: React.FC = () => {
     }
   };
 
-  console.log('profileData', profileData.profileImageId);
   const handleUpdateProfile = async () => {
     const payload = {
       name: profileData.name,

@@ -5,64 +5,92 @@ import { useRouter } from "next/navigation";
 import { useAppSelector } from "@/app/store/hooks";
 import appServiceInstance from "@/app/services/AppServices";
 import {
-  Card,
-  Grid,
-  Typography,
-  LinearProgress,
-  Chip,
   Dialog,
   DialogContent,
   DialogTitle,
   DialogActions,
 } from "@mui/material";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import {
-  TrendingUp,
   CheckCircle,
   Calendar,
-  Star,
   Activity,
-  Bell,
-  Settings,
-  Plus,
   ArrowRight,
-  BarChart3,
   Users,
   Upload,
   FileText,
-  Heart,
-  Target,
   Award,
   Clock,
   Sparkles,
   Zap,
   Images,
   Lock,
+  RefreshCw,
 } from "lucide-react";
 import Link from "next/link";
 import { toast } from "sonner";
 import Button from "@/app/components/ui/Button";
 
+interface MediaBreakdown {
+  image: { count: number; totalSize: number };
+  video: { count: number; totalSize: number };
+  audio: { count: number; totalSize: number };
+  text: { count: number; totalSize: number };
+}
+
+interface RecentActivityItem {
+  type: 'upload' | 'contact' | 'obituary' | 'timeline' | 'info';
+  message: string;
+  status: string;
+}
+
+interface UserPlan {
+  _id?: string;
+  name?: string;
+  displayName?: string;
+  price?: number;
+  monthlyFee?: number;
+  activePlan?: {
+    _id?: string;
+    name?: string;
+  };
+}
+
+interface StatsCard {
+  title: string;
+  value: number;
+  icon: React.ComponentType<{ className?: string }>;
+  gradient: string;
+  bgGradient: string;
+  link: string;
+}
+
+interface QuickAction {
+  title: string;
+  description: string;
+  icon: React.ComponentType<{ className?: string }>;
+  link: string;
+  gradient: string;
+  hoverGradient: string;
+  bgGradient: string;
+  requiresPlan: boolean;
+}
+
 interface DashboardStats {
   totalMedia: number;
-  mediaBreakdown?: {
-    image: { count: number; totalSize: number };
-    video: { count: number; totalSize: number };
-    audio: { count: number; totalSize: number };
-    text: { count: number; totalSize: number };
-  };
+  mediaBreakdown?: MediaBreakdown;
   totalObituaries: number;
   trustedContacts: number;
   timelineEvents: number;
   accountCompletion: number;
-  recentActivity: any[];
+  recentActivity: RecentActivityItem[];
 }
 const DashboardPage = () => {
   const router = useRouter();
   const user = useAppSelector((state) => state.lifeReducer.userinfo);
   const userPlan = useAppSelector((state) => state.lifeReducer.userPlan);
   const [loading, setLoading] = useState(true);
-  const [currentPlan, setCurrentPlan] = useState<any>(null);
+  const [currentPlan, setCurrentPlan] = useState<UserPlan | null>(null);
   const [showUpgradeDialog, setShowUpgradeDialog] = useState(false);
   const [stats, setStats] = useState<DashboardStats>({
     totalMedia: 0,
@@ -73,6 +101,7 @@ const DashboardPage = () => {
     accountCompletion: 60,
     recentActivity: [],
   });
+  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
 
   // Check if user has an active subscription or plan
   const hasActivePlan = Boolean(userPlan?._id || userPlan?.activePlan?._id);
@@ -98,6 +127,25 @@ const DashboardPage = () => {
     }
     fetchDashboardData();
   }, [user, userPlan, router]);
+
+  // Helper function to format relative time
+  const getRelativeTime = (date: Date) => {
+    const now = new Date();
+    const diffInSeconds = Math.floor((now.getTime() - date.getTime()) / 1000);
+
+    if (diffInSeconds < 60) {
+      return "Just now";
+    } else if (diffInSeconds < 3600) {
+      const minutes = Math.floor(diffInSeconds / 60);
+      return `${minutes} minute${minutes > 1 ? "s" : ""} ago`;
+    } else if (diffInSeconds < 86400) {
+      const hours = Math.floor(diffInSeconds / 3600);
+      return `${hours} hour${hours > 1 ? "s" : ""} ago`;
+    } else {
+      const days = Math.floor(diffInSeconds / 86400);
+      return `${days} day${days > 1 ? "s" : ""} ago`;
+    }
+  };
 
   // Helper function to get plan badge color
   const getPlanBadgeColor = (planName: string) => {
@@ -177,7 +225,7 @@ const DashboardPage = () => {
         const obituaryResponse = obituariesResult.value.data;
         
         if (httpStatus >= 200 && httpStatus < 300 && obituaryResponse) {
-          let obituaryList: any[] = [];
+          let obituaryList: { type?: string }[] = [];
           
           // Handle different response structures
           if (obituaryResponse.success && obituaryResponse.data) {
@@ -199,7 +247,7 @@ const DashboardPage = () => {
           }
           
           // Filter only booklet obituaries
-          const bookletObituaries = obituaryList.filter((obit: any) => obit.type === 'booklet');
+          const bookletObituaries = obituaryList.filter((obit) => obit.type === 'booklet');
           
           // If there's at least one booklet obituary, show 1, otherwise show 0
           totalContent = bookletObituaries.length > 0 ? 1 : 0;
@@ -222,14 +270,14 @@ const DashboardPage = () => {
       if (totalContent > 0) completion += 20;
 
       // RECENT ACTIVITY
-      const recentActivity: any[] = [];
+      const recentActivity: RecentActivityItem[] = [];
 
       if (totalMedia > 0) {
         recentActivity.push({
           type: "upload",
           message: `${totalMedia} media file${totalMedia > 1 ? "s" : ""
             } uploaded`,
-          date: "In Gallery",
+          status: "In Gallery",
         });
       }
 
@@ -238,7 +286,7 @@ const DashboardPage = () => {
           type: "contact",
           message: `${trustedContacts} trusted contact${trustedContacts > 1 ? "s" : ""
             } added`,
-          date: "Active",
+          status: "Active",
         });
       }
 
@@ -247,7 +295,7 @@ const DashboardPage = () => {
           type: "obituary",
           message: `${totalContent} obituar${totalContent > 1 ? "ies" : "y"
             } created`,
-          date: "Drafts",
+          status: "Drafts",
         });
       }
 
@@ -256,7 +304,7 @@ const DashboardPage = () => {
           type: "timeline",
           message: `${timelineEvents} timeline event${timelineEvents > 1 ? "s" : ""
             } added`,
-          date: "Timeline",
+          status: "Timeline",
         });
       }
 
@@ -275,11 +323,12 @@ const DashboardPage = () => {
               {
                 type: "info",
                 message: "Start by uploading media or adding contacts",
-                date: "Get Started",
+                status: "Get Started",
               },
             ],
       });
 
+      setLastUpdated(new Date());
       setLoading(false);
     } catch (error) {
       toast.error("Failed to load dashboard data");
@@ -287,7 +336,7 @@ const DashboardPage = () => {
     }
   };
 
-  const quickActions = [
+  const quickActions: QuickAction[] = [
     {
       title: "Create Obituary",
       description: "Start creating your digital memorial",
@@ -330,7 +379,7 @@ const DashboardPage = () => {
     },
   ];
 
-  const statsCards = [
+  const statsCards: StatsCard[] = [
     {
       title: "Total Media",
       value: stats.totalMedia,
@@ -338,8 +387,6 @@ const DashboardPage = () => {
       gradient: "from-[#425586] to-[#4A90E2]",
       bgGradient: "from-[#F9FAFB] to-[#F8FAFC]",
       link: "/gallery",
-      change: "+2 this week",
-      changeType: "positive",
     },
     {
       title: "Obituaries",
@@ -348,8 +395,6 @@ const DashboardPage = () => {
       gradient: "from-[#7B68EE] to-[#4A90E2]",
       bgGradient: "from-[#F9FAFB] to-[#F1F5F9]",
       link: "/obituary/booklet",
-      change: "+1 draft",
-      changeType: "positive",
     },
     {
       title: "Trusted Contacts",
@@ -358,8 +403,6 @@ const DashboardPage = () => {
       gradient: "from-[#4A90E2] to-[#425586]",
       bgGradient: "from-[#F8FAFC] to-[#F1F5F9]",
       link: "/trusted-contacts",
-      change: "All verified",
-      changeType: "neutral",
     },
     {
       title: "Timeline Events",
@@ -368,8 +411,6 @@ const DashboardPage = () => {
       gradient: "from-[#425586] to-[#7B68EE]",
       bgGradient: "from-[#F1F5F9] to-[#F9FAFB]",
       link: "/timeline",
-      change: "+3 recent",
-      changeType: "positive",
     },
   ];
 
@@ -423,8 +464,8 @@ const DashboardPage = () => {
                 <motion.h1
                   initial={{ opacity: 0, x: -20 }}
                   animate={{ opacity: 1, x: 0 }}
-                  className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold 
-                     bg-gradient-to-r from-[#425586] via-[#FFB5A0] to-[#FF9B85] 
+                  className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold
+                     bg-gradient-to-r from-[#425586] via-[#FFB5A0] to-[#FF9B85]
                      bg-clip-text text-transparent mb-1.5 sm:mb-2"
                 >
                   Welcome back, {user?.name || "User"}!
@@ -513,7 +554,7 @@ const DashboardPage = () => {
         >
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-6">
             {statsCards.map((stat, index) => {
-              const IconComponent = stat.icon as any;
+              const IconComponent = stat.icon;
 
               return (
                 <motion.div
@@ -553,10 +594,10 @@ const DashboardPage = () => {
                           {stat.title === "Total Media" && stats.mediaBreakdown && (
                             <div className="flex gap-2 mt-0.5 text-xs text-gray-500">
                               {stats.mediaBreakdown.image?.count > 0 && (
-                                <span title="Images">{} </span>
+                                <span title="Images">{stats.mediaBreakdown.image.count} images</span>
                               )}
                               {stats.mediaBreakdown.video?.count > 0 && (
-                                <span title="Videos">{} </span>
+                                <span title="Videos">{stats.mediaBreakdown.video.count} videos</span>
                               )}
                             </div>
                           )}
@@ -589,7 +630,7 @@ const DashboardPage = () => {
 
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-6">
               {quickActions.map((action, index) => {
-                const IconComponent = action.icon as any;
+                const IconComponent = action.icon;
                 const isLocked = action.requiresPlan && !hasActivePlan;
 
                 return (
@@ -725,7 +766,7 @@ const DashboardPage = () => {
                       </div>
                       <p className="text-xs text-gray-500 flex items-center gap-1.5 leading-snug w-full pl-8">
                         <Clock className="w-3 h-3 flex-shrink-0" />
-                        <span className="truncate">{activity.date}</span>
+                        <span className="truncate">{activity.status}</span>
                       </p>
                     </motion.div>
                   ))}
@@ -878,43 +919,6 @@ const DashboardPage = () => {
       </div>
 
       {/* Upgrade Required Modal */}
-      {/* <Dialog open={showUpgradeDialog} onClose={handleUpgradeCancel} maxWidth="sm" fullWidth>
-        <DialogContent className="!px-8 !py-6">
-          <DialogTitle className="!px-0 !text-2xl !font-bold !text-gray-800 !mb-4">
-            Upgrade Required
-          </DialogTitle>
-          <div className="mb-6">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="p-3 bg-gradient-to-br from-red-500 to-red-600 rounded-xl">
-                <Lock className="w-6 h-6 text-white" />
-              </div>
-              <div>
-                <h3 className="text-lg font-semibold text-gray-800">Feature Locked</h3>
-                <p className="text-sm text-gray-600">This feature requires a plan upgrade</p>
-              </div>
-            </div>
-            <p className="text-gray-600 leading-relaxed">
-              To access this feature, you'll need to upgrade your plan. Choose from our available plans to unlock all the tools you need to preserve your digital legacy.
-            </p>
-          </div>
-          <DialogActions className="!px-0 !gap-3">
-            <Button
-              onClick={handleUpgradeCancel}
-              variant="outlined"
-              className="!px-6 !py-2 !border-gray-300 !text-gray-700 hover:!bg-gray-50"
-            >
-              Cancel
-            </Button>
-            <Button
-              onClick={handleUpgradeConfirm}
-              className="!px-6 !py-2 !bg-gradient-to-r !from-[#425586] !to-[#4A90E2] !text-white hover:!shadow-lg"
-            >
-              View Plans
-            </Button>
-          </DialogActions>
-        </DialogContent>
-      </Dialog> */}
-
       <Dialog
         open={showUpgradeDialog}
         onClose={handleUpgradeCancel}

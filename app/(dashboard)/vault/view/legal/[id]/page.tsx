@@ -152,83 +152,101 @@ const LegalFinancialInfoViewPage = () => {
               <h2 className="text-lg font-semibold text-gray-900 mb-6">Document Details</h2>
 
               <div className="space-y-4">
-                <div>
-                  <div className="flex items-center gap-2 text-sm text-gray-500 mb-1">
-                    <Scale className="w-4 h-4" />
-                    <span>Category</span>
+                {document.category && (
+                  <div>
+                    <div className="flex items-center gap-2 text-sm text-gray-500 mb-1">
+                      <Scale className="w-4 h-4" />
+                      <span>Category</span>
+                    </div>
+                    <p className="text-gray-900 font-medium capitalize">
+                      {safeVaultField(document.category)?.replace('_', ' ')}
+                    </p>
                   </div>
-                  <p className="text-gray-900 font-medium capitalize">
-                    {safeVaultField(document.category)?.replace('_', ' ')}
-                  </p>
-                </div>
+                )}
 
-                <div>
-                  <div className="text-sm text-gray-500 mb-1">Title</div>
-                  <p className="text-gray-900 font-medium">
-                    {safeVaultField(document.title)}
-                  </p>
-                </div>
-
-                <div>
-                  <div className="text-sm text-gray-500 mb-1">Description</div>
-                  <p className="text-gray-900">
-                    {safeVaultField(document.description)}
-                  </p>
-                </div>
-
-                <div>
-                  <div className="flex items-center gap-2 text-sm text-gray-500 mb-1">
-                    <Calendar className="w-4 h-4" />
-                    <span>Document Date</span>
+                {document.title && (
+                  <div>
+                    <div className="text-sm text-gray-500 mb-1">Title</div>
+                    <p className="text-gray-900 font-medium">
+                      {safeVaultField(document.title)}
+                    </p>
                   </div>
-                  <p className="text-gray-900">
-                    {formatVaultDate(document.documentDate)}
-                  </p>
-                </div>
+                )}
 
-                <div>
-                  <div className="flex items-center gap-2 text-sm text-gray-500 mb-1">
-                    <Calendar className="w-4 h-4" />
-                    <span>Effective Date</span>
+                {document.description && (
+                  <div>
+                    <div className="text-sm text-gray-500 mb-1">Description</div>
+                    <p className="text-gray-900">
+                      {safeVaultField(document.description)}
+                    </p>
                   </div>
-                  <p className="text-gray-900">
-                    {formatVaultDate(document.effectiveDate)}
-                  </p>
-                </div>
+                )}
 
-                <div>
-                  <div className="flex items-center gap-2 text-sm text-gray-500 mb-1">
-                    <Calendar className="w-4 h-4" />
-                    <span>Expiration Date</span>
+                {document.documentDate && (
+                  <div>
+                    <div className="flex items-center gap-2 text-sm text-gray-500 mb-1">
+                      <Calendar className="w-4 h-4" />
+                      <span>Document Date</span>
+                    </div>
+                    <p className="text-gray-900">
+                      {formatVaultDate(document.documentDate)}
+                    </p>
                   </div>
-                  <p className="text-gray-900">
-                    {formatVaultDate(document.expirationDate)}
-                  </p>
-                </div>
+                )}
 
-                <div>
-                  <div className="text-sm text-gray-500 mb-1">Attorney/Lawyer</div>
-                  <p className="text-gray-900 font-medium">
-                    {safeVaultField(document.attorneyName)}
-                  </p>
-                </div>
-
-                <div>
-                  <div className="flex items-center gap-2 text-sm text-gray-500 mb-1">
-                    <Phone className="w-4 h-4" />
-                    <span>Attorney Contact</span>
+                {document.effectiveDate && (
+                  <div>
+                    <div className="flex items-center gap-2 text-sm text-gray-500 mb-1">
+                      <Calendar className="w-4 h-4" />
+                      <span>Effective Date</span>
+                    </div>
+                    <p className="text-gray-900">
+                      {formatVaultDate(document.effectiveDate)}
+                    </p>
                   </div>
-                  <p className="text-gray-900">
-                    {safeVaultField(document.attorneyContact)}
-                  </p>
-                </div>
+                )}
 
-                <div>
-                  <div className="text-sm text-gray-500 mb-1">Notes</div>
-                  <p className="text-gray-900 whitespace-pre-wrap">
-                    {safeVaultField(document.notes)}
-                  </p>
-                </div>
+                {document.expirationDate && (
+                  <div>
+                    <div className="flex items-center gap-2 text-sm text-gray-500 mb-1">
+                      <Calendar className="w-4 h-4" />
+                      <span>Expiration Date</span>
+                    </div>
+                    <p className="text-gray-900">
+                      {formatVaultDate(document.expirationDate)}
+                    </p>
+                  </div>
+                )}
+
+                {document.attorneyName && (
+                  <div>
+                    <div className="text-sm text-gray-500 mb-1">Attorney/Lawyer</div>
+                    <p className="text-gray-900 font-medium">
+                      {safeVaultField(document.attorneyName)}
+                    </p>
+                  </div>
+                )}
+
+                {document.attorneyContact && (
+                  <div>
+                    <div className="flex items-center gap-2 text-sm text-gray-500 mb-1">
+                      <Phone className="w-4 h-4" />
+                      <span>Attorney Contact</span>
+                    </div>
+                    <p className="text-gray-900">
+                      {safeVaultField(document.attorneyContact)}
+                    </p>
+                  </div>
+                )}
+
+                {document.notes && (
+                  <div>
+                    <div className="text-sm text-gray-500 mb-1">Notes</div>
+                    <p className="text-gray-900 whitespace-pre-wrap">
+                      {safeVaultField(document.notes)}
+                    </p>
+                  </div>
+                )}
 
                 {document.fileSize && (
                   <div>

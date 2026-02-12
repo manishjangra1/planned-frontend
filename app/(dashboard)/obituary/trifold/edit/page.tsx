@@ -751,7 +751,6 @@ const TrifoldObituaryPage = () => {
         return style;
     }, [PREVIEW_BASE_WIDTH, previewScale]);
 
-
     const handleImageSelect = (imageUrl: string) => {
         try {
             if (!currentImageField) {
@@ -822,7 +821,7 @@ const TrifoldObituaryPage = () => {
         if (path.includes('poemAuthor') && value.length > MAX_POEM_AUTHOR_LENGTH) return;
 
         setTrifoldData((prevData) => {
-            const newData = { ...prevData };
+            const newData = JSON.parse(JSON.stringify(prevData));
             const pathParts = path.split('.');
             let currentLevel: any = newData;
             for (let i = 0; i < pathParts.length - 1; i++) {
@@ -924,9 +923,6 @@ const TrifoldObituaryPage = () => {
         setCurrentImageField(path);
         setOpenGalleryDialog(true);
     };
-
-
-
 
     // Only show loading if data is somehow not initialized (shouldn't happen with default values)
     if (!trifoldData || !trifoldData.page1 || !trifoldData.page2) {
@@ -1162,7 +1158,6 @@ const TrifoldObituaryPage = () => {
                     </div>
                 </div>
             </div>
-
 
             {/* Gallery Dialog */}
             <SimpleImageSelector
@@ -1707,16 +1702,13 @@ const TrifoldObituaryPage = () => {
                 </div>
             </div>
 
-
             {/* Save Button */}
             <div className="flex flex-col sm:flex-row justify-end mb-4 gap-3 sm:gap-4">
                 {/* Test Button - Temporary for debugging */}
                 {/* <button
                     onClick={async () => {
-                        console.log('Testing API connection...');
                         try {
                             const res = await appServiceInstance.getObituaryContent('trifold');
-                            console.log('API Test Success:', res);
                             toast.success('API connection working!');
                         } catch (err: any) {
                             console.error('API Test Failed:', err);

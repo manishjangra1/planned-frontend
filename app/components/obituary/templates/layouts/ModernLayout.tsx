@@ -12,12 +12,6 @@ import { TrifoldLayoutProps } from './types';
 import { createThemedColors } from './utils';
 
 const ModernLayout: React.FC<TrifoldLayoutProps> = ({ content, config, memorialUrl, showPage = 'both' }) => {
-  console.log('🟠 [MODERN LAYOUT] Rendering ModernLayout with:', {
-    showPage,
-    configName: config?.name,
-    hasContent: !!content
-  });
-  
   const showOutside = showPage === 'both' || showPage === 'outside';
   const showInside = showPage === 'both' || showPage === 'inside';
 

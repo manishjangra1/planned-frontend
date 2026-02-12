@@ -1,15 +1,16 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Bold, Italic, Underline, AlignLeft, AlignCenter, AlignRight,
   Type, Image as ImageIcon, Plus, Trash2, Copy, Layout,
   ZoomIn, ZoomOut, FileImage, Palette, Upload, X, Sparkles,
-  Sticker, Save, Eye, QrCode
+  Sticker, Save, Eye, ChevronLeft, ChevronRight, PanelLeftClose, PanelLeft
 } from 'lucide-react';
 import { BookletElement, BookletTemplateData, PAGE_SIZES, ImageFrameType } from './EditableBookletTemplate';
 import { toast } from 'sonner';
 import SimpleImageSelector from '@/app/components/obituary/SimpleImageSelector';
+import appServiceInstance from '@/app/services/AppServices';
 import { GRAPHIC_ASSETS } from '../../assets/GraphicAssets';
 
 interface BookletFloatingToolbarProps {
@@ -24,6 +25,31 @@ interface BookletFloatingToolbarProps {
   onPreview?: () => void;
   onOpenTemplates?: () => void;
   isSaving?: boolean;
+  mode?: 'floating' | 'sidebar';
+  isAdmin?: boolean;
+  templateId?: string;
+  templateType?: string;
+}
+
+const BOOKLET_SIDEBAR_TOOLS = [
+  { id: 'elements', panel: 'elements' as const, icon: Plus, label: 'Elements' },
+  { id: 'formatting', panel: 'formatting' as const, icon: Type, label: 'Format' },
+  { id: 'images', panel: 'images' as const, icon: ImageIcon, label: 'Images' },
+  { id: 'colors', panel: 'colors' as const, icon: Palette, label: 'Colors' },
+  { id: 'graphics', panel: 'graphics' as const, icon: Sparkles, label: 'Graphics' },
+  { id: 'pagesize', panel: 'pagesize' as const, icon: Layout, label: 'Page' },
+];
+
+function useIsMobile(breakpoint = 768) {
+  const [isMobile, setIsMobile] = useState(false);
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const check = () => setIsMobile(window.innerWidth < breakpoint);
+    check();
+    window.addEventListener('resize', check);
+    return () => window.removeEventListener('resize', check);
+  }, [breakpoint]);
+  return isMobile;
 }
 
 const BookletFloatingToolbar: React.FC<BookletFloatingToolbarProps> = ({
@@ -38,6 +64,10 @@ const BookletFloatingToolbar: React.FC<BookletFloatingToolbarProps> = ({
   onPreview,
   onOpenTemplates,
   isSaving = false,
+  mode = 'floating',
+  isAdmin = false,
+  templateId,
+  templateType = 'booklet',
 }) => {
   const [showColorPicker, setShowColorPicker] = useState(false);
   const [showBgColorPicker, setShowBgColorPicker] = useState(false);
@@ -47,6 +77,115 @@ const BookletFloatingToolbar: React.FC<BookletFloatingToolbarProps> = ({
 
   const currentPage = data.pages?.[currentPageIndex];
   const selectedElement = currentPage?.elements.find(el => el.id === selectedElementId);
+  const fileInputRef = React.useRef<HTMLInputElement>(null);
+
+  // Graphics state
+  const [graphicsList, setGraphicsList] = useState<any[]>([]);
+  const [isLoadingGraphics, setIsLoadingGraphics] = useState(false);
+  const [isUploadingGraphic, setIsUploadingGraphic] = useState(false);
+
+  const fetchGraphics = async () => {
+    // For booklets, we want a SHARED library of graphics.
+    // If we filter by templateId, graphics uploaded to Template A won't show in Template B or User Side.
+    // So for booklets, we fetch ALL graphics of type 'booklet'.
+
+    setIsLoadingGraphics(true);
+    try {
+      // Fetch ALL graphics, not filtered by template
+      const response = await appServiceInstance.getAllTemplateGraphics({
+        templateType
+      });
+      if (response?.status === 200 && response.data?.data?.graphics) {
+        setGraphicsList(response.data.data.graphics.map((g: any) => ({
+          id: g._id,
+          name: g.name,
+          path: g.url, // This is the proxy URL or MinIO URL
+          category: g.category
+        })));
+      }
+    } catch (error) {
+      console.error('Failed to fetch graphics:', error);
+      toast.error('Failed to load graphics');
+    } finally {
+      setIsLoadingGraphics(false);
+    }
+  };
+
+  useEffect(() => {
+    if (templateId) {
+      fetchGraphics();
+    }
+  }, [templateId, templateType]);
+
+  const handleGraphicUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      toast.error('Please upload an image file');
+      return;
+    }
+
+    if (!templateId) {
+      toast.error('Please save the template first before uploading graphics');
+      if (fileInputRef.current) fileInputRef.current.value = '';
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('category', 'Decorative'); // Default category
+    formData.append('templateId', templateId);
+    formData.append('templateType', templateType);
+
+    setIsUploadingGraphic(true);
+    try {
+      const response = await appServiceInstance.uploadTemplateGraphic(formData);
+      if (response?.status === 201 && response.data?.data?.graphic) {
+        const newGraphic = response.data.data.graphic;
+        setGraphicsList(prev => [
+          {
+            id: newGraphic._id,
+            name: newGraphic.name,
+            path: newGraphic.url,
+            category: newGraphic.category
+          },
+          ...prev
+        ]);
+        toast.success('Graphic uploaded successfully!');
+      } else {
+        toast.error(response?.data?.message || "Failed to upload graphic");
+      }
+    } catch (error) {
+      console.error("Error uploading graphic:", error);
+      toast.error("An error occurred during upload");
+    } finally {
+      setIsUploadingGraphic(false);
+      e.target.value = '';
+    }
+  };
+
+  const handleDeleteGraphic = async (id: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (!confirm('Are you sure you want to delete this graphic?')) return;
+
+    try {
+      const response = await appServiceInstance.deleteTemplateGraphic(id);
+      if (response?.status === 200) {
+        setGraphicsList(prev => prev.filter(g => g.id !== id));
+        toast.success('Graphic deleted successfully');
+      } else {
+        toast.error(response?.data?.message || "Failed to delete graphic");
+      }
+    } catch (error) {
+      console.error("Error deleting graphic:", error);
+      toast.error("Failed to delete graphic");
+    }
+  };
+
+  useEffect(() => {
+    fetchGraphics();
+  }, []);
 
   // Update selected element
   const updateSelectedElement = (updates: Partial<BookletElement>) => {
@@ -138,32 +277,31 @@ const BookletFloatingToolbar: React.FC<BookletFloatingToolbarProps> = ({
   ];
 
   return (
-    <div className="flex items-center gap-2 flex-wrap justify-center">
-      {/* Page Size Toggle */}
-      <div className="flex items-center gap-1 border-r pr-2">
-        <button
-          onClick={() => onPageSizeChange('A4')}
-          className={`px-3 py-1.5 rounded text-sm font-medium transition-colors ${
-            data.pageSize === 'A4'
+    <>
+      <div className="flex items-center gap-2 flex-wrap justify-center">
+        {/* Page Size Toggle */}
+        <div className="flex items-center gap-1 border-r pr-2">
+          <button
+            onClick={() => onPageSizeChange('A4')}
+            className={`px-3 py-1.5 rounded text-sm font-medium transition-colors ${data.pageSize === 'A4'
               ? 'bg-blue-500 text-white'
               : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-          }`}
-          title="A4 (210 × 297 mm)"
-        >
-          A4
-        </button>
-        <button
-          onClick={() => onPageSizeChange('A5')}
-          className={`px-3 py-1.5 rounded text-sm font-medium transition-colors ${
-            data.pageSize === 'A5'
+              }`}
+            title="A4 (210 × 297 mm)"
+          >
+            A4
+          </button>
+          <button
+            onClick={() => onPageSizeChange('A5')}
+            className={`px-3 py-1.5 rounded text-sm font-medium transition-colors ${data.pageSize === 'A5'
               ? 'bg-blue-500 text-white'
               : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-          }`}
-          title="A5 (148 × 210 mm)"
-        >
-          A5
-        </button>
-      </div>
+              }`}
+            title="A5 (148 × 210 mm)"
+          >
+            A5
+          </button>
+        </div>
 
       {/* Add Elements */}
       <div className="flex items-center gap-1 border-r pr-2">
@@ -236,100 +374,94 @@ const BookletFloatingToolbar: React.FC<BookletFloatingToolbarProps> = ({
         </div>
       </div>
 
-      {/* Text Formatting (only when text element is selected) */}
-      {selectedElement && selectedElement.style && (selectedElement.type === 'text' || selectedElement.type === 'heading' || selectedElement.type === 'name' || selectedElement.type === 'date') && (
-        <>
-          <div className="flex items-center gap-1 border-r pr-2">
-            <button
-              onClick={toggleBold}
-              className={`p-2 rounded transition-colors ${
-                selectedElement.style?.fontWeight === 'bold'
+        {/* Text Formatting (only when text element is selected) */}
+        {selectedElement && selectedElement.style && (selectedElement.type === 'text' || selectedElement.type === 'heading' || selectedElement.type === 'name' || selectedElement.type === 'date') && (
+          <>
+            <div className="flex items-center gap-1 border-r pr-2">
+              <button
+                onClick={toggleBold}
+                className={`p-2 rounded transition-colors ${selectedElement.style?.fontWeight === 'bold'
                   ? 'bg-blue-100 text-blue-700'
                   : 'hover:bg-gray-100 text-gray-700'
-              }`}
-              title="Bold"
-            >
-              <Bold className="w-5 h-5" />
-            </button>
-            <button
-              onClick={toggleItalic}
-              className={`p-2 rounded transition-colors ${
-                selectedElement.style?.fontStyle === 'italic'
+                  }`}
+                title="Bold"
+              >
+                <Bold className="w-5 h-5" />
+              </button>
+              <button
+                onClick={toggleItalic}
+                className={`p-2 rounded transition-colors ${selectedElement.style?.fontStyle === 'italic'
                   ? 'bg-blue-100 text-blue-700'
                   : 'hover:bg-gray-100 text-gray-700'
-              }`}
-              title="Italic"
-            >
-              <Italic className="w-5 h-5" />
-            </button>
-            <button
-              onClick={toggleUnderline}
-              className={`p-2 rounded transition-colors ${
-                selectedElement.style?.textDecoration === 'underline'
+                  }`}
+                title="Italic"
+              >
+                <Italic className="w-5 h-5" />
+              </button>
+              <button
+                onClick={toggleUnderline}
+                className={`p-2 rounded transition-colors ${selectedElement.style?.textDecoration === 'underline'
                   ? 'bg-blue-100 text-blue-700'
                   : 'hover:bg-gray-100 text-gray-700'
-              }`}
-              title="Underline"
-            >
-              <Underline className="w-5 h-5" />
-            </button>
-          </div>
+                  }`}
+                title="Underline"
+              >
+                <Underline className="w-5 h-5" />
+              </button>
+            </div>
 
-          <div className="flex items-center gap-1 border-r pr-2">
-            <button
-              onClick={() => setAlignment('left')}
-              className={`p-2 rounded transition-colors ${
-                selectedElement.style.textAlign === 'left'
+            <div className="flex items-center gap-1 border-r pr-2">
+              <button
+                onClick={() => setAlignment('left')}
+                className={`p-2 rounded transition-colors ${selectedElement.style.textAlign === 'left'
                   ? 'bg-blue-100 text-blue-700'
                   : 'hover:bg-gray-100 text-gray-700'
-              }`}
-              title="Align Left"
-            >
-              <AlignLeft className="w-5 h-5" />
-            </button>
-            <button
-              onClick={() => setAlignment('center')}
-              className={`p-2 rounded transition-colors ${
-                selectedElement.style.textAlign === 'center'
+                  }`}
+                title="Align Left"
+              >
+                <AlignLeft className="w-5 h-5" />
+              </button>
+              <button
+                onClick={() => setAlignment('center')}
+                className={`p-2 rounded transition-colors ${selectedElement.style.textAlign === 'center'
                   ? 'bg-blue-100 text-blue-700'
                   : 'hover:bg-gray-100 text-gray-700'
-              }`}
-              title="Align Center"
-            >
-              <AlignCenter className="w-5 h-5" />
-            </button>
-            <button
-              onClick={() => setAlignment('right')}
-              className={`p-2 rounded transition-colors ${
-                selectedElement.style.textAlign === 'right'
+                  }`}
+                title="Align Center"
+              >
+                <AlignCenter className="w-5 h-5" />
+              </button>
+              <button
+                onClick={() => setAlignment('right')}
+                className={`p-2 rounded transition-colors ${selectedElement.style.textAlign === 'right'
                   ? 'bg-blue-100 text-blue-700'
                   : 'hover:bg-gray-100 text-gray-700'
-              }`}
-              title="Align Right"
-            >
-              <AlignRight className="w-5 h-5" />
-            </button>
-          </div>
+                  }`}
+                title="Align Right"
+              >
+                <AlignRight className="w-5 h-5" />
+              </button>
+            </div>
 
-          <div className="flex items-center gap-1 border-r pr-2">
-            <button
-              onClick={() => changeFontSize(-2)}
-              className="px-2 py-1 hover:bg-gray-100 rounded text-sm font-medium"
-              title="Decrease Font Size"
-            >
-              A-
-            </button>
-            <span className="text-sm font-medium min-w-[40px] text-center">
-              {selectedElement.style.fontSize || 16}px
-            </span>
-            <button
-              onClick={() => changeFontSize(2)}
-              className="px-2 py-1 hover:bg-gray-100 rounded text-sm font-medium"
-              title="Increase Font Size"
-            >
-              A+
-            </button>
-          </div>
+            <div className="flex items-center gap-1 border-r pr-2">
+              <button
+                onClick={() => changeFontSize(-2)}
+                className="px-2 py-1 hover:bg-gray-100 rounded text-sm font-medium"
+                title="Decrease Font Size"
+              >
+                A-
+              </button>
+              <span className="text-sm font-medium min-w-[40px] text-center">
+                {selectedElement.style.fontSize || 16}px
+              </span>
+              <button
+                onClick={() => changeFontSize(2)}
+                className="px-2 py-1 hover:bg-gray-100 rounded text-sm font-medium"
+                title="Increase Font Size"
+              >
+                A+
+              </button>
+            </div>
 
           <div className="flex items-center gap-1 border-r pr-2">
             {/* Text Color Picker */}
@@ -371,24 +503,24 @@ const BookletFloatingToolbar: React.FC<BookletFloatingToolbarProps> = ({
                           selectedElement.style.color === color
                             ? 'border-blue-500 scale-110'
                             : 'border-gray-300 hover:border-blue-400'
-                        }`}
-                        style={{ backgroundColor: color }}
-                        title={color}
+                            }`}
+                          style={{ backgroundColor: color }}
+                          title={color}
+                        />
+                      ))}
+                    </div>
+                    <div className="border-t pt-2">
+                      <label className="text-xs text-gray-500 mb-1 block">Custom Color</label>
+                      <input
+                        type="color"
+                        value={selectedElement.style.color || '#000000'}
+                        onChange={(e) => changeTextColor(e.target.value)}
+                        className="w-full h-8 rounded cursor-pointer border border-gray-300"
                       />
-                    ))}
+                    </div>
                   </div>
-                  <div className="border-t pt-2">
-                    <label className="text-xs text-gray-500 mb-1 block">Custom Color</label>
-                    <input
-                      type="color"
-                      value={selectedElement.style.color || '#000000'}
-                      onChange={(e) => changeTextColor(e.target.value)}
-                      className="w-full h-8 rounded cursor-pointer border border-gray-300"
-                    />
-                  </div>
-                </div>
-              )}
-            </div>
+                )}
+              </div>
 
             {/* Background Color Picker */}
             <div className="relative">
@@ -439,46 +571,45 @@ const BookletFloatingToolbar: React.FC<BookletFloatingToolbarProps> = ({
                           selectedElement.style.backgroundColor === color
                             ? 'border-blue-500 scale-110'
                             : 'border-gray-300 hover:border-blue-400'
-                        }`}
-                        style={{ backgroundColor: color }}
-                        title={color}
+                            }`}
+                          style={{ backgroundColor: color }}
+                          title={color}
+                        />
+                      ))}
+                    </div>
+                    <div className="border-t pt-2">
+                      <label className="text-xs text-gray-500 mb-1 block">Custom Color</label>
+                      <input
+                        type="color"
+                        value={selectedElement.style.backgroundColor || '#FFFFFF'}
+                        onChange={(e) => changeBackgroundColor(e.target.value)}
+                        className="w-full h-8 rounded cursor-pointer border border-gray-300"
                       />
-                    ))}
+                    </div>
                   </div>
-                  <div className="border-t pt-2">
-                    <label className="text-xs text-gray-500 mb-1 block">Custom Color</label>
-                    <input
-                      type="color"
-                      value={selectedElement.style.backgroundColor || '#FFFFFF'}
-                      onChange={(e) => changeBackgroundColor(e.target.value)}
-                      className="w-full h-8 rounded cursor-pointer border border-gray-300"
-                    />
-                  </div>
-                </div>
-              )}
+                )}
+              </div>
             </div>
-          </div>
-        </>
-      )}
+          </>
+        )}
 
-      {/* Image Gallery Selection (only when image element is selected, NOT graphics) */}
-      {selectedElement && selectedElement.type === 'image' && (
-        <div className="flex items-center gap-1 border-r pr-2">
-          <button
-            onClick={() => setShowImageSelector(true)}
-            className="flex items-center gap-2 px-3 py-2 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors border border-blue-200"
-            title="Select from Gallery"
-          >
-            <Upload className="w-4 h-4 text-blue-600" />
-            <span className="text-sm font-medium text-blue-600">Choose from Gallery</span>
-          </button>
-          
-          {/* Frame Selector Button */}
-          <div className="relative">
+        {/* Image Gallery Selection (only when image element is selected, NOT graphics) */}
+        {selectedElement && selectedElement.type === 'image' && (
+          <div className="flex items-center gap-1 border-r pr-2">
             <button
-              onClick={() => setShowFrameSelector(!showFrameSelector)}
-              className={`flex items-center gap-2 px-3 py-2 rounded-lg transition-colors border ${
-                showFrameSelector 
+              onClick={() => setShowImageSelector(true)}
+              className="flex items-center gap-2 px-3 py-2 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors border border-blue-200"
+              title="Select from Gallery"
+            >
+              <Upload className="w-4 h-4 text-blue-600" />
+              <span className="text-sm font-medium text-blue-600">Choose from Gallery</span>
+            </button>
+
+            {/* Frame Selector Button */}
+            <div className="relative">
+              <button
+                onClick={() => setShowFrameSelector(!showFrameSelector)}
+                className={`flex items-center gap-2 px-3 py-2 rounded-lg transition-colors border ${showFrameSelector
                   ? 'bg-purple-100 border-purple-300 text-purple-700'
                   : 'bg-gray-50 hover:bg-gray-100 border-gray-200 text-gray-700'
               }`}
@@ -523,27 +654,27 @@ const BookletFloatingToolbar: React.FC<BookletFloatingToolbarProps> = ({
                         selectedElement.frameShape === frame.value
                           ? 'bg-purple-100 text-purple-700 border border-purple-300'
                           : 'hover:bg-gray-100 text-gray-700'
-                      }`}
-                    >
-                      <span className="text-xl mt-0.5 flex-shrink-0">{frame.icon}</span>
-                      <div className="flex-1 min-w-0">
-                        <div className="text-sm font-semibold">{frame.label}</div>
-                        <div className="text-xs text-gray-500 truncate">{frame.description}</div>
-                      </div>
-                    </button>
-                  ))}
+                          }`}
+                      >
+                        <span className="text-xl mt-0.5 flex-shrink-0">{frame.icon}</span>
+                        <div className="flex-1 min-w-0">
+                          <div className="text-sm font-semibold">{frame.label}</div>
+                          <div className="text-xs text-gray-500 truncate">{frame.description}</div>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
+            </div>
+
+            <SimpleImageSelector
+              open={showImageSelector}
+              onClose={() => setShowImageSelector(false)}
+              onImageSelect={handleImageSelect}
+            />
           </div>
-          
-          <SimpleImageSelector
-            open={showImageSelector}
-            onClose={() => setShowImageSelector(false)}
-            onImageSelect={handleImageSelect}
-          />
-        </div>
-      )}
+        )}
 
       {/* Action Buttons */}
       <div className="flex items-center gap-2 border-r pr-2 ml-1">
@@ -587,17 +718,25 @@ const BookletFloatingToolbar: React.FC<BookletFloatingToolbarProps> = ({
         )}
       </div>
 
-      {/* Info */}
-      <div className="text-xs text-gray-500 pl-2">
-        {selectedElement ? (
-          <span className="font-medium">
-            {selectedElement.type.charAt(0).toUpperCase() + selectedElement.type.slice(1)} selected
-          </span>
-        ) : (
-          <span>Click an element to edit or add new elements</span>
-        )}
+        {/* Info */}
+        <div className="text-xs text-gray-500 pl-2">
+          {selectedElement ? (
+            <span className="font-medium">
+              {selectedElement.type.charAt(0).toUpperCase() + selectedElement.type.slice(1)} selected
+            </span>
+          ) : (
+            <span>Click an element to edit or add new elements</span>
+          )}
+        </div>
+        <input
+          type="file"
+          ref={fileInputRef}
+          className="hidden"
+          accept="image/*"
+          onChange={handleGraphicUpload}
+        />
       </div>
-    </div>
+    </>
   );
 };
 

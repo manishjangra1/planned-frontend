@@ -121,6 +121,10 @@ const ApiConfig = {
   notifications: `${apiURL}/notifications`,
   notificationsUnread: `${apiURL}/notifications/unread-count`,
   notificationsReadAll: `${apiURL}/notifications/read-all`,
+
+  // Template Graphics
+  templateGraphics: `${apiURL}/template-graphics`,
+  templateGraphicsUpload: `${apiURL}/template-graphics/upload`,
 };
 
 export default ApiConfig;

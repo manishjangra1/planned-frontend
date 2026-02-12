@@ -241,8 +241,6 @@ class AppService {
     }
   }
 
-
-
   // get UserInfo
   async getUserInfo() {
     try {
@@ -419,12 +417,15 @@ class AppService {
     startDate?: any;
     endDate?: any;
     search?: any;
-  }) {
+  }, signal?: AbortSignal) {
     try {
-      const response = await instance.get(ApiConfig.media, { params });
+      const response = await instance.get(ApiConfig.media, { params, signal });
       return response;
     } catch (error: any) {
-      return error.response;
+      if (error.response) {
+        return error.response;
+      }
+      throw error;
     }
   }
 
@@ -460,46 +461,60 @@ class AppService {
   }
 
   // createSlideshow
-  async createSlideshow(payload: any) {
+  async createSlideshow(payload: Record<string, unknown>, signal?: AbortSignal) {
     try {
       const response = await instance.post(
         `${ApiConfig.createSlideshow}`,
-        payload
+        payload,
+        { signal }
       );
       return response;
     } catch (error: any) {
-      return error.response;
+      if (error.response) {
+        return error.response;
+      }
+      throw error;
     }
   }
 
   // getContent
-  async getContent() {
+  async getContent(signal?: AbortSignal) {
     try {
-      const response = await instance.get(`${ApiConfig.content}`);
+      const response = await instance.get(`${ApiConfig.content}`, { signal });
       return response;
     } catch (error: any) {
-      return error.response;
+      if (error.response) {
+        return error.response;
+      }
+      throw error;
     }
   }
 
-  async updateContent(id: string, payload: any) {
+  async updateContent(id: string, payload: Record<string, unknown>, signal?: AbortSignal) {
     try {
       const response = await instance.put(
         `${ApiConfig.content}/${id}`,
-        payload
+        payload,
+        { signal }
       );
       return response;
     } catch (error: any) {
-      return error.response;
+      if (error.response) {
+        return error.response;
+      }
+      throw error;
     }
   }
 
-  async deleteContent(id: string) {
+  async deleteContent(id: string, signal?: AbortSignal) {
     try {
-      const response = await instance.delete(`${ApiConfig.content}/${id}`);
+      const response = await instance.delete(`${ApiConfig.content}/${id}`, { signal });
       return response;
     } catch (error: any) {
-      return error.response;
+      if (error.response) {
+        return error.response;
+      }
+      throw error;
     }
   }
 
@@ -1124,11 +1139,12 @@ class AppService {
     }
   }
 
-  async getObituaryContentPublic(slug: string) {
+  async getObituaryContentPublic(slug: string, type?: string) {
     try {
-      const response = await instance.get(
-        `${ApiConfig.obituary}/public/${slug}`
-      );
+      const url = type
+        ? `${ApiConfig.obituary}/public/${slug}?type=${type}`
+        : `${ApiConfig.obituary}/public/${slug}`;
+      const response = await instance.get(url);
       return response;
     } catch (error: any) {
       return error.response;
@@ -1377,9 +1393,9 @@ class AppService {
     }
   }
 
-  async setLegacyCreatorVaultPassword(legacyCreatorId: string, password: string) {
+  async setVaultPasswordForAdvisor(legacyCreatorId: string, payload: any) {
     try {
-      const response = await instance.post(`${ApiConfig.financialAdvisor}/vault/${legacyCreatorId}/password`, { password });
+      const response = await instance.post(`${ApiConfig.financialAdvisor}/vault/${legacyCreatorId}/password`, payload);
       return response;
     } catch (error: any) {
       return error.response;
@@ -1421,16 +1437,6 @@ class AppService {
     }
   }
 
-  async getMassMailRecipients(id: string, params?: { page?: number; limit?: number; status?: string; search?: string }) {
-    try {
-      const response = await instance.get(`${ApiConfig.massMail}/${id}/recipients`, { params });
-      return response;
-    } catch (error: any) {
-      console.error("[AppService] getMassMailRecipients error:", error);
-      return error.response;
-    }
-  }
-
   async createMassMail(payload: any) {
     try {
       const response = await instance.post(`${ApiConfig.massMail}`, payload);
@@ -1461,6 +1467,17 @@ class AppService {
   async sendMassMail(id: string) {
     try {
       const response = await instance.post(`${ApiConfig.massMail}/${id}/send`);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async getMassMailRecipients(id: string, params?: { page?: number; limit?: number }) {
+    try {
+      const response = await instance.get(`${ApiConfig.massMail}/${id}/recipients`, {
+        params,
+      });
       return response;
     } catch (error: any) {
       return error.response;
@@ -1735,6 +1752,48 @@ class AppService {
   async deleteCustomTemplate(id: string) {
     try {
       const response = await instance.delete(`${ApiConfig.customTemplates}/${id}`);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  // <---------Template Graphics--------->
+  async uploadTemplateGraphic(payload: FormData, onUploadProgress?: (progress: number) => void) {
+    try {
+      const config = {
+        onUploadProgress: (progressEvent: any) => {
+          if (progressEvent.total && onUploadProgress) {
+            const percentCompleted = Math.round(
+              (progressEvent.loaded * 100) / progressEvent.total
+            );
+            onUploadProgress(percentCompleted);
+          }
+        },
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      };
+
+      const response = await instance.post(`${ApiConfig.templateGraphicsUpload}`, payload, config);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async getAllTemplateGraphics(params?: { category?: string; search?: string; templateId?: string; templateType?: string }) {
+    try {
+      const response = await instance.get(`${ApiConfig.templateGraphics}`, { params });
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async deleteTemplateGraphic(id: string) {
+    try {
+      const response = await instance.delete(`${ApiConfig.templateGraphics}/${id}`);
       return response;
     } catch (error: any) {
       return error.response;

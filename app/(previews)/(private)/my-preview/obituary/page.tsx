@@ -13,11 +13,9 @@ import React, { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import EnhancedTrifold from './EnhancedTrifold';
 import EnhancedBooklet from './EnhancedBooklet';
-import { 
-  FileText, Book, Video, AudioLines, ArrowLeft, Home, Download, 
-  Share2, Printer, Eye, Heart, MessageCircle, Calendar, Clock,
-  ChevronRight, Sparkles, Star, Users, Camera, Film, Music,
-  MoveRight, CheckCircle, Info, Settings, QrCode
+import {
+  FileText, Book, Video, AudioLines, ArrowLeft, Home,
+  ChevronRight, MoveRight, CheckCircle, Info
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAppSelector } from '@/app/store/hooks';
@@ -27,10 +25,6 @@ import packageServiceInstance from '@/app/services/packageService';
 const Page = () => {
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState<any>(null);
-  const [isLiked, setIsLiked] = useState(false);
-  const [likeCount, setLikeCount] = useState(0);
-  const [viewCount, setViewCount] = useState(0);
-  const [showShareMenu, setShowShareMenu] = useState(false);
   const [subscriptionFeatures, setSubscriptionFeatures] = useState<any>(null);
   const params = useSearchParams();
   const userPlan = useAppSelector(getUserPlan);
@@ -180,10 +174,6 @@ const Page = () => {
         }
         
         setData(obituaryData);
-        
-        // Initialize stats
-        setViewCount(Math.floor(Math.random() * 500) + 100);
-        setLikeCount(Math.floor(Math.random() * 50) + 10);
       } else {
         setData(null);
       }
@@ -198,29 +188,6 @@ const Page = () => {
   useEffect(() => {
     fetchData();
   }, [type]);
-
-  const handleShare = (platform: string) => {
-    const shareUrl = typeof window !== 'undefined' ? window.location.href : '';
-    const shareTitle = `${currentFormat.title} Memorial`;
-    const shareText = currentFormat.subtitle;
-    
-    const urls: Record<string, string> = {
-      facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`,
-      twitter: `https://twitter.com/intent/tweet?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(shareTitle)}`,
-      linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`,
-      email: `mailto:?subject=${encodeURIComponent(shareTitle)}&body=${encodeURIComponent(shareText + '\n\n' + shareUrl)}`,
-    };
-    
-    if (urls[platform]) {
-      window.open(urls[platform], '_blank', 'width=600,height=400');
-    }
-    setShowShareMenu(false);
-  };
-
-  const handleLike = () => {
-    setIsLiked(!isLiked);
-    setLikeCount(prev => isLiked ? prev - 1 : prev + 1);
-  };
 
   if (loading) {
     return (

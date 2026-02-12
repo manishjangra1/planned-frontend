@@ -3,7 +3,6 @@ import { Play, Square, Download, Video, Check } from 'lucide-react';
 import Button from '../ui/Button';
 import { triggerDownload } from '../../utils/domUtils';
 
-
 const VideoCapture = ({ setOpenCaptureType, setCapturedFile }: CaptureMediaTypes) => {
     const [isRecording, setIsRecording] = useState(false);
     const [recordedVideo, setRecordedVideo] = useState<string | null>(null);
@@ -64,7 +63,6 @@ const VideoCapture = ({ setOpenCaptureType, setCapturedFile }: CaptureMediaTypes
             setStream(null);
         }
     }, []);
-
 
     const startRecording = useCallback(() => {
         if (!stream) return;
@@ -211,7 +209,6 @@ const VideoCapture = ({ setOpenCaptureType, setCapturedFile }: CaptureMediaTypes
                                                 type: 'video/webm',
                                             });
                                             setCapturedFile(file);
-                                            console.log('Captured file set:', file);
                                         }
                                         setOpenCaptureType('');
                                     }}

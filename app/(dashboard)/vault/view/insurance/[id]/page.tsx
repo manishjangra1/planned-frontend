@@ -151,77 +151,95 @@ const InsurancePolicyViewPage = () => {
 
             {/* Dates */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div>
-                <div className="flex items-center gap-2 text-sm text-gray-500 mb-2">
-                  <Calendar className="w-4 h-4" />
-                  <span>Start Date</span>
+              {policy.startDate && (
+                <div>
+                  <div className="flex items-center gap-2 text-sm text-gray-500 mb-2">
+                    <Calendar className="w-4 h-4" />
+                    <span>Start Date</span>
+                  </div>
+                  <p className="text-base font-medium text-gray-900">
+                    {formatVaultDate(policy.startDate)}
+                  </p>
                 </div>
-                <p className="text-base font-medium text-gray-900">
-                  {formatVaultDate(policy.startDate)}
-                </p>
-              </div>
-              <div>
-                <div className="flex items-center gap-2 text-sm text-gray-500 mb-2">
-                  <Calendar className="w-4 h-4" />
-                  <span>End Date</span>
+              )}
+              {policy.endDate && (
+                <div>
+                  <div className="flex items-center gap-2 text-sm text-gray-500 mb-2">
+                    <Calendar className="w-4 h-4" />
+                    <span>End Date</span>
+                  </div>
+                  <p className="text-base font-medium text-gray-900">
+                    {formatVaultDate(policy.endDate)}
+                  </p>
                 </div>
-                <p className="text-base font-medium text-gray-900">
-                  {formatVaultDate(policy.endDate)}
-                </p>
-              </div>
+              )}
             </div>
 
             {/* Premium Information */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {(policy.premiumAmount || policy.premiumFrequency) && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {policy.premiumAmount && (
+                  <div>
+                    <div className="flex items-center gap-2 text-sm text-gray-500 mb-2">
+                      <DollarSign className="w-4 h-4" />
+                      <span>Premium Amount</span>
+                    </div>
+                    <p className="text-lg font-semibold text-gray-900">
+                      ${policy.premiumAmount.toLocaleString()}
+                    </p>
+                  </div>
+                )}
+                {policy.premiumFrequency && (
+                  <div>
+                    <div className="text-sm text-gray-500 mb-2">Premium Frequency</div>
+                    <p className="text-base font-medium text-gray-900 capitalize">
+                      {safeVaultField(policy.premiumFrequency)}
+                    </p>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Coverage Amount */}
+            {policy.coverageAmount && (
               <div>
                 <div className="flex items-center gap-2 text-sm text-gray-500 mb-2">
                   <DollarSign className="w-4 h-4" />
-                  <span>Premium Amount</span>
+                  <span>Coverage Amount</span>
                 </div>
-                <p className="text-lg font-semibold text-gray-900">
-                  {policy.premiumAmount ? `$${policy.premiumAmount.toLocaleString()}` : "N/A"}
+                <p className="text-2xl font-bold text-gray-900">
+                  ${policy.coverageAmount.toLocaleString()}
                 </p>
               </div>
-              <div>
-                <div className="text-sm text-gray-500 mb-2">Premium Frequency</div>
-                <p className="text-base font-medium text-gray-900 capitalize">
-                  {safeVaultField(policy.premiumFrequency)}
-                </p>
-              </div>
-            </div>
-
-            {/* Coverage Amount */}
-            <div>
-              <div className="flex items-center gap-2 text-sm text-gray-500 mb-2">
-                <DollarSign className="w-4 h-4" />
-                <span>Coverage Amount</span>
-              </div>
-              <p className="text-2xl font-bold text-gray-900">
-                {policy.coverageAmount ? `$${policy.coverageAmount.toLocaleString()}` : "N/A"}
-              </p>
-            </div>
+            )}
 
             {/* Agent Information */}
-            <div className="border-t border-gray-200 pt-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">Agent Information</h3>
-              <div className="space-y-4">
-                <div>
-                  <div className="text-sm text-gray-500 mb-1">Agent Name</div>
-                  <p className="text-base font-medium text-gray-900">
-                    {safeVaultField(policy.agentName)}
-                  </p>
-                </div>
-                <div>
-                  <div className="flex items-center gap-2 text-sm text-gray-500 mb-1">
-                    <Phone className="w-4 h-4" />
-                    <span>Contact</span>
-                  </div>
-                  <p className="text-base font-medium text-gray-900">
-                    {safeVaultField(policy.agentContact)}
-                  </p>
+            {(policy.agentName || policy.agentContact) && (
+              <div className="border-t border-gray-200 pt-6">
+                <h3 className="text-lg font-semibold text-gray-900 mb-4">Agent Information</h3>
+                <div className="space-y-4">
+                  {policy.agentName && (
+                    <div>
+                      <div className="text-sm text-gray-500 mb-1">Agent Name</div>
+                      <p className="text-base font-medium text-gray-900">
+                        {safeVaultField(policy.agentName)}
+                      </p>
+                    </div>
+                  )}
+                  {policy.agentContact && (
+                    <div>
+                      <div className="flex items-center gap-2 text-sm text-gray-500 mb-1">
+                        <Phone className="w-4 h-4" />
+                        <span>Contact</span>
+                      </div>
+                      <p className="text-base font-medium text-gray-900">
+                        {safeVaultField(policy.agentContact)}
+                      </p>
+                    </div>
+                  )}
                 </div>
               </div>
-            </div>
+            )}
 
             {/* Beneficiaries */}
             {policy.beneficiaries && Array.isArray(policy.beneficiaries) && policy.beneficiaries.length > 0 && (

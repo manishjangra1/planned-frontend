@@ -4,20 +4,21 @@ import React, { useEffect, useState } from 'react';
 import { Download, AlertCircle, Check } from 'lucide-react';
 import { toast } from 'sonner';
 import packageServiceInstance from '@/app/services/packageService';
-import appServiceInstance from '@/app/services/AppServices';
 
 interface TrackedPDFDownloadProps {
     data?: any;
     type: 'trifold' | 'booklet';
 }
 
-// Helper to read a cookie
-function getCookie(name: string) {
-  const value = `; ${document.cookie}`;
-  const parts = value.split(`; ${name}=`);
-  if (parts.length === 2) return parts.pop()?.split(";").shift();
+function escapeHtml(str: string): string {
+    if (!str) return '';
+    return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
 }
-
 
 export default function TrackedPDFDownload({ data, type }: TrackedPDFDownloadProps) {
     const [loading, setLoading] = useState(false);
@@ -25,11 +26,8 @@ export default function TrackedPDFDownload({ data, type }: TrackedPDFDownloadPro
     const [downloadLimit, setDownloadLimit] = useState(0);
     const [canDownload, setCanDownload] = useState(true);
     const [remainingDownloads, setRemainingDownloads] = useState<number | null>(null);
-    const [token, setToken] = useState<string | null>(null);
-
 
     useEffect(() => {
-        setToken(getCookie("token"));
         // Restore subscription check so download limits are enforced
         checkDownloadStatus();
     }, []);
@@ -56,36 +54,20 @@ export default function TrackedPDFDownload({ data, type }: TrackedPDFDownloadPro
     };
 
     const trackDownload = async () => {
-        if (!token) return false; // no token yet
         try {
-            const baseUrl = process.env.NEXT_PUBLIC_API_URL || '';
-            const response = await fetch(`${baseUrl}/subscription/track-download`, {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    Authorization: `Bearer ${token}`,
-                },
-                body: JSON.stringify({
-                    contentType: type === "trifold" ? "trifold_pdf" : "booklet_pdf",
-                    contentId: data?._id || "preview",
-                }),
-            });
+            const contentType = type === "trifold" ? "trifold_pdf" : "booklet_pdf";
+            const contentId = data?._id || "preview";
+            const result = await packageServiceInstance.trackDownload(contentType, contentId);
 
-            if (!response.ok) {
-                const error = await response.json();
-                throw new Error(error.message || "Failed to track download");
-            }
-
-            const result = await response.json();
-
-            setDownloadCount(result.data.downloadCount);
-            setRemainingDownloads(result.data.remainingDownloads);
-            setCanDownload(result.data.remainingDownloads > 0);
+            setDownloadCount(result.downloadCount);
+            setRemainingDownloads(result.remainingDownloads);
+            setCanDownload(result.remainingDownloads > 0);
 
             return true;
         } catch (error: any) {
             console.error("Error tracking download:", error);
-            if (error.message.includes("limit reached")) {
+            const message = error?.response?.data?.message || error?.message || "";
+            if (message.includes("limit reached")) {
                 setCanDownload(false);
                 toast.error(
                     `Download limit reached. You have used ${downloadLimit} of ${downloadLimit} downloads.`
@@ -97,14 +79,11 @@ export default function TrackedPDFDownload({ data, type }: TrackedPDFDownloadPro
         }
     };
 
-
     // const checkDownloadStatus = async () => {
     //     try {
     //         const subscriptionAccess = await packageServiceInstance.getCurrentSubscription();
     //         if (subscriptionAccess && subscriptionAccess.subscription) {
 
-    //             console.log(`Subscription access:`, subscriptionAccess);
-                
     //             const { subscription, downloadsRemaining } = subscriptionAccess;
     //             const packageData = subscription.package;
                 
@@ -309,7 +288,7 @@ export default function TrackedPDFDownload({ data, type }: TrackedPDFDownloadPro
 
     const downloadBooklet = async () => {
         // Similar implementation for booklet
-        const bookletContent = document.querySelector('.booklet-container');
+        const bookletContent = document.querySelector('.booklet-content');
         if (!bookletContent) {
             throw new Error('Booklet content not found');
         }
@@ -318,7 +297,7 @@ export default function TrackedPDFDownload({ data, type }: TrackedPDFDownloadPro
             <!DOCTYPE html>
             <html>
             <head>
-                <title>${data?.content?.section1?.name || 'Memorial'} - Booklet</title>
+                <title>${escapeHtml(data?.content?.section1?.name || 'Memorial')} - Booklet</title>
                 <style>
                     @page {
                         size: A4;

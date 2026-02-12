@@ -280,12 +280,12 @@ export const adminItems: SidebarItem[] = [
     icon: Mail,
     url: "/mass-mail",
   },
-  // {
-  //   id: "manage_support_tickets",
-  //   label: "Support Tickets",
-  //   icon: HelpCircle,
-  //   url: "/support-tickets",
-  // },
+  {
+    id: "manage_support_tickets",
+    label: "Support Tickets",
+    icon: HelpCircle,
+    url: "/support-tickets",
+  },
   {
     id: "settings",
     label: "Settings",

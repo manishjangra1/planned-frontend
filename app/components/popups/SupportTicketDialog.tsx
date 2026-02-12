@@ -52,6 +52,7 @@ const SupportTicketDialog: React.FC<SupportTicketDialogProps> = ({
       const payload = {
         relationship: formData.relationship,
         description: formData.description,
+        priority: 'medium',
       };
 
       const response = await appServiceInstance.submitSupportTicket(payload);

@@ -442,9 +442,9 @@ const SupportTicketsPage: React.FC = () => {
           >
             <option value="all">All Status</option>
             <option value="open">Open</option>
-            {/* <option value="in-progress">In Progress</option> */}
+            <option value="in-progress">In Progress</option>
             <option value="resolved">Resolved</option>
-            {/* <option value="closed">Closed</option> */}
+            <option value="closed">Closed</option>
           </select>
 
           {/* Sort By */}
@@ -455,7 +455,7 @@ const SupportTicketsPage: React.FC = () => {
           >
             <option value="date-desc">Newest First</option>
             <option value="date-asc">Oldest First</option>
-            {/* <option value="status">Status</option> */}
+            <option value="status">Status</option>
           </select>
         </div>
 

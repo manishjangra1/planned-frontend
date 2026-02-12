@@ -49,7 +49,8 @@ import {
   ExternalLink,
   Activity,
   TrendingUp,
-  ArrowUpRight
+  ArrowUpRight,
+  Shield
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useDebounce } from '@/app/hooks/useDebounce';
@@ -60,13 +61,15 @@ interface Report {
   email: string;
   relationship: string;
   description: string;
+  adminResponse: string | null;
+  priority: 'low' | 'medium' | 'high';
   user: {
     _id: string;
     email: string;
     name: string;
   } | null;
   type: 'ticket' | 'contact';
-  status: 'open' | 'closed';
+  status: 'open' | 'in-progress' | 'resolved' | 'closed';
   createdAt: string;
 }
 
@@ -156,22 +159,42 @@ const ReportsPage = () => {
     setSelectedReport(null);
   };
 
+  const getNextStatus = (current: string): string => {
+    switch (current) {
+      case 'open': return 'in-progress';
+      case 'in-progress': return 'resolved';
+      case 'resolved': return 'closed';
+      case 'closed': return 'open';
+      default: return 'open';
+    }
+  };
+
+  const getStatusLabel = (status: string) => {
+    switch (status) {
+      case 'open': return 'Open';
+      case 'in-progress': return 'In Progress';
+      case 'resolved': return 'Resolved';
+      case 'closed': return 'Closed';
+      default: return status;
+    }
+  };
+
   const handleUpdateStatus = async (reportId: string, currentStatus: string) => {
-    const newStatus = currentStatus === 'open' ? 'resolved' : 'open';
+    const newStatus = getNextStatus(currentStatus);
 
     // Optimistically update the UI
     const previousData = [...allData];
     setAllData(previousData.map(report =>
-      report._id === reportId ? { ...report, status: newStatus as 'open' | 'closed' } : report
+      report._id === reportId ? { ...report, status: newStatus as Report['status'] } : report
     ));
 
     setUpdateStatusLoading(true);
     setSelectedReportId(reportId);
 
     try {
-      const response = await appServiceInstance.updateReportStatus(reportId, { status: newStatus, description: 'resolved' });
+      const response = await appServiceInstance.updateReportStatus(reportId, { status: newStatus, adminResponse: '' });
       if (response?.status === 200) {
-        toast.success(`Report status updated to ${newStatus}`);
+        toast.success(`Report status updated to ${getStatusLabel(newStatus)}`);
       } else {
         throw new Error('Failed to update report status');
       }
@@ -206,8 +229,11 @@ const ReportsPage = () => {
   }, [fetchAllData]);
 
   const openCount = allData.filter(r => r.status === 'open').length;
-  const resolvedCount = allData.filter(r => r.status !== 'open').length;
-  const responseRate = pagination.total > 0 ? Math.round((resolvedCount / pagination.total) * 100) : 0;
+  const inProgressCount = allData.filter(r => r.status === 'in-progress').length;
+  const resolvedCount = allData.filter(r => r.status === 'resolved').length;
+  const closedCount = allData.filter(r => r.status === 'closed').length;
+  const doneCount = resolvedCount + closedCount;
+  const responseRate = pagination.total > 0 ? Math.round((doneCount / pagination.total) * 100) : 0;
 
   return (
     <div className="p-4">
@@ -342,7 +368,9 @@ const ReportsPage = () => {
                 </div>
               </MenuItem>
               <MenuItem value="open">Open</MenuItem>
+              <MenuItem value="in-progress">In Progress</MenuItem>
               <MenuItem value="resolved">Resolved</MenuItem>
+              <MenuItem value="closed">Closed</MenuItem>
             </Select>
           </FormControl>
         </div>
@@ -401,7 +429,7 @@ const ReportsPage = () => {
                         </div>
                         <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-white shadow-sm"
                           style={{
-                            backgroundColor: report.status === 'open' ? '#F59E0B' : '#10B981'
+                            backgroundColor: report.status === 'open' ? '#F59E0B' : report.status === 'in-progress' ? '#F97316' : report.status === 'resolved' ? '#10B981' : '#6B7280'
                           }}></div>
                       </div>
                       <div>
@@ -432,20 +460,31 @@ const ReportsPage = () => {
                     </div>
                   </TableCell>
                   <TableCell className="!py-4">
-                    <div className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold ${report.status === 'open'
-                      ? 'bg-amber-100 text-amber-700'
-                      : 'bg-green-100 text-green-700'
+                    <div className="flex flex-col gap-1.5">
+                      <div className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold ${
+                        report.status === 'open' ? 'bg-amber-100 text-amber-700'
+                        : report.status === 'in-progress' ? 'bg-orange-100 text-orange-700'
+                        : report.status === 'resolved' ? 'bg-green-100 text-green-700'
+                        : 'bg-gray-100 text-gray-700'
                       }`}>
-                      {report.status === 'open' ? (
-                        <>
-                          <div className="w-1.5 h-1.5 bg-amber-500 rounded-full animate-pulse"></div>
-                          Open
-                        </>
-                      ) : (
-                        <>
-                          <CheckCircle className="w-3.5 h-3.5" />
-                          Resolved
-                        </>
+                        {report.status === 'open' ? (
+                          <><div className="w-1.5 h-1.5 bg-amber-500 rounded-full animate-pulse"></div>Open</>
+                        ) : report.status === 'in-progress' ? (
+                          <><Clock className="w-3.5 h-3.5" />In Progress</>
+                        ) : report.status === 'resolved' ? (
+                          <><CheckCircle className="w-3.5 h-3.5" />Resolved</>
+                        ) : (
+                          <><X className="w-3.5 h-3.5" />Closed</>
+                        )}
+                      </div>
+                      {report.priority && (
+                        <span className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold w-fit ${
+                          report.priority === 'high' ? 'bg-red-50 text-red-600'
+                          : report.priority === 'medium' ? 'bg-yellow-50 text-yellow-600'
+                          : 'bg-green-50 text-green-600'
+                        }`}>
+                          {report.priority.toUpperCase()}
+                        </span>
                       )}
                     </div>
                   </TableCell>
@@ -484,15 +523,15 @@ const ReportsPage = () => {
                         disabled={updateStatusLoading && selectedReportId === report._id}
                         className={`
                             px-4 py-1.5 rounded-md text-xs font-medium transition duration-200 hover:shadow-md
-                            ${report.status === 'open'
+                            ${report.status === 'open' || report.status === 'in-progress'
                             ? 'bg-[#425586] text-white hover:bg-[#425586]/90'
                             : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                           }
                             ${updateStatusLoading && selectedReportId === report._id ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}
                           `}
-                        title={`Mark as ${report.status === 'open' ? 'resolved' : 'open'}`}
+                        title={`Mark as ${getStatusLabel(getNextStatus(report.status))}`}
                       >
-                        {report.status === 'open' ? 'Resolve' : 'Reopen'}
+                        {getStatusLabel(getNextStatus(report.status))}
                       </button>
                     </div>
                   </TableCell>
@@ -562,21 +601,18 @@ const ReportsPage = () => {
                     </p>
                   </div>
                 </div>
-                <div className={`px-4 py-2 rounded-lg text-sm font-semibold ${selectedReport.status === 'open'
-                  ? 'bg-amber-100 text-amber-700'
-                  : 'bg-green-100 text-green-700'
-                  }`}>
-                  {selectedReport.status === 'open' ? (
-                    <span className="flex items-center gap-2">
-                      <div className="w-2 h-2 bg-amber-500 rounded-full animate-pulse"></div>
-                      Open Ticket
-                    </span>
-                  ) : (
-                    <span className="flex items-center gap-2">
-                      <CheckCircle className="w-4 h-4" />
-                      Resolved
-                    </span>
-                  )}
+                <div className={`px-4 py-2 rounded-lg text-sm font-semibold ${
+                  selectedReport.status === 'open' ? 'bg-amber-100 text-amber-700'
+                  : selectedReport.status === 'in-progress' ? 'bg-orange-100 text-orange-700'
+                  : selectedReport.status === 'resolved' ? 'bg-green-100 text-green-700'
+                  : 'bg-gray-100 text-gray-700'
+                }`}>
+                  <span className="flex items-center gap-2">
+                    {selectedReport.status === 'open' && <><div className="w-2 h-2 bg-amber-500 rounded-full animate-pulse"></div>Open Ticket</>}
+                    {selectedReport.status === 'in-progress' && <><Clock className="w-4 h-4" />In Progress</>}
+                    {selectedReport.status === 'resolved' && <><CheckCircle className="w-4 h-4" />Resolved</>}
+                    {selectedReport.status === 'closed' && <><X className="w-4 h-4" />Closed</>}
+                  </span>
                 </div>
               </div>
 
@@ -636,6 +672,33 @@ const ReportsPage = () => {
                     </p>
                   </div>
                 </div>
+
+                {selectedReport.adminResponse && (
+                  <div>
+                    <label className="text-xs font-semibold uppercase text-gray-500 tracking-wider flex items-center gap-2 mb-2">
+                      <Shield className="w-4 h-4 text-green-600" />
+                      Admin Response
+                    </label>
+                    <div className="bg-green-50 rounded-lg p-4 max-h-48 overflow-y-auto border border-green-200">
+                      <p className="text-sm text-gray-700 leading-relaxed whitespace-pre-wrap">
+                        {selectedReport.adminResponse}
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                {selectedReport.priority && (
+                  <div className="flex items-center gap-2">
+                    <label className="text-xs font-semibold uppercase text-gray-500 tracking-wider">Priority:</label>
+                    <span className={`px-2.5 py-1 rounded-md text-xs font-semibold ${
+                      selectedReport.priority === 'high' ? 'bg-red-50 text-red-600'
+                      : selectedReport.priority === 'medium' ? 'bg-yellow-50 text-yellow-600'
+                      : 'bg-green-50 text-green-600'
+                    }`}>
+                      {selectedReport.priority.toUpperCase()}
+                    </span>
+                  </div>
+                )}
               </div>
 
               {/* Associated User */}
@@ -665,22 +728,13 @@ const ReportsPage = () => {
                 handleCloseDetailsDialog();
               }
             }}
-            className={`px-4 py-2 rounded-lg font-medium text-sm transition duration-200 flex items-center gap-2 ${selectedReport?.status === 'open'
-              ? 'bg-gradient-to-r from-green-500 to-green-600 text-white hover:shadow-md'
+            className={`px-4 py-2 rounded-lg font-medium text-sm transition duration-200 flex items-center gap-2 ${
+              selectedReport?.status === 'open' || selectedReport?.status === 'in-progress'
+              ? 'bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white hover:shadow-md'
               : 'bg-gradient-to-r from-orange-500 to-orange-600 text-white hover:shadow-md'
-              }`}
+            }`}
           >
-            {selectedReport?.status === 'open' ? (
-              <>
-                <CheckCircle className="w-4 h-4" />
-                Mark as Resolved
-              </>
-            ) : (
-              <>
-                <AlertCircle className="w-4 h-4" />
-                Reopen Ticket
-              </>
-            )}
+            {selectedReport ? getStatusLabel(getNextStatus(selectedReport.status)) : 'Update'}
           </button>
           <button
             onClick={handleCloseDetailsDialog}

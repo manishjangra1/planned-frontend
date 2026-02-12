@@ -1731,7 +1731,7 @@ const TrifoldObituaryPage = () => {
     }
 
     return (
-        <>
+        <TrifoldTipsProvider>
             {activePanel === 'editor' && (
                 <div className={`${isFullScreen ? 'fixed inset-0 z-[50] w-screen h-screen' : 'h-screen min-h-screen relative'} bg-gray-50 transition duration-300`}>
 
@@ -2217,7 +2217,6 @@ const TrifoldObituaryPage = () => {
                     customTemplateData={customTemplateData}
                     isCustomTemplate={isCustomTemplate(selectedTemplate)}
                 />
-            </>
         </TrifoldTipsProvider>
     );
 };

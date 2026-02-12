@@ -254,7 +254,7 @@ const EditSlideshowModal: React.FC<EditSlideshowModalProps> = ({
                                         Transition Effect
                                     </label>
                                     <select
-                                        value={allData?.slideShowMetaData?.transition || 'flip'}
+                                        value={allData?.slideShowMetaData?.transition || 'fade'}
                                         onChange={(e) =>
                                             setAllData((prev: any) => ({
                                                 ...prev,
@@ -266,7 +266,7 @@ const EditSlideshowModal: React.FC<EditSlideshowModalProps> = ({
                                         }
                                         className="w-full px-4 py-3 bg-blue-50/40 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
                                     >
-                                        <option value="bounce">Bounce</option>
+                                        <option value="fade">Fade</option>
                                         <option value="slide">Slide</option>
                                         <option value="zoom">Zoom</option>
                                         <option value="flip">Flip</option>

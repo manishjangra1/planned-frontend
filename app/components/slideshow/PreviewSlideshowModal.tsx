@@ -14,7 +14,7 @@ interface MediaItem {
     textContent?: string
     slideText?: string // Optional text for image slides
     fileType: "image" | "audio" | "video" | "text"
-    animation?: "zoom" | "rotate" | "flip" | "bounce"
+    animation?: "fade" | "slide" | "zoom" | "flip"
     frameShape?: string
     graphics?: any[]
     imageSettings?: {
@@ -94,6 +94,12 @@ interface PreviewSlideshowModalProps {
 }
 
 const animationVariants: Record<string, any> = {
+    fade: {
+        initial: { opacity: 0 },
+        animate: { opacity: 1 },
+        exit: { opacity: 0 },
+        transition: { duration: 0.6, ease: "easeInOut" },
+    },
     zoom: {
         initial: { scale: 0.7, opacity: 0, filter: "blur(5px)" },
         animate: { scale: 1, opacity: 1, filter: "blur(0px)" },
@@ -112,11 +118,11 @@ const animationVariants: Record<string, any> = {
         exit: { rotateY: 90, opacity: 0, scale: 0.8 },
         transition: { duration: 0.9, ease: [0.25, 0.46, 0.45, 0.94] },
     },
-    bounce: {
-        initial: { y: "-120%", scale: 0.2, opacity: 0, rotate: -45 },
-        animate: { y: 0, scale: 1, opacity: 1, rotate: 0 },
-        exit: { y: "120%", scale: 0.2, opacity: 0, rotate: 45 },
-        transition: { duration: 1.4 },
+    slide: {
+        initial: { x: "100%", opacity: 0 },
+        animate: { x: 0, opacity: 1 },
+        exit: { x: "-100%", opacity: 0 },
+        transition: { duration: 0.6, ease: [0.25, 0.46, 0.45, 0.94] },
     },
 }
 
@@ -415,16 +421,16 @@ const PreviewSlideshowModal: React.FC<PreviewSlideshowModalProps> = ({
     // Use transition from API instead of hardcoded animations
     const getTransitionVariant = (transition: string) => {
         switch (transition.toLowerCase()) {
+            case 'fade':
+                return animationVariants.fade;
+            case 'slide':
+                return animationVariants.slide;
             case 'zoom':
                 return animationVariants.zoom;
-            case 'rotate':
-                return animationVariants.rotate;
             case 'flip':
                 return animationVariants.flip;
-            case 'bounce':
-                return animationVariants.bounce;
             default:
-                return animationVariants.zoom; // fallback
+                return animationVariants.fade; // fallback
         }
     };
 
@@ -436,7 +442,7 @@ const PreviewSlideshowModal: React.FC<PreviewSlideshowModalProps> = ({
     // Add slides without hardcoded animations - use API transition
     const enhancedSlides = useMemo(() => slidesWithText.map((slide) => ({
         ...slide,
-        animation: slideshowData.slideShowMetaData.transition || 'zoom',
+        animation: slideshowData.slideShowMetaData.transition || 'fade',
     })), [slidesWithText, slideshowData.slideShowMetaData.transition])
 
     const isFirstSlide = currentSlide === 0

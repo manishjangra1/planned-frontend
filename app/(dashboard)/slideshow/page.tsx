@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState, useRef, useCallback } from 'react';
+import React, { useEffect, useState, useRef, useCallback, useMemo } from 'react';
 import {
   Plus,
   Edit2,
@@ -147,6 +147,15 @@ const SlideshowPage: React.FC = () => {
     { value: 'cross', label: 'Cross', description: 'Christian symbol', icon: '✝' },
     { value: 'halo', label: 'Halo', description: 'Heavenly', icon: '◯' },
   ];
+
+  // Compute fresh background music URL from allMedia to avoid stale presigned URLs
+  const backgroundMusicUrl = useMemo(() => {
+    const bgMusic = slideshowData.slideShowMetaData.backgroundMusic;
+    if (bgMusic.length === 0) return null;
+    const track = bgMusic[0];
+    const freshTrack = allMedia.find((m) => m._id === track._id);
+    return freshTrack?.downloadUrl || track.downloadUrl;
+  }, [slideshowData.slideShowMetaData.backgroundMusic, allMedia]);
 
   const handleFrameChange = (frameShape: string) => {
     if (currentSlides.length === 0) return;
@@ -573,6 +582,29 @@ const SlideshowPage: React.FC = () => {
           }));
         }
       }
+
+      // Also hydrate background music URLs
+      const bgMusic = slideshowData.slideShowMetaData.backgroundMusic;
+      if (bgMusic.length > 0) {
+        let musicChanged = false;
+        const hydratedMusic = bgMusic.map((track) => {
+          const fresh = allMedia.find((m) => m._id === track._id);
+          if (fresh && fresh.downloadUrl && fresh.downloadUrl !== track.downloadUrl) {
+            musicChanged = true;
+            return { ...track, downloadUrl: fresh.downloadUrl };
+          }
+          return track;
+        });
+        if (musicChanged) {
+          setSlideshowData((prev) => ({
+            ...prev,
+            slideShowMetaData: {
+              ...prev.slideShowMetaData,
+              backgroundMusic: hydratedMusic,
+            },
+          }));
+        }
+      }
     }
   }, [allMedia.length, currentSlides.length]); // Check lengths to avoid deep dependency loops, or use JSON.stringify if critical
 
@@ -675,16 +707,16 @@ const SlideshowPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-gray-50 p-3 sm:p-4 md:p-6">
-      {/* Background Music Audio Element */}
-      {slideshowData.slideShowMetaData.backgroundMusic.length > 0 && (
+      {/* Background Music Audio Element - only render when we have a fresh URL from allMedia */}
+      {backgroundMusicUrl && allMedia.length > 0 && (
         <audio
           ref={setBackgroundAudioRef}
-          src={slideshowData.slideShowMetaData.backgroundMusic[0].downloadUrl}
+          src={backgroundMusicUrl}
           loop
           playsInline
           preload="metadata"
           onError={(e) => {
-            console.error('Background music failed to load:', e);
+            console.warn('Background music failed to load:', e);
           }}
           onCanPlayThrough={() => {
             console.log('Background music ready to play');

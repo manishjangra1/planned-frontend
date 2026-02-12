@@ -1,11 +1,14 @@
 'use client';
 
 import React, { useState, useRef, useEffect, useMemo } from 'react';
+import { createPortal } from 'react-dom';
+
 import {
     Play, Pause,
     Frame, Sparkles, Layers, Trash2, Image as ImageIcon,
-    Maximize, ZoomIn, ZoomOut, GripVertical, Copy,
-    ArrowRightLeft, Film, Video, X
+    Maximize, Maximize2, ZoomIn, ZoomOut, GripVertical, Copy,
+    ArrowRightLeft, Film, Video, X, Minimize2
+
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { GRAPHIC_ASSETS } from './assets/GraphicAssets';
@@ -71,6 +74,8 @@ export interface VideoSegment {
 interface VideoTimelineEditorProps {
     segments: VideoSegment[];
     onUpdateSegment: (segmentId: string, updates: Partial<VideoSegment>) => void;
+    isFullscreen?: boolean;
+    onToggleFullscreen?: () => void;
 }
 
 interface SelectionState {
@@ -82,7 +87,9 @@ interface SelectionState {
 // --- Component ---
 const VideoTimelineEditor: React.FC<VideoTimelineEditorProps> = ({
     segments,
-    onUpdateSegment
+    onUpdateSegment,
+    isFullscreen = false,
+    onToggleFullscreen
 }) => {
     // Refs
     const videoRef = useRef<HTMLVideoElement>(null);
@@ -94,6 +101,12 @@ const VideoTimelineEditor: React.FC<VideoTimelineEditorProps> = ({
     // Playback State
     const [isPlaying, setIsPlaying] = useState(false);
     const [currentGlobalTime, setCurrentGlobalTime] = useState(0);
+    const [mounted, setMounted] = useState(false);
+
+    useEffect(() => {
+        setMounted(true);
+    }, []);
+
     const [zoomLevel, setZoomLevel] = useState(1);
     const [activeToolTab, setActiveToolTab] = useState<'graphics' | 'backgrounds'>('graphics');
 
@@ -196,16 +209,24 @@ const VideoTimelineEditor: React.FC<VideoTimelineEditorProps> = ({
             lastTime = time;
 
             if (isVideoSegment && videoRef.current) {
-                // Let Video Drive (it's smoother for audio sync), but watch for end
-                // We trust onTimeUpdate for the main tick, but we need to check for "Done"
-                if (videoRef.current.ended || videoRef.current.currentTime >= activeSegmentDuration) {
-                    // Force jump to next segment if we are at the end
-                    setCurrentGlobalTime(prev => {
-                        const nextTime = activeSegmentStartTime + activeSegmentDuration + 0.1;
-                        return nextTime >= totalDuration ? totalDuration : nextTime; // Cap at total
-                    });
-                    // If we reached total end, stop
-                    if (currentGlobalTime >= totalDuration - 0.1) setIsPlaying(false);
+                // Synchronize global time with video's internal clock
+                const vid = videoRef.current;
+                const newGlobalTime = activeSegmentStartTime + vid.currentTime;
+
+                // Only update if it's a significant change to avoid unnecessary re-renders
+                // or if we are very close to the end
+                setCurrentGlobalTime(newGlobalTime);
+
+                // Handle segment transition or end
+                if (vid.ended || vid.currentTime >= activeSegmentDuration - 0.05) {
+                    const nextTime = activeSegmentStartTime + activeSegmentDuration + 0.01;
+                    if (nextTime >= totalDuration) {
+                        setIsPlaying(false);
+                        setCurrentGlobalTime(0); // Reset to start
+                        if (videoRef.current) videoRef.current.currentTime = 0;
+                    } else {
+                        setCurrentGlobalTime(nextTime);
+                    }
                 }
             } else {
                 // Manual Drive (Images/Text)
@@ -213,11 +234,13 @@ const VideoTimelineEditor: React.FC<VideoTimelineEditorProps> = ({
                     const next = prev + delta;
                     if (next >= totalDuration) {
                         setIsPlaying(false);
-                        return totalDuration;
+                        return 0; // Reset to start
                     }
                     return next;
                 });
             }
+
+
 
             if (isPlaying) playLoopRef.current = requestAnimationFrame(loop);
         };
@@ -450,33 +473,68 @@ const VideoTimelineEditor: React.FC<VideoTimelineEditorProps> = ({
     };
 
     // --- Main Render ---
-    return (
-        <div className="flex flex-col gap-4 bg-gray-50 p-4 rounded-xl border border-gray-200 select-none">
+    const editorContent = (
+        <div className={`flex flex-col gap-0 select-none transition-all duration-500 rounded-xl border ${isFullscreen ? 'fixed inset-0 z-[999999] p-0 bg-gray-50 border-none rounded-none overflow-hidden h-screen w-screen' : 'bg-gray-50 p-4 border-gray-200 relative z-0'}`}>
+            {/* Header for Fullscreen */}
+            {isFullscreen && (
+                <div className="w-full bg-gradient-to-r from-white via-blue-50/50 to-purple-50/50 border-b border-blue-100 px-6 py-4 flex items-center justify-between shadow-sm">
+                    <div className="flex items-center gap-4">
+                        <div className="p-2.5 bg-gradient-to-br from-indigo-600 to-blue-500 rounded-xl text-white shadow-lg shadow-indigo-200">
+                            <Film className="w-5 h-5" />
+                        </div>
+                        <div>
+                            <h2 className="text-xl font-bold bg-gradient-to-r from-[#425586] to-[#4A90E2] bg-clip-text text-transparent">Memorial Video Studio</h2>
+                            <p className="text-[10px] uppercase tracking-[0.2em] font-bold text-gray-500">Professional Production Mode</p>
+                        </div>
+                    </div>
+                    <div className="flex items-center gap-6">
+
+                        <button
+                            onClick={onToggleFullscreen}
+                            className="p-2.5 bg-white hover:bg-red-50 text-gray-400 hover:text-red-500 rounded-xl transition-all border border-gray-200 hover:border-red-100 shadow-sm"
+                            title="Exit Studio"
+                        >
+                            <Minimize2 className="w-5 h-5" />
+                        </button>
+                    </div>
+                </div>
+            )}
 
             {/* TOP: Split View */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 h-[400px]">
+            <div className={`flex flex-col lg:flex-row transition-all duration-500 ${isFullscreen ? 'flex-1 min-h-0' : 'h-[400px] gap-6'}`}>
 
                 {/* 1. ASSET LIBRARY */}
-                <div className="bg-white rounded-lg border border-gray-200 flex flex-col overflow-hidden shadow-sm">
-                    <div className="flex border-b border-gray-100">
+                <div className={`flex flex-col overflow-hidden transition-all duration-500 ${isFullscreen ? 'w-[320px] bg-white border-r border-blue-100' : 'w-full lg:w-1/3 bg-white rounded-lg border border-gray-200 shadow-sm'}`}>
+
+                    <div className={`flex border-b border-gray-100`}>
                         {(['graphics', 'backgrounds'] as const).map(tab => (
                             <button
                                 key={tab}
                                 onClick={() => setActiveToolTab(tab)}
-                                className={`flex-1 py-3 text-xs font-semibold uppercase tracking-wide ${activeToolTab === tab ? 'bg-blue-50 text-blue-600 border-b-2 border-blue-600' : 'text-gray-500 hover:bg-gray-50'}`}
+                                className={`flex-1 py-4 text-[10px] font-black uppercase tracking-[0.2em] transition-all ${activeToolTab === tab
+                                    ? 'bg-blue-50/50 text-blue-600 border-b-2 border-blue-600'
+                                    : 'text-gray-500 hover:bg-gray-50'}`}
                             >
                                 {tab}
                             </button>
                         ))}
                     </div>
-                    <div className="flex-1 overflow-y-auto p-4 custom-scrollbar">
+                    <div className={`flex-1 overflow-y-auto p-4 custom-scrollbar bg-gray-50/30`}>
                         {activeToolTab === 'graphics' && (
-                            <div className="grid grid-cols-3 gap-2">
+                            <div className={`grid ${isFullscreen ? 'grid-cols-2' : 'grid-cols-3'} gap-3`}>
+
+
+
+
                                 {GRAPHIC_ASSETS.map(asset => (
-                                    <button key={asset.path} onClick={() => addItem('graphics', asset.path)} className="aspect-square bg-gray-50 rounded border hover:border-blue-500 p-1 group relative">
+                                    <button
+                                        key={asset.path}
+                                        onClick={() => addItem('graphics', asset.path)}
+                                        className="aspect-square bg-white rounded-lg border border-gray-200 hover:border-blue-500 p-1 group relative transition-all shadow-sm hover:shadow-md"
+                                    >
                                         <img src={asset.path} className="w-full h-full object-contain group-hover:scale-105 transition-transform" alt={asset.name} />
                                         <div className="absolute inset-0 bg-blue-500/10 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                                            <span className="text-[10px] bg-blue-600 text-white px-1 rounded shadow">+</span>
+                                            <span className="text-[10px] bg-blue-600 text-white px-1.5 py-0.5 rounded shadow-lg">+</span>
                                         </div>
                                     </button>
                                 ))}
@@ -484,11 +542,14 @@ const VideoTimelineEditor: React.FC<VideoTimelineEditorProps> = ({
                         )}
 
                         {activeToolTab === 'backgrounds' && (
-                            <div className="grid grid-cols-1 gap-2">
+                            <div className="grid grid-cols-1 gap-3">
                                 <button
                                     onClick={() => addItem('backgrounds', 'none')}
-                                    className="p-3 border rounded text-xs hover:border-red-500 text-left capitalize bg-gray-50 flex items-center gap-2 group"
+                                    className="p-3 border border-gray-200 rounded-lg text-[10px] font-bold uppercase tracking-wider text-left bg-white text-gray-600 hover:text-red-500 hover:border-red-100 flex items-center gap-2 group transition-all shadow-sm"
                                 >
+
+
+
                                     <X className="w-3 h-3 text-red-500" />
                                     <span>No Background</span>
                                 </button>
@@ -496,8 +557,9 @@ const VideoTimelineEditor: React.FC<VideoTimelineEditorProps> = ({
                                     <button
                                         key={bg.path}
                                         onClick={() => addItem('backgrounds', bg.path)}
-                                        className="relative h-20 border rounded overflow-hidden group hover:border-indigo-500 transition-all shadow-sm"
+                                        className={`relative ${isFullscreen ? 'h-24' : 'h-20'} border rounded overflow-hidden group hover:border-indigo-500 transition-all shadow-sm`}
                                     >
+
                                         <img src={bg.path} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" alt={bg.name} />
                                         <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end p-2">
                                             <span className="text-[10px] text-white font-medium">{bg.name}</span>
@@ -513,8 +575,10 @@ const VideoTimelineEditor: React.FC<VideoTimelineEditorProps> = ({
                 </div>
 
                 {/* 2. PLAYER & CANVAS */}
-                <div className="lg:col-span-2 flex flex-col gap-2">
-                    <div ref={containerRef} className="relative bg-black rounded-lg overflow-hidden flex-1 shadow-md ring-1 ring-black/10 group/player">
+                <div className={`flex-1 flex flex-col min-h-0 ${isFullscreen ? 'p-0' : 'gap-2'}`}>
+                    <div ref={containerRef} className={`relative bg-black/90 overflow-hidden flex-1 shadow-2xl group/player ${isFullscreen ? 'rounded-none border-none' : 'rounded-xl ring-1 ring-black/5'}`}>
+
+
 
                         {/* A. MEDIA LAYER (Video/Image/Background) - Clipped by Frame Shape */}
                         {(() => {
@@ -553,7 +617,8 @@ const VideoTimelineEditor: React.FC<VideoTimelineEditorProps> = ({
                                     )}
 
                                     {/* 2. Media Layer (Clipped by Frame Shape) */}
-                                    <div className="absolute inset-0 z-10 flex items-center justify-center p-8 lg:p-16 transition-all duration-700">
+                                    <div className={`absolute inset-0 z-10 flex items-center justify-center transition-all duration-700 ${isFullscreen ? 'p-4' : 'p-8 lg:p-16'}`}>
+
                                         <div className={`relative w-full h-full flex items-center justify-center transition-all duration-500 ${shapeClass}`}>
                                             {activeSegment.mediaUrl ? (
                                                 activeSegment.type === 'video' ? (
@@ -655,36 +720,58 @@ const VideoTimelineEditor: React.FC<VideoTimelineEditorProps> = ({
                     {/* Playback Controls */}
                     <div className="bg-white p-3 rounded-lg border border-gray-200 flex items-center justify-between shadow-sm">
                         <div className="flex items-center gap-4">
-                            <button onClick={() => setIsPlaying(!isPlaying)} className={`p-2.5 rounded-full shadow-sm text-white transition-all ${isPlaying ? 'bg-red-500 hover:bg-red-600' : 'bg-blue-600 hover:bg-blue-700'}`}>
+                            <button
+                                onClick={() => {
+                                    if (currentGlobalTime >= totalDuration - 0.1) {
+                                        setCurrentGlobalTime(0);
+                                        if (videoRef.current) videoRef.current.currentTime = 0;
+                                    }
+                                    setIsPlaying(!isPlaying);
+                                }}
+                                className={`p-2.5 rounded-full shadow-sm text-white transition-all ${isPlaying ? 'bg-red-500 hover:bg-red-600' : 'bg-blue-600 hover:bg-blue-700'}`}
+                            >
                                 {isPlaying ? <Pause className="w-4 h-4 fill-current" /> : <Play className="w-4 h-4 fill-current ml-0.5" />}
                             </button>
+
                             <div className="flex flex-col">
                                 <span className="text-sm font-bold text-gray-700 font-mono">{formatTime(currentGlobalTime)}</span>
                                 <span className="text-[10px] text-gray-400 font-medium tracking-wide">TOTAL: {formatTime(totalDuration)}</span>
                             </div>
                         </div>
-                        <div className="flex items-center gap-2 bg-gray-50 p-1 rounded-lg border border-gray-100">
-                            <button onClick={() => setZoomLevel(Math.max(1, zoomLevel - 0.5))} className="p-1.5 hover:bg-white rounded text-gray-500"><ZoomOut className="w-3.5 h-3.5" /></button>
-                            <span className="text-[10px] font-medium text-gray-600 w-8 text-center">{Math.round(zoomLevel * 100)}%</span>
-                            <button onClick={() => setZoomLevel(Math.min(4, zoomLevel + 0.5))} className="p-1.5 hover:bg-white rounded text-gray-500"><ZoomIn className="w-3.5 h-3.5" /></button>
+                        <div className="flex items-center gap-2">
+                            <div className="flex items-center gap-1.5 bg-gray-50 p-1 rounded-lg border border-gray-100">
+                                <button onClick={() => setZoomLevel(Math.max(1, zoomLevel - 0.5))} className="p-1.5 hover:bg-white rounded text-gray-500 transition-colors shadow-sm" title="Zoom Out"><ZoomOut className="w-3.5 h-3.5" /></button>
+                                <span className="text-[10px] font-bold text-[#425586] w-9 text-center tabular-nums">{Math.round(zoomLevel * 100)}%</span>
+                                <button onClick={() => setZoomLevel(Math.min(4, zoomLevel + 0.5))} className="p-1.5 hover:bg-white rounded text-gray-500 transition-colors shadow-sm" title="Zoom In"><ZoomIn className="w-3.5 h-3.5" /></button>
+                            </div>
+                            <button
+                                onClick={onToggleFullscreen}
+                                className="p-2 bg-white border border-gray-200 rounded-lg text-gray-600 hover:text-[#425586] hover:border-[#425586] transition-all shadow-sm flex items-center justify-center group"
+                                title={isFullscreen ? "Exit Studio Mode" : "Expand to Studio Mode"}
+                            >
+                                {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4 group-hover:scale-110 transition-transform" />}
+                            </button>
                         </div>
                     </div>
                 </div>
             </div>
 
             {/* BOTTOM: Timeline Track Editor */}
-            <div className="bg-white rounded-lg border border-gray-200 h-[400px] flex flex-col shadow-inner overflow-hidden relative group/timeline">
+            <div className={`flex flex-col shadow-2xl overflow-hidden relative group/timeline transition-all duration-500 ${isFullscreen ? 'h-[300px] bg-white border-t border-blue-100' : 'h-[400px] bg-white rounded-lg border border-gray-200 shadow-sm'}`}>
+
 
                 {/* 1. Toolbar */}
-                <div className="h-10 border-b border-gray-100 flex items-center px-4 bg-gray-50/80 backdrop-blur justify-between z-20">
+                <div className={`h-10 border-b flex items-center px-4 justify-between z-20 ${isFullscreen ? 'bg-gray-50 border-gray-100' : 'bg-gray-50/80 backdrop-blur border-gray-100'}`}>
                     <div className="flex items-center gap-4">
-                        <span className="text-xs font-bold text-gray-600 uppercase tracking-wider flex items-center gap-2">
-                            <Layers className="w-3 h-3" /> Timeline
+                        <span className={`text-[10px] font-black uppercase tracking-[0.2em] flex items-center gap-2 text-gray-600`}>
+                            <Layers className="w-3 h-3 text-blue-500" /> Timeline
                         </span>
-                        <div className="h-4 w-px bg-gray-300" />
+                        <div className={`h-4 w-px bg-gray-300`} />
                         {selection && (
-                            <span className="text-xs text-blue-600 font-medium animate-pulse">
+                            <span className="text-[10px] font-bold uppercase tracking-widest text-[#425586] animate-pulse">
                                 Selected: {(() => {
+
+
                                     if (selection.type === 'segment') {
                                         const seg = segments.find(s => s.id === selection.id);
                                         return `Segment: ${seg?.title || 'Untitled'}`;
@@ -736,7 +823,10 @@ const VideoTimelineEditor: React.FC<VideoTimelineEditorProps> = ({
                 </div>
 
                 {/* 2. Tracks Container */}
-                <div className="flex-1 overflow-x-auto overflow-y-auto custom-scrollbar relative" ref={timelineRef}>
+                <div
+                    className="flex-1 overflow-x-auto overflow-y-auto relative scrollbar-none"
+                    ref={timelineRef}
+                >
                     <div
                         ref={trackRef}
                         style={{ width: `${zoomLevel * 100}%`, minWidth: '100%' }}
@@ -985,6 +1075,12 @@ const VideoTimelineEditor: React.FC<VideoTimelineEditorProps> = ({
             `}</style>
         </div>
     );
+
+    if (isFullscreen && mounted) {
+        return createPortal(editorContent, document.body);
+    }
+
+    return editorContent;
 };
 
 export default VideoTimelineEditor;

@@ -63,7 +63,7 @@ app/
 ├── services/               # AppServices.ts, apiConfig.ts, interceptor.ts
 ├── hooks/                  # useMediaManagement, usePageAccess, etc.
 ├── helper/                 # Sidebar config, utilities
-└── middleware.ts           # Route protection (~770 lines)
+└── middleware.ts           # Route protection (~560 lines)
 tests/                      # Playwright E2E tests
 ```
 
@@ -84,7 +84,7 @@ dispatch(setUserInfo(data));
 
 ### API Layer
 
-All API calls go through `AppServices` class (`app/services/AppServices.ts`, ~42KB, 70+ methods). Endpoints defined in `apiConfig.ts`.
+All API calls go through `AppServices` class (`app/services/AppServices.ts`, ~46KB, 70+ methods). Endpoints defined in `apiConfig.ts`.
 
 The Axios interceptor (`interceptor.ts`):
 - Injects JWT from cookies as `Bearer` token
@@ -98,11 +98,11 @@ The Axios interceptor (`interceptor.ts`):
 
 Dual-layer protection:
 
-**Server-side** (`middleware.ts`):
+**Server-side** (`middleware.ts` at project root, not `app/`):
 - Validates JWT from cookies
 - Checks active subscription plan for premium routes
 - Enforces role-based access (user/trustee/admin)
-- Caches plan status for 5 minutes
+- Three in-memory caches: plan status (30 min TTL), token refresh (2 min), trusted contact access (10 min), max 500 entries each
 - Auto-refreshes tokens 30 minutes before expiry
 
 **Client-side hooks:**
@@ -138,8 +138,8 @@ The design aesthetic is warm and approachable (memorial/legacy audience), not co
 
 ## Important Files
 
-- `app/middleware.ts` — Auth and route protection (~770 lines, wide impact)
-- `app/services/AppServices.ts` — All API endpoints (~42KB, 70+ methods)
+- `middleware.ts` — Auth and route protection (~560 lines, wide impact)
+- `app/services/AppServices.ts` — All API endpoints (~46KB, 70+ methods)
 - `app/store/store.ts` — Redux config (persist whitelist: only `lifeReducer`)
 - `app/hooks/useMediaManagement.ts` — File upload/download with plan-based limits
 - `app/components/obituary/BookletObituary.tsx` — Booklet obituary (~69KB, largest component)
@@ -157,7 +157,7 @@ The design aesthetic is warm and approachable (memorial/legacy audience), not co
 
 ## Environment Variables
 
-- `NEXT_PUBLIC_API_URL` — Backend API base URL (e.g., `http://localhost:8070/api/v1`)
+- `NEXT_PUBLIC_API_URL` — Backend API base URL (e.g., `http://localhost:8080/api/v1`)
 - `NEXT_PUBLIC_BASE_URL` — Frontend base URL
 - `NEXT_PUBLIC_DOMAIN` — Domain for cookies
 - `NEXT_PUBLIC_MEDIA_HOSTNAME` / `NEXT_PUBLIC_MEDIA_PORT` — Media server for images
@@ -174,6 +174,6 @@ See `.env.example` and `.env.production.example` for templates.
 - **Most components are `'use client'`** — very few server components.
 - **Multiple UI libraries coexist:** Tailwind, MUI, Ant Design (`antd`), PrimeReact, styled-components. Match the library already used in the component you're editing.
 - **Remote images require whitelisting** in `next.config.ts` `images.remotePatterns` (17 patterns currently).
-- **Large files are central:** `AppServices.ts`, `middleware.ts`, `BookletObituary.tsx` — changes have wide impact.
+- **Large files are central:** `AppServices.ts` (~46KB), `middleware.ts` (~560 lines), `BookletObituary.tsx` (~69KB) — changes have wide impact.
 - **Playwright tests** require `NEXT_PUBLIC_BASE_URL`. Dev server auto-starts. Timeouts: 30s per test, 15s per action, 10s assertions. Tests run on 7 browser configs including mobile.
 - **Redux-Persist:** Only `lifeReducer` is persisted. `lifeStateReducer` is transient. Serializable check ignores persist actions.

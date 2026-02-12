@@ -1,7 +1,7 @@
 // app/components/pages/ProfileSettings.tsx
 'use client';
-import React, { useEffect, useState } from 'react';
-import { Sparkles, Save, X, User, Camera, Image, Calendar, Phone, Quote, Info, Upload } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Save, Camera, Info } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { usePageAccess } from '@/app/hooks/usePageAccess';
 import OnboardingSkeleton from '@/app/components/ui/OnboardingSkeleton';
@@ -50,14 +50,23 @@ const ProfileSettings: React.FC = () => {
     youtubeConsent: false,
   });
   const [profileImage, setProfileImage] = useState<string | null>(null);
+  const profileFileInputRef = useRef<HTMLInputElement>(null);
+
+  const fixImageUrl = (url: string | undefined | null): string | null => {
+    if (!url) return null;
+    return url.startsWith('http')
+      ? url
+      : `${process.env.NEXT_PUBLIC_API_URL || ''}${url.startsWith('/') ? '' : '/'}${url}`;
+  };
+
   // Define maximum character limits
   const MAX_QUOTE_LENGTH = 120;
   const MAX_ABOUT_ME_LENGTH = 240;
   // Determine counter color
   const getCounterColor = (count: number, maxWords: number) => {
-    if (count < maxWords * 0.5) return 'text-green-500';
-    if (count < maxWords * 0.8) return 'text-yellow-500';
-    if (count < maxWords) return 'text-orange-500';
+    if (count < maxWords * 0.5) return 'text-green-600';
+    if (count < maxWords * 0.8) return 'text-amber-600';
+    if (count < maxWords) return 'text-orange-600';
     return 'text-red-600 font-bold animate-pulse';
   };
 
@@ -82,19 +91,19 @@ const ProfileSettings: React.FC = () => {
   };
 
   const validatePhone = () => {
-    const onlyNumbersRegex = /^[0-9]{10}$/; // matches exactly 10 digits
+    const phoneDigits = profileData.phone.replace(/[\s\-\(\)\+]/g, '');
 
     if (!profileData.phone.trim()) {
       setPhoneError('Phone number is required.');
       return false;
     }
 
-    if (!onlyNumbersRegex.test(profileData.phone)) {
-      setPhoneError('Phone number must be exactly 10 digits.');
+    if (!/^\d{7,15}$/.test(phoneDigits)) {
+      setPhoneError('Please enter a valid phone number (7-15 digits).');
       return false;
     }
 
-    setPhoneError(''); // clear error if valid
+    setPhoneError(undefined);
     return true;
   };
 
@@ -147,16 +156,7 @@ const ProfileSettings: React.FC = () => {
         } else {
           // 👇 Update profile image ID + URL directly after upload
           setProfileData((prev) => ({ ...prev, profileImageId: uploaded._id }));
-          // Ensure downloadUrl is properly formatted
-          const imageUrl = uploaded.downloadUrl;
-          if (imageUrl) {
-            const fixedUrl = imageUrl.startsWith('http')
-              ? imageUrl
-              : `${process.env.NEXT_PUBLIC_API_URL || ''}${imageUrl.startsWith('/') ? '' : '/'}${imageUrl}`;
-            setProfileImage(fixedUrl);
-          } else {
-            setProfileImage(null);
-          }
+          setProfileImage(fixImageUrl(uploaded.downloadUrl));
         }
       } else {
         toast.error(response?.data?.message || `Failed to upload ${isBannerUpload ? 'banner image' : 'profile image'}`);
@@ -220,20 +220,11 @@ const ProfileSettings: React.FC = () => {
           youtubeConsent: data?.youtubeConsent || false,
           youtubeConsentDate: data?.youtubeConsentDate || null,
         }));
-        // Ensure profile image URL is properly formatted
-        const profileImageUrl = data?.profileImage?.downloadUrl;
-        if (profileImageUrl) {
-          // Fix URL if it's relative or missing protocol
-          const fixedUrl = profileImageUrl.startsWith('http')
-            ? profileImageUrl
-            : `${process.env.NEXT_PUBLIC_API_URL || ''}${profileImageUrl.startsWith('/') ? '' : '/'}${profileImageUrl}`;
-          setProfileImage(fixedUrl);
-        } else {
-          setProfileImage(null);
-        }
+        setProfileImage(fixImageUrl(data?.profileImage?.downloadUrl));
         setBannerImages(data?.backgroundImages?.map((img: any) => img._id) || []);
       }
     } catch (error: any) {
+      toast.error('Failed to load profile. Please refresh the page.');
       console.error(error.message || 'Error fetching profile.');
     } finally {
       setLoading(false);
@@ -279,10 +270,7 @@ const ProfileSettings: React.FC = () => {
   const handleRemoveProfilePicture = () => {
     setProfileImage(null);
     setProfileData((prev) => ({ ...prev, profileImageId: '' }));
-
-    // Reset file input after removing image
-    const input = document.querySelector<HTMLInputElement>('input[type="file"]');
-    if (input) input.value = "";
+    if (profileFileInputRef.current) profileFileInputRef.current.value = '';
   };
   const handleOpenGalleryDialog = (isBannerSelection: boolean) => {
     setIsBanner(isBannerSelection);

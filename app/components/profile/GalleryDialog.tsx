@@ -38,18 +38,21 @@ const GalleryDialog: React.FC<GalleryDialogProps> = ({
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Debug logging
   React.useEffect(() => {
-    if (isOpen) {
-    }
-  }, [isOpen, allImages, isBannerSelection]);
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    // Validate file size (25MB limit for comprehensive format support)
-    const MAX_FILE_SIZE_MB = 25;
+    // Validate file size (10MB limit)
+    const MAX_FILE_SIZE_MB = 10;
     const fileSizeMB = file.size / (1024 * 1024);
 
     if (fileSizeMB > MAX_FILE_SIZE_MB) {
@@ -91,7 +94,7 @@ const GalleryDialog: React.FC<GalleryDialogProps> = ({
   };
   if (!isOpen) return null;
   return (
-    <div className="fixed inset-0 flex items-center justify-center bg-black/60 z-50">
+    <div className="fixed inset-0 flex items-center justify-center bg-black/60 z-50" role="dialog" aria-modal="true" aria-label={isBannerSelection ? 'Select Banner Images' : 'Select Profile Image'}>
       <div className="bg-white px-4 py-6 rounded-lg shadow-lg xl:max-w-[820px] max-w-[90%]">
         <div>
           <div className="flex items-center justify-between mb-4">
@@ -146,10 +149,6 @@ const GalleryDialog: React.FC<GalleryDialogProps> = ({
                           <span>{item?.title?.length > 10 ? item?.title?.slice(0, 10) + '...' : item?.title}</span>
                           <span className="pl-2 text-sm text-amber-600">{formatFileSize(item?.fileSize)}</span>
                         </div>
-                        {/* Debug info - show the actual URL */}
-                        <div className="text-xs text-gray-400 mt-1 truncate" title={item.downloadUrl}>
-                          URL: {item.downloadUrl}
-                        </div>
                       </div>
                       {((isBannerSelection && selectedBannerImages.includes(item._id)) || (!isBannerSelection && selectedProfileImage === item.downloadUrl)) && (
                         <div className="bg-blue-400 w-[22px] h-[22px] flex justify-center items-center absolute top-2 z-50 right-2 group-hover:opacity-100 transition-opacity rounded-4xl">
@@ -183,15 +182,16 @@ const GalleryDialog: React.FC<GalleryDialogProps> = ({
               </div>
             </div>
           </div>
-          <input ref={fileInputRef} type="file" className="hidden" accept={ALLOWED_FILE_TYPES.image.join(',')} onChange={handleFileSelect} />
+          <input ref={fileInputRef} type="file" className="hidden" accept={ALLOWED_FILE_TYPES.image.join(',')} onChange={handleFileSelect} aria-label="Upload image" />
         </div>
         <div className="flex justify-end w-full space-x-4">
-          <button className="px-6 py-2.5 text-gray-600 bg-white border border-gray-300 rounded-xl font-medium hover:bg-blue-50/40 transition duration-200" onClick={onClose}>
+          <button className="px-6 py-2.5 text-gray-600 bg-white border border-gray-300 rounded-xl font-medium hover:bg-blue-50/40 transition duration-200" onClick={onClose} aria-label="Cancel">
             Cancel
           </button>
           <button
             className="px-8 py-2.5 bg-gradient-to-r from-blue-500 to-indigo-600 text-white rounded-xl font-medium shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition duration-300 hover:scale-105"
             onClick={onClose}
+            aria-label="Save selection"
           >
             Save Changes
           </button>

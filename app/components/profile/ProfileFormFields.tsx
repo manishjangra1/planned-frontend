@@ -74,9 +74,9 @@ const ProfileFormFields: React.FC<ProfileFormFieldsProps> = ({
               className="w-full px-4 py-3 bg-blue-50/40/50 border border-blue-200 rounded-xl focus:outline-none transition duration-200 placeholder-gray-400"
             />
             <div
-              className={`absolute -bottom-5 right-4 text-sm ${getCounterColor(profileData.quote.length, MAX_QUOTE_LENGTH)}`}
+              className={`absolute -bottom-5 right-4 text-sm font-medium ${getCounterColor(profileData.quote.length, MAX_QUOTE_LENGTH)}`}
             >
-              {profileData.quote.length}/{MAX_QUOTE_LENGTH} words
+              {profileData.quote.length}/{MAX_QUOTE_LENGTH} characters
             </div>
           </div>
         </div>
@@ -96,9 +96,9 @@ const ProfileFormFields: React.FC<ProfileFormFieldsProps> = ({
             maxLength={MAX_ABOUT_ME_LENGTH}
           />
           <div
-            className={`absolute -bottom-4 right-4 text-sm ${getCounterColor(profileData.aboutMe.length, MAX_ABOUT_ME_LENGTH)}`}
+            className={`absolute -bottom-4 right-4 text-sm font-medium ${getCounterColor(profileData.aboutMe.length, MAX_ABOUT_ME_LENGTH)}`}
           >
-            {profileData.aboutMe.length}/{MAX_ABOUT_ME_LENGTH} words
+            {profileData.aboutMe.length}/{MAX_ABOUT_ME_LENGTH} characters
           </div>
         </div>
       </div>
@@ -138,6 +138,7 @@ const ProfileFormFields: React.FC<ProfileFormFieldsProps> = ({
           <input
             type="checkbox"
             id="youtubeConsent"
+            aria-label="YouTube Memorial Sharing consent"
             checked={profileData.youtubeConsent || false}
             onChange={(e) => onInputChange('youtubeConsent', e.target.checked ? 'true' : 'false')}
             className="mt-1 w-5 h-5 text-[#425586] bg-white border-blue-300 rounded focus:ring-blue-500 focus:ring-2"

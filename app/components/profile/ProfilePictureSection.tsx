@@ -19,7 +19,7 @@ const ProfilePictureSection: React.FC<ProfilePictureSectionProps> = ({
     <div className="mb-6 pb-6 border-b border-blue-100">
       <div className="md:flex grid grid-cols-1 items-center md:gap-4 gap-3">
         <div className="relative group">
-          <div className="md:w-24 md:h-24 w-full h-[calc(100vh-650px)] bg-gradient-to-br from-blue-100 to-indigo-100 md:rounded-2xl rounded-lg flex items-center justify-center border-2 border-blue-200 group-hover:border-blue-400 transition duration-300">
+          <div className="md:w-24 md:h-24 w-full h-48 bg-gradient-to-br from-blue-100 to-indigo-100 md:rounded-2xl rounded-lg flex items-center justify-center border-2 border-blue-200 group-hover:border-blue-400 transition duration-300">
             {profileImage ? (
               <img src={profileImage} alt="Profile" className="w-full h-full object-cover md:rounded-2xl rounded-lg" />
             ) : (
@@ -29,11 +29,12 @@ const ProfilePictureSection: React.FC<ProfilePictureSectionProps> = ({
               <Camera className="w-6 h-6 text-white" />
             </div>
           </div>
-          <button className="absolute -bottom-1 -right-1 w-8 h-8 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-lg shadow-lg flex items-center justify-center hover:shadow-xl transition duration-300 hover:scale-110" onClick={() => fileInputRef.current?.click()}>
+          <button aria-label="Upload profile picture" className="absolute -bottom-1 -right-1 w-8 h-8 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-lg shadow-lg flex items-center justify-center hover:shadow-xl transition duration-300 hover:scale-110" onClick={() => fileInputRef.current?.click()}>
             <Camera className="w-4 h-4 text-white" />
           </button>
           {profileImage && (
             <button
+              aria-label="Remove profile picture"
               className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 rounded-full flex items-center justify-center text-white hover:bg-red-600 transition-colors"
               onClick={onRemoveProfilePicture}
             >
@@ -44,7 +45,7 @@ const ProfilePictureSection: React.FC<ProfilePictureSectionProps> = ({
         <div>
           <h3 className="text-base font-semibold text-gray-800 mb-0.5">Profile Picture</h3>
           <div className="flex flex-wrap gap-2">
-            <input ref={fileInputRef} type='file' accept={ALLOWED_FILE_TYPES.image.join(',')} className="hidden" onChange={(e) => {onImageUpload(e, false); e.target.value = "";}} />
+            <input ref={fileInputRef} type='file' aria-label="Upload profile image" accept={ALLOWED_FILE_TYPES.image.join(',')} className="hidden" onChange={(e) => {onImageUpload(e, false); e.target.value = "";}} />
             <div className="relative group">
               <a 
                 onClick={() => onOpenGallery(false)}

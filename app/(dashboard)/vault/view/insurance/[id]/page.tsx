@@ -118,7 +118,14 @@ const InsurancePolicyViewPage = () => {
                 <span>Policy Type</span>
               </div>
               <p className="text-lg font-semibold text-gray-900 capitalize">
-                {safeVaultField(policy.policyType)}
+                {(() => {
+                  const type = safeVaultField(policy.policyType);
+                  switch (type) {
+                    case "whole_life": return "Whole Life";
+                    case "long_term_care": return "Long-Term Care";
+                    default: return type?.replace(/_/g, " ");
+                  }
+                })()}
               </p>
             </div>
 
@@ -137,6 +144,26 @@ const InsurancePolicyViewPage = () => {
                 {safeVaultField(policy.policyNumber)}
               </p>
             </div>
+
+            {/* Group Number */}
+            {policy.groupNumber && safeVaultField(policy.groupNumber) && (
+              <div>
+                <div className="text-sm text-gray-500 mb-2">Group Number</div>
+                <p className="text-lg font-mono font-medium text-gray-900">
+                  {safeVaultField(policy.groupNumber)}
+                </p>
+              </div>
+            )}
+
+            {/* Member ID */}
+            {policy.memberId && safeVaultField(policy.memberId) && (
+              <div>
+                <div className="text-sm text-gray-500 mb-2">Member ID</div>
+                <p className="text-lg font-mono font-medium text-gray-900">
+                  {safeVaultField(policy.memberId)}
+                </p>
+              </div>
+            )}
 
             {/* Policy Holder Name */}
             <div>

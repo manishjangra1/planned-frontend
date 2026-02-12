@@ -143,10 +143,10 @@ export default function SectionContent({
               <span className="text-gray-600 whitespace-nowrap text-xs">Account:</span>
               <span className="font-mono text-gray-800 truncate">{safeVaultField(bank.accountNumber)}</span>
             </div>
-            {bank.ifscCode && safeVaultField(bank.ifscCode) && (
+            {bank.routingNumber && safeVaultField(bank.routingNumber) && (
               <div className="flex items-center gap-1.5 min-w-0">
-                <span className="text-gray-600 whitespace-nowrap text-xs">IFSC Code:</span>
-                <span className="font-mono text-gray-800 truncate">{safeVaultField(bank.ifscCode)}</span>
+                <span className="text-gray-600 whitespace-nowrap text-xs">Routing Number:</span>
+                <span className="font-mono text-gray-800 truncate">{safeVaultField(bank.routingNumber)}</span>
               </div>
             )}
             {bank.branchName && safeVaultField(bank.branchName) && (

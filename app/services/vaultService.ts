@@ -27,7 +27,7 @@ class VaultService {
     accountHolderName: string;
     accountNumber: string;
     accountType: string;
-    ifscCode?: string;
+    routingNumber?: string;
     branchName?: string;
     branchAddress?: string;
     notes?: string;
@@ -45,7 +45,7 @@ class VaultService {
     accountHolderName?: string;
     accountNumber?: string;
     accountType?: string;
-    ifscCode?: string;
+    routingNumber?: string;
     branchName?: string;
     branchAddress?: string;
     notes?: string;

@@ -188,6 +188,15 @@ const PropertyDocumentViewPage = () => {
                   </div>
                 )}
 
+                {document.parcelNumber && safeVaultField(document.parcelNumber) && (
+                  <div>
+                    <div className="text-sm text-gray-500 mb-1">Parcel Number (APN)</div>
+                    <p className="text-gray-900 font-mono font-medium">
+                      {safeVaultField(document.parcelNumber)}
+                    </p>
+                  </div>
+                )}
+
                 {document.description && (
                   <div>
                     <div className="text-sm text-gray-500 mb-1">Description</div>

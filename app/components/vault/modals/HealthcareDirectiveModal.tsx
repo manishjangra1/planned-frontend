@@ -225,6 +225,7 @@ const HealthcareDirectiveModal: React.FC<HealthcareDirectiveModalProps> = ({
                 <option value="power_of_attorney">Power of Attorney</option>
                 <option value="advance_directive">Advance Directive</option>
                 <option value="dnr">DNR (Do Not Resuscitate)</option>
+                <option value="hipaa_authorization">HIPAA Authorization</option>
                 <option value="other">Other</option>
               </select>
               {errors.directiveType && (

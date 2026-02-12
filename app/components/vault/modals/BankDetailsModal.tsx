@@ -25,7 +25,7 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
     accountHolderName: "",
     accountNumber: "",
     accountType: "",
-    ifscCode: "",
+    routingNumber: "",
     branchName: "",
     branchAddress: "",
     notes: "",
@@ -41,7 +41,7 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
         accountHolderName: safeVaultField(editingItem.accountHolderName) || "",
         accountNumber: safeVaultField(editingItem.accountNumber) || "",
         accountType: safeVaultField(editingItem.accountType) || "",
-        ifscCode: safeVaultField(editingItem.ifscCode) || "",
+        routingNumber: safeVaultField(editingItem.routingNumber) || "",
         branchName: safeVaultField(editingItem.branchName) || "",
         branchAddress: safeVaultField(editingItem.branchAddress) || "",
         notes: safeVaultField(editingItem.notes) || "",
@@ -52,7 +52,7 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
         accountHolderName: "",
         accountNumber: "",
         accountType: "",
-        ifscCode: "",
+        routingNumber: "",
         branchName: "",
         branchAddress: "",
         notes: "",
@@ -78,10 +78,10 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
     if (!formData.accountType.trim()) {
       newErrors.accountType = "Account type is required";
     }
-    if (!formData.ifscCode.trim()) {
-      newErrors.ifscCode = "IFSC code is required";
-    } else if (!/^[A-Z]{4}0[A-Z0-9]{6}$/i.test(formData.ifscCode.trim())) {
-      newErrors.ifscCode = "IFSC code is invalid";
+    if (!formData.routingNumber.trim()) {
+      newErrors.routingNumber = "Routing number is required";
+    } else if (!/^\d{9}$/.test(formData.routingNumber.trim())) {
+      newErrors.routingNumber = "Please enter a valid 9-digit routing number";
     }
     if (!formData.branchName.trim()) {
       newErrors.branchName = "Branch name is required";
@@ -206,7 +206,8 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
                 <option value="">Select account type</option>
                 <option value="checking">Checking</option>
                 <option value="savings">Savings</option>
-                <option value="current">Current</option>
+                <option value="money_market">Money Market</option>
+                <option value="cd">Certificate of Deposit (CD)</option>
                 <option value="other">Other</option>
               </select>
               {errors.accountType && (
@@ -218,15 +219,15 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
             </div>
           </div>
 
-          {/* Row 3: IFSC Code | Branch Name */}
+          {/* Row 3: Routing Number | Branch Name */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <InputWithLabel
-                label="IFSC Code *"
-                placeholder="Enter IFSC code"
-                value={formData.ifscCode}
-                onChange={(e) => handleInputChange("ifscCode", e.target.value)}
-                error={errors.ifscCode}
+                label="Routing Number *"
+                placeholder="Enter 9-digit routing number"
+                value={formData.routingNumber}
+                onChange={(e) => handleInputChange("routingNumber", e.target.value)}
+                error={errors.routingNumber}
               />
             </div>
             <div>

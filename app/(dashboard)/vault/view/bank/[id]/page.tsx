@@ -146,16 +146,25 @@ const BankDetailViewPage = () => {
             <div>
               <div className="text-sm text-gray-500 mb-2">Account Type</div>
               <p className="text-lg font-medium text-gray-900 capitalize">
-                {safeVaultField(bankDetail.accountType)}
+                {(() => {
+                  const type = safeVaultField(bankDetail.accountType);
+                  switch (type) {
+                    case "money_market": return "Money Market";
+                    case "cd": return "Certificate of Deposit";
+                    case "checking": return "Checking";
+                    case "savings": return "Savings";
+                    default: return type;
+                  }
+                })()}
               </p>
             </div>
 
-            {/* IFSC Code */}
-            {bankDetail.ifscCode && safeVaultField(bankDetail.ifscCode) && (
+            {/* Routing Number */}
+            {bankDetail.routingNumber && safeVaultField(bankDetail.routingNumber) && (
               <div>
-                <div className="text-sm text-gray-500 mb-2">IFSC Code</div>
+                <div className="text-sm text-gray-500 mb-2">Routing Number</div>
                 <p className="text-lg font-mono font-medium text-gray-900">
-                  {safeVaultField(bankDetail.ifscCode)}
+                  {safeVaultField(bankDetail.routingNumber)}
                 </p>
               </div>
             )}

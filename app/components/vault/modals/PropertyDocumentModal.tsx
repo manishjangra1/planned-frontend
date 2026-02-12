@@ -24,6 +24,7 @@ const PropertyDocumentModal: React.FC<PropertyDocumentModalProps> = ({
   const [formData, setFormData] = useState({
     propertyType: "",
     propertyAddress: "",
+    parcelNumber: "",
     documentType: "",
     description: "",
     purchaseDate: "",
@@ -40,6 +41,7 @@ const PropertyDocumentModal: React.FC<PropertyDocumentModalProps> = ({
       setFormData({
         propertyType: safeVaultField(editingItem.propertyType) || "",
         propertyAddress: safeVaultField(editingItem.propertyAddress) || "",
+        parcelNumber: safeVaultField(editingItem.parcelNumber) || "",
         documentType: safeVaultField(editingItem.documentType) || "",
         description: safeVaultField(editingItem.description) || "",
         purchaseDate: formatDateForInput(editingItem.purchaseDate),
@@ -50,6 +52,7 @@ const PropertyDocumentModal: React.FC<PropertyDocumentModalProps> = ({
       setFormData({
         propertyType: "",
         propertyAddress: "",
+        parcelNumber: "",
         documentType: "",
         description: "",
         purchaseDate: "",
@@ -116,6 +119,9 @@ const PropertyDocumentModal: React.FC<PropertyDocumentModalProps> = ({
       
       formDataToSend.append("propertyType", formData.propertyType);
       formDataToSend.append("propertyAddress", formData.propertyAddress);
+      if (formData.parcelNumber) {
+        formDataToSend.append("parcelNumber", formData.parcelNumber);
+      }
       formDataToSend.append("documentType", formData.documentType);
       formDataToSend.append("description", formData.description);
       formDataToSend.append("purchaseDate", formData.purchaseDate);
@@ -243,7 +249,7 @@ const PropertyDocumentModal: React.FC<PropertyDocumentModalProps> = ({
             </div>
           </div>
 
-          {/* Row 2: Property Address | Current Value */}
+          {/* Row 2: Property Address | Parcel Number */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <InputWithLabel
@@ -258,17 +264,17 @@ const PropertyDocumentModal: React.FC<PropertyDocumentModalProps> = ({
             </div>
             <div>
               <InputWithLabel
-                label="Current Value *"
-                type="number"
-                placeholder="Enter current value"
-                value={formData.currentValue}
-                onChange={(e) => handleInputChange("currentValue", e.target.value)}
-                error={errors.currentValue}
+                label="Parcel Number (APN)"
+                placeholder="Enter assessor's parcel number"
+                value={formData.parcelNumber}
+                onChange={(e) =>
+                  handleInputChange("parcelNumber", e.target.value)
+                }
               />
             </div>
           </div>
 
-          {/* Row 3: Purchase Date | Purchase Price */}
+          {/* Row 3: Purchase Date | Current Value */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <InputWithLabel
@@ -280,16 +286,56 @@ const PropertyDocumentModal: React.FC<PropertyDocumentModalProps> = ({
               />
             </div>
             <div>
-              <InputWithLabel
-                label="Purchase Price *"
-                type="number"
-                placeholder="Enter purchase price"
-                value={formData.purchasePrice}
-                onChange={(e) =>
-                  handleInputChange("purchasePrice", e.target.value)
-                }
-                error={errors.purchasePrice}
-              />
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Current Value ($) *
+              </label>
+              <div className="relative">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 font-medium">$</span>
+                <input
+                  type="number"
+                  placeholder="Enter amount in USD"
+                  value={formData.currentValue}
+                  onChange={(e) => handleInputChange("currentValue", e.target.value)}
+                  className={`w-full pl-8 pr-4 py-3 bg-blue-50/40 border ${
+                    errors.currentValue ? "border-red-400" : "border-gray-200"
+                  } rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500`}
+                />
+              </div>
+              {errors.currentValue && (
+                <p className="mt-1 text-sm text-red-600 flex items-center gap-1">
+                  <AlertCircle className="w-4 h-4" />
+                  {errors.currentValue}
+                </p>
+              )}
+            </div>
+          </div>
+
+          {/* Row 4: Purchase Price (with $) */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Purchase Price ($) *
+              </label>
+              <div className="relative">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 font-medium">$</span>
+                <input
+                  type="number"
+                  placeholder="Enter amount in USD"
+                  value={formData.purchasePrice}
+                  onChange={(e) =>
+                    handleInputChange("purchasePrice", e.target.value)
+                  }
+                  className={`w-full pl-8 pr-4 py-3 bg-blue-50/40 border ${
+                    errors.purchasePrice ? "border-red-400" : "border-gray-200"
+                  } rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500`}
+                />
+              </div>
+              {errors.purchasePrice && (
+                <p className="mt-1 text-sm text-red-600 flex items-center gap-1">
+                  <AlertCircle className="w-4 h-4" />
+                  {errors.purchasePrice}
+                </p>
+              )}
             </div>
           </div>
 

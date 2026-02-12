@@ -12,7 +12,7 @@ export interface BankDetail {
   accountHolderName: string;
   accountNumber: string;
   accountType: string;
-  ifscCode?: string;
+  routingNumber?: string;
   branchName?: string;
   branchAddress?: string;
   notes?: string;
@@ -29,6 +29,7 @@ export interface PropertyDocument {
   purchaseDate: string;
   purchasePrice: number;
   currentValue: number;
+  parcelNumber?: string;
   fileName?: string;
   fileUrl?: string;
   createdAt: string;
@@ -46,6 +47,8 @@ export interface InsurancePolicy {
   premiumAmount: number;
   premiumFrequency: string;
   coverageAmount?: number;
+  groupNumber?: string;
+  memberId?: string;
   beneficiaries?: string;
   agentName?: string;
   agentContact?: string;

@@ -33,6 +33,8 @@ const InsurancePolicyModal: React.FC<InsurancePolicyModalProps> = ({
     policyType: "",
     insuranceCompany: "",
     policyNumber: "",
+    groupNumber: "",
+    memberId: "",
     policyHolderName: "",
     startDate: "",
     endDate: "",
@@ -54,6 +56,8 @@ const InsurancePolicyModal: React.FC<InsurancePolicyModalProps> = ({
         policyType: safeVaultField(editingItem.policyType) || "",
         insuranceCompany: safeVaultField(editingItem.insuranceCompany) || "",
         policyNumber: safeVaultField(editingItem.policyNumber) || "",
+        groupNumber: safeVaultField(editingItem.groupNumber) || "",
+        memberId: safeVaultField(editingItem.memberId) || "",
         policyHolderName: safeVaultField(editingItem.policyHolderName) || "",
         startDate: editingItem.startDate ? editingItem.startDate.split("T")[0] : "",
         endDate: editingItem.endDate ? editingItem.endDate.split("T")[0] : "",
@@ -70,6 +74,8 @@ const InsurancePolicyModal: React.FC<InsurancePolicyModalProps> = ({
         policyType: "",
         insuranceCompany: "",
         policyNumber: "",
+        groupNumber: "",
+        memberId: "",
         policyHolderName: "",
         startDate: "",
         endDate: "",
@@ -173,6 +179,8 @@ const InsurancePolicyModal: React.FC<InsurancePolicyModalProps> = ({
         ...formData,
         premiumAmount: parseFloat(formData.premiumAmount),
         coverageAmount: parseFloat(formData.coverageAmount),
+        groupNumber: formData.groupNumber || undefined,
+        memberId: formData.memberId || undefined,
         beneficiaries,
       };
 
@@ -267,6 +275,13 @@ const InsurancePolicyModal: React.FC<InsurancePolicyModalProps> = ({
                 <option value="health">Health Insurance</option>
                 <option value="auto">Auto Insurance</option>
                 <option value="home">Home Insurance</option>
+                <option value="term">Term Life</option>
+                <option value="whole_life">Whole Life</option>
+                <option value="umbrella">Umbrella</option>
+                <option value="renters">Renters</option>
+                <option value="long_term_care">Long-Term Care</option>
+                <option value="dental">Dental</option>
+                <option value="vision">Vision</option>
                 <option value="disability">Disability Insurance</option>
                 <option value="other">Other</option>
               </select>
@@ -316,6 +331,30 @@ const InsurancePolicyModal: React.FC<InsurancePolicyModalProps> = ({
             </div>
           </div>
 
+          {/* Row 2b: Group Number | Member ID */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <InputWithLabel
+                label="Group Number"
+                placeholder="Enter group number"
+                value={formData.groupNumber}
+                onChange={(e) =>
+                  handleInputChange("groupNumber", e.target.value)
+                }
+              />
+            </div>
+            <div>
+              <InputWithLabel
+                label="Member ID"
+                placeholder="Enter member ID"
+                value={formData.memberId}
+                onChange={(e) =>
+                  handleInputChange("memberId", e.target.value)
+                }
+              />
+            </div>
+          </div>
+
           {/* Row 3: Start Date | End Date */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
@@ -341,16 +380,29 @@ const InsurancePolicyModal: React.FC<InsurancePolicyModalProps> = ({
           {/* Row 4: Premium Amount | Premium Frequency */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <InputWithLabel
-                label="Premium Amount *"
-                type="number"
-                placeholder="Enter premium amount"
-                value={formData.premiumAmount}
-                onChange={(e) =>
-                  handleInputChange("premiumAmount", e.target.value)
-                }
-                error={errors.premiumAmount}
-              />
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Premium Amount ($) *
+              </label>
+              <div className="relative">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 font-medium">$</span>
+                <input
+                  type="number"
+                  placeholder="Enter amount in USD"
+                  value={formData.premiumAmount}
+                  onChange={(e) =>
+                    handleInputChange("premiumAmount", e.target.value)
+                  }
+                  className={`w-full pl-8 pr-4 py-3 bg-blue-50/40 border ${
+                    errors.premiumAmount ? "border-red-400" : "border-gray-200"
+                  } rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500`}
+                />
+              </div>
+              {errors.premiumAmount && (
+                <p className="mt-1 text-sm text-red-600 flex items-center gap-1">
+                  <AlertCircle className="w-4 h-4" />
+                  {errors.premiumAmount}
+                </p>
+              )}
             </div>
             <div>
               <label htmlFor="insurance-premium-frequency" className="block text-sm font-medium text-gray-700 mb-2">
@@ -371,6 +423,7 @@ const InsurancePolicyModal: React.FC<InsurancePolicyModalProps> = ({
                 <option value="quarterly">Quarterly</option>
                 <option value="semi_annual">Semi-Annual</option>
                 <option value="annual">Annual</option>
+                <option value="one_time">One-Time</option>
               </select>
               {errors.premiumFrequency && (
                 <p className="mt-1 text-sm text-red-600 flex items-center gap-1">
@@ -384,16 +437,29 @@ const InsurancePolicyModal: React.FC<InsurancePolicyModalProps> = ({
           {/* Row 5: Coverage Amount | Agent Name */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <InputWithLabel
-                label="Coverage Amount *"
-                type="number"
-                placeholder="Enter coverage amount"
-                value={formData.coverageAmount}
-                onChange={(e) =>
-                  handleInputChange("coverageAmount", e.target.value)
-                }
-                error={errors.coverageAmount}
-              />
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Coverage Amount ($) *
+              </label>
+              <div className="relative">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 font-medium">$</span>
+                <input
+                  type="number"
+                  placeholder="Enter amount in USD"
+                  value={formData.coverageAmount}
+                  onChange={(e) =>
+                    handleInputChange("coverageAmount", e.target.value)
+                  }
+                  className={`w-full pl-8 pr-4 py-3 bg-blue-50/40 border ${
+                    errors.coverageAmount ? "border-red-400" : "border-gray-200"
+                  } rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500`}
+                />
+              </div>
+              {errors.coverageAmount && (
+                <p className="mt-1 text-sm text-red-600 flex items-center gap-1">
+                  <AlertCircle className="w-4 h-4" />
+                  {errors.coverageAmount}
+                </p>
+              )}
             </div>
             <div>
               <InputWithLabel

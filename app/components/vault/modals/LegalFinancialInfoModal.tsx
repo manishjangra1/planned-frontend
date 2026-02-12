@@ -222,6 +222,7 @@ const LegalFinancialInfoModal: React.FC<LegalFinancialInfoModalProps> = ({
                 <option value="investment">Investment</option>
                 <option value="loan">Loan</option>
                 <option value="contract">Contract</option>
+                <option value="beneficiary_designation">Beneficiary Designation</option>
                 <option value="other">Other</option>
               </select>
               {errors.category && (

@@ -159,7 +159,15 @@ const LegalFinancialInfoViewPage = () => {
                       <span>Category</span>
                     </div>
                     <p className="text-gray-900 font-medium capitalize">
-                      {safeVaultField(document.category)?.replace('_', ' ')}
+                      {(() => {
+                        const cat = safeVaultField(document.category);
+                        switch (cat) {
+                          case "beneficiary_designation": return "Beneficiary Designation";
+                          case "power_of_attorney": return "Power of Attorney";
+                          case "tax_document": return "Tax Document";
+                          default: return cat?.replace(/_/g, " ");
+                        }
+                      })()}
                     </p>
                   </div>
                 )}

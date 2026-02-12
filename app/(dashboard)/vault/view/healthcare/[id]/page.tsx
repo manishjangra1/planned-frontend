@@ -159,7 +159,18 @@ const HealthcareDirectiveViewPage = () => {
                       <span>Directive Type</span>
                     </div>
                     <p className="text-gray-900 font-medium capitalize">
-                      {safeVaultField(document.directiveType)?.replace('_', ' ')}
+                      {(() => {
+                        const type = safeVaultField(document.directiveType);
+                        switch (type) {
+                          case "hipaa_authorization": return "HIPAA Authorization";
+                          case "living_will": return "Living Will";
+                          case "healthcare_proxy": return "Healthcare Proxy";
+                          case "power_of_attorney": return "Power of Attorney";
+                          case "advance_directive": return "Advance Directive";
+                          case "dnr": return "DNR (Do Not Resuscitate)";
+                          default: return type?.replace(/_/g, " ");
+                        }
+                      })()}
                     </p>
                   </div>
                 )}

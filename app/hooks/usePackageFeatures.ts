@@ -20,43 +20,66 @@ const featureMapping: FeatureMapping = {
   'memorial_page': 'memorialPageYears'
 };
 
-// Simple in-memory cache to avoid duplicate API calls across multiple hook users
-let cachedFeatures: any | null = null;
-let cachedPackageName = '';
-let cachedStatus = '';
-let cachedPromise: Promise<void> | null = null;
+// Cache keyed by userId to prevent cross-contamination between different users' data
+interface CacheEntry {
+  features: any | null;
+  packageName: string;
+  status: string;
+  promise: Promise<void> | null;
+}
+
+const cacheMap = new Map<string, CacheEntry>();
+
+function getCacheKey(userId?: string): string {
+  return userId || '__self__';
+}
+
+function getCache(userId?: string): CacheEntry {
+  const key = getCacheKey(userId);
+  if (!cacheMap.has(key)) {
+    cacheMap.set(key, { features: null, packageName: '', status: '', promise: null });
+  }
+  return cacheMap.get(key)!;
+}
 
 export function usePackageFeatures(userId?: string) {
-  const [features, setFeatures] = useState<any>(cachedFeatures);
-  const [loading, setLoading] = useState(!cachedFeatures);
-  const [packageName, setPackageName] = useState<string>(cachedPackageName);
-  const [status, setStatus] = useState<string>(cachedStatus);
+  const entry = getCache(userId);
+  const [features, setFeatures] = useState<any>(entry.features);
+  const [loading, setLoading] = useState(!entry.features);
+  const [packageName, setPackageName] = useState<string>(entry.packageName);
+  const [status, setStatus] = useState<string>(entry.status);
 
   useEffect(() => {
     const load = async () => {
-      // If another component already started the request with same userId, reuse it
-      // (Simplification: only cache current active request)
-      if (cachedPromise) {
-        await cachedPromise;
-        setFeatures(cachedFeatures);
-        setPackageName(cachedPackageName);
-        setStatus(cachedStatus);
+      const current = getCache(userId);
+
+      // If another component already started the request for this userId, reuse it
+      if (current.promise) {
+        await current.promise;
+        const updated = getCache(userId);
+        setFeatures(updated.features);
+        setPackageName(updated.packageName);
+        setStatus(updated.status);
         setLoading(false);
         return;
       }
 
-      // If we already have data, just hydrate state
-      if (cachedFeatures && !userId) {
+      // If we already have cached data for this userId, just hydrate state
+      if (current.features) {
+        setFeatures(current.features);
+        setPackageName(current.packageName);
+        setStatus(current.status);
         setLoading(false);
         return;
       }
 
-      cachedPromise = fetchSubscriptionFeatures(userId);
-      await cachedPromise;
-      cachedPromise = null;
-      setFeatures(cachedFeatures);
-      setPackageName(cachedPackageName);
-      setStatus(cachedStatus);
+      current.promise = fetchSubscriptionFeatures(userId);
+      await current.promise;
+      current.promise = null;
+      const updated = getCache(userId);
+      setFeatures(updated.features);
+      setPackageName(updated.packageName);
+      setStatus(updated.status);
       setLoading(false);
     };
 
@@ -64,15 +87,16 @@ export function usePackageFeatures(userId?: string) {
   }, [userId]);
 
   const fetchSubscriptionFeatures = async (id?: string) => {
+    const current = getCache(id);
     try {
       const subscription = await packageServiceInstance.getCurrentSubscription(id);
       if (subscription?.subscription) {
-        cachedFeatures = subscription.subscription.package?.features || {};
-        cachedPackageName = subscription.subscription.packageName || '';
-        cachedStatus = subscription.subscription.status || '';
-        setFeatures(cachedFeatures);
-        setPackageName(cachedPackageName);
-        setStatus(cachedStatus);
+        current.features = subscription.subscription.package?.features || {};
+        current.packageName = subscription.subscription.packageName || '';
+        current.status = subscription.subscription.status || '';
+        setFeatures(current.features);
+        setPackageName(current.packageName);
+        setStatus(current.status);
       }
     } catch (error) {
       console.error('Error fetching subscription features:', error);
@@ -102,10 +126,11 @@ export function usePackageFeatures(userId?: string) {
 
   // Force refresh features (useful after package updates)
   const refreshFeatures = async () => {
-    cachedFeatures = null;
-    cachedPackageName = '';
-    cachedStatus = '';
-    cachedPromise = null;
+    const current = getCache(userId);
+    current.features = null;
+    current.packageName = '';
+    current.status = '';
+    current.promise = null;
     setLoading(true);
     await fetchSubscriptionFeatures(userId);
   };

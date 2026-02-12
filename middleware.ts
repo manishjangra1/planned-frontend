@@ -454,8 +454,15 @@ export async function middleware(request: NextRequest) {
     if (pathname === "/support-tickets" || pathname === "/update-password") {
       // Allow access to these specific paths
     } else if (isPrivateObituary && editingUserId) {
-      // Trusted contact editing a legacy creator's obituary — allow through
-      // Client-side usePageAccess will validate the relationship via the backend
+      // Trusted contact editing a legacy creator's obituary — validate the relationship server-side
+      try {
+        const hasAccess = await validateTrustedContactAccess(token, editingUserId);
+        if (!hasAccess) {
+          return NextResponse.redirect(new URL("/legacy-creators", request.url));
+        }
+      } catch {
+        return NextResponse.redirect(new URL("/legacy-creators", request.url));
+      }
     } else {
       // Trusted contacts can only access trusted contact paths
       return NextResponse.redirect(new URL("/legacy-creators", request.url));

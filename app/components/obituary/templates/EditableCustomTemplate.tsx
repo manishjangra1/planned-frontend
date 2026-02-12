@@ -355,7 +355,17 @@ const DraggableElement = ({
       {...listeners}
       className={`group ${!isEditing && !props.readOnly ? 'hover:ring-2 hover:ring-blue-400/50 hover:ring-offset-1 rounded-sm' : ''} ${isDragging ? 'opacity-70 ring-2 ring-blue-500 shadow-2xl' : ''}`}
     >
-      {renderEditableElement(element, content, panelKey, template, props)}
+      <EditableImageElement
+        element={element}
+        content={content}
+        panelKey={panelKey}
+        template={template}
+        props={props}
+        elementStyle={{ width: '100%', height: '100%' }}
+        fieldPath={fieldPath}
+        imagePath={mapElementToImagePath(element, panelKey)}
+        isFocused={isEditing}
+      />
 
       {/* Resize Handles - Only when editing/focused */}
       {!props.readOnly && isEditing && (
@@ -461,6 +471,7 @@ const EditableImageElement = ({
   element,
   content,
   panelKey,
+  template,
   props,
   elementStyle,
   fieldPath,
@@ -470,6 +481,7 @@ const EditableImageElement = ({
   element: TemplateElement;
   content: TrifoldContent;
   panelKey: string;
+  template: CustomTemplateData;
   props: EditableCustomTemplateProps;
   elementStyle: React.CSSProperties;
   fieldPath: string;
@@ -479,11 +491,13 @@ const EditableImageElement = ({
   const [isDragging, setIsDragging] = React.useState(false);
 
   const imageUrl = getElementImageUrl(element, content, panelKey);
+  const contentPath = mapElementToContentPath(element, panelKey);
   const elementStyles = element.styles || {};
+  const elementHeight = element.position?.height || 0;
 
   // Get formatting for this field
   const fieldFormatting = props.formatting?.[fieldPath] || {};
-  
+
   // Merge element styles with formatting
   const finalStyles: React.CSSProperties = {
     fontSize: fieldFormatting.fontSize || elementStyles.fontSize || '16px',
@@ -557,9 +571,6 @@ const EditableImageElement = ({
   }
 
   if (element.type === 'image') {
-    const imageUrl = getElementImageUrl(element, content, panelKey);
-    const [isDragging, setIsDragging] = React.useState(false);
-
   // Is this a static graphic from admin?
   // Graphics are identified by having 'content' set to a path and no user-assigned data override
   const isGraphic = !!element.content && (element.content.startsWith('/') || element.content.startsWith('http'));

@@ -1,10 +1,11 @@
 "use client";
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import { usePackageFeatures } from './usePackageFeatures';
 import { useAppSelector } from '../store/hooks';
 import { getUserRole, hasActivePlanSelector } from '../store/reducers/life.selector';
 import { toast } from 'sonner';
+import appServiceInstance from '../services/AppServices';
 
 
 
@@ -59,12 +60,49 @@ export function usePageAccess() {
 
   const hasShownToast = useRef(false);
   const lastCheckedPath = useRef('');
+  const [trusteeVerified, setTrusteeVerified] = useState<boolean | null>(null);
+  const trusteeVerifyAttempted = useRef<string | null>(null);
 
   // Check if user has an active subscription or plan (Unlocked for deceased creators or trustees)
   const hasActivePlan = hasActivePlanFromStore || status === 'deceased' || isEditingAsTrustee;
 
+  // Backend validation: verify the user actually has trusted contact access to this legacy creator
+  // This works for both trusted_contact role AND legacy_creator users who are trustees of each other
   useEffect(() => {
-    // Skip all checks if editing as a trustee
+    if (!isEditingAsTrustee || !editingUserIdRaw) {
+      setTrusteeVerified(null);
+      trusteeVerifyAttempted.current = null;
+      return;
+    }
+
+    // Avoid re-verifying the same userId
+    if (trusteeVerifyAttempted.current === editingUserIdRaw) {
+      return;
+    }
+    trusteeVerifyAttempted.current = editingUserIdRaw;
+
+    const verifyAccess = async () => {
+      try {
+        const response = await appServiceInstance.getCreatorDetail(editingUserIdRaw, true);
+        if (response?.status === 200) {
+          setTrusteeVerified(true);
+        } else {
+          setTrusteeVerified(false);
+          toast.error('You do not have access to this legacy creator\'s content.');
+          router.push('/legacy-creators');
+        }
+      } catch {
+        setTrusteeVerified(false);
+        toast.error('Unable to verify access. Please try again.');
+        router.push('/legacy-creators');
+      }
+    };
+
+    verifyAccess();
+  }, [editingUserIdRaw, isEditingAsTrustee, router]);
+
+  useEffect(() => {
+    // Skip all checks if editing as a verified trustee
     if (isEditingAsTrustee) {
       return;
     }
@@ -110,11 +148,6 @@ export function usePageAccess() {
     // If it's a plan-required route and user has no active plan, redirect
     if (isPlanRequiredRoute && !hasActivePlan && !hasShownToast.current) {
       hasShownToast.current = true;
-      // Disable plans redirection for local development
-      // if (process.env.NODE_ENV === 'development') {
-      //   toast.info('Plan access check disabled for local development');
-      //   return;
-      // }
       toast.error('This feature requires a plan. Please upgrade your plan to access it.');
       router.push('/plans');
       return;
@@ -125,11 +158,6 @@ export function usePageAccess() {
 
     if (requiredFeature && !canUse(requiredFeature) && !hasShownToast.current) {
       hasShownToast.current = true;
-      // Disable plans redirection for local development
-      // if (process.env.NODE_ENV === 'development') {
-      //   toast.info('Feature access check disabled for local development');
-      //   return;
-      // }
       toast.error('This feature is not available in your current plan. Please upgrade to access it.');
       router.push('/plans');
     }
@@ -139,6 +167,7 @@ export function usePageAccess() {
     hasAccess: (feature?: string) => {
       if (!feature) return true;
       return canUse(feature);
-    }
+    },
+    trusteeVerified
   };
 }

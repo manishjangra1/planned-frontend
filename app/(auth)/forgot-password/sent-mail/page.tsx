@@ -4,25 +4,25 @@ import { useRouter } from "next/navigation";
 import React, { useState, useEffect } from "react";
 
 
-export default function Page() {
+export default function SentMailPage() {
   const router = useRouter();
   const [storedEmail, setStoredEmail] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState<boolean>(true); // Track loading state
+  const [isLoading, setIsLoading] = useState<boolean>(true);
 
 
   useEffect(() => {
     if (typeof window !== "undefined") {
       const emailFromStorage = localStorage.getItem("reset-email");
       setStoredEmail(emailFromStorage);
-      setIsLoading(false); // Once localStorage is accessed, stop loading
+      setIsLoading(false);
     }
   }, []);
 
   useEffect(() => {
     if (!isLoading && storedEmail === null) {
-      router.push("/login")
+      router.push("/login");
     }
-  }, [storedEmail, isLoading])
+  }, [storedEmail, isLoading, router]);
 
   return (
     <div className="w-full h-screen flex justify-center items-center  p-8 text-center bg-white rounded-lg shadow-lg">
@@ -47,4 +47,3 @@ export default function Page() {
     </div>
   )
 }
-

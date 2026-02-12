@@ -23,7 +23,7 @@ const emailSchema = z.object({
 
 // type EmailData = z.infer<typeof emailSchema>;
 
-const Recover = () => {
+const ForgotPasswordPage = () => {
     const router = useRouter();
     const [email, setEmail] = useState('');
     const [loading, setLoading] = useState(false);
@@ -79,8 +79,8 @@ const Recover = () => {
 
             if (response?.status === 200) {
                 toast.success(RESET_PASSWORD_OTP_SENT_MSG);
-                router.push('/forgot-password/sent-mail')
                 localStorage.setItem("reset-email", email);
+                router.push('/forgot-password/sent-mail');
             } else {
                 setErrors({ email: '', api: response.data?.message || API_ERROR_RESPONSE_MSG });
             }
@@ -157,4 +157,4 @@ const Recover = () => {
     );
 };
 
-export default Recover;
+export default ForgotPasswordPage;

@@ -202,7 +202,7 @@ const Page = () => {
             size={30}
             onClick={() => setShowPopup(false)} /> */}
 
-          <form ref={passwordFormRef} className="space-y-6">
+          <form ref={passwordFormRef} className="space-y-6" onSubmit={(e) => { e.preventDefault(); handleUpdatePassword(); }}>
             <div className="relative group">
               <InputWithLabel
                 id="currentPassword"

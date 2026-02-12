@@ -76,18 +76,6 @@ class AppService {
     }
   }
 
-  async resetPassword(payload: any) {
-    try {
-      const response = await instance.post(
-        `${ApiConfig.resetPassword}`,
-        payload
-      );
-      return response;
-    } catch (error: any) {
-      return error.response;
-    }
-  }
-
   async updatePassword(payload: any) {
     try {
       const response = await instance.patch(

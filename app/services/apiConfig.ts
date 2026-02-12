@@ -9,7 +9,6 @@ const ApiConfig = {
   signin: `${apiURL}/auth/login`,
   signout: `${apiURL}/auth/logout`,
   forgotPassword: `${apiURL}/auth/forgot-password`,
-  resetPassword: `${apiURL}/auth/reset-password`,
   verifyEmail: `${apiURL}/auth/verify-email`,
   resendVerificationEmail: `${apiURL}/auth/resend-verification`,
   refreshToken: `${apiURL}/auth/refresh-token`,

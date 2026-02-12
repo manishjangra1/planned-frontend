@@ -27,6 +27,8 @@ npm run test:report      # Show HTML test report
 Run a single test file: `npx playwright test tests/auth.spec.ts`
 Run a specific test by name: `npx playwright test -g "test name"`
 
+See `README_TESTING.md` for comprehensive Playwright testing guide (global setup, fixtures, writing tests).
+
 ## Architecture Overview
 
 **Next.js 15 App Router** (React 19) memorial/legacy management platform. Users create digital memorials, obituaries, slideshows, timelines, and galleries.
@@ -108,7 +110,7 @@ Dual-layer protection:
 - `useFeatureAccess()` — check specific feature availability
 - `usePackageFeatures()` — check if feature is in user's plan via `canUse(feature)`
 
-**User Roles:** `legacy_creator` (full access), `trusted_contact` (limited), `admin` / `sub_admin`
+**User Roles:** `legacy_creator` (full access), `trusted_contact` (limited), `financial_advisor` (vault access), `admin` / `sub_admin`
 **Plan-Required Routes:** `/gallery`, `/slideshow`, `/timeline`, `/obituary/*`
 **Always-Accessible:** `/dashboard`, `/plans`, `/profile-settings`, `/trusted-contacts`, `/vault`
 

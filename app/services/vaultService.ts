@@ -370,6 +370,25 @@ class VaultService {
       return error.response;
     }
   }
+
+  // Vault Password Reset
+  async requestVaultPasswordReset() {
+    try {
+      const response = await instance.post(`${BASE_URL}/password/reset-request`);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async resetVaultPassword(payload: { token: string; password: string; confirmPassword: string }) {
+    try {
+      const response = await instance.post(`${BASE_URL}/password/reset`, payload);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
 }
 
 const vaultServiceInstance = new VaultService();

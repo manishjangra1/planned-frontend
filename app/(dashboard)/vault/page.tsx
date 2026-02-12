@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { toast } from "sonner";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   useBankDetails,
   usePropertyDocuments,
@@ -26,6 +26,7 @@ import VaultSection from "@/app/components/vault/sections/VaultSection";
 import SectionContent from "@/app/components/vault/sections/SectionContent";
 import UnlockDialog from "@/app/components/vault/dialogs/UnlockDialog";
 import SetPasswordDialog from "@/app/components/vault/dialogs/SetPasswordDialog";
+import ResetVaultPasswordDialog from "@/app/components/vault/dialogs/ResetVaultPasswordDialog";
 import VaultErrorBoundary from "@/app/components/vault/VaultErrorBoundary";
 import { Building2, Home, Shield, Bandage, Gavel, Users } from "lucide-react";
 import vaultServiceInstance from "@/app/services/vaultService";
@@ -33,6 +34,7 @@ import { getVaultField } from "@/app/utils/vaultDisplayHelper";
 
 const VaultPage = () => {
   const router = useRouter();
+  const searchParams = useSearchParams();
 
   // Vault lock/unlock logic
   const {
@@ -68,6 +70,29 @@ const VaultPage = () => {
 
   // Pending navigation state - stores the path to navigate to after unlock
   const [pendingNavigation, setPendingNavigation] = useState<string | null>(null);
+
+  // Reset vault password dialog states
+  const [showResetDialog, setShowResetDialog] = useState(false);
+  const [resetMode, setResetMode] = useState<"request" | "reset">("request");
+  const [resetToken, setResetToken] = useState("");
+  const [resetPassword, setResetPassword] = useState("");
+  const [resetConfirmPassword, setResetConfirmPassword] = useState("");
+  const [resetLoading, setResetLoading] = useState(false);
+  const [requestLoading, setRequestLoading] = useState(false);
+  const [resetError, setResetError] = useState("");
+
+  // Detect reset token from URL query param
+  useEffect(() => {
+    const token = searchParams.get("resetVaultPassword");
+    if (token) {
+      setResetToken(token);
+      setResetMode("reset");
+      setShowResetDialog(true);
+      setResetError("");
+      setResetPassword("");
+      setResetConfirmPassword("");
+    }
+  }, [searchParams]);
 
   // Data hooks with API integration - only fetch if respective section is unlocked
   const bankDetailsHook = useBankDetails({ autoFetch: !lockedSections.bank });
@@ -298,6 +323,78 @@ const VaultPage = () => {
         router.push(pendingNavigation);
         setPendingNavigation(null);
       }
+    }
+  };
+
+  // Handle forgot vault password - opens reset dialog in request mode
+  const handleForgotVaultPassword = () => {
+    setShowUnlockDialog(false);
+    setUnlockCode("");
+    setUnlockError("");
+    setResetMode("request");
+    setResetError("");
+    setShowResetDialog(true);
+  };
+
+  // Handle sending vault password reset email
+  const handleRequestVaultReset = async () => {
+    setRequestLoading(true);
+    setResetError("");
+    try {
+      const response = await vaultServiceInstance.requestVaultPasswordReset();
+      if (response?.status === 200 && response?.data?.success) {
+        toast.success("Reset link sent to your email");
+        setShowResetDialog(false);
+      } else {
+        setResetError(response?.data?.message || "Failed to send reset link. Please try again.");
+      }
+    } catch (error: any) {
+      setResetError(error?.response?.data?.message || "Failed to send reset link. Please try again.");
+    } finally {
+      setRequestLoading(false);
+    }
+  };
+
+  // Handle resetting vault password with token
+  const handleResetVaultPassword = async () => {
+    setResetError("");
+
+    if (!resetPassword.trim() || !resetConfirmPassword.trim()) {
+      setResetError("Please fill in both fields");
+      return;
+    }
+    if (resetPassword.length < 8) {
+      setResetError("Password must be at least 8 characters long");
+      return;
+    }
+    if (resetPassword !== resetConfirmPassword) {
+      setResetError("Passwords do not match");
+      return;
+    }
+
+    setResetLoading(true);
+    try {
+      const response = await vaultServiceInstance.resetVaultPassword({
+        token: resetToken,
+        password: resetPassword,
+        confirmPassword: resetConfirmPassword,
+      });
+
+      if (response?.status === 200 && response?.data?.success) {
+        toast.success("Vault password reset successfully");
+        setShowResetDialog(false);
+        setResetPassword("");
+        setResetConfirmPassword("");
+        setResetToken("");
+        // Clear the query param from URL without navigation
+        window.history.replaceState({}, "", "/vault");
+      } else {
+        setResetError(response?.data?.message || "Failed to reset password. Please try again.");
+      }
+    } catch (error: any) {
+      setResetError(error?.response?.data?.message || "Failed to reset password. Please try again.");
+    } finally {
+      setResetLoading(false);
     }
   };
 
@@ -639,6 +736,32 @@ const VaultPage = () => {
         unlockError={unlockError}
         onUnlock={handleUnlockWithToast}
         unlockingSection={unlockingSection}
+        onForgotPassword={handleForgotVaultPassword}
+      />
+
+      {/* Reset Vault Password Dialog */}
+      <ResetVaultPasswordDialog
+        open={showResetDialog}
+        onClose={() => {
+          setShowResetDialog(false);
+          setResetError("");
+          setResetPassword("");
+          setResetConfirmPassword("");
+          if (resetToken) {
+            setResetToken("");
+            window.history.replaceState({}, "", "/vault");
+          }
+        }}
+        mode={resetMode}
+        onSendResetLink={handleRequestVaultReset}
+        requestLoading={requestLoading}
+        password={resetPassword}
+        onPasswordChange={setResetPassword}
+        confirmPassword={resetConfirmPassword}
+        onConfirmPasswordChange={setResetConfirmPassword}
+        onResetPassword={handleResetVaultPassword}
+        resetLoading={resetLoading}
+        error={resetError}
       />
 
       {/* Delete Confirmation Dialog */}

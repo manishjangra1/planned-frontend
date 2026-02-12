@@ -12,6 +12,7 @@ interface UnlockDialogProps {
   unlockError: string;
   onUnlock: () => void;
   unlockingSection: string | null;
+  onForgotPassword?: () => void;
 }
 
 export default function UnlockDialog({
@@ -22,6 +23,7 @@ export default function UnlockDialog({
   unlockError,
   onUnlock,
   unlockingSection,
+  onForgotPassword,
 }: UnlockDialogProps) {
   const getSectionName = (section: string | null) => {
     if (!section) return "Vault";
@@ -102,6 +104,15 @@ export default function UnlockDialog({
                   <AlertCircle className="w-4 h-4" />
                   {unlockError}
                 </p>
+              )}
+              {onForgotPassword && (
+                <button
+                  type="button"
+                  onClick={onForgotPassword}
+                  className="mt-2 text-sm text-blue-600 hover:text-blue-700 hover:underline transition-colors"
+                >
+                  Forgot your vault password?
+                </button>
               )}
             </div>
             <div className="flex gap-3 justify-end">

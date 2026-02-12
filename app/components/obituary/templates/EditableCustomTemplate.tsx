@@ -480,15 +480,6 @@ const EditableImageElement = ({
 
   const imageUrl = getElementImageUrl(element, content, panelKey);
   const elementStyles = element.styles || {};
-  
-  const elementStyle: React.CSSProperties = {
-    width: '100%',
-    height: '100%',
-    opacity: elementStyles.opacity ?? 1,
-    transform: elementStyles.transform,
-    pointerEvents: 'auto',
-    visibility: 'visible',
-  };
 
   // Get formatting for this field
   const fieldFormatting = props.formatting?.[fieldPath] || {};

@@ -5,7 +5,8 @@ import {
   Bold, Italic, Underline, AlignLeft, AlignCenter, AlignRight,
   Type, Image as ImageIcon, Plus, Trash2, Copy, Layout,
   ZoomIn, ZoomOut, FileImage, Palette, Upload, X, Sparkles,
-  Sticker, Save, Eye, ChevronLeft, ChevronRight, PanelLeftClose, PanelLeft
+  Sticker, Save, Eye, ChevronLeft, ChevronRight, PanelLeftClose, PanelLeft,
+  QrCode
 } from 'lucide-react';
 import { BookletElement, BookletTemplateData, PAGE_SIZES, ImageFrameType } from './EditableBookletTemplate';
 import { toast } from 'sonner';

@@ -289,9 +289,9 @@ const CanvasElement: React.FC<CanvasElementProps> = ({
           <div
             className="w-full h-full pointer-events-none"
             style={{
-              border: '2px solid rgba(212, 197, 169, 0.4)',
+              border: '2px solid rgba(66, 85, 134, 0.3)',
               borderRadius: 8,
-              boxShadow: 'inset 0 0 20px rgba(212, 197, 169, 0.1)',
+              boxShadow: 'inset 0 0 20px rgba(66, 85, 134, 0.08)',
             }}
           />
         );
@@ -325,7 +325,7 @@ const CanvasElement: React.FC<CanvasElementProps> = ({
         cursor: getCursor(),
         willChange: isDragging || isResizing ? 'transform' : 'auto',
         transform: 'translate3d(0, 0, 0)',
-        border: isSelected && !isPlaying ? '2px solid #FF9B85' : '2px solid transparent',
+        border: isSelected && !isPlaying ? '2px solid #425586' : '2px solid transparent',
         borderRadius: 4,
         boxSizing: 'border-box',
       }}
@@ -384,7 +384,7 @@ const CanvasElement: React.FC<CanvasElementProps> = ({
                   width: 10,
                   height: 10,
                   backgroundColor: '#ffffff',
-                  border: '2px solid #FF9B85',
+                  border: '2px solid #425586',
                   borderRadius: '50%',
                   cursor: cursorMap[handle],
                 }}

@@ -59,7 +59,7 @@ function SortableSlideItem({ slide, index, editingTextIndex, editTextValue, setE
                     <div className="flex items-center gap-2">
                         <p className="text-sm text-gray-500">{slide.fileType}</p>
                         {slide.templateId && (
-                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium" style={{ background: 'rgba(255, 155, 133, 0.1)', color: '#FF9B85' }}>
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-medium" style={{ background: 'rgba(66, 85, 134, 0.1)', color: '#425586' }}>
                                 <Layout className="w-3 h-3" />
                                 {slide.templateId}
                             </span>

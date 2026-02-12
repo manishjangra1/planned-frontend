@@ -10,10 +10,10 @@ interface TemplatePreviewThumbnailProps {
 }
 
 const ELEMENT_COLORS: Record<string, string> = {
-  image: 'rgba(255, 155, 133, 0.4)',
-  text: 'rgba(184, 169, 217, 0.4)',
-  graphic: 'rgba(158, 186, 168, 0.35)',
-  decorative: 'rgba(158, 186, 168, 0.3)',
+  image: 'rgba(66, 85, 134, 0.4)',
+  text: 'rgba(123, 104, 238, 0.4)',
+  graphic: 'rgba(74, 144, 226, 0.35)',
+  decorative: 'rgba(74, 144, 226, 0.3)',
 };
 
 const TemplatePreviewThumbnail: React.FC<TemplatePreviewThumbnailProps> = ({
@@ -31,11 +31,11 @@ const TemplatePreviewThumbnail: React.FC<TemplatePreviewThumbnailProps> = ({
       className={`
         relative overflow-hidden rounded-lg transition-all duration-200
         ${size === 'sm' ? 'w-16' : 'w-full'}
-        ${isSelected ? 'ring-2 ring-[#FF9B85] shadow-md' : 'shadow-sm'}
+        ${isSelected ? 'ring-2 ring-[#425586] shadow-md' : 'shadow-sm'}
       `}
       style={{
         aspectRatio: '16 / 9',
-        background: template.backgroundGradient || '#faf7f2',
+        background: template.backgroundGradient || '#F9FAFB',
       }}
     >
       {allElements.map((element) => {
@@ -57,7 +57,7 @@ const TemplatePreviewThumbnail: React.FC<TemplatePreviewThumbnailProps> = ({
                 element.frameShape === 'circle' ? '50%' : '3px',
               border:
                 element.type === 'decorative'
-                  ? '1.5px dashed rgba(158, 186, 168, 0.5)'
+                  ? '1.5px dashed rgba(74, 144, 226, 0.5)'
                   : 'none',
             }}
           />

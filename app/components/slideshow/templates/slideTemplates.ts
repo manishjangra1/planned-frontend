@@ -141,7 +141,7 @@ export const SLIDE_TEMPLATES: SlideTemplateConfig[] = [
     description: 'Centered photo with an ornamental frame and name',
     category: 'memorial',
     backgroundGradient:
-      'linear-gradient(135deg, #faf7f2 0%, #f5efe6 100%)',
+      'linear-gradient(135deg, #F9FAFB 0%, #F1F5F9 100%)',
     elements: [
       {
         id: 'framed-photo-image',

@@ -58,10 +58,10 @@ const SlideTemplatePicker: React.FC<SlideTemplatePickerProps> = ({
         marginBottom: 12,
         width: 380,
         maxHeight: 480,
-        background: '#FFFEFB',
+        background: '#FFFFFF',
         borderRadius: 16,
-        border: '1px solid rgba(255, 155, 133, 0.12)',
-        boxShadow: '0 10px 50px rgba(255, 155, 133, 0.15)',
+        border: '1px solid rgba(66, 85, 134, 0.12)',
+        boxShadow: '0 10px 50px rgba(66, 85, 134, 0.15)',
         zIndex: 50,
         display: 'flex',
         flexDirection: 'column',
@@ -75,11 +75,11 @@ const SlideTemplatePicker: React.FC<SlideTemplatePickerProps> = ({
           alignItems: 'center',
           justifyContent: 'space-between',
           padding: '14px 16px 10px',
-          borderBottom: '1px solid rgba(255, 155, 133, 0.08)',
+          borderBottom: '1px solid rgba(66, 85, 134, 0.08)',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <Layout size={16} color="#FF9B85" />
+          <Layout size={16} color="#425586" />
           <span
             style={{
               fontSize: 14,
@@ -109,7 +109,7 @@ const SlideTemplatePicker: React.FC<SlideTemplatePickerProps> = ({
           }}
           onMouseEnter={(e) => {
             (e.currentTarget as HTMLButtonElement).style.background =
-              'rgba(255, 155, 133, 0.08)';
+              'rgba(66, 85, 134, 0.08)';
             (e.currentTarget as HTMLButtonElement).style.color = '#3D3B40';
           }}
           onMouseLeave={(e) => {
@@ -153,10 +153,10 @@ const SlideTemplatePicker: React.FC<SlideTemplatePickerProps> = ({
                   padding: 8,
                   borderRadius: 12,
                   border: selected
-                    ? '1.5px solid #FF9B85'
+                    ? '1.5px solid #425586'
                     : '1.5px solid transparent',
                   background: selected
-                    ? 'rgba(255, 155, 133, 0.06)'
+                    ? 'rgba(66, 85, 134, 0.06)'
                     : 'transparent',
                   cursor: 'pointer',
                   textAlign: 'left',
@@ -165,10 +165,10 @@ const SlideTemplatePicker: React.FC<SlideTemplatePickerProps> = ({
                 onMouseEnter={(e) => {
                   if (!selected) {
                     (e.currentTarget as HTMLButtonElement).style.background =
-                      'rgba(255, 155, 133, 0.06)';
+                      'rgba(66, 85, 134, 0.06)';
                     (
                       e.currentTarget as HTMLButtonElement
-                    ).style.borderColor = 'rgba(255, 155, 133, 0.2)';
+                    ).style.borderColor = 'rgba(66, 85, 134, 0.2)';
                   }
                 }}
                 onMouseLeave={(e) => {
@@ -191,7 +191,7 @@ const SlideTemplatePicker: React.FC<SlideTemplatePickerProps> = ({
                       width: 20,
                       height: 20,
                       borderRadius: '50%',
-                      background: '#FF9B85',
+                      background: '#425586',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -214,7 +214,7 @@ const SlideTemplatePicker: React.FC<SlideTemplatePickerProps> = ({
                   style={{
                     fontSize: 12,
                     fontWeight: 600,
-                    color: selected ? '#FF9B85' : '#3D3B40',
+                    color: selected ? '#425586' : '#3D3B40',
                     lineHeight: 1.2,
                     fontFamily: "'Playfair Display', serif",
                   }}
@@ -247,7 +247,7 @@ const SlideTemplatePicker: React.FC<SlideTemplatePickerProps> = ({
         <div
           style={{
             padding: '10px 14px 14px',
-            borderTop: '1px solid rgba(255, 155, 133, 0.08)',
+            borderTop: '1px solid rgba(66, 85, 134, 0.08)',
           }}
         >
           <button
@@ -256,9 +256,9 @@ const SlideTemplatePicker: React.FC<SlideTemplatePickerProps> = ({
               width: '100%',
               padding: '10px 0',
               borderRadius: 10,
-              border: '1.5px solid rgba(255, 155, 133, 0.25)',
-              background: 'rgba(255, 155, 133, 0.06)',
-              color: '#FF9B85',
+              border: '1.5px solid rgba(66, 85, 134, 0.25)',
+              background: 'rgba(66, 85, 134, 0.06)',
+              color: '#425586',
               fontSize: 13,
               fontWeight: 600,
               cursor: 'pointer',
@@ -267,15 +267,15 @@ const SlideTemplatePicker: React.FC<SlideTemplatePickerProps> = ({
             }}
             onMouseEnter={(e) => {
               (e.currentTarget as HTMLButtonElement).style.background =
-                'rgba(255, 155, 133, 0.12)';
+                'rgba(66, 85, 134, 0.12)';
               (e.currentTarget as HTMLButtonElement).style.borderColor =
-                'rgba(255, 155, 133, 0.4)';
+                'rgba(66, 85, 134, 0.4)';
             }}
             onMouseLeave={(e) => {
               (e.currentTarget as HTMLButtonElement).style.background =
-                'rgba(255, 155, 133, 0.06)';
+                'rgba(66, 85, 134, 0.06)';
               (e.currentTarget as HTMLButtonElement).style.borderColor =
-                'rgba(255, 155, 133, 0.25)';
+                'rgba(66, 85, 134, 0.25)';
             }}
           >
             Apply to all slides

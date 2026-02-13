@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
 import {
   Users,
@@ -29,12 +29,12 @@ import vaultServiceInstance from "@/app/services/vaultService";
 
 // Types
 interface AccessControl {
-  id: string;
+  _id: string;
   contactName: string;
   contactEmail: string;
   accessLevel: "view" | "edit" | "full";
   sections: string[];
-  grantedDate: string;
+  createdAt: string;
   status: "active" | "pending" | "revoked";
   phoneNumber?: string;
   relationship?: string;
@@ -44,8 +44,10 @@ interface AccessControl {
 const AccessControlPage = () => {
   const router = useRouter();
   const [accessControls, setAccessControls] = useState<AccessControl[]>([]);
+  const [loading, setLoading] = useState(true);
   const [showAddDialog, setShowAddDialog] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
   // Lock/Unlock states
   const [isLocked, setIsLocked] = useState(false);
@@ -59,25 +61,6 @@ const AccessControlPage = () => {
   const [deleteItemId, setDeleteItemId] = useState<string | null>(null);
   const [deleteItemName, setDeleteItemName] = useState<string>("");
   const [isDeleting, setIsDeleting] = useState(false);
-
-  // Initialize lock state based on API password status
-  useEffect(() => {
-    const checkPasswordStatus = async () => {
-      try {
-        const response = await vaultServiceInstance.getVaultPasswordStatus();
-        if (response?.status === 200 && response?.data?.success) {
-          const { hasPassword } = response.data.data;
-          setIsLocked(hasPassword);
-        } else {
-          setIsLocked(false);
-        }
-      } catch (error) {
-        console.error("Error checking password status:", error);
-        setIsLocked(false);
-      }
-    };
-    checkPasswordStatus();
-  }, []);
 
   // Form states
   const [formData, setFormData] = useState({
@@ -99,6 +82,40 @@ const AccessControlPage = () => {
     "Healthcare Directives",
     "Legal/Financial Information",
   ];
+
+  // Fetch access controls from API
+  const fetchAccessControls = useCallback(async () => {
+    try {
+      const response = await vaultServiceInstance.getAccessControls();
+      if (response?.status === 200 && response?.data?.success) {
+        setAccessControls(response.data.data.accessControls || []);
+      }
+    } catch (error) {
+      console.error("Error fetching access controls:", error);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  // Initialize: check password status and load data
+  useEffect(() => {
+    const init = async () => {
+      try {
+        const response = await vaultServiceInstance.getVaultPasswordStatus();
+        if (response?.status === 200 && response?.data?.success) {
+          const { hasPassword } = response.data.data;
+          setIsLocked(hasPassword);
+        } else {
+          setIsLocked(false);
+        }
+      } catch (error) {
+        console.error("Error checking password status:", error);
+        setIsLocked(false);
+      }
+      await fetchAccessControls();
+    };
+    init();
+  }, [fetchAccessControls]);
 
   // Validation
   const validateForm = () => {
@@ -159,55 +176,58 @@ const AccessControlPage = () => {
   };
 
   // Handle add/edit
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (!validateForm()) {
       toast.error("Please fill in all required fields");
       return;
     }
 
-    if (editingId) {
-      // Update existing
-      setAccessControls((prev) =>
-        prev.map((item) =>
-          item.id === editingId
-            ? {
-              ...item,
-              ...formData,
-              grantedDate: item.grantedDate,
-              status: item.status,
-            }
-            : item
-        )
-      );
-      toast.success("Access control updated successfully");
-    } else {
-      // Add new
-      const newAccess: AccessControl = {
-        id: Date.now().toString(),
-        ...formData,
-        grantedDate: new Date().toISOString(),
-        status: "pending",
+    setSubmitting(true);
+    try {
+      const payload = {
+        contactName: formData.contactName,
+        contactEmail: formData.contactEmail,
+        phoneNumber: formData.phoneNumber || undefined,
+        relationship: formData.relationship || undefined,
+        accessLevel: formData.accessLevel,
+        sections: formData.sections,
+        notes: formData.notes || undefined,
       };
-      setAccessControls((prev) => [...prev, newAccess]);
-      toast.success("Access granted successfully");
-    }
 
-    setShowAddDialog(false);
-    resetForm();
+      let response;
+      if (editingId) {
+        response = await vaultServiceInstance.updateAccessControl(editingId, payload);
+      } else {
+        response = await vaultServiceInstance.createAccessControl(payload);
+      }
+
+      if (response?.status === 200 || response?.status === 201) {
+        toast.success(editingId ? "Access control updated successfully" : "Access granted successfully");
+        setShowAddDialog(false);
+        resetForm();
+        await fetchAccessControls();
+      } else {
+        toast.error(response?.data?.message || "Failed to save access control");
+      }
+    } catch (error: any) {
+      toast.error(error?.response?.data?.message || "An error occurred");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   // Handle edit
   const handleEdit = (access: AccessControl) => {
     setFormData({
-      contactName: access.contactName,
-      contactEmail: access.contactEmail,
+      contactName: access.contactName || "",
+      contactEmail: access.contactEmail || "",
       phoneNumber: access.phoneNumber || "",
       relationship: access.relationship || "",
       accessLevel: access.accessLevel,
       sections: access.sections,
       notes: access.notes || "",
     });
-    setEditingId(access.id);
+    setEditingId(access._id);
     setShowAddDialog(true);
   };
 
@@ -224,9 +244,13 @@ const AccessControlPage = () => {
 
     setIsDeleting(true);
     try {
-      // Permanently remove from list
-      setAccessControls((prev) => prev.filter((item) => item.id !== deleteItemId));
-      toast.success("Access control permanently deleted");
+      const response = await vaultServiceInstance.deleteAccessControl(deleteItemId);
+      if (response?.status === 200) {
+        toast.success("Access control deleted successfully");
+        await fetchAccessControls();
+      } else {
+        toast.error(response?.data?.message || "Failed to delete access control");
+      }
 
       setShowDeleteDialog(false);
       setDeleteItemId(null);
@@ -240,11 +264,18 @@ const AccessControlPage = () => {
   };
 
   // Handle status change
-  const handleStatusChange = (id: string, status: "active" | "pending" | "revoked") => {
-    setAccessControls((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, status } : item))
-    );
-    toast.success(`Access status updated to ${status}`);
+  const handleStatusChange = async (id: string, status: "active" | "pending" | "revoked") => {
+    try {
+      const response = await vaultServiceInstance.updateAccessControlStatus(id, status);
+      if (response?.status === 200) {
+        toast.success(`Access status updated to ${status}`);
+        await fetchAccessControls();
+      } else {
+        toast.error(response?.data?.message || "Failed to update status");
+      }
+    } catch (error) {
+      toast.error("Failed to update status");
+    }
   };
 
   // Handle unlock code verification
@@ -288,15 +319,23 @@ const AccessControlPage = () => {
       setPendingAction(() => {
         resetForm();
         setShowAddDialog(true);
-      })
-      // setShowUnlockDialog(true);
-      // setUnlockCode("");
-      // setUnlockError("");
+      });
     } else {
       resetForm();
       setShowAddDialog(true);
     }
   };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-[#F9FAFB] via-[#F8FAFC] to-[#F1F5F9] flex items-center justify-center p-4">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#425586] mx-auto mb-4"></div>
+          <p className="text-gray-600">Loading access controls...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#F9FAFB] via-[#F8FAFC] to-[#F1F5F9] p-3 sm:p-4 md:p-6">
@@ -348,7 +387,6 @@ const AccessControlPage = () => {
                   onClick={handleGrantAccessClick}
                   className="flex items-center gap-2"
                 >
-                  {/* <Plus className="w-4 h-4" /> */}
                   Grant Access
                 </Button>
               </div>
@@ -411,7 +449,6 @@ const AccessControlPage = () => {
                 onClick={handleGrantAccessClick}
                 className="flex items-center gap-2 mx-auto"
               >
-                {/* <Plus className="w-4 h-4" /> */}
                 Grant First Access
               </Button>
             </div>
@@ -419,7 +456,7 @@ const AccessControlPage = () => {
             <div className="space-y-4 sm:space-y-6">
               {accessControls.map((access) => (
                 <div
-                  key={access.id}
+                  key={access._id}
                   className="bg-gradient-to-br from-blue-50 to-blue-50/50 rounded-xl p-4 sm:p-5 border border-blue-200/50 hover:shadow-lg transition"
                 >
                   <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
@@ -484,7 +521,7 @@ const AccessControlPage = () => {
                         <div className="flex items-center gap-2 text-xs text-gray-500 mt-2">
                           <Calendar className="w-3 h-3" />
                           <span>
-                            Granted: {formatVaultDate(access.grantedDate)}
+                            Granted: {formatVaultDate(access.createdAt)}
                           </span>
                         </div>
                       </div>
@@ -495,12 +532,12 @@ const AccessControlPage = () => {
                         <button
                           onClick={() => {
                             if (isLocked) {
-                              setPendingAction(() => () => handleStatusChange(access.id, "active"));
+                              setPendingAction(() => () => handleStatusChange(access._id, "active"));
                               setShowUnlockDialog(true);
                               setUnlockCode("");
                               setUnlockError("");
                             } else {
-                              handleStatusChange(access.id, "active");
+                              handleStatusChange(access._id, "active");
                             }
                           }}
                           className="flex items-center justify-center gap-2 px-3 py-2 bg-green-500 hover:bg-green-600 text-white rounded-lg transition-colors text-sm disabled:opacity-50 disabled:cursor-not-allowed"
@@ -514,12 +551,12 @@ const AccessControlPage = () => {
                         <button
                           onClick={() => {
                             if (isLocked) {
-                              setPendingAction(() => () => handleDelete(access.id, access.contactName));
+                              setPendingAction(() => () => handleDelete(access._id, access.contactName));
                               setShowUnlockDialog(true);
                               setUnlockCode("");
                               setUnlockError("");
                             } else {
-                              handleDelete(access.id, access.contactName);
+                              handleDelete(access._id, access.contactName);
                             }
                           }}
                           className="flex items-center justify-center gap-2 px-3 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg transition-colors text-sm disabled:opacity-50 disabled:cursor-not-allowed"
@@ -702,8 +739,12 @@ const AccessControlPage = () => {
                   >
                     Cancel
                   </Button>
-                  <Button onClick={handleSubmit}>
-                    {editingId ? "Update Access" : "Grant Access"}
+                  <Button onClick={handleSubmit} disabled={submitting}>
+                    {submitting
+                      ? "Saving..."
+                      : editingId
+                        ? "Update Access"
+                        : "Grant Access"}
                   </Button>
                 </div>
               </div>
@@ -814,4 +855,3 @@ const AccessControlPage = () => {
 };
 
 export default AccessControlPage;
-

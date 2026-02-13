@@ -136,6 +136,7 @@ const ApiConfig = {
   vaultPasswordStatus: `${apiURL}/vault/password/status`,
   vaultPasswordResetRequest: `${apiURL}/vault/password/reset-request`,
   vaultPasswordReset: `${apiURL}/vault/password/reset`,
+  vaultAccessControl: `${apiURL}/vault/access-control`,
 };
 
 export default ApiConfig;

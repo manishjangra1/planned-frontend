@@ -388,6 +388,77 @@ class VaultService {
       return error.response;
     }
   }
+
+  // Vault Access Control
+  async getAccessControls(params?: { page?: number; limit?: number }) {
+    try {
+      const response = await instance.get(ApiConfig.vaultAccessControl, { params });
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async getAccessControlById(id: string) {
+    try {
+      const response = await instance.get(`${ApiConfig.vaultAccessControl}/${id}`);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async createAccessControl(payload: {
+    contactName: string;
+    contactEmail: string;
+    phoneNumber?: string;
+    relationship?: string;
+    accessLevel: string;
+    sections: string[];
+    notes?: string;
+  }) {
+    try {
+      const response = await instance.post(ApiConfig.vaultAccessControl, payload);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async updateAccessControl(id: string, payload: {
+    contactName?: string;
+    contactEmail?: string;
+    phoneNumber?: string;
+    relationship?: string;
+    accessLevel?: string;
+    sections?: string[];
+    notes?: string;
+  }) {
+    try {
+      const response = await instance.put(`${ApiConfig.vaultAccessControl}/${id}`, payload);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async updateAccessControlStatus(id: string, status: string) {
+    try {
+      const response = await instance.patch(`${ApiConfig.vaultAccessControl}/${id}/status`, { status });
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async deleteAccessControl(id: string) {
+    try {
+      const response = await instance.delete(`${ApiConfig.vaultAccessControl}/${id}`);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
 }
 
 const vaultServiceInstance = new VaultService();

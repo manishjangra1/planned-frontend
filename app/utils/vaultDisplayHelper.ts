@@ -56,6 +56,26 @@ export const safeVaultFieldForEdit = (value: any): string => {
 };
 
 /**
+ * Resolve a vault file URL to a full URL.
+ * Handles absolute URLs, /storage/ paths, and passthrough.
+ */
+export const getVaultFileUrl = (fileUrl: string | null | undefined): string | null => {
+  if (!fileUrl) return null;
+
+  if (fileUrl.startsWith('http://') || fileUrl.startsWith('https://')) {
+    return fileUrl;
+  }
+
+  if (fileUrl.startsWith('/storage/')) {
+    const apiURL = process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_BASE_URL || '';
+    const baseURL = apiURL.replace(/\/api\/v1$/, '');
+    return `${baseURL}${fileUrl}`;
+  }
+
+  return fileUrl;
+};
+
+/**
  * Safely get a vault field value with a fallback
  */
 export const getVaultField = (value: any, fallback: string = ""): string => {

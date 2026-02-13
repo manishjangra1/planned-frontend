@@ -4,7 +4,7 @@ import React, { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { ArrowLeft, FileText, Download, Calendar, Scale, Phone, AlertCircle } from "lucide-react";
 import vaultServiceInstance from "@/app/services/vaultService";
-import { safeVaultField, formatVaultDate } from "@/app/utils/vaultDisplayHelper";
+import { safeVaultField, formatVaultDate, getVaultFileUrl } from "@/app/utils/vaultDisplayHelper";
 import { toast } from "sonner";
 
 const LegalFinancialInfoViewPage = () => {
@@ -44,24 +44,8 @@ const LegalFinancialInfoViewPage = () => {
     fetchDocument();
   }, [documentId]);
 
-  const getFileUrl = () => {
-    if (!document?.fileUrl) return null;
-
-    if (document.fileUrl.startsWith('http://') || document.fileUrl.startsWith('https://')) {
-      return document.fileUrl;
-    }
-
-    if (document.fileUrl.startsWith('/storage/')) {
-      const apiURL = process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_BASE_URL || '';
-      const baseURL = apiURL.replace(/\/api\/v1$/, '');
-      return `${baseURL}${document.fileUrl}`;
-    }
-
-    return document.fileUrl;
-  };
-
   const handleDownload = () => {
-    const fileUrl = getFileUrl();
+    const fileUrl = getVaultFileUrl(document?.fileUrl);
     if (fileUrl) {
       window.open(fileUrl, '_blank');
     } else {
@@ -102,7 +86,7 @@ const LegalFinancialInfoViewPage = () => {
     );
   }
 
-  const fileUrl = getFileUrl();
+  const fileUrl = getVaultFileUrl(document?.fileUrl);
   const isPdf = document.mimeType === 'application/pdf' || document.fileName?.toLowerCase().endsWith('.pdf');
   const fileExtension = document.fileName?.split('.').pop()?.toLowerCase() || '';
 

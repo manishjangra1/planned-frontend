@@ -1,12 +1,11 @@
 import instance from "./interceptor";
-
-const BASE_URL = "/vault";
+import ApiConfig from "./apiConfig";
 
 class VaultService {
   // Bank Details
   async getBankDetails(params?: { page?: number; limit?: number }) {
     try {
-      const response = await instance.get(`${BASE_URL}/bank-details`, { params });
+      const response = await instance.get(ApiConfig.vaultBankDetails, { params });
       return response;
     } catch (error: any) {
       return error.response;
@@ -15,7 +14,7 @@ class VaultService {
 
   async getBankDetailById(id: string) {
     try {
-      const response = await instance.get(`${BASE_URL}/bank-details/${id}`);
+      const response = await instance.get(`${ApiConfig.vaultBankDetails}/${id}`);
       return response;
     } catch (error: any) {
       return error.response;
@@ -33,7 +32,7 @@ class VaultService {
     notes?: string;
   }) {
     try {
-      const response = await instance.post(`${BASE_URL}/bank-details`, payload);
+      const response = await instance.post(ApiConfig.vaultBankDetails, payload);
       return response;
     } catch (error: any) {
       return error.response;
@@ -51,7 +50,7 @@ class VaultService {
     notes?: string;
   }) {
     try {
-      const response = await instance.put(`${BASE_URL}/bank-details/${id}`, payload);
+      const response = await instance.put(`${ApiConfig.vaultBankDetails}/${id}`, payload);
       return response;
     } catch (error: any) {
       return error.response;
@@ -60,7 +59,7 @@ class VaultService {
 
   async deleteBankDetail(id: string) {
     try {
-      const response = await instance.delete(`${BASE_URL}/bank-details/${id}`);
+      const response = await instance.delete(`${ApiConfig.vaultBankDetails}/${id}`);
       return response;
     } catch (error: any) {
       return error.response;
@@ -75,7 +74,7 @@ class VaultService {
     documentType?: string;
   }) {
     try {
-      const response = await instance.get(`${BASE_URL}/property-documents`, { params });
+      const response = await instance.get(ApiConfig.vaultPropertyDocuments, { params });
       return response;
     } catch (error: any) {
       return error.response;
@@ -84,7 +83,7 @@ class VaultService {
 
   async getPropertyDocumentById(id: string) {
     try {
-      const response = await instance.get(`${BASE_URL}/property-documents/${id}`);
+      const response = await instance.get(`${ApiConfig.vaultPropertyDocuments}/${id}`);
       return response;
     } catch (error: any) {
       return error.response;
@@ -93,7 +92,7 @@ class VaultService {
 
   async uploadPropertyDocument(formData: FormData) {
     try {
-      const response = await instance.post(`${BASE_URL}/property-documents`, formData, {
+      const response = await instance.post(ApiConfig.vaultPropertyDocuments, formData, {
         headers: {
           "Content-Type": "multipart/form-data",
         },
@@ -106,7 +105,7 @@ class VaultService {
 
   async updatePropertyDocument(id: string, formData: FormData) {
     try {
-      const response = await instance.put(`${BASE_URL}/property-documents/${id}`, formData, {
+      const response = await instance.put(`${ApiConfig.vaultPropertyDocuments}/${id}`, formData, {
         headers: {
           "Content-Type": "multipart/form-data",
         },
@@ -119,7 +118,7 @@ class VaultService {
 
   async deletePropertyDocument(id: string) {
     try {
-      const response = await instance.delete(`${BASE_URL}/property-documents/${id}`);
+      const response = await instance.delete(`${ApiConfig.vaultPropertyDocuments}/${id}`);
       return response;
     } catch (error: any) {
       return error.response;
@@ -133,7 +132,7 @@ class VaultService {
     policyType?: string;
   }) {
     try {
-      const response = await instance.get(`${BASE_URL}/insurance-policies`, { params });
+      const response = await instance.get(ApiConfig.vaultInsurancePolicies, { params });
       return response;
     } catch (error: any) {
       return error.response;
@@ -142,7 +141,7 @@ class VaultService {
 
   async getInsurancePolicyById(id: string) {
     try {
-      const response = await instance.get(`${BASE_URL}/insurance-policies/${id}`);
+      const response = await instance.get(`${ApiConfig.vaultInsurancePolicies}/${id}`);
       return response;
     } catch (error: any) {
       return error.response;
@@ -172,7 +171,7 @@ class VaultService {
     notes?: string;
   }) {
     try {
-      const response = await instance.post(`${BASE_URL}/insurance-policies`, payload);
+      const response = await instance.post(ApiConfig.vaultInsurancePolicies, payload);
       return response;
     } catch (error: any) {
       return error.response;
@@ -202,7 +201,7 @@ class VaultService {
     notes?: string;
   }) {
     try {
-      const response = await instance.put(`${BASE_URL}/insurance-policies/${id}`, payload);
+      const response = await instance.put(`${ApiConfig.vaultInsurancePolicies}/${id}`, payload);
       return response;
     } catch (error: any) {
       return error.response;
@@ -211,7 +210,7 @@ class VaultService {
 
   async deleteInsurancePolicy(id: string) {
     try {
-      const response = await instance.delete(`${BASE_URL}/insurance-policies/${id}`);
+      const response = await instance.delete(`${ApiConfig.vaultInsurancePolicies}/${id}`);
       return response;
     } catch (error: any) {
       return error.response;
@@ -225,7 +224,7 @@ class VaultService {
     directiveType?: string;
   }) {
     try {
-      const response = await instance.get(`${BASE_URL}/healthcare-directives`, { params });
+      const response = await instance.get(ApiConfig.vaultHealthcareDirectives, { params });
       return response;
     } catch (error: any) {
       return error.response;
@@ -234,7 +233,7 @@ class VaultService {
 
   async getHealthcareDirectiveById(id: string) {
     try {
-      const response = await instance.get(`${BASE_URL}/healthcare-directives/${id}`);
+      const response = await instance.get(`${ApiConfig.vaultHealthcareDirectives}/${id}`);
       return response;
     } catch (error: any) {
       return error.response;
@@ -243,7 +242,7 @@ class VaultService {
 
   async uploadHealthcareDirective(formData: FormData) {
     try {
-      const response = await instance.post(`${BASE_URL}/healthcare-directives`, formData, {
+      const response = await instance.post(ApiConfig.vaultHealthcareDirectives, formData, {
         headers: {
           "Content-Type": "multipart/form-data",
         },
@@ -256,7 +255,7 @@ class VaultService {
 
   async updateHealthcareDirective(id: string, formData: FormData) {
     try {
-      const response = await instance.put(`${BASE_URL}/healthcare-directives/${id}`, formData, {
+      const response = await instance.put(`${ApiConfig.vaultHealthcareDirectives}/${id}`, formData, {
         headers: {
           "Content-Type": "multipart/form-data",
         },
@@ -269,7 +268,7 @@ class VaultService {
 
   async deleteHealthcareDirective(id: string) {
     try {
-      const response = await instance.delete(`${BASE_URL}/healthcare-directives/${id}`);
+      const response = await instance.delete(`${ApiConfig.vaultHealthcareDirectives}/${id}`);
       return response;
     } catch (error: any) {
       return error.response;
@@ -283,7 +282,7 @@ class VaultService {
     category?: string;
   }) {
     try {
-      const response = await instance.get(`${BASE_URL}/legal-financial-info`, { params });
+      const response = await instance.get(ApiConfig.vaultLegalFinancialInfo, { params });
       return response;
     } catch (error: any) {
       return error.response;
@@ -292,7 +291,7 @@ class VaultService {
 
   async getLegalFinancialInfoById(id: string) {
     try {
-      const response = await instance.get(`${BASE_URL}/legal-financial-info/${id}`);
+      const response = await instance.get(`${ApiConfig.vaultLegalFinancialInfo}/${id}`);
       return response;
     } catch (error: any) {
       return error.response;
@@ -301,7 +300,7 @@ class VaultService {
 
   async uploadLegalFinancialInfo(formData: FormData) {
     try {
-      const response = await instance.post(`${BASE_URL}/legal-financial-info`, formData, {
+      const response = await instance.post(ApiConfig.vaultLegalFinancialInfo, formData, {
         headers: {
           "Content-Type": "multipart/form-data",
         },
@@ -314,7 +313,7 @@ class VaultService {
 
   async updateLegalFinancialInfo(id: string, formData: FormData) {
     try {
-      const response = await instance.put(`${BASE_URL}/legal-financial-info/${id}`, formData, {
+      const response = await instance.put(`${ApiConfig.vaultLegalFinancialInfo}/${id}`, formData, {
         headers: {
           "Content-Type": "multipart/form-data",
         },
@@ -327,7 +326,7 @@ class VaultService {
 
   async deleteLegalFinancialInfo(id: string) {
     try {
-      const response = await instance.delete(`${BASE_URL}/legal-financial-info/${id}`);
+      const response = await instance.delete(`${ApiConfig.vaultLegalFinancialInfo}/${id}`);
       return response;
     } catch (error: any) {
       return error.response;
@@ -337,7 +336,7 @@ class VaultService {
   // Vault Password Management
   async setVaultPassword(payload: { password: string; confirmPassword: string }) {
     try {
-      const response = await instance.post(`${BASE_URL}/password`, payload);
+      const response = await instance.post(ApiConfig.vaultPassword, payload);
       return response;
     } catch (error: any) {
       return error.response;
@@ -346,7 +345,7 @@ class VaultService {
 
   async verifyVaultPassword(payload: { password: string }) {
     try {
-      const response = await instance.post(`${BASE_URL}/password/verify`, payload);
+      const response = await instance.post(ApiConfig.vaultPasswordVerify, payload);
       return response;
     } catch (error: any) {
       return error.response;
@@ -355,7 +354,7 @@ class VaultService {
 
   async getVaultPasswordStatus() {
     try {
-      const response = await instance.get(`${BASE_URL}/password/status`);
+      const response = await instance.get(ApiConfig.vaultPasswordStatus);
       return response;
     } catch (error: any) {
       return error.response;
@@ -364,7 +363,7 @@ class VaultService {
 
   async deleteVaultPassword() {
     try {
-      const response = await instance.delete(`${BASE_URL}/password`);
+      const response = await instance.delete(ApiConfig.vaultPassword);
       return response;
     } catch (error: any) {
       return error.response;
@@ -374,7 +373,7 @@ class VaultService {
   // Vault Password Reset
   async requestVaultPasswordReset() {
     try {
-      const response = await instance.post(`${BASE_URL}/password/reset-request`);
+      const response = await instance.post(ApiConfig.vaultPasswordResetRequest);
       return response;
     } catch (error: any) {
       return error.response;
@@ -383,7 +382,7 @@ class VaultService {
 
   async resetVaultPassword(payload: { token: string; password: string; confirmPassword: string }) {
     try {
-      const response = await instance.post(`${BASE_URL}/password/reset`, payload);
+      const response = await instance.post(ApiConfig.vaultPasswordReset, payload);
       return response;
     } catch (error: any) {
       return error.response;

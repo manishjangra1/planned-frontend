@@ -124,6 +124,18 @@ const ApiConfig = {
   // Template Graphics
   templateGraphics: `${apiURL}/template-graphics`,
   templateGraphicsUpload: `${apiURL}/template-graphics/upload`,
+
+  // Vault
+  vaultBankDetails: `${apiURL}/vault/bank-details`,
+  vaultPropertyDocuments: `${apiURL}/vault/property-documents`,
+  vaultInsurancePolicies: `${apiURL}/vault/insurance-policies`,
+  vaultHealthcareDirectives: `${apiURL}/vault/healthcare-directives`,
+  vaultLegalFinancialInfo: `${apiURL}/vault/legal-financial-info`,
+  vaultPassword: `${apiURL}/vault/password`,
+  vaultPasswordVerify: `${apiURL}/vault/password/verify`,
+  vaultPasswordStatus: `${apiURL}/vault/password/status`,
+  vaultPasswordResetRequest: `${apiURL}/vault/password/reset-request`,
+  vaultPasswordReset: `${apiURL}/vault/password/reset`,
 };
 
 export default ApiConfig;

@@ -6,7 +6,7 @@ import { X, AlertCircle } from "lucide-react";
 import Button from "@/app/components/ui/Button";
 import InputWithLabel from "@/app/components/ui/InputWithLabel";
 import FileUpload from "../FileUpload";
-import { safeVaultField, formatDateForInput } from "@/app/utils/vaultDisplayHelper";
+import { safeVaultFieldForEdit, formatDateForInput } from "@/app/utils/vaultDisplayHelper";
 
 interface HealthcareDirectiveModalProps {
   open: boolean;
@@ -40,15 +40,15 @@ const HealthcareDirectiveModal: React.FC<HealthcareDirectiveModalProps> = ({
   useEffect(() => {
     if (editingItem) {
       setFormData({
-        directiveType: safeVaultField(editingItem.directiveType) || "",
-        title: safeVaultField(editingItem.title) || "",
+        directiveType: safeVaultFieldForEdit(editingItem.directiveType) || "",
+        title: safeVaultFieldForEdit(editingItem.title) || "",
         effectiveDate: formatDateForInput(editingItem.effectiveDate),
         expirationDate: formatDateForInput(editingItem.expirationDate),
-        healthcareAgentName: safeVaultField(editingItem.healthcareAgent?.name) || "",
-        healthcareAgentRelationship: safeVaultField(editingItem.healthcareAgent?.relationship) || "",
-        healthcareAgentContact: safeVaultField(editingItem.healthcareAgent?.contactNumber) || "",
-        healthcareAgentEmail: safeVaultField(editingItem.healthcareAgent?.email) || "",
-        description: safeVaultField(editingItem.description) || "",
+        healthcareAgentName: safeVaultFieldForEdit(editingItem.healthcareAgent?.name) || "",
+        healthcareAgentRelationship: safeVaultFieldForEdit(editingItem.healthcareAgent?.relationship) || "",
+        healthcareAgentContact: safeVaultFieldForEdit(editingItem.healthcareAgent?.contactNumber) || "",
+        healthcareAgentEmail: safeVaultFieldForEdit(editingItem.healthcareAgent?.email) || "",
+        description: safeVaultFieldForEdit(editingItem.description) || "",
       });
     } else {
       setFormData({

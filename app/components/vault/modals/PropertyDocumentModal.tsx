@@ -6,7 +6,7 @@ import { X, AlertCircle } from "lucide-react";
 import Button from "@/app/components/ui/Button";
 import InputWithLabel from "@/app/components/ui/InputWithLabel";
 import FileUpload from "../FileUpload";
-import { safeVaultField, formatDateForInput } from "@/app/utils/vaultDisplayHelper";
+import { safeVaultFieldForEdit, formatDateForInput } from "@/app/utils/vaultDisplayHelper";
 
 interface PropertyDocumentModalProps {
   open: boolean;
@@ -39,11 +39,11 @@ const PropertyDocumentModal: React.FC<PropertyDocumentModalProps> = ({
   useEffect(() => {
     if (editingItem) {
       setFormData({
-        propertyType: safeVaultField(editingItem.propertyType) || "",
-        propertyAddress: safeVaultField(editingItem.propertyAddress) || "",
-        parcelNumber: safeVaultField(editingItem.parcelNumber) || "",
-        documentType: safeVaultField(editingItem.documentType) || "",
-        description: safeVaultField(editingItem.description) || "",
+        propertyType: safeVaultFieldForEdit(editingItem.propertyType) || "",
+        propertyAddress: safeVaultFieldForEdit(editingItem.propertyAddress) || "",
+        parcelNumber: safeVaultFieldForEdit(editingItem.parcelNumber) || "",
+        documentType: safeVaultFieldForEdit(editingItem.documentType) || "",
+        description: safeVaultFieldForEdit(editingItem.description) || "",
         purchaseDate: formatDateForInput(editingItem.purchaseDate),
         purchasePrice: editingItem.purchasePrice?.toString() || "",
         currentValue: editingItem.currentValue?.toString() || "",

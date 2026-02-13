@@ -29,6 +29,33 @@ export const safeVaultField = (value: any): string => {
 };
 
 /**
+ * Safely extract vault field values for form pre-filling.
+ * Unlike safeVaultField (which returns "***" for encrypted objects),
+ * this returns "" so users don't accidentally save masked values.
+ */
+export const safeVaultFieldForEdit = (value: any): string => {
+  if (value === null || value === undefined) {
+    return "";
+  }
+
+  // Encrypted object — return empty so user re-enters the value
+  if (
+    typeof value === "object" &&
+    !Array.isArray(value) &&
+    value.iv !== undefined &&
+    value.content !== undefined
+  ) {
+    return "";
+  }
+
+  if (typeof value === "string" || typeof value === "number") {
+    return String(value);
+  }
+
+  return "";
+};
+
+/**
  * Safely get a vault field value with a fallback
  */
 export const getVaultField = (value: any, fallback: string = ""): string => {

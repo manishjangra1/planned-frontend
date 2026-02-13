@@ -5,7 +5,7 @@ import { Dialog } from "@mui/material";
 import { X, AlertCircle } from "lucide-react";
 import Button from "@/app/components/ui/Button";
 import InputWithLabel from "@/app/components/ui/InputWithLabel";
-import { safeVaultField } from "@/app/utils/vaultDisplayHelper";
+import { safeVaultFieldForEdit } from "@/app/utils/vaultDisplayHelper";
 
 interface BankDetailsModalProps {
   open: boolean;
@@ -37,14 +37,14 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
   useEffect(() => {
     if (editingItem) {
       setFormData({
-        bankName: safeVaultField(editingItem.bankName) || "",
-        accountHolderName: safeVaultField(editingItem.accountHolderName) || "",
-        accountNumber: safeVaultField(editingItem.accountNumber) || "",
-        accountType: safeVaultField(editingItem.accountType) || "",
-        routingNumber: safeVaultField(editingItem.routingNumber) || "",
-        branchName: safeVaultField(editingItem.branchName) || "",
-        branchAddress: safeVaultField(editingItem.branchAddress) || "",
-        notes: safeVaultField(editingItem.notes) || "",
+        bankName: safeVaultFieldForEdit(editingItem.bankName) || "",
+        accountHolderName: safeVaultFieldForEdit(editingItem.accountHolderName) || "",
+        accountNumber: safeVaultFieldForEdit(editingItem.accountNumber) || "",
+        accountType: safeVaultFieldForEdit(editingItem.accountType) || "",
+        routingNumber: safeVaultFieldForEdit(editingItem.routingNumber) || "",
+        branchName: safeVaultFieldForEdit(editingItem.branchName) || "",
+        branchAddress: safeVaultFieldForEdit(editingItem.branchAddress) || "",
+        notes: safeVaultFieldForEdit(editingItem.notes) || "",
       });
     } else {
       setFormData({
@@ -78,23 +78,11 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
     if (!formData.accountType.trim()) {
       newErrors.accountType = "Account type is required";
     }
-    if (!formData.routingNumber.trim()) {
-      newErrors.routingNumber = "Routing number is required";
-    } else if (!/^\d{9}$/.test(formData.routingNumber.trim())) {
+    if (formData.routingNumber.trim() && !/^\d{9}$/.test(formData.routingNumber.trim())) {
       newErrors.routingNumber = "Please enter a valid 9-digit routing number";
     }
-    if (!formData.branchName.trim()) {
-      newErrors.branchName = "Branch name is required";
-    }
-    if (!formData.branchAddress.trim()) {
-      newErrors.branchAddress = "Branch address is required";
-    } else if (formData.branchAddress.trim().length < 5) {
+    if (formData.branchAddress.trim() && formData.branchAddress.trim().length < 5) {
       newErrors.branchAddress = "Branch address must be at least 5 characters";
-    }
-    if (!formData.notes.trim()) {
-      newErrors.notes = "Notes is required";
-    } else if (formData.notes.trim().length < 2) {
-      newErrors.notes = "Notes must be at least 2 characters";
     }
 
     setErrors(newErrors);
@@ -223,7 +211,7 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <InputWithLabel
-                label="Routing Number *"
+                label="Routing Number"
                 placeholder="Enter 9-digit routing number"
                 value={formData.routingNumber}
                 onChange={(e) => handleInputChange("routingNumber", e.target.value)}
@@ -232,7 +220,7 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
             </div>
             <div>
               <InputWithLabel
-                label="Branch Name *"
+                label="Branch Name"
                 placeholder="Enter branch name"
                 value={formData.branchName}
                 onChange={(e) => handleInputChange("branchName", e.target.value)}
@@ -244,7 +232,7 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
           {/* Row 4: Branch Address (full width) */}
           <div>
             <InputWithLabel
-              label="Branch Address *"
+              label="Branch Address"
               placeholder="Enter branch address"
               value={formData.branchAddress}
               onChange={(e) =>
@@ -257,7 +245,7 @@ const BankDetailsModal: React.FC<BankDetailsModalProps> = ({
           {/* Row 5: Notes (full width) */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
-              Notes *
+              Notes
             </label>
             <textarea
               placeholder="Add any additional notes..."

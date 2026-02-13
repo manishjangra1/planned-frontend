@@ -6,7 +6,7 @@ import { X, AlertCircle } from "lucide-react";
 import Button from "@/app/components/ui/Button";
 import InputWithLabel from "@/app/components/ui/InputWithLabel";
 import FileUpload from "../FileUpload";
-import { safeVaultField } from "@/app/utils/vaultDisplayHelper";
+import { safeVaultFieldForEdit } from "@/app/utils/vaultDisplayHelper";
 
 interface LegalFinancialInfoModalProps {
   open: boolean;
@@ -39,8 +39,8 @@ const LegalFinancialInfoModal: React.FC<LegalFinancialInfoModalProps> = ({
   useEffect(() => {
     if (editingItem) {
       setFormData({
-        category: safeVaultField(editingItem.category) || "",
-        title: safeVaultField(editingItem.title) || "",
+        category: safeVaultFieldForEdit(editingItem.category) || "",
+        title: safeVaultFieldForEdit(editingItem.title) || "",
         documentDate: editingItem.documentDate
           ? editingItem.documentDate.split("T")[0]
           : "",
@@ -50,9 +50,9 @@ const LegalFinancialInfoModal: React.FC<LegalFinancialInfoModalProps> = ({
         expirationDate: editingItem.expirationDate
           ? editingItem.expirationDate.split("T")[0]
           : "",
-        attorneyName: safeVaultField(editingItem.attorneyName) || "",
-        attorneyContact: safeVaultField(editingItem.attorneyContact) || "",
-        description: safeVaultField(editingItem.description) || "",
+        attorneyName: safeVaultFieldForEdit(editingItem.attorneyName) || "",
+        attorneyContact: safeVaultFieldForEdit(editingItem.attorneyContact) || "",
+        description: safeVaultFieldForEdit(editingItem.description) || "",
       });
     } else {
       setFormData({

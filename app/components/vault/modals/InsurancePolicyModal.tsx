@@ -5,7 +5,7 @@ import { Dialog } from "@mui/material";
 import { X, AlertCircle, Plus, Trash2 } from "lucide-react";
 import Button from "@/app/components/ui/Button";
 import InputWithLabel from "@/app/components/ui/InputWithLabel";
-import { safeVaultField } from "@/app/utils/vaultDisplayHelper";
+import { safeVaultFieldForEdit } from "@/app/utils/vaultDisplayHelper";
 
 interface Beneficiary {
   name: string;
@@ -53,20 +53,20 @@ const InsurancePolicyModal: React.FC<InsurancePolicyModalProps> = ({
   useEffect(() => {
     if (editingItem) {
       setFormData({
-        policyType: safeVaultField(editingItem.policyType) || "",
-        insuranceCompany: safeVaultField(editingItem.insuranceCompany) || "",
-        policyNumber: safeVaultField(editingItem.policyNumber) || "",
-        groupNumber: safeVaultField(editingItem.groupNumber) || "",
-        memberId: safeVaultField(editingItem.memberId) || "",
-        policyHolderName: safeVaultField(editingItem.policyHolderName) || "",
+        policyType: safeVaultFieldForEdit(editingItem.policyType) || "",
+        insuranceCompany: safeVaultFieldForEdit(editingItem.insuranceCompany) || "",
+        policyNumber: safeVaultFieldForEdit(editingItem.policyNumber) || "",
+        groupNumber: safeVaultFieldForEdit(editingItem.groupNumber) || "",
+        memberId: safeVaultFieldForEdit(editingItem.memberId) || "",
+        policyHolderName: safeVaultFieldForEdit(editingItem.policyHolderName) || "",
         startDate: editingItem.startDate ? editingItem.startDate.split("T")[0] : "",
         endDate: editingItem.endDate ? editingItem.endDate.split("T")[0] : "",
         premiumAmount: editingItem.premiumAmount?.toString() || "",
-        premiumFrequency: safeVaultField(editingItem.premiumFrequency) || "",
+        premiumFrequency: safeVaultFieldForEdit(editingItem.premiumFrequency) || "",
         coverageAmount: editingItem.coverageAmount?.toString() || "",
-        agentName: safeVaultField(editingItem.agentName) || "",
-        agentContact: safeVaultField(editingItem.agentContact) || "",
-        notes: safeVaultField(editingItem.notes) || "",
+        agentName: safeVaultFieldForEdit(editingItem.agentName) || "",
+        agentContact: safeVaultFieldForEdit(editingItem.agentContact) || "",
+        notes: safeVaultFieldForEdit(editingItem.notes) || "",
       });
       setBeneficiaries(editingItem.beneficiaries || []);
     } else {

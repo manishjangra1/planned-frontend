@@ -374,7 +374,11 @@ export async function middleware(request: NextRequest) {
 
   // Check if any protected path needs authentication
   if ((isProtected || isAdminPath || isTrustedPath || isPrivateObituary) && !token) {
-    const res = NextResponse.redirect(new URL("/login", request.url));
+    // Preserve the original URL (including query params) so the user is redirected back after login
+    const originalUrl = request.nextUrl.pathname + request.nextUrl.search;
+    const loginUrl = new URL("/login", request.url);
+    loginUrl.searchParams.set("redirect", originalUrl);
+    const res = NextResponse.redirect(loginUrl);
     res.cookies.delete("token");
     res.cookies.delete("expiryTime");
     res.cookies.delete("role");
@@ -412,7 +416,10 @@ export async function middleware(request: NextRequest) {
 
       return response;
     } else if ((isProtected || isPrivateObituary) && !isPublicPath) {
-      const res = NextResponse.redirect(new URL("/login", request.url));
+      const originalUrl = request.nextUrl.pathname + request.nextUrl.search;
+      const loginUrl = new URL("/login", request.url);
+      loginUrl.searchParams.set("redirect", originalUrl);
+      const res = NextResponse.redirect(loginUrl);
       res.cookies.delete("token");
       res.cookies.delete("expiryTime");
       res.cookies.delete("role");

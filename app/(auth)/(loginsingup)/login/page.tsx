@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { z } from 'zod';
 import {
@@ -92,6 +92,7 @@ const getLoginErrorMessage = (response: any): string => {
 
 const Login = () => {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const dispatch = useAppDispatch();
 
   const [loading, setLoading] = useState(false);
@@ -245,9 +246,18 @@ const Login = () => {
 
             // Force a small delay to ensure cookies are set
             setTimeout(() => {
-              // Determine redirect path based on role and permissions
-              const userPermissions = userData.user?.permissions || [];
-              const redirectPath = getDefaultRouteForRole(roleName, userPermissions);
+              // Check if there's a redirect URL from the query params (e.g. from middleware auth redirect)
+              const redirectParam = searchParams.get('redirect');
+              let redirectPath: string;
+
+              if (redirectParam && redirectParam.startsWith('/') && !redirectParam.startsWith('//')) {
+                // Use the redirect param (safe: only relative paths allowed)
+                redirectPath = redirectParam;
+              } else {
+                // Determine redirect path based on role and permissions
+                const userPermissions = userData.user?.permissions || [];
+                redirectPath = getDefaultRouteForRole(roleName, userPermissions);
+              }
 
               // Use window.location for more reliable redirect in production
               if (process.env.NODE_ENV === 'production') {

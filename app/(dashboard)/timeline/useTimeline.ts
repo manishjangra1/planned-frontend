@@ -13,8 +13,6 @@ import {
   MediaItem,
   DEFAULT_FORM_DATA,
   getMediaItemsFromTimelineItem,
-  validateImage,
-  validateVideo,
 } from './timeline.types';
 
 export function useTimeline() {
@@ -47,11 +45,7 @@ export function useTimeline() {
   const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
   const [selectedId, setSelectedId] = useState('');
 
-  // ── Media Upload ─────────────────────────────────────────────────────
-  const [selectedImages, setSelectedImages] = useState<File[]>([]);
-  const [selectedVideo, setSelectedVideo] = useState<File | null>(null);
-  const [imagePreviews, setImagePreviews] = useState<string[]>([]);
-  const [videoPreview, setVideoPreview] = useState<string | null>(null);
+  // ── Media State ──────────────────────────────────────────────────────
   const [deletedImages, setDeletedImages] = useState<string[]>([]);
   const [deleteVideo, setDeleteVideo] = useState(false);
 
@@ -127,79 +121,9 @@ export function useTimeline() {
   // ── Media Helpers ─────────────────────────────────────────────────────
 
   const clearMediaState = useCallback(() => {
-    imagePreviews.forEach(url => URL.revokeObjectURL(url));
-    if (videoPreview) URL.revokeObjectURL(videoPreview);
-    setSelectedImages([]);
-    setSelectedVideo(null);
-    setImagePreviews([]);
-    setVideoPreview(null);
     setDeletedImages([]);
     setDeleteVideo(false);
-  }, [imagePreviews, videoPreview]);
-
-  const handleImageSelect = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(e.target.files || []);
-    if (files.length === 0) return;
-
-    const validFiles: File[] = [];
-    const previews: string[] = [];
-    let errorCount = 0;
-
-    files.forEach(file => {
-      const error = validateImage(file);
-      if (error) {
-        toast.error(`${file.name}: ${error}`);
-        errorCount++;
-        return;
-      }
-      validFiles.push(file);
-      previews.push(URL.createObjectURL(file));
-    });
-
-    if (validFiles.length > 0) {
-      setSelectedImages(prev => [...prev, ...validFiles]);
-      setImagePreviews(prev => [...prev, ...previews]);
-      toast.success(
-        validFiles.length === 1
-          ? 'Image added successfully!'
-          : `${validFiles.length} images added successfully!`
-      );
-    } else if (errorCount > 0) {
-      toast.error(`Failed to add ${errorCount} image(s). Please check file requirements.`);
-    }
-
-    e.target.value = '';
   }, []);
-
-  const handleVideoSelect = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    const error = validateVideo(file);
-    if (error) {
-      toast.error(error);
-      e.target.value = '';
-      return;
-    }
-
-    setSelectedVideo(file);
-    setVideoPreview(URL.createObjectURL(file));
-    e.target.value = '';
-  }, []);
-
-  const removeImage = useCallback((index: number) => {
-    setSelectedImages(prev => prev.filter((_, i) => i !== index));
-    setImagePreviews(prev => {
-      URL.revokeObjectURL(prev[index]);
-      return prev.filter((_, i) => i !== index);
-    });
-  }, []);
-
-  const removeVideo = useCallback(() => {
-    if (videoPreview) URL.revokeObjectURL(videoPreview);
-    setSelectedVideo(null);
-    setVideoPreview(null);
-  }, [videoPreview]);
 
   const removeExistingImage = useCallback((index: number) => {
     if (!editData.images || !Array.isArray(editData.images)) return;
@@ -341,9 +265,6 @@ export function useTimeline() {
         fd.append('category', formData.category);
         fd.append('isHighlight', formData.isHighlight.toString());
 
-        selectedImages.forEach(image => fd.append('images', image));
-        if (selectedVideo) fd.append('video', selectedVideo);
-
         if (confirmedGalleryItems.length > 0) {
           fd.append('media', JSON.stringify(confirmedGalleryItems.map(item => ({ mediaId: item._id }))));
         }
@@ -366,7 +287,7 @@ export function useTimeline() {
         setLoading(false);
       }
     },
-    [formData, selectedDate, selectedImages, selectedVideo, confirmedGalleryItems, clearMediaState, getTimeLine]
+    [formData, selectedDate, confirmedGalleryItems, clearMediaState, getTimeLine]
   );
 
   const handleDeleteTimeline = useCallback(async () => {
@@ -442,10 +363,6 @@ export function useTimeline() {
 
         if (deleteVideo) fd.append('deleteVideo', 'true');
 
-        // New files
-        selectedImages.forEach(image => fd.append('images', image));
-        if (selectedVideo) fd.append('video', selectedVideo);
-
         const response = await appServiceInstance.updateTimeline(isEdit, fd);
         if (response?.status === 200) {
           toast.success('Timeline milestone updated successfully!');
@@ -464,7 +381,7 @@ export function useTimeline() {
         setLoading(false);
       }
     },
-    [isEdit, editData, confirmedGalleryItems, deletedImages, deleteVideo, selectedImages, selectedVideo, clearMediaState, getTimeLine]
+    [isEdit, editData, confirmedGalleryItems, deletedImages, deleteVideo, clearMediaState, getTimeLine]
   );
 
   // ── Edit Opener ───────────────────────────────────────────────────────
@@ -508,15 +425,6 @@ export function useTimeline() {
   useEffect(() => {
     if (galleryModalOpen) getAllMedia();
   }, [galleryModalOpen]);
-
-  // Cleanup object URLs on unmount
-  useEffect(() => {
-    return () => {
-      imagePreviews.forEach(url => URL.revokeObjectURL(url));
-      if (videoPreview) URL.revokeObjectURL(videoPreview);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   // Fullscreen modal keyboard navigation
   useEffect(() => {
@@ -590,17 +498,9 @@ export function useTimeline() {
     openDeleteConfirm,
     handleDeleteTimeline,
 
-    // Media upload
-    selectedImages,
-    selectedVideo,
-    imagePreviews,
-    videoPreview,
+    // Media management
     deletedImages,
     deleteVideo,
-    handleImageSelect,
-    handleVideoSelect,
-    removeImage,
-    removeVideo,
     removeExistingImage,
     removeExistingVideo,
     clearMediaState,

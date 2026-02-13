@@ -231,13 +231,6 @@ const Page = () => {
                     confirmedGalleryItems={tl.confirmedGalleryItems}
                     onRemoveGalleryItem={tl.removeConfirmedGalleryItem}
                     onOpenGallery={() => tl.setGalleryModalOpen(true)}
-                    imagePreviews={tl.imagePreviews}
-                    onRemoveImage={tl.removeImage}
-                    onImageSelect={tl.handleImageSelect}
-                    videoPreview={tl.videoPreview}
-                    selectedVideo={tl.selectedVideo}
-                    onRemoveVideo={tl.removeVideo}
-                    onVideoSelect={tl.handleVideoSelect}
                     loading={tl.loading}
                   />
 
@@ -489,13 +482,6 @@ const Page = () => {
                       confirmedGalleryItems={tl.confirmedGalleryItems}
                       onRemoveGalleryItem={tl.removeConfirmedGalleryItem}
                       onOpenGallery={() => tl.setGalleryModalOpen(true)}
-                      imagePreviews={tl.imagePreviews}
-                      onRemoveImage={tl.removeImage}
-                      onImageSelect={tl.handleImageSelect}
-                      videoPreview={tl.videoPreview}
-                      selectedVideo={tl.selectedVideo}
-                      onRemoveVideo={tl.removeVideo}
-                      onVideoSelect={tl.handleVideoSelect}
                       existingImages={tl.editData.images as any}
                       deletedImages={tl.deletedImages}
                       onRemoveExistingImage={tl.removeExistingImage}

@@ -1,6 +1,6 @@
 'use client';
 
-import { X, Image as ImageIcon, Video, Upload } from 'lucide-react';
+import { X, Image as ImageIcon, Video } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 interface MediaUploadGridProps {
@@ -8,17 +8,6 @@ interface MediaUploadGridProps {
   confirmedGalleryItems: any[];
   onRemoveGalleryItem: (index: number) => void;
   onOpenGallery: () => void;
-
-  // New image uploads
-  imagePreviews: string[];
-  onRemoveImage: (index: number) => void;
-  onImageSelect: (e: React.ChangeEvent<HTMLInputElement>) => void;
-
-  // New video upload
-  videoPreview: string | null;
-  selectedVideo: File | null;
-  onRemoveVideo: () => void;
-  onVideoSelect: (e: React.ChangeEvent<HTMLInputElement>) => void;
 
   // Existing media (edit mode only)
   existingImages?: Array<string | { downloadUrl?: string; url?: string }>;
@@ -35,13 +24,6 @@ export default function MediaUploadGrid({
   confirmedGalleryItems,
   onRemoveGalleryItem,
   onOpenGallery,
-  imagePreviews,
-  onRemoveImage,
-  onImageSelect,
-  videoPreview,
-  selectedVideo,
-  onRemoveVideo,
-  onVideoSelect,
   existingImages,
   deletedImages = [],
   onRemoveExistingImage,
@@ -50,10 +32,6 @@ export default function MediaUploadGrid({
   onRemoveExistingVideo,
   loading = false,
 }: MediaUploadGridProps) {
-  // Determine if we should show the video upload button
-  const hasExistingVideo = existingVideo && !deleteVideoFlag;
-  const showVideoUpload = !hasExistingVideo && !selectedVideo && !videoPreview;
-
   // Get existing video URL for preview
   const getExistingVideoUrl = (): string | null => {
     if (!existingVideo || deleteVideoFlag) return null;
@@ -62,7 +40,6 @@ export default function MediaUploadGrid({
   };
 
   const existingVideoUrl = getExistingVideoUrl();
-  const videoToShow = videoPreview || existingVideoUrl;
 
   return (
     <div className="pt-4 border-t border-gray-200">
@@ -84,39 +61,6 @@ export default function MediaUploadGrid({
           </div>
           <span className="text-sm font-semibold text-[#425586]">From Gallery</span>
         </motion.button>
-
-        {/* Upload Photo */}
-        <label className="aspect-square rounded-xl bg-gray-50 border-2 border-dashed border-gray-200 hover:border-gray-300 hover:bg-gray-100 flex flex-col items-center justify-center gap-3 transition cursor-pointer group relative">
-          <div className="p-3 bg-white rounded-full shadow-sm group-hover:scale-110 transition-transform">
-            <Upload className="w-6 h-6 text-gray-500 group-hover:text-gray-700" />
-          </div>
-          <span className="text-sm font-semibold text-gray-500 group-hover:text-gray-700">Upload Photo</span>
-          <input
-            type="file"
-            className="hidden"
-            accept="image/jpeg,image/jpg,image/png,image/webp"
-            multiple
-            onChange={onImageSelect}
-            disabled={loading}
-          />
-        </label>
-
-        {/* Upload Video (only if no video exists) */}
-        {showVideoUpload && (
-          <label className="aspect-square rounded-xl bg-gray-50 border-2 border-dashed border-gray-200 hover:border-gray-300 hover:bg-gray-100 flex flex-col items-center justify-center gap-3 transition cursor-pointer group relative">
-            <div className="p-3 bg-white rounded-full shadow-sm group-hover:scale-110 transition-transform">
-              <Video className="w-6 h-6 text-gray-500 group-hover:text-gray-700" />
-            </div>
-            <span className="text-sm font-semibold text-gray-500 group-hover:text-gray-700">Upload Video</span>
-            <input
-              type="file"
-              className="hidden"
-              accept="video/mp4,video/webm"
-              onChange={onVideoSelect}
-              disabled={loading}
-            />
-          </label>
-        )}
 
         {/* Confirmed Gallery Items */}
         {confirmedGalleryItems.map((item, index) => (
@@ -182,52 +126,29 @@ export default function MediaUploadGrid({
           );
         })}
 
-        {/* New Image Previews */}
-        {imagePreviews.map((preview, index) => (
-          <motion.div
-            key={`new-${index}`}
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="relative group aspect-square rounded-xl overflow-hidden border border-gray-200 bg-gray-50"
-          >
-            <img src={preview} alt={`Preview ${index + 1}`} className="w-full h-full object-cover" />
-            <div className="absolute top-2 left-2 px-2 py-0.5 bg-green-500/80 text-white text-[10px] rounded-full backdrop-blur-sm">
-              New
-            </div>
-            <button
-              type="button"
-              onClick={() => onRemoveImage(index)}
-              className="absolute top-1 right-1 p-1.5 bg-red-500 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-600"
-            >
-              <X className="w-3 h-3" />
-            </button>
-          </motion.div>
-        ))}
-
-        {/* Video Preview (existing or new) */}
-        {videoToShow && (
+        {/* Existing Video Preview */}
+        {existingVideoUrl && (
           <motion.div
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
             className="relative group aspect-square rounded-xl overflow-hidden border border-gray-200 bg-gray-900"
           >
-            <video src={videoToShow} className="w-full h-full object-cover opacity-80" />
+            <video src={existingVideoUrl} className="w-full h-full object-cover opacity-80" />
             <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
               <Video className="w-8 h-8 text-white opacity-80" />
             </div>
             <div className="absolute top-2 left-2 px-2 py-0.5 bg-blue-500/80 text-white text-[10px] rounded-full backdrop-blur-sm">
               Video
             </div>
-            <button
-              type="button"
-              onClick={() => {
-                if (videoPreview) onRemoveVideo();
-                else if (onRemoveExistingVideo) onRemoveExistingVideo();
-              }}
-              className="absolute top-1 right-1 p-1.5 bg-red-500 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-600 z-10"
-            >
-              <X className="w-3 h-3" />
-            </button>
+            {onRemoveExistingVideo && (
+              <button
+                type="button"
+                onClick={() => onRemoveExistingVideo()}
+                className="absolute top-1 right-1 p-1.5 bg-red-500 text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-600 z-10"
+              >
+                <X className="w-3 h-3" />
+              </button>
+            )}
           </motion.div>
         )}
       </div>

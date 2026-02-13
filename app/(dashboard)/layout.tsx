@@ -54,58 +54,32 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
         <Sidebar showLogoutDialog={showLogoutDialog} setShowLogoutDialog={setShowLogoutDialog} />
       </div>
       <div className="bg-[#fff] min-h-screen flex-1 min-w-0 px-4 xl:pl-0">
-        <div className="flex flex-wrap md:flex-nowrap md:gap-5 gap-4 justify-between items-center pt-3 sticky top-0 z-5 p-[10px_10px_10px_30px] md:m-[0_-10px_20px_-32px] m-[0_-10px_20px_-32px] bg-white">
-          <div className="order-2 md:order-[unset] flex items-end justify-between gap-5">
-            <div>
-              <h1 className="text-[26px] md:text-[32px] bg-gradient-to-r from-[#425586] to-[#4A90E2] bg-clip-text text-transparent font-bold">{title}</h1>
-              <p className="text-[#425586] mt-1">Manage your {title.toLowerCase()} information</p>
-            </div>
-
-
-
-            {role === 'legacy_creator' && canUse('memorial_page') && (
-              <Tooltip title="Preview Profile" className="min-w-[150px] md:hidden">
-                <div
-                  className="bg-gradient-to-r cursor-pointer from-blue-100 h-fit to-indigo-100 px-4 py-2 rounded-xl"
-                  onClick={() => window.open(`/my-preview`, '_blank')}
-                >
-                  <span className="text-sm font-medium text-blue-700">
-                    Preview Profile <Link className="w-4 h-4 inline" />
-                  </span>
-                </div>
-              </Tooltip>
-            )}
-
+        <div className="flex items-center justify-between gap-3 sticky top-0 z-5 py-2.5 px-4 md:px-6 md:m-[0_-10px_12px_-32px] m-[0_-10px_12px_-32px] bg-white border-b border-gray-100">
+          <div className="flex items-center gap-3 min-w-0">
+            <button
+              onClick={() => setSidebarHide(!sidebarHide)}
+              className="w-9 h-9 min-w-[36px] xl:hidden bg-gradient-to-r from-[#425586] to-[#4A90E2] cursor-pointer rounded-lg flex items-center justify-center text-white hover:scale-105 transition duration-300 shadow-md"
+            >
+              {sidebarHide ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+            </button>
+            <h1 className="text-lg md:text-xl bg-gradient-to-r from-[#425586] to-[#4A90E2] bg-clip-text text-transparent font-bold truncate">{title}</h1>
           </div>
 
-          <div className="flex items-center gap-3 w-full md:w-fit">
+          <div className="flex items-center gap-2.5 shrink-0">
+            <div id="topbar-portal-root" className="flex items-center gap-2" />
             {role === 'legacy_creator' && canUse('memorial_page') && (
-              <Tooltip title="Preview Profile" className="hidden md:block">
+              <Tooltip title="Preview Profile">
                 <div
-                  className="bg-gradient-to-r cursor-pointer from-blue-100 h-fit to-indigo-100 px-4 py-2 rounded-xl"
+                  className="bg-gradient-to-r cursor-pointer from-blue-50 to-indigo-50 hover:from-blue-100 hover:to-indigo-100 px-3 py-1.5 rounded-lg transition duration-200"
                   onClick={() => window.open(`/my-preview`, '_blank')}
                 >
-                  <span className="text-sm font-medium text-blue-700">
-                    Preview Profile <Link className="w-4 h-4 inline" />
+                  <span className="text-xs md:text-sm font-medium text-blue-700 whitespace-nowrap">
+                    Preview <Link className="w-3.5 h-3.5 inline" />
                   </span>
                 </div>
               </Tooltip>
             )}
-
-            <div className="flex order-1 md:order-[unset] w-full md:w-fit gap-4 items-center md:justify-center justify-between">
-              <div id="topbar-portal-root" className="flex items-center gap-2" />
-              <div className='flex items-center gap-3 md:gap-4'>
-                <NotificationBell />
-              </div>
-
-
-              <button
-                onClick={() => setSidebarHide(!sidebarHide)}
-                className="w-12 h-12 min-w-12 xl:hidden bg-gradient-to-r from-[#425586] to-[#4A90E2] cursor-pointer rounded-full flex items-center justify-center text-white hover:scale-105 hover:shadow-xl transition duration-300 shadow-lg z-10"
-              >
-                {sidebarHide ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-              </button>
-            </div>
+            <NotificationBell />
           </div>
         </div>
 

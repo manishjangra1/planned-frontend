@@ -5,9 +5,7 @@ import { motion } from "framer-motion";
 import {
   Users,
   ArrowLeft,
-  Plus,
   Edit,
-  Trash2,
   Lock,
   Unlock,
   Mail,
@@ -24,7 +22,7 @@ import Button from "@/app/components/ui/Button";
 import InputWithLabel from "@/app/components/ui/InputWithLabel";
 import { toast } from "sonner";
 import VaultDeleteConfirmationDialog from "@/app/components/vault/VaultDeleteConfirmationDialog";
-import { formatVaultDate } from "@/app/utils/vaultDisplayHelper";
+import { formatVaultDate, safeVaultFieldForEdit } from "@/app/utils/vaultDisplayHelper";
 import vaultServiceInstance from "@/app/services/vaultService";
 
 // Types
@@ -219,13 +217,13 @@ const AccessControlPage = () => {
   // Handle edit
   const handleEdit = (access: AccessControl) => {
     setFormData({
-      contactName: access.contactName || "",
-      contactEmail: access.contactEmail || "",
-      phoneNumber: access.phoneNumber || "",
+      contactName: safeVaultFieldForEdit(access.contactName),
+      contactEmail: safeVaultFieldForEdit(access.contactEmail),
+      phoneNumber: safeVaultFieldForEdit(access.phoneNumber),
       relationship: access.relationship || "",
       accessLevel: access.accessLevel,
       sections: access.sections,
-      notes: access.notes || "",
+      notes: safeVaultFieldForEdit(access.notes),
     });
     setEditingId(access._id);
     setShowAddDialog(true);

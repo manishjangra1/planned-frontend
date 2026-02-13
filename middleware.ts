@@ -556,12 +556,15 @@ export async function middleware(request: NextRequest) {
         return res;
       }
     }
-    // Token is valid, redirect to appropriate default page based on role
+    // Token is valid — check if there's a redirect param to honor
+    const redirectParam = request.nextUrl.searchParams.get("redirect");
+    if (redirectParam && redirectParam.startsWith("/") && !redirectParam.startsWith("//")) {
+      return NextResponse.redirect(new URL(redirectParam, request.url));
+    }
+
+    // No redirect param, use default page based on role
     let redirectPath = "/";
     if (role === "admin" || role === "sub_admin" || role === "subadmin") {
-      // Don't force /content-manage here, as sub-admins might not have permission.
-      // Redirecting to /content-manage by default for full admins,
-      // but for sub-admins we'll let the frontend handle granular redirection.
       redirectPath = role === "admin" ? "/content-manage" : "/admin";
     } else if (role === "legacy_creator") {
       redirectPath = "/dashboard";

@@ -4,18 +4,57 @@ import React, { useEffect, useState } from "react";
 import AlertDialog from "@/app/components/popups/AlertDialog";
 import dynamic from "next/dynamic";
 const SelectContentDialogEnhanced = dynamic(() => import("@/app/components/popups/SelectContentDialogEnhanced"), { ssr: false });
-import SpinnerCustom from "@/app/components/shared/SpinnerCustom";
 import { useMediaManagement } from "@/app/hooks/useMediaManagement";
 import { usePageAccess } from "@/app/hooks/usePageAccess";
-import { tabsValue } from "@/app/services/constant";
 import SearchAndFilter from "@/app/components/gallery/SearchAndFilter";
 import MediaGallery from "@/app/components/gallery/MediaGallery";
 import Pagination from "@/app/components/gallery/Pagination";
-import { Plus, Image, Video, Mic, FileText, Upload, Camera, Folder, Grid3x3, Filter, AlertTriangle } from "lucide-react";
-import { toast } from "sonner";
+import { Plus, Image, Video, Mic, FileText, Folder, LayoutGrid } from "lucide-react";
+
+const ITEMS_PER_PAGE = 20;
+
+type ContentType = "" | "image" | "video" | "text" | "audio";
+
+const tabConfig: { key: ContentType; label: string; icon: typeof LayoutGrid; color: string; bg: string; text: string }[] = [
+  { key: "", label: "All", icon: LayoutGrid, color: "from-[var(--custom-primary)] to-[var(--custom-primary-light)]", bg: "bg-gray-100", text: "text-gray-600" },
+  { key: "image", label: "Photos", icon: Image, color: "from-blue-500 to-blue-600", bg: "bg-blue-50", text: "text-blue-600" },
+  { key: "video", label: "Videos", icon: Video, color: "from-emerald-500 to-emerald-600", bg: "bg-emerald-50", text: "text-emerald-600" },
+  { key: "audio", label: "Audio", icon: Mic, color: "from-violet-500 to-violet-600", bg: "bg-violet-50", text: "text-violet-600" },
+  { key: "text", label: "Text", icon: FileText, color: "from-amber-500 to-amber-600", bg: "bg-amber-50", text: "text-amber-600" },
+];
+
+const quickAddConfig: { key: ContentType; icon: typeof Image; label: string; hoverBg: string; ring: string }[] = [
+  { key: "image", icon: Image, label: "Photo", hoverBg: "hover:bg-blue-50 hover:text-blue-600", ring: "focus-visible:ring-blue-300" },
+  { key: "video", icon: Video, label: "Video", hoverBg: "hover:bg-emerald-50 hover:text-emerald-600", ring: "focus-visible:ring-emerald-300" },
+  { key: "audio", icon: Mic, label: "Audio", hoverBg: "hover:bg-violet-50 hover:text-violet-600", ring: "focus-visible:ring-violet-300" },
+  { key: "text", icon: FileText, label: "Text", hoverBg: "hover:bg-amber-50 hover:text-amber-600", ring: "focus-visible:ring-amber-300" },
+];
+
+const SkeletonCard = ({ index }: { index: number }) => (
+  <div
+    className="bg-white rounded-xl overflow-hidden border border-gray-100 animate-pulse"
+    style={{ animationDelay: `${index * 75}ms` }}
+  >
+    <div className="h-36 sm:h-44 bg-gradient-to-br from-gray-100 to-gray-200 relative overflow-hidden">
+      <div className="absolute inset-0 -translate-x-full animate-[shimmer_1.5s_infinite] bg-gradient-to-r from-transparent via-white/60 to-transparent" />
+    </div>
+    <div className="p-3">
+      <div className="h-4 bg-gray-200 rounded-md w-3/4 mb-2" />
+      <div className="h-3 bg-gray-100 rounded-md w-1/2" />
+    </div>
+  </div>
+);
+
+const SkeletonGrid = () => (
+  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
+    {Array.from({ length: 20 }).map((_, i) => (
+      <SkeletonCard key={i} index={i} />
+    ))}
+  </div>
+);
 
 const Page = () => {
-  usePageAccess(); // This will handle the access check and redirect
+  usePageAccess();
 
   const [filters, setFilters] = useState({
     searchTerm: "",
@@ -38,39 +77,26 @@ const Page = () => {
     setSelectedFiles,
     capturedFile,
     setCapturedFile,
-    // contentData,
     setContentData,
     selectedContentType,
     setSelectedContentType,
     getAllMedia,
     handleAddMedia,
     handleDeleteMedia,
-    // uploadingItems,
   } = useMediaManagement();
 
   const fileInputRef = React.useRef<HTMLInputElement>(null);
   const [isMounted, setIsMounted] = useState(false);
-
-  // Dialog states
   const [isSelectContentDialogOpen, setIsSelectContentDialogOpen] = useState(false);
-  // const [openSelectedMedia, setOpenSelectedMedia] = useState("");
   const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
   const [selectedMediaId, setSelectedMediaId] = useState("");
-  // const [updateData, setUpdateData] = useState({
-  //   title: "",
-  //   description: "",
-  //   alternativeText: "",
-  //   textContent: "",
-  // });
 
-  const getCountByType = (type: string) => {
-    return mediaStats?.byFileType?.[type]?.count || 0;
-  };
+  const getCountByType = (type: string) => mediaStats?.byFileType?.[type]?.count || 0;
+  const totalCount = allMedia?.length || 0;
 
-  const handleAddNew = () => {
+  const handleAddNew = (type?: string) => {
+    setSelectedContentType((type || activeTab) as "" | "image" | "video" | "text" | "audio");
     setIsSelectContentDialogOpen(true);
-    setSelectedContentType(activeTab);
-    // if (openSelectedMedia) return true; // <--- This line is problematic
   };
 
   const handleDeleteConfirm = async () => {
@@ -93,371 +119,157 @@ const Page = () => {
   };
 
   const handleAddMediaAndClose = async () => {
-    // Call the original handleAddMedia logic first
-    const success = await handleAddMedia(); // Assuming this is an async operation
-
-    // Only close the dialog if upload was successful
-    if (success) {
-      handleDialogClose();
-    }
-    // If upload failed, dialog stays open so user can see the error and try again
+    const success = await handleAddMedia();
+    if (success) handleDialogClose();
   };
 
-  const handleFilterChange = (params: {
-    searchTerm: string;
-    startDate: string;
-    endDate: string;
-  }) => {
+  const handleFilterChange = (params: { searchTerm: string; startDate: string; endDate: string }) => {
     setFilters(params);
   };
 
-  // Reset page to 1 when tab or filters change
   useEffect(() => {
     setPage(1);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeTab, filters.searchTerm, filters.startDate, filters.endDate]);
-
-  useEffect(() => {
-    getAllMedia(filters);
-  }, [filters.searchTerm, filters.startDate, filters.endDate, activeTab]);
 
   useEffect(() => {
     setIsMounted(true);
     if (!allLoading.uploadLoading) {
-      getAllMedia();
+      getAllMedia(filters);
     }
-  }, [allLoading.uploadLoading, activeTab]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filters.searchTerm, filters.startDate, filters.endDate, activeTab]);
 
   useEffect(() => {
     if (!isSelectContentDialogOpen) {
-      setContentData({
-        title: "",
-        description: "",
-        file: null,
-        files: [],
-        contentType: "",
-        textContent: "",
-      });
+      setContentData({ title: "", description: "", file: null, files: [], contentType: "", textContent: "" });
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isSelectContentDialogOpen]);
 
-  // useEffect(() => {
-  //   if (openSelectedMedia) {
-  //     setIsSelectContentDialogOpen(true);
-  //   }
-  // }, [openSelectedMedia]);
+  const isDisabled = allLoading.uploadLoading;
 
   return (
-    <div className="relative min-h-screen bg-gray-50 p-3 sm:p-4 md:p-6">
-      {/* Uploading Modal */}
+    <div className="min-h-[calc(100vh-60px)] flex flex-col p-3 sm:p-4 md:p-5">
+      {/* Upload overlay */}
       {allLoading.uploadLoading && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[9999] flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl shadow-2xl max-w-md w-full p-8 text-center">
-            <div className="w-20 h-20 border-4 border-[#425586] border-t-transparent rounded-full animate-spin mx-auto mb-6"></div>
-            <h3 className="text-2xl font-bold text-gray-800 mb-3">Uploading Your Media</h3>
-            <p className="text-gray-600 mb-6">
-              Please wait while your media is being processed and uploaded to your gallery...
-            </p>
-            <div className="bg-gray-200 rounded-full h-3 w-full overflow-hidden mb-4">
-              <div className="bg-gradient-to-r from-[#425586] to-[#4A90E2] h-full w-full animate-pulse"></div>
-            </div>
-            <p className="text-sm text-gray-500">
-              This may take a few moments depending on file size
-            </p>
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-[9999] flex items-center justify-center">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-sm w-full mx-4 p-6 text-center">
+            <div className="w-14 h-14 border-[3px] border-[var(--custom-primary)] border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+            <p className="text-base font-semibold text-gray-800 mb-1">Uploading media...</p>
+            <p className="text-sm text-gray-500">This may take a moment</p>
           </div>
         </div>
       )}
 
-      {/* Clean Header */}
-      <div className={`bg-white rounded-lg sm:rounded-xl p-4 sm:p-6 mb-4 sm:mb-6 shadow-sm border border-gray-200 max-w-7xl mx-auto ${allLoading.uploadLoading ? 'pointer-events-none opacity-50' : ''}`}>
-        <div className="flex flex-col sm:flex-row sm:flex-wrap gap-4 justify-between items-start sm:items-center mb-4 sm:mb-6">
-          <div className="flex-1 min-w-0">
-            <h1 className="text-xl sm:text-2xl font-bold text-gray-800 mb-1">
-              Media Gallery
-            </h1>
-            <p className="text-xs sm:text-sm text-gray-600">
-              Manage all your digital memories in one place - photos, videos, audio, and text
-            </p>
-          </div>
-          <button
-            onClick={handleAddNew}
-            disabled={allLoading.uploadLoading}
-            className={`w-full sm:w-auto px-4 py-2 rounded-lg font-medium flex items-center justify-center gap-2 transition duration-300 ${allLoading.uploadLoading
-              ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-              : 'bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white hover:shadow-lg'
-              }`}
-          >
-            {allLoading.uploadLoading ? (
-              <>
-                <div className="w-4 h-4 border-2 border-gray-400 border-t-transparent rounded-full animate-spin"></div>
-                <span className="hidden xs:inline">Uploading...</span>
-                <span className="xs:hidden">Uploading...</span>
-              </>
-            ) : (
-              <>
-                <Plus className="w-4 h-4" />
-                <span className="hidden xs:inline">Add New Media</span>
-                <span className="xs:hidden">Add Media</span>
-              </>
-            )}
-          </button>
-        </div>
-
-        {/* Quick Add Options - Horizontal layout */}
-        <div className={`grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-4 sm:mb-6 ${allLoading.uploadLoading ? 'opacity-50 pointer-events-none' : ''}`}>
-          <button
-            onClick={() => {
-              setSelectedContentType('image');
-              setIsSelectContentDialogOpen(true);
-            }}
-            disabled={allLoading.uploadLoading}
-            className="group bg-gradient-to-br from-blue-50 to-blue-100 border-2 border-blue-200 rounded-lg sm:rounded-xl p-3 sm:p-4 hover:shadow-lg transition duration-300 hover:scale-105 hover:border-[#4A90E2] disabled:cursor-not-allowed">
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-white rounded-lg group-hover:bg-[#4A90E2] transition duration-300 flex-shrink-0">
-                <Image className="w-5 h-5 sm:w-6 sm:h-6 text-[#4A90E2] group-hover:text-white" />
-              </div>
-              <div className="text-left flex-1 min-w-0">
-                <p className="font-semibold text-gray-800 text-sm sm:text-base">Add Photos</p>
-                <p className="text-xs text-gray-600 mt-0.5 hidden sm:block">Upload or capture images</p>
-              </div>
+      <div className={`max-w-[1600px] mx-auto flex-1 flex flex-col ${isDisabled ? "pointer-events-none opacity-60" : ""}`}>
+        {/* Header actions */}
+        <div className="flex items-center justify-between gap-3 mb-4">
+          <p className="text-xs text-gray-500">{totalCount} {totalCount === 1 ? "item" : "items"} in your collection</p>
+          <div className="flex items-center gap-2">
+            {/* Quick-add icon buttons */}
+            <div className="hidden sm:flex items-center gap-1 mr-1">
+              {quickAddConfig.map(({ key, icon: Icon, label, hoverBg, ring }) => (
+                <button
+                  key={key}
+                  onClick={() => handleAddNew(key)}
+                  title={`Add ${label}`}
+                  aria-label={`Add ${label}`}
+                  className={`p-1.5 rounded-lg text-gray-400 transition-all duration-200 ${hoverBg} ${ring} focus-visible:outline-none focus-visible:ring-2`}
+                >
+                  <Icon className="w-4 h-4" />
+                </button>
+              ))}
             </div>
-          </button>
-
-          <button
-            onClick={() => {
-              setSelectedContentType('video');
-              setIsSelectContentDialogOpen(true);
-            }}
-            disabled={allLoading.uploadLoading}
-            className="group bg-gradient-to-br from-green-50 to-green-100 border-2 border-green-200 rounded-lg sm:rounded-xl p-3 sm:p-4 hover:shadow-lg transition duration-300 hover:scale-105 hover:border-green-500 disabled:cursor-not-allowed">
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-white rounded-lg group-hover:bg-green-500 transition duration-300 flex-shrink-0">
-                <Video className="w-5 h-5 sm:w-6 sm:h-6 text-green-500 group-hover:text-white" />
-              </div>
-              <div className="text-left flex-1 min-w-0">
-                <p className="font-semibold text-gray-800 text-sm sm:text-base">Add Videos</p>
-                <p className="text-xs text-gray-600 mt-0.5 hidden sm:block">Record or upload videos</p>
-              </div>
-            </div>
-          </button>
-
-          <button
-            onClick={() => {
-              setSelectedContentType('audio');
-              setIsSelectContentDialogOpen(true);
-            }}
-            disabled={allLoading.uploadLoading}
-            className="group bg-gradient-to-br from-purple-50 to-purple-100 border-2 border-purple-200 rounded-lg sm:rounded-xl p-3 sm:p-4 hover:shadow-lg transition duration-300 hover:scale-105 hover:border-purple-500 disabled:cursor-not-allowed">
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-white rounded-lg group-hover:bg-purple-500 transition duration-300 flex-shrink-0">
-                <Mic className="w-5 h-5 sm:w-6 sm:h-6 text-purple-500 group-hover:text-white" />
-              </div>
-              <div className="text-left flex-1 min-w-0">
-                <p className="font-semibold text-gray-800 text-sm sm:text-base">Add Audio</p>
-                <p className="text-xs text-gray-600 mt-0.5 hidden sm:block">Record voice or sounds</p>
-              </div>
-            </div>
-          </button>
-
-          <button
-            onClick={() => {
-              setSelectedContentType('text');
-              setIsSelectContentDialogOpen(true);
-            }}
-            disabled={allLoading.uploadLoading}
-            className="group bg-gradient-to-br from-amber-50 to-amber-100 border-2 border-amber-200 rounded-lg sm:rounded-xl p-3 sm:p-4 hover:shadow-lg transition duration-300 hover:scale-105 hover:border-amber-500 disabled:cursor-not-allowed">
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-white rounded-lg group-hover:bg-amber-500 transition duration-300 flex-shrink-0">
-                <FileText className="w-5 h-5 sm:w-6 sm:h-6 text-amber-500 group-hover:text-white" />
-              </div>
-              <div className="text-left flex-1 min-w-0">
-                <p className="font-semibold text-gray-800 text-sm sm:text-base">Add Text</p>
-                <p className="text-xs text-gray-600 mt-0.5 hidden sm:block">Write notes or stories</p>
-              </div>
-            </div>
-          </button>
-        </div>
-
-        {/* Media Type Filter Tabs */}
-        <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 mb-4 sm:mb-6">
-          <button
-            onClick={() => setActiveTab('')}
-            className={`px-3 sm:px-4 py-2 rounded-lg font-medium transition duration-200 text-sm sm:text-base flex items-center justify-center gap-1 sm:gap-2 ${activeTab === ''
-              ? 'bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white shadow-md'
-              : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-              }`}
-          >
-            <Grid3x3 className="w-3 h-3 sm:w-4 sm:h-4 flex-shrink-0" />
-            <span className="hidden xs:inline">All Media</span>
-            <span className="xs:hidden">All</span>
-          </button>
-          <button
-            onClick={() => setActiveTab('image')}
-            className={`px-3 sm:px-4 py-2 rounded-lg font-medium transition duration-200 text-sm sm:text-base flex items-center justify-center gap-1 sm:gap-2 ${activeTab === 'image'
-              ? 'bg-gradient-to-r from-blue-500 to-blue-600 text-white shadow-md'
-              : 'bg-blue-50 text-blue-700 hover:bg-blue-100'
-              }`}
-          >
-            <Image className="w-3 h-3 sm:w-4 sm:h-4 flex-shrink-0" />
-            <span className="hidden xs:inline">Images ({getCountByType("image")})</span>
-            <span className="xs:hidden">Photos ({getCountByType("image")})</span>
-          </button>
-          <button
-            onClick={() => setActiveTab('video')}
-            className={`px-3 sm:px-4 py-2 rounded-lg font-medium transition duration-200 text-sm sm:text-base flex items-center justify-center gap-1 sm:gap-2 ${activeTab === 'video'
-              ? 'bg-gradient-to-r from-green-500 to-green-600 text-white shadow-md'
-              : 'bg-green-50 text-green-700 hover:bg-green-100'
-              }`}
-          >
-            <Video className="w-3 h-3 sm:w-4 sm:h-4 flex-shrink-0" />
-            <span className="hidden xs:inline">Videos ({getCountByType("video")})</span>
-            <span className="xs:hidden">Videos ({getCountByType("video")})</span>
-          </button>
-          <button
-            onClick={() => setActiveTab('audio')}
-            className={`px-3 sm:px-4 py-2 rounded-lg font-medium transition duration-200 text-sm sm:text-base flex items-center justify-center gap-1 sm:gap-2 ${activeTab === 'audio'
-              ? 'bg-gradient-to-r from-purple-500 to-purple-600 text-white shadow-md'
-              : 'bg-purple-50 text-purple-700 hover:bg-purple-100'
-              }`}
-          >
-            <Mic className="w-3 h-3 sm:w-4 sm:h-4 flex-shrink-0" />
-            <span className="hidden xs:inline">Audio ({getCountByType("audio")})</span>
-            <span className="xs:hidden">Audio ({getCountByType("audio")})</span>
-          </button>
-          <button
-            onClick={() => setActiveTab('text')}
-            className={`px-3 sm:px-4 py-2 rounded-lg font-medium transition duration-200 text-sm sm:text-base flex items-center justify-center gap-1 sm:gap-2 ${activeTab === 'text'
-              ? 'bg-gradient-to-r from-amber-500 to-amber-600 text-white shadow-md'
-              : 'bg-amber-50 text-amber-700 hover:bg-amber-100'
-              }`}
-          >
-            <FileText className="w-3 h-3 sm:w-4 sm:h-4 flex-shrink-0" />
-            <span className="hidden xs:inline">Text ({getCountByType("text")})</span>
-            <span className="xs:hidden">Text ({getCountByType("text")})</span>
-          </button>
-        </div>
-
-        {/* File Size Guidelines */}
-        <div className="hidden bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4 sm:mb-6">
-          <div className="flex items-start gap-3">
-            <AlertTriangle className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
-            <div className="flex-1">
-              <h4 className="text-sm font-semibold text-blue-800 mb-2">File Upload Guidelines</h4>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs text-blue-700">
-                <div className="flex items-center gap-2">
-                  <Image className="w-4 h-4 text-blue-600" />
-                  <span>Images: Max 10MB</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Video className="w-4 h-4 text-green-600" />
-                  <span>Videos: Max 500MB</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Mic className="w-4 h-4 text-purple-600" />
-                  <span>Audio: Max 50MB</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <FileText className="w-4 h-4 text-amber-600" />
-                  <span>Text: Max 5MB</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Main Content Area */}
-      <div className="bg-white rounded-lg sm:rounded-xl p-4 sm:p-6 border border-gray-200 shadow-sm max-w-7xl mx-auto mt-4 sm:mt-6 transition duration-300 relative">
-        <div className="flex flex-col sm:flex-row sm:flex-wrap gap-4 items-start sm:items-center justify-between mb-4 sm:mb-6">
-          <h2 className="text-lg sm:text-xl font-semibold text-gray-800">
-            Media Collection
-          </h2>
-          <div className={`${allLoading.uploadLoading ? 'opacity-50 pointer-events-none' : ''}`}>
-            <SearchAndFilter onFilterChange={handleFilterChange} />
+            <button
+              onClick={() => handleAddNew()}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium bg-[var(--custom-primary)] text-white hover:bg-[var(--custom-primary)]/90 transition-all shadow-sm hover:shadow"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>Add Media</span>
+            </button>
           </div>
         </div>
 
+        {/* Toolbar: tabs + search */}
+        <div className="bg-white rounded-xl border border-gray-200/80 shadow-sm mb-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-3 py-2.5">
+            {/* Tabs */}
+            <div className="flex items-center gap-1 overflow-x-auto scrollbar-hide -mx-1 px-1">
+              {tabConfig.map(({ key, label, icon: Icon, color, bg, text }) => {
+                const isActive = activeTab === key;
+                const count = key === "" ? totalCount : getCountByType(key);
+                return (
+                  <button
+                    key={key}
+                    onClick={() => setActiveTab(key)}
+                    className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-all duration-200 ${
+                      isActive
+                        ? `bg-gradient-to-r ${color} text-white shadow-sm`
+                        : `${bg} ${text} hover:opacity-80`
+                    }`}
+                  >
+                    <Icon className="w-3 h-3 flex-shrink-0" />
+                    <span>{label}</span>
+                    <span className={`text-[10px] px-1 py-0.5 rounded-full min-w-[18px] text-center leading-none ${
+                      isActive ? "bg-white/20" : "bg-black/5"
+                    }`}>
+                      {count}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+            {/* Search & filter */}
+            <div className="flex-shrink-0">
+              <SearchAndFilter onFilterChange={handleFilterChange} />
+            </div>
+          </div>
+        </div>
+
+        {/* Content */}
         {allLoading.fetchLoading ? (
-          <div className="flex justify-center items-center h-64">
-            <div className="relative">
-              <div className="w-16 h-16 border-4 border-gray-200 rounded-full"></div>
-              <div className="w-16 h-16 border-4 border-[#425586] border-t-transparent rounded-full animate-spin absolute top-0 left-0"></div>
-            </div>
-          </div>
+          <SkeletonGrid />
         ) : isMounted && allMedia?.length === 0 ? (
-          <div className="w-full flex justify-center py-8 sm:py-16">
-            <div className="text-center max-w-lg px-4">
-              <div className="mb-4 sm:mb-6">
-                <div className="w-16 h-16 sm:w-24 sm:h-24 bg-gradient-to-r from-[#425586] to-[#4A90E2] rounded-full flex items-center justify-center mx-auto shadow-lg">
-                  <Folder className="w-8 h-8 sm:w-12 sm:h-12 text-white" />
-                </div>
-              </div>
-              <h3 className="text-xl sm:text-2xl font-bold text-gray-800 mb-2">No Media Yet</h3>
-              <p className="text-sm sm:text-base text-gray-600 mb-6 sm:mb-8">Start building your collection by adding your first media</p>
-
-              {/* Quick Add Buttons for Empty State */}
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 max-w-md mx-auto">
+          <div className="flex flex-col items-center justify-center py-16 sm:py-24">
+            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[var(--custom-primary)]/10 to-[var(--custom-primary-light)]/10 flex items-center justify-center mb-4">
+              <Folder className="w-7 h-7 text-[var(--custom-primary)]" />
+            </div>
+            <h3 className="text-base font-semibold text-gray-800 mb-1">No media yet</h3>
+            <p className="text-sm text-gray-500 mb-6 text-center max-w-xs">Start preserving your memories by adding photos, videos, audio, or text</p>
+            <div className="flex items-center gap-2">
+              {quickAddConfig.map(({ key, icon: Icon, label }) => (
                 <button
-                  onClick={() => {
-                    setSelectedContentType('image');
-                    setIsSelectContentDialogOpen(true);
-                  }}
-                  className="flex flex-col items-center gap-2 p-3 bg-blue-50 border border-blue-200 rounded-lg hover:bg-blue-100 transition">
-                  <Image className="w-5 h-5 sm:w-6 sm:h-6 text-[#4A90E2]" />
-                  <span className="text-xs font-medium text-gray-700">Add Photo</span>
+                  key={key}
+                  onClick={() => handleAddNew(key)}
+                  className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-white border border-gray-200 text-gray-600 hover:border-[var(--custom-primary-light)] hover:text-[var(--custom-primary)] transition-all shadow-sm"
+                >
+                  <Icon className="w-3.5 h-3.5" />
+                  {label}
                 </button>
-
-                <button
-                  onClick={() => {
-                    setSelectedContentType('video');
-                    setIsSelectContentDialogOpen(true);
-                  }}
-                  className="flex flex-col items-center gap-2 p-3 bg-green-50 border border-green-200 rounded-lg hover:bg-green-100 transition">
-                  <Video className="w-5 h-5 sm:w-6 sm:h-6 text-green-500" />
-                  <span className="text-xs font-medium text-gray-700">Add Video</span>
-                </button>
-
-                <button
-                  onClick={() => {
-                    setSelectedContentType('audio');
-                    setIsSelectContentDialogOpen(true);
-                  }}
-                  className="flex flex-col items-center gap-2 p-3 bg-purple-50 border border-purple-200 rounded-lg hover:bg-purple-100 transition">
-                  <Mic className="w-5 h-5 sm:w-6 sm:h-6 text-purple-500" />
-                  <span className="text-xs font-medium text-gray-700">Add Audio</span>
-                </button>
-
-                <button
-                  onClick={() => {
-                    setSelectedContentType('text');
-                    setIsSelectContentDialogOpen(true);
-                  }}
-                  className="flex flex-col items-center gap-2 p-3 bg-amber-50 border border-amber-200 rounded-lg hover:bg-amber-100 transition">
-                  <FileText className="w-5 h-5 sm:w-6 sm:h-6 text-amber-500" />
-                  <span className="text-xs font-medium text-gray-700">Add Text</span>
-                </button>
-              </div>
+              ))}
             </div>
           </div>
         ) : (
-          <>
+          <div className="flex-1 flex flex-col">
             <MediaGallery
               allMedia={filteredMedia}
               activeTab={activeTab}
-              // setOpenSelectedMedia={setOpenSelectedMedia}
-              // setUpdateData={setUpdateData}
               setSelectedMediaId={setSelectedMediaId}
               setOpenDeleteDialog={setOpenDeleteDialog}
               page={page}
-              itemsPerPage={8}
-              // uploadingItems={uploadingItems}
+              itemsPerPage={ITEMS_PER_PAGE}
             />
-
-            <Pagination
-              page={page}
-              setPage={setPage}
-              hasMore={filteredMedia.length > page * 8}
-            />
-          </>
+            <div className="mt-auto">
+              <Pagination
+                page={page}
+                setPage={setPage}
+                hasMore={filteredMedia.length > page * ITEMS_PER_PAGE}
+                totalItems={filteredMedia.length}
+                itemsPerPage={ITEMS_PER_PAGE}
+              />
+            </div>
+          </div>
         )}
       </div>
 

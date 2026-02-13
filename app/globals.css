@@ -124,6 +124,7 @@ html {
 :root {
   /* Legacy Colors (for gradual migration) */
   --custom-primary: #425586;
+  --custom-primary-light: #4A90E2;
   --custom-secondary: #E6E8EE;
 
   /* NEW: Warm Pastel Life-Celebrating Palette */
@@ -195,6 +196,7 @@ nextjs-portal-root,
   --font-custom-italic: var(--font-playpen-sans);
   --font-custom-sans: var(--font-playpen-sans);
   --color-custom-primary: var(--custom-primary);
+  --color-custom-primary-light: var(--custom-primary-light);
   --color-custom-secondary: var(--custom-secondary);
   --font-custom-playfair: var(--font-playfair-display)
 }

@@ -513,7 +513,9 @@ export async function middleware(request: NextRequest) {
     );
 
     // Only check plan status for plan-required routes that are not always accessible
-    if (isPlanRequiredRoute && !isAlwaysAccessibleRoute) {
+    // Skip plan check when user is editing as a trustee (userId query param present)
+    const editingUserId = request.nextUrl.searchParams.get("userId");
+    if (isPlanRequiredRoute && !isAlwaysAccessibleRoute && !editingUserId) {
       try {
         // Use a shorter timeout for plan checks
         const planCheckPromise = checkUserPlanStatus(token);

@@ -5,6 +5,9 @@ const nextConfig: NextConfig = {
   eslint: {
     ignoreDuringBuilds: true,
   },
+  experimental: {
+    optimizePackageImports: ['lucide-react', '@mui/material', '@mui/icons-material'],
+  },
   images: {
     remotePatterns: [
       {

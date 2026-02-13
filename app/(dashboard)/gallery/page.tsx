@@ -9,7 +9,7 @@ import { usePageAccess } from "@/app/hooks/usePageAccess";
 import SearchAndFilter from "@/app/components/gallery/SearchAndFilter";
 import MediaGallery from "@/app/components/gallery/MediaGallery";
 import Pagination from "@/app/components/gallery/Pagination";
-import { Plus, Image, Video, Mic, FileText, Folder, LayoutGrid } from "lucide-react";
+import { Plus, Image, Video, Mic, FileText, Folder, LayoutGrid, Upload } from "lucide-react";
 
 const ITEMS_PER_PAGE = 20;
 
@@ -163,32 +163,42 @@ const Page = () => {
       )}
 
       <div className={`max-w-[1600px] mx-auto flex-1 flex flex-col ${isDisabled ? "pointer-events-none opacity-60" : ""}`}>
-        {/* Header actions */}
+        {/* Quick-add cards */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3 mb-4">
+          {quickAddConfig.map(({ key, icon: Icon, label, hoverBg }) => (
+            <button
+              key={key}
+              onClick={() => handleAddNew(key)}
+              className={`group flex items-center gap-2.5 p-2.5 sm:p-3 bg-white rounded-xl border border-gray-100 hover:border-gray-200 hover:shadow-md transition-all duration-200`}
+            >
+              <div className={`p-1.5 rounded-lg ${
+                key === "image" ? "bg-blue-50" : key === "video" ? "bg-emerald-50" : key === "audio" ? "bg-violet-50" : "bg-amber-50"
+              } flex-shrink-0`}>
+                <Icon className={`w-4 h-4 ${
+                  key === "image" ? "text-blue-500" : key === "video" ? "text-emerald-500" : key === "audio" ? "text-violet-500" : "text-amber-500"
+                }`} />
+              </div>
+              <div className="text-left min-w-0">
+                <p className="text-xs font-medium text-gray-800">Add {label}</p>
+                <p className="text-[10px] text-gray-400 hidden sm:block">
+                  {key === "text" ? "Write stories" : "Upload multiple"}
+                </p>
+              </div>
+              <Upload className="w-3 h-3 text-gray-300 group-hover:text-gray-400 ml-auto flex-shrink-0 hidden sm:block" />
+            </button>
+          ))}
+        </div>
+
+        {/* Item count + Add Media button */}
         <div className="flex items-center justify-between gap-3 mb-4">
           <p className="text-xs text-gray-500">{totalCount} {totalCount === 1 ? "item" : "items"} in your collection</p>
-          <div className="flex items-center gap-2">
-            {/* Quick-add icon buttons */}
-            <div className="hidden sm:flex items-center gap-1 mr-1">
-              {quickAddConfig.map(({ key, icon: Icon, label, hoverBg, ring }) => (
-                <button
-                  key={key}
-                  onClick={() => handleAddNew(key)}
-                  title={`Add ${label}`}
-                  aria-label={`Add ${label}`}
-                  className={`p-1.5 rounded-lg text-gray-400 transition-all duration-200 ${hoverBg} ${ring} focus-visible:outline-none focus-visible:ring-2`}
-                >
-                  <Icon className="w-4 h-4" />
-                </button>
-              ))}
-            </div>
-            <button
-              onClick={() => handleAddNew()}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium bg-[var(--custom-primary)] text-white hover:bg-[var(--custom-primary)]/90 transition-all shadow-sm hover:shadow"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              <span>Add Media</span>
-            </button>
-          </div>
+          <button
+            onClick={() => handleAddNew()}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium bg-[var(--custom-primary)] text-white hover:bg-[var(--custom-primary)]/90 transition-all shadow-sm hover:shadow"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>Add Media</span>
+          </button>
         </div>
 
         {/* Toolbar: tabs + search */}

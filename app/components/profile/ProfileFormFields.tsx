@@ -29,128 +29,132 @@ const ProfileFormFields: React.FC<ProfileFormFieldsProps> = ({
   phoneError,
   onPhoneBlur,
 }) => {
+  const inputClasses = "w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:border-blue-400 focus:ring-1 focus:ring-blue-400/30 transition duration-200 placeholder-gray-400 text-sm";
+  const readOnlyClasses = "w-full px-3 py-2 bg-gray-100 border border-gray-200 rounded-lg text-sm text-gray-500 cursor-not-allowed";
+  const labelClasses = "text-xs font-medium text-gray-500 uppercase tracking-wide flex items-center gap-1.5";
+
   return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="space-y-2">
-          <label className="text-sm font-semibold text-gray-700 flex items-center space-x-2">
-            <User className="w-4 h-4 text-blue-500" />
-            <span className='text-base'>Name</span>
+    <div className="space-y-4">
+      {/* Name + Email */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="space-y-1.5">
+          <label className={labelClasses}>
+            <User className="w-3.5 h-3.5" />
+            Name
           </label>
           <InputWithLabel
             type="text"
             value={profileData.name}
             onChange={(e) => onInputChange('name', e.target.value)}
-            placeholder="Enter your Name"
-            className="w-full px-4 py-3 bg-blue-50/40/50 border border-blue-200 rounded-xl focus:outline-none transition duration-200 placeholder-gray-400"
+            placeholder="Enter your name"
+            className={inputClasses}
           />
         </div>
-        <div className="space-y-2">
-          <label className="text-sm font-semibold text-gray-700 flex items-center space-x-2">
-            <Mail className="w-4 h-4 text-blue-500" />
-            <span className='text-base'>Email</span>
+        <div className="space-y-1.5">
+          <label className={labelClasses}>
+            <Mail className="w-3.5 h-3.5" />
+            Email
           </label>
           <InputWithLabel
             type="email"
             value={profileData.email}
             readOnly
-            placeholder="Enter your Email"
-            className="w-full px-4 py-3 bg-gray-100 border border-gray-300 rounded-xl focus:outline-none transition duration-200 placeholder-gray-400 cursor-not-allowed"
+            placeholder="Enter your email"
+            className={readOnlyClasses}
           />
         </div>
       </div>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="space-y-2">
-          <label className="text-sm font-semibold text-gray-700 flex items-center space-x-2">
-            <Tag className="w-4 h-4 text-blue-500" />
-            <span className='text-base'>Tag quote</span>
-          </label>
-          <div className="relative w-full">
-            <InputWithLabel
-              type="text"
-              value={profileData.quote}
-              onChange={(e) => onInputChange('quote', e.target.value)}
-              placeholder="Enter your Tag quote"
-              className="w-full px-4 py-3 bg-blue-50/40/50 border border-blue-200 rounded-xl focus:outline-none transition duration-200 placeholder-gray-400"
-            />
-            <div
-              className={`absolute -bottom-5 right-4 text-sm font-medium ${getCounterColor(profileData.quote.length, MAX_QUOTE_LENGTH)}`}
-            >
-              {profileData.quote.length}/{MAX_QUOTE_LENGTH} characters
-            </div>
-          </div>
+
+      {/* Tag quote */}
+      <div className="space-y-1.5">
+        <label className={labelClasses}>
+          <Tag className="w-3.5 h-3.5" />
+          Tag quote
+        </label>
+        <div className="relative">
+          <InputWithLabel
+            type="text"
+            value={profileData.quote}
+            onChange={(e) => onInputChange('quote', e.target.value)}
+            placeholder="A short quote that represents you"
+            className={inputClasses}
+          />
+          <span className={`absolute right-2 top-1/2 -translate-y-1/2 text-[11px] ${getCounterColor(profileData.quote.length, MAX_QUOTE_LENGTH)}`}>
+            {profileData.quote.length}/{MAX_QUOTE_LENGTH}
+          </span>
         </div>
       </div>
-      <div className="space-y-2">
-        <label className="text-sm font-semibold text-gray-700 flex items-center space-x-2">
-          <Info className="w-4 h-4 text-blue-500" />
-          <span className='text-base'>About Me</span>
+
+      {/* About Me */}
+      <div className="space-y-1.5">
+        <label className={labelClasses}>
+          <Info className="w-3.5 h-3.5" />
+          About Me
         </label>
-        <div className="relative w-full">
+        <div className="relative">
           <textarea
             value={profileData.aboutMe}
             onChange={(e) => onInputChange('aboutMe', e.target.value)}
             placeholder="Tell us about yourself..."
-            rows={4}
-            className="w-full px-4 py-3 bg-blue-50/40/50 border border-blue-200 rounded-xl focus:outline-none transition duration-200 resize-none placeholder-gray-400"
+            rows={3}
+            className={`${inputClasses} resize-none`}
             maxLength={MAX_ABOUT_ME_LENGTH}
           />
-          <div
-            className={`absolute -bottom-4 right-4 text-sm font-medium ${getCounterColor(profileData.aboutMe.length, MAX_ABOUT_ME_LENGTH)}`}
-          >
-            {profileData.aboutMe.length}/{MAX_ABOUT_ME_LENGTH} characters
-          </div>
+          <span className={`absolute right-2 bottom-2 text-[11px] ${getCounterColor(profileData.aboutMe.length, MAX_ABOUT_ME_LENGTH)}`}>
+            {profileData.aboutMe.length}/{MAX_ABOUT_ME_LENGTH}
+          </span>
         </div>
       </div>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="space-y-2">
-          <label className="text-sm font-semibold text-gray-700 flex items-center space-x-2">
-            <Calendar className="w-4 h-4 text-blue-500" />
-            <span className='text-base'>Date of Birth</span>
+
+      {/* Date of Birth + Phone */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="space-y-1.5">
+          <label className={labelClasses}>
+            <Calendar className="w-3.5 h-3.5" />
+            Date of Birth
           </label>
           <InputWithLabel
             type="date"
             value={profileData.dateOfBirth}
             onChange={(e) => onInputChange('dateOfBirth', e.target.value)}
-            className="w-full px-4 py-3 bg-blue-50/40/50 border border-blue-200 rounded-xl focus:outline-none transition duration-200 text-gray-600"
+            className={inputClasses}
           />
         </div>
-        <div className="space-y-2">
-          <label className="text-sm font-semibold text-gray-700 flex items-center space-x-2">
-            <Phone className="w-4 h-4 text-blue-500" />
-            <span className='text-base'>Phone Number</span>
+        <div className="space-y-1.5">
+          <label className={labelClasses}>
+            <Phone className="w-3.5 h-3.5" />
+            Phone Number
           </label>
           <InputWithLabel
             type="tel"
             value={profileData.phone}
             onChange={(e) => onInputChange('phone', e.target.value)}
             onBlur={onPhoneBlur}
-            placeholder="Enter your Phone Number"
-            className="w-full px-4 py-3 bg-blue-50/40/50 border border-blue-200 rounded-xl focus:outline-none transition duration-200 placeholder-gray-400"
+            placeholder="Enter your phone number"
+            className={inputClasses}
           />
-          {phoneError && <p className="text-red-500 mt-1">{phoneError}</p>}
+          {phoneError && <p className="text-red-500 text-xs mt-1">{phoneError}</p>}
         </div>
       </div>
-      
-      {/* YouTube Consent Section */}
-      <div className="mt-6 p-4 bg-blue-50/50 border border-blue-200 rounded-xl">
-        <div className="flex items-start space-x-3">
+
+      {/* YouTube Consent */}
+      <div className="p-3 bg-gray-50 border border-gray-200 rounded-lg">
+        <label htmlFor="youtubeConsent" className="flex items-start gap-2.5 cursor-pointer">
           <input
             type="checkbox"
             id="youtubeConsent"
             aria-label="YouTube Memorial Sharing consent"
             checked={profileData.youtubeConsent || false}
             onChange={(e) => onInputChange('youtubeConsent', e.target.checked ? 'true' : 'false')}
-            className="mt-1 w-5 h-5 text-[#425586] bg-white border-blue-300 rounded focus:ring-blue-500 focus:ring-2"
+            className="mt-0.5 w-4 h-4 text-[#425586] bg-white border-gray-300 rounded focus:ring-blue-500 focus:ring-1"
           />
-          <label htmlFor="youtubeConsent" className="text-sm text-gray-700 leading-relaxed cursor-pointer">
-            <span className="font-semibold text-base">YouTube Memorial Sharing</span>
-            <p className="mt-1 text-gray-600">
-              I wish to have my memories continue to live on, and give consent to My Life, My Story Obituary Services 
-              sharing my video on the My Life, My Story YouTube channel at the end of my two year memorial membership plan.
-            </p>
-          </label>
-        </div>
+          <div className="text-sm text-gray-600 leading-relaxed">
+            <span className="font-medium text-gray-700">YouTube Memorial Sharing</span>
+            <span className="mx-1">&mdash;</span>
+            I wish to have my memories continue to live on, and give consent to My Life, My Story Obituary Services
+            sharing my video on the My Life, My Story YouTube channel at the end of my two year memorial membership plan.
+          </div>
+        </label>
       </div>
     </div>
   );

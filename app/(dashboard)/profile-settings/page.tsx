@@ -1,16 +1,13 @@
 // app/components/pages/ProfileSettings.tsx
 'use client';
-import React, { useEffect, useRef, useState } from 'react';
-import { Save, Camera, Info } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Save, Camera, User, X, Pencil, Mail, Tag, Info, Calendar, Phone } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { usePageAccess } from '@/app/hooks/usePageAccess';
-import OnboardingSkeleton from '@/app/components/ui/OnboardingSkeleton';
 import appServiceInstance from '@/app/services/AppServices';
 import { toast } from 'sonner';
 import GalleryDialog from '@/app/components/profile/GalleryDialog';
-import ProfileFormFields from '@/app/components/profile/ProfileFormFields';
-import ProfilePictureSection from '@/app/components/profile/ProfilePictureSection';
-import BannerImageSection from '@/app/components/profile/BannerImageSection';
+
 interface ProfileData {
   name: string;
   email: string;
@@ -30,6 +27,11 @@ interface MediaItem {
   fileType: string;
   fileSize: number;
 }
+
+const inputClasses = "w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:border-blue-400 focus:ring-1 focus:ring-blue-400/30 transition duration-200 placeholder-gray-400 text-sm";
+const readOnlyClasses = "w-full px-3 py-2 bg-gray-100 border border-gray-200 rounded-lg text-sm text-gray-500 cursor-not-allowed";
+const labelClasses = "text-xs font-medium text-gray-500 mb-1.5 block";
+
 const ProfileSettings: React.FC = () => {
   usePageAccess();
   const [bannerImages, setBannerImages] = useState<string[]>([]);
@@ -51,6 +53,7 @@ const ProfileSettings: React.FC = () => {
   });
   const [profileImage, setProfileImage] = useState<string | null>(null);
   const profileFileInputRef = useRef<HTMLInputElement>(null);
+  const bannerFileInputRef = useRef<HTMLInputElement>(null);
 
   const fixImageUrl = (url: string | undefined | null): string | null => {
     if (!url) return null;
@@ -58,6 +61,12 @@ const ProfileSettings: React.FC = () => {
       ? url
       : `${process.env.NEXT_PUBLIC_API_URL || ''}${url.startsWith('/') ? '' : '/'}${url}`;
   };
+
+  const bannerImageUrl = useMemo(() => {
+    if (bannerImages.length === 0) return null;
+    const img = allImages.find(i => i._id === bannerImages[0]);
+    return img ? fixImageUrl(img.downloadUrl) : null;
+  }, [bannerImages, allImages]);
 
   // Define maximum character limits
   const MAX_QUOTE_LENGTH = 120;
@@ -154,7 +163,6 @@ const ProfileSettings: React.FC = () => {
           // Always keep only one banner image (the most recently uploaded)
           setBannerImages([uploaded._id]);
         } else {
-          // 👇 Update profile image ID + URL directly after upload
           setProfileData((prev) => ({ ...prev, profileImageId: uploaded._id }));
           setProfileImage(fixImageUrl(uploaded.downloadUrl));
         }
@@ -185,7 +193,7 @@ const ProfileSettings: React.FC = () => {
       const response = await appServiceInstance.getAllMedia({
         fileType: 'image',
         page: 1,
-        limit: 100 // Get more images for gallery
+        limit: 100
       });
 
       if (response?.status === 200) {
@@ -258,12 +266,9 @@ const ProfileSettings: React.FC = () => {
     }
   };
   const handleBannerSelection = (imageId: string) => {
-    // Toggle selection, but ensure at most one banner image is selected
     if (bannerImages.includes(imageId)) {
-      // Deselect if already selected
       setBannerImages([]);
     } else {
-      // Replace any existing selection with the new one
       setBannerImages([imageId]);
     }
   };
@@ -284,162 +289,277 @@ const ProfileSettings: React.FC = () => {
     getUserDetails();
     getAllImages();
   }, []);
+
   return (
-    <div className="min-h-screen bg-gray-50 p-4 sm:p-6">
+    <div className="pb-6">
+      {/* Hidden file inputs */}
+      <input
+        ref={profileFileInputRef}
+        type="file"
+        className="hidden"
+        accept="image/jpeg,image/png,image/gif,image/webp"
+        onChange={(e) => { handleImageUpload(e, false); e.target.value = ""; }}
+      />
+      <input
+        ref={bannerFileInputRef}
+        type="file"
+        className="hidden"
+        accept="image/jpeg,image/png,image/gif,image/webp"
+        onChange={(e) => { handleImageUpload(e, true); e.target.value = ""; }}
+      />
+
       <AnimatePresence>
         {loading ? (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="flex justify-center items-center min-h-screen"
+            className="flex justify-center items-center py-32"
           >
             <div className="text-center">
               <motion.div
                 animate={{ rotate: 360 }}
                 transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-                className="w-12 h-12 sm:w-16 sm:h-16 border-2 sm:border-4 border-[#425586] border-t-transparent rounded-full mx-auto mb-3 sm:mb-4"
+                className="w-10 h-10 border-2 border-[#425586] border-t-transparent rounded-full mx-auto mb-3"
               />
-              <motion.p
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.2 }}
-                className="text-gray-600 font-medium text-sm sm:text-base"
-              >
-                Loading your profile settings...
-              </motion.p>
+              <p className="text-gray-500 text-sm">Loading profile...</p>
             </div>
           </motion.div>
         ) : (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-          >
-            {/* Clean Professional Header */}
-            <motion.div
-              initial={{ opacity: 0, y: -20 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="mb-4 sm:mb-6"
-            >
-              <div className="bg-white rounded-xl p-4 sm:p-6 shadow-sm border border-gray-200">
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                  <div className="flex-1 min-w-0">
-                    <h1 className="text-xl sm:text-2xl font-bold text-gray-800 mb-1">
-                      Profile Settings
-                    </h1>
-                    <p className="text-xs sm:text-sm text-gray-600">
-                      Manage your personal information and profile appearance
-                    </p>
-                  </div>
-                  {/* Header Action Button */}
-                  <motion.button
-                    whileHover={{
-                      scale: 1.05,
-                      boxShadow: "0 20px 40px rgba(66, 85, 134, 0.3)"
-                    }}
-                    whileTap={{ scale: 0.95 }}
-                    onClick={() => {
-                      if (!validatePhone()) return;
-                      handleUpdateProfile();
-                    }}
-                    className="flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-xl font-bold shadow-lg hover:shadow-xl hover:scale-105 hover:[box-shadow:-1px_-1px_0_#000,0px_1px_0_#000,1px_0px_0_#000,-1px_3px_0_#000,0px_5px_0_#000] transition duration-300 text-sm sm:text-base min-h-[44px] touch-manipulation"
+          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
+            {/* ── Banner Hero ── */}
+            <div className="relative rounded-xl overflow-hidden h-40 sm:h-48 mb-5">
+              {/* Background */}
+              {bannerImageUrl ? (
+                <img src={bannerImageUrl} alt="Banner" className="w-full h-full object-cover" />
+              ) : (
+                <div className="w-full h-full bg-gradient-to-br from-[#2d3a5c] via-[#425586] to-[#4A90E2]" />
+              )}
+              {/* Overlay */}
+              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-black/10" />
+
+              {/* Top-right: Edit Banner */}
+              <div className="absolute top-3 right-3 flex items-center gap-2">
+                {bannerImageUrl && (
+                  <button
+                    onClick={() => setBannerImages([])}
+                    className="flex items-center gap-1 px-2.5 py-1.5 bg-black/30 backdrop-blur-sm text-white/80 text-xs rounded-lg border border-white/10 hover:bg-red-500/40 hover:text-white transition"
+                    aria-label="Remove banner"
                   >
-                    <Save size={16} className="sm:w-[18px] sm:h-[18px]" />
-                    Save Changes
-                  </motion.button>
+                    <X className="w-3 h-3" />
+                    Remove
+                  </button>
+                )}
+                <button
+                  onClick={() => handleOpenGalleryDialog(true)}
+                  className="flex items-center gap-1.5 px-3 py-1.5 bg-black/30 backdrop-blur-sm text-white text-xs font-medium rounded-lg border border-white/15 hover:bg-black/50 transition"
+                >
+                  <Pencil className="w-3 h-3" />
+                  Edit Banner
+                </button>
+              </div>
+
+              {/* Bottom content */}
+              <div className="absolute bottom-0 left-0 right-0 p-4 sm:p-5 flex items-end justify-between gap-4">
+                {/* Profile pic + info */}
+                <div className="flex items-end gap-3 sm:gap-4 min-w-0">
+                  <div className="relative group shrink-0">
+                    <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl border-2 border-white/20 overflow-hidden bg-white/10 shadow-lg">
+                      {profileImage ? (
+                        <img src={profileImage} alt="Profile" className="w-full h-full object-cover" />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center">
+                          <User className="w-7 h-7 text-white/50" />
+                        </div>
+                      )}
+                      <div
+                        className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center justify-center cursor-pointer rounded-xl"
+                        onClick={() => profileFileInputRef.current?.click()}
+                      >
+                        <Camera className="w-5 h-5 text-white" />
+                      </div>
+                    </div>
+                    {profileImage && (
+                      <button
+                        onClick={handleRemoveProfilePicture}
+                        className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-red-500 rounded-full flex items-center justify-center text-white hover:bg-red-600 shadow-md transition"
+                        aria-label="Remove profile picture"
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    )}
+                  </div>
+                  <div className="min-w-0 pb-0.5">
+                    <h2 className="text-lg sm:text-xl font-bold text-white truncate">
+                      {profileData.name || 'Your Name'}
+                    </h2>
+                    {profileData.quote && (
+                      <p className="text-xs sm:text-sm text-white/60 truncate mt-0.5">&ldquo;{profileData.quote}&rdquo;</p>
+                    )}
+                    <button
+                      onClick={() => handleOpenGalleryDialog(false)}
+                      className="text-[11px] text-white/40 hover:text-white/70 transition mt-1 hidden sm:block"
+                    >
+                      Choose profile from gallery &rarr;
+                    </button>
+                  </div>
+                </div>
+
+                {/* Save button */}
+                <button
+                  onClick={() => {
+                    if (!validatePhone()) return;
+                    handleUpdateProfile();
+                  }}
+                  className="flex items-center gap-1.5 px-4 py-2 bg-white text-[#425586] text-sm font-semibold rounded-lg shadow-md hover:shadow-lg transition duration-200 shrink-0"
+                >
+                  <Save className="w-3.5 h-3.5" />
+                  Save
+                </button>
+              </div>
+            </div>
+
+            {/* Mobile gallery link */}
+            <button
+              onClick={() => handleOpenGalleryDialog(false)}
+              className="text-xs text-blue-600 hover:text-blue-700 mb-4 sm:hidden block"
+            >
+              Choose profile picture from gallery &rarr;
+            </button>
+
+            {/* ── Form Cards ── */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+
+              {/* Personal Details */}
+              <div className="bg-white rounded-xl border border-gray-100 p-4 sm:p-5">
+                <div className="flex items-center gap-2 mb-4">
+                  <div className="w-1.5 h-1.5 rounded-full bg-blue-500"></div>
+                  <h3 className="text-sm font-semibold text-gray-800">Personal Details</h3>
+                </div>
+                <div className="space-y-3">
+                  <div>
+                    <label className={labelClasses}><User className="w-3 h-3 inline mr-1" />Name</label>
+                    <input
+                      type="text"
+                      value={profileData.name}
+                      onChange={(e) => handleInputChange('name', e.target.value)}
+                      placeholder="Enter your name"
+                      className={inputClasses}
+                    />
+                  </div>
+                  <div>
+                    <label className={labelClasses}><Mail className="w-3 h-3 inline mr-1" />Email</label>
+                    <input
+                      type="email"
+                      value={profileData.email}
+                      readOnly
+                      className={readOnlyClasses}
+                    />
+                  </div>
                 </div>
               </div>
-            </motion.div>
 
-            {/* Main Content */}
-            <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 sm:gap-6 lg:gap-8">
-              {/* Profile Picture & Banner Section */}
-              <motion.div
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.1 }}
-                className="xl:col-span-1 order-1"
-              >
-                <div className="bg-white rounded-xl p-4 sm:p-5 shadow-sm border border-gray-200 h-fit xl:sticky xl:top-6">
-                  <div className="flex items-center gap-2 mb-3">
-                    <div className="p-1.5 bg-blue-50 rounded-lg">
-                      <Camera className="w-4 h-4 text-[#425586]" />
-                    </div>
-                    <h3 className="text-base font-semibold text-gray-800">Profile Media</h3>
-                  </div>
-
-                  {/* Enhanced Profile Picture Section */}
-                  <motion.div
-                    initial={{ opacity: 0, scale: 0.9 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ delay: 0.2 }}
-                    className="mb-4"
-                  >
-                    <ProfilePictureSection
-                      profileImage={profileImage}
-                      onImageUpload={handleImageUpload}
-                      onRemoveProfilePicture={handleRemoveProfilePicture}
-                      onOpenGallery={handleOpenGalleryDialog}
-                    />
-                  </motion.div>
-
-                  {/* Enhanced Banner Images Section */}
-                  <motion.div
-                    initial={{ opacity: 0, scale: 0.9 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ delay: 0.3 }}
-                  >
-                    <BannerImageSection
-                      bannerImages={bannerImages}
-                      allImages={allImages}
-                      onOpenGallery={handleOpenGalleryDialog}
-                      onRemoveBannerImage={(id) => setBannerImages((prev) => prev.filter((imageId) => imageId !== id))}
-                    />
-                  </motion.div>
+              {/* Contact Details */}
+              <div className="bg-white rounded-xl border border-gray-100 p-4 sm:p-5">
+                <div className="flex items-center gap-2 mb-4">
+                  <div className="w-1.5 h-1.5 rounded-full bg-green-500"></div>
+                  <h3 className="text-sm font-semibold text-gray-800">Contact Details</h3>
                 </div>
-              </motion.div>
-
-              {/* Form Fields Section */}
-              <motion.div
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.2 }}
-                className="xl:col-span-2 order-1 xl:order-2"
-              >
-                <div className="bg-white rounded-xl p-4 sm:p-6 lg:p-8 shadow-sm border border-gray-200">
-                  <div className="flex items-center gap-2 sm:gap-3 mb-6 sm:mb-8">
-                    <div className="p-1.5 sm:p-2 bg-green-50 rounded-lg">
-                      <Info className="w-4 h-4 sm:w-5 sm:h-5 text-green-600" />
-                    </div>
-                    <h3 className="text-xl sm:text-2xl font-bold text-gray-800">Personal Information</h3>
-                  </div>
-
-                  {/* Enhanced Form Fields */}
-                  <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.3 }}
-                  >
-                    <ProfileFormFields
-                      profileData={profileData}
-                      onInputChange={handleInputChange}
-                      MAX_QUOTE_LENGTH={MAX_QUOTE_LENGTH}
-                      MAX_ABOUT_ME_LENGTH={MAX_ABOUT_ME_LENGTH}
-                      getCounterColor={getCounterColor}
-                      phoneError={phoneError}
-                      onPhoneBlur={validatePhone}
+                <div className="space-y-3">
+                  <div>
+                    <label className={labelClasses}><Phone className="w-3 h-3 inline mr-1" />Phone Number</label>
+                    <input
+                      type="tel"
+                      value={profileData.phone}
+                      onChange={(e) => handleInputChange('phone', e.target.value)}
+                      onBlur={validatePhone}
+                      placeholder="Enter your phone number"
+                      className={inputClasses}
                     />
-                  </motion.div>
-
-                  {/* Action Buttons - Removed bottom Save, now in header */}
+                    {phoneError && <p className="text-red-500 text-xs mt-1">{phoneError}</p>}
+                  </div>
+                  <div>
+                    <label className={labelClasses}><Calendar className="w-3 h-3 inline mr-1" />Date of Birth</label>
+                    <input
+                      type="date"
+                      value={profileData.dateOfBirth}
+                      onChange={(e) => handleInputChange('dateOfBirth', e.target.value)}
+                      className={inputClasses}
+                    />
+                  </div>
                 </div>
-              </motion.div>
+              </div>
+
+              {/* Bio — full width */}
+              <div className="bg-white rounded-xl border border-gray-100 p-4 sm:p-5 lg:col-span-2">
+                <div className="flex items-center gap-2 mb-4">
+                  <div className="w-1.5 h-1.5 rounded-full bg-purple-500"></div>
+                  <h3 className="text-sm font-semibold text-gray-800">Bio</h3>
+                </div>
+                <div className="space-y-3">
+                  <div>
+                    <label className={labelClasses}><Tag className="w-3 h-3 inline mr-1" />Tag Quote</label>
+                    <div className="relative">
+                      <input
+                        type="text"
+                        value={profileData.quote}
+                        onChange={(e) => handleInputChange('quote', e.target.value)}
+                        placeholder="A short quote that represents you"
+                        className={inputClasses}
+                      />
+                      <span className={`absolute right-2 top-1/2 -translate-y-1/2 text-[11px] ${getCounterColor(profileData.quote.length, MAX_QUOTE_LENGTH)}`}>
+                        {profileData.quote.length}/{MAX_QUOTE_LENGTH}
+                      </span>
+                    </div>
+                  </div>
+                  <div>
+                    <label className={labelClasses}><Info className="w-3 h-3 inline mr-1" />About Me</label>
+                    <div className="relative">
+                      <textarea
+                        value={profileData.aboutMe}
+                        onChange={(e) => handleInputChange('aboutMe', e.target.value)}
+                        placeholder="Tell us about yourself..."
+                        rows={3}
+                        className={`${inputClasses} resize-none`}
+                        maxLength={MAX_ABOUT_ME_LENGTH}
+                      />
+                      <span className={`absolute right-2 bottom-2 text-[11px] ${getCounterColor(profileData.aboutMe.length, MAX_ABOUT_ME_LENGTH)}`}>
+                        {profileData.aboutMe.length}/{MAX_ABOUT_ME_LENGTH}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Preferences — full width */}
+              <div className="bg-white rounded-xl border border-gray-100 p-4 sm:p-5 lg:col-span-2">
+                <div className="flex items-center gap-2 mb-4">
+                  <div className="w-1.5 h-1.5 rounded-full bg-amber-500"></div>
+                  <h3 className="text-sm font-semibold text-gray-800">Preferences</h3>
+                </div>
+                <label htmlFor="youtubeConsent" className="flex items-start gap-2.5 cursor-pointer p-3 bg-gray-50 rounded-lg border border-gray-100 hover:border-gray-200 transition">
+                  <input
+                    type="checkbox"
+                    id="youtubeConsent"
+                    aria-label="YouTube Memorial Sharing consent"
+                    checked={profileData.youtubeConsent || false}
+                    onChange={(e) => handleInputChange('youtubeConsent', e.target.checked ? 'true' : 'false')}
+                    className="mt-0.5 w-4 h-4 text-[#425586] bg-white border-gray-300 rounded focus:ring-blue-500 focus:ring-1"
+                  />
+                  <div className="text-sm text-gray-600 leading-relaxed">
+                    <span className="font-medium text-gray-700">YouTube Memorial Sharing</span>
+                    <span className="mx-1">&mdash;</span>
+                    I wish to have my memories continue to live on, and give consent to My Life, My Story Obituary Services
+                    sharing my video on the My Life, My Story YouTube channel at the end of my two year memorial membership plan.
+                  </div>
+                </label>
+              </div>
+
             </div>
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* Enhanced Gallery Dialog */}
       <GalleryDialog
         isOpen={openGalleryDialog}
         onClose={() => setOpenGalleryDialog(false)}

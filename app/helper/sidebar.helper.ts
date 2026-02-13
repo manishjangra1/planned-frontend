@@ -244,14 +244,6 @@ export const getSidebarItemClasses = (
   return `${baseClasses} ${activeClasses} ${sizeClasses}`;
 };
 
-/**
- * Get CSS classes for logout button
- */
-export const getLogoutButtonClasses = (isCollapsed: boolean): string => {
-  return `w-full flex items-center text-white/80 hover:text-white hover:bg-red-500/20 rounded-xl transition duration-300 group ${isCollapsed ? "justify-center p-3 mx-2" : "gap-3 px-4 py-3 mx-3"
-    }`;
-};
-
 // /**
 //  * Get CSS classes for sidebar container
 //  */
@@ -275,6 +267,7 @@ export const getSidebarContainerClasses = (isCollapsed: boolean): string => {
   return `
     bg-gradient-to-br from-[#425586] via-[#5165a6] to-[#4A90E2]
     h-screen sticky top-0 shadow-2xl transition duration-300 ease-in-out backdrop-blur-lg
+    flex flex-col
     w-72               /* Default width for < md */
     ${isCollapsed ? "md:w-[80px]" : "md:w-80"} /* Collapse/expand only on md+ */
   `;

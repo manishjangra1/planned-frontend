@@ -5,12 +5,11 @@ import { Suspense, useEffect, useMemo, useState } from 'react';
 import { Tooltip } from '@mui/material';
 import DashboardLoading from './loading';
 import { useAppSelector } from '../store/hooks';
-import { getRole, getUserName, getUserRole } from '../store/reducers/life.selector';
+import { getRole, getUserName } from '../store/reducers/life.selector';
 import { X, Menu, Link } from 'lucide-react';
 import Sidebar from '../components/sidebar/Sidebar';
 import { usePackageFeatures } from '../hooks/usePackageFeatures';
 import NotificationBell from '../components/shared/NotificationBell';
-// import CurrentPlanBadge from '../components/shared/CurrentPlanBadge';
 
 const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
   const pathname = usePathname();
@@ -25,7 +24,6 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
 
   const role = useAppSelector(getRole);
   const userName = useAppSelector(getUserName);
-  const userRole = useAppSelector(getUserRole);
   const [loading, setLoading] = useState(true);
 
   // Check if we're on the edit page - hide sidebar for this route
@@ -66,7 +64,7 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
 
 
             {role === 'legacy_creator' && canUse('memorial_page') && (
-              <Tooltip title="Preview Profile h-fit" className="min-w-[150px] md:hidden">
+              <Tooltip title="Preview Profile" className="min-w-[150px] md:hidden">
                 <div
                   className="bg-gradient-to-r cursor-pointer from-blue-100 h-fit to-indigo-100 px-4 py-2 rounded-xl"
                   onClick={() => window.open(`/my-preview`, '_blank')}
@@ -82,7 +80,7 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
 
           <div className="flex items-center gap-3 w-full md:w-fit">
             {role === 'legacy_creator' && canUse('memorial_page') && (
-              <Tooltip title="Preview Profile h-fit" className="hidden md:block">
+              <Tooltip title="Preview Profile" className="hidden md:block">
                 <div
                   className="bg-gradient-to-r cursor-pointer from-blue-100 h-fit to-indigo-100 px-4 py-2 rounded-xl"
                   onClick={() => window.open(`/my-preview`, '_blank')}
@@ -97,33 +95,7 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
             <div className="flex order-1 md:order-[unset] w-full md:w-fit gap-4 items-center md:justify-center justify-between">
               <div id="topbar-portal-root" className="flex items-center gap-2" />
               <div className='flex items-center gap-3 md:gap-4'>
-
                 <NotificationBell />
-                <div className="flex items-center space-x-3 bg-gradient-to-r from-white to-[#F8FAFC] px-5 py-2.5 md:rounded-2xl rounded-[12px] shadow-xl border border-[#425586]/10 hover:shadow-2xl transition duration-300">
-                  <div className="relative">
-                    <div className="w-12 h-12 bg-gradient-to-r from-[#425586] to-[#4A90E2] rounded-full flex items-center justify-center shadow-lg">
-                      <span className="text-white font-semibold">
-                        {userName?.charAt(0).toUpperCase() ?? 'U'}{' '}
-                        {userName?.split(' ')[1]?.charAt(0).toUpperCase() ?? ''}
-                      </span>
-                    </div>
-                    <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-green-500 rounded-full border-2 border-white"></div>
-                  </div>
-                  <div>
-                    <div className="font-semibold text-gray-800 line-clamp-2 max-w-[145px] leading-tight">
-                      {userName?.toUpperCase() ?? 'User'}
-                    </div>
-                    <div className="text-xs text-gray-500 line-clamp-1 max-w-[145px] leading-tight break-words uppercase">
-                      {(typeof role === 'string' ? role : (role as any)?.name) ||
-                        (typeof userRole === 'string' ? userRole : (userRole as any)?.name) ||
-                        'User'}
-                    </div>
-                  </div>
-                </div>
-                {/* {role === 'legacy_creator' && (
-                  <div>
-                    <CurrentPlanBadge planName={userPlan?.name} />
-                  </div>)} */}
               </div>
 
 

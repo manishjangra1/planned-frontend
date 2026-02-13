@@ -276,7 +276,7 @@ export default function LoginSignupLayout({ children }: { children: React.ReactN
     }, []);
 
     return (
-        <div>
+        <div className="w-full self-stretch">
             <Nav className="bg-white shadow-sm" menuColorClass="!text-[#0F1419]" />
 
             {/* Main content wrapper with top padding for fixed nav */}
@@ -328,7 +328,7 @@ export default function LoginSignupLayout({ children }: { children: React.ReactN
                                         </div>
 
                                         {!page.includes('register-and-accept') && (
-                                            <>
+                                            <div>
                                                 {/* Social Login Buttons */}
                                                 <div className="space-y-3">
                                                     <button
@@ -360,7 +360,7 @@ export default function LoginSignupLayout({ children }: { children: React.ReactN
                                                         <span className="px-4 bg-white text-gray-500 font-medium">or continue with email</span>
                                                     </div>
                                                 </div>
-                                            </>
+                                            </div>
                                         )}
 
                                         {/* Form Content */}

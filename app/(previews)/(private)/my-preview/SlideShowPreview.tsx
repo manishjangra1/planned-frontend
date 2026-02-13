@@ -31,10 +31,10 @@ interface SlideshowMetaData {
 }
 
 interface SlideshowData {
-  title: string;
-  description: string;
+  title?: string;
+  description?: string;
   mediaIds: MediaItem[];
-  slideshowMetaData: SlideshowMetaData;
+  slideshowMetaData?: SlideshowMetaData;
 }
 
 interface SimpleSlideshowProps {

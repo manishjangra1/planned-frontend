@@ -1,31 +1,12 @@
 'use client';
-import React, { useState } from 'react';
-import { FileMusic, Play, Pause, Volume2, VolumeX, Trash2 } from 'lucide-react'; // Assuming you're using lucide-react for icons
+import React, { useState, useRef } from 'react';
+import { FileMusic, Play, Pause, Volume2, VolumeX, Trash2 } from 'lucide-react';
 import PlatformBranding from '@/app/components/common/PlatformBranding';
-import { formatDate } from '@/app/utils/helpers';
+import { formatDate, formatFileSize, formatTime } from '@/app/utils/helpers';
 import { getAccessibleImageUrl } from '@/app/utils/imageUtils';
 
-// Utility function to format time
-function formatTime(time: any) {
-  // Handle NaN, Infinity, or undefined by returning '0'
-  if (time == null || isNaN(time) || !isFinite(time)) {
-    return '0:00';
-  }
-  // Convert time (in seconds) to mm:ss format
-  const minutes = Math.floor(time / 60);
-  const seconds = Math.floor(time % 60);
-  return `${minutes}:${seconds.toString().padStart(2, '0')}`;
-}
-
-const formatFileSize = (bytes: any) => {
-  if (bytes === 0) return '0 Bytes';
-  const k = 1024;
-  const sizes = ['Bytes', 'KB', 'MB', 'GB'];
-  const i = Math.floor(Math.log(bytes) / Math.log(k));
-  return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
-};
-
 const AudioPlayer = ({ item, onEdit, onDelete, isPlaying = false, className, isDetail = true, showBranding = false, currentPlayingId, onPlay }: any) => {
+  const audioRef = useRef<HTMLAudioElement>(null);
   const [audioStates, setAudioStates] = useState({
     [item._id]: {
       isPlaying: isPlaying || false,
@@ -48,9 +29,8 @@ const AudioPlayer = ({ item, onEdit, onDelete, isPlaying = false, className, isD
   // Stop playback if another audio starts playing
   React.useEffect(() => {
     if (currentPlayingId && currentPlayingId !== item._id) {
-      const audio: any = document.getElementById(`audio-${item._id}`);
-      if (audio) {
-        audio.pause();
+      if (audioRef.current) {
+        audioRef.current.pause();
         setAudioStates((prev) => ({
           ...prev,
           [item._id]: {
@@ -87,7 +67,7 @@ const AudioPlayer = ({ item, onEdit, onDelete, isPlaying = false, className, isD
                 src={getAccessibleImageUrl(item.downloadUrl) || ''}
                 className="hidden"
                 autoPlay={isPlaying}
-                id={`audio-${item._id}`}
+                ref={audioRef}
                 onTimeUpdate={(e) => {
                   const audio = e.currentTarget;
                   setAudioStates((prev) => ({
@@ -124,17 +104,16 @@ const AudioPlayer = ({ item, onEdit, onDelete, isPlaying = false, className, isD
                 <button
                   onClick={(e) => {
                     e.stopPropagation();
-                    const audio: any = document.getElementById(`audio-${item._id}`);
-                    if (!audio) return;
+                    if (!audioRef.current) return;
 
                     const isPlaying = audioStates[item._id]?.isPlaying;
                     if (isPlaying) {
-                      audio.pause();
+                      audioRef.current.pause();
                     } else {
                       if (onPlay) {
                         onPlay(item._id);
                       }
-                      audio.play();
+                      audioRef.current.play();
                     }
 
                     setAudioStates((prev) => ({
@@ -177,11 +156,10 @@ const AudioPlayer = ({ item, onEdit, onDelete, isPlaying = false, className, isD
                 <button
                   onClick={(e) => {
                     e.stopPropagation();
-                    const audio: any = document.getElementById(`audio-${item._id}`);
-                    if (!audio) return;
+                    if (!audioRef.current) return;
 
                     const isMuted = !audioStates[item._id]?.isMuted;
-                    audio.muted = isMuted;
+                    audioRef.current.muted = isMuted;
 
                     setAudioStates((prev) => ({
                       ...prev,

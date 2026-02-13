@@ -1,11 +1,13 @@
 /**
  * Shared type definitions for the Slideshow feature.
  *
- * These interfaces consolidate the duplicated MediaItem definitions that were
- * previously scattered across page.tsx, CreateSlideshowModal.tsx, SlideViewer.tsx,
- * EditSlideShowModal.tsx, PreviewSlideshowModal.tsx, GalleryDialog.tsx, and
- * MediaRenderer.tsx.
+ * Single source of truth — all slideshow components should import from here
+ * instead of defining local interfaces.
  */
+
+import type { SlideElement, SlideTemplateId } from '@/app/components/slideshow/types/slideshow.types';
+
+export type { SlideElement, SlideTemplateId };
 
 export interface SlideGraphic {
   id: string;
@@ -33,7 +35,9 @@ export interface SlideshowMediaItem {
     rotation: number;
     pan: { x: number; y: number };
   };
-  animation?: 'zoom' | 'rotate' | 'flip' | 'bounce';
+  templateId?: SlideTemplateId;
+  elements?: SlideElement[];
+  animation?: string;
 }
 
 export interface SlideshowMetaData {
@@ -41,6 +45,20 @@ export interface SlideshowMetaData {
   transition: string;
   backgroundMusic: SlideshowMediaItem[];
   textBackgroundColor?: string;
+  media?: Array<{
+    mediaId: string | { _id: string } | { $oid: string };
+    order?: number;
+    duration?: string;
+    transition?: string;
+    text?: string;
+    frameShape?: string;
+    graphics?: SlideGraphic[];
+    imageSettings?: {
+      zoom: number;
+      rotation: number;
+      pan: { x: number; y: number };
+    };
+  }>;
 }
 
 export interface SlideshowData {
@@ -48,4 +66,25 @@ export interface SlideshowData {
   description: string;
   mediaIds: SlideshowMediaItem[];
   slideShowMetaData: SlideshowMetaData;
+}
+
+// Frame types matching booklet
+export type ImageFrameType =
+  | 'none'
+  | 'square'
+  | 'rounded'
+  | 'oval'
+  | 'circle'
+  | 'roundedRectangle'
+  | 'vignette'
+  | 'featheredEdge'
+  | 'cathedral'
+  | 'cross'
+  | 'halo'
+  | 'arched';
+
+export interface TransitionOption {
+  value: string;
+  label: string;
+  icon?: React.ComponentType<{ className?: string }>;
 }

@@ -11,25 +11,13 @@ import {
   Type,
   Film,
   Music,
-  Maximize2,
-  Grid3x3,
   X
 } from 'lucide-react';
 import AudioPlayer from './AudioPlayer';
 import { Tooltip } from '@mui/material';
 import SlideCanvas from './canvas/SlideCanvas';
-import type { SlideElement } from './types/slideshow.types';
-
-// Graphic interface for slideshow
-interface SlideGraphic {
-  id: string;
-  url: string;
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-  rotation?: number;
-}
+import type { SlideGraphic, ImageFrameType, SlideElement } from '@/app/types/slideshow.types';
+import { getFrameStyles } from '@/app/utils/slideshow.utils';
 
 // Graphic Component
 const DraggableGraphic = ({
@@ -237,74 +225,6 @@ interface SlideViewerProps {
   onUpdateElements?: (elements: SlideElement[]) => void;
 }
 
-// Frame types matching booklet
-export type ImageFrameType =
-  | 'none'
-  | 'square'
-  | 'rounded'
-  | 'oval'
-  | 'circle'
-  | 'roundedRectangle'
-  | 'vignette'
-  | 'featheredEdge'
-  | 'cathedral'
-  | 'cross'
-  | 'halo'
-  | 'arched';
-
-// Helper to get frame styles
-const getFrameStyles = (frameShape?: ImageFrameType): React.CSSProperties => {
-  switch (frameShape) {
-    case 'square':
-      return { borderRadius: '0', clipPath: 'none' };
-    case 'rounded':
-      return { borderRadius: '12px', clipPath: 'none' };
-    case 'oval':
-      return { borderRadius: '50%', clipPath: 'none' };
-    case 'circle':
-      return {
-        borderRadius: '50%',
-        clipPath: 'circle(50% at 50% 50%)',
-        WebkitClipPath: 'circle(50% at 50% 50%)'
-      };
-    case 'roundedRectangle':
-      return { borderRadius: '24px', clipPath: 'none' };
-    case 'vignette':
-      return {
-        borderRadius: '8px',
-        maskImage: 'radial-gradient(ellipse 80% 80% at center, black 40%, transparent 100%)',
-        WebkitMaskImage: 'radial-gradient(ellipse 80% 80% at center, black 40%, transparent 100%)',
-      };
-    case 'featheredEdge':
-      return {
-        borderRadius: '16px',
-        maskImage: 'radial-gradient(ellipse 90% 90% at center, black 50%, transparent 100%)',
-        WebkitMaskImage: 'radial-gradient(ellipse 90% 90% at center, black 50%, transparent 100%)',
-        boxShadow: 'inset 0 0 40px rgba(0, 0, 0, 0.1)'
-      };
-    case 'cathedral':
-      return {
-        clipPath: 'polygon(50% 0%, 80% 10%, 95% 30%, 100% 50%, 100% 100%, 0% 100%, 0% 50%, 5% 30%, 20% 10%)',
-        WebkitClipPath: 'polygon(50% 0%, 80% 10%, 95% 30%, 100% 50%, 100% 100%, 0% 100%, 0% 50%, 5% 30%, 20% 10%)',
-      };
-    case 'cross':
-      return {
-        clipPath: 'polygon(40% 0%, 60% 0%, 60% 35%, 100% 35%, 100% 65%, 60% 65%, 60% 100%, 40% 100%, 40% 65%, 0% 65%, 0% 35%, 40% 35%)',
-        WebkitClipPath: 'polygon(40% 0%, 60% 0%, 60% 35%, 100% 35%, 100% 65%, 60% 65%, 60% 100%, 40% 100%, 40% 65%, 0% 65%, 0% 35%, 40% 35%)',
-      };
-    case 'halo':
-      return {
-        borderRadius: '50%',
-        boxShadow: '0 0 30px 10px rgba(255, 255, 255, 0.6), 0 0 60px 20px rgba(255, 223, 186, 0.4), inset 0 0 40px rgba(255, 255, 255, 0.3)',
-        border: '2px solid rgba(255, 255, 255, 0.8)'
-      };
-    case 'arched':
-      return { borderRadius: '50% 50% 8px 8px', clipPath: 'none' };
-    case 'none':
-    default:
-      return { borderRadius: '0', clipPath: 'none' };
-  }
-};
 
 interface ImageWithTextSlideProps {
   imageUrl: string;
@@ -942,15 +862,6 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
                       </button>
                     </Tooltip>
 
-                    {/* <Tooltip title="Reset">
-                      <button
-                        onClick={handleResetZoom}
-                        className="p-2 text-white hover:bg-white/20 rounded-lg transition-colors"
-                        aria-label="Reset view"
-                      >
-                        <Maximize2 className="w-5 h-5" />
-                      </button>
-                    </Tooltip> */}
                   </div>
                 )}
 

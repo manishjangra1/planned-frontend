@@ -10,34 +10,7 @@ import dynamic from 'next/dynamic';
 const AllMediaDialog = dynamic(() => import('../obituary/AllMediaDialog'), { ssr: false });
 import LazyImg from '@/app/components/shared/LazyImg';
 
-interface MediaItem {
-  _id: string;
-  downloadUrl: string;
-  title: string;
-  fileType: 'image' | 'audio' | 'video' | 'text';
-  fileSize?: number;
-  fileName?: string;
-  slideText?: string; // Optional text for image slides
-}
-
-interface SlideshowMetaData {
-  duration: string;
-  transition: string;
-  backgroundMusic: MediaItem[];
-  textBackgroundColor?: string;
-}
-
-interface SlideshowData {
-  title: string;
-  description: string;
-  mediaIds: MediaItem[];
-  slideShowMetaData: SlideshowMetaData;
-}
-
-interface TransitionOption {
-  value: string;
-  label: string;
-}
+import type { SlideshowMediaItem as MediaItem, SlideshowData, SlideshowMetaData, TransitionOption } from '@/app/types/slideshow.types';
 
 interface CreateSlideshowModalProps {
   isOpen: boolean;

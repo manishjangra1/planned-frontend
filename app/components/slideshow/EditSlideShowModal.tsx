@@ -7,15 +7,7 @@ import dynamic from 'next/dynamic';
 const AllMediaDialog = dynamic(() => import('../obituary/AllMediaDialog'), { ssr: false });
 import { toast } from 'sonner'
 
-interface MediaItem {
-    _id: string;
-    downloadUrl: string;
-    title: string;
-    fileType: 'image' | 'audio' | 'video' | 'text';
-    fileName?: string;
-    slideText?: string; // Optional text for image slides
-    templateId?: string;
-}
+import type { SlideshowMediaItem as MediaItem } from '@/app/types/slideshow.types';
 
 interface SortableSlideItemProps {
     slide: MediaItem;

@@ -94,29 +94,7 @@ const SlideTemplatePicker: React.FC<SlideTemplatePickerProps> = ({
         <button
           onClick={onClose}
           aria-label="Close layout picker"
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            width: 28,
-            height: 28,
-            borderRadius: 8,
-            border: 'none',
-            background: 'transparent',
-            cursor: 'pointer',
-            color: '#9B959F',
-            transition: 'background 150ms, color 150ms',
-          }}
-          onMouseEnter={(e) => {
-            (e.currentTarget as HTMLButtonElement).style.background =
-              'rgba(66, 85, 134, 0.08)';
-            (e.currentTarget as HTMLButtonElement).style.color = '#3D3B40';
-          }}
-          onMouseLeave={(e) => {
-            (e.currentTarget as HTMLButtonElement).style.background =
-              'transparent';
-            (e.currentTarget as HTMLButtonElement).style.color = '#9B959F';
-          }}
+          className="flex items-center justify-center w-7 h-7 rounded-lg border-none bg-transparent cursor-pointer text-[#9B959F] transition-all duration-150 hover:bg-[rgba(66,85,134,0.08)] hover:text-[#3D3B40]"
         >
           <X size={16} />
         </button>
@@ -145,41 +123,11 @@ const SlideTemplatePicker: React.FC<SlideTemplatePickerProps> = ({
                 key={template.id}
                 onClick={() => onSelectTemplate(template.id)}
                 aria-pressed={selected}
-                style={{
-                  position: 'relative',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: 6,
-                  padding: 8,
-                  borderRadius: 12,
-                  border: selected
-                    ? '1.5px solid #425586'
-                    : '1.5px solid transparent',
-                  background: selected
-                    ? 'rgba(66, 85, 134, 0.06)'
-                    : 'transparent',
-                  cursor: 'pointer',
-                  textAlign: 'left',
-                  transition: 'background 150ms, border-color 150ms',
-                }}
-                onMouseEnter={(e) => {
-                  if (!selected) {
-                    (e.currentTarget as HTMLButtonElement).style.background =
-                      'rgba(66, 85, 134, 0.06)';
-                    (
-                      e.currentTarget as HTMLButtonElement
-                    ).style.borderColor = 'rgba(66, 85, 134, 0.2)';
-                  }
-                }}
-                onMouseLeave={(e) => {
-                  if (!selected) {
-                    (e.currentTarget as HTMLButtonElement).style.background =
-                      'transparent';
-                    (
-                      e.currentTarget as HTMLButtonElement
-                    ).style.borderColor = 'transparent';
-                  }
-                }}
+                className={`relative flex flex-col gap-1.5 p-2 rounded-xl cursor-pointer text-left transition-all duration-150 ${
+                  selected
+                    ? 'border-[1.5px] border-[#425586] bg-[rgba(66,85,134,0.06)]'
+                    : 'border-[1.5px] border-transparent bg-transparent hover:bg-[rgba(66,85,134,0.06)] hover:border-[rgba(66,85,134,0.2)]'
+                }`}
               >
                 {/* Selected badge */}
                 {selected && (
@@ -252,31 +200,8 @@ const SlideTemplatePicker: React.FC<SlideTemplatePickerProps> = ({
         >
           <button
             onClick={() => onApplyToAll(currentTemplateId)}
-            style={{
-              width: '100%',
-              padding: '10px 0',
-              borderRadius: 10,
-              border: '1.5px solid rgba(66, 85, 134, 0.25)',
-              background: 'rgba(66, 85, 134, 0.06)',
-              color: '#425586',
-              fontSize: 13,
-              fontWeight: 600,
-              cursor: 'pointer',
-              fontFamily: "'Playfair Display', serif",
-              transition: 'background 150ms, border-color 150ms',
-            }}
-            onMouseEnter={(e) => {
-              (e.currentTarget as HTMLButtonElement).style.background =
-                'rgba(66, 85, 134, 0.12)';
-              (e.currentTarget as HTMLButtonElement).style.borderColor =
-                'rgba(66, 85, 134, 0.4)';
-            }}
-            onMouseLeave={(e) => {
-              (e.currentTarget as HTMLButtonElement).style.background =
-                'rgba(66, 85, 134, 0.06)';
-              (e.currentTarget as HTMLButtonElement).style.borderColor =
-                'rgba(66, 85, 134, 0.25)';
-            }}
+            className="w-full py-2.5 rounded-[10px] border-[1.5px] border-[rgba(66,85,134,0.25)] bg-[rgba(66,85,134,0.06)] text-[#425586] text-[13px] font-semibold cursor-pointer transition-all duration-150 hover:bg-[rgba(66,85,134,0.12)] hover:border-[rgba(66,85,134,0.4)]"
+            style={{ fontFamily: "'Playfair Display', serif" }}
           >
             Apply to all slides
           </button>

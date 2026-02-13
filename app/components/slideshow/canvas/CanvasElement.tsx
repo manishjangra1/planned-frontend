@@ -15,21 +15,7 @@ interface CanvasElementProps {
   isPlaying?: boolean;
 }
 
-/**
- * Returns border-radius CSS for the given frame shape name.
- */
-function getFrameStyles(frameShape?: string): React.CSSProperties {
-  switch (frameShape) {
-    case 'rounded':
-      return { borderRadius: '12px' };
-    case 'circle':
-      return { borderRadius: '50%' };
-    case 'oval':
-      return { borderRadius: '50% / 40%' };
-    default:
-      return {};
-  }
-}
+import { getFrameStyles } from '@/app/utils/slideshow.utils';
 
 const RESIZE_HANDLES = ['nw', 'ne', 'sw', 'se'] as const;
 type ResizeHandle = (typeof RESIZE_HANDLES)[number];

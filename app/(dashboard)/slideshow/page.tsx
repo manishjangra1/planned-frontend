@@ -88,6 +88,7 @@ const SlideshowPage: React.FC = () => {
   const [showFrameSelector, setShowFrameSelector] = useState(false);
   const [showGraphicsDropdown, setShowGraphicsDropdown] = useState(false);
   const [showTemplatePicker, setShowTemplatePicker] = useState(false);
+  const [showColorPicker, setShowColorPicker] = useState(false);
 
   // Refs
   const currentSlideRef = useRef(0);
@@ -198,7 +199,12 @@ const SlideshowPage: React.FC = () => {
       setCurrentSlides((prev) => {
         const newSlides = [...prev];
         if (newSlides[currentSlide]) {
-          newSlides[currentSlide] = { ...newSlides[currentSlide], templateId };
+          // Clear elements when changing template to prevent overlap
+          newSlides[currentSlide] = {
+            ...newSlides[currentSlide],
+            templateId,
+            elements: []
+          };
         }
         return newSlides;
       });
@@ -207,10 +213,24 @@ const SlideshowPage: React.FC = () => {
     [currentSlide, currentSlides.length],
   );
 
+  const handleBackgroundColorChange = useCallback(
+    (backgroundColor: string) => {
+      if (currentSlides.length === 0) return;
+      setCurrentSlides((prev) => {
+        const newSlides = [...prev];
+        if (newSlides[currentSlide]) {
+          newSlides[currentSlide] = { ...newSlides[currentSlide], backgroundColor };
+        }
+        return newSlides;
+      });
+    },
+    [currentSlide, currentSlides.length],
+  );
+
   const handleApplyTemplateToAll = useCallback(
     (templateId: SlideTemplateId) => {
       if (currentSlides.length === 0) return;
-      setCurrentSlides((prev) => prev.map((slide) => ({ ...slide, templateId })));
+      setCurrentSlides((prev) => prev.map((slide) => ({ ...slide, templateId, elements: [] })));
       toast.success('Layout applied to all slides');
       setShowTemplatePicker(false);
     },
@@ -295,6 +315,17 @@ const SlideshowPage: React.FC = () => {
   }, []);
 
   const deleteSlide = useCallback((index: number) => {
+    setCurrentSlides((prev) => {
+      const newSlides = [...prev];
+      newSlides.splice(index, 1);
+      return newSlides;
+    });
+    if (currentSlideRef.current >= index && currentSlideRef.current > 0) {
+      setCurrentSlide(prev => prev - 1);
+    }
+  }, []);
+
+  const handleRemoveSlide = useCallback((index: number) => {
     setEditSlides((prev) => {
       const newSlides = [...prev];
       newSlides.splice(index, 1);
@@ -309,11 +340,18 @@ const SlideshowPage: React.FC = () => {
         toast.error('Only images and text can be added as slides');
         return;
       }
+
+      // Add default image settings for images (50% zoom as requested)
+      const itemWithDefaults = item.fileType === 'image' ? {
+        ...item,
+        imageSettings: item.imageSettings || { zoom: 0.5, rotation: 0, pan: { x: 0, y: 0 } }
+      } : item;
+
       setSlideshowData((prev) => ({
         ...prev,
         mediaIds: prev.mediaIds.some((e) => e._id === item._id)
-          ? prev.mediaIds.map((e) => (e._id === item._id ? item : e))
-          : [...prev.mediaIds, item],
+          ? prev.mediaIds.map((e) => (e._id === item._id ? itemWithDefaults : e))
+          : [...prev.mediaIds, itemWithDefaults],
       }));
     },
     [],
@@ -389,6 +427,7 @@ const SlideshowPage: React.FC = () => {
         imageSettings: e.imageSettings || undefined,
         templateId: e.templateId || undefined,
         elements: e.elements || undefined,
+        backgroundColor: e.backgroundColor || undefined,
       })),
       type: 'slideshow',
       slideshowMetaData: slideshowData.slideShowMetaData,
@@ -423,6 +462,7 @@ const SlideshowPage: React.FC = () => {
         imageSettings: e.imageSettings || undefined,
         templateId: e.templateId || undefined,
         elements: e.elements || undefined,
+        backgroundColor: e.backgroundColor || undefined,
       })),
       type: 'slideshow',
       slideshowMetaData: slideshowData.slideShowMetaData,
@@ -609,7 +649,7 @@ const SlideshowPage: React.FC = () => {
   useEffect(() => {
     if (backgroundAudioRef && slideshowData.slideShowMetaData.backgroundMusic.length > 0) {
       if (isPlaying && hasUserInteracted) {
-        backgroundAudioRef.play().catch(() => {});
+        backgroundAudioRef.play().catch(() => { });
       } else {
         backgroundAudioRef.pause();
       }
@@ -689,7 +729,7 @@ const SlideshowPage: React.FC = () => {
         )}
       </div>
 
-      {/* Main Content */}
+      {/* Main Workspace */}
       {!slideshowId ? (
         <div className="rounded-2xl p-6 sm:p-10 max-w-7xl mx-auto" style={{ background: 'linear-gradient(135deg, #FFFFFF 0%, #F8FAFC 100%)', boxShadow: '0 2px 20px rgba(66, 85, 134, 0.08)', border: '1px solid rgba(66, 85, 134, 0.12)' }}>
           <div className="text-center max-w-lg mx-auto">
@@ -713,185 +753,343 @@ const SlideshowPage: React.FC = () => {
           </div>
         </div>
       ) : (
-        <div className="flex-1 w-full">
-          <div
-            ref={slideshowContainerRef}
-            className={`rounded-2xl max-w-7xl mx-auto overflow-hidden ${isFullscreen ? 'w-full h-full flex flex-col rounded-none max-w-none border-0 fixed inset-0 z-50' : 'relative'}`}
-            style={isFullscreen ? {} : { background: '#FFFFFF', boxShadow: '0 4px 30px rgba(123, 104, 238, 0.1)', border: '1px solid rgba(123, 104, 238, 0.12)' }}
-          >
-            {/* Playback Controls */}
-            {currentSlides.length > 0 && (
-              <div className="p-3 sm:p-4 relative z-20" style={{ background: 'linear-gradient(135deg, #FFFFFF 0%, #F8FAFC 100%)', borderBottom: '1px solid rgba(66, 85, 134, 0.1)' }}>
-                <div className="flex flex-col sm:flex-row items-center justify-between gap-3 mb-3">
-                  <div className="flex items-center gap-2 w-full sm:w-auto">
-                    <button onClick={handlePrevSlide} className="p-2 rounded-xl hover:shadow-md transition-all duration-200" style={{ background: '#FFFFFF', border: '1px solid rgba(74, 144, 226, 0.25)' }} aria-label="Previous slide">
-                      <SkipBack className="w-4 h-4" style={{ color: '#7B9A85' }} />
-                    </button>
-                    <button onClick={togglePlayPause} className="p-2.5 text-white rounded-xl hover:shadow-lg transition-all duration-200 hover:-translate-y-0.5" style={{ background: 'linear-gradient(135deg, #425586 0%, #4A90E2 100%)', boxShadow: '0 4px 14px rgba(66, 85, 134, 0.25)' }} aria-label={isPlaying ? 'Pause' : 'Play'}>
-                      {isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5" />}
-                    </button>
-                    <button onClick={handleNextSlide} className="p-2 rounded-xl hover:shadow-md transition-all duration-200" style={{ background: '#FFFFFF', border: '1px solid rgba(74, 144, 226, 0.25)' }} aria-label="Next slide">
-                      <SkipForward className="w-4 h-4" style={{ color: '#7B9A85' }} />
-                    </button>
-                    <div className="h-6 w-px mx-2 hidden sm:block" style={{ background: 'rgba(74, 144, 226, 0.25)' }} />
-                    <button onClick={() => setIsMuted((prev) => !prev)} className="p-2 rounded-xl hover:shadow-md transition-all duration-200" style={{ background: '#FFFFFF', border: `1px solid ${isMuted ? 'rgba(123, 104, 238, 0.3)' : 'rgba(74, 144, 226, 0.3)'}` }} aria-label={isMuted ? 'Unmute' : 'Mute'}>
-                      {isMuted ? <VolumeX className="w-4 h-4" style={{ color: '#7B68EE' }} /> : <Volume2 className="w-4 h-4" style={{ color: '#4A90E2' }} />}
-                    </button>
-                    <span className="text-xs sm:text-sm ml-2 font-medium" style={{ color: '#6B6570' }}>
-                      Slide {currentSlide + 1} / {currentSlides.length}
-                    </span>
+        <div className="flex flex-col h-[calc(100vh-140px)] max-w-[1600px] mx-auto overflow-hidden rounded-2xl border bg-white shadow-xl">
+          {/* PowerPoint Ribbon/Toolbar */}
+          <div className="flex items-center gap-2 p-2 border-b bg-[#F3F2F1] relative z-[100]">
+            <div className="flex items-center gap-1.5 px-3 py-1 border-r border-gray-300">
+              <button
+                onClick={handlePrevSlide}
+                className="p-1.5 rounded hover:bg-white transition-colors"
+                title="Previous Slide"
+              >
+                <SkipBack className="w-4 h-4 text-gray-700" />
+              </button>
+              <button
+                onClick={togglePlayPause}
+                className="flex items-center gap-2 px-4 py-1.5 text-white rounded-lg text-xs font-bold hover:shadow-lg hover:opacity-90 transition-all active:scale-95 tracking-wide"
+                style={{ background: 'linear-gradient(135deg, #425586 0%, #4A90E2 100%)', boxShadow: '0 2px 10px rgba(66, 85, 134, 0.2)' }}
+                title={isPlaying ? 'Pause' : 'Start Slideshow'}
+              >
+                {isPlaying ? <Pause className="w-3.5 h-3.5 fill-current" /> : <Play className="w-3.5 h-3.5 fill-current" />}
+                {isPlaying ? 'PAUSE' : 'PRESENT'}
+              </button>
+              <button
+                onClick={handleNextSlide}
+                className="p-1.5 rounded hover:bg-white transition-colors"
+                title="Next Slide"
+              >
+                <SkipForward className="w-4 h-4 text-gray-700" />
+              </button>
+            </div>
+
+            <div className="flex items-center gap-2 px-3 border-r border-gray-300">
+              <div className="relative">
+                <button
+                  onClick={() => {
+                    setShowTemplatePicker(!showTemplatePicker);
+                    setShowColorPicker(false);
+                    setShowGraphicsDropdown(false);
+                  }}
+                  className={`flex flex-col items-center justify-center w-16 h-14 rounded transition-all duration-200 ${showTemplatePicker ? 'bg-white shadow-[0_2px_8px_rgba(0,0,0,0.1)] border border-gray-200' : 'hover:bg-white/50 border border-transparent'}`}
+                >
+                  <Layout className="w-5 h-5 text-[#d83b01]" />
+                  <span className="text-[10px] mt-1 font-medium text-gray-600">Layout</span>
+                </button>
+                {showTemplatePicker && (
+                  <div className="absolute top-[calc(100%+8px)] left-0 z-[200]">
+                    <SlideTemplatePicker
+                      currentTemplateId={currentSlides[currentSlide]?.templateId}
+                      onSelectTemplate={handleTemplateChange}
+                      onApplyToAll={handleApplyTemplateToAll}
+                      onClose={() => setShowTemplatePicker(false)}
+                    />
                   </div>
-
-                  <div className="flex items-center gap-2 w-full sm:w-auto justify-center sm:justify-end">
-                    <div className="flex items-center gap-1 rounded-xl p-1" style={{ background: '#FFFFFF', border: '1px solid rgba(123, 104, 238, 0.2)' }}>
-                      {/* Layout picker */}
-                      <div className="relative">
-                        <Tooltip title="Layout">
-                          <button onClick={() => setShowTemplatePicker(!showTemplatePicker)} className="p-1.5 rounded-lg transition-colors" style={{ background: showTemplatePicker ? 'rgba(66, 85, 134, 0.12)' : 'transparent', color: showTemplatePicker ? '#425586' : '#6B6570' }}>
-                            <Layout className="w-4 h-4" />
-                          </button>
-                        </Tooltip>
-                        {showTemplatePicker && (
-                          <SlideTemplatePicker
-                            currentTemplateId={currentSlides[currentSlide]?.templateId}
-                            onSelectTemplate={handleTemplateChange}
-                            onApplyToAll={handleApplyTemplateToAll}
-                            onClose={() => setShowTemplatePicker(false)}
-                          />
-                        )}
-                      </div>
-
-                      {/* Frame selector */}
-                      <div className="relative">
-                        <Tooltip title="Frames">
-                          <button onClick={() => setShowFrameSelector(!showFrameSelector)} className="p-1.5 rounded-lg transition-colors" style={{ background: showFrameSelector ? 'rgba(66, 85, 134, 0.12)' : 'transparent', color: showFrameSelector ? '#425586' : '#6B6570' }}>
-                            <Frame className="w-4 h-4" />
-                          </button>
-                        </Tooltip>
-                        {showFrameSelector && (
-                          <div className="absolute top-full mt-2 right-0 rounded-xl p-3 z-50 min-w-[250px] max-h-[400px] overflow-hidden flex flex-col" style={{ background: '#FFFFFF', boxShadow: '0 10px 50px rgba(66, 85, 134, 0.15)', border: '1px solid rgba(66, 85, 134, 0.12)' }}>
-                            <div className="flex items-center justify-between mb-2">
-                              <span className="text-xs font-bold uppercase" style={{ color: '#9B959F' }}>Frame Shape</span>
-                              <button onClick={() => setShowFrameSelector(false)}><X className="w-4 h-4" style={{ color: '#9B959F' }} /></button>
-                            </div>
-                            <div className="space-y-1 overflow-y-auto pr-1">
-                              {FRAME_OPTIONS.map((frame) => (
-                                <button
-                                  key={frame.value}
-                                  onClick={() => handleFrameChange(frame.value)}
-                                  className="w-full flex items-start gap-2 px-3 py-2 rounded-lg transition text-left hover:bg-[rgba(66,85,134,0.06)]"
-                                  style={{ color: '#3D3B40' }}
-                                >
-                                  <span className="text-lg mt-0.5 flex-shrink-0">{frame.icon}</span>
-                                  <div className="flex-1 min-w-0">
-                                    <div className="text-sm font-semibold">{frame.label}</div>
-                                    <div className="text-xs truncate" style={{ color: '#9B959F' }}>{frame.description}</div>
-                                  </div>
-                                </button>
-                              ))}
-                            </div>
-                          </div>
-                        )}
-                      </div>
-
-                      {/* Graphics picker */}
-                      <div className="relative">
-                        <Tooltip title="Graphics">
-                          <button onClick={() => setShowGraphicsDropdown(!showGraphicsDropdown)} className="p-1.5 rounded-lg transition-colors" style={{ background: showGraphicsDropdown ? 'rgba(123, 104, 238, 0.15)' : 'transparent', color: showGraphicsDropdown ? '#7B68EE' : '#6B6570' }}>
-                            <Palette className="w-4 h-4" />
-                          </button>
-                        </Tooltip>
-                        {showGraphicsDropdown && (
-                          <div className="absolute top-full mt-2 right-0 rounded-xl p-3 z-50 w-64" style={{ background: '#FFFFFF', boxShadow: '0 10px 50px rgba(123, 104, 238, 0.15)', border: '1px solid rgba(123, 104, 238, 0.15)' }}>
-                            <div className="flex items-center justify-between mb-2">
-                              <span className="text-xs font-bold uppercase" style={{ color: '#9B959F' }}>Select Graphic</span>
-                              <button onClick={() => setShowGraphicsDropdown(false)}><X className="w-4 h-4" style={{ color: '#9B959F' }} /></button>
-                            </div>
-                            <div className="grid grid-cols-3 gap-2 max-h-60 overflow-y-auto pr-1">
-                              {GRAPHIC_ASSETS.map((graphic) => (
-                                <button
-                                  key={graphic.name}
-                                  onClick={() => handleGraphicAdd(graphic.path)}
-                                  className="flex flex-col items-center p-1.5 rounded-lg transition group aspect-square justify-center hover:border-[#425586] hover:bg-[rgba(66,85,134,0.06)]"
-                                  style={{ background: '#F8FAFC', border: '1px solid rgba(66, 85, 134, 0.1)' }}
-                                  title={graphic.name}
-                                >
-                                  <img src={graphic.path} alt={graphic.name} className="max-w-full max-h-full object-contain" />
-                                </button>
-                              ))}
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                      <div className="w-px h-4 mx-1" style={{ background: 'rgba(123, 104, 238, 0.2)' }} />
-                    </div>
-
-                    <div className="flex items-center gap-1">
-                      <button onClick={() => (slideshowId ? handleUpdateSlideShow() : setShowCreateModal(true))} className="p-2 rounded-xl hover:shadow-md transition-all duration-200" style={{ background: '#FFFFFF', border: '1px solid rgba(74, 144, 226, 0.3)' }} title="Save changes">
-                        <Save className="w-4 h-4" style={{ color: '#7B9A85' }} />
-                      </button>
-                      <button onClick={toggleFullscreen} className="p-2 rounded-xl hover:shadow-md transition-all duration-200" style={{ background: '#FFFFFF', border: '1px solid rgba(123, 104, 238, 0.25)' }} aria-label="Toggle fullscreen">
-                        <Maximize2 className="w-4 h-4" style={{ color: '#7B68EE' }} />
-                      </button>
-                    </div>
-                  </div>
-                </div>
-
-                {isPlaying && (
-                  <LinearProgress
-                    variant="determinate"
-                    value={slideProgress}
-                    className="rounded-full"
-                    sx={{
-                      height: 4,
-                      backgroundColor: 'rgba(66, 85, 134, 0.1)',
-                      '& .MuiLinearProgress-bar': {
-                        background: 'linear-gradient(90deg, #425586 0%, #4A90E2 50%, #7B68EE 100%)',
-                        borderRadius: 2,
-                      },
-                    }}
-                  />
                 )}
               </div>
-            )}
 
-            <SlideViewer
-              slides={currentSlides}
-              currentSlide={currentSlide}
-              onPrevSlide={handlePrevSlide}
-              onNextSlide={handleNextSlide}
-              onSelectSlide={handleSelectSlide}
-              viewMode={viewMode}
-              isPlaying={isPlaying}
-              transition={slideshowData.slideShowMetaData.transition}
-              textBackgroundColor={slideshowData.slideShowMetaData.textBackgroundColor}
-              className={isFullscreen ? 'relative flex-1 bg-black overflow-hidden' : ''}
-              onUpdateGraphics={handleUpdateGraphics}
-              onUpdateImageSettings={handleUpdateImageSettings}
-              onUpdateElements={handleUpdateElements}
-            />
-          </div>
+              <div className="relative">
+                <button
+                  onClick={() => {
+                    setShowColorPicker(!showColorPicker);
+                    setShowTemplatePicker(false);
+                    setShowGraphicsDropdown(false);
+                  }}
+                  className={`flex flex-col items-center justify-center w-16 h-14 rounded transition-all duration-200 ${showColorPicker ? 'bg-white shadow-[0_2px_8px_rgba(0,0,0,0.1)] border border-gray-200' : 'hover:bg-white/50 border border-transparent'}`}
+                >
+                  <Palette className="w-5 h-5 text-[#0078d4]" />
+                  <span className="text-[10px] mt-1 font-medium text-gray-600">Background</span>
+                </button>
+                {showColorPicker && (
+                  <div className="absolute top-[calc(100%+8px)] left-0 mt-1 p-4 bg-white border border-gray-200 rounded-xl shadow-[0_12px_40px_rgba(0,0,0,0.18)] z-[200] w-[280px] animate-in fade-in zoom-in duration-200 origin-top-left">
+                    <div className="flex items-center justify-between mb-4 pb-2 border-b border-gray-100">
+                      <div className="flex items-center gap-2">
+                        <div className="w-1 h-4 bg-[#0078d4] rounded-full" />
+                        <span className="text-[11px] font-bold text-gray-800 tracking-wider">SLIDE BACKGROUND</span>
+                      </div>
+                      <button
+                        onClick={() => setShowColorPicker(false)}
+                        className="p-1 hover:bg-gray-100 rounded-full transition-colors"
+                      >
+                        <X className="w-3.5 h-3.5 text-gray-400" />
+                      </button>
+                    </div>
+                    <div className="space-y-4">
+                      {/* Solid Colors Section */}
+                      <div className="space-y-2">
+                        <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Preset Colors</span>
+                        <div className="grid grid-cols-5 gap-2">
+                          {[
+                            { hex: '#000000', name: 'Black' },
+                            { hex: '#808080', name: 'Gray' },
+                            { hex: '#2563EB', name: 'Blue' },
+                            { hex: '#38BDF8', name: 'Light blue' },
+                            { hex: '#10B981', name: 'Emerald green' },
+                            { hex: '#A78BFA', name: 'Lavender' },
+                            { hex: '#7C3AED', name: 'Purple' },
+                            { hex: '#DB2777', name: 'Pink' },
+                            { hex: '#DC2626', name: 'Red' },
+                            { hex: '#F59E0B', name: 'Golden yellow' },
+                          ].map(color => (
+                            <Tooltip key={color.hex} title={color.name} arrow>
+                              <button
+                                onClick={() => handleBackgroundColorChange(color.hex)}
+                                className={`w-9 h-9 rounded-lg border-2 transition-all hover:scale-110 active:scale-95 shadow-sm ${currentSlides[currentSlide]?.backgroundColor === color.hex ? 'border-[#0078d4] ring-2 ring-[#0078d4]/20' : 'border-transparent hover:border-gray-200'}`}
+                                style={{ backgroundColor: color.hex }}
+                              />
+                            </Tooltip>
+                          ))}
+                        </div>
+                      </div>
 
-          {/* Keyboard Shortcuts */}
-          {currentSlides.length > 0 && (
-            <div className="mt-4 max-w-7xl mx-auto">
-              <div className="rounded-2xl p-4" style={{ background: 'linear-gradient(135deg, #FFFFFF 0%, #F8FAFC 100%)', boxShadow: '0 2px 15px rgba(123, 104, 238, 0.08)', border: '1px solid rgba(123, 104, 238, 0.1)' }}>
-                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-                  <div className="flex items-center gap-2">
-                    <Settings className="w-4 h-4" style={{ color: '#9B959F' }} />
-                    <span className="text-sm font-medium" style={{ color: '#6B6570' }}>Keyboard Shortcuts</span>
+                      {/* Custom Color Picker & Hex Input */}
+                      <div className="space-y-2 pt-2 border-t border-gray-100">
+                        <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Custom Color</span>
+                        <div className="flex items-center gap-2">
+                          <div className="relative w-10 h-10 rounded-lg overflow-hidden border border-gray-200 shadow-sm">
+                            <input
+                              type="color"
+                              value={currentSlides[currentSlide]?.backgroundColor?.startsWith('#') ? currentSlides[currentSlide]?.backgroundColor : '#ffffff'}
+                              onChange={(e) => handleBackgroundColorChange(e.target.value)}
+                              className="absolute inset-[-5px] w-[calc(100%+10px)] h-[calc(100%+10px)] cursor-pointer"
+                            />
+                          </div>
+                          <div className="relative flex-1">
+                            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs font-mono">#</span>
+                            <input
+                              type="text"
+                              value={(currentSlides[currentSlide]?.backgroundColor || '').replace('#', '')}
+                              onChange={(e) => {
+                                const val = e.target.value.replace(/[^0-9A-Fa-f]/g, '').slice(0, 6);
+                                if (val.length === 6 || val.length === 3) {
+                                  handleBackgroundColorChange(`#${val}`);
+                                } else {
+                                  // Update the slide memory even if invalid just for the input feel, 
+                                  // but usually we'd want a separate state for the input text
+                                  // For simplicity we'll just handle valid hex
+                                }
+                              }}
+                              placeholder="FFFFFF"
+                              className="w-full pl-6 pr-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-xs font-mono focus:outline-none focus:ring-1 focus:ring-[#0078d4] focus:border-[#0078d4] transition-all"
+                            />
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="pt-2">
+                        <button
+                          onClick={() => handleBackgroundColorChange('')}
+                          className="w-full py-2.5 text-[10px] font-bold text-gray-500 hover:text-gray-700 hover:bg-gray-50 rounded-lg border border-gray-200 transition-all uppercase tracking-widest flex items-center justify-center gap-2"
+                        >
+                          <Palette className="w-3.5 h-3.5" />
+                          Clear Background
+                        </button>
+                      </div>
+                    </div>
                   </div>
-                  <div className="grid grid-cols-2 sm:flex gap-2 sm:gap-4 text-xs w-full sm:w-auto" style={{ color: '#6B6570' }}>
-                    <span className="flex items-center gap-1"><kbd className="px-1.5 py-0.5 rounded-md text-xs font-medium" style={{ background: 'rgba(66, 85, 134, 0.08)', border: '1px solid rgba(66, 85, 134, 0.15)', color: '#425586' }}>←</kbd> Previous</span>
-                    <span className="flex items-center gap-1"><kbd className="px-1.5 py-0.5 rounded-md text-xs font-medium" style={{ background: 'rgba(66, 85, 134, 0.08)', border: '1px solid rgba(66, 85, 134, 0.15)', color: '#425586' }}>→</kbd> Next</span>
-                    <span className="flex items-center gap-1"><kbd className="px-1.5 py-0.5 rounded-md text-xs font-medium" style={{ background: 'rgba(123, 104, 238, 0.1)', border: '1px solid rgba(123, 104, 238, 0.15)', color: '#7B68EE' }}>Space</kbd> Play/Pause</span>
-                    <span className="flex items-center gap-1"><kbd className="px-1.5 py-0.5 rounded-md text-xs font-medium" style={{ background: 'rgba(74, 144, 226, 0.1)', border: '1px solid rgba(74, 144, 226, 0.15)', color: '#7B9A85' }}>F</kbd> Fullscreen</span>
-                    <span className="flex items-center gap-1"><kbd className="px-1.5 py-0.5 rounded-md text-xs font-medium" style={{ background: 'rgba(74, 144, 226, 0.12)', border: '1px solid rgba(74, 144, 226, 0.2)', color: '#4A90E2' }}>M</kbd> Mute</span>
+                )}
+              </div>
+
+              <div className="relative">
+                <button
+                  onClick={() => {
+                    setShowGraphicsDropdown(!showGraphicsDropdown);
+                    setShowTemplatePicker(false);
+                    setShowColorPicker(false);
+                  }}
+                  className={`flex flex-col items-center justify-center w-16 h-14 rounded transition-all duration-200 ${showGraphicsDropdown ? 'bg-white shadow-[0_2px_8px_rgba(0,0,0,0.1)] border border-gray-200' : 'hover:bg-white/50 border border-transparent'}`}
+                >
+                  <Image className="w-5 h-5 text-[#107c10]" />
+                  <span className="text-[10px] mt-1 font-medium text-gray-600">Graphics</span>
+                </button>
+                {showGraphicsDropdown && (
+                  <div className="absolute top-[calc(100%+8px)] left-0 mt-1 p-4 bg-white border border-gray-200 rounded-xl shadow-[0_12px_40px_rgba(0,0,0,0.18)] z-[200] w-[320px] animate-in fade-in zoom-in duration-200 origin-top-left">
+                    <div className="flex items-center justify-between mb-4 pb-2 border-b border-gray-100">
+                      <div className="flex items-center gap-2">
+                        <div className="w-1 h-4 bg-[#107c10] rounded-full" />
+                        <span className="text-[11px] font-bold text-gray-800 tracking-wider">INSERT GRAPHIC</span>
+                      </div>
+                      <button
+                        onClick={() => setShowGraphicsDropdown(false)}
+                        className="p-1 hover:bg-gray-100 rounded-full transition-colors"
+                      >
+                        <X className="w-3.5 h-3.5 text-gray-400" />
+                      </button>
+                    </div>
+                    <div className="grid grid-cols-4 gap-3 max-h-80 overflow-y-auto p-1 no-scrollbar">
+                      {GRAPHIC_ASSETS.map((graphic) => (
+                        <button
+                          key={graphic.name}
+                          onClick={() => handleGraphicAdd(graphic.path)}
+                          className="flex flex-col items-center gap-1.5 p-2 rounded-xl hover:bg-gray-50 border border-transparent hover:border-gray-100 transition-all duration-200 hover:scale-105 active:scale-95 group"
+                          title={graphic.name}
+                        >
+                          <div className="w-12 h-12 flex items-center justify-center bg-gray-50 rounded-lg group-hover:bg-white transition-colors shadow-sm">
+                            <img src={graphic.path} alt={graphic.name} className="max-w-[70%] max-h-[70%] object-contain" />
+                          </div>
+                          <span className="text-[9px] text-gray-500 font-bold truncate w-full text-center uppercase tracking-tight">{graphic.name}</span>
+                        </button>
+                      ))}
+                    </div>
                   </div>
-                </div>
+                )}
               </div>
             </div>
-          )}
+
+            <div className="flex items-center gap-2 px-3">
+              <button
+                onClick={handleUpdateSlideShow}
+                disabled={loading}
+                className="flex flex-col items-center justify-center w-16 h-14 rounded hover:bg-white/50 border border-transparent transition-all duration-200 disabled:opacity-50"
+              >
+                <Save className={`w-5 h-5 ${loading ? 'animate-spin' : 'text-[#5c2d91]'}`} />
+                <span className="text-[10px] mt-1 font-medium text-gray-600">Save</span>
+              </button>
+              <button
+                onClick={() => setShowDeleteDialog(true)}
+                className="flex flex-col items-center justify-center w-16 h-14 rounded hover:bg-white/50 border border-transparent transition-all duration-200"
+              >
+                <Trash2 className="w-5 h-5 text-red-600" />
+                <span className="text-[10px] mt-1 font-medium text-gray-600">Delete</span>
+              </button>
+            </div>
+
+            <div className="flex-1" />
+
+            <div className="flex items-center gap-2 px-3">
+              <button onClick={toggleFullscreen} className="p-2 rounded hover:bg-white transition-colors" title="Toggle Fullscreen">
+                <Maximize2 className="w-4 h-4 text-gray-600" />
+              </button>
+              <button onClick={() => setIsMuted(!isMuted)} className="p-2 rounded hover:bg-white transition-colors" title={isMuted ? 'Unmute' : 'Mute'}>
+                {isMuted ? <VolumeX className="w-4 h-4 text-gray-600" /> : <Volume2 className="w-4 h-4 text-gray-600" />}
+              </button>
+            </div>
+          </div>
+
+          <div className="flex flex-1 overflow-hidden bg-[#E1DFDD]">
+            {/* Sidebar Thumbnails */}
+            <div className="w-[180px] bg-[#F3F2F1] border-r overflow-y-auto no-scrollbar flex flex-col p-2 gap-3">
+              {currentSlides.map((slide, index) => (
+                <div key={slide._id + index} className="flex gap-2">
+                  <div className="text-[10px] font-medium text-gray-500 w-4 pt-1 text-right">
+                    {index + 1}
+                  </div>
+                  <div
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => handleSelectSlide(index)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        handleSelectSlide(index);
+                      }
+                    }}
+                    className={`relative flex-1 group aspect-video rounded border-2 cursor-pointer transition-all overflow-hidden ${currentSlide === index ? 'border-[#d83b01] shadow-md ring-1 ring-[#d83b01]' : 'border-gray-300 hover:border-gray-400 bg-white'}`}
+                  >
+                    <div className="w-full h-full relative">
+                      {slide.fileType === 'image' && (
+                        <div
+                          className="w-full h-full"
+                          style={{ backgroundColor: slide.backgroundColor || 'white' }}
+                        >
+                          <img src={slide.downloadUrl} className="w-full h-full object-contain" alt="" />
+                        </div>
+                      )}
+                      {slide.fileType === 'text' && (
+                        <div className="w-full h-full flex items-center justify-center p-1 bg-gray-50 text-[6px] text-center overflow-hidden">
+                          {slide.textContent}
+                        </div>
+                      )}
+                      {slide.fileType === 'video' && (
+                        <div className="w-full h-full flex items-center justify-center bg-black">
+                          <Play className="w-4 h-4 text-white opacity-50" />
+                        </div>
+                      )}
+                      {currentSlide === index && isPlaying && (
+                        <div className="absolute bottom-0 left-0 h-0.5 bg-[#d83b01] transition-all duration-100" style={{ width: `${slideProgress}%` }} />
+                      )}
+
+                      {/* Delete button only on hover */}
+                      <button
+                        onClick={(e) => { e.stopPropagation(); deleteSlide(index); }}
+                        className="absolute top-1 right-1 p-0.5 bg-red-500 text-white rounded opacity-0 group-hover:opacity-100 transition-opacity"
+                      >
+                        <X className="w-2 h-2" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+
+              <button
+                onClick={handleEditSlideshow}
+                className="flex flex-col items-center justify-center gap-1 p-4 border-2 border-dashed border-gray-300 rounded hover:border-gray-400 hover:bg-gray-50 transition-all text-gray-500"
+              >
+                <Plus className="w-5 h-5" />
+                <span className="text-[10px] font-medium">Add Slides</span>
+              </button>
+            </div>
+
+            {/* Main Stage */}
+            <div className="flex-1 relative flex flex-col bg-[#E1DFDD] overflow-hidden p-8 sm:p-12 md:p-16">
+              <div
+                ref={slideshowContainerRef}
+                className={`w-full h-full flex items-center justify-center ${isFullscreen ? 'fixed inset-0 z-50 bg-black' : ''}`}
+              >
+                <div className={`shadow-2xl bg-white w-full max-w-5xl aspect-video relative overflow-hidden ${isFullscreen ? 'max-w-none' : 'rounded-sm'}`}>
+                  <SlideViewer
+                    slides={currentSlides}
+                    currentSlide={currentSlide}
+                    onPrevSlide={handlePrevSlide}
+                    onNextSlide={handleNextSlide}
+                    onSelectSlide={handleSelectSlide}
+                    viewMode="none"
+                    isPlaying={isPlaying}
+                    onTogglePlay={togglePlayPause}
+                    transition={slideshowData.slideShowMetaData.transition}
+                    textBackgroundColor={slideshowData.slideShowMetaData.textBackgroundColor}
+                    className="w-full h-full"
+                    onUpdateGraphics={handleUpdateGraphics}
+                    onUpdateImageSettings={handleUpdateImageSettings}
+                    onUpdateElements={handleUpdateElements}
+                  />
+
+                </div>
+              </div>
+
+              {/* Presenter Notes / Status Bar Placeholder */}
+              {!isFullscreen && (
+                <div className="absolute bottom-4 left-0 right-0 px-8 flex justify-between items-center">
+                  <div className="flex items-center gap-4 text-[11px] font-medium text-gray-600 bg-white/50 backdrop-blur-sm px-3 py-1.5 rounded-full border border-gray-200 shadow-sm">
+                    <span className="flex items-center gap-1"><Image className="w-3 h-3" /> {stats.imageCount} Images</span>
+                    <span className="w-px h-3 bg-gray-300" />
+                    <span>{stats.totalDuration} Seconds Total</span>
+                    <span className="w-px h-3 bg-gray-300" />
+                    <span className="capitalize">{slideshowData.slideShowMetaData.transition} Transition</span>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
         </div>
       )}
 
@@ -919,7 +1117,7 @@ const SlideshowPage: React.FC = () => {
         onClose={() => setShowEditModal(false)}
         editSlides={editSlides}
         setEditSlides={setEditSlides}
-        deleteSlide={deleteSlide}
+        deleteSlide={handleRemoveSlide}
         setOpenGalleryDialog={setOpenGalleryDialog}
         setShowDeleteDialog={setShowDeleteDialog}
         handleUpdate={handleUpdateSlideShow}

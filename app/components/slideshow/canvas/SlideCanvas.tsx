@@ -16,6 +16,7 @@ interface SlideCanvasProps {
   slideImageUrl?: string;
   slideText?: string;
   textBackgroundColor?: string;
+  backgroundColor?: string;
   isPlaying?: boolean;
   onUpdateElements?: (elements: SlideElement[]) => void;
   children?: React.ReactNode;
@@ -96,6 +97,7 @@ const SlideCanvas: React.FC<SlideCanvasProps> = ({
   slideImageUrl,
   slideText,
   isPlaying = false,
+  backgroundColor,
   onUpdateElements,
   children,
 }) => {
@@ -181,8 +183,11 @@ const SlideCanvas: React.FC<SlideCanvasProps> = ({
     if (template.backgroundStyle) {
       Object.assign(styles, template.backgroundStyle);
     }
+    if (backgroundColor) {
+      styles.background = backgroundColor;
+    }
     return styles;
-  }, [template]);
+  }, [template, backgroundColor]);
 
   // ── Legacy mode: no templateId, render children directly ─────────────
   if (!templateId || !template) {
@@ -194,6 +199,7 @@ const SlideCanvas: React.FC<SlideCanvasProps> = ({
           width: '100%',
           height: '100%',
           overflow: 'hidden',
+          background: backgroundColor || 'transparent',
         }}
       >
         {children}

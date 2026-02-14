@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useCallback, useEffect } from 'react';
-import { X } from 'lucide-react';
+import { X, Image as ImageIcon } from 'lucide-react';
 import { SlideElement } from '../types/slideshow.types';
 import CanvasTextElement from './CanvasTextElement';
 
@@ -231,9 +231,16 @@ const CanvasElement: React.FC<CanvasElementProps> = ({
   const renderContent = () => {
     switch (element.type) {
       case 'image':
+        if (!element.content) {
+          return (
+            <div className="w-full h-full flex items-center justify-center bg-gray-200/50">
+              <ImageIcon className="w-8 h-8 text-gray-400" />
+            </div>
+          );
+        }
         return (
           <img
-            src={element.content || ''}
+            src={element.content}
             alt=""
             draggable={false}
             className="w-full h-full pointer-events-none"
@@ -260,9 +267,10 @@ const CanvasElement: React.FC<CanvasElementProps> = ({
         );
 
       case 'graphic':
+        if (!element.graphicUrl) return null;
         return (
           <img
-            src={element.graphicUrl || ''}
+            src={element.graphicUrl}
             alt=""
             draggable={false}
             className="w-full h-full pointer-events-none"

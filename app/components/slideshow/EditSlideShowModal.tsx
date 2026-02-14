@@ -2,12 +2,13 @@ import React, { useEffect, useState, useMemo } from 'react';
 import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, DragEndEvent } from '@dnd-kit/core';
 import { SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy, useSortable, arrayMove } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { GripVertical, Trash2, X, Image, Play, FileText, Plus, Timer, Palette, Music, Edit2, Layout } from 'lucide-react';
+import { GripVertical, Trash2, X, Image, Play, FileText, Plus, Timer, Palette, Music, Edit2, Layout, Type } from 'lucide-react';
 import dynamic from 'next/dynamic';
 const AllMediaDialog = dynamic(() => import('../obituary/AllMediaDialog'), { ssr: false });
 import { toast } from 'sonner'
 
 import type { SlideshowMediaItem as MediaItem } from '@/app/types/slideshow.types';
+import { FONT_OPTIONS } from '@/app/utils/slideshow.utils';
 
 interface SortableSlideItemProps {
     slide: MediaItem;
@@ -76,12 +77,23 @@ function SortableSlideItem({ slide, index, editingTextIndex, editTextValue, setE
                 </div>
                 {slide.fileType === 'image' && editingTextIndex === index && (
                     <div className="w-full mt-2 p-3 bg-blue-50 rounded-lg border border-blue-200">
-                        <label className="block text-sm font-medium text-gray-700 mb-2">Slide Text (Optional)</label>
+                        <div className="flex justify-between items-center mb-2">
+                            <label className="block text-sm font-medium text-gray-700">Slide Text (Optional)</label>
+                            <span className={`text-xs ${editTextValue.length > 160 ? 'text-red-500' : 'text-gray-500'}`}>
+                                {editTextValue.length}/160
+                            </span>
+                        </div>
                         <textarea
                             value={editTextValue}
-                            onChange={(e) => setEditTextValue(e.target.value)}
+                            onChange={(e) => {
+                                const val = e.target.value;
+                                if (val.length <= 160) {
+                                    setEditTextValue(val);
+                                }
+                            }}
                             placeholder="Enter text to display with this image..."
                             rows={3}
+                            maxLength={160}
                             className="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition resize-none text-sm"
                         />
                         <div className="flex justify-end gap-2 mt-2">
@@ -137,15 +149,12 @@ const EditSlideshowModal: React.FC<EditSlideshowModalProps> = ({
 
     useEffect(() => {
         if (selectedBackground) {
-            // AllMediaDialog passes a full media object; extract _id for the payload
-            const musicEntry = typeof selectedBackground === 'string'
-                ? selectedBackground
-                : selectedBackground._id || selectedBackground;
+            // Keep the full media object instead of just the ID
             setAllData((prev: any) => ({
                 ...prev,
                 slideShowMetaData: {
                     ...prev.slideShowMetaData,
-                    backgroundMusic: [musicEntry]
+                    backgroundMusic: [selectedBackground]
                 },
             }));
         }
@@ -203,10 +212,10 @@ const EditSlideshowModal: React.FC<EditSlideshowModalProps> = ({
     };
 
 
-    
+
 
     return (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-md z-[500] flex items-center justify-center p-4 animate-in fade-in duration-300">
             <div className="bg-white md:rounded-3xl rounded-[15px] shadow-2xl max-w-4xl w-full overflow-hidden flex flex-col">
                 <div className="md:p-6 p-4 border-b border-gray-200 flex items-center justify-between">
                     <h3 className="text-2xl font-bold text-gray-800">Edit Slideshow</h3>
@@ -255,6 +264,33 @@ const EditSlideshowModal: React.FC<EditSlideshowModalProps> = ({
                                         className="w-full px-4 py-3 bg-blue-50/40 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition resize-none"
                                     />
                                 </div>
+                            </div>
+
+                            {/* Font Family */}
+                            <div className="mt-4">
+                                <label className="flex text-sm font-medium text-gray-700 mb-2 items-center">
+                                    <Type className="w-4 h-4 mr-1 text-gray-500" />
+                                    Text Font Style
+                                </label>
+                                <select
+                                    value={allData?.slideShowMetaData?.fontFamily || FONT_OPTIONS[0].value}
+                                    onChange={(e) =>
+                                        setAllData((prev: any) => ({
+                                            ...prev,
+                                            slideShowMetaData: {
+                                                ...prev.slideShowMetaData,
+                                                fontFamily: e.target.value
+                                            },
+                                        }))
+                                    }
+                                    className="w-full px-4 py-3 bg-blue-50/40 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+                                >
+                                    {FONT_OPTIONS.map((font) => (
+                                        <option key={font.value} value={font.value} style={{ fontFamily: font.value }}>
+                                            {font.label}
+                                        </option>
+                                    ))}
+                                </select>
                             </div>
                         </div>
 
@@ -389,14 +425,12 @@ const EditSlideshowModal: React.FC<EditSlideshowModalProps> = ({
                                             </div>
                                             {allData.slideShowMetaData.backgroundMusic[0]?.downloadUrl && (
                                                 <audio
+                                                    key={allData.slideShowMetaData.backgroundMusic[0]._id}
+                                                    src={allData.slideShowMetaData.backgroundMusic[0].downloadUrl}
                                                     controls
                                                     className="w-full h-8"
                                                     style={{ height: '32px' }}
                                                 >
-                                                    <source
-                                                        src={allData.slideShowMetaData.backgroundMusic[0].downloadUrl}
-                                                        type="audio/mpeg"
-                                                    />
                                                     Your browser does not support the audio element.
                                                 </audio>
                                             )}

@@ -52,17 +52,15 @@ const SlideTemplatePicker: React.FC<SlideTemplatePickerProps> = ({
       aria-label="Slide Layout"
       style={{
         position: 'absolute',
-        top: '100%',
-        left: '50%',
-        transform: 'translateX(-50%)',
-        marginTop: 12,
+        top: 0,
+        left: 0,
         width: 380,
         maxHeight: 480,
         background: '#FFFFFF',
         borderRadius: 16,
         border: '1px solid rgba(66, 85, 134, 0.12)',
-        boxShadow: '0 10px 50px rgba(66, 85, 134, 0.15)',
-        zIndex: 50,
+        boxShadow: '0 10px 50px rgba(66, 85, 134, 0.25)',
+        zIndex: 250,
         display: 'flex',
         flexDirection: 'column',
         overflow: 'hidden',
@@ -123,11 +121,10 @@ const SlideTemplatePicker: React.FC<SlideTemplatePickerProps> = ({
                 key={template.id}
                 onClick={() => onSelectTemplate(template.id)}
                 aria-pressed={selected}
-                className={`relative flex flex-col gap-1.5 p-2 rounded-xl cursor-pointer text-left transition-all duration-150 ${
-                  selected
+                className={`relative flex flex-col gap-1.5 p-2 rounded-xl cursor-pointer text-left transition-all duration-150 ${selected
                     ? 'border-[1.5px] border-[#425586] bg-[rgba(66,85,134,0.06)]'
                     : 'border-[1.5px] border-transparent bg-transparent hover:bg-[rgba(66,85,134,0.06)] hover:border-[rgba(66,85,134,0.2)]'
-                }`}
+                  }`}
               >
                 {/* Selected badge */}
                 {selected && (

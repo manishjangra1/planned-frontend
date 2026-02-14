@@ -11,7 +11,7 @@ const DeleteConfirmationDialog: React.FC<DeleteConfirmationDialogProps> = ({ isO
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center">
+    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[600] flex items-center justify-center p-4">
       <div className="bg-white p-8 rounded-3xl shadow-xl w-xl">
         <h3 className="text-2xl font-bold mb-6 text-center">Delete Slideshow</h3>
         <p className="text-lg text-gray-600 mb-8 text-center">Are you sure you want to delete this slideshow?</p>

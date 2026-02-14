@@ -86,6 +86,7 @@ export function mapMediaWithText(
       frameShape: mediaMeta?.frameShape || media.frameShape,
       graphics: mediaMeta?.graphics || media.graphics,
       imageSettings: mediaMeta?.imageSettings || media.imageSettings,
+      backgroundColor: mediaMeta?.backgroundColor || media.backgroundColor,
     };
   });
 }
@@ -147,6 +148,20 @@ export const TRANSITION_OPTIONS = [
   { value: 'flip', label: 'Flip' },
 ] as const;
 
+
+/** Font options for slideshow text */
+export const FONT_OPTIONS = [
+  { value: 'var(--font-inter), sans-serif', label: 'Modern (Inter)' },
+  { value: 'var(--font-playfair-display), serif', label: 'Classic (Playfair)' },
+  { value: 'var(--font-cormorant-garamond), serif', label: 'Elegant (Cormorant)' },
+  { value: 'var(--font-roboto), sans-serif', label: 'Clean (Roboto)' },
+  { value: 'var(--font-lato), sans-serif', label: 'Simple (Lato)' },
+  { value: 'var(--font-montserrat), sans-serif', label: 'Bold (Montserrat)' },
+  { value: 'var(--font-open-sans), sans-serif', label: 'Neutral (Open Sans)' },
+  { value: 'var(--font-dancing-script), cursive', label: 'Handwritten (Dancing Script)' },
+  { value: 'var(--font-great-vibes), cursive', label: 'Calligraphy (Great Vibes)' },
+] as const;
+
 /** Default slideshow data state */
 export const DEFAULT_SLIDESHOW_DATA: SlideshowData = {
   title: '',
@@ -157,5 +172,6 @@ export const DEFAULT_SLIDESHOW_DATA: SlideshowData = {
     transition: 'fade',
     backgroundMusic: [],
     textBackgroundColor: '#0d1324',
+    fontFamily: 'var(--font-playfair-display), serif',
   },
 };

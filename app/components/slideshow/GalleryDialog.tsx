@@ -56,10 +56,10 @@ const GalleryDialog: React.FC<GalleryDialogProps> = ({
   if (!isOpen) return null;
 
   // Filter media by selected type (only image and text for slideshow)
-  const filteredMedia = allMedia.filter((item) => 
+  const filteredMedia = allMedia.filter((item) =>
     item.fileType === selectMedia && (item.fileType === 'image' || item.fileType === 'text')
   );
-  
+
   // Calculate pagination
   const totalPages = Math.ceil(filteredMedia.length / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;
@@ -115,7 +115,7 @@ const GalleryDialog: React.FC<GalleryDialogProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 flex items-center justify-center bg-black/60 z-50">
+    <div className="fixed inset-0 flex items-center justify-center bg-black/60 z-[500] backdrop-blur-md animate-in fade-in duration-300">
       <div className="bg-white px-4 py-6 rounded-lg shadow-lg xl:max-w-[820px] max-w-[90%]">
         <div>
           <h4 className="text-lg font-semibold text-gray-700 mb-4 flex items-center">
@@ -129,21 +129,19 @@ const GalleryDialog: React.FC<GalleryDialogProps> = ({
                 {currentItems.map((item) => (
                   <div key={item._id} className="group relative z-10">
                     <div
-                      className={`bg-gray-100 border-2 cursor-pointer ${
-                        editSlides.some((e) => e._id === item._id) ? 'border-blue-500' : 'border-gray-300'
-                      } rounded-2xl z-10 overflow-hidden shadow-lg hover:shadow-xl transition duration-300 hover:scale-[1.02]`}
+                      className={`bg-gray-100 border-2 cursor-pointer ${editSlides.some((e) => e._id === item._id) ? 'border-blue-500' : 'border-gray-300'
+                        } rounded-2xl z-10 overflow-hidden shadow-lg hover:shadow-xl transition duration-300 hover:scale-[1.02]`}
                       onClick={() => handleImageClickForText(item)}
                     >
                       <div
-                        className={`h-26 flex items-center justify-center overflow-hidden ${
-                          item.fileType === 'image'
-                            ? 'bg-gradient-to-br from-blue-200 to-indigo-200'
-                            : item.fileType === 'video'
+                        className={`h-26 flex items-center justify-center overflow-hidden ${item.fileType === 'image'
+                          ? 'bg-gradient-to-br from-blue-200 to-indigo-200'
+                          : item.fileType === 'video'
                             ? 'bg-gradient-to-br from-red-200 to-pink-200'
                             : item.fileType === 'text'
-                            ? 'bg-gradient-to-br from-gray-200 to-gray-300'
-                            : 'bg-gradient-to-br from-purple-200 to-pink-200'
-                        }`}
+                              ? 'bg-gradient-to-br from-gray-200 to-gray-300'
+                              : 'bg-gradient-to-br from-purple-200 to-pink-200'
+                          }`}
                       >
                         {item.fileType === 'image' && (
                           <img
@@ -189,11 +187,11 @@ const GalleryDialog: React.FC<GalleryDialogProps> = ({
                 <ChevronLeft className="w-4 h-4 mr-1" />
                 Previous
               </button>
-              
+
               <span className="text-sm text-gray-600">
                 Page {currentPage} of {totalPages} ({filteredMedia.length} items)
               </span>
-              
+
               <button
                 onClick={handleNextPage}
                 disabled={currentPage === totalPages}
@@ -236,14 +234,23 @@ const GalleryDialog: React.FC<GalleryDialogProps> = ({
                 crossOrigin="anonymous"
                 referrerPolicy="no-referrer"
               />
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Slide Text (Optional)
-              </label>
+              <div className="flex justify-between items-center mb-2">
+                <label className="block text-sm font-medium text-gray-700">Slide Text (Optional)</label>
+                <span className={`text-xs ${slideText.length > 160 ? 'text-red-500' : 'text-gray-500'}`}>
+                  {slideText.length}/160
+                </span>
+              </div>
               <textarea
                 value={slideText}
-                onChange={(e) => setSlideText(e.target.value)}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  if (val.length <= 160) {
+                    setSlideText(val);
+                  }
+                }}
                 placeholder="Enter text to display with this image..."
                 rows={4}
+                maxLength={160}
                 className="w-full px-4 py-3 bg-blue-50/40 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition resize-none"
               />
               <p className="text-xs text-gray-500 mt-2">

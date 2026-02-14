@@ -11,7 +11,13 @@ import {
   Type,
   Film,
   Music,
-  X
+  X,
+  RefreshCcw,
+  Maximize,
+  Minimize,
+  Crop,
+  Play,
+  Pause
 } from 'lucide-react';
 import AudioPlayer from './AudioPlayer';
 import { Tooltip } from '@mui/material';
@@ -219,10 +225,13 @@ interface SlideViewerProps {
   isPlaying?: boolean;
   transition?: string;
   textBackgroundColor?: string;
+  backgroundColor?: string;
   className?: string;
   onUpdateGraphics?: (graphics: SlideGraphic[]) => void;
   onUpdateImageSettings?: (settings: { zoom: number; rotation: number; pan: { x: number; y: number } }) => void;
   onUpdateElements?: (elements: SlideElement[]) => void;
+  onTogglePlay?: () => void;
+  fontFamily?: string;
 }
 
 
@@ -243,6 +252,8 @@ interface ImageWithTextSlideProps {
   onDeleteGraphic?: (id: string) => void;
   selectedGraphicId?: string | null;
   onSelectGraphic?: (id: string) => void;
+  backgroundColor?: string;
+  fontFamily?: string;
 }
 
 const ImageWithTextSlide = React.memo<ImageWithTextSlideProps & { textBackgroundColor?: string }>(({
@@ -262,7 +273,9 @@ const ImageWithTextSlide = React.memo<ImageWithTextSlideProps & { textBackground
   onUpdateGraphic,
   onDeleteGraphic,
   selectedGraphicId,
-  onSelectGraphic
+  onSelectGraphic,
+  backgroundColor,
+  fontFamily,
 }) => {
   const textRef = React.useRef<HTMLParagraphElement>(null);
   const containerRef = React.useRef<HTMLDivElement>(null);
@@ -300,7 +313,7 @@ const ImageWithTextSlide = React.memo<ImageWithTextSlideProps & { textBackground
   const displayZoom = zoom;
 
   return (
-    <div ref={rootContainerRef} className="relative w-full h-full flex min-h-0 rounded-2xl overflow-hidden bg-black">
+    <div ref={rootContainerRef} className="relative w-full h-full flex min-h-0 rounded-2xl overflow-hidden" style={{ background: backgroundColor || 'black' }}>
 
       {/* Graphics render here to float over entire slide (image + text) */}
       {graphics?.map(g => (
@@ -319,7 +332,7 @@ const ImageWithTextSlide = React.memo<ImageWithTextSlideProps & { textBackground
         ref={imageContainerRef}
         className="relative flex-[0_0_70%] h-full flex items-center justify-center p-4 overflow-hidden"
       >
-        <div 
+        <div
           className="relative w-full h-full text-center overflow-hidden transition duration-300 flex items-center justify-center"
           style={{
             ...getFrameStyles(frameShape),
@@ -364,12 +377,12 @@ const ImageWithTextSlide = React.memo<ImageWithTextSlideProps & { textBackground
         className="flex-[0_0_30%] h-full flex items-center justify-center p-4 sm:p-6 md:p-8"
         style={{ backgroundColor: textBackgroundColor }}
       >
-        <div className="w-full h-full rounded-2xl p-4 sm:p-6 md:p-8 overflow-hidden">
+        <div className="w-full h-full rounded-2xl p-4 sm:p-6 md:p-8 overflow-y-auto custom-scrollbar">
           <p
             ref={textRef}
             className="text-white font-semibold leading-snug whitespace-pre-wrap break-words text-center tracking-wide drop-shadow-[0_6px_18px_rgba(0,0,0,0.55)]"
             style={{
-              fontFamily: 'var(--font-custom-playfair), "Playfair Display", "Cormorant Garamond", serif',
+              fontFamily: fontFamily || 'var(--font-custom-playfair), "Playfair Display", "Cormorant Garamond", serif',
               lineHeight: '1.3',
               wordBreak: 'break-word',
               overflowWrap: 'break-word',
@@ -394,13 +407,16 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
   isPlaying = false,
   transition = 'fade',
   textBackgroundColor = '#0d1324',
+  backgroundColor,
   className = '',
   onUpdateGraphics,
   onUpdateImageSettings,
-  onUpdateElements
+  onUpdateElements,
+  onTogglePlay,
+  fontFamily
 }) => {
 
-  const [zoom, setZoom] = useState(1);
+  const [zoom, setZoom] = useState(0.5);
   const [rotation, setRotation] = useState(0);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
@@ -436,34 +452,31 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
 
   // Handle zoom
   const handleZoomIn = () => {
-    setZoom((prev) => {
-      const next = Math.min(prev + 0.25, 3);
-      updateSettings(next, rotation, pan);
-      return next;
-    });
+    setZoom((prev) => Math.min(prev + 0.25, 3));
   };
 
   const handleZoomOut = () => {
-    setZoom((prev) => {
-      const next = Math.max(prev - 0.25, 0.5);
-      updateSettings(next, rotation, pan);
-      return next;
-    });
+    setZoom((prev) => Math.max(prev - 0.25, 0.5));
   };
 
   const handleResetZoom = () => {
-    setZoom(1);
+    setZoom(0.5);
     setRotation(0);
     setPan({ x: 0, y: 0 });
-    updateSettings(1, 0, { x: 0, y: 0 });
   };
 
   const handleRotate = () => {
-    setRotation((prev) => {
-      const next = (prev + 90) % 360;
-      updateSettings(zoom, next, pan);
-      return next;
-    });
+    setRotation((prev) => (prev + 90) % 360);
+  };
+
+  const handleFill = () => {
+    setZoom(1.5);
+    setPan({ x: 0, y: 0 });
+  };
+
+  const handleFit = () => {
+    setZoom(0.5);
+    setPan({ x: 0, y: 0 });
   };
 
   // Image Panning Handlers
@@ -520,16 +533,14 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
     dragRef.current = null;
   }, [isDragging]); // Removed pan from deps
 
-  // Effect to save pan when dragging stops
+  // Effect to save final state when dragging stops or zoom/rotate change
   useEffect(() => {
-    if (!isDragging && onUpdateImageSettings) {
-      onUpdateImageSettings({ zoom, rotation, pan });
+    if (!isDragging && dragRef.current === null) {
+      if (onUpdateImageSettings) {
+        onUpdateImageSettings({ zoom, rotation, pan });
+      }
     }
-  }, [isDragging, onUpdateImageSettings]);
-  // Note: we need zoom, rotation, pan in deps here. But only trigger when !isDragging. 
-  // Wait, if I add pan to deps, it will trigger on every pan update even if isDragging is true (but we check !isDragging).
-  // Yes, but pan updates happen WHILE dragging.
-  // So when dragging stops, isDragging changes to false. effect runs. pan is latest. Save happens. Correct.
+  }, [isDragging, zoom, rotation, pan, onUpdateImageSettings]);
 
   // Add global mouse listeners for dragging
   useEffect(() => {
@@ -582,7 +593,7 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
       setRotation(savedSettings.rotation);
       setPan(savedSettings.pan);
     } else {
-      setZoom(1);
+      setZoom(0.5);
       setRotation(0);
       setPan({ x: 0, y: 0 });
     }
@@ -649,7 +660,7 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
 
   return (
     <>
-      <div className={className || "relative h-[500px] md:h-[600px] bg-gray-100 overflow-hidden"}>
+      <div className={className || "relative w-full h-full bg-gray-100 overflow-hidden"}>
         <div
           className="absolute inset-0 flex items-center justify-center"
           onTouchStart={handleTouchStart}
@@ -667,88 +678,92 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
                   elements={slides[currentSlide]?.elements}
                   slideImageUrl={slides[currentSlide]?.downloadUrl}
                   slideText={slides[currentSlide]?.slideText}
+                  backgroundColor={slides[currentSlide]?.backgroundColor || backgroundColor}
                   isPlaying={isPlaying}
                   onUpdateElements={onUpdateElements}
                 >
-                {slides[currentSlide]?.fileType === 'video' && (
-                  <video
-                    src={slides[currentSlide]?.downloadUrl}
-                    controls
-                    autoPlay
-                    className="w-full h-full object-contain rounded-lg shadow-2xl"
-                    style={{
-                      transform: `scale(${zoom}) rotate(${rotation}deg)`,
-                      transition: 'transform 0.3s ease'
-                    }}
-                  />
-                )}
+                  {slides[currentSlide]?.fileType === 'video' && (
+                    <video
+                      src={slides[currentSlide]?.downloadUrl}
+                      controls
+                      autoPlay
+                      className="w-full h-full object-contain rounded-lg shadow-2xl"
+                      style={{
+                        transform: `scale(${zoom}) rotate(${rotation}deg)`,
+                        transition: 'transform 0.3s ease'
+                      }}
+                    />
+                  )}
 
-                {slides[currentSlide]?.fileType === 'text' && (
-                  <div
-                    className="w-[80%] max-w-4xl h-auto min-h-[300px] flex items-center justify-center bg-gradient-to-br from-white to-gray-100 text-gray-800 p-8 rounded-2xl shadow-2xl"
-                    style={{
-                      transform: `scale(${zoom}) rotate(${rotation}deg)`,
-                      transition: 'transform 0.3s ease'
-                    }}
-                  >
-                    <p className="text-2xl md:text-3xl italic text-center leading-relaxed font-serif">
-                      "{slides[currentSlide]?.textContent}"
-                    </p>
-                  </div>
-                )}
+                  {slides[currentSlide]?.fileType === 'text' && (
+                    <div
+                      className="w-[80%] max-w-4xl h-auto min-h-[300px] flex items-center justify-center bg-gradient-to-br from-white to-gray-100 text-gray-800 p-8 rounded-2xl shadow-2xl"
+                      style={{
+                        transform: `scale(${zoom}) rotate(${rotation}deg)`,
+                        transition: 'transform 0.3s ease'
+                      }}
+                    >
+                      <p className="text-2xl md:text-3xl italic text-center leading-relaxed" style={{ fontFamily }}>
+                        "{slides[currentSlide]?.textContent}"
+                      </p>
+                    </div>
+                  )}
 
-                {slides[currentSlide]?.fileType === 'image' && (
-                  <>
-                    {slides[currentSlide]?.slideText ? (
-                      <ImageWithTextSlide
-                        imageUrl={slides[currentSlide]?.downloadUrl}
-                        alt={slides[currentSlide]?.title || 'Slide'}
-                        text={slides[currentSlide]?.slideText || ''}
-                        imageLoading={imageLoading}
-                        onImageLoad={handleImageLoad}
-                        zoom={zoom}
-                        rotation={rotation}
-                        pan={pan}
-                        textBackgroundColor={textBackgroundColor}
-                        frameShape={slides[currentSlide]?.frameShape}
-                        onMouseDown={handleMouseDown}
-                        isDragging={isDragging}
-                        graphics={slides[currentSlide]?.graphics}
-                        onUpdateGraphic={handleGraphicUpdate}
-                        onDeleteGraphic={handleGraphicDelete}
-                        selectedGraphicId={selectedGraphicId}
-                        onSelectGraphic={handleSelectGraphic}
-                      />
-                    ) : (
-                      <div
-                        className="relative w-full h-full overflow-hidden flex items-center justify-center bg-black rounded-2xl"
-                      >
-                        {/* Render Graphics */}
-                        {slides[currentSlide]?.graphics?.map((g: SlideGraphic) => (
-                          <DraggableGraphic
-                            key={g.id}
-                            graphic={g}
-                            onUpdate={handleGraphicUpdate}
-                            onDelete={handleGraphicDelete}
-                            isSelected={selectedGraphicId === g.id}
-                            onSelect={handleSelectGraphic}
-                            parentRef={containerRef}
-                          />
-                        ))}
+                  {slides[currentSlide]?.fileType === 'image' && (
+                    <>
+                      {slides[currentSlide]?.slideText ? (
+                        <ImageWithTextSlide
+                          imageUrl={slides[currentSlide]?.downloadUrl}
+                          alt={slides[currentSlide]?.title || 'Slide'}
+                          text={slides[currentSlide]?.slideText || ''}
+                          imageLoading={imageLoading}
+                          onImageLoad={handleImageLoad}
+                          zoom={zoom}
+                          rotation={rotation}
+                          pan={pan}
+                          textBackgroundColor={textBackgroundColor}
+                          backgroundColor={slides[currentSlide]?.backgroundColor}
+                          frameShape={slides[currentSlide]?.frameShape}
+                          onMouseDown={handleMouseDown}
+                          isDragging={isDragging}
+                          graphics={slides[currentSlide]?.graphics}
+                          onUpdateGraphic={handleGraphicUpdate}
+                          onDeleteGraphic={handleGraphicDelete}
+                          selectedGraphicId={selectedGraphicId}
+                          onSelectGraphic={handleSelectGraphic}
+                          fontFamily={fontFamily}
+                        />
+                      ) : (
+                        <div
+                          className="relative w-full h-full overflow-hidden flex items-center justify-center rounded-2xl"
+                          style={{ background: slides[currentSlide]?.backgroundColor || 'black' }}
+                        >
+                          {/* Render Graphics */}
+                          {slides[currentSlide]?.graphics?.map((g: SlideGraphic) => (
+                            <DraggableGraphic
+                              key={g.id}
+                              graphic={g}
+                              onUpdate={handleGraphicUpdate}
+                              onDelete={handleGraphicDelete}
+                              isSelected={selectedGraphicId === g.id}
+                              onSelect={handleSelectGraphic}
+                              parentRef={containerRef}
+                            />
+                          ))}
 
-                           <div 
-                              className="relative overflow-hidden transition duration-300 flex items-center justify-center"
-                              style={{
-                                ...getFrameStyles(slides[currentSlide]?.frameShape),
-                                // Use flexible width/height but constrain
-                                width: slides[currentSlide]?.frameShape && slides[currentSlide]?.frameShape !== 'none' ? '85%' : '100%',
-                                height: slides[currentSlide]?.frameShape && slides[currentSlide]?.frameShape !== 'none' ? '85%' : '100%',
-                                // For certain shapes, aspect ratio 1:1 looks better
-                                aspectRatio: ['circle', 'square', 'halo'].includes(slides[currentSlide]?.frameShape || '') ? '1/1' : 'auto',
-                                position: 'relative'
-                              }}
-                              onMouseDown={handleMouseDown}
-                           >
+                          <div
+                            className="relative overflow-hidden transition duration-300 flex items-center justify-center"
+                            style={{
+                              ...getFrameStyles(slides[currentSlide]?.frameShape),
+                              // Use flexible width/height but constrain
+                              width: slides[currentSlide]?.frameShape && slides[currentSlide]?.frameShape !== 'none' ? '85%' : '100%',
+                              height: slides[currentSlide]?.frameShape && slides[currentSlide]?.frameShape !== 'none' ? '85%' : '100%',
+                              // For certain shapes, aspect ratio 1:1 looks better
+                              aspectRatio: ['circle', 'square', 'halo'].includes(slides[currentSlide]?.frameShape || '') ? '1/1' : 'auto',
+                              position: 'relative'
+                            }}
+                            onMouseDown={handleMouseDown}
+                          >
                             <img
                               ref={imageRef}
                               src={slides[currentSlide]?.downloadUrl}
@@ -764,7 +779,7 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
                                 maxHeight: 'none',
                                 width: 'auto',
                                 height: 'auto',
-                               transform: `translate(calc(-50% + ${pan.x}px), calc(-50% + ${pan.y}px)) scale(${zoom}) rotate(${rotation}deg)`,
+                                transform: `translate(calc(-50% + ${pan.x}px), calc(-50% + ${pan.y}px)) scale(${zoom}) rotate(${rotation}deg)`,
                                 transition: isDragging ? 'none' : 'transform 0.3s ease'
                               }}
                               onLoad={handleImageLoad}
@@ -776,21 +791,21 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
                           </div>
                         </div>
                       )
-                    }
-                  </>
-                )}
-                {slides[currentSlide]?.fileType === 'audio' && (
-                  <div className='w-full h-full gap-4 flex flex-col items-center justify-center'>
-                    <div className="bg-white/10 backdrop-blur-md rounded-2xl p-8">
-                      <AudioPlayer
-                        item={slides[currentSlide]}
-                        onEdit={() => { }}
-                        onDelete={() => { }}
-                        isPlaying={false}
-                      />
+                      }
+                    </>
+                  )}
+                  {slides[currentSlide]?.fileType === 'audio' && (
+                    <div className='w-full h-full gap-4 flex flex-col items-center justify-center'>
+                      <div className="bg-white/10 backdrop-blur-md rounded-2xl p-8">
+                        <AudioPlayer
+                          item={slides[currentSlide]}
+                          onEdit={() => { }}
+                          onDelete={() => { }}
+                          isPlaying={false}
+                        />
+                      </div>
                     </div>
-                  </div>
-                )}
+                  )}
                 </SlideCanvas>
               </div>
             ) : (
@@ -824,45 +839,110 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
                   {getSlideTypeIcon(slides[currentSlide]?.fileType)}
                 </div>
 
-                {/* Image Controls (only for images) */}
-                {slides[currentSlide]?.fileType === 'image' && (
-                  <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-black/50 backdrop-blur-md px-3 py-2 rounded-full flex items-center gap-2">
-                    <Tooltip title="Zoom Out">
+                {/* Image Controls (only for images, but NOT when a template/layout is active as they have their own controls) */}
+                {slides[currentSlide]?.fileType === 'image' && !slides[currentSlide]?.templateId && (
+                  <div className={`absolute bottom-16 -translate-x-1/2 bg-[#0d1117]/90 backdrop-blur-2xl px-5 py-3 rounded-2xl flex items-center gap-6 shadow-[0_20px_50px_rgba(0,0,0,0.5)] border border-white/20 animate-in fade-in slide-in-from-bottom-6 duration-500 z-[100] ${slides[currentSlide]?.slideText ? 'left-[35%]' : 'left-1/2'}`}>
+
+                    {/* Playback Control */}
+                    {onTogglePlay && (
+                      <>
+                        <div className="flex items-center">
+                          <button
+                            onClick={onTogglePlay}
+                            className={`p-2 rounded-xl transition-all active:scale-90 ${isPlaying ? 'bg-indigo-500 text-white shadow-lg shadow-indigo-500/25' : 'text-white/70 hover:text-white hover:bg-white/10'}`}
+                            title={isPlaying ? "Pause Slideshow" : "Play Slideshow"}
+                          >
+                            {isPlaying ? <Pause className="w-5 h-5 fill-current" /> : <Play className="w-5 h-5 fill-current ml-0.5" />}
+                          </button>
+                        </div>
+                        <div className="w-px h-8 bg-white/10" />
+                      </>
+                    )}
+
+                    {/* Zoom Control Group */}
+                    <div className="flex items-center gap-3">
                       <button
                         onClick={handleZoomOut}
-                        className="p-2 text-white hover:bg-white/20 rounded-lg transition-colors"
-                        aria-label="Zoom out"
+                        className="p-1.5 text-white/50 hover:text-white hover:bg-white/10 rounded-lg transition-all active:scale-90"
+                        title="Zoom Out"
                       >
                         <ZoomOut className="w-5 h-5" />
                       </button>
-                    </Tooltip>
 
-                    <span className="text-white text-sm font-medium px-2">
-                      {Math.round(zoom * 100)}%
-                    </span>
+                      <div className="relative group px-1 flex items-center">
+                        <input
+                          type="range"
+                          min="0.5"
+                          max="3"
+                          step="0.05"
+                          value={zoom}
+                          onChange={(e) => {
+                            const val = parseFloat(e.target.value);
+                            setZoom(val);
+                          }}
+                          className="w-32 h-1.5 bg-white/10 rounded-full appearance-none cursor-pointer accent-indigo-500 hover:accent-indigo-400 transition-all"
+                        />
+                      </div>
 
-                    <Tooltip title="Zoom In">
                       <button
                         onClick={handleZoomIn}
-                        className="p-2 text-white hover:bg-white/20 rounded-lg transition-colors"
-                        aria-label="Zoom in"
+                        className="p-1.5 text-white/50 hover:text-white hover:bg-white/10 rounded-lg transition-all active:scale-90"
+                        title="Zoom In"
                       >
                         <ZoomIn className="w-5 h-5" />
                       </button>
-                    </Tooltip>
+                    </div>
 
-                    <div className="w-px h-6 bg-white/30 mx-1" />
+                    <div className="w-px h-8 bg-white/10" />
 
-                    <Tooltip title="Rotate">
-                      <button
-                        onClick={handleRotate}
-                        className="p-2 text-white hover:bg-white/20 rounded-lg transition-colors"
-                        aria-label="Rotate"
-                      >
-                        <RotateCw className="w-5 h-5" />
-                      </button>
-                    </Tooltip>
+                    {/* Transform Actions Group */}
+                    <div className="flex items-center gap-2">
+                      <Tooltip title="Rotate Clockwise">
+                        <button
+                          onClick={handleRotate}
+                          className="p-2.5 text-white/50 hover:text-indigo-400 hover:bg-indigo-500/10 rounded-xl transition-all active:scale-90"
+                        >
+                          <RotateCw className="w-5 h-5" />
+                        </button>
+                      </Tooltip>
 
+                      <Tooltip title="Reset View">
+                        <button
+                          onClick={handleResetZoom}
+                          className="p-2.5 text-white/50 hover:text-indigo-400 hover:bg-indigo-500/10 rounded-xl transition-all active:scale-90"
+                        >
+                          <RefreshCcw className="w-5 h-5" />
+                        </button>
+                      </Tooltip>
+
+                      <Tooltip title="Fill (Crop to Fit)">
+                        <button
+                          onClick={handleFill}
+                          className={`p-2.5 rounded-xl transition-all active:scale-90 ${zoom >= 1.5 ? 'text-indigo-400 bg-indigo-500/20' : 'text-white/50 hover:text-indigo-400 hover:bg-indigo-500/10'}`}
+                        >
+                          <Maximize className="w-5 h-5" />
+                        </button>
+                      </Tooltip>
+
+                      <Tooltip title="Fit (Show All)">
+                        <button
+                          onClick={handleFit}
+                          className={`p-2.5 rounded-xl transition-all active:scale-90 ${zoom <= 0.5 ? 'text-indigo-400 bg-indigo-500/20' : 'text-white/50 hover:text-indigo-400 hover:bg-indigo-500/10'}`}
+                        >
+                          <Minimize className="w-5 h-5" />
+                        </button>
+                      </Tooltip>
+                    </div>
+
+                    <div className="w-px h-8 bg-white/10" />
+
+                    {/* Scale Indicator */}
+                    <div className="flex flex-col items-start min-w-[50px]">
+                      <span className="text-[9px] text-white/30 font-black uppercase tracking-[0.1em] leading-none mb-1">Zoom</span>
+                      <span className="text-indigo-400 text-sm font-mono font-bold tabular-nums">
+                        {Math.round(zoom * 100)}%
+                      </span>
+                    </div>
                   </div>
                 )}
 

@@ -38,6 +38,7 @@ export interface SlideshowMediaItem {
   templateId?: SlideTemplateId;
   elements?: SlideElement[];
   animation?: string;
+  backgroundColor?: string;
 }
 
 export interface SlideshowMetaData {
@@ -45,6 +46,7 @@ export interface SlideshowMetaData {
   transition: string;
   backgroundMusic: SlideshowMediaItem[];
   textBackgroundColor?: string;
+  fontFamily?: string;
   media?: Array<{
     mediaId: string | { _id: string } | { $oid: string };
     order?: number;
@@ -58,6 +60,9 @@ export interface SlideshowMetaData {
       rotation: number;
       pan: { x: number; y: number };
     };
+    templateId?: SlideTemplateId;
+    elements?: SlideElement[];
+    backgroundColor?: string;
   }>;
 }
 

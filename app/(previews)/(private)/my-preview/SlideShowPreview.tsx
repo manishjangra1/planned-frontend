@@ -21,6 +21,7 @@ interface SlideshowMetaData {
   transition: string;
   backgroundMusic?: MediaItem[];
   textBackgroundColor?: string;
+  fontFamily?: string;
   media?: Array<{
     mediaId: string | { _id: string } | { $oid: string };
     order?: number;
@@ -79,9 +80,10 @@ interface ImageWithTextProps {
   alt: string;
   text: string;
   textBackgroundColor?: string;
+  fontFamily?: string;
 }
 
-const ImageWithText: React.FC<ImageWithTextProps> = ({ imageUrl, alt, text, textBackgroundColor = '#0d1324' }) => {
+const ImageWithText: React.FC<ImageWithTextProps> = ({ imageUrl, alt, text, textBackgroundColor = '#0d1324', fontFamily }) => {
   const textRef = React.useRef<HTMLParagraphElement>(null);
   const containerRef = React.useRef<HTMLDivElement>(null);
 
@@ -127,12 +129,12 @@ const ImageWithText: React.FC<ImageWithTextProps> = ({ imageUrl, alt, text, text
         className="flex-[0_0_30%] h-full flex items-center justify-center p-4 sm:p-6 md:p-8"
         style={{ backgroundColor: textBackgroundColor }}
       >
-        <div className="w-full h-full rounded-2xl p-4 sm:p-6 md:p-8 overflow-hidden">
+        <div className="w-full h-full rounded-2xl p-4 sm:p-6 md:p-8 overflow-y-auto custom-scrollbar pb-24">
           <p
             ref={textRef}
             className="text-white font-semibold leading-snug whitespace-pre-wrap break-words text-center tracking-wide drop-shadow-[0_6px_18px_rgba(0,0,0,0.55)]"
             style={{
-              fontFamily: 'var(--font-custom-playfair), "Playfair Display", "Cormorant Garamond", serif',
+              fontFamily: fontFamily || 'var(--font-custom-playfair), "Playfair Display", "Cormorant Garamond", serif',
               lineHeight: '1.3',
               wordBreak: 'break-word',
               overflowWrap: 'break-word',
@@ -185,8 +187,18 @@ const SlideShowPreview: React.FC<SimpleSlideshowProps> = ({
     setIsPlaying((prev) => !prev);
   };
 
+  // Background music control
   useEffect(() => {
-    if (swiperRef.current) {
+    if (audioRef.current) {
+      if (isPlaying) {
+        audioRef.current.play().catch(() => { });
+        swiperRef.current?.autoplay.start();
+      } else {
+        audioRef.current.pause();
+        swiperRef.current?.autoplay.stop();
+      }
+    } else if (swiperRef.current) {
+      // Handle case where audio might fail but we still need to control slides
       if (isPlaying) {
         swiperRef.current.autoplay.start();
       } else {
@@ -199,7 +211,7 @@ const SlideShowPreview: React.FC<SimpleSlideshowProps> = ({
     const currentVideo = videoRefs.current.get(currentSlide);
     if (currentVideo) {
       if (isPlaying) {
-        currentVideo.play().catch(() => {});
+        currentVideo.play().catch(() => { });
       } else {
         currentVideo.pause();
       }
@@ -224,6 +236,7 @@ const SlideShowPreview: React.FC<SimpleSlideshowProps> = ({
               alt={slide.title || 'Slide'}
               text={slide.slideText}
               textBackgroundColor={slideshowData.slideshowMetaData.textBackgroundColor}
+              fontFamily={slideshowData.slideshowMetaData.fontFamily}
             />
           );
         }
@@ -251,7 +264,7 @@ const SlideShowPreview: React.FC<SimpleSlideshowProps> = ({
       case 'text':
         return (
           <div className="w-full h-full flex items-center justify-center text-white p-4">
-            <div className="md:w-[80%] w-[90%]">
+            <div className="md:w-[80%] w-[90%]" style={{ fontFamily: slideshowData.slideshowMetaData.fontFamily }}>
               <h2 className="md:text-4xl text-2xl mb-5 font-bold line-clamp-2">
                 {slide.title ? slide.title : 'Title for this Text'}
               </h2>
@@ -280,7 +293,7 @@ const SlideShowPreview: React.FC<SimpleSlideshowProps> = ({
         <audio
           ref={audioRef}
           src={getAccessibleImageUrl(backgroundMusic[0].downloadUrl) || ''}
-          autoPlay
+          // Remove autoPlay to let the useEffect manage it based on isPlaying state
           loop
           playsInline
           muted={

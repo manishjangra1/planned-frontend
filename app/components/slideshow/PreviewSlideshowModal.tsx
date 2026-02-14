@@ -17,7 +17,7 @@ interface PreviewSlideshowModalProps {
     backgroundMusic: MediaItem[]
 }
 
-const ImageWithTextAutoSize: React.FC<{ slide: MediaItem; textBackgroundColor?: string }> = ({ slide, textBackgroundColor = '#0d1324' }) => {
+const ImageWithTextAutoSize: React.FC<{ slide: MediaItem; textBackgroundColor?: string; fontFamily?: string }> = ({ slide, textBackgroundColor = '#0d1324', fontFamily }) => {
     const textRef = useRef<HTMLParagraphElement>(null);
     const containerRef = useRef<HTMLDivElement>(null);
 
@@ -26,7 +26,7 @@ const ImageWithTextAutoSize: React.FC<{ slide: MediaItem; textBackgroundColor?: 
     const graphics = slide.graphics || [];
     const savedSettings = slide.imageSettings;
     const settings = {
-        zoom: savedSettings?.zoom ?? 1,
+        zoom: savedSettings?.zoom ?? 0.5,
         rotation: savedSettings?.rotation ?? 0,
         pan: {
             x: savedSettings?.pan?.x ?? 0,
@@ -65,7 +65,7 @@ const ImageWithTextAutoSize: React.FC<{ slide: MediaItem; textBackgroundColor?: 
     }, [slide.slideText]);
 
     return (
-        <div className="relative w-full h-full flex min-h-0 rounded-2xl overflow-hidden bg-black">
+        <div className="relative w-full h-full flex min-h-0 rounded-2xl overflow-hidden" style={{ background: slide.backgroundColor || 'black' }}>
             {/* Read-Only Graphics Overlay */}
             {graphics?.map((g: any) => (
                 <div
@@ -90,7 +90,7 @@ const ImageWithTextAutoSize: React.FC<{ slide: MediaItem; textBackgroundColor?: 
             ))}
 
             <div className="relative flex-[0_0_70%] h-full flex items-center justify-center p-4 overflow-hidden">
-                <div 
+                <div
                     className="relative w-full h-full transition duration-300 flex items-center justify-center"
                     style={{
                         ...getFrameStyles(frameShape),
@@ -129,16 +129,17 @@ const ImageWithTextAutoSize: React.FC<{ slide: MediaItem; textBackgroundColor?: 
                 className="flex-[0_0_30%] h-full flex items-center justify-center p-4 sm:p-6 md:p-8"
                 style={{ backgroundColor: textBackgroundColor }}
             >
-                <div className="w-full h-full rounded-2xl p-4 sm:p-6 md:p-8 overflow-hidden">
+                <div className="w-full h-full rounded-2xl p-4 sm:p-6 md:p-8 overflow-y-auto custom-scrollbar pb-24">
                     <p
                         ref={textRef}
                         className="text-white font-semibold leading-snug whitespace-pre-wrap break-words text-center tracking-wide drop-shadow-[0_6px_18px_rgba(0,0,0,0.55)]"
                         style={{
-                            fontFamily: 'var(--font-custom-playfair), "Playfair Display", "Cormorant Garamond", serif',
+
                             lineHeight: '1.3',
                             wordBreak: 'break-word',
                             overflowWrap: 'break-word',
-                            hyphens: 'auto'
+                            hyphens: 'auto',
+                            fontFamily: fontFamily || 'var(--font-custom-playfair), "Playfair Display", "Cormorant Garamond", serif',
                         }}
                     >
                         {slide.slideText}
@@ -155,7 +156,7 @@ const ImageOnlySlide: React.FC<{ slide: MediaItem }> = ({ slide }) => {
     const graphics = slide.graphics || [];
     const savedSettings = slide.imageSettings;
     const settings = {
-        zoom: savedSettings?.zoom ?? 1,
+        zoom: savedSettings?.zoom ?? 0.5,
         rotation: savedSettings?.rotation ?? 0,
         pan: {
             x: savedSettings?.pan?.x ?? 0,
@@ -164,7 +165,7 @@ const ImageOnlySlide: React.FC<{ slide: MediaItem }> = ({ slide }) => {
     };
 
     return (
-        <div className="relative w-full h-full flex items-center justify-center rounded-2xl overflow-hidden bg-black">
+        <div className="relative w-full h-full flex items-center justify-center rounded-2xl overflow-hidden" style={{ background: slide.backgroundColor || 'black' }}>
             {/* Read-Only Graphics Overlay */}
             {graphics?.map((g: any) => (
                 <div
@@ -374,7 +375,11 @@ const PreviewSlideshowModal: React.FC<PreviewSlideshowModalProps> = ({
         switch (slide.fileType) {
             case "image":
                 return slide.slideText ? (
-                    <ImageWithTextAutoSize slide={slide} textBackgroundColor={slideshowData.slideShowMetaData.textBackgroundColor} />
+                    <ImageWithTextAutoSize
+                        slide={slide}
+                        textBackgroundColor={slideshowData.slideShowMetaData.textBackgroundColor}
+                        fontFamily={slideshowData.slideShowMetaData.fontFamily}
+                    />
                 ) : (
                     <ImageOnlySlide slide={slide} />
                 )
@@ -390,8 +395,8 @@ const PreviewSlideshowModal: React.FC<PreviewSlideshowModalProps> = ({
                 )
             case "text":
                 return (
-                    <div className="w-full h-full flex items-center justify-center text-white p-4">
-                        <div className="w-[80%]">
+                    <div className="w-full h-full flex items-center justify-center text-white p-4" style={{ background: slide.backgroundColor || 'transparent' }}>
+                        <div className="w-[80%]" style={{ fontFamily: slideshowData.slideShowMetaData.fontFamily }}>
                             <h2 className="text-4xl mb-5 font-bold">{slide.title ? slide.title : "Title for this Text"}</h2>
                             <p className="text-xl line-clamp-6">{slide.textContent}</p>
                         </div>
@@ -407,7 +412,7 @@ const PreviewSlideshowModal: React.FC<PreviewSlideshowModalProps> = ({
     }
 
     return (
-        <div className="fixed inset-0 bg-black z-40">
+        <div className="fixed inset-0 bg-black z-[500]">
             <div className="relative h-full max-w-[90%] px-[20px] md:px-[30px] w-full mx-auto flex flex-col">
                 {backgroundMusic.length > 0 && (
                     <audio

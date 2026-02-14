@@ -22,12 +22,21 @@ npm run test:e2e:firefox # Firefox only
 npm run test:e2e:safari  # WebKit/Safari only
 npm run test:e2e:mobile  # Mobile Chrome
 npm run test:report      # Show HTML test report
+npm run test:ci          # CI-friendly run with reporters
+npm run test:record      # Record interactions to generate test code
+npm run test:install     # First-time: install Playwright + browsers
+npm run test:install:deps # First-time: install system deps (Linux/macOS)
 ```
 
 Run a single test file: `npx playwright test tests/auth.spec.ts`
 Run a specific test by name: `npx playwright test -g "test name"`
+Debug a specific test: `npm run test:e2e:debug -- --grep "test name"`
 
-See `README_TESTING.md` for comprehensive Playwright testing guide (global setup, fixtures, writing tests).
+Test files: `tests/e2e.spec.ts` (functionality), `tests/auth.spec.ts` (auth flows), `tests/visual.spec.ts` (visual regression), `tests/global-setup.ts` (setup). Screenshots saved to `test-results/screenshots/`.
+
+Test env vars in `.env.local`: `BASE_URL`, `TEST_EMAIL`, `TEST_PASSWORD`.
+
+See `README_TESTING.md` for the comprehensive Playwright testing guide.
 
 ## Architecture Overview
 

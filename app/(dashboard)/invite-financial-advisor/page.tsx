@@ -60,12 +60,12 @@ const InviteFinancialAdvisorPage = () => {
 
         if (isRegistered) {
           toast.info(`Redirecting to login for ${email}...`);
-          localStorage.setItem('prefillEmail', email);
+          sessionStorage.setItem('prefillEmail', email);
           window.location.href = '/login';
         } else {
           toast.info(`Redirecting to signup for ${email} as legacy creator...`);
-          localStorage.setItem('prefillEmail', email);
-          localStorage.setItem('prefillRole', 'legacy_creator');
+          sessionStorage.setItem('prefillEmail', email);
+          sessionStorage.setItem('prefillRole', 'legacy_creator');
           window.location.href = '/signup';
         }
       } else {

@@ -15,20 +15,9 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useAppSelector } from '@/app/store/hooks';
 import { getUserInfoData } from '@/app/store/reducers/life.selector';
 import { useDebounce } from '@/app/hooks/useDebounce';
+import type { FinancialAdvisorInvitation } from '@/app/types/financial-advisor.types';
 
 dayjs.extend(relativeTime);
-
-// Define an interface for the Financial Advisor Invitation data structure
-interface FinancialAdvisorInvitation {
-  id: string;
-  legacyCreatorId: string;
-  legacyCreatorName: string;
-  legacyCreatorEmail: string;
-  invitationStatus: 'pending' | 'accepted' | 'rejected';
-  invitationToken?: string | null;
-  invitationExpires?: string | null;
-  scheduledDateTime?: string | null;
-}
 
 const FinancialAdvisorRequestsPage: React.FC = () => {
   const router = useRouter();
@@ -85,6 +74,9 @@ const FinancialAdvisorRequestsPage: React.FC = () => {
 
   // Function to handle accept/reject actions
   const handleAcceptReject = async (invitation: FinancialAdvisorInvitation, action: 'accept' | 'reject') => {
+    // Prevent double-click race condition
+    if (actionLoading) return;
+
     if (getDisplayStatus(invitation) !== 'pending') {
       toast.error('This invitation is no longer pending or has expired.');
       return;
@@ -137,7 +129,17 @@ const FinancialAdvisorRequestsPage: React.FC = () => {
                           invitation.legacyCreatorEmail.toLowerCase().includes(debouncedSearchTerm.toLowerCase()) ||
                           invitation.legacyCreatorId.toLowerCase().includes(debouncedSearchTerm.toLowerCase());
     const matchesFilter = filterStatus === 'all' || displayStatus === filterStatus;
-    return matchesSearch && matchesFilter;
+    // Apply date filter
+    const matchesDate = (() => {
+      if (!dateFilter || dateFilter === 'all') return true;
+      const daysAgo = parseInt(dateFilter, 10);
+      if (isNaN(daysAgo)) return true;
+      const cutoff = dayjs().subtract(daysAgo, 'day');
+      const inviteDate = invitation.scheduledDateTime ? dayjs(invitation.scheduledDateTime) :
+                         invitation.invitationExpires ? dayjs(invitation.invitationExpires).subtract(7, 'day') : null;
+      return inviteDate ? inviteDate.isAfter(cutoff) : true;
+    })();
+    return matchesSearch && matchesFilter && matchesDate;
   });
 
   // Calculate stats

@@ -58,14 +58,14 @@ const LeagcyListing = ({ userData, loading }: any) => {
                     // Email is registered, redirect to login
                     toast.info(`Redirecting to login for ${email}...`);
                     // Store email for pre-filling login form
-                    localStorage.setItem('prefillEmail', email);
+                    sessionStorage.setItem('prefillEmail', email);
                     window.location.href = '/login';
                 } else {
                     // Email is not registered, redirect to signup as legacy_creator
                     toast.info(`Redirecting to signup for ${email} as legacy creator...`);
                     // Store email and role for pre-filling signup form
-                    localStorage.setItem('prefillEmail', email);
-                    localStorage.setItem('prefillRole', 'legacy_creator');
+                    sessionStorage.setItem('prefillEmail', email);
+                    sessionStorage.setItem('prefillRole', 'legacy_creator');
                     window.location.href = '/signup';
                 }
             } else {

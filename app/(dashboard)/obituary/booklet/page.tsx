@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import appServiceInstance from '@/app/services/AppServices';
+import { useObituaryMutation } from '@/app/hooks/obituary/useObituaryMutation';
 import { usePageAccess } from '@/app/hooks/usePageAccess';
 import { Save, Eye, ArrowLeft, Layout, Plus, Trash2, FileText, Sparkles, BookOpen, X, ArrowRight, Lock, HelpCircle } from 'lucide-react';
 import BookletWelcomeGuideWrapper from '@/app/components/obituary/BookletWelcomeGuide';
@@ -41,10 +42,10 @@ const BookletObituaryPage = () => {
 
   const router = useRouter();
   const searchParams = useSearchParams();
-  const editingUserId = searchParams.get('userId');
   const initialObituaryId = searchParams.get('id');
+  const mutation = useObituaryMutation({ type: 'booklet', initialObituaryId, silentToasts: true });
+  const { obituaryId, editingUserId } = mutation;
 
-  const [obituaryId, setObituaryId] = useState<string | null>(initialObituaryId);
   const [showPreview, setShowPreview] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -145,7 +146,7 @@ const BookletObituaryPage = () => {
               }
             }
 
-            setObituaryId(selectedBooklet._id);
+            mutation.setObituaryId(selectedBooklet._id);
           }
         }
       }
@@ -293,47 +294,26 @@ const BookletObituaryPage = () => {
       }
       setSaveStatus('saving');
 
-      const payload = { type: 'booklet', content: bookletData };
+      const result = await mutation.save(bookletData);
 
-      let response;
-      if (editingUserId) {
-        if (obituaryId) {
-          response = await appServiceInstance.updateObituaryByTrustee(editingUserId, obituaryId, payload);
-        } else {
-          response = await appServiceInstance.createObituaryByTrustee(editingUserId, payload);
-        }
-      } else {
-        if (obituaryId) {
-          response = await appServiceInstance.updateObituary(obituaryId, payload);
-        } else {
-          response = await appServiceInstance.createObituary(payload);
-        }
-      }
-
-      if (response?.status === 200 || response?.status === 201) {
+      if (result) {
         setSaveStatus('saved');
         setLastSavedTime(new Date());
 
         if (!silent) {
-          toast.success(obituaryId ? 'Booklet updated successfully!' : 'Booklet created successfully!');
-          // Save to local templates only on manual save
+          toast.success(result.isNew ? 'Booklet created successfully!' : 'Booklet updated successfully!');
           saveToLocalTemplates();
         }
 
         tipsRef.current?.triggerEvent('first-save');
-        if (!obituaryId && response?.data?.data?.obituary?._id) {
-          setObituaryId(response.data.data.obituary._id);
 
-          // Update booklet data with publicSlug and type from response
-          if (response.data.data.obituary.publicSlug) {
-            setBookletData(prev => ({
-              ...prev,
-              publicSlug: response.data.data.obituary.publicSlug,
-              type: response.data.data.obituary.type || 'booklet',
-            }));
-          }
+        if (result.isNew && result.publicSlug) {
+          setBookletData(prev => ({
+            ...prev,
+            publicSlug: result.publicSlug,
+            type: 'booklet',
+          }));
         }
-
       } else {
         setSaveStatus('unsaved');
         if (!silent) {

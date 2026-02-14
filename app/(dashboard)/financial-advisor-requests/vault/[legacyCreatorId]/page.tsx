@@ -10,20 +10,7 @@ import SectionContent from "@/app/components/vault/sections/SectionContent";
 import { getVaultField } from "@/app/utils/vaultDisplayHelper";
 import UnlockDialog from "@/app/components/vault/dialogs/UnlockDialog";
 import SetPasswordDialog from "@/app/components/vault/dialogs/SetPasswordDialog";
-
-interface VaultData {
-  bankDetails: any[];
-  propertyDocuments: any[];
-  insurancePolicies: any[];
-  healthcareDirectives: any[];
-  legalFinancialInfo: any[];
-}
-
-interface LegacyCreator {
-  id: string;
-  name: string;
-  email: string;
-}
+import type { VaultData, LegacyCreator } from "@/app/types/financial-advisor.types";
 
 const AdvisorVaultViewPage = () => {
   const params = useParams();
@@ -128,8 +115,8 @@ const AdvisorVaultViewPage = () => {
   };
 
   const handleSetPassword = async () => {
-    if (!newPassword || newPassword.length < 4) {
-      setPasswordError("Password must be at least 4 characters");
+    if (!newPassword || newPassword.length < 8) {
+      setPasswordError("Password must be at least 8 characters");
       return;
     }
     if (newPassword !== confirmNewPassword) {

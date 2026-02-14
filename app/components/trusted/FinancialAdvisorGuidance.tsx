@@ -53,7 +53,7 @@ const FinancialAdvisorGuidance: React.FC<FinancialAdvisorGuidanceProps> = ({ ope
                             <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center">
                                 <FileText className="w-4 h-4 text-blue-300" />
                             </div>
-                            <div className="text-sm font-medium">Document Vault Assess</div>
+                            <div className="text-sm font-medium">Document Vault Access</div>
                         </div>
                     </div>
                 </div>

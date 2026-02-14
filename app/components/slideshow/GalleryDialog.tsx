@@ -34,12 +34,24 @@ const GalleryDialog: React.FC<GalleryDialogProps> = ({
   setEditSlides,
 }) => {
   const [currentPage, setCurrentPage] = useState(1);
+  const [showTextInput, setShowTextInput] = useState(false);
+  const [selectedImageForText, setSelectedImageForText] = useState<MediaItem | null>(null);
+  const [slideText, setSlideText] = useState('');
   const itemsPerPage = 6;
 
   // Reset page when tab changes
   useEffect(() => {
     setCurrentPage(1);
   }, [selectMedia]);
+
+  // Reset text input state when dialog closes
+  useEffect(() => {
+    if (!isOpen) {
+      setShowTextInput(false);
+      setSelectedImageForText(null);
+      setSlideText('');
+    }
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -61,7 +73,46 @@ const GalleryDialog: React.FC<GalleryDialogProps> = ({
   const handleNextPage = () => {
     setCurrentPage((prev) => Math.min(prev + 1, totalPages));
   };
-console.log(allMedia, 'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk');
+  const handleImageClickForText = (item: MediaItem) => {
+    if (editSlides.some((e) => e._id === item._id)) {
+      // Already selected — toggle off (unselect)
+      setEditSlides((prev) => prev.filter((e) => e._id !== item._id));
+      return;
+    }
+    if (editSlides.length >= 20) {
+      toast.error('You can only add up to 20 slides');
+      return;
+    }
+    if (item.fileType === 'image') {
+      setSelectedImageForText(item);
+      setSlideText('');
+      setShowTextInput(true);
+    } else {
+      setEditSlides((prev) => [...prev, item]);
+    }
+  };
+
+  const handleConfirmAddSlide = () => {
+    if (selectedImageForText) {
+      const imageWithText: MediaItem = {
+        ...selectedImageForText,
+        slideText: slideText.trim() || undefined,
+      };
+      setEditSlides((prev) => [...prev, imageWithText]);
+      setShowTextInput(false);
+      setSelectedImageForText(null);
+      setSlideText('');
+    }
+  };
+
+  const handleSkipText = () => {
+    if (selectedImageForText) {
+      setEditSlides((prev) => [...prev, selectedImageForText]);
+    }
+    setShowTextInput(false);
+    setSelectedImageForText(null);
+    setSlideText('');
+  };
 
   return (
     <div className="fixed inset-0 flex items-center justify-center bg-black/60 z-50">
@@ -81,18 +132,7 @@ console.log(allMedia, 'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk');
                       className={`bg-gray-100 border-2 cursor-pointer ${
                         editSlides.some((e) => e._id === item._id) ? 'border-blue-500' : 'border-gray-300'
                       } rounded-2xl z-10 overflow-hidden shadow-lg hover:shadow-xl transition duration-300 hover:scale-[1.02]`}
-                      onClick={() => {
-                        if (editSlides.length >= 20 && !editSlides.some((e) => e._id === item._id)) {
-                          toast.error('You can only add up to 20 slides');
-                          return;
-                        }
-                        
-                        if (!editSlides.some((e) => e._id === item._id)) {
-                          setEditSlides([...editSlides, item]);
-                        } else {
-                          setEditSlides(editSlides.filter((e) => e._id !== item._id));
-                        }
-                      }}
+                      onClick={() => handleImageClickForText(item)}
                     >
                       <div
                         className={`h-26 flex items-center justify-center overflow-hidden ${
@@ -182,6 +222,51 @@ console.log(allMedia, 'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk');
           </button>
         </div>
       </div>
+
+      {/* Text Input Dialog for newly added images */}
+      {showTextInput && selectedImageForText && (
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[60] flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6">
+            <h3 className="text-xl font-bold text-gray-800 mb-4">Add Text to Image (Optional)</h3>
+            <div className="mb-4">
+              <img
+                src={selectedImageForText.downloadUrl}
+                alt={selectedImageForText.title}
+                className="w-full h-32 object-cover rounded-lg mb-4"
+                crossOrigin="anonymous"
+                referrerPolicy="no-referrer"
+              />
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Slide Text (Optional)
+              </label>
+              <textarea
+                value={slideText}
+                onChange={(e) => setSlideText(e.target.value)}
+                placeholder="Enter text to display with this image..."
+                rows={4}
+                className="w-full px-4 py-3 bg-blue-50/40 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition resize-none"
+              />
+              <p className="text-xs text-gray-500 mt-2">
+                If text is added, the image will be displayed at 70% width with text on the right side.
+              </p>
+            </div>
+            <div className="flex justify-end space-x-4">
+              <button
+                onClick={handleSkipText}
+                className="px-6 py-2.5 text-gray-600 bg-gray-100 rounded-xl font-medium hover:bg-gray-200 transition-colors"
+              >
+                Skip
+              </button>
+              <button
+                onClick={handleConfirmAddSlide}
+                className="px-6 py-2.5 bg-blue-600 text-white rounded-xl font-medium hover:bg-blue-700 transition"
+              >
+                Add Slide
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

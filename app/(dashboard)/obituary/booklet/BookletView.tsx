@@ -11,6 +11,8 @@ import QRCode from '@/app/components/shared/LazyQRCode';
 import { toast } from 'sonner';
 import { safeRemoveElementById } from '@/app/utils/domUtils';
 import { urlService } from '@/app/utils/urlService';
+import { getFrameStyles as getSharedFrameStyles } from '@/app/utils/frameStyles';
+import { useResponsive } from '@/app/hooks/obituary/useResponsive';
 
 interface BookletProps {
     bookletData: any;
@@ -27,7 +29,7 @@ const BookletView: React.FC<BookletProps> = ({ bookletData, obituaryId, publicSl
     const [viewMode, setViewMode] = useState<'spread' | 'single'>('single');
     const [pageSize, setPageSize] = useState<'A4' | 'A5'>('A4');
     const [isExporting, setIsExporting] = useState(false);
-    const [isMobile, setIsMobile] = useState(false);
+    const { isMobile } = useResponsive();
     const [touchStart, setTouchStart] = useState<number | null>(null);
     const [touchEnd, setTouchEnd] = useState<number | null>(null);
 
@@ -58,65 +60,8 @@ const BookletView: React.FC<BookletProps> = ({ bookletData, obituaryId, publicSl
         ? urlService.getObituaryUrl(publicSlug, type)
         : `${typeof window !== 'undefined' ? window.location.origin : ''}/memorial/${obituaryId || 'temp'}`;
     
-    // Helper function to get frame styles based on frame shape
-    const getFrameStyles = (frameShape?: string): React.CSSProperties => {
-        switch (frameShape) {
-            case 'square':
-                return { borderRadius: '0', clipPath: 'none' };
-            case 'rounded':
-                return { borderRadius: '12px', clipPath: 'none' };
-            case 'oval':
-                return { borderRadius: '50%', clipPath: 'none' };
-            case 'circle':
-                return { 
-                    borderRadius: '50%', 
-                    clipPath: 'circle(50% at 50% 50%)',
-                    WebkitClipPath: 'circle(50% at 50% 50%)'
-                };
-            case 'roundedRectangle':
-                return { 
-                    borderRadius: '24px',
-                    clipPath: 'none'
-                };
-            case 'vignette':
-                return {
-                    borderRadius: '8px',
-                    maskImage: 'radial-gradient(ellipse 80% 80% at center, black 40%, transparent 100%)',
-                    WebkitMaskImage: 'radial-gradient(ellipse 80% 80% at center, black 40%, transparent 100%)',
-                };
-            case 'featheredEdge':
-                return {
-                    borderRadius: '16px',
-                    maskImage: 'radial-gradient(ellipse 90% 90% at center, black 50%, transparent 100%)',
-                    WebkitMaskImage: 'radial-gradient(ellipse 90% 90% at center, black 50%, transparent 100%)',
-                    boxShadow: 'inset 0 0 40px rgba(0, 0, 0, 0.1)'
-                };
-            case 'cathedral':
-                return {
-                    clipPath: 'polygon(50% 0%, 80% 10%, 95% 30%, 100% 50%, 100% 100%, 0% 100%, 0% 50%, 5% 30%, 20% 10%)',
-                    WebkitClipPath: 'polygon(50% 0%, 80% 10%, 95% 30%, 100% 50%, 100% 100%, 0% 100%, 0% 50%, 5% 30%, 20% 10%)',
-                };
-            case 'cross':
-                return {
-                    clipPath: 'polygon(40% 0%, 60% 0%, 60% 35%, 100% 35%, 100% 65%, 60% 65%, 60% 100%, 40% 100%, 40% 65%, 0% 65%, 0% 35%, 40% 35%)',
-                    WebkitClipPath: 'polygon(40% 0%, 60% 0%, 60% 35%, 100% 35%, 100% 65%, 60% 65%, 60% 100%, 40% 100%, 40% 65%, 0% 65%, 0% 35%, 40% 35%)',
-                };
-            case 'halo':
-                return {
-                    borderRadius: '50%',
-                    boxShadow: '0 0 30px 10px rgba(255, 255, 255, 0.6), 0 0 60px 20px rgba(255, 223, 186, 0.4), inset 0 0 40px rgba(255, 255, 255, 0.3)',
-                    border: '2px solid rgba(255, 255, 255, 0.8)'
-                };
-            case 'arched':
-                return {
-                    borderRadius: '50% 50% 8px 8px',
-                    clipPath: 'none'
-                };
-            case 'none':
-            default:
-                return { borderRadius: '8px', clipPath: 'none' };
-        }
-    };
+    // Use shared frame styles utility
+    const getFrameStyles = getSharedFrameStyles;
     
     // Calculate total pages based on format
     const totalPages = isTemplateFormat 
@@ -127,21 +72,12 @@ const BookletView: React.FC<BookletProps> = ({ bookletData, obituaryId, publicSl
     
     const totalSpreads = Math.ceil(totalPages / 2);
 
-    // Mobile detection and responsive behavior
+    // Auto-switch to single page view on mobile
     useEffect(() => {
-        const checkMobile = () => {
-            const mobile = window.innerWidth < 768; // md breakpoint
-            setIsMobile(mobile);
-            // Auto-switch to single page view on mobile
-            if (mobile && viewMode === 'spread') {
-                setViewMode('single');
-            }
-        };
-
-        checkMobile();
-        window.addEventListener('resize', checkMobile);
-        return () => window.removeEventListener('resize', checkMobile);
-    }, [viewMode]);
+        if (isMobile && viewMode === 'spread') {
+            setViewMode('single');
+        }
+    }, [isMobile, viewMode]);
 
     // Touch gesture handling
     const minSwipeDistance = 50;

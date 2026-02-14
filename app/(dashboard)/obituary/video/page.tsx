@@ -2,8 +2,9 @@
 
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 
-import { useRouter, useSearchParams } from 'next/navigation';
+// useRouter removed — not currently needed
 import appServiceInstance from '@/app/services/AppServices';
+import { useObituaryMutation } from '@/app/hooks/obituary/useObituaryMutation';
 import dynamic from 'next/dynamic';
 const AllMediaDialog = dynamic(() => import('@/app/components/obituary/AllMediaDialog'), { ssr: false });
 import QRCode from '@/app/components/shared/LazyQRCode';
@@ -20,6 +21,8 @@ import { toast } from 'sonner';
 import { motion, AnimatePresence } from 'framer-motion';
 import { urlService } from '@/app/utils/urlService';
 import VideoTimelineEditor from '@/app/components/obituary/VideoTimelineEditor';
+import { useResponsive } from '@/app/hooks/obituary/useResponsive';
+import { useMediaRecorder } from '@/app/hooks/obituary/useMediaRecorder';
 
 function escapeHtml(str: string): string {
     if (!str) return '';
@@ -399,30 +402,36 @@ const VideoPreview = ({ videoObituary, getThemeColors, getSegmentIcon, showLogo,
 const VideoObituaryPage = () => {
     usePageAccess(); // This will handle the access check and redirect
 
-    const router = useRouter();
-    const searchParams = useSearchParams();
-    const editingUserId = searchParams.get('userId'); // Get userId from query params for trustee editing
+    const mutation = useObituaryMutation({ type: 'video', silentToasts: true });
+    const { obituaryId, editingUserId, isSaving } = mutation;
     const videoRef = useRef<HTMLVideoElement>(null);
-    const mediaRecorderRef = useRef<MediaRecorder | null>(null);
-    const streamRef = useRef<MediaStream | null>(null);
-    const chunksRef = useRef<Blob[]>([]);
+    const {
+        isRecording,
+        recordedBlob: recordedVideoBlob,
+        recordedUrl: recordedVideoUrl,
+        stream: recordingStream,
+        startRecording: startMediaRecording,
+        stopRecording,
+        deleteRecording,
+    } = useMediaRecorder({
+        constraints: { video: true, audio: true },
+        videoBitsPerSecond: 1500000,
+        enableTimer: false,
+        onError: (err) => {
+            console.error('Error starting recording:', err);
+            toast.error('Failed to start recording. Please check camera permissions.');
+        },
+    });
 
-    const [obituaryId, setObituaryId] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState(false);
-    const [isSaving, setIsSaving] = useState(false);
     const [activeTab, setActiveTab] = useState<'create' | 'preview'>('create');
-    const [isRecording, setIsRecording] = useState(false);
-    const [recordedVideoUrl, setRecordedVideoUrl] = useState<string | null>(null);
-    const recordedVideoUrlRef = useRef<string | null>(null);
     const [showMediaDialog, setShowMediaDialog] = useState(false);
     const [currentSegmentIndex, setCurrentSegmentIndex] = useState<number | null>(null);
     const [showVideoEditor, setShowVideoEditor] = useState(false);
     const [editingSegmentIndex, setEditingSegmentIndex] = useState<number | null>(null);
 
     // Responsive state management
-    const [isMobile, setIsMobile] = useState(false);
-    const [isTablet, setIsTablet] = useState(false);
-    const [isDesktop, setIsDesktop] = useState(false);
+    const { isMobile, isTablet, isDesktop } = useResponsive();
 
     // Video obituary data
     const [showLogo, setShowLogo] = useState(true);
@@ -497,103 +506,60 @@ const VideoObituaryPage = () => {
         { id: 'custom', name: 'Upload Custom', url: '' }
     ];
 
-    // Responsive detection
-    useEffect(() => {
-        const checkScreenSize = () => {
-            const width = window.innerWidth;
-            setIsMobile(width < 768);
-            setIsTablet(width >= 768 && width < 1024);
-            setIsDesktop(width >= 1024);
-        };
+    // Responsive detection handled by useResponsive() hook above
 
-        checkScreenSize();
-        window.addEventListener('resize', checkScreenSize);
-        return () => window.removeEventListener('resize', checkScreenSize);
-    }, []);
+    // Connect recording stream to video element for live preview
+    useEffect(() => {
+        if (videoRef.current) {
+            videoRef.current.srcObject = recordingStream;
+        }
+    }, [recordingStream]);
 
     useEffect(() => {
-        let cancelled = false;
-        const loadData = async () => {
-            await fetchVideoObituaryData();
-        };
-        loadData();
-        return () => {
-            cancelled = true;
-            // Clean up media stream on unmount
-            if (streamRef.current) {
-                streamRef.current.getTracks().forEach(track => track.stop());
-                streamRef.current = null;
-            }
-            if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
-                mediaRecorderRef.current.stop();
-            }
-            if (videoRef.current) {
-                videoRef.current.srcObject = null;
-            }
-            // Revoke blob URL on unmount
-            if (recordedVideoUrlRef.current) {
-                URL.revokeObjectURL(recordedVideoUrlRef.current);
-                recordedVideoUrlRef.current = null;
-            }
-        };
+        fetchVideoObituaryData();
     }, []);
 
     const fetchVideoObituaryData = async () => {
         try {
             setIsLoading(true);
-            let response;
-            // Check if editing as trustee
-            if (editingUserId) {
-                response = await appServiceInstance.getObituaryContentByTrustee(editingUserId);
-            } else {
-                response = await appServiceInstance.getObituaryContent('video');
-            }
-            if (response?.status === 200) {
-                const obituaries = response?.data?.data?.obituaries;
-                // Filter for video type if editing as trustee (since trustee API returns all types)
-                const data = editingUserId
-                    ? obituaries?.filter((obit: any) => obit.type === 'video')
-                    : obituaries;
-                if (data && data[0]?.content) {
-                    // Ensure the content has the correct structure
-                    const content = data[0].content;
+            const record = await mutation.fetch();
+            if (record?.content) {
+                const content = record.content;
 
-                    // Handle old format (simple video/description) vs new format (segments)
-                    if (content.segments && Array.isArray(content.segments)) {
-                        setVideoObituary({
-                            title: content.title || 'In Loving Memory',
-                            subtitle: content.subtitle || 'A Life Well Lived',
-                            segments: content.segments,
-                            backgroundMusic: content.backgroundMusic || '',
-                            createdBy: content.createdBy || '',
-                            theme: content.theme || 'classic',
-                            publicSlug: data[0].publicSlug || '',
-                            type: data[0].type || 'video'
-                        });
-                    } else {
-                        // Convert old format to new format
-                        const defaultSegment: VideoSegment = {
-                            id: '1',
-                            type: 'video',
-                            title: 'Memorial Video',
-                            content: content.description || '',
-                            duration: 30,
-                            mediaUrl: content.selectedMedia?.downloadUrl || '',
-                            transition: 'fade'
-                        };
+                // Handle old format (simple video/description) vs new format (segments)
+                if (content.segments && Array.isArray(content.segments)) {
+                    setVideoObituary({
+                        title: content.title || 'In Loving Memory',
+                        subtitle: content.subtitle || 'A Life Well Lived',
+                        segments: content.segments,
+                        backgroundMusic: content.backgroundMusic || '',
+                        createdBy: content.createdBy || '',
+                        theme: content.theme || 'classic',
+                        publicSlug: record.publicSlug || '',
+                        type: record.type || 'video'
+                    });
+                } else {
+                    // Convert old format to new format
+                    const defaultSegment: VideoSegment = {
+                        id: '1',
+                        type: 'video',
+                        title: 'Memorial Video',
+                        content: content.description || '',
+                        duration: 30,
+                        mediaUrl: content.selectedMedia?.downloadUrl || '',
+                        transition: 'fade'
+                    };
 
-                        setVideoObituary({
-                            title: 'In Loving Memory',
-                            subtitle: 'A Life Well Lived',
-                            segments: [defaultSegment],
-                            backgroundMusic: '',
-                            createdBy: '',
-                            theme: 'classic',
-                            publicSlug: data[0].publicSlug || '',
-                            type: data[0].type || 'video'
-                        });
-                    }
-                    setObituaryId(data[0]._id);
+                    setVideoObituary({
+                        title: 'In Loving Memory',
+                        subtitle: 'A Life Well Lived',
+                        segments: [defaultSegment],
+                        backgroundMusic: '',
+                        createdBy: '',
+                        theme: 'classic',
+                        publicSlug: record.publicSlug || '',
+                        type: record.type || 'video'
+                    });
                 }
             }
         } catch (err) {
@@ -603,118 +569,23 @@ const VideoObituaryPage = () => {
         }
     };
 
-    // Start video recording
+    // Start/stop recording handled by useMediaRecorder hook
     const startRecording = async () => {
         try {
-            // Check if MediaRecorder is supported
-            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-                throw new Error('Camera access is not supported in this browser');
-            }
-
-            if (typeof MediaRecorder === 'undefined') {
-                throw new Error('Video recording is not supported in this browser');
-            }
-
-            const stream = await navigator.mediaDevices.getUserMedia({
-                video: true,
-                audio: true
-            });
-
-            streamRef.current = stream;
-            if (videoRef.current) {
-                videoRef.current.srcObject = stream;
-            }
-
-            // Determine the best supported MIME type
-            let mimeType = 'video/webm';
-            const possibleTypes = [
-                'video/webm;codecs=vp9,opus',
-                'video/webm;codecs=vp8,opus',
-                'video/webm;codecs=h264,opus',
-                'video/webm',
-                'video/mp4'
-            ];
-
-            let supportedType = false;
-            for (const type of possibleTypes) {
-                if (MediaRecorder.isTypeSupported(type)) {
-                    mimeType = type;
-                    supportedType = true;
-                    break;
-                }
-            }
-
-            if (!supportedType) {
-                console.warn('No specific codec support detected, using default');
-            }
-
-            const mediaRecorder = new MediaRecorder(stream, {
-                mimeType,
-                videoBitsPerSecond: 1500000 // 1.5 Mbps for optimization
-            });
-            mediaRecorderRef.current = mediaRecorder;
-            chunksRef.current = [];
-
-            mediaRecorder.ondataavailable = (event) => {
-                if (event.data.size > 0) {
-                    chunksRef.current.push(event.data);
-                }
-            };
-
-            mediaRecorder.onstop = () => {
-                const blob = new Blob(chunksRef.current, { type: mimeType });
-                // Revoke previous blob URL before creating new one
-                if (recordedVideoUrlRef.current) {
-                    URL.revokeObjectURL(recordedVideoUrlRef.current);
-                }
-                const url = URL.createObjectURL(blob);
-                setRecordedVideoUrl(url);
-                recordedVideoUrlRef.current = url;
-
-                // Stop all tracks
-                stream.getTracks().forEach(track => track.stop());
-                streamRef.current = null;
-                if (videoRef.current) {
-                    videoRef.current.srcObject = null;
-                }
-            };
-
-            mediaRecorder.start();
-            setIsRecording(true);
+            await startMediaRecording();
             toast.success('Recording started');
-        } catch (err) {
-            // Clean up the stream if MediaRecorder creation or start failed
-            if (streamRef.current) {
-                streamRef.current.getTracks().forEach(track => track.stop());
-                streamRef.current = null;
-            }
-            if (videoRef.current) {
-                videoRef.current.srcObject = null;
-            }
-            console.error('Error starting recording:', err);
-            toast.error('Failed to start recording. Please check camera permissions.');
-        }
-    };
-
-    // Stop recording
-    const stopRecording = () => {
-        if (mediaRecorderRef.current && isRecording) {
-            mediaRecorderRef.current.stop();
-            setIsRecording(false);
-            toast.success('Recording stopped');
+        } catch {
+            // Error handled by onError callback
         }
     };
 
     const handleSaveRecordedVideo = async () => {
-        if (!recordedVideoUrl) return;
+        if (!recordedVideoBlob) return;
 
         try {
             const loadingToast = toast.loading('Uploading recorded video to gallery...');
 
-            // Convert blob URL to File object
-            const response = await fetch(recordedVideoUrl);
-            const blob = await response.blob();
-            const file = new File([blob], `memorial-message-${Date.now()}.webm`, { type: 'video/webm' });
+            const file = new File([recordedVideoBlob], `memorial-message-${Date.now()}.webm`, { type: 'video/webm' });
 
             // Create FormData
             const formData = new FormData();
@@ -752,9 +623,7 @@ const VideoObituaryPage = () => {
 
                 toast.dismiss(loadingToast);
                 toast.success('Video uploaded to gallery and added to timeline!');
-                setRecordedVideoUrl(null);
-                recordedVideoUrlRef.current = null;
-                chunksRef.current = [];
+                deleteRecording();
             } else {
                 toast.dismiss(loadingToast);
                 toast.error(uploadResponse?.data?.message || 'Failed to upload video to gallery');
@@ -1263,45 +1132,9 @@ const VideoObituaryPage = () => {
             return;
         }
 
-        const payload = {
-            type: 'video',
-            content: videoObituary
-        };
-
-        try {
-            setIsSaving(true);
-            let response;
-
-            // Check if editing as trustee
-            if (editingUserId) {
-                // Trustee editing another user's obituary
-                if (obituaryId) {
-                    response = await appServiceInstance.updateObituaryByTrustee(editingUserId, obituaryId, payload);
-                } else {
-                    response = await appServiceInstance.createObituaryByTrustee(editingUserId, payload);
-                }
-            } else {
-                // User editing their own obituary
-                if (obituaryId) {
-                    response = await appServiceInstance.updateObituary(obituaryId, payload);
-                } else {
-                    response = await appServiceInstance.createObituary(payload);
-                }
-            }
-
-            if (response?.status === 200 || response?.status === 201) {
-                toast.success(obituaryId ? 'Video obituary updated!' : 'Video obituary created!');
-                if (!obituaryId && response?.data?.data?.obituary?._id) {
-                    setObituaryId(response.data.data.obituary._id);
-                }
-            } else {
-                toast.error('Failed to save video obituary');
-            }
-        } catch (err) {
-            console.error('Error saving video obituary:', err);
-            toast.error('Failed to save video obituary');
-        } finally {
-            setIsSaving(false);
+        const result = await mutation.save(videoObituary);
+        if (result) {
+            toast.success(result.isNew ? 'Video obituary created!' : 'Video obituary updated!');
         }
     };
 
@@ -1824,10 +1657,7 @@ const VideoObituaryPage = () => {
                                         {recordedVideoUrl && (
                                             <>
                                                 <button
-                                                    onClick={() => {
-                                                        setRecordedVideoUrl(null);
-                                                        chunksRef.current = [];
-                                                    }}
+                                                    onClick={deleteRecording}
                                                     className="flex items-center gap-2 px-4 py-2 bg-white text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 transition duration-200"
                                                 >
                                                     <RotateCcw className="w-4 h-4" />

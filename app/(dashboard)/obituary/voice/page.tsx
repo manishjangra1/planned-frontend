@@ -6,7 +6,7 @@ const AllMediaDialog = dynamic(() => import('@/app/components/obituary/AllMediaD
 import appServiceInstance from '@/app/services/AppServices';
 import FeatureGate from '@/app/components/packages/FeatureGate';
 import { triggerDownload } from '@/app/utils/domUtils';
-import { useSearchParams } from 'next/navigation';
+// useSearchParams now handled internally by useObituaryMutation
 import { 
   ExternalLink, 
   Mic, 
@@ -31,90 +31,77 @@ import React, { useState, useEffect, useRef } from 'react';
 import { toast } from 'sonner';
 import QRCode from '@/app/components/shared/LazyQRCode';
 import { urlService } from '@/app/utils/urlService';
+import { useMediaRecorder } from '@/app/hooks/obituary/useMediaRecorder';
+import { useObituaryMutation } from '@/app/hooks/obituary/useObituaryMutation';
 
 const VoiceObituaryPage = () => {
   usePageAccess(); // This will handle the access check and redirect
-  const searchParams = useSearchParams();
-  const editingUserId = searchParams.get('userId'); // Get userId from query params for trustee editing
+
+  // Unified save/fetch via shared hook
+  const mutation = useObituaryMutation({ type: 'audio', silentToasts: true });
+  const { obituaryId, editingUserId, isSaving } = mutation;
 
   const [open, setOpen] = useState(false);
   const [selectedMedia, setSelectedMedia] = useState<any>(null);
   const [bio, setBio] = useState<string>('');
   const [description, setDescription] = useState<string>('');
   const [profileImage, setProfileImage] = useState<string | null | { downloadUrl?: string }>(null);
-  const [obituaryId, setObituaryId] = useState<string | null>(null);
   const [voiceObituary, setVoiceObituary] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(false);
 
   const [mediaType, setMediaType] = useState<'audio' | 'image'>('audio');
   const [forProfile, setForProfile] = useState(false);
 
-  // Audio recording states
-  const [isRecording, setIsRecording] = useState(false);
-  const [recordedAudio, setRecordedAudio] = useState<Blob | null>(null);
-  const [recordedAudioUrl, setRecordedAudioUrl] = useState<string | null>(null);
-  const [recordingTime, setRecordingTime] = useState(0);
+  // Audio recording via shared hook
+  const {
+    isRecording,
+    recordedBlob: recordedAudio,
+    recordedUrl: recordedAudioUrl,
+    recordingTime,
+    startRecording: startMediaRecording,
+    stopRecording,
+    deleteRecording,
+    formatTime,
+  } = useMediaRecorder({
+    constraints: { audio: true },
+    onError: (err) => {
+      console.error('Error accessing microphone:', err);
+      toast.error('Unable to access microphone. Please check permissions.');
+    },
+  });
+
+  // Wrap startRecording to swallow the re-thrown error (already handled by onError)
+  const startRecording = async () => {
+    try { await startMediaRecording(); } catch { /* handled by onError */ }
+  };
+
   const [isPlaying, setIsPlaying] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
-
-  const mediaRecorder = useRef<MediaRecorder | null>(null);
-  const audioChunks = useRef<Blob[]>([]);
-  const timerInterval = useRef<NodeJS.Timeout | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
-    let cancelled = false;
     fetchVoiceObituaryData();
-    return () => {
-      cancelled = true;
-      if (recordedAudioUrl) {
-        URL.revokeObjectURL(recordedAudioUrl);
-      }
-      // Clean up recording timer on unmount
-      if (timerInterval.current) {
-        clearInterval(timerInterval.current);
-        timerInterval.current = null;
-      }
-      // Stop any active recording on unmount
-      if (mediaRecorder.current && mediaRecorder.current.state !== 'inactive') {
-        mediaRecorder.current.stop();
-      }
-    };
+    // Recording cleanup is handled by useMediaRecorder hook
   }, []);
 
   const fetchVoiceObituaryData = async () => {
+    setIsLoading(true);
     try {
-      setIsLoading(true);
-      let response;
-      // Check if editing as trustee
-      if (editingUserId) {
-        response = await appServiceInstance.getObituaryContentByTrustee(editingUserId);
-      } else {
-        response = await appServiceInstance.getObituaryContent('audio');
-      }
-      if (response?.status === 200) {
-        const obituaries = response?.data?.data?.obituaries;
-        // Filter for audio type if editing as trustee (since trustee API returns all types)
-        const voiceObituaryData = editingUserId 
-          ? obituaries?.filter((obit: any) => obit.type === 'audio')
-          : obituaries;
-        if (voiceObituaryData && voiceObituaryData[0]?.content) {
-          const content = voiceObituaryData[0].content;
-          setSelectedMedia(content.selectedMedia || null);
-          setBio(content.bio || '');
-          setDescription(content.description || '');
-          // Handle profileImage: convert empty string to null, keep object or valid string
-          const profileImg = content.profileImage;
-          if (typeof profileImg === 'string' && profileImg.trim() === '') {
-            setProfileImage(null);
-          } else {
-            setProfileImage(profileImg || null);
-          }
-          setObituaryId(voiceObituaryData[0]._id);
-          
-          // Set the complete obituary data including publicSlug and type
-          setVoiceObituary(voiceObituaryData[0]);
-        } 
+      const record = await mutation.fetch();
+      if (record?.content) {
+        const content = record.content;
+        setSelectedMedia(content.selectedMedia || null);
+        setBio(content.bio || '');
+        setDescription(content.description || '');
+        // Handle profileImage: convert empty string to null, keep object or valid string
+        const profileImg = content.profileImage;
+        if (typeof profileImg === 'string' && profileImg.trim() === '') {
+          setProfileImage(null);
+        } else {
+          setProfileImage(profileImg || null);
+        }
+        // Set the complete obituary data including publicSlug and type
+        setVoiceObituary(record);
       }
     } catch (err: any) {
       console.error('Error fetching voice obituary data:', err);
@@ -123,69 +110,7 @@ const VoiceObituaryPage = () => {
     }
   };
 
-  const startRecording = async () => {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const recorder = new MediaRecorder(stream);
-      mediaRecorder.current = recorder;
-      audioChunks.current = [];
-
-      recorder.ondataavailable = (event) => {
-        if (event.data.size > 0) {
-          audioChunks.current.push(event.data);
-        }
-      };
-
-      recorder.onstop = () => {
-        const audioBlob = new Blob(audioChunks.current, { type: 'audio/webm' });
-        setRecordedAudio(audioBlob);
-        // Revoke previous blob URL before creating new one to prevent memory leak
-        setRecordedAudioUrl(prev => {
-          if (prev) URL.revokeObjectURL(prev);
-          return URL.createObjectURL(audioBlob);
-        });
-        stream.getTracks().forEach(track => track.stop());
-      };
-
-      recorder.start();
-      setIsRecording(true);
-      setRecordingTime(0);
-
-      // Start timer
-      timerInterval.current = setInterval(() => {
-        setRecordingTime(prev => prev + 1);
-      }, 1000);
-
-    } catch (err) {
-      console.error('Error accessing microphone:', err);
-      toast.error('Unable to access microphone. Please check permissions.');
-    }
-  };
-
-  const stopRecording = () => {
-    if (mediaRecorder.current && isRecording) {
-      mediaRecorder.current.stop();
-      setIsRecording(false);
-      if (timerInterval.current) {
-        clearInterval(timerInterval.current);
-      }
-    }
-  };
-
-  const formatTime = (seconds: number) => {
-    const mins = Math.floor(seconds / 60);
-    const secs = seconds % 60;
-    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
-  };
-
-  const deleteRecording = () => {
-    if (recordedAudioUrl) {
-      URL.revokeObjectURL(recordedAudioUrl);
-    }
-    setRecordedAudio(null);
-    setRecordedAudioUrl(null);
-    setRecordingTime(0);
-  };
+  // startRecording, stopRecording, deleteRecording, formatTime provided by useMediaRecorder hook
 
   const uploadRecording = async (): Promise<any | null> => {
     if (!recordedAudio) return null;
@@ -258,54 +183,24 @@ const VoiceObituaryPage = () => {
       mediaForPayload = uploadedMedia;
     }
 
-    const payload = {
-      type: 'audio',
-      content: {
-        selectedMedia: mediaForPayload,
-        bio,
-        description,
-        profileImage
-      }
+    const content = {
+      selectedMedia: mediaForPayload,
+      bio,
+      description,
+      profileImage
     };
 
+    setIsLoading(true);
     try {
-      setIsLoading(true);
-      let response;
-
-      // Check if editing as trustee
-      if (editingUserId) {
-        // Trustee editing another user's obituary
-        if (obituaryId) {
-          response = await appServiceInstance.updateObituaryByTrustee(editingUserId, obituaryId, payload);
-        } else {
-          response = await appServiceInstance.createObituaryByTrustee(editingUserId, payload);
-        }
-      } else {
-        // User editing their own obituary
-        if (obituaryId) {
-          response = await appServiceInstance.updateObituary(obituaryId, payload);
-        } else {
-          response = await appServiceInstance.createObituary(payload);
-        }
-      }
-
-      if (response?.status === 200 || response?.status === 201) {
-        toast.success(obituaryId ? 'Voice obituary updated successfully!' : 'Voice obituary created successfully!');
-        // Check different possible response structures
-        if (!obituaryId) {
-          const newId = response?.data?.data?.obituary?._id || 
-                       response?.data?.data?.obituaries?.[0]?._id ||
-                       response?.data?.data?._id;
-          if (newId) {
-            setObituaryId(newId);
-          }
-        }
+      const result = await mutation.save(content);
+      if (result) {
+        toast.success(result.isNew ? 'Voice obituary created successfully!' : 'Voice obituary updated successfully!');
         // Refresh the data after successful save
         await fetchVoiceObituaryData();
       }
     } catch (err: any) {
-      console.error(`Error ${obituaryId ? 'updating' : 'creating'} voice obituary:`, err);
-      toast.error(`Failed to ${obituaryId ? 'update' : 'create'} voice obituary`);
+      console.error(`Error saving voice obituary:`, err);
+      toast.error('Failed to save voice obituary');
     } finally {
       setIsLoading(false);
     }

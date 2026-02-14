@@ -7,6 +7,7 @@ import { ExternalLink, Palette, Loader2, ArrowLeft, Check, X, User, Calendar, Sa
 import React, { useCallback, useEffect, useMemo, useState, useRef } from 'react';
 import { toast } from 'sonner';
 import { useSearchParams, useRouter } from 'next/navigation';
+import { useObituaryMutation } from '@/app/hooks/obituary/useObituaryMutation';
 import { TrifoldTemplateType, TRIFOLD_TEMPLATES, DEFAULT_TEMPLATE, TrifoldTemplateCategory, TrifoldTemplateConfig } from '@/app/components/obituary/templates/trifoldTemplates';
 import { getPatternBackground } from '@/app/components/obituary/templates/TrifoldTemplateRenderer';
 import type OriginalTrifoldRenderer from '@/app/components/obituary/templates/TrifoldTemplateRenderer';
@@ -28,6 +29,7 @@ import { TrifoldTipsProvider, useTrifoldTips } from '@/app/components/obituary/T
 import TrifoldChecklist from '@/app/components/obituary/TrifoldChecklist';
 import TrifoldHelpPanel from '@/app/components/obituary/TrifoldHelpPanel';
 import { useTrifoldKeyboardShortcuts } from '@/app/hooks/useTrifoldKeyboardShortcuts';
+import { useUndoRedo } from '@/app/hooks/obituary/useUndoRedo';
 import { HelpCircle } from 'lucide-react';
 
 type TrifoldRendererProps = React.ComponentProps<typeof OriginalTrifoldRenderer>;
@@ -139,12 +141,12 @@ const TrifoldObituaryPage = () => {
     usePageAccess(); // This will handle the access check and redirect
     const router = useRouter();
     const searchParams = useSearchParams();
-    const editingUserId = searchParams.get('userId'); // Get userId from query params for trustee editing
-    const initialObituaryId = searchParams.get('id'); // Get obituary ID from URL if present
+    const initialObituaryId = searchParams.get('id');
+    const mutation = useObituaryMutation({ type: 'trifold', initialObituaryId, silentToasts: true });
+    const { obituaryId, editingUserId, isSaving } = mutation;
 
     const [openGalleryDialog, setOpenGalleryDialog] = useState(false);
     const [currentImageField, setCurrentImageField] = useState<string>('');
-    const [obituaryId, setObituaryId] = useState<string | null>(initialObituaryId);
     const [selectedTemplate, setSelectedTemplate] = useState<string>(DEFAULT_TEMPLATE);
     const [templateCategory, setTemplateCategory] = useState<TrifoldTemplateCategory>('design');
     const [customTemplateData, setCustomTemplateData] = useState<CustomTemplateData | null>(null);
@@ -202,17 +204,20 @@ const TrifoldObituaryPage = () => {
             },
         },
     });
-    const [isSaving, setIsSaving] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
     const [isTemplateSaving, setIsTemplateSaving] = useState(false);
     const [previewView, setPreviewView] = useState<'both' | 'outside' | 'inside'>('both');
     const [activePanel, setActivePanel] = useState<'editor' | 'preview'>('editor');
-    const [showDragInstruction, setShowDragInstruction] = useState(() => {
-        if (typeof window !== 'undefined') {
-            return localStorage.getItem('trifold-drag-instruction-dismissed') !== 'true';
-        }
-        return true;
-    });
+    const [showDragInstruction, setShowDragInstruction] = useState(true);
+
+    // Hydrate showDragInstruction from localStorage on mount to avoid SSR mismatch
+    useEffect(() => {
+        try {
+            if (localStorage.getItem('trifold-drag-instruction-dismissed') === 'true') {
+                setShowDragInstruction(false);
+            }
+        } catch { /* noop */ }
+    }, []);
     const [formatting, setFormatting] = useState<{
         [fieldPath: string]: {
             fontFamily?: string;
@@ -252,104 +257,55 @@ const TrifoldObituaryPage = () => {
         }
     }, [obituaryId]);
 
-    // History management - use refs to avoid re-render feedback loops
-    const historyRef = useRef<any[]>([]);
-    const historyIndexRef = useRef(-1);
-    const [canUndo, setCanUndo] = useState(false);
-    const [canRedo, setCanRedo] = useState(false);
-    const isInternalStateChange = useRef(false);
-    const historySaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+    // History management via useUndoRedo hook
+    interface TrifoldHistoryState {
+        trifoldData: TrifoldData;
+        customTemplateData: any;
+        formatting: typeof formatting;
+        fieldOrder: FieldOrder;
+    }
+    const {
+        canUndo,
+        canRedo,
+        undo: undoRaw,
+        redo: redoRaw,
+        record: recordHistory,
+        isInternalChange: isInternalStateChange,
+    } = useUndoRedo<TrifoldHistoryState>();
+
     const lastSyncedTemplateId = useRef<string | null>(null);
     const templateCache = useRef<Record<string, any>>({});
 
-    // Update UI flags from refs
-    const updateHistoryFlags = useCallback(() => {
-        setCanUndo(historyIndexRef.current > 0);
-        setCanRedo(historyIndexRef.current < historyRef.current.length - 1);
-    }, []);
-
-    // Save state to history (reads/writes refs, no re-render loop)
-    const saveToHistory = useCallback((state: any) => {
-        if (isInternalStateChange.current) return;
-
-        const currentHistorySlice = historyRef.current.slice(0, historyIndexRef.current + 1);
-        const lastState = currentHistorySlice[currentHistorySlice.length - 1];
-
-        // Don't save if it's the same as the last state
-        if (lastState && JSON.stringify(lastState) === JSON.stringify(state)) {
-            return;
-        }
-
-        // Create new history array
-        let newHistory = [...currentHistorySlice, JSON.parse(JSON.stringify(state))];
-
-        // Limit history size
-        if (newHistory.length > 50) {
-            newHistory = newHistory.slice(newHistory.length - 50);
-        }
-
-        historyRef.current = newHistory;
-        historyIndexRef.current = newHistory.length - 1;
-        updateHistoryFlags();
-    }, [updateHistoryFlags]);
-
-    // Undo action
+    // Undo action — apply returned state
     const undo = useCallback(() => {
-        if (historyIndexRef.current > 0) {
-            isInternalStateChange.current = true;
-            const prevState = historyRef.current[historyIndexRef.current - 1];
+        const prevState = undoRaw();
+        if (prevState) {
             setTrifoldData(prevState.trifoldData);
             setCustomTemplateData(prevState.customTemplateData);
             setFormatting(prevState.formatting);
             setFieldOrder(prevState.fieldOrder);
-            historyIndexRef.current = historyIndexRef.current - 1;
-            updateHistoryFlags();
-            setTimeout(() => { isInternalStateChange.current = false; }, 0);
             toast.success('Undo successful');
         }
-    }, [updateHistoryFlags]);
+    }, [undoRaw]);
 
-    // Redo action
+    // Redo action — apply returned state
     const redo = useCallback(() => {
-        if (historyIndexRef.current < historyRef.current.length - 1) {
-            isInternalStateChange.current = true;
-            const nextState = historyRef.current[historyIndexRef.current + 1];
+        const nextState = redoRaw();
+        if (nextState) {
             setTrifoldData(nextState.trifoldData);
             setCustomTemplateData(nextState.customTemplateData);
             setFormatting(nextState.formatting);
             setFieldOrder(nextState.fieldOrder);
-            historyIndexRef.current = historyIndexRef.current + 1;
-            updateHistoryFlags();
-            setTimeout(() => { isInternalStateChange.current = false; }, 0);
             toast.success('Redo successful');
         }
-    }, [updateHistoryFlags]);
+    }, [redoRaw]);
 
-    // Record history whenever important state changes (debounced)
+    // Record history whenever important state changes (debounced by hook)
     useEffect(() => {
         if (!isInternalStateChange.current && trifoldData && trifoldData.page1) {
-            // Clear any pending save
-            if (historySaveTimerRef.current) {
-                clearTimeout(historySaveTimerRef.current);
-            }
-
-            historySaveTimerRef.current = setTimeout(() => {
-                const currentState = {
-                    trifoldData,
-                    customTemplateData,
-                    formatting,
-                    fieldOrder
-                };
-                saveToHistory(currentState);
-            }, 500);
+            recordHistory({ trifoldData, customTemplateData, formatting, fieldOrder });
         }
-
-        return () => {
-            if (historySaveTimerRef.current) {
-                clearTimeout(historySaveTimerRef.current);
-            }
-        };
-    }, [trifoldData, customTemplateData, formatting, fieldOrder, saveToHistory]);
+    }, [trifoldData, customTemplateData, formatting, fieldOrder, recordHistory]);
 
     // Keyboard shortcuts (Ctrl+Z, Ctrl+S, etc.)
     const { isMac } = useTrifoldKeyboardShortcuts({
@@ -606,13 +562,7 @@ const TrifoldObituaryPage = () => {
         },
     }), [trifoldData]);
 
-    const getObituaryIdFromResponse = useCallback((response: any): string | null => {
-        return response?.data?.data?.obituary?._id
-            || response?.data?.obituary?._id
-            || response?.data?.data?._id
-            || response?.data?._id
-            || null;
-    }, []);
+    // getObituaryIdFromResponse is now handled by the useObituaryMutation hook
 
     // Handle element movement for custom templates
     const handleMoveElement = useCallback((
@@ -792,142 +742,35 @@ const TrifoldObituaryPage = () => {
     }, []);
 
     const createObituary = async () => {
-        // Check if user is authenticated first
-        const token = document.cookie.split('; ').find(row => row.startsWith('token='));
-        if (!token) {
-            toast.error('You are not logged in. Please login and try again.');
-            return;
-        }
+        const content = {
+            ...trifoldData,
+            template: selectedTemplate,
+            backgroundColor: trifoldData.backgroundColor,
+            formatting: formatting,
+            fieldOrder: fieldOrder || (isCustomTemplate(selectedTemplate)
+                ? getDefaultFieldOrder(DEFAULT_TEMPLATE)
+                : getDefaultFieldOrder(selectedTemplate as TrifoldTemplateType)),
+            imageFrame: imageFrame,
+            customTemplateData: isCustomTemplate(selectedTemplate) ? customTemplateData : undefined,
+        };
 
-        // Validate required fields - Disabled for flexibility with custom templates
-        // if (!trifoldData.page1?.section3?.name?.trim()) {
-        //     toast.error('Please enter the person\'s name (Page 1 - Section 3)');
-        //     return;
-        // }
-
-        setIsSaving(true);
-            // Ensure template is included in the payload
-            const payload = { 
-                type: 'trifold', 
-                content: {
-                    ...trifoldData,
-                    template: selectedTemplate,
-                    backgroundColor: trifoldData.backgroundColor, // Include background color in the save payload
-                    formatting: formatting, // Include formatting in the save payload
-                    fieldOrder: fieldOrder || (isCustomTemplate(selectedTemplate) 
-                        ? getDefaultFieldOrder(DEFAULT_TEMPLATE)
-                        : getDefaultFieldOrder(selectedTemplate as TrifoldTemplateType)), // Include field order in the save payload
-                    imageFrame: imageFrame, // Include image frame shape in the save payload
-                    customTemplateData: isCustomTemplate(selectedTemplate) ? customTemplateData : undefined // Include custom template definition if it's a custom template
-                }
-            };
-        
-            // Log image URLs to check their length
-            const images = [
-                trifoldData.page1.section3.bgImg,
-                trifoldData.page2.section1.bgImg1,
-                trifoldData.page2.section1.bgImg2,
-                trifoldData.page2.section2.bgImg
-            ];
-        
-        // Validate image URLs
-        images.forEach((img, index) => {
-            if (img && img.length > 500) {
-                // Image URL is very long, might be base64
-            }
-        });
-
-        try {
-            setIsSaving(true);
-            let response;
-
-            // Check if editing as trustee
-            if (editingUserId) {
-                // Trustee editing another user's obituary
-                if (obituaryId) {
-                    response = await appServiceInstance.updateObituaryByTrustee(editingUserId, obituaryId, payload);
-                } else {
-                    response = await appServiceInstance.createObituaryByTrustee(editingUserId, payload);
-                }
-            } else {
-                // User editing their own obituary
-                if (obituaryId) {
-                    response = await appServiceInstance.updateObituary(obituaryId, payload);
-                } else {
-                    response = await appServiceInstance.createObituary(payload);
-                }
-            }
-
-            // Response received
-
-            if (response?.status === 200 || response?.status === 201) {
-                setIsSaving(false);
-                setHasUnsavedFieldOrder(false); // Clear unsaved indicator after successful save
-                toast.success(obituaryId ? 'Obituary updated successfully!' : 'Obituary created successfully!');
-                tipsTriggerRef.current?.('first-save');
-                // Set obituaryId if it was a create operation
-                if (!obituaryId) {
-                    // Check different possible response structures
-                    const newId = getObituaryIdFromResponse(response);
-                    if (newId) {
-
-                        setObituaryId(newId);
-                    }
-                }
-                // Don't refresh data after save - it will reset fieldOrder
-                // The data is already updated in the state, no need to refetch
-                // setTimeout(() => fetchData(), 500);
-            } else {
-                setIsSaving(false);
-                // Failed response
-                toast.error(response?.data?.message || `Failed to ${obituaryId ? 'update' : 'create'} obituary`);
-            }
-        } catch (err: any) {
-            setIsSaving(false);
-            // Error creating/updating obituary
-
-            // Check if it's an auth error
-            if (err?.response?.status === 401) {
-                toast.error('Session expired. Please login again.');
-            } else if (err?.response?.status === 403) {
-                toast.error('You do not have permission to perform this action.');
-            } else {
-                toast.error(err?.response?.data?.message || err?.message || `Failed to ${obituaryId ? 'update' : 'create'} obituary`);
-            }
-        } finally {
-            setIsLoading(false);
+        const result = await mutation.save(content);
+        if (result) {
+            setHasUnsavedFieldOrder(false);
+            toast.success(result.isNew ? 'Obituary created successfully!' : 'Obituary updated successfully!');
+            tipsTriggerRef.current?.('first-save');
         }
     };
 
     const fetchData = async () => {
         try {
             setIsLoading(true);
-            if (!appServiceInstance || !appServiceInstance.getObituaryContent) {
-                console.error('AppService instance not properly initialized');
-                return;
-            }
-
-            let response;
-            // Check if editing as trustee
-            if (editingUserId) {
-                response = await appServiceInstance.getObituaryContentByTrustee(editingUserId);
-            } else {
-                response = await appServiceInstance.getObituaryContent('trifold');
-            }
-            if (response?.status === 200) {
-                const obituaries = response?.data?.data?.obituaries;
-                // Filter for trifold type if editing as trustee (since trustee API returns all types)
-                const trifold = editingUserId
-                    ? obituaries?.filter((obit: any) => obit.type === 'trifold')
-                    : obituaries;
-                if (trifold && trifold.length > 0 && trifold[0]?.content) {
-
-                    // Ensure pallbearers array exists when loading data
-                    // fieldOrder might be at the root level or in content
-                    const loadedData = trifold[0].content;
+            const record = await mutation.fetch();
+            if (record?.content) {
+                    const loadedData = record.content;
                     // Check if fieldOrder is at the root level of the obituary object
-                    if (trifold[0].fieldOrder && !loadedData.fieldOrder) {
-                        loadedData.fieldOrder = trifold[0].fieldOrder;
+                    if ((record as any).fieldOrder && !loadedData.fieldOrder) {
+                        loadedData.fieldOrder = (record as any).fieldOrder;
                     }
                     if (!loadedData.page1?.section2?.pallbearers) {
                         loadedData.page1 = loadedData.page1 || {};
@@ -1098,24 +941,10 @@ const TrifoldObituaryPage = () => {
                         setHasUnsavedFieldOrder(false);
                     }
                     setTrifoldData(loadedData);
-                    setObituaryId(trifold[0]._id); // Set the obituary ID for updates
-                } else {
-
-                    // Keep the default empty state
-                }
-            } else if (response?.status === 404) {
-                // No obituary found is okay, user will create new one
-                // No obituary found, ready to create new one
-            } else {
-                // Failed to fetch obituary
-                toast.error(response?.data?.message || 'Failed to fetch obituary data');
+                    // obituaryId is set automatically by mutation.fetch()
             }
         } catch (err: any) {
-            // Handle error silently for 404 (no obituary found - expected case)
-            if (err?.response?.status === 404) {
-                // No existing obituary found - ready to create new one
-            } else if (err?.response) {
-                // Error fetching obituary
+            if (err?.response?.status !== 404 && err?.response) {
                 toast.error(err?.response?.data?.message || 'Failed to fetch obituary data');
             }
         } finally {
@@ -1164,56 +993,25 @@ const TrifoldObituaryPage = () => {
     }, []);
 
     const persistTemplateSelection = useCallback(async (updatedContent: TrifoldData, templateId: string) => {
-
         setIsTemplateSaving(true);
-        const payload = {
-            type: 'trifold',
-            content: {
+        try {
+            const result = await mutation.save({
                 ...updatedContent,
                 template: templateId,
-            },
-        };
-
-
-        try {
-            let response;
-
-            if (editingUserId) {
-                response = obituaryId
-                    ? await appServiceInstance.updateObituaryByTrustee(editingUserId, obituaryId, payload)
-                    : await appServiceInstance.createObituaryByTrustee(editingUserId, payload);
-            } else {
-                response = obituaryId
-                    ? await appServiceInstance.updateObituary(obituaryId, payload)
-                    : await appServiceInstance.createObituary(payload);
-            }
-
-            if (response?.status === 200 || response?.status === 201) {
-                if (!obituaryId) {
-                    const newId = getObituaryIdFromResponse(response);
-                    if (newId) {
-                        setObituaryId(newId);
-                    }
-                }
+            });
+            if (result) {
                 toast.success('Template updated automatically', { id: 'template-update' });
                 return true;
             }
-
-            toast.error(response?.data?.message || 'Failed to update template', { id: 'template-update' });
+            toast.error('Failed to update template', { id: 'template-update' });
             return false;
         } catch (err: any) {
-            if (err?.response?.status === 401) {
-                toast.error('Session expired. Please login again.', { id: 'template-update' });
-            } else if (err?.response?.status === 403) {
-                toast.error('You do not have permission to perform this action.', { id: 'template-update' });
-            } else {
-                toast.error(err?.response?.data?.message || err?.message || 'Failed to update template', { id: 'template-update' });
-            }
+            toast.error(err?.message || 'Failed to update template', { id: 'template-update' });
             return false;
         } finally {
             setIsTemplateSaving(false);
         }
-    }, [editingUserId, obituaryId, getObituaryIdFromResponse]);
+    }, [mutation]);
 
     const handleTemplateSelection = useCallback(async (templateId: string) => {
 

@@ -70,7 +70,8 @@
     "sonner": "^2.0.3",
     "swiper": "^11.2.8",
     "wavesurfer.js": "^7.9.5",
-    "zod": "^3.25.7"
+    "zod": "^3.25.7",
+    "zustand": "^5.0.11"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",

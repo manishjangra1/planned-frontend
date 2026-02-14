@@ -40,6 +40,8 @@ const VaultPage = () => {
   const {
     lockedSections,
     hasVaultPassword,
+    setHasVaultPassword,
+    isCheckingPassword,
     showUnlockDialog,
     setShowUnlockDialog,
     unlockingSection,
@@ -268,9 +270,9 @@ const VaultPage = () => {
           setShowSetPasswordDialog(false);
           setNewPassword("");
           setConfirmNewPassword("");
-          setUnlockingSection(null);
-          setShowUnlockDialog(true);
-          toast.success("Password set successfully. Vault locked.");
+          setHasVaultPassword(true);
+          handleLock();
+          toast.success("Vault password set. Your vault is now locked.");
         } else {
           setSetPasswordError(response?.data?.message || "Could not set password. Please try again.");
         }
@@ -331,6 +333,7 @@ const VaultPage = () => {
     setShowUnlockDialog(false);
     setUnlockCode("");
     setUnlockError("");
+    setPendingNavigation(null);
     setResetMode("request");
     setResetError("");
     setShowResetDialog(true);
@@ -395,24 +398,6 @@ const VaultPage = () => {
       setResetError(error?.response?.data?.message || "Failed to reset password. Please try again.");
     } finally {
       setResetLoading(false);
-    }
-  };
-
-  // Handle control access click - check lock before navigating
-  const handleControlAccessClick = () => {
-    // Check if any section is locked (vault is locked)
-    const isLocked = Object.values(lockedSections).some(locked => locked);
-
-    if (isLocked) {
-      // Set pending navigation path to navigate after unlock
-      setPendingNavigation("/vault/access-control");
-      setUnlockingSection(null); // null means unlock all
-      setShowUnlockDialog(true);
-      setUnlockCode("");
-      setUnlockError("");
-    } else {
-      // Vault is unlocked, navigate directly
-      router.push("/vault/access-control");
     }
   };
 
@@ -483,6 +468,17 @@ const VaultPage = () => {
     { label: "Legal Docs", value: getFilteredCount(legalFinancialInfoHook.data, "legal"), icon: Gavel, color: "from-orange-500 to-orange-600" },
   ];
 
+  if (isCheckingPassword) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-[#F9FAFB] via-[#F8FAFC] to-[#F1F5F9] flex items-center justify-center">
+        <div className="flex flex-col items-center gap-3">
+          <Shield className="w-10 h-10 text-[#5165a6] animate-pulse" />
+          <p className="text-sm text-gray-500">Loading vault...</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#F9FAFB] via-[#F8FAFC] to-[#F1F5F9] p-3 sm:p-4 md:p-6">
       <VaultErrorBoundary>
@@ -490,7 +486,6 @@ const VaultPage = () => {
         <VaultHeader
           lockedSections={lockedSections}
           onUnlockClick={handleUnlockClick}
-          onControlAccessClick={handleControlAccessClick}
         />
         <VaultStats stats={stats} />
         <VaultSearch

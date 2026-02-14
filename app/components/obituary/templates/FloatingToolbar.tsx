@@ -104,18 +104,7 @@ const getSidebarTools = (selectedTemplate: string) => {
   ];
 };
 
-// Hook for responsive breakpoint
-function useIsMobile(breakpoint = 768) {
-  const [isMobile, setIsMobile] = useState(false);
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const check = () => setIsMobile(window.innerWidth < breakpoint);
-    check();
-    window.addEventListener('resize', check);
-    return () => window.removeEventListener('resize', check);
-  }, [breakpoint]);
-  return isMobile;
-}
+// Responsive breakpoint detection now handled by shared useResponsive hook
 
 export type ImageFrameType = 'square' | 'rectangle' | 'oval' | 'circle';
 
@@ -150,56 +139,9 @@ const PREDEFINED_TEMPLATE_IMAGES = [
   { id: 'page2.section2.bgImg', label: 'Inner Photo 3', description: 'Photo in the acknowledgments section' },
 ];
 
-/**
- * Validate if a color string is valid CSS color
- */
-const isValidColor = (color: string): boolean => {
-  if (!color || color.trim() === '' || typeof document === 'undefined') return false;
-
-  try {
-    const tempElement = document.createElement('div');
-    tempElement.style.color = '';
-    tempElement.style.color = color;
-    return tempElement.style.color !== '';
-  } catch {
-    return false;
-  }
-};
-
-/**
- * Convert any valid CSS color to hex format
- */
-const colorToHex = (color: string): string => {
-  if (!color || color.trim() === '' || typeof document === 'undefined' || typeof window === 'undefined') {
-    return '#FAFAF7';
-  }
-
-  if (/^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/.test(color)) {
-    if (color.length === 4) {
-      return `#${color[1]}${color[1]}${color[2]}${color[2]}${color[3]}${color[3]}`.toUpperCase();
-    }
-    return color.toUpperCase();
-  }
-
-  try {
-    const tempElement = document.createElement('div');
-    tempElement.style.color = color;
-    document.body.appendChild(tempElement);
-    const computedColor = window.getComputedStyle(tempElement).color;
-    document.body.removeChild(tempElement);
-    const rgbMatch = computedColor.match(/^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/);
-    if (rgbMatch) {
-      const r = parseInt(rgbMatch[1], 10);
-      const g = parseInt(rgbMatch[2], 10);
-      const b = parseInt(rgbMatch[3], 10);
-      return `#${((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1).toUpperCase()}`;
-    }
-  } catch {
-    // If conversion failed, return default
-  }
-
-  return '#FAFAF7';
-};
+// Color utilities imported from shared module
+import { isValidColor, colorToHex } from '@/app/utils/colorUtils';
+import { useResponsive } from '@/app/hooks/obituary/useResponsive';
 
 const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
   onSave,
@@ -263,11 +205,16 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
   const [isLoadingGraphics, setIsLoadingGraphics] = useState(false);
 
   const [mobilePanel, setMobilePanel] = useState<'text' | 'images' | 'frames' | 'colors' | 'templates' | 'customTemplates' | null>(null);
-  const [isCollapsed, setIsCollapsed] = useState(() => {
-    if (typeof window === 'undefined') return false;
-    try { return localStorage.getItem('trifold-sidebar-collapsed') === 'true'; } catch { return false; }
-  });
-  const isMobile = useIsMobile();
+  const [isCollapsed, setIsCollapsed] = useState(false);
+
+  // Hydrate from localStorage on mount to avoid SSR hydration mismatch
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem('trifold-sidebar-collapsed');
+      if (stored === 'true') setIsCollapsed(true);
+    } catch { /* noop */ }
+  }, []);
+  const { isMobile } = useResponsive();
   const isCustom = isCustomTemplate(selectedTemplate);
 
   const toolbarRef = useRef<HTMLDivElement>(null);

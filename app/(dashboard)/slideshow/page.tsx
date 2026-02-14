@@ -410,8 +410,12 @@ const SlideshowPage: React.FC = () => {
   const handleUpdateSlideShow = useCallback(async () => {
     if (!slideshowId) return;
     setLoading(true);
+    // Use editSlides when edit modal is open, otherwise use currentSlides
+    const slidesToSave = showEditModal && editSlides.length > 0 ? editSlides : currentSlides;
     const payload = {
-      mediaIds: currentSlides.map((e) => ({
+      title: slideshowData.title,
+      description: slideshowData.description,
+      mediaIds: slidesToSave.map((e) => ({
         _id: e._id,
         slideText: e.slideText || undefined,
         frameShape: e.frameShape || undefined,
@@ -428,6 +432,7 @@ const SlideshowPage: React.FC = () => {
       if (response?.status === 200) {
         toast.success('Slideshow updated successfully!');
         await handleGetSlideShow();
+        setEditSlides([]);
         setShowEditModal(false);
       }
     } catch (err: any) {
@@ -435,7 +440,7 @@ const SlideshowPage: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  }, [slideshowId, currentSlides, slideshowData.slideShowMetaData, handleGetSlideShow]);
+  }, [slideshowId, showEditModal, editSlides, currentSlides, slideshowData, handleGetSlideShow]);
 
   const handleDeleteSlideshow = useCallback(async () => {
     if (!slideshowId) return;

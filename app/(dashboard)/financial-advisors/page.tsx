@@ -20,36 +20,7 @@ import {
 } from '@/app/hooks/useVaultData';
 import { getVaultField } from '@/app/utils/vaultDisplayHelper';
 import FinancialAdvisorGuidance from '@/app/components/trusted/FinancialAdvisorGuidance';
-
-interface FinancialAdvisor {
-  id: string;
-  email: string;
-  name: string;
-  permissions: string[];
-  status: string;
-  acceptedAt?: string;
-  scheduledDateTime?: string;
-  isEmailVerified: boolean;
-  sharedDocuments?: string[];
-}
-
-interface Permission {
-  id: string;
-  name: string;
-}
-
-interface VaultDocument {
-  _id: string;
-  category: string;
-  title?: string;
-  fileName?: string;
-  bankName?: string;
-  propertyType?: string;
-  documentType?: string;
-  policyType?: string;
-  directiveType?: string;
-  [key: string]: any;
-}
+import type { FinancialAdvisor, FAPermission as Permission, VaultDocument } from '@/app/types/financial-advisor.types';
 
 // Schema for legacy advisor invitation form
 const legacyAdvisorSchema = z.object({
@@ -212,6 +183,7 @@ const FinancialAdvisorsPage = () => {
       ]);
     } catch (err) {
       console.error('Error fetching vault documents:', err);
+      toast.error('Failed to load vault documents. Please try again.');
     }
   };
 
@@ -549,7 +521,11 @@ const FinancialAdvisorsPage = () => {
       const response = await appServiceInstance.deleteFinancialAdvisor(selectedAdvisorId);
       if (response?.status === 200) {
         toast.success("Financial Advisor deleted successfully!");
+        // Close all modals that might reference deleted advisor
         handleDeleteClose();
+        handleClosePermissionsModal();
+        setShowViewModal(false);
+        setViewingAdvisor(null);
         fetchAdvisors(); // Refresh the advisors list
       } else {
         toast.error(response?.data?.message || "Failed to delete financial advisor");

@@ -4,6 +4,7 @@ import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { Trash2, Copy, MoveVertical, Image as ImageIcon, Type, Lock, Unlock, AlignHorizontalDistributeCenter, AlignVerticalDistributeCenter, ChevronLeft, ChevronRight } from 'lucide-react';
 import QRCode from '@/app/components/shared/LazyQRCode';
 import { toast } from 'sonner';
+import { getFrameStyles as getSharedFrameStyles } from '@/app/utils/frameStyles';
 
 // Page size configurations
 export const PAGE_SIZES = {
@@ -116,83 +117,8 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
   const currentPage = data.pages?.[currentPageIndex] || data.pages?.[0];
   const pageSize = PAGE_SIZES[data.pageSize || 'A4'];
 
-  // Helper function to get frame styles based on frame shape
-  const getFrameStyles = (frameShape?: ImageFrameType): React.CSSProperties => {
-    switch (frameShape) {
-      case 'square':
-        return { borderRadius: '0', clipPath: 'none' };
-
-      case 'rounded':
-        return { borderRadius: '12px', clipPath: 'none' };
-
-      case 'oval':
-        return { borderRadius: '50%', clipPath: 'none' };
-
-      case 'circle':
-        return {
-          borderRadius: '50%',
-          clipPath: 'circle(50% at 50% 50%)',
-          WebkitClipPath: 'circle(50% at 50% 50%)'
-        };
-
-      case 'roundedRectangle':
-        // Gentle, modern, warm - softer rounded corners
-        return {
-          borderRadius: '24px',
-          clipPath: 'none'
-        };
-
-      case 'vignette':
-        // Soft fade edges - using mask for soft edge effect
-        return {
-          borderRadius: '8px',
-          maskImage: 'radial-gradient(ellipse 80% 80% at center, black 40%, transparent 100%)',
-          WebkitMaskImage: 'radial-gradient(ellipse 80% 80% at center, black 40%, transparent 100%)',
-        };
-
-      case 'featheredEdge':
-        // Peaceful and comforting - soft feathered edges
-        return {
-          borderRadius: '16px',
-          maskImage: 'radial-gradient(ellipse 90% 90% at center, black 50%, transparent 100%)',
-          WebkitMaskImage: 'radial-gradient(ellipse 90% 90% at center, black 50%, transparent 100%)',
-          boxShadow: 'inset 0 0 40px rgba(0, 0, 0, 0.1)'
-        };
-
-      case 'cathedral':
-        // Cathedral window - gothic arch shape
-        return {
-          clipPath: 'polygon(50% 0%, 80% 10%, 95% 30%, 100% 50%, 100% 100%, 0% 100%, 0% 50%, 5% 30%, 20% 10%)',
-          WebkitClipPath: 'polygon(50% 0%, 80% 10%, 95% 30%, 100% 50%, 100% 100%, 0% 100%, 0% 50%, 5% 30%, 20% 10%)',
-        };
-
-      case 'cross':
-        // Cross-inspired frame - Christian symbolism
-        return {
-          clipPath: 'polygon(40% 0%, 60% 0%, 60% 35%, 100% 35%, 100% 65%, 60% 65%, 60% 100%, 40% 100%, 40% 65%, 0% 65%, 0% 35%, 40% 35%)',
-          WebkitClipPath: 'polygon(40% 0%, 60% 0%, 60% 35%, 100% 35%, 100% 65%, 60% 65%, 60% 100%, 40% 100%, 40% 65%, 0% 65%, 0% 35%, 40% 35%)',
-        };
-
-      case 'halo':
-        // Halo light - glowing radial effect
-        return {
-          borderRadius: '50%',
-          boxShadow: '0 0 30px 10px rgba(255, 255, 255, 0.6), 0 0 60px 20px rgba(255, 223, 186, 0.4), inset 0 0 40px rgba(255, 255, 255, 0.3)',
-          border: '2px solid rgba(255, 255, 255, 0.8)'
-        };
-
-      case 'arched':
-        // Church-window arch - traditional memorial style
-        return {
-          borderRadius: '50% 50% 8px 8px',
-          clipPath: 'none'
-        };
-
-      case 'none':
-      default:
-        return { borderRadius: '8px', clipPath: 'none' };
-    }
-  };
+  // Use shared frame styles utility
+  const getFrameStyles = getSharedFrameStyles;
 
   // Get selected element
   const selectedElement = currentPage?.elements.find(el => el.id === selectedElementId);

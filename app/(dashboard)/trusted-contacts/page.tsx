@@ -68,14 +68,14 @@ const Page = () => {
           // Email is registered, redirect to login
           toast.info(`Redirecting to login for ${email}...`);
           // Store email for pre-filling login form
-          localStorage.setItem('prefillEmail', email);
+          sessionStorage.setItem('prefillEmail', email);
           window.location.href = '/login';
         } else {
           // Email is not registered, redirect to signup as legacy_creator
           toast.info(`Redirecting to signup for ${email} as legacy creator...`);
           // Store email and role for pre-filling signup form
-          localStorage.setItem('prefillEmail', email);
-          localStorage.setItem('prefillRole', 'legacy_creator');
+          sessionStorage.setItem('prefillEmail', email);
+          sessionStorage.setItem('prefillRole', 'legacy_creator');
           window.location.href = '/signup';
         }
       } else {
@@ -255,7 +255,7 @@ const Page = () => {
           ...contact,
           id: contact._id || contact.id,
           status: normalizeStatus(contact.status), // Normalize status to match filter options
-          addedDate: contact.createdAt || contact.addedDate || new Date().toISOString(),
+          addedDate: contact.createdAt || contact.addedDate || null,
           role: contact.role || 'Trusted Contact'
         }));
 
@@ -474,7 +474,7 @@ const Page = () => {
                   </div>
 
                   <div className="text-xs text-gray-400">
-                    Added on {new Date(contact.addedDate).toLocaleDateString()}
+                    {contact.addedDate ? `Added on ${new Date(contact.addedDate).toLocaleDateString()}` : 'Date unknown'}
                   </div>
                 </div>
 

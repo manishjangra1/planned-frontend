@@ -199,27 +199,7 @@ const EditableField: React.FC<EditableFieldProps> = ({
     }
   }, [isFocused, style.width, value, placeholder, multiline]);
 
-  // Inject keyframes on mount for professional animation
-  useEffect(() => {
-    const styleId = 'editable-field-keyframes';
-    if (!document.getElementById(styleId)) {
-      const style = document.createElement('style');
-      style.id = styleId;
-      style.textContent = `
-        @keyframes editableFieldFadeIn {
-          from {
-            opacity: 0;
-            transform: scale(0.88);
-          }
-          to {
-            opacity: 1;
-            transform: scale(1);
-          }
-        }
-      `;
-      document.head.appendChild(style);
-    }
-  }, []);
+  // editableFieldFadeIn keyframes are now defined in globals.css
 
   useEffect(() => {
     if (isFocused && inputRef.current && originalDimensionsRef.current) {

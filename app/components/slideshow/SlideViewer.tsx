@@ -666,6 +666,7 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
                   templateId={slides[currentSlide]?.templateId}
                   elements={slides[currentSlide]?.elements}
                   slideImageUrl={slides[currentSlide]?.downloadUrl}
+                  slideText={slides[currentSlide]?.slideText}
                   isPlaying={isPlaying}
                   onUpdateElements={onUpdateElements}
                 >

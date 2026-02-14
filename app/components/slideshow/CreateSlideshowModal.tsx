@@ -119,7 +119,10 @@ const CreateSlideshowModal: React.FC<CreateSlideshowModalProps> = ({
     }
   };
 
-  const handleCancelTextInput = () => {
+  const handleSkipText = () => {
+    if (selectedImageForText) {
+      handleAddSlide(selectedImageForText); // Add slide without text
+    }
     setShowTextInput(false);
     setSelectedImageForText(null);
     setSlideText('');
@@ -457,7 +460,7 @@ const CreateSlideshowModal: React.FC<CreateSlideshowModalProps> = ({
             </div>
             <div className="flex justify-end space-x-4">
               <button
-                onClick={handleCancelTextInput}
+                onClick={handleSkipText}
                 className="px-6 py-2.5 text-gray-600 bg-gray-100 rounded-xl font-medium hover:bg-gray-200 transition-colors"
               >
                 Skip

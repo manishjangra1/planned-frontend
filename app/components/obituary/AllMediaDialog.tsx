@@ -157,7 +157,7 @@ const AllMediaDialog = ({
                                 <div
                                     key={index}
                                     className={`media-item relative  cursor-pointer p-3 rounded-lg border transition ${
-                                        selectedMedia?.downloadUrl === media.downloadUrl
+                                        selectedMedia?._id === media._id
                                             ? 'border-blue-500 bg-blue-50'
                                             : 'border-gray-200 hover:border-blue-300'
                                     }`}
@@ -165,7 +165,7 @@ const AllMediaDialog = ({
                                     tabIndex={0}
                                     role="button"
                                 >
-                                    {selectedMedia?.downloadUrl === media.downloadUrl && (
+                                    {selectedMedia?._id === media._id && (
                                         <div className="absolute p-0.5 rounded-full top-2 right-2 bg-blue-500 w-fit">
                                             <Check color="white" size={17} />
                                         </div>
@@ -179,7 +179,7 @@ const AllMediaDialog = ({
                                             preload="metadata"
                                         />
                                     ) : media.fileType === 'audio' ? (
-                                        <audio controls className="w-full mt-10">
+                                        <audio controls className="w-full mt-10 pointer-events-none">
                                             <source src={media.downloadUrl} type="audio/mpeg" />
                                             Your browser does not support the audio element.
                                         </audio>

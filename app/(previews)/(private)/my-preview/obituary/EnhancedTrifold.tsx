@@ -16,6 +16,7 @@ import { FieldOrder, getDefaultFieldOrder, validateFieldOrder } from '@/app/util
 import { isCustomTemplate } from '@/app/utils/templateConverter';
 import appServiceInstance from '@/app/services/AppServices';
 import { CustomTemplateData } from '@/app/components/admin/TemplateBuilder/types';
+import { useResponsive } from '@/app/hooks/obituary/useResponsive';
 
 export default function EnhancedTrifold({ data, loading }: any) {
     const printRef = useRef<HTMLDivElement>(null);
@@ -24,23 +25,11 @@ export default function EnhancedTrifold({ data, loading }: any) {
     // State for navigation
     const [currentPage, setCurrentPage] = useState(0); // 0 = outside, 1 = inside
     const [currentPanel, setCurrentPanel] = useState(0); // 0, 1, 2 for panels within a page
-    const [isMobile, setIsMobile] = useState(false);
-    const [isTablet, setIsTablet] = useState(false);
+    const { isMobile, isTablet } = useResponsive();
     const [customTemplateData, setCustomTemplateData] = useState<CustomTemplateData | null>(null);
     const [isLoadingCustomTemplate, setIsLoadingCustomTemplate] = useState(false);
     
-    // Screen size detection
-    useEffect(() => {
-        const checkScreenSize = () => {
-            const width = window.innerWidth;
-            setIsMobile(width < 768);
-            setIsTablet(width >= 768 && width < 1024);
-        };
-        
-        checkScreenSize();
-        window.addEventListener('resize', checkScreenSize);
-        return () => window.removeEventListener('resize', checkScreenSize);
-    }, []);
+    // Screen size detection handled by useResponsive() hook
     
     // Navigation functions for pages
     const nextPage = () => {

@@ -36,7 +36,7 @@ function SortableSlideItem({ slide, index, editingTextIndex, editTextValue, setE
                     <span className="text-sm px-1">{index + 1}</span>
                 </div>
                 {slide.fileType === 'image' && slide.downloadUrl ? (
-                    <img src={slide.downloadUrl} alt={slide.fileName || 'Slide'} className="w-full h-full object-cover rounded-lg" />
+                    <img src={slide.downloadUrl} alt={slide.title || slide.fileName || 'Slide'} className="w-full h-full object-cover rounded-lg" />
                 ) : slide.fileType === 'video' ? (
                     <Play className="w-16 h-16 text-white/80" />
                 ) : slide.fileType === 'text' ? (
@@ -47,7 +47,7 @@ function SortableSlideItem({ slide, index, editingTextIndex, editTextValue, setE
             </div>
             <div className="flex gap-3 flex-wrap md:justify-between w-full items-center">
                 <div className="flex-1 [overflow-wrap:anywhere]">
-                    <h5 className="font-medium text-gray-800">{slide.fileName || slide.title}</h5>
+                    <h5 className="font-medium text-gray-800">{slide.title || slide.fileName || 'Untitled'}</h5>
                     <div className="flex items-center gap-2">
                         <p className="text-sm text-gray-500">{slide.fileType}</p>
                         {slide.templateId && (
@@ -124,7 +124,7 @@ const EditSlideshowModal: React.FC<EditSlideshowModalProps> = ({
 }) => {
     // All hooks must be called before any early returns
     const [open, setOpen] = useState(false);
-    const [selectedBackground, setSelectedBackground] = useState('');
+    const [selectedBackground, setSelectedBackground] = useState<any>(null);
     const [editingTextIndex, setEditingTextIndex] = useState<number | null>(null);
     const [editTextValue, setEditTextValue] = useState('');
 
@@ -137,11 +137,15 @@ const EditSlideshowModal: React.FC<EditSlideshowModalProps> = ({
 
     useEffect(() => {
         if (selectedBackground) {
+            // AllMediaDialog passes a full media object; extract _id for the payload
+            const musicEntry = typeof selectedBackground === 'string'
+                ? selectedBackground
+                : selectedBackground._id || selectedBackground;
             setAllData((prev: any) => ({
                 ...prev,
                 slideShowMetaData: {
                     ...prev.slideShowMetaData,
-                    backgroundMusic: [selectedBackground]
+                    backgroundMusic: [musicEntry]
                 },
             }));
         }
@@ -217,6 +221,43 @@ const EditSlideshowModal: React.FC<EditSlideshowModalProps> = ({
                 {/* main */}
                 <div className="flex-1 overflow-y-auto md:p-6 p-4 overflow-x-hidden md:max-h-[calc(100vh-250px)] max-h-[calc(100vh-350px)]">
                     <div className="grid grid-cols-1 gap-6">
+                        {/* Basic Information */}
+                        <div className="w-full">
+                            <h4 className="text-lg font-semibold text-gray-700 mb-4">Basic Information</h4>
+                            <div className="space-y-4">
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-2">Slideshow Title</label>
+                                    <input
+                                        type="text"
+                                        value={allData?.title || ''}
+                                        onChange={(e) =>
+                                            setAllData((prev: any) => ({
+                                                ...prev,
+                                                title: e.target.value,
+                                            }))
+                                        }
+                                        placeholder="Enter slideshow title"
+                                        className="w-full px-4 py-3 bg-blue-50/40 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-2">Description</label>
+                                    <textarea
+                                        value={allData?.description || ''}
+                                        onChange={(e) =>
+                                            setAllData((prev: any) => ({
+                                                ...prev,
+                                                description: e.target.value,
+                                            }))
+                                        }
+                                        placeholder="Enter slideshow description"
+                                        rows={3}
+                                        className="w-full px-4 py-3 bg-blue-50/40 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 transition resize-none"
+                                    />
+                                </div>
+                            </div>
+                        </div>
+
                         {/* Metadata Section */}
                         <div className="w-full">
                             <h4 className="text-lg font-semibold text-gray-700 mb-4">MetaData</h4>

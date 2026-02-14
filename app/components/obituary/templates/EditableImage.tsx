@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import Image from 'next/image';
 import { Pencil, ImageIcon } from 'lucide-react';
 
@@ -29,27 +29,7 @@ const EditableImage: React.FC<EditableImageProps> = ({
 }) => {
   const [isHovered, setIsHovered] = useState(false);
 
-  // Inject keyframes on mount for professional animation
-  useEffect(() => {
-    const styleId = 'editable-image-keyframes';
-    if (!document.getElementById(styleId)) {
-      const style = document.createElement('style');
-      style.id = styleId;
-      style.textContent = `
-        @keyframes editableFieldFadeIn {
-          from {
-            opacity: 0;
-            transform: scale(0.88);
-          }
-          to {
-            opacity: 1;
-            transform: scale(1);
-          }
-        }
-      `;
-      document.head.appendChild(style);
-    }
-  }, []);
+  // editableFieldFadeIn keyframes are now defined in globals.css
 
   if (!src || src.trim() === '') {
     return (

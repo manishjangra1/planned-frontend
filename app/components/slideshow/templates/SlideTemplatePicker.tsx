@@ -52,10 +52,10 @@ const SlideTemplatePicker: React.FC<SlideTemplatePickerProps> = ({
       aria-label="Slide Layout"
       style={{
         position: 'absolute',
-        bottom: '100%',
+        top: '100%',
         left: '50%',
         transform: 'translateX(-50%)',
-        marginBottom: 12,
+        marginTop: 12,
         width: 380,
         maxHeight: 480,
         background: '#FFFFFF',

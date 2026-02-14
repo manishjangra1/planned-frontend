@@ -94,6 +94,7 @@ const SlideCanvas: React.FC<SlideCanvasProps> = ({
   templateId,
   elements,
   slideImageUrl,
+  slideText,
   isPlaying = false,
   onUpdateElements,
   children,
@@ -114,22 +115,26 @@ const SlideCanvas: React.FC<SlideCanvasProps> = ({
     if (!template) return elements ?? [];
     const merged = mergeElements(template, elements);
 
-    // Inject the slide's image URL into the first image element that has no
-    // content yet — this bridges the per-slide downloadUrl with the
-    // template's image placeholder(s).
-    if (slideImageUrl) {
-      let injected = false;
-      return merged.map((el) => {
-        if (!injected && el.type === 'image' && !el.content) {
-          injected = true;
-          return { ...el, content: slideImageUrl };
-        }
-        return el;
-      });
-    }
+    let imageInjected = false;
+    let textInjected = false;
 
-    return merged;
-  }, [template, elements, slideImageUrl]);
+    return merged.map((el) => {
+      // Inject the slide's image URL into the first image element that has no
+      // content yet — this bridges the per-slide downloadUrl with the
+      // template's image placeholder(s).
+      if (!imageInjected && slideImageUrl && el.type === 'image' && !el.content) {
+        imageInjected = true;
+        return { ...el, content: slideImageUrl };
+      }
+      // Inject slideText into the first text element that has no custom content
+      // or still has the template's default placeholder text.
+      if (!textInjected && slideText && el.type === 'text' && (!el.content || el.content === (template.elements.find((t) => t.id === el.id)?.defaultContent ?? ''))) {
+        textInjected = true;
+        return { ...el, content: slideText };
+      }
+      return el;
+    });
+  }, [template, elements, slideImageUrl, slideText]);
 
   // ── Deselect on background click ─────────────────────────────────────
   const handleBackgroundClick = useCallback(() => {

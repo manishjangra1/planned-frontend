@@ -280,18 +280,18 @@ const Signup: React.FC = () => {
         setMounted(true);
         
         // Check for pre-filled email and role from email click
-        const prefillEmail = localStorage.getItem('prefillEmail');
-        const prefillRole = localStorage.getItem('prefillRole');
-        
+        const prefillEmail = sessionStorage.getItem('prefillEmail') || localStorage.getItem('prefillEmail');
+        const prefillRole = sessionStorage.getItem('prefillRole') || localStorage.getItem('prefillRole');
+
         if (prefillEmail) {
             setSignupData(prev => ({ ...prev, email: prefillEmail }));
-            // Clear the prefill email after using it
+            sessionStorage.removeItem('prefillEmail');
             localStorage.removeItem('prefillEmail');
         }
-        
+
         if (prefillRole) {
             setSelectedRole(prefillRole);
-            // Clear the prefill role after using it
+            sessionStorage.removeItem('prefillRole');
             localStorage.removeItem('prefillRole');
         }
     }, []);

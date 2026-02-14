@@ -21,6 +21,7 @@ export const useVaultLock = () => {
   });
   
   const [hasVaultPassword, setHasVaultPassword] = useState(false);
+  const [isCheckingPassword, setIsCheckingPassword] = useState(true);
   const [showUnlockDialog, setShowUnlockDialog] = useState(false);
   const [unlockingSection, setUnlockingSection] = useState<string | null>(null);
   const [unlockCode, setUnlockCode] = useState("");
@@ -123,6 +124,8 @@ export const useVaultLock = () => {
       } catch (error) {
         console.error("Error checking password status:", error);
         setHasVaultPassword(false);
+      } finally {
+        setIsCheckingPassword(false);
       }
     };
     checkPasswordStatus();
@@ -387,6 +390,7 @@ export const useVaultLock = () => {
     setLockedSections,
     hasVaultPassword,
     setHasVaultPassword,
+    isCheckingPassword,
     showUnlockDialog,
     setShowUnlockDialog,
     unlockingSection,

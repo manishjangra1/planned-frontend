@@ -115,10 +115,10 @@ const Login = () => {
 
   // Check for pre-filled email from email click
   useEffect(() => {
-    const prefillEmail = localStorage.getItem('prefillEmail');
+    const prefillEmail = sessionStorage.getItem('prefillEmail') || localStorage.getItem('prefillEmail');
     if (prefillEmail) {
       setLoginData(prev => ({ ...prev, email: prefillEmail }));
-      // Clear the prefill email after using it
+      sessionStorage.removeItem('prefillEmail');
       localStorage.removeItem('prefillEmail');
     }
   }, []);

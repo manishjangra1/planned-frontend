@@ -599,7 +599,7 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
     }
     setImageLoading(true);
     setSelectedGraphicId(null);
-  }, [currentSlide]); // Only update when switching slides, not when slides updates (avoids loop)
+  }, [currentSlide, slides[currentSlide]?.imageSettings]);
 
 
   // Graphics update helper
@@ -839,112 +839,7 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
                   {getSlideTypeIcon(slides[currentSlide]?.fileType)}
                 </div>
 
-                {/* Image Controls (only for images, but NOT when a template/layout is active as they have their own controls) */}
-                {slides[currentSlide]?.fileType === 'image' && !slides[currentSlide]?.templateId && (
-                  <div className={`absolute bottom-16 -translate-x-1/2 bg-[#0d1117]/90 backdrop-blur-2xl px-5 py-3 rounded-2xl flex items-center gap-6 shadow-[0_20px_50px_rgba(0,0,0,0.5)] border border-white/20 animate-in fade-in slide-in-from-bottom-6 duration-500 z-[100] ${slides[currentSlide]?.slideText ? 'left-[35%]' : 'left-1/2'}`}>
 
-                    {/* Playback Control */}
-                    {onTogglePlay && (
-                      <>
-                        <div className="flex items-center">
-                          <button
-                            onClick={onTogglePlay}
-                            className={`p-2 rounded-xl transition-all active:scale-90 ${isPlaying ? 'bg-indigo-500 text-white shadow-lg shadow-indigo-500/25' : 'text-white/70 hover:text-white hover:bg-white/10'}`}
-                            title={isPlaying ? "Pause Slideshow" : "Play Slideshow"}
-                          >
-                            {isPlaying ? <Pause className="w-5 h-5 fill-current" /> : <Play className="w-5 h-5 fill-current ml-0.5" />}
-                          </button>
-                        </div>
-                        <div className="w-px h-8 bg-white/10" />
-                      </>
-                    )}
-
-                    {/* Zoom Control Group */}
-                    <div className="flex items-center gap-3">
-                      <button
-                        onClick={handleZoomOut}
-                        className="p-1.5 text-white/50 hover:text-white hover:bg-white/10 rounded-lg transition-all active:scale-90"
-                        title="Zoom Out"
-                      >
-                        <ZoomOut className="w-5 h-5" />
-                      </button>
-
-                      <div className="relative group px-1 flex items-center">
-                        <input
-                          type="range"
-                          min="0.5"
-                          max="3"
-                          step="0.05"
-                          value={zoom}
-                          onChange={(e) => {
-                            const val = parseFloat(e.target.value);
-                            setZoom(val);
-                          }}
-                          className="w-32 h-1.5 bg-white/10 rounded-full appearance-none cursor-pointer accent-indigo-500 hover:accent-indigo-400 transition-all"
-                        />
-                      </div>
-
-                      <button
-                        onClick={handleZoomIn}
-                        className="p-1.5 text-white/50 hover:text-white hover:bg-white/10 rounded-lg transition-all active:scale-90"
-                        title="Zoom In"
-                      >
-                        <ZoomIn className="w-5 h-5" />
-                      </button>
-                    </div>
-
-                    <div className="w-px h-8 bg-white/10" />
-
-                    {/* Transform Actions Group */}
-                    <div className="flex items-center gap-2">
-                      <Tooltip title="Rotate Clockwise">
-                        <button
-                          onClick={handleRotate}
-                          className="p-2.5 text-white/50 hover:text-indigo-400 hover:bg-indigo-500/10 rounded-xl transition-all active:scale-90"
-                        >
-                          <RotateCw className="w-5 h-5" />
-                        </button>
-                      </Tooltip>
-
-                      <Tooltip title="Reset View">
-                        <button
-                          onClick={handleResetZoom}
-                          className="p-2.5 text-white/50 hover:text-indigo-400 hover:bg-indigo-500/10 rounded-xl transition-all active:scale-90"
-                        >
-                          <RefreshCcw className="w-5 h-5" />
-                        </button>
-                      </Tooltip>
-
-                      <Tooltip title="Fill (Crop to Fit)">
-                        <button
-                          onClick={handleFill}
-                          className={`p-2.5 rounded-xl transition-all active:scale-90 ${zoom >= 1.5 ? 'text-indigo-400 bg-indigo-500/20' : 'text-white/50 hover:text-indigo-400 hover:bg-indigo-500/10'}`}
-                        >
-                          <Maximize className="w-5 h-5" />
-                        </button>
-                      </Tooltip>
-
-                      <Tooltip title="Fit (Show All)">
-                        <button
-                          onClick={handleFit}
-                          className={`p-2.5 rounded-xl transition-all active:scale-90 ${zoom <= 0.5 ? 'text-indigo-400 bg-indigo-500/20' : 'text-white/50 hover:text-indigo-400 hover:bg-indigo-500/10'}`}
-                        >
-                          <Minimize className="w-5 h-5" />
-                        </button>
-                      </Tooltip>
-                    </div>
-
-                    <div className="w-px h-8 bg-white/10" />
-
-                    {/* Scale Indicator */}
-                    <div className="flex flex-col items-start min-w-[50px]">
-                      <span className="text-[9px] text-white/30 font-black uppercase tracking-[0.1em] leading-none mb-1">Zoom</span>
-                      <span className="text-indigo-400 text-sm font-mono font-bold tabular-nums">
-                        {Math.round(zoom * 100)}%
-                      </span>
-                    </div>
-                  </div>
-                )}
 
               </>
             )}

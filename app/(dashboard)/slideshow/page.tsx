@@ -23,6 +23,12 @@ import {
   X,
   Save,
   Layout,
+  ZoomIn,
+  ZoomOut,
+  RotateCw,
+  RefreshCcw,
+  Maximize,
+  Minimize,
 } from 'lucide-react';
 import { GRAPHIC_ASSETS } from '@/app/components/obituary/assets/GraphicAssets';
 import appServiceInstance from '@/app/services/AppServices';
@@ -810,8 +816,58 @@ const SlideshowPage: React.FC = () => {
               <div className="relative">
                 <button
                   onClick={() => {
+                    setShowFrameSelector(!showFrameSelector);
+                    setShowTemplatePicker(false);
+                    setShowColorPicker(false);
+                    setShowGraphicsDropdown(false);
+                  }}
+                  className={`flex flex-col items-center justify-center w-16 h-14 rounded transition-all duration-200 ${showFrameSelector ? 'bg-white shadow-[0_2px_8px_rgba(0,0,0,0.1)] border border-gray-200' : 'hover:bg-white/50 border border-transparent'}`}
+                >
+                  <Frame className="w-5 h-5 text-[#0078d4]" />
+                  <span className="text-[10px] mt-1 font-medium text-gray-600">Frame</span>
+                </button>
+                {showFrameSelector && (
+                  <div className="absolute top-[calc(100%+8px)] left-0 mt-1 p-4 bg-white border border-gray-200 rounded-xl shadow-[0_12px_40px_rgba(0,0,0,0.18)] z-[200] w-[300px] animate-in fade-in zoom-in duration-200 origin-top-left">
+                    <div className="flex items-center justify-between mb-4 pb-2 border-b border-gray-100">
+                      <div className="flex items-center gap-2">
+                        <div className="w-1 h-4 bg-[#0078d4] rounded-full" />
+                        <span className="text-[11px] font-bold text-gray-800 tracking-wider">IMAGE FRAME</span>
+                      </div>
+                      <button
+                        onClick={() => setShowFrameSelector(false)}
+                        className="p-1 hover:bg-gray-100 rounded-full transition-colors"
+                      >
+                        <X className="w-3.5 h-3.5 text-gray-400" />
+                      </button>
+                    </div>
+                    <div className="space-y-1 max-h-80 overflow-y-auto pr-1 no-scrollbar">
+                      {FRAME_OPTIONS.map((frame) => (
+                        <button
+                          key={frame.value}
+                          onClick={() => handleFrameChange(frame.value)}
+                          className={`w-full flex items-start gap-3 px-3 py-2.5 rounded-xl transition-all duration-200 text-left ${currentSlides[currentSlide]?.frameShape === frame.value
+                            ? 'bg-blue-50 text-[#0078d4] border border-blue-100'
+                            : 'hover:bg-gray-50 text-gray-700 border border-transparent hover:border-gray-100'
+                            }`}
+                        >
+                          <span className="text-xl mt-0.5 flex-shrink-0">{frame.icon}</span>
+                          <div className="flex-1 min-w-0">
+                            <div className="text-[11px] font-bold uppercase tracking-tight">{frame.label}</div>
+                            <div className="text-[10px] text-gray-500 truncate">{frame.description}</div>
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <div className="relative">
+                <button
+                  onClick={() => {
                     setShowColorPicker(!showColorPicker);
                     setShowTemplatePicker(false);
+                    setShowFrameSelector(false);
                     setShowGraphicsDropdown(false);
                   }}
                   className={`flex flex-col items-center justify-center w-16 h-14 rounded transition-all duration-200 ${showColorPicker ? 'bg-white shadow-[0_2px_8px_rgba(0,0,0,0.1)] border border-gray-200' : 'hover:bg-white/50 border border-transparent'}`}
@@ -883,9 +939,7 @@ const SlideshowPage: React.FC = () => {
                                 if (val.length === 6 || val.length === 3) {
                                   handleBackgroundColorChange(`#${val}`);
                                 } else {
-                                  // Update the slide memory even if invalid just for the input feel, 
-                                  // but usually we'd want a separate state for the input text
-                                  // For simplicity we'll just handle valid hex
+                                  // Update valid hex logic here if needed
                                 }
                               }}
                               placeholder="FFFFFF"
@@ -914,6 +968,7 @@ const SlideshowPage: React.FC = () => {
                   onClick={() => {
                     setShowGraphicsDropdown(!showGraphicsDropdown);
                     setShowTemplatePicker(false);
+                    setShowFrameSelector(false);
                     setShowColorPicker(false);
                   }}
                   className={`flex flex-col items-center justify-center w-16 h-14 rounded transition-all duration-200 ${showGraphicsDropdown ? 'bg-white shadow-[0_2px_8px_rgba(0,0,0,0.1)] border border-gray-200' : 'hover:bg-white/50 border border-transparent'}`}
@@ -975,13 +1030,128 @@ const SlideshowPage: React.FC = () => {
 
             <div className="flex-1" />
 
-            <div className="flex items-center gap-2 px-3">
-              <button onClick={toggleFullscreen} className="p-2 rounded hover:bg-white transition-colors" title="Toggle Fullscreen">
-                <Maximize2 className="w-4 h-4 text-gray-600" />
-              </button>
-              <button onClick={() => setIsMuted(!isMuted)} className="p-2 rounded hover:bg-white transition-colors" title={isMuted ? 'Unmute' : 'Mute'}>
-                {isMuted ? <VolumeX className="w-4 h-4 text-gray-600" /> : <Volume2 className="w-4 h-4 text-gray-600" />}
-              </button>
+            {/* Transform & View Controls (Top Right) */}
+            {currentSlides[currentSlide]?.fileType === 'image' && !currentSlides[currentSlide]?.templateId && (
+              <div className="flex items-center gap-1 px-3 border-l border-gray-300">
+                <div className="flex items-center gap-0.5 mr-2">
+                  <Tooltip title="Zoom Out">
+                    <button
+                      onClick={() => {
+                        const current = currentSlides[currentSlide].imageSettings || { zoom: 0.5, rotation: 0, pan: { x: 0, y: 0 } };
+                        handleUpdateImageSettings({ ...current, zoom: Math.max(current.zoom - 0.25, 0.5) });
+                      }}
+                      className="p-1.5 rounded hover:bg-white transition-colors text-gray-600"
+                    >
+                      <ZoomOut className="w-4 h-4" />
+                    </button>
+                  </Tooltip>
+
+                  <input
+                    type="range"
+                    min="0.5"
+                    max="3"
+                    step="0.05"
+                    value={currentSlides[currentSlide].imageSettings?.zoom || 0.5}
+                    onChange={(e) => {
+                      const val = parseFloat(e.target.value);
+                      const current = currentSlides[currentSlide].imageSettings || { zoom: 0.5, rotation: 0, pan: { x: 0, y: 0 } };
+                      handleUpdateImageSettings({ ...current, zoom: val });
+                    }}
+                    className="w-16 sm:w-24 h-1 bg-gray-300 rounded-full appearance-none cursor-pointer accent-[#425586]"
+                  />
+
+                  <Tooltip title="Zoom In">
+                    <button
+                      onClick={() => {
+                        const current = currentSlides[currentSlide].imageSettings || { zoom: 0.5, rotation: 0, pan: { x: 0, y: 0 } };
+                        handleUpdateImageSettings({ ...current, zoom: Math.min(current.zoom + 0.25, 3) });
+                      }}
+                      className="p-1.5 rounded hover:bg-white transition-colors text-gray-600"
+                    >
+                      <ZoomIn className="w-4 h-4" />
+                    </button>
+                  </Tooltip>
+                </div>
+
+                <div className="flex items-center gap-1">
+                  <Tooltip title="Rotate">
+                    <button
+                      onClick={() => {
+                        const current = currentSlides[currentSlide].imageSettings || { zoom: 0.5, rotation: 0, pan: { x: 0, y: 0 } };
+                        handleUpdateImageSettings({ ...current, rotation: (current.rotation + 90) % 360 });
+                      }}
+                      className="flex flex-col items-center justify-center w-16 h-14 rounded hover:bg-white transition-all text-gray-600"
+                    >
+                      <RotateCw className="w-5 h-5" />
+                      <span className="text-[10px] mt-1 font-medium">Rotate</span>
+                    </button>
+                  </Tooltip>
+
+                  <Tooltip title="Reset View">
+                    <button
+                      onClick={() => {
+                        handleUpdateImageSettings({ zoom: 0.5, rotation: 0, pan: { x: 0, y: 0 } });
+                      }}
+                      className="flex flex-col items-center justify-center w-16 h-14 rounded hover:bg-white transition-all text-gray-600"
+                    >
+                      <RefreshCcw className="w-5 h-5" />
+                      <span className="text-[10px] mt-1 font-medium">Reset</span>
+                    </button>
+                  </Tooltip>
+
+                  <Tooltip title="Fill (Crop to Fit)">
+                    <button
+                      onClick={() => {
+                        handleUpdateImageSettings({ zoom: 1.5, rotation: 0, pan: { x: 0, y: 0 } });
+                      }}
+                      className="flex flex-col items-center justify-center w-16 h-14 rounded hover:bg-white transition-all text-gray-600"
+                    >
+                      <Maximize className="w-5 h-5" />
+                      <span className="text-[10px] mt-1 font-medium">Fill</span>
+                    </button>
+                  </Tooltip>
+
+                  <Tooltip title="Fit (Show All)">
+                    <button
+                      onClick={() => {
+                        handleUpdateImageSettings({ zoom: 0.5, rotation: 0, pan: { x: 0, y: 0 } });
+                      }}
+                      className="flex flex-col items-center justify-center w-16 h-14 rounded hover:bg-white transition-all text-gray-600"
+                    >
+                      <Minimize className="w-5 h-5" />
+                      <span className="text-[10px] mt-1 font-medium">Fit</span>
+                    </button>
+                  </Tooltip>
+                </div>
+
+                <div className="flex flex-col items-start min-w-[50px] ml-1 pl-3 border-l border-gray-200">
+                  <span className="text-[9px] text-gray-400 font-black uppercase tracking-wider leading-none mb-1">Zoom</span>
+                  <span className="text-[#425586] text-[12px] font-bold tabular-nums">
+                    {Math.round((currentSlides[currentSlide].imageSettings?.zoom || 0.5) * 100)}%
+                  </span>
+                </div>
+              </div>
+            )}
+
+            <div className="flex items-center gap-1 px-3 border-l border-gray-300">
+              <Tooltip title="Toggle Fullscreen">
+                <button
+                  onClick={toggleFullscreen}
+                  className="flex flex-col items-center justify-center w-16 h-14 rounded hover:bg-white transition-all text-gray-600"
+                >
+                  <Maximize2 className="w-5 h-5" />
+                  <span className="text-[10px] mt-1 font-medium">Screen</span>
+                </button>
+              </Tooltip>
+              <Tooltip title={isMuted ? 'Unmute' : 'Mute'}>
+                <button
+                  onClick={() => setIsMuted(!isMuted)}
+                  className="flex flex-col items-center justify-center w-16 h-14 rounded hover:bg-white transition-all text-gray-600"
+                >
+                  {isMuted ? <VolumeX className="w-5 h-5 text-red-500" /> : <Volume2 className="w-5 h-5" />}
+                  <span className="text-[10px] mt-1 font-medium">{isMuted ? 'Unmute' : 'Volume'}</span>
+                </button>
+              </Tooltip>
             </div>
           </div>
 

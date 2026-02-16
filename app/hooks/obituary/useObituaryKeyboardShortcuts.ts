@@ -38,9 +38,10 @@ export function useObituaryKeyboardShortcuts({
 }: UseObituaryKeyboardShortcutsProps) {
   const isMac = useMemo(() => {
     if (typeof navigator === 'undefined') return false;
+    const nav = navigator as Navigator & { userAgentData?: { platform?: string } };
     return (
       /Mac|iPod|iPhone|iPad/.test(navigator.platform || '') ||
-      (navigator as any).userAgentData?.platform === 'macOS'
+      nav.userAgentData?.platform === 'macOS'
     );
   }, []);
 
@@ -55,19 +56,20 @@ export function useObituaryKeyboardShortcuts({
         return true;
       }
 
-      if (target.isContentEditable || target.getAttribute('contenteditable') === 'true') {
+      // Check for contenteditable (any truthy value, not just 'true')
+      if (target.isContentEditable) {
         return true;
       }
 
-      // Walk up a few parents to catch contentEditable wrappers
-      let parent = target.parentElement;
-      let depth = 0;
-      while (parent && depth < 3) {
-        if (parent.isContentEditable || parent.getAttribute('contenteditable') === 'true') {
-          return true;
-        }
-        parent = parent.parentElement;
-        depth++;
+      // Check for rich text editor data attributes (TipTap, Slate, ProseMirror)
+      if (
+        target.closest('[contenteditable="true"]') ||
+        target.closest('[contenteditable="plaintext-only"]') ||
+        target.closest('[data-slate-editor]') ||
+        target.closest('.ProseMirror') ||
+        target.closest('.tiptap')
+      ) {
+        return true;
       }
 
       return false;

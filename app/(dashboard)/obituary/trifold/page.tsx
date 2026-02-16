@@ -31,6 +31,7 @@ import TrifoldHelpPanel from '@/app/components/obituary/TrifoldHelpPanel';
 import { useTrifoldKeyboardShortcuts } from '@/app/hooks/useTrifoldKeyboardShortcuts';
 import { useUndoRedo } from '@/app/hooks/obituary/useUndoRedo';
 import { HelpCircle } from 'lucide-react';
+import { ObituaryEditorShell } from '@/app/components/obituary/editor';
 
 type TrifoldRendererProps = React.ComponentProps<typeof OriginalTrifoldRenderer>;
 
@@ -241,8 +242,10 @@ const TrifoldObituaryPage = () => {
         return getDefaultFieldOrder(template as TrifoldTemplateType);
     });
     const [hasUnsavedFieldOrder, setHasUnsavedFieldOrder] = useState(false);
+    const savedSnapshotRef = useRef<string | null>(null);
     const [showResetConfirm, setShowResetConfirm] = useState(false);
     const [isFullScreen, setIsFullScreen] = useState(false);
+    const saveStatus: 'saved' | 'saving' | 'unsaved' = isSaving ? 'saving' : hasUnsavedFieldOrder ? 'unsaved' : 'saved';
     const [showHelpPanel, setShowHelpPanel] = useState(false);
     const tipsTriggerRef = useRef<((event: string) => void) | null>(null);
 
@@ -306,6 +309,19 @@ const TrifoldObituaryPage = () => {
             recordHistory({ trifoldData, customTemplateData, formatting, fieldOrder });
         }
     }, [trifoldData, customTemplateData, formatting, fieldOrder, recordHistory]);
+
+    // Mark unsaved when data changes after initial load
+    useEffect(() => {
+        const current = JSON.stringify({ trifoldData, customTemplateData, formatting });
+        if (savedSnapshotRef.current === null) {
+            // First render — capture initial state as baseline
+            savedSnapshotRef.current = current;
+            return;
+        }
+        if (current !== savedSnapshotRef.current) {
+            setHasUnsavedFieldOrder(true);
+        }
+    }, [trifoldData, customTemplateData, formatting]);
 
     // Keyboard shortcuts (Ctrl+Z, Ctrl+S, etc.)
     const { isMac } = useTrifoldKeyboardShortcuts({
@@ -757,6 +773,7 @@ const TrifoldObituaryPage = () => {
         const result = await mutation.save(content);
         if (result) {
             setHasUnsavedFieldOrder(false);
+            savedSnapshotRef.current = JSON.stringify({ trifoldData, customTemplateData, formatting });
             toast.success(result.isNew ? 'Obituary created successfully!' : 'Obituary updated successfully!');
             tipsTriggerRef.current?.('first-save');
         }
@@ -941,6 +958,12 @@ const TrifoldObituaryPage = () => {
                         setHasUnsavedFieldOrder(false);
                     }
                     setTrifoldData(loadedData);
+                    // Update saved snapshot so the useEffect doesn't mark loaded data as unsaved
+                    savedSnapshotRef.current = JSON.stringify({
+                        trifoldData: loadedData,
+                        customTemplateData: loadedData.customTemplateData || customTemplateData,
+                        formatting: loadedData.formatting || formatting,
+                    });
                     // obituaryId is set automatically by mutation.fetch()
             }
         } catch (err: any) {
@@ -1531,110 +1554,37 @@ const TrifoldObituaryPage = () => {
     return (
         <TrifoldTipsProvider>
             {activePanel === 'editor' && (
-                <div className={`${isFullScreen ? 'fixed inset-0 z-[50] w-screen h-screen' : 'h-screen min-h-screen relative'} bg-gray-50 transition duration-300`}>
-
-                        {/* Main Canvas Area */}
-                        <div className="flex flex-col overflow-hidden h-full relative">
-                            {/* Top Header Bar */}
-                            {!isFullScreen && (
-                                <div className="relative z-10 bg-gradient-to-r from-stone-50 via-white to-stone-50 border-b border-stone-200/80 px-3 sm:px-5 py-1.5">
-                                    {/* Subtle warm accent line at top */}
-                                    <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-amber-300/0 via-amber-400/60 to-amber-300/0" />
-
-                                    <div className="flex items-center justify-between gap-3">
-                                        {/* Left: Title + template badge inline */}
-                                        <div className="flex items-center gap-2 min-w-0">
-                                            <h1 className="text-sm sm:text-base font-semibold text-stone-800 tracking-tight leading-none whitespace-nowrap">
-                                                Trifold Editor
-                                            </h1>
-                                            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-700 bg-amber-50 border border-amber-200/60 rounded-md px-1.5 py-0.5 truncate max-w-[160px]">
-                                                <Palette className="w-3 h-3 shrink-0" />
-                                                {activeTemplateDetails?.name || 'Template'}
-                                            </span>
-                                        </div>
-
-                                        {/* Right: Action buttons */}
-                                        <div className="flex items-center gap-1">
-                                            {/* Undo/Redo */}
-                                            <button
-                                                onClick={undo}
-                                                disabled={!canUndo}
-                                                className={`flex items-center justify-center w-7 h-7 rounded-md transition-all ${!canUndo ? 'text-stone-300 cursor-not-allowed' : 'text-stone-500 hover:text-stone-700 hover:bg-stone-100'
-                                                    }`}
-                                                title="Undo"
-                                            >
-                                                <Undo2 className="w-3.5 h-3.5" />
-                                            </button>
-                                            <button
-                                                onClick={redo}
-                                                disabled={!canRedo}
-                                                className={`flex items-center justify-center w-7 h-7 rounded-md transition-all ${!canRedo ? 'text-stone-300 cursor-not-allowed' : 'text-stone-500 hover:text-stone-700 hover:bg-stone-100'
-                                                    }`}
-                                                title="Redo"
-                                            >
-                                                <Redo2 className="w-3.5 h-3.5" />
-                                            </button>
-
-                                            {/* Fullscreen toggle */}
-                                            <button
-                                                onClick={() => setIsFullScreen(!isFullScreen)}
-                                                className="flex items-center justify-center w-7 h-7 text-stone-500 hover:text-stone-700 hover:bg-stone-100 rounded-md transition-all"
-                                                title={isFullScreen ? 'Exit Full Screen' : 'Full Screen'}
-                                            >
-                                                {isFullScreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
-                                            </button>
-
-                                            <div className="w-px h-4 bg-stone-200 mx-0.5 hidden sm:block" />
-
-                                            <button
-                                                onClick={() => setShowResetConfirm(true)}
-                                                className="flex items-center gap-1 px-2 py-1 text-stone-500 hover:text-orange-600 hover:bg-orange-50 rounded-md transition-all text-xs font-medium"
-                                                title="Reset field order, formatting, and background color to default"
-                                            >
-                                                <RotateCcw className="w-3 h-3" />
-                                                <span className="hidden sm:inline">Reset</span>
-                                            </button>
-
-                                            <button
-                                                onClick={createObituary}
-                                                disabled={isSaving}
-                                                data-tour="save-button"
-                                                className="relative flex items-center gap-1 px-3 py-1.5 bg-gradient-to-b from-amber-500 to-amber-600 text-white rounded-md hover:from-amber-600 hover:to-amber-700 active:from-amber-700 active:to-amber-800 transition-all text-xs font-medium shadow-sm shadow-amber-200/50 disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none"
-                                            >
-                                                <Save className="w-3 h-3" />
-                                                {isSaving ? 'Saving...' : 'Save'}
-                                                {hasUnsavedFieldOrder && !isSaving && (
-                                                    <span className="absolute -top-1 -right-1 w-2 h-2 bg-red-500 rounded-full animate-pulse ring-2 ring-white" title="Unsaved changes" />
-                                                )}
-                                            </button>
-
-                                            <button
-                                                onClick={() => {
-                                                    window.open(`/my-preview/obituary?type=trifold`, '_blank');
-                                                }}
-                                                className="flex items-center gap-1 px-2 py-1.5 bg-stone-100 text-stone-600 rounded-md hover:bg-stone-200 hover:text-stone-800 transition-all text-xs font-medium border border-stone-200/80"
-                                            >
-                                                <Eye className="w-3 h-3" />
-                                                <span className="hidden sm:inline">Preview</span>
-                                            </button>
-
-                                            <button
-                                                onClick={() => setShowHelpPanel(true)}
-                                                className="flex items-center justify-center w-7 h-7 text-stone-400 hover:text-amber-600 hover:bg-amber-50 rounded-md transition-all"
-                                                title="Help & Keyboard Shortcuts (?)"
-                                            >
-                                                <HelpCircle className="w-3.5 h-3.5" />
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-                            )}
-
-                            {/* Sidebar + Canvas flex layout */}
-                            <div className="flex flex-1 overflow-hidden">
-                                {/* Left: Sidebar Toolbar */}
-                                <div data-tour="toolbar" className="shrink-0 z-40 h-full">
-                                    <FloatingToolbar
+                <ObituaryEditorShell
+                    type="trifold"
+                    isSaving={isSaving}
+                    saveStatus={saveStatus}
+                    onSave={createObituary}
+                    onPreview={() => window.open('/my-preview/obituary?type=trifold', '_blank')}
+                    canUndo={canUndo}
+                    canRedo={canRedo}
+                    onUndo={undo}
+                    onRedo={redo}
+                    isFullScreen={isFullScreen}
+                    onToggleFullScreen={() => setIsFullScreen(!isFullScreen)}
+                    onHelp={() => setShowHelpPanel(true)}
+                    badge={
+                        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-700 bg-amber-50 border border-amber-200/60 rounded-md px-1.5 py-0.5 truncate max-w-[160px]">
+                            <Palette className="w-3 h-3 shrink-0" />
+                            {activeTemplateDetails?.name || 'Template'}
+                        </span>
+                    }
+                    headerActions={
+                        <button
+                            onClick={() => setShowResetConfirm(true)}
+                            className="flex items-center gap-1 px-2 py-1 text-stone-500 hover:text-orange-600 hover:bg-orange-50 rounded-md transition-all text-xs font-medium"
+                            title="Reset field order, formatting, and background color to default"
+                        >
+                            <RotateCcw className="w-3 h-3" />
+                            <span className="hidden sm:inline">Reset</span>
+                        </button>
+                    }
+                    toolbar={
+                        <FloatingToolbar
                                         mode="sidebar"
                                         onSave={createObituary}
                                         onPreview={() => {
@@ -1715,9 +1665,9 @@ const TrifoldObituaryPage = () => {
                                         onImageFrameChange={setImageFrame}
                                         onAddGraphic={handleAddGraphic}
                                     />
-                                </div>
-
-                                {/* Right: Canvas Area */}
+                                }
+                                >
+                                {/* Canvas Area */}
                                 <div className="flex-1 overflow-auto px-3 sm:px-6 py-6 pb-20 md:pb-6"
                                     style={{
                                         backgroundImage: 'radial-gradient(circle at 1px 1px, rgba(120,113,108,0.06) 1px, transparent 0)',
@@ -1879,8 +1829,6 @@ const TrifoldObituaryPage = () => {
                                         </div>
                                     </div>
                                 </div>
-                            </div>{/* end sidebar + canvas flex */}
-                        </div>{/* end flex-col */}
 
                         {/* Fullscreen floating action strip */}
                         {isFullScreen && (
@@ -1946,7 +1894,7 @@ const TrifoldObituaryPage = () => {
                                 </div>
                             </div>
                         )}
-                    </div>
+                </ObituaryEditorShell>
                 )}
 
                 {activePanel === 'preview' && (

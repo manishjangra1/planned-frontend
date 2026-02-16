@@ -1,12 +1,15 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import appServiceInstance from '@/app/services/AppServices';
 import { useObituaryMutation } from '@/app/hooks/obituary/useObituaryMutation';
 import { usePageAccess } from '@/app/hooks/usePageAccess';
 import { Save, Eye, ArrowLeft, Layout, Plus, Trash2, FileText, Sparkles, BookOpen, X, ArrowRight, Lock, HelpCircle } from 'lucide-react';
+import { ObituaryEditorShell } from '@/app/components/obituary/editor';
+import { useUndoRedo } from '@/app/hooks/obituary/useUndoRedo';
+import { useObituaryKeyboardShortcuts } from '@/app/hooks/obituary/useObituaryKeyboardShortcuts';
 import BookletWelcomeGuideWrapper from '@/app/components/obituary/BookletWelcomeGuide';
 import { BookletTipsProvider, useBookletTips } from '@/app/components/obituary/BookletTips';
 import BookletHelpPanel from '@/app/components/obituary/BookletHelpPanel';
@@ -59,6 +62,7 @@ const BookletObituaryPage = () => {
   const [currentTemplateId, setCurrentTemplateId] = useState<string | null>(null); // Track applied template
   const [saveStatus, setSaveStatus] = useState<'saved' | 'saving' | 'unsaved'>('saved');
   const [lastSavedTime, setLastSavedTime] = useState<Date | null>(null);
+  const savedSnapshotRef = useRef<string | null>(null);
 
   // Tips bridge ref (to trigger tip events from outside the provider)
   const tipsRef = useRef<{ triggerEvent: (e: any) => void } | null>(null);
@@ -91,6 +95,69 @@ const BookletObituaryPage = () => {
     ],
     pageSize: 'A4',
     showPageNumbers: true,
+  });
+
+  // Undo/redo history management
+  const {
+    canUndo,
+    canRedo,
+    undo: undoRaw,
+    redo: redoRaw,
+    record: recordHistory,
+    isInternalChange: isInternalStateChange,
+  } = useUndoRedo<BookletTemplateData>({ debounceMs: 800 });
+
+  const undo = useCallback(() => {
+    const prevState = undoRaw();
+    if (prevState) {
+      setBookletData(prevState);
+    }
+  }, [undoRaw]);
+
+  const redo = useCallback(() => {
+    const nextState = redoRaw();
+    if (nextState) {
+      setBookletData(nextState);
+    }
+  }, [redoRaw]);
+
+  // Record history whenever booklet data changes
+  useEffect(() => {
+    if (!isInternalStateChange.current && bookletData?.pages) {
+      recordHistory(bookletData);
+    }
+  }, [bookletData, recordHistory, isInternalStateChange]);
+
+  // Mark unsaved when booklet data changes after initial load
+  useEffect(() => {
+    const current = JSON.stringify(bookletData);
+    if (savedSnapshotRef.current === null) {
+      savedSnapshotRef.current = current;
+      return;
+    }
+    if (current !== savedSnapshotRef.current && saveStatus !== 'saving') {
+      setSaveStatus('unsaved');
+    }
+  }, [bookletData]);
+
+  // Keyboard shortcuts
+  useObituaryKeyboardShortcuts({
+    onUndo: undo,
+    onRedo: redo,
+    onSave: () => { saveBooklet(); },
+    onPreview: () => setShowPreview(true),
+    onHelp: () => setShowHelpPanel(prev => !prev),
+    onDelete: selectedElementId ? () => {
+      const updatedPages = bookletData.pages.map((page, idx) => {
+        if (idx === currentPageIndex) {
+          return { ...page, elements: page.elements.filter(el => el.id !== selectedElementId) };
+        }
+        return page;
+      });
+      setBookletData({ ...bookletData, pages: updatedPages });
+      setSelectedElementId(null);
+    } : undefined,
+    enabled: !showHelpPanel,
   });
 
   // Fetch existing booklet data
@@ -128,23 +195,29 @@ const BookletObituaryPage = () => {
             const loadedData = selectedBooklet.content;
 
             // Check if data needs migration
+            let resolvedData: BookletTemplateData;
             if (isOldFormat(loadedData)) {
               const migratedData = migrateBookletData(loadedData);
               migratedData.publicSlug = selectedBooklet.publicSlug || '';
               migratedData.type = selectedBooklet.type || 'booklet';
-              setBookletData(migratedData);
+              resolvedData = migratedData;
+              setBookletData(resolvedData);
               toast.info('Your booklet has been upgraded to the new template editor!');
             } else if (isTemplateFormat(loadedData)) {
-              setBookletData({
+              resolvedData = {
                 ...loadedData,
                 publicSlug: selectedBooklet.publicSlug || '',
                 type: selectedBooklet.type || 'booklet',
-              });
+              };
+              setBookletData(resolvedData);
               // Restore template ID if it was saved
               if (loadedData.sourceTemplateId) {
                 setCurrentTemplateId(loadedData.sourceTemplateId);
               }
+            } else {
+              resolvedData = loadedData;
             }
+            savedSnapshotRef.current = JSON.stringify(resolvedData);
 
             mutation.setObituaryId(selectedBooklet._id);
           }
@@ -298,6 +371,7 @@ const BookletObituaryPage = () => {
 
       if (result) {
         setSaveStatus('saved');
+        savedSnapshotRef.current = JSON.stringify(bookletData);
         setLastSavedTime(new Date());
 
         if (!silent) {
@@ -485,41 +559,28 @@ const BookletObituaryPage = () => {
   return (
     <BookletTipsProvider>
     <TipsBridge />
-    <div className="h-screen flex flex-col bg-gray-50">
-      {/* Header */}
-      <div className="bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-800">Booklet Template Editor</h1>
-          <p className="text-sm text-gray-600 mt-1">Create a beautiful booklet-style memorial</p>
-        </div>
-        <div className="flex items-center gap-3">
-          <button
-            onClick={() => setShowTemplateModal(true)}
-            className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
-          >
-            <Layout className="w-4 h-4" />
-            <span>Templates</span>
-          </button>
-          <button
-            onClick={() => saveBooklet()}
-            disabled={isSaving}
-            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
-          >
-            <Save className="w-4 h-4" />
-            <span>{isSaving ? 'Saving...' : (obituaryId ? 'Save Changes' : 'Save Booklet')}</span>
-          </button>
-          <button
-            onClick={() => setShowPreview(true)}
-            className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
-          >
-            <Eye className="w-4 h-4" />
-            <span>Preview & Export</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Toolbar Section */}
-      <div className="bg-white border-b border-gray-200 px-6 py-2">
+    <ObituaryEditorShell
+      type="booklet"
+      isSaving={isSaving}
+      saveStatus={saveStatus}
+      onSave={() => saveBooklet()}
+      onPreview={() => setShowPreview(true)}
+      canUndo={canUndo}
+      canRedo={canRedo}
+      onUndo={undo}
+      onRedo={redo}
+      onHelp={() => setShowHelpPanel(prev => !prev)}
+      headerActions={
+        <button
+          onClick={() => setShowTemplateModal(true)}
+          className="flex items-center gap-1 px-2 py-1 text-stone-500 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-all text-xs font-medium"
+          title="Browse templates"
+        >
+          <Layout className="w-3 h-3" />
+          <span className="hidden sm:inline">Templates</span>
+        </button>
+      }
+      toolbar={
         <BookletFloatingToolbar
           data={bookletData}
           onChange={setBookletData}
@@ -533,10 +594,10 @@ const BookletObituaryPage = () => {
           onOpenTemplates={() => setShowTemplateModal(true)}
           isSaving={isSaving}
         />
-      </div>
-
+      }
+    >
       {/* Main Content */}
-      <div className="flex-1 flex overflow-hidden">
+      <div className="flex-1 flex overflow-hidden h-full">
         {/* Page Manager Sidebar */}
         <PageManager
           data={bookletData}
@@ -785,7 +846,7 @@ const BookletObituaryPage = () => {
 
         {/* Help Panel */}
         <BookletHelpPanel isOpen={showHelpPanel} onClose={() => setShowHelpPanel(false)} />
-      </div>
+    </ObituaryEditorShell>
     </BookletTipsProvider>
   );
 };

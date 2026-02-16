@@ -33,6 +33,8 @@ import QRCode from '@/app/components/shared/LazyQRCode';
 import { urlService } from '@/app/utils/urlService';
 import { useMediaRecorder } from '@/app/hooks/obituary/useMediaRecorder';
 import { useObituaryMutation } from '@/app/hooks/obituary/useObituaryMutation';
+import { ObituaryEditorShell } from '@/app/components/obituary/editor';
+import { useObituaryKeyboardShortcuts } from '@/app/hooks/obituary/useObituaryKeyboardShortcuts';
 
 const VoiceObituaryPage = () => {
   usePageAccess(); // This will handle the access check and redirect
@@ -78,6 +80,31 @@ const VoiceObituaryPage = () => {
   const [isPlaying, setIsPlaying] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const formRef = useRef<HTMLFormElement | null>(null);
+  const [saveStatus, setSaveStatus] = useState<'saved' | 'saving' | 'unsaved'>('saved');
+  const savedSnapshotRef = useRef<string | null>(null);
+
+  // Mark unsaved when form data changes (after initial load)
+  useEffect(() => {
+    const current = JSON.stringify({ bio, description, selectedMedia, profileImage, recordedAudio });
+    if (savedSnapshotRef.current === null) {
+      savedSnapshotRef.current = current;
+      return;
+    }
+    if (current !== savedSnapshotRef.current && saveStatus !== 'saving') {
+      setSaveStatus('unsaved');
+    }
+  }, [bio, description, selectedMedia, profileImage, recordedAudio]);
+
+  // Keyboard shortcuts
+  useObituaryKeyboardShortcuts({
+    onUndo: () => {},
+    onRedo: () => {},
+    onSave: () => {
+      formRef.current?.requestSubmit();
+    },
+    onPreview: () => setShowPreview(prev => !prev),
+  });
 
   useEffect(() => {
     fetchVoiceObituaryData();
@@ -90,18 +117,23 @@ const VoiceObituaryPage = () => {
       const record = await mutation.fetch();
       if (record?.content) {
         const content = record.content;
-        setSelectedMedia(content.selectedMedia || null);
-        setBio(content.bio || '');
-        setDescription(content.description || '');
+        const loadedMedia = content.selectedMedia || null;
+        const loadedBio = content.bio || '';
+        const loadedDescription = content.description || '';
         // Handle profileImage: convert empty string to null, keep object or valid string
         const profileImg = content.profileImage;
-        if (typeof profileImg === 'string' && profileImg.trim() === '') {
-          setProfileImage(null);
-        } else {
-          setProfileImage(profileImg || null);
-        }
+        const loadedProfileImage = (typeof profileImg === 'string' && profileImg.trim() === '') ? null : (profileImg || null);
+
+        setSelectedMedia(loadedMedia);
+        setBio(loadedBio);
+        setDescription(loadedDescription);
+        setProfileImage(loadedProfileImage);
         // Set the complete obituary data including publicSlug and type
         setVoiceObituary(record);
+        savedSnapshotRef.current = JSON.stringify({
+          bio: loadedBio, description: loadedDescription,
+          selectedMedia: loadedMedia, profileImage: loadedProfileImage, recordedAudio: null
+        });
       }
     } catch (err: any) {
       console.error('Error fetching voice obituary data:', err);
@@ -191,15 +223,21 @@ const VoiceObituaryPage = () => {
     };
 
     setIsLoading(true);
+    setSaveStatus('saving');
     try {
       const result = await mutation.save(content);
       if (result) {
+        setSaveStatus('saved');
+        savedSnapshotRef.current = JSON.stringify({ bio, description, selectedMedia, profileImage, recordedAudio });
         toast.success(result.isNew ? 'Voice obituary created successfully!' : 'Voice obituary updated successfully!');
         // Refresh the data after successful save
         await fetchVoiceObituaryData();
+      } else {
+        setSaveStatus('unsaved');
       }
     } catch (err: any) {
       console.error(`Error saving voice obituary:`, err);
+      setSaveStatus('unsaved');
       toast.error('Failed to save voice obituary');
     } finally {
       setIsLoading(false);
@@ -258,18 +296,26 @@ const VoiceObituaryPage = () => {
 
   return (
     <FeatureGate feature="voiceRecording">
-      <>
+      <ObituaryEditorShell
+        type="voice"
+        isSaving={isSaving}
+        saveStatus={saveStatus}
+        onSave={() => {
+          formRef.current?.requestSubmit();
+        }}
+        onPreview={() => window.open('/my-preview/obituary?type=audio', '_blank')}
+      >
       <style jsx>{`
         @keyframes fadeIn {
           from { opacity: 0; }
           to { opacity: 1; }
         }
         @keyframes slideUp {
-          from { 
+          from {
             opacity: 0;
             transform: translateY(20px);
           }
-          to { 
+          to {
             opacity: 1;
             transform: translateY(0);
           }
@@ -282,39 +328,6 @@ const VoiceObituaryPage = () => {
         }
       `}</style>
       <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
-      {/* Header */}
-      <div className='flex flex-col sm:flex-row w-full justify-between gap-4 sm:gap-6 mb-6 sm:mb-8'>
-        <div className="flex-1 min-w-0">
-          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold bg-gradient-to-r from-[#425586] to-[#7B68EE] bg-clip-text text-transparent leading-tight">
-            Voice Obituary
-          </h1>
-          <p className="text-sm sm:text-base text-gray-600 mt-1 sm:mt-2">Record or upload a heartfelt audio tribute</p>
-        </div>
-        <div className='flex flex-col sm:flex-row gap-2 sm:gap-3 w-full sm:w-auto'>
-          {/* Quick Preview Button */}
-          <button 
-            onClick={() => setShowPreview(true)}
-            className='group relative flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 bg-white border-2 border-[#425586] text-[#425586] rounded-xl hover:bg-[#425586] hover:text-white transition duration-300 font-semibold shadow-sm hover:shadow-md overflow-hidden text-sm sm:text-base'
-          >
-            <div className="absolute inset-0 bg-gradient-to-r from-[#425586] to-[#7B68EE] opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-            <Play className="w-4 h-4 sm:w-5 sm:h-5 relative z-0 group-hover:scale-110 transition-transform duration-300" />
-            <span className="relative z-0">Quick Preview</span>
-            <div className="absolute inset-0 -z-10 bg-gradient-to-r from-transparent via-white/30 to-transparent opacity-0 group-hover:opacity-100 -skew-x-12 translate-x-[-200%] group-hover:translate-x-[200%] transition-transform duration-700"></div>
-          </button>
-          
-          {/* Full Preview Button */}
-          <button 
-            onClick={() => window.open(`/my-preview/obituary?type=audio`, '_blank')}
-            className='group relative flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-xl hover:from-[#7B68EE] hover:to-[#425586] transition duration-300 font-semibold shadow-lg hover:shadow-xl transform hover:scale-105 overflow-hidden text-sm sm:text-base'
-          >
-            <div className="absolute inset-0 bg-white opacity-0 group-hover:opacity-10 transition-opacity duration-300"></div>
-            <ExternalLink className="w-4 h-4 sm:w-5 sm:h-5 relative z-0 group-hover:rotate-12 transition-transform duration-300" />
-            <span className="relative z-0">Full Preview</span>
-            <span className="ml-1 text-xs bg-white/20 px-2 py-0.5 rounded-full relative z-10 hidden sm:inline">New Tab</span>
-            <div className="absolute inset-0 -z-10 bg-gradient-to-r from-transparent via-white/20 to-transparent opacity-0 group-hover:opacity-100 -skew-x-12 translate-x-[-200%] group-hover:translate-x-[200%] transition-transform duration-700"></div>
-          </button>
-        </div>
-      </div>
 
       {isLoading && (
         <div className="flex justify-center items-center py-8">
@@ -325,7 +338,7 @@ const VoiceObituaryPage = () => {
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 sm:gap-6">
         {/* Main Form - Left Side */}
         <div className="xl:col-span-2">
-          <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6 bg-white rounded-xl sm:rounded-2xl shadow-xl p-4 sm:p-6 lg:p-8">
+          <form ref={formRef} onSubmit={handleSubmit} className="space-y-4 sm:space-y-6 bg-white rounded-xl sm:rounded-2xl shadow-xl p-4 sm:p-6 lg:p-8">
             
             {/* Audio Recording Section */}
             <div className="space-y-3 sm:space-y-4">
@@ -766,7 +779,7 @@ const VoiceObituaryPage = () => {
         />
       )}
     </div>
-    </>
+    </ObituaryEditorShell>
     </FeatureGate>
   );
 };

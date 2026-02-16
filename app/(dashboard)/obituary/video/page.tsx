@@ -1,8 +1,7 @@
 'use client';
 
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 
-// useRouter removed — not currently needed
 import appServiceInstance from '@/app/services/AppServices';
 import { useObituaryMutation } from '@/app/hooks/obituary/useObituaryMutation';
 import dynamic from 'next/dynamic';
@@ -20,6 +19,8 @@ import {
 import { toast } from 'sonner';
 import { motion, AnimatePresence } from 'framer-motion';
 import { urlService } from '@/app/utils/urlService';
+import { ObituaryEditorShell } from '@/app/components/obituary/editor';
+import { useObituaryKeyboardShortcuts } from '@/app/hooks/obituary/useObituaryKeyboardShortcuts';
 import VideoTimelineEditor from '@/app/components/obituary/VideoTimelineEditor';
 import { useResponsive } from '@/app/hooks/obituary/useResponsive';
 import { useMediaRecorder } from '@/app/hooks/obituary/useMediaRecorder';
@@ -470,6 +471,29 @@ const VideoObituaryPage = () => {
         theme: 'classic'
     });
 
+    const [saveStatus, setSaveStatus] = useState<'saved' | 'saving' | 'unsaved'>('saved');
+    const savedSnapshotRef = useRef<string | null>(null);
+
+    // Mark unsaved when video data changes (after initial load)
+    useEffect(() => {
+        const current = JSON.stringify(videoObituary);
+        if (savedSnapshotRef.current === null) {
+            savedSnapshotRef.current = current;
+            return;
+        }
+        if (current !== savedSnapshotRef.current && saveStatus !== 'saving') {
+            setSaveStatus('unsaved');
+        }
+    }, [videoObituary]);
+
+    // Keyboard shortcuts
+    useObituaryKeyboardShortcuts({
+        onUndo: () => {},
+        onRedo: () => {},
+        onSave: () => { saveVideoObituary(); },
+        onPreview: () => setActiveTab(activeTab === 'preview' ? 'create' : 'preview'),
+    });
+
     // Predefined templates
     const templates = [
         {
@@ -527,8 +551,9 @@ const VideoObituaryPage = () => {
                 const content = record.content;
 
                 // Handle old format (simple video/description) vs new format (segments)
+                let loadedData: VideoObituary;
                 if (content.segments && Array.isArray(content.segments)) {
-                    setVideoObituary({
+                    loadedData = {
                         title: content.title || 'In Loving Memory',
                         subtitle: content.subtitle || 'A Life Well Lived',
                         segments: content.segments,
@@ -537,7 +562,7 @@ const VideoObituaryPage = () => {
                         theme: content.theme || 'classic',
                         publicSlug: record.publicSlug || '',
                         type: record.type || 'video'
-                    });
+                    };
                 } else {
                     // Convert old format to new format
                     const defaultSegment: VideoSegment = {
@@ -550,7 +575,7 @@ const VideoObituaryPage = () => {
                         transition: 'fade'
                     };
 
-                    setVideoObituary({
+                    loadedData = {
                         title: 'In Loving Memory',
                         subtitle: 'A Life Well Lived',
                         segments: [defaultSegment],
@@ -559,8 +584,10 @@ const VideoObituaryPage = () => {
                         theme: 'classic',
                         publicSlug: record.publicSlug || '',
                         type: record.type || 'video'
-                    });
+                    };
                 }
+                setVideoObituary(loadedData);
+                savedSnapshotRef.current = JSON.stringify(loadedData);
             }
         } catch (err) {
             console.error('Error fetching video obituary:', err);
@@ -1132,9 +1159,14 @@ const VideoObituaryPage = () => {
             return;
         }
 
+        setSaveStatus('saving');
         const result = await mutation.save(videoObituary);
         if (result) {
+            setSaveStatus('saved');
+            savedSnapshotRef.current = JSON.stringify(videoObituary);
             toast.success(result.isNew ? 'Video obituary created!' : 'Video obituary updated!');
+        } else {
+            setSaveStatus('unsaved');
         }
     };
 
@@ -1171,95 +1203,36 @@ const VideoObituaryPage = () => {
 
     return (
         <FeatureGate feature="videoRecording" bypass={!!editingUserId}>
-            <div className={isMobile ? 'p-3' : isTablet ? 'p-4' : 'p-6'}>
-                {/* Header */}
-                <motion.div
-                    initial={{ opacity: 0, y: -20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className={`bg-gradient-to-r from-white via-blue-50/50 to-purple-50/50 rounded-xl shadow-xl border border-blue-100 ${isMobile ? 'p-4' : 'p-6'} mb-6`}
-                >
-                    <div className={`flex ${isMobile ? 'flex-col' : 'justify-between items-center'} flex-wrap gap-4`}>
-                        <div className={`flex items-center ${isMobile ? 'justify-center' : ''} gap-4`}>
-                            <img src="/img/logo.png" alt="My Life My Story" className={`${isMobile ? 'h-10' : 'h-14'} w-auto drop-shadow-md`} />
-                            <div className={isMobile ? 'text-center' : ''}>
-                                <h1 className={`${isMobile ? 'text-xl' : 'text-2xl'} font-bold bg-gradient-to-r from-[#425586] to-[#4A90E2] bg-clip-text text-transparent flex items-center gap-2 ${isMobile ? 'justify-center' : ''}`}>
-                                    <Video className={`${isMobile ? 'w-5 h-5' : 'w-6 h-6'} text-[#425586]`} />
-                                    <span className={isMobile ? 'text-lg' : ''}>Video Memorial Creator</span>
-                                </h1>
-                                <p className={`${isMobile ? 'text-xs' : 'text-sm'} text-gray-600 mt-1`}>
-                                    Create an inspiring video tribute to celebrate a beautiful life
-                                </p>
-                            </div>
-                        </div>
-
-                        {/* <div className="flex gap-2">
-                        <button
-                            onClick={() => setActiveTab('create')}
-                            className={`px-5 py-2.5 rounded-lg font-medium transition duration-200 shadow-sm ${
-                                activeTab === 'create' 
-                                    ? 'bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white shadow-lg transform scale-105' 
-                                    : 'bg-white text-gray-700 hover:bg-gray-50 border border-gray-200'
-                            }`}
-                        >
-                            <Edit3 className="w-4 h-4 inline mr-2" />
-                            Create
-                        </button> 
-                        <button
-                            onClick={() => setActiveTab('preview')}
-                            className={`${videoObituary.segments && videoObituary.segments.length > 0 && videoObituary.segments[0].mediaUrl ? 'block' : 'hidden'} px-5 py-2.5 rounded-lg font-medium transition duration-200 shadow-sm ${
-                                activeTab === 'preview' 
-                                    ? 'bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white shadow-lg transform scale-105' 
-                                    : 'bg-white text-gray-700 hover:bg-gray-50 border border-gray-200'
-                            }`}
-                        >
-                            <Eye className="w-4 h-4 inline mr-2" />
-                            Preview
-                        </button>
-                    </div> */}
-                        <div className={`flex gap-2 ${isMobile ? 'w-full justify-center' : ''}`}>
+            <ObituaryEditorShell
+                type="video"
+                isSaving={isSaving}
+                saveStatus={saveStatus}
+                onSave={saveVideoObituary}
+                onPreview={() => setActiveTab(activeTab === 'preview' ? 'create' : 'preview')}
+                headerActions={
+                    <>
+                        {activeTab === 'preview' && (
                             <button
-                                onClick={saveVideoObituary}
-                                disabled={isSaving}
-                                className={`${isMobile ? 'px-4 py-2 text-sm flex-1' : 'px-6 py-2.5'} bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white font-semibold rounded-lg hover:from-[#3a4a76] hover:to-[#3d7dc9] transition-all duration-300 shadow-md hover:shadow-lg disabled:opacity-50 flex items-center justify-center gap-2`}
+                                onClick={() => setActiveTab('create')}
+                                className="flex items-center gap-1 px-2 py-1 text-stone-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-md transition-all text-xs font-medium"
                             >
-                                {isSaving ? (
-                                    <>
-                                        <div className="w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                                        {isMobile ? '...' : 'Saving...'}
-                                    </>
-                                ) : (
-                                    <>
-                                        <Save className={`${isMobile ? 'w-3 h-3' : 'w-4 h-4'}`} />
-                                        {obituaryId ? 'Update Video' : 'Save Video'}
-                                    </>
-                                )}
+                                <Edit3 className="w-3 h-3" />
+                                <span className="hidden sm:inline">Create</span>
                             </button>
-
-                            {activeTab === 'preview' && (
-                                <button
-                                    onClick={() => setActiveTab('create')}
-                                    className={`${isMobile ? 'px-4 py-2 text-sm' : 'px-5 py-2.5'} rounded-lg font-medium transition duration-200 shadow-sm bg-white text-gray-700 hover:bg-gray-50 border border-gray-200 ${isMobile ? 'flex-1' : ''}`}
-                                >
-                                    <Edit3 className={`${isMobile ? 'w-3 h-3' : 'w-4 h-4'} inline mr-2`} />
-                                    Create
-                                </button>
-                            )}
-
-                            {activeTab === 'create' && (
-                                (videoObituary?.segments?.some(seg => seg.mediaUrl) || recordedVideoUrl) && (
-                                    <button
-                                        onClick={() => setActiveTab('preview')}
-                                        className={`${isMobile ? 'px-4 py-2 text-sm' : 'px-5 py-2.5'} rounded-lg font-medium transition duration-200 shadow-sm bg-white text-gray-700 hover:bg-gray-50 border border-gray-200 ${isMobile ? 'flex-1' : ''}`}
-                                    >
-                                        <Eye className={`${isMobile ? 'w-3 h-3' : 'w-4 h-4'} inline mr-2`} />
-                                        Preview
-                                    </button>
-                                )
-                            )}
-
-                        </div>
-                    </div>
-                </motion.div>
+                        )}
+                        {activeTab === 'create' && (videoObituary?.segments?.some(seg => seg.mediaUrl) || recordedVideoUrl) && (
+                            <button
+                                onClick={() => setActiveTab('preview')}
+                                className="flex items-center gap-1 px-2 py-1 text-stone-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-md transition-all text-xs font-medium"
+                            >
+                                <Eye className="w-3 h-3" />
+                                <span className="hidden sm:inline">Preview</span>
+                            </button>
+                        )}
+                    </>
+                }
+            >
+            <div className={isMobile ? 'p-3' : isTablet ? 'p-4' : 'p-6'}>
 
                 {
                     activeTab === 'create' ? (
@@ -1872,8 +1845,9 @@ const VideoObituaryPage = () => {
                 }
 
 
-            </div >
-        </FeatureGate >
+            </div>
+            </ObituaryEditorShell>
+        </FeatureGate>
     );
 };
 

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef, useCallback } from 'react';
+import { useState, useRef, useCallback, useEffect } from 'react';
 
 interface UseUndoRedoOptions<T> {
   maxHistory?: number;
@@ -18,7 +18,13 @@ export function useUndoRedo<T>(options?: UseUndoRedoOptions<T>) {
   const {
     maxHistory = 50,
     debounceMs = 500,
-    isEqual = (a, b) => JSON.stringify(a) === JSON.stringify(b),
+    isEqual = (a: T, b: T) => {
+      try {
+        return JSON.stringify(a) === JSON.stringify(b);
+      } catch {
+        return a === b;
+      }
+    },
   } = options || {};
 
   const historyRef = useRef<T[]>([]);
@@ -57,7 +63,7 @@ export function useUndoRedo<T>(options?: UseUndoRedoOptions<T>) {
 
         let newHistory = [
           ...currentSlice,
-          JSON.parse(JSON.stringify(state)),
+          structuredClone(state),
         ];
 
         if (newHistory.length > maxHistory) {
@@ -94,7 +100,7 @@ export function useUndoRedo<T>(options?: UseUndoRedoOptions<T>) {
 
       let newHistory = [
         ...currentSlice,
-        JSON.parse(JSON.stringify(state)),
+        structuredClone(state),
       ];
 
       if (newHistory.length > maxHistory) {
@@ -116,9 +122,7 @@ export function useUndoRedo<T>(options?: UseUndoRedoOptions<T>) {
 
     isInternalChangeRef.current = true;
     historyIndexRef.current -= 1;
-    const prevState = JSON.parse(
-      JSON.stringify(historyRef.current[historyIndexRef.current])
-    );
+    const prevState = structuredClone(historyRef.current[historyIndexRef.current]);
     updateFlags();
     // Release the internal flag asynchronously to avoid blocking the next record
     setTimeout(() => {
@@ -136,9 +140,7 @@ export function useUndoRedo<T>(options?: UseUndoRedoOptions<T>) {
 
     isInternalChangeRef.current = true;
     historyIndexRef.current += 1;
-    const nextState = JSON.parse(
-      JSON.stringify(historyRef.current[historyIndexRef.current])
-    );
+    const nextState = structuredClone(historyRef.current[historyIndexRef.current]);
     updateFlags();
     setTimeout(() => {
       isInternalChangeRef.current = false;
@@ -156,13 +158,22 @@ export function useUndoRedo<T>(options?: UseUndoRedoOptions<T>) {
         clearTimeout(debounceTimerRef.current);
         debounceTimerRef.current = null;
       }
-      historyRef.current = [JSON.parse(JSON.stringify(initialState))];
+      historyRef.current = [structuredClone(initialState)];
       historyIndexRef.current = 0;
       isInternalChangeRef.current = false;
       updateFlags();
     },
     [updateFlags]
   );
+
+  // Clean up debounce timer on unmount
+  useEffect(() => {
+    return () => {
+      if (debounceTimerRef.current) {
+        clearTimeout(debounceTimerRef.current);
+      }
+    };
+  }, []);
 
   return {
     canUndo,

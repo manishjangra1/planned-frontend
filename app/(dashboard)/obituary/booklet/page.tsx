@@ -28,7 +28,7 @@ const GraphicsLibrary = dynamic(() => import('@/app/components/obituary/template
 import { migrateBookletData, isOldFormat, isTemplateFormat } from '@/app/utils/bookletMigration';
 
 // Dynamically import BookletView to avoid SSR issues
-const BookletView = dynamic(() => import('./BookletView'), {
+const BookletView = dynamic(() => import('@/app/components/obituary/BookletView'), {
   ssr: false,
   loading: () => (
     <div className="flex justify-center items-center min-h-[400px]">
@@ -558,93 +558,92 @@ const BookletObituaryPage = () => {
 
   return (
     <BookletTipsProvider>
-    <TipsBridge />
-    <ObituaryEditorShell
-      type="booklet"
-      isSaving={isSaving}
-      saveStatus={saveStatus}
-      onSave={() => saveBooklet()}
-      onPreview={() => setShowPreview(true)}
-      canUndo={canUndo}
-      canRedo={canRedo}
-      onUndo={undo}
-      onRedo={redo}
-      onHelp={() => setShowHelpPanel(prev => !prev)}
-      headerActions={
-        <button
-          onClick={() => setShowTemplateModal(true)}
-          className="flex items-center gap-1 px-2 py-1 text-stone-500 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-all text-xs font-medium"
-          title="Browse templates"
-        >
-          <Layout className="w-3 h-3" />
-          <span className="hidden sm:inline">Templates</span>
-        </button>
-      }
-      toolbar={
-        <BookletFloatingToolbar
-          data={bookletData}
-          onChange={setBookletData}
-          selectedElementId={selectedElementId}
-          currentPageIndex={currentPageIndex}
-          onAddElement={addElement}
-          onAddGraphic={handleSelectGraphic}
-          onPageSizeChange={handlePageSizeChange}
-          onSave={saveBooklet}
-          onPreview={() => setShowPreview(true)}
-          onOpenTemplates={() => setShowTemplateModal(true)}
-          isSaving={isSaving}
-        />
-      }
-    >
-      {/* Main Content */}
-      <div className="flex-1 flex overflow-hidden h-full">
-        {/* Page Manager Sidebar */}
-        <PageManager
-          data={bookletData}
-          onChange={setBookletData}
-          currentPageIndex={currentPageIndex}
-          onPageChange={setCurrentPageIndex}
-        />
-
-        {/* Canvas Area */}
-        <div className="flex-1 overflow-hidden">
-          <EditableBookletTemplate
+      <TipsBridge />
+      <ObituaryEditorShell
+        type="booklet"
+        isSaving={isSaving}
+        saveStatus={saveStatus}
+        onSave={() => saveBooklet()}
+        onPreview={() => setShowPreview(true)}
+        canUndo={canUndo}
+        canRedo={canRedo}
+        onUndo={undo}
+        onRedo={redo}
+        onHelp={() => setShowHelpPanel(prev => !prev)}
+        headerActions={
+          <button
+            onClick={() => setShowTemplateModal(true)}
+            className="flex items-center gap-1 px-2 py-1 text-stone-500 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-all text-xs font-medium"
+            title="Browse templates"
+          >
+            <Layout className="w-3 h-3" />
+            <span className="hidden sm:inline">Templates</span>
+          </button>
+        }
+        toolbar={
+          <BookletFloatingToolbar
             data={bookletData}
             onChange={setBookletData}
             selectedElementId={selectedElementId}
-            onSelectElement={setSelectedElementId}
+            currentPageIndex={currentPageIndex}
+            onAddElement={addElement}
+            onAddGraphic={handleSelectGraphic}
+            onPageSizeChange={handlePageSizeChange}
+            onSave={saveBooklet}
+            onPreview={() => setShowPreview(true)}
+            onOpenTemplates={() => setShowTemplateModal(true)}
+            isSaving={isSaving}
+          />
+        }
+      >
+        {/* Main Content */}
+        <div className="flex-1 flex overflow-hidden h-full">
+          {/* Page Manager Sidebar */}
+          <PageManager
+            data={bookletData}
+            onChange={setBookletData}
             currentPageIndex={currentPageIndex}
             onPageChange={setCurrentPageIndex}
           />
+
+          {/* Canvas Area */}
+          <div className="flex-1 overflow-hidden">
+            <EditableBookletTemplate
+              data={bookletData}
+              onChange={setBookletData}
+              selectedElementId={selectedElementId}
+              onSelectElement={setSelectedElementId}
+              currentPageIndex={currentPageIndex}
+              onPageChange={setCurrentPageIndex}
+            />
+          </div>
         </div>
-      </div>
 
         {/* Graphics Library Modal Removed */}
 
-      {/* Template Management Modal - Studio UI */}
-      {showTemplateModal && (
-        <div className="fixed inset-0 bg-[#405280]/60 backdrop-blur-sm flex items-center justify-center z-[100] p-4 transition duration-300 animate-in fade-in">
-          <div className="bg-white rounded-[2rem] shadow-[0_30px_60px_rgba(0,0,0,0.25)] max-w-6xl w-full h-[85vh] overflow-hidden flex flex-col border border-white/20 animate-in zoom-in-95 duration-300">
-            
-            {/* Split View Layout */}
-            <div className="flex-1 flex overflow-hidden">
-              
-              {/* Left Navigation Sidebar */}
-              <div className="w-64 bg-slate-50 border-r border-slate-100 flex flex-col p-6">
-                <div className="mb-10">
-                  <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#425586] to-[#4A90E2] flex items-center justify-center shadow-lg mb-4">
-                    <Layout className="w-6 h-6 text-white" />
-                  </div>
-                  <h2 className="text-xl font-black text-[#425586] tracking-tight leading-tight">Studio<br/>Library</h2>
-                </div>
+        {/* Template Management Modal - Studio UI */}
+        {showTemplateModal && (
+          <div className="fixed inset-0 bg-[#405280]/60 backdrop-blur-sm flex items-center justify-center z-[100] p-4 transition duration-300 animate-in fade-in">
+            <div className="bg-white rounded-[2rem] shadow-[0_30px_60px_rgba(0,0,0,0.25)] max-w-6xl w-full h-[85vh] overflow-hidden flex flex-col border border-white/20 animate-in zoom-in-95 duration-300">
 
-                <nav className="space-y-2 flex-1">
-                  <button
-                    onClick={() => setTemplateTab('admin')}
-                    className={`w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-bold transition ${
-                      templateTab === 'admin'
-                        ? 'bg-white text-[#4A90E2] shadow-sm ring-1 ring-slate-200'
-                        : 'text-slate-500 hover:bg-slate-100'
+              {/* Split View Layout */}
+              <div className="flex-1 flex overflow-hidden">
+
+                {/* Left Navigation Sidebar */}
+                <div className="w-64 bg-slate-50 border-r border-slate-100 flex flex-col p-6">
+                  <div className="mb-10">
+                    <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#425586] to-[#4A90E2] flex items-center justify-center shadow-lg mb-4">
+                      <Layout className="w-6 h-6 text-white" />
+                    </div>
+                    <h2 className="text-xl font-black text-[#425586] tracking-tight leading-tight">Studio<br />Library</h2>
+                  </div>
+
+                  <nav className="space-y-2 flex-1">
+                    <button
+                      onClick={() => setTemplateTab('admin')}
+                      className={`w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-bold transition ${templateTab === 'admin'
+                          ? 'bg-white text-[#4A90E2] shadow-sm ring-1 ring-slate-200'
+                          : 'text-slate-500 hover:bg-slate-100'
                         }`}
                     >
                       <div className="flex items-center gap-3">
@@ -654,12 +653,11 @@ const BookletObituaryPage = () => {
                       <span className="text-[10px] bg-slate-200 text-slate-500 px-2 py-0.5 rounded-full">{adminTemplates.length}</span>
                     </button>
 
-                  <button
-                    onClick={() => setTemplateTab('local')}
-                    className={`w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-bold transition ${
-                      templateTab === 'local'
-                        ? 'bg-white text-[#425586] shadow-sm ring-1 ring-slate-200'
-                        : 'text-slate-500 hover:bg-slate-100'
+                    <button
+                      onClick={() => setTemplateTab('local')}
+                      className={`w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-bold transition ${templateTab === 'local'
+                          ? 'bg-white text-[#425586] shadow-sm ring-1 ring-slate-200'
+                          : 'text-slate-500 hover:bg-slate-100'
                         }`}
                     >
                       <div className="flex items-center gap-3">
@@ -670,15 +668,15 @@ const BookletObituaryPage = () => {
                     </button>
                   </nav>
 
-                <div className="pt-6 border-t border-slate-200">
-                   <button
-                    onClick={() => setShowTemplateModal(false)}
-                    className="w-full px-4 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl transition font-bold text-xs"
-                  >
-                    Close Studio
-                  </button>
+                  <div className="pt-6 border-t border-slate-200">
+                    <button
+                      onClick={() => setShowTemplateModal(false)}
+                      className="w-full px-4 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-xl transition font-bold text-xs"
+                    >
+                      Close Studio
+                    </button>
+                  </div>
                 </div>
-              </div>
 
                 {/* Main Content Area */}
                 <div className="flex-1 flex flex-col bg-white overflow-hidden">
@@ -691,162 +689,162 @@ const BookletObituaryPage = () => {
                       <p className="text-sm text-slate-400">Select a design to start or continue editing</p>
                     </div>
 
-                  <div className="flex items-center gap-4">
-                    {/* Search Bar Placeholder */}
-                    <div className="hidden md:flex items-center bg-slate-100 rounded-xl px-4 py-2 w-64 border border-transparent focus-within:border-blue-200 focus-within:bg-white transition">
-                      <svg className="w-4 h-4 text-slate-400 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                      </svg>
-                      <input type="text" placeholder="Search templates..." className="bg-transparent border-none text-sm focus:ring-0 w-full placeholder:text-slate-400" />
+                    <div className="flex items-center gap-4">
+                      {/* Search Bar Placeholder */}
+                      <div className="hidden md:flex items-center bg-slate-100 rounded-xl px-4 py-2 w-64 border border-transparent focus-within:border-blue-200 focus-within:bg-white transition">
+                        <svg className="w-4 h-4 text-slate-400 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                        <input type="text" placeholder="Search templates..." className="bg-transparent border-none text-sm focus:ring-0 w-full placeholder:text-slate-400" />
+                      </div>
+
+                      <button
+                        onClick={() => {
+                          const templateName = prompt('Name your current design:');
+                          if (templateName) {
+                            const newTemplate = {
+                              id: `template-${Date.now()}`,
+                              name: templateName,
+                              data: JSON.parse(JSON.stringify(bookletData)),
+                              createdAt: new Date().toISOString(),
+                              thumbnail: null,
+                            };
+                            const updated = [...templates, newTemplate];
+                            setTemplates(updated);
+                            localStorage.setItem('bookletTemplates', JSON.stringify(updated));
+                            setTemplateTab('local');
+                            toast.success('Design saved to library');
+                          }
+                        }}
+                        className="flex items-center gap-2 px-6 py-2.5 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-xl hover:shadow-lg hover:scale-[1.02] active:scale-95 transition text-sm font-bold"
+                      >
+                        <Plus className="w-4 h-4" />
+                        Save Current
+                      </button>
                     </div>
-
-                    <button
-                      onClick={() => {
-                        const templateName = prompt('Name your current design:');
-                        if (templateName) {
-                          const newTemplate = {
-                            id: `template-${Date.now()}`,
-                            name: templateName,
-                            data: JSON.parse(JSON.stringify(bookletData)),
-                            createdAt: new Date().toISOString(),
-                            thumbnail: null,
-                          };
-                          const updated = [...templates, newTemplate];
-                          setTemplates(updated);
-                          localStorage.setItem('bookletTemplates', JSON.stringify(updated));
-                          setTemplateTab('local');
-                          toast.success('Design saved to library');
-                        }
-                      }}
-                      className="flex items-center gap-2 px-6 py-2.5 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-xl hover:shadow-lg hover:scale-[1.02] active:scale-95 transition text-sm font-bold"
-                    >
-                      <Plus className="w-4 h-4" />
-                      Save Current
-                    </button>
                   </div>
-                </div>
 
-                {/* Templates Grid Container */}
-                <div className="flex-1 overflow-y-auto px-10 py-8 custom-scrollbar">
-                  {templateTab === 'admin' ? (
-                    adminTemplates.length === 0 ? (
-                      <div className="flex flex-col items-center justify-center h-full text-center">
-                        <Layout className="w-16 h-16 text-slate-100 mb-4" />
-                        <h4 className="text-xl font-bold text-slate-300">No professional layouts available</h4>
-                      </div>
-                    ) : (
-                      <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
-                        {adminTemplates.map((template) => (
-                          <div key={template.id || template._id} className="group flex flex-col">
-                            <div className="relative aspect-[3/4] bg-slate-50 rounded-2xl border-2 border-slate-100 overflow-hidden group-hover:border-[#4A90E2] group-hover:shadow-[0_20px_40px_rgba(66,144,226,0.15)] transition duration-500 cursor-pointer">
-                              {template.previewImage ? (
-                                <img src={template.previewImage} alt={template.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
-                              ) : (
-                                <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
-                                  <BookOpen className="w-10 h-10 text-[#4A90E2]/20 mb-3" />
-                                  <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest leading-tight">Master Template</span>
-                                </div>
-                              )}
-                              
-                              {/* Hover Actions Overlay */}
-                              <div className="absolute inset-0 bg-black/60 backdrop-blur-[2px] opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center p-4">
-                                <button
-                                  onClick={() => applyTemplate(template)}
-                                  className="w-full py-3 bg-white text-[#425586] rounded-xl font-bold text-sm shadow-xl hover:bg-[#4A90E2] hover:text-white transition transform translate-y-4 group-hover:translate-y-0 duration-300"
-                                >
-                                  Use Layout
-                                </button>
-                              </div>
-                            </div>
-                            <h4 className="mt-4 font-bold text-[#425586] truncate px-1">{template.name}</h4>
-                            <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest px-1 mt-1">Professional</p>
-                          </div>
-                        ))}
-                      </div>
-                    )
-                  ) : (
-                    templates.length === 0 ? (
-                      <div className="flex flex-col items-center justify-center h-full text-center">
-                        <div className="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center mb-6">
-                           <Save className="w-8 h-8 text-slate-200" />
+                  {/* Templates Grid Container */}
+                  <div className="flex-1 overflow-y-auto px-10 py-8 custom-scrollbar">
+                    {templateTab === 'admin' ? (
+                      adminTemplates.length === 0 ? (
+                        <div className="flex flex-col items-center justify-center h-full text-center">
+                          <Layout className="w-16 h-16 text-slate-100 mb-4" />
+                          <h4 className="text-xl font-bold text-slate-300">No professional layouts available</h4>
                         </div>
-                        <h4 className="text-xl font-bold text-slate-700 mb-2">Your library is empty</h4>
-                        <p className="text-sm text-slate-400 max-w-xs">Save your current progress to reuse it later as a custom template.</p>
-                      </div>
-                    ) : (
-                      <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
-                        {templates.map((template) => (
-                          <div key={template.id} className="group flex flex-col">
-                            <div className="relative aspect-[3/4] bg-slate-50 rounded-2xl border-2 border-slate-100 overflow-hidden group-hover:border-[#425586] group-hover:shadow-[0_20px_40px_rgba(66,85,134,0.15)] transition duration-500 cursor-pointer">
-                              <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
-                                <BookOpen className="w-10 h-10 text-[#425586]/20 mb-3" />
-                                <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest leading-tight">Your Work</span>
-                              </div>
-
-                              {/* Hover Actions Overlay */}
-                              <div className="absolute inset-0 bg-[#425586]/80 backdrop-blur-[2px] opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col items-center justify-center gap-3 p-6">
-                                <button
-                                  onClick={() => applyTemplate(template, true)}
-                                  className="w-full py-3 bg-white text-[#425586] rounded-xl font-bold text-sm shadow-xl hover:bg-[#4A90E2] hover:text-white transition"
-                                >
-                                  Open Design
-                                </button>
-                                {template.id !== 'builtin-default' ? (
-                                  <button
-                                    onClick={() => {
-                                      if (confirm(`Delete "${template.name}"?`)) {
-                                        const updatedTemplates = templates.filter(t => t.id !== template.id && t.id !== 'builtin-default');
-                                        setTemplates([templates.find(t => t.id === 'builtin-default'), ...updatedTemplates]);
-                                        localStorage.setItem('bookletTemplates', JSON.stringify(updatedTemplates));
-                                        toast.success('Design removed');
-                                      }
-                                    }}
-                                    className="flex items-center gap-2 text-white/70 hover:text-white text-xs font-bold transition-colors"
-                                  >
-                                    <Trash2 className="w-3.5 h-3.5" />
-                                    Delete Design
-                                  </button>
+                      ) : (
+                        <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+                          {adminTemplates.map((template) => (
+                            <div key={template.id || template._id} className="group flex flex-col">
+                              <div className="relative aspect-[3/4] bg-slate-50 rounded-2xl border-2 border-slate-100 overflow-hidden group-hover:border-[#4A90E2] group-hover:shadow-[0_20px_40px_rgba(66,144,226,0.15)] transition duration-500 cursor-pointer">
+                                {template.previewImage ? (
+                                  <img src={template.previewImage} alt={template.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
                                 ) : (
-                                  <div className="flex items-center gap-2 text-white/50 text-xs font-bold cursor-not-allowed">
-                                    <Lock className="w-3.5 h-3.5" />
-                                    Studio Default
+                                  <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
+                                    <BookOpen className="w-10 h-10 text-[#4A90E2]/20 mb-3" />
+                                    <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest leading-tight">Master Template</span>
                                   </div>
                                 )}
+
+                                {/* Hover Actions Overlay */}
+                                <div className="absolute inset-0 bg-black/60 backdrop-blur-[2px] opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center p-4">
+                                  <button
+                                    onClick={() => applyTemplate(template)}
+                                    className="w-full py-3 bg-white text-[#425586] rounded-xl font-bold text-sm shadow-xl hover:bg-[#4A90E2] hover:text-white transition transform translate-y-4 group-hover:translate-y-0 duration-300"
+                                  >
+                                    Use Layout
+                                  </button>
+                                </div>
                               </div>
+                              <h4 className="mt-4 font-bold text-[#425586] truncate px-1">{template.name}</h4>
+                              <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest px-1 mt-1">Professional</p>
                             </div>
-                            <h4 className="mt-4 font-bold text-[#425586] truncate px-1">{template.name}</h4>
-                            <p className="text-[10px] text-[#4A90E2] font-black uppercase tracking-widest px-1 mt-1">
-                              {new Date(template.createdAt).toLocaleDateString()}
-                            </p>
+                          ))}
+                        </div>
+                      )
+                    ) : (
+                      templates.length === 0 ? (
+                        <div className="flex flex-col items-center justify-center h-full text-center">
+                          <div className="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center mb-6">
+                            <Save className="w-8 h-8 text-slate-200" />
                           </div>
-                        ))}
-                      </div>
-                    )
-                  )}
+                          <h4 className="text-xl font-bold text-slate-700 mb-2">Your library is empty</h4>
+                          <p className="text-sm text-slate-400 max-w-xs">Save your current progress to reuse it later as a custom template.</p>
+                        </div>
+                      ) : (
+                        <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+                          {templates.map((template) => (
+                            <div key={template.id} className="group flex flex-col">
+                              <div className="relative aspect-[3/4] bg-slate-50 rounded-2xl border-2 border-slate-100 overflow-hidden group-hover:border-[#425586] group-hover:shadow-[0_20px_40px_rgba(66,85,134,0.15)] transition duration-500 cursor-pointer">
+                                <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
+                                  <BookOpen className="w-10 h-10 text-[#425586]/20 mb-3" />
+                                  <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest leading-tight">Your Work</span>
+                                </div>
+
+                                {/* Hover Actions Overlay */}
+                                <div className="absolute inset-0 bg-[#425586]/80 backdrop-blur-[2px] opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col items-center justify-center gap-3 p-6">
+                                  <button
+                                    onClick={() => applyTemplate(template, true)}
+                                    className="w-full py-3 bg-white text-[#425586] rounded-xl font-bold text-sm shadow-xl hover:bg-[#4A90E2] hover:text-white transition"
+                                  >
+                                    Open Design
+                                  </button>
+                                  {template.id !== 'builtin-default' ? (
+                                    <button
+                                      onClick={() => {
+                                        if (confirm(`Delete "${template.name}"?`)) {
+                                          const updatedTemplates = templates.filter(t => t.id !== template.id && t.id !== 'builtin-default');
+                                          setTemplates([templates.find(t => t.id === 'builtin-default'), ...updatedTemplates]);
+                                          localStorage.setItem('bookletTemplates', JSON.stringify(updatedTemplates));
+                                          toast.success('Design removed');
+                                        }
+                                      }}
+                                      className="flex items-center gap-2 text-white/70 hover:text-white text-xs font-bold transition-colors"
+                                    >
+                                      <Trash2 className="w-3.5 h-3.5" />
+                                      Delete Design
+                                    </button>
+                                  ) : (
+                                    <div className="flex items-center gap-2 text-white/50 text-xs font-bold cursor-not-allowed">
+                                      <Lock className="w-3.5 h-3.5" />
+                                      Studio Default
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+                              <h4 className="mt-4 font-bold text-[#425586] truncate px-1">{template.name}</h4>
+                              <p className="text-[10px] text-[#4A90E2] font-black uppercase tracking-widest px-1 mt-1">
+                                {new Date(template.createdAt).toLocaleDateString()}
+                              </p>
+                            </div>
+                          ))}
+                        </div>
+                      )
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* Modal Footer - Minimal Branding */}
+              <div className="px-10 py-4 bg-slate-50/50 border-t border-slate-100 flex justify-between items-center">
+                <p className="text-[9px] font-black text-slate-300 uppercase tracking-[0.3em]">
+                  Design Library &copy; 2026 Studio Engine
+                </p>
+                <div className="flex gap-2">
+                  <div className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
+                  <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Library System Active</span>
                 </div>
               </div>
             </div>
-            
-            {/* Modal Footer - Minimal Branding */}
-            <div className="px-10 py-4 bg-slate-50/50 border-t border-slate-100 flex justify-between items-center">
-               <p className="text-[9px] font-black text-slate-300 uppercase tracking-[0.3em]">
-                 Design Library &copy; 2026 Studio Engine
-               </p>
-               <div className="flex gap-2">
-                 <div className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
-                 <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Library System Active</span>
-               </div>
-            </div>
           </div>
-        </div>
-      )}
+        )}
 
         {/* Welcome Guide + Tour */}
         <BookletWelcomeGuideWrapper />
 
         {/* Help Panel */}
         <BookletHelpPanel isOpen={showHelpPanel} onClose={() => setShowHelpPanel(false)} />
-    </ObituaryEditorShell>
+      </ObituaryEditorShell>
     </BookletTipsProvider>
   );
 };

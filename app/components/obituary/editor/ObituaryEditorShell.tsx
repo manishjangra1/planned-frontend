@@ -57,7 +57,7 @@ export const ObituaryEditorShell: React.FC<ObituaryEditorShellProps> = ({
       className={`${
         isFullScreen
           ? 'fixed inset-0 z-[50] w-screen h-[100dvh]'
-          : 'h-[100dvh] min-h-[100dvh] relative'
+          : 'relative'
       } bg-gray-50 transition duration-300`}
       role={isFullScreen ? 'dialog' : undefined}
       aria-modal={isFullScreen || undefined}

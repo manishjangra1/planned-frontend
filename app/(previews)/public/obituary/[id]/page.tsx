@@ -9,10 +9,11 @@ import { ExternalLink } from 'lucide-react';
 import GenerateQr from '@/app/components/shared/GenerateQr';
 import dynamic from 'next/dynamic';
 
-const TriFoldObituary = dynamic(() => import('@/app/components/obituary/TrifoldObituary'), { ssr: false });
+const EnhancedTrifold = dynamic(() => import('@/app/(previews)/(private)/my-preview/obituary/EnhancedTrifold'), { ssr: false });
 const VideoObituary = dynamic(() => import('@/app/components/obituary/VideoObituary'), { ssr: false });
 const VoiceObituary = dynamic(() => import('@/app/components/obituary/VoiceObituary'), { ssr: false });
 const BookletObituary = dynamic(() => import('@/app/components/obituary/BookletObituary'), { ssr: false });
+const BookletView = dynamic(() => import('@/app/components/obituary/BookletView'), { ssr: false });
 
 const Page = () => {
   const router = useRouter();
@@ -57,14 +58,16 @@ const Page = () => {
 
   return (
     <div className="">
-      <HeaderEnhanced />
+      {obituary?.type !== 'booklet' && <HeaderEnhanced />}
 
       {/* Spacer for header height */}
-      <div className="h-[80px] sm:h-[100px] md:h-[120px]" />
+      {obituary?.type !== 'booklet' && (
+        <div className="h-[80px] sm:h-[100px] md:h-[120px]" />
+      )}
 
       <div className="relative">
         {obituary?.type === 'trifold' && (
-          <TriFoldObituary data={obituary} loading={loading} isPublic={true} />
+          <EnhancedTrifold data={obituary} loading={loading} />
         )}
         {obituary?.type === 'video' && (
           <VideoObituary data={obituary} loading={loading} isPublic={true} />
@@ -73,7 +76,12 @@ const Page = () => {
           <VoiceObituary data={obituary} loading={loading} isPublic={true} />
         )}
         {obituary?.type === 'booklet' && (
-          <BookletObituary data={obituary} loading={loading} isPublic={true} />
+          <BookletView
+            bookletData={obituary.content}
+            obituaryId={obituary._id}
+            publicSlug={obituary.publicSlug}
+            type={obituary.type}
+          />
         )}
         {!obituary && !loading && (
           <div className="text-center text-gray-700 font-medium py-12 mb-10">
@@ -123,7 +131,9 @@ const Page = () => {
 
       </div>
 
-      <FooterEnhanced useEnhancedDesign={true} />
+      {obituary?.type !== 'booklet' && (
+        <FooterEnhanced useEnhancedDesign={true} />
+      )}
       {unpublish && (
         <div className="fixed inset-0 bg-black/90 z-50 flex items-center justify-center">
           <div className="bg-white rounded-[10px] shadow-2xl p-8 w-full max-w-md text-center animate-fade-in">

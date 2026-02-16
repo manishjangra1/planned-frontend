@@ -59,17 +59,17 @@ const BookletView: React.FC<BookletProps> = ({ bookletData, obituaryId, publicSl
     const uniqueQrUrl = publicSlug && type
         ? urlService.getObituaryUrl(publicSlug, type)
         : `${typeof window !== 'undefined' ? window.location.origin : ''}/memorial/${obituaryId || 'temp'}`;
-    
+
     // Use shared frame styles utility
     const getFrameStyles = getSharedFrameStyles;
-    
+
     // Calculate total pages based on format
-    const totalPages = isTemplateFormat 
-        ? bookletData.pages.length 
+    const totalPages = isTemplateFormat
+        ? bookletData.pages.length
         : (bookletData.showCover !== false ? 1 : 0) +
-          (bookletData.selectedPageIndices ? bookletData.selectedPageIndices.length : (bookletData.section2?.length || 0)) +
-          (bookletData.showBack !== false ? 1 : 0);
-    
+        (bookletData.selectedPageIndices ? bookletData.selectedPageIndices.length : (bookletData.section2?.length || 0)) +
+        (bookletData.showBack !== false ? 1 : 0);
+
     const totalSpreads = Math.ceil(totalPages / 2);
 
     // Auto-switch to single page view on mobile
@@ -482,7 +482,7 @@ const BookletView: React.FC<BookletProps> = ({ bookletData, obituaryId, publicSl
                 const pdf = new jsPDF({
                     orientation: 'portrait',
                     unit: 'mm',
-format: pageSize === 'A5' ? 'a5' : 'a4'
+                    format: pageSize === 'A5' ? 'a5' : 'a4'
                 });
 
                 const pageWidthMM = pageSize === 'A5' ? 148 : 210;
@@ -492,7 +492,7 @@ format: pageSize === 'A5' ? 'a5' : 'a4'
 
                 for (let i = 0; i < bookletData.pages.length; i++) {
                     const page = bookletData.pages[i];
-                    
+
                     // Create a temporary container for this page
                     const tempContainer = document.createElement('div');
                     tempContainer.style.position = 'absolute';
@@ -843,21 +843,21 @@ format: pageSize === 'A5' ? 'a5' : 'a4'
             A4: { pixelWidth: 794, pixelHeight: 1123 },
             A5: { pixelWidth: 559, pixelHeight: 794 }
         };
-        
+
         // Use pageSize state (which can be toggled) instead of bookletData.pageSize
         const currentPageSize = pageSize as 'A4' | 'A5';
         const actualPageSize = PAGE_SIZES[currentPageSize] || PAGE_SIZES.A4;
-        
+
         // Scale factor for display (to fit on screen)
         const displayScale = viewMode === 'spread' ? 0.5 : 0.7;
-        
+
         // Filter pages based on includeInExport property (default to true if not set)
         const includedPages = bookletData.pages.filter((page: any) => page.includeInExport !== false);
-        
+
         const templatePages = includedPages.map((page: any, pageIndex: number) => {
             const pageNum = pageIndex + 1;
             const isLeft = pageNum % 2 === 0;
-            
+
             return (
                 <div
                     key={page.id}
@@ -866,8 +866,8 @@ format: pageSize === 'A5' ? 'a5' : 'a4'
                         width: `${actualPageSize.pixelWidth * displayScale}px`,
                         height: `${actualPageSize.pixelHeight * displayScale}px`,
                         minHeight: `${actualPageSize.pixelHeight * displayScale}px`,
-                        boxShadow: viewMode === 'spread' 
-                            ? (isLeft ? 'inset -3px 0 10px rgba(0,0,0,0.1)' : 'inset 3px 0 10px rgba(0,0,0,0.1)') 
+                        boxShadow: viewMode === 'spread'
+                            ? (isLeft ? 'inset -3px 0 10px rgba(0,0,0,0.1)' : 'inset 3px 0 10px rgba(0,0,0,0.1)')
                             : '0 4px 6px rgba(0,0,0,0.1)',
                         pageBreakAfter: 'always',
                         overflow: 'hidden',
@@ -899,9 +899,9 @@ format: pageSize === 'A5' ? 'a5' : 'a4'
                             }}
                         />
                     )}
-                    
+
                     {/* Content container with scaling */}
-                    <div 
+                    <div
                         style={{
                             position: 'relative',
                             width: `${actualPageSize.pixelWidth}px`,
@@ -931,9 +931,9 @@ format: pageSize === 'A5' ? 'a5' : 'a4'
                                 return (
                                     <div key={element.id} style={elementStyle}>
                                         {(element.type === 'text' || element.type === 'heading' || element.type === 'name' || element.type === 'date') && (
-                                            <div style={{ 
-                                                width: '100%', 
-                                                height: '100%', 
+                                            <div style={{
+                                                width: '100%',
+                                                height: '100%',
                                                 overflow: 'auto',
                                                 wordWrap: 'break-word',
                                             }}>
@@ -961,10 +961,10 @@ format: pageSize === 'A5' ? 'a5' : 'a4'
                                         )}
                                         {element.type === 'qrcode' && (
                                             <div className="flex items-center justify-center w-full h-full bg-white p-2">
-                                                <QRCode 
-                                                    value={element.content || uniqueQrUrl} 
-                                                    size={Math.min(element.size.width, element.size.height) - 20} 
-                                                    fgColor="#425586" 
+                                                <QRCode
+                                                    value={element.content || uniqueQrUrl}
+                                                    size={Math.min(element.size.width, element.size.height) - 20}
+                                                    fgColor="#425586"
                                                 />
                                             </div>
                                         )}
@@ -1098,14 +1098,14 @@ format: pageSize === 'A5' ? 'a5' : 'a4'
                                         }}
                                     >
                                         {/* Book spine divider */}
-                                        <div 
+                                        <div
                                             className="absolute left-1/2 top-0 bottom-0 w-1 bg-gradient-to-r from-gray-300 via-gray-400 to-gray-300 z-10"
                                             style={{
                                                 transform: 'translateX(-50%)',
                                                 boxShadow: '0 0 10px rgba(0,0,0,0.2)'
                                             }}
                                         />
-                                        
+
                                         {/* Pages */}
                                         <div className="flex gap-0">
                                             {getCurrentTemplateSpreadPages().map((page, idx) => page && (

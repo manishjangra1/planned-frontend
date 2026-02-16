@@ -539,44 +539,49 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
           </div>
         ) : null}
 
-        {/* Resize handles (only when selected and not locked) */}
-        {isSelected && !element.locked && (
+        {/* Resize handles and Action buttons (only when selected) */}
+        {isSelected && (
           <>
-            {/* Corner handles - larger and more visible */}
-            <div
-              className="absolute -top-2 -left-2 w-4 h-4 bg-white border-2 border-blue-500 rounded-full cursor-nw-resize hover:bg-blue-50 hover:scale-125 transition shadow-md"
-              onMouseDown={(e) => handleResizeStart(e, 'nw')}
-            />
-            <div
-              className="absolute -top-2 -right-2 w-4 h-4 bg-white border-2 border-blue-500 rounded-full cursor-ne-resize hover:bg-blue-50 hover:scale-125 transition shadow-md"
-              onMouseDown={(e) => handleResizeStart(e, 'ne')}
-            />
-            <div
-              className="absolute -bottom-2 -left-2 w-4 h-4 bg-white border-2 border-blue-500 rounded-full cursor-sw-resize hover:bg-blue-50 hover:scale-125 transition shadow-md"
-              onMouseDown={(e) => handleResizeStart(e, 'sw')}
-            />
-            <div
-              className="absolute -bottom-2 -right-2 w-4 h-4 bg-white border-2 border-blue-500 rounded-full cursor-se-resize hover:bg-blue-50 hover:scale-125 transition shadow-md"
-              onMouseDown={(e) => handleResizeStart(e, 'se')}
-            />
+            {/* Resize handles (only when not locked) */}
+            {!element.locked && (
+              <>
+                {/* Corner handles - larger and more visible */}
+                <div
+                  className="absolute -top-2 -left-2 w-4 h-4 bg-white border-2 border-blue-500 rounded-full cursor-nw-resize hover:bg-blue-50 hover:scale-125 transition shadow-md"
+                  onMouseDown={(e) => handleResizeStart(e, 'nw')}
+                />
+                <div
+                  className="absolute -top-2 -right-2 w-4 h-4 bg-white border-2 border-blue-500 rounded-full cursor-ne-resize hover:bg-blue-50 hover:scale-125 transition shadow-md"
+                  onMouseDown={(e) => handleResizeStart(e, 'ne')}
+                />
+                <div
+                  className="absolute -bottom-2 -left-2 w-4 h-4 bg-white border-2 border-blue-500 rounded-full cursor-sw-resize hover:bg-blue-50 hover:scale-125 transition shadow-md"
+                  onMouseDown={(e) => handleResizeStart(e, 'sw')}
+                />
+                <div
+                  className="absolute -bottom-2 -right-2 w-4 h-4 bg-white border-2 border-blue-500 rounded-full cursor-se-resize hover:bg-blue-50 hover:scale-125 transition shadow-md"
+                  onMouseDown={(e) => handleResizeStart(e, 'se')}
+                />
 
-            {/* Edge handles - visible on hover */}
-            <div
-              className="absolute -top-1 left-1/2 -translate-x-1/2 w-6 h-2 bg-white border border-blue-500 rounded-full cursor-n-resize opacity-0 group-hover:opacity-100 hover:bg-blue-50 transition"
-              onMouseDown={(e) => handleResizeStart(e, 'n')}
-            />
-            <div
-              className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-6 h-2 bg-white border border-blue-500 rounded-full cursor-s-resize opacity-0 group-hover:opacity-100 hover:bg-blue-50 transition"
-              onMouseDown={(e) => handleResizeStart(e, 's')}
-            />
-            <div
-              className="absolute top-1/2 -translate-y-1/2 -left-1 w-2 h-6 bg-white border border-blue-500 rounded-full cursor-w-resize opacity-0 group-hover:opacity-100 hover:bg-blue-50 transition"
-              onMouseDown={(e) => handleResizeStart(e, 'w')}
-            />
-            <div
-              className="absolute top-1/2 -translate-y-1/2 -right-1 w-2 h-6 bg-white border border-blue-500 rounded-full cursor-e-resize opacity-0 group-hover:opacity-100 hover:bg-blue-50 transition"
-              onMouseDown={(e) => handleResizeStart(e, 'e')}
-            />
+                {/* Edge handles - visible on hover */}
+                <div
+                  className="absolute -top-1 left-1/2 -translate-x-1/2 w-6 h-2 bg-white border border-blue-500 rounded-full cursor-n-resize opacity-0 group-hover:opacity-100 hover:bg-blue-50 transition"
+                  onMouseDown={(e) => handleResizeStart(e, 'n')}
+                />
+                <div
+                  className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-6 h-2 bg-white border border-blue-500 rounded-full cursor-s-resize opacity-0 group-hover:opacity-100 hover:bg-blue-50 transition"
+                  onMouseDown={(e) => handleResizeStart(e, 's')}
+                />
+                <div
+                  className="absolute top-1/2 -translate-y-1/2 -left-1 w-2 h-6 bg-white border border-blue-500 rounded-full cursor-w-resize opacity-0 group-hover:opacity-100 hover:bg-blue-50 transition"
+                  onMouseDown={(e) => handleResizeStart(e, 'w')}
+                />
+                <div
+                  className="absolute top-1/2 -translate-y-1/2 -right-1 w-2 h-6 bg-white border border-blue-500 rounded-full cursor-e-resize opacity-0 group-hover:opacity-100 hover:bg-blue-50 transition"
+                  onMouseDown={(e) => handleResizeStart(e, 'e')}
+                />
+              </>
+            )}
 
             {/* Action buttons - Canva style */}
             <div className="absolute -top-12 left-1/2 -translate-x-1/2 flex gap-1 bg-white rounded-lg shadow-xl p-1.5 border border-gray-200">
@@ -687,8 +692,7 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
             }
           }}
           disabled={currentPageIndex === 0}
-          className={`absolute -left-16 top-1/2 -translate-y-1/2 p-3 rounded-full shadow-xl transition z-10 ${
-            currentPageIndex === 0
+          className={`absolute -left-16 top-1/2 -translate-y-1/2 p-3 rounded-full shadow-xl transition z-10 ${currentPageIndex === 0
               ? 'bg-gray-300 text-gray-500 cursor-not-allowed opacity-50'
               : 'bg-white text-gray-800 hover:bg-blue-500 hover:text-white hover:scale-110 hover:shadow-2xl'
             }`}
@@ -706,8 +710,7 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
             }
           }}
           disabled={currentPageIndex === data.pages.length - 1}
-          className={`absolute -right-16 top-1/2 -translate-y-1/2 p-3 rounded-full shadow-xl transition z-10 ${
-            currentPageIndex === data.pages.length - 1
+          className={`absolute -right-16 top-1/2 -translate-y-1/2 p-3 rounded-full shadow-xl transition z-10 ${currentPageIndex === data.pages.length - 1
               ? 'bg-gray-300 text-gray-500 cursor-not-allowed opacity-50'
               : 'bg-white text-gray-800 hover:bg-blue-500 hover:text-white hover:scale-110 hover:shadow-2xl'
             }`}

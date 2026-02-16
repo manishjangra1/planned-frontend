@@ -43,7 +43,7 @@ const PageManager: React.FC<PageManagerProps> = ({
   // Delete page (only content pages)
   const deletePage = (index: number) => {
     const page = data.pages[index];
-    
+
     if (page.type !== 'content') {
       toast.error('Cannot delete cover or back page');
       return;
@@ -56,21 +56,26 @@ const PageManager: React.FC<PageManagerProps> = ({
 
     const updatedPages = data.pages.filter((_, i) => i !== index);
     onChange({ ...data, pages: updatedPages });
-    
+
     // Adjust current page index if needed
     if (currentPageIndex >= updatedPages.length) {
       onPageChange(updatedPages.length - 1);
     } else if (currentPageIndex === index) {
       onPageChange(Math.max(0, index - 1));
     }
-    
+
     toast.success('Page deleted');
   };
 
   // Duplicate page
   const duplicatePage = (index: number) => {
     const page = data.pages[index];
-    
+
+    if (page.type !== 'content') {
+      toast.error('Cannot duplicate cover or back page');
+      return;
+    }
+
     const newPage: BookletPage = {
       ...page,
       id: `page-${Date.now()}`,
@@ -162,11 +167,10 @@ const PageManager: React.FC<PageManagerProps> = ({
             return (
               <div
                 key={page.id}
-                className={`group relative rounded-lg border-2 transition cursor-pointer overflow-hidden ${
-                  isActive
-                    ? 'border-blue-500 bg-gradient-to-br from-blue-50 to-blue-100/50 shadow-md'
-                    : 'border-gray-200 hover:border-blue-300 bg-white hover:shadow-sm'
-                }`}
+                className={`group relative rounded-lg border-2 transition cursor-pointer overflow-hidden ${isActive
+                  ? 'border-blue-500 bg-gradient-to-br from-blue-50 to-blue-100/50 shadow-md'
+                  : 'border-gray-200 hover:border-blue-300 bg-white hover:shadow-sm'
+                  }`}
                 onClick={() => onPageChange(index)}
               >
                 {/* Active Indicator */}
@@ -178,17 +182,15 @@ const PageManager: React.FC<PageManagerProps> = ({
                 <div className="p-2">
                   {/* Page Header */}
                   <div className="flex items-center gap-2 mb-2">
-                    <div className={`p-1.5 rounded-lg transition-colors ${
-                      isActive 
-                        ? 'bg-blue-500 text-white shadow-sm' 
-                        : 'bg-gray-100 text-gray-600 group-hover:bg-blue-100 group-hover:text-blue-600'
-                    }`}>
+                    <div className={`p-1.5 rounded-lg transition-colors ${isActive
+                      ? 'bg-blue-500 text-white shadow-sm'
+                      : 'bg-gray-100 text-gray-600 group-hover:bg-blue-100 group-hover:text-blue-600'
+                      }`}>
                       {getPageIcon(page.type)}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className={`font-semibold text-xs truncate ${
-                        isActive ? 'text-blue-700' : 'text-gray-800'
-                      }`}>
+                      <p className={`font-semibold text-xs truncate ${isActive ? 'text-blue-700' : 'text-gray-800'
+                        }`}>
                         {getPageLabel(page, index)}
                       </p>
                       <div className="flex items-center gap-1 mt-0.5">
@@ -196,25 +198,24 @@ const PageManager: React.FC<PageManagerProps> = ({
                           {page.elements.length} el
                         </span>
                         {page.backgroundColor && page.backgroundColor !== '#FFFFFF' && (
-                          <div 
+                          <div
                             className="w-2 h-2 rounded-full border border-gray-300"
                             style={{ backgroundColor: page.backgroundColor }}
                           />
                         )}
                       </div>
                     </div>
-                    
+
                     {/* Include/Exclude Toggle - Always Visible */}
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
                         toggleIncludeInExport(index);
                       }}
-                      className={`p-1.5 rounded-lg transition ${
-                        page.includeInExport === false
-                          ? 'bg-red-100 hover:bg-red-200 text-red-600'
-                          : 'bg-green-100 hover:bg-green-200 text-green-600'
-                      }`}
+                      className={`p-1.5 rounded-lg transition ${page.includeInExport === false
+                        ? 'bg-red-100 hover:bg-red-200 text-red-600'
+                        : 'bg-green-100 hover:bg-green-200 text-green-600'
+                        }`}
                       title={page.includeInExport === false ? 'Click to include in export' : 'Click to exclude from export'}
                     >
                       {page.includeInExport === false ? (
@@ -259,27 +260,29 @@ const PageManager: React.FC<PageManagerProps> = ({
                   )}
 
                   {/* Quick Actions */}
-                  <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        duplicatePage(index);
-                      }}
-                      className="flex-1 p-1 hover:bg-blue-100 rounded transition-colors"
-                      title="Duplicate page"
-                    >
-                      <Copy className="w-3 h-3 text-gray-600 mx-auto" />
-                    </button>
+                  <div className="absolute top-1 right-1 flex gap-1 bg-white/90 backdrop-blur-sm rounded-md shadow-sm opacity-0 group-hover:opacity-100 transition-opacity p-0.5 z-10">
+                    {page.type === 'content' && (
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          duplicatePage(index);
+                        }}
+                        className="p-1.5 hover:bg-blue-100 text-blue-600 rounded-md transition-colors"
+                        title="Duplicate page"
+                      >
+                        <Copy className="w-3.5 h-3.5" />
+                      </button>
+                    )}
                     {isDeletable && (
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
                           deletePage(index);
                         }}
-                        className="p-1 hover:bg-red-100 rounded transition-colors"
+                        className="p-1.5 hover:bg-red-100 text-red-600 rounded-md transition-colors"
                         title="Delete page"
                       >
-                        <Trash2 className="w-3 h-3 text-red-600" />
+                        <Trash2 className="w-3.5 h-3.5" />
                       </button>
                     )}
                   </div>

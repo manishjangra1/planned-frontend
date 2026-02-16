@@ -642,8 +642,8 @@ const BookletObituaryPage = () => {
                     <button
                       onClick={() => setTemplateTab('admin')}
                       className={`w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-bold transition ${templateTab === 'admin'
-                          ? 'bg-white text-[#4A90E2] shadow-sm ring-1 ring-slate-200'
-                          : 'text-slate-500 hover:bg-slate-100'
+                        ? 'bg-white text-[#4A90E2] shadow-sm ring-1 ring-slate-200'
+                        : 'text-slate-500 hover:bg-slate-100'
                         }`}
                     >
                       <div className="flex items-center gap-3">
@@ -656,8 +656,8 @@ const BookletObituaryPage = () => {
                     <button
                       onClick={() => setTemplateTab('local')}
                       className={`w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-bold transition ${templateTab === 'local'
-                          ? 'bg-white text-[#425586] shadow-sm ring-1 ring-slate-200'
-                          : 'text-slate-500 hover:bg-slate-100'
+                        ? 'bg-white text-[#425586] shadow-sm ring-1 ring-slate-200'
+                        : 'text-slate-500 hover:bg-slate-100'
                         }`}
                     >
                       <div className="flex items-center gap-3">

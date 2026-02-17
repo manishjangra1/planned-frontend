@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState, useRef, useMemo } from 'react';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Autoplay } from 'swiper/modules';
 import 'swiper/css';
@@ -6,73 +6,16 @@ import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import AudioPlayer from '@/app/components/slideshow/AudioPlayer';
 import PlatformBranding from '@/app/components/common/PlatformBranding';
 import { getAccessibleImageUrl } from '@/app/utils/imageUtils';
-
-interface MediaItem {
-  _id: string;
-  downloadUrl: string;
-  title: string;
-  textContent?: string;
-  slideText?: string; // Optional text for image slides
-  fileType: 'image' | 'audio' | 'video' | 'text';
-}
-
-interface SlideshowMetaData {
-  duration: string;
-  transition: string;
-  backgroundMusic?: MediaItem[];
-  textBackgroundColor?: string;
-  fontFamily?: string;
-  media?: Array<{
-    mediaId: string | { _id: string } | { $oid: string };
-    order?: number;
-    duration?: string;
-    transition?: string;
-    text?: string;
-  }>;
-}
-
-interface SlideshowData {
-  title?: string;
-  description?: string;
-  mediaIds: MediaItem[];
-  slideshowMetaData?: SlideshowMetaData;
-}
+import { getFrameStyles, getTransitionVariant, mapMediaWithText } from '@/app/utils/slideshow.utils';
+import type { SlideshowMediaItem as MediaItem, SlideshowMetaData, SlideshowData, SlideGraphic } from '@/app/types/slideshow.types';
+import SlideCanvas from '@/app/components/slideshow/canvas/SlideCanvas';
 
 interface SimpleSlideshowProps {
-  slideshowData: SlideshowData;
+  slideshowData: any; // Using any to avoid strict type issues with slightly different interfaces
   currentSlides: MediaItem[];
   backgroundMusic: MediaItem[];
 }
 
-// Utility function to map media with text from slideshowMetaData.media
-const mapMediaWithText = (
-  mediaIds: MediaItem[],
-  slideshowMetaData?: SlideshowMetaData
-): MediaItem[] => {
-  if (!slideshowMetaData?.media || !Array.isArray(slideshowMetaData.media)) {
-    return mediaIds;
-  }
-
-  return mediaIds.map((media: MediaItem) => {
-    // Find the corresponding media entry in slideshowMetaData.media
-    const mediaMeta = slideshowMetaData.media?.find((m: any) => {
-      const mediaIdValue = typeof m.mediaId === 'object'
-        ? (m.mediaId?._id || m.mediaId?.$oid || m.mediaId)
-        : m.mediaId;
-      const mediaId = typeof mediaIdValue === 'object'
-        ? mediaIdValue?.toString()
-        : mediaIdValue?.toString();
-      const currentMediaId = media._id?.toString();
-
-      return mediaId === currentMediaId;
-    });
-
-    return {
-      ...media,
-      slideText: mediaMeta?.text || media.slideText || '',
-    };
-  });
-};
 
 // Single Responsibility Principle: Separate component for Image with Text
 interface ImageWithTextProps {
@@ -83,45 +26,91 @@ interface ImageWithTextProps {
   fontFamily?: string;
 }
 
-const ImageWithText: React.FC<ImageWithTextProps> = ({ imageUrl, alt, text, textBackgroundColor = '#0d1324', fontFamily }) => {
+const ImageWithText: React.FC<ImageWithTextProps & { slide: MediaItem }> = ({ slide, imageUrl, alt, text, textBackgroundColor = '#0d1324', fontFamily }) => {
   const textRef = React.useRef<HTMLParagraphElement>(null);
   const containerRef = React.useRef<HTMLDivElement>(null);
+
+  const frameShape = slide.frameShape || 'none';
+  const graphics = slide.graphics || [];
+  const settings = {
+    zoom: slide.imageSettings?.zoom ?? 0.5,
+    rotation: slide.imageSettings?.rotation ?? 0,
+    pan: {
+      x: slide.imageSettings?.pan?.x ?? 0,
+      y: slide.imageSettings?.pan?.y ?? 0
+    }
+  };
 
   React.useEffect(() => {
     const adjustFontSize = () => {
       if (!textRef.current || !containerRef.current) return;
-
       const container = containerRef.current;
       const textElement = textRef.current;
-
       textElement.style.fontSize = '';
-
       const containerHeight = container.clientHeight;
       const containerWidth = container.clientWidth;
-
       let fontSize = Math.min(containerWidth * 0.1, containerHeight * 0.5);
       textElement.style.fontSize = `${fontSize}px`;
-
       while (textElement.scrollHeight > containerHeight && fontSize > 14) {
         fontSize -= 1;
         textElement.style.fontSize = `${fontSize}px`;
       }
     };
-
     adjustFontSize();
     window.addEventListener('resize', adjustFontSize);
     return () => window.removeEventListener('resize', adjustFontSize);
   }, [text]);
 
   return (
-    <div className="w-full h-full flex min-h-0 rounded-2xl overflow-hidden bg-black">
-      <div className="relative flex-[0_0_70%] h-full">
-        <img
-          src={getAccessibleImageUrl(imageUrl) || ''}
-          alt={alt}
-          className="absolute inset-0 w-full h-full object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-tr from-black/30 via-transparent to-black/25" />
+    <div className="w-full h-full flex min-h-0 rounded-2xl overflow-hidden bg-black" style={{ background: slide.backgroundColor || 'black' }}>
+      {graphics?.map((g: any) => (
+        <div
+          key={g.id}
+          style={{
+            position: 'absolute',
+            top: `${g.y}%`,
+            left: `${g.x}%`,
+            width: `${g.width}px`,
+            height: `${g.height}px`,
+            transform: `translate(-50%, -50%) rotate(${g.rotation || 0}deg)`,
+            zIndex: 20,
+            pointerEvents: 'none'
+          }}
+        >
+          <img src={g.url} alt="Graphic" className="w-full h-full object-contain" />
+        </div>
+      ))}
+      <div className="relative flex-[0_0_70%] h-full flex items-center justify-center p-4 overflow-hidden">
+        <div
+          className="relative w-full h-full transition duration-300 flex items-center justify-center overflow-hidden"
+          style={{
+            ...getFrameStyles(frameShape),
+            width: frameShape !== 'none' ? '90%' : '100%',
+            height: frameShape !== 'none' ? '90%' : '100%',
+            aspectRatio: ['circle', 'square', 'halo'].includes(frameShape) ? '1/1' : 'auto',
+          }}
+        >
+          <img
+            src={getAccessibleImageUrl(imageUrl) || ''}
+            alt={alt}
+            className="transition"
+            draggable={false}
+            style={{
+              position: 'absolute',
+              top: '50%',
+              left: '50%',
+              minWidth: '100%',
+              minHeight: '100%',
+              width: 'auto',
+              height: 'auto',
+              maxWidth: 'none',
+              maxHeight: 'none',
+              transform: `translate(calc(-50% + ${settings.pan.x}px), calc(-50% + ${settings.pan.y}px)) scale(${settings.zoom}) rotate(${settings.rotation}deg)`,
+              objectFit: 'contain'
+            }}
+          />
+        </div>
+        <div className="absolute inset-0 bg-gradient-to-tr from-black/30 via-transparent to-black/25 pointer-events-none" />
       </div>
 
       <div
@@ -155,13 +144,67 @@ interface ImageOnlyProps {
   alt: string;
 }
 
-const ImageOnly: React.FC<ImageOnlyProps> = ({ imageUrl, alt }) => {
+const ImageOnly: React.FC<{ slide: MediaItem }> = ({ slide }) => {
+  const frameShape = slide.frameShape || 'none';
+  const graphics = slide.graphics || [];
+  const settings = {
+    zoom: slide.imageSettings?.zoom ?? 0.5,
+    rotation: slide.imageSettings?.rotation ?? 0,
+    pan: {
+      x: slide.imageSettings?.pan?.x ?? 0,
+      y: slide.imageSettings?.pan?.y ?? 0
+    }
+  };
+
   return (
-    <img
-      src={getAccessibleImageUrl(imageUrl) || ''}
-      alt={alt}
-      className="w-full h-full object-contain"
-    />
+    <div className="relative w-full h-full flex items-center justify-center rounded-2xl overflow-hidden" style={{ background: slide.backgroundColor || 'black' }}>
+      {graphics?.map((g: any) => (
+        <div
+          key={g.id}
+          style={{
+            position: 'absolute',
+            top: `${g.y}%`,
+            left: `${g.x}%`,
+            width: `${g.width}px`,
+            height: `${g.height}px`,
+            transform: `translate(-50%, -50%) rotate(${g.rotation || 0}deg)`,
+            zIndex: 20,
+            pointerEvents: 'none'
+          }}
+        >
+          <img src={g.url} alt="Graphic" className="w-full h-full object-contain" />
+        </div>
+      ))}
+      <div
+        className="relative w-full h-full transition-all duration-300 flex items-center justify-center overflow-hidden"
+        style={{
+          ...getFrameStyles(frameShape),
+          width: frameShape !== 'none' ? '90%' : '100%',
+          height: frameShape !== 'none' ? '90%' : '100%',
+          aspectRatio: ['circle', 'square', 'halo'].includes(frameShape) ? '1/1' : 'auto',
+        }}
+      >
+        <img
+          src={getAccessibleImageUrl(slide.downloadUrl) || ''}
+          alt={slide.title || 'Slide'}
+          draggable={false}
+          style={{
+            position: 'absolute',
+            top: '50%',
+            left: '50%',
+            minWidth: '100%',
+            minHeight: '100%',
+            width: 'auto',
+            height: 'auto',
+            maxWidth: 'none',
+            maxHeight: 'none',
+            transform: `translate(calc(-50% + ${settings.pan.x}px), calc(-50% + ${settings.pan.y}px)) scale(${settings.zoom}) rotate(${settings.rotation}deg)`,
+            objectFit: 'contain'
+          }}
+        />
+      </div>
+      <div className="absolute inset-0 bg-gradient-to-tr from-black/20 via-transparent to-black/10 pointer-events-none" />
+    </div>
   );
 };
 
@@ -170,10 +213,10 @@ const SlideShowPreview: React.FC<SimpleSlideshowProps> = ({
   currentSlides,
   backgroundMusic,
 }) => {
-  // Map media with text from slideshowMetaData.media
-  const slidesWithText = React.useMemo(() => {
-    return mapMediaWithText(currentSlides, slideshowData.slideshowMetaData);
-  }, [currentSlides, slideshowData.slideshowMetaData]);
+  // Map media with text using the shared utility
+  const slidesWithText = useMemo(() => {
+    return mapMediaWithText(currentSlides, slideshowData.slideshowMetaData || slideshowData.slideShowMetaData);
+  }, [currentSlides, slideshowData.slideshowMetaData, slideshowData.slideShowMetaData]);
 
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);
@@ -226,65 +269,72 @@ const SlideShowPreview: React.FC<SimpleSlideshowProps> = ({
 
   // Single Responsibility Principle: Separate rendering logic for each media type
   const renderMedia = (slide: MediaItem, slideIndex: number) => {
-    switch (slide.fileType) {
-      case 'image':
-        // When image has slideText, show unified 70/30 layout
-        if (slide.slideText) {
-          return (
-            <ImageWithText
-              imageUrl={getAccessibleImageUrl(slide.downloadUrl) || ''}
-              alt={slide.title || 'Slide'}
-              text={slide.slideText}
-              textBackgroundColor={slideshowData.slideshowMetaData.textBackgroundColor}
-              fontFamily={slideshowData.slideshowMetaData.fontFamily}
-            />
-          );
-        }
-        // When image has no text, show full image
-        return (
-          <ImageOnly
-            imageUrl={getAccessibleImageUrl(slide.downloadUrl) || ''}
-            alt={slide.title || 'Slide'}
-          />
-        );
-      case 'video':
-        return (
-          <video
-            ref={(el) => {
-              if (el) videoRefs.current.set(slideIndex, el);
-              else videoRefs.current.delete(slideIndex);
-            }}
-            src={getAccessibleImageUrl(slide.downloadUrl) || ''}
-            controls
-            autoPlay={isPlaying && slideIndex === currentSlide}
-            onEnded={() => swiperRef.current?.slideNext()}
-            className="w-full h-full object-contain"
-          />
-        );
-      case 'text':
-        return (
-          <div className="w-full h-full flex items-center justify-center text-white p-4">
-            <div className="md:w-[80%] w-[90%]" style={{ fontFamily: slideshowData.slideshowMetaData.fontFamily }}>
-              <h2 className="md:text-4xl text-2xl mb-5 font-bold line-clamp-2">
-                {slide.title ? slide.title : 'Title for this Text'}
-              </h2>
-              <p className="md:text-xl text-base line-clamp-6">{slide.textContent}</p>
-            </div>
-          </div>
-        );
-      case 'audio':
-        return (
-          <AudioPlayer
-            item={slide}
-            onEdit={() => { }}
-            onDelete={() => { }}
-            isPlaying={isPlaying}
-            onEnded={() => swiperRef.current?.slideNext()}
-          />
-        );
-      default:
-        return null;
-    }
+    return (
+      <SlideCanvas
+        templateId={slide.templateId}
+        elements={slide.elements}
+        slideImageUrl={slide.downloadUrl}
+        slideText={slide.slideText}
+        backgroundColor={slide.backgroundColor || slideshowData.slideshowMetaData?.backgroundColor}
+        isPlaying={isPlaying && slideIndex === currentSlide}
+      >
+        {(() => {
+          switch (slide.fileType) {
+            case 'image':
+              if (slide.slideText) {
+                return (
+                  <ImageWithText
+                    slide={slide}
+                    imageUrl={slide.downloadUrl}
+                    alt={slide.title || 'Slide'}
+                    text={slide.slideText}
+                    textBackgroundColor={slideshowData.slideshowMetaData?.textBackgroundColor}
+                    fontFamily={slideshowData.slideshowMetaData?.fontFamily}
+                  />
+                );
+              }
+              return <ImageOnly slide={slide} />;
+            case 'video':
+              return (
+                <video
+                  ref={(el) => {
+                    if (el) videoRefs.current.set(slideIndex, el);
+                    else videoRefs.current.delete(slideIndex);
+                  }}
+                  src={getAccessibleImageUrl(slide.downloadUrl) || ''}
+                  controls
+                  autoPlay={isPlaying && slideIndex === currentSlide}
+                  onEnded={() => swiperRef.current?.slideNext()}
+                  className="w-full h-full object-contain"
+                />
+              );
+            case 'text':
+              return (
+                <div className="w-full h-full flex items-center justify-center text-white p-4" style={{ background: slide.backgroundColor || 'transparent' }}>
+                  <div className="md:w-[80%] w-[90%]" style={{ fontFamily: slideshowData.slideshowMetaData?.fontFamily }}>
+                    <h2 className="md:text-4xl text-2xl mb-5 font-bold line-clamp-2">
+                      {slide.title || 'Text Slide'}
+                    </h2>
+                    <p className="md:text-xl text-base line-clamp-6">{slide.textContent}</p>
+                  </div>
+                </div>
+              );
+            case 'audio':
+              return (
+                <AudioPlayer
+                  item={slide}
+                  onEdit={() => { }}
+                  onDelete={() => { }}
+                  isPlaying={isPlaying && slideIndex === currentSlide}
+                  onEnded={() => swiperRef.current?.slideNext()}
+                />
+              );
+            default:
+              return null;
+          }
+        })()}
+      </SlideCanvas>
+    );
   };
 
   return (

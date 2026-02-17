@@ -223,7 +223,7 @@ const GalleryDialog: React.FC<GalleryDialogProps> = ({
 
       {/* Text Input Dialog for newly added images */}
       {showTextInput && selectedImageForText && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[60] flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[600] flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6">
             <h3 className="text-xl font-bold text-gray-800 mb-4">Add Text to Image (Optional)</h3>
             <div className="mb-4">

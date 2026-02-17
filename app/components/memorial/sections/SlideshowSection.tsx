@@ -6,7 +6,8 @@ import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react"
 import { PanInfo } from "framer-motion"
 import type { MemorialSlideshowData } from "../types"
 import { getFrameStyles, mapMediaWithText, getTransitionVariant } from '@/app/utils/slideshow.utils'
-import type { SlideshowMediaItem as MediaItem, SlideshowData } from '@/app/types/slideshow.types'
+import type { SlideshowMediaItem as MediaItem, SlideshowData, SlideGraphic } from '@/app/types/slideshow.types'
+import SlideCanvas from '@/app/components/slideshow/canvas/SlideCanvas'
 
 interface SlideshowSectionProps {
   slideshowData: MemorialSlideshowData | null;
@@ -68,7 +69,7 @@ const ImageWithTextAutoSize: React.FC<{ slide: MediaItem; textBackgroundColor?: 
       ))}
       <div className="relative flex-[0_0_70%] h-full flex items-center justify-center p-4 overflow-hidden">
         <div
-          className="relative w-full h-full transition duration-300 flex items-center justify-center"
+          className="relative w-full h-full transition duration-300 flex items-center justify-center overflow-hidden"
           style={{
             ...getFrameStyles(frameShape),
             width: frameShape !== 'none' ? '90%' : '100%',
@@ -251,33 +252,46 @@ const SlideshowSection = ({ slideshowData }: SlideshowSectionProps) => {
   const variant = getTransitionVariant(slideshowData.slideshowMetaData?.transition || 'zoom');
 
   const renderMedia = (slide: MediaItem) => {
-    switch (slide.fileType) {
-      case "image":
-        return slide.slideText ? (
-          <ImageWithTextAutoSize
-            slide={slide}
-            textBackgroundColor={slideshowData.slideshowMetaData?.textBackgroundColor}
-            fontFamily={slideshowData.slideshowMetaData?.fontFamily}
-          />
-        ) : (
-          <ImageOnlySlide slide={slide} />
-        );
-      case "video":
-        return <video src={slide.downloadUrl} autoPlay={isPlaying} onEnded={nextSlide} className="w-full h-full object-contain" />;
-      case "text":
-        return (
-          <div className="w-full h-full flex items-center justify-center text-white p-4" style={{ background: slide.backgroundColor || 'transparent' }}>
-            <div className="w-[80%]" style={{ fontFamily: slideshowData.slideshowMetaData?.fontFamily }}>
-              <h2 className="text-4xl mb-5 font-bold">{slide.title || "Text Slide"}</h2>
-              <p className="text-xl line-clamp-6">{slide.textContent}</p>
-            </div>
-          </div>
-        );
-      case "audio":
-        return <div className="text-white text-center">Audio Slide: {slide.title}</div>;
-      default:
-        return null;
-    }
+    return (
+      <SlideCanvas
+        templateId={slide.templateId}
+        elements={slide.elements}
+        slideImageUrl={slide.downloadUrl}
+        slideText={slide.slideText}
+        backgroundColor={slide.backgroundColor || slideshowData.slideshowMetaData?.backgroundColor}
+        isPlaying={isPlaying}
+      >
+        {(() => {
+          switch (slide.fileType) {
+            case "image":
+              return slide.slideText ? (
+                <ImageWithTextAutoSize
+                  slide={slide}
+                  textBackgroundColor={slideshowData.slideshowMetaData?.textBackgroundColor}
+                  fontFamily={slideshowData.slideshowMetaData?.fontFamily}
+                />
+              ) : (
+                <ImageOnlySlide slide={slide} />
+              );
+            case "video":
+              return <video src={slide.downloadUrl} autoPlay={isPlaying} onEnded={nextSlide} className="w-full h-full object-contain" />;
+            case "text":
+              return (
+                <div className="w-full h-full flex items-center justify-center text-white p-4" style={{ background: slide.backgroundColor || 'transparent' }}>
+                  <div className="w-[80%]" style={{ fontFamily: slideshowData.slideshowMetaData?.fontFamily }}>
+                    <h2 className="text-4xl mb-5 font-bold">{slide.title || "Text Slide"}</h2>
+                    <p className="text-xl line-clamp-6">{slide.textContent}</p>
+                  </div>
+                </div>
+              );
+            case "audio":
+              return <div className="text-white text-center">Audio Slide: {slide.title}</div>;
+            default:
+              return null;
+          }
+        })()}
+      </SlideCanvas>
+    );
   };
 
   return (

@@ -29,6 +29,7 @@ import {
   RefreshCcw,
   Maximize,
   Minimize,
+  Check,
 } from 'lucide-react';
 import { GRAPHIC_ASSETS } from '@/app/components/obituary/assets/GraphicAssets';
 import appServiceInstance from '@/app/services/AppServices';
@@ -215,6 +216,7 @@ const SlideshowPage: React.FC = () => {
         return newSlides;
       });
       toast.success(`Layout applied: ${templateId}`);
+      setShowTemplatePicker(false);
     },
     [currentSlide, currentSlides.length],
   );
@@ -729,7 +731,7 @@ const SlideshowPage: React.FC = () => {
         ) : (
           <div className="flex items-center gap-1 flex-shrink-0">
             <button onClick={handleEditSlideshow} className="p-1.5 rounded-lg hover:bg-gray-50 transition" style={{ border: '1px solid rgba(66, 85, 134, 0.12)' }} aria-label="Edit slideshow"><Edit2 className="w-3.5 h-3.5" style={{ color: '#425586' }} /></button>
-            <button onClick={handleViewSlideshow} className="p-1.5 rounded-lg hover:bg-gray-50 transition" style={{ border: '1px solid rgba(66, 85, 134, 0.12)' }} aria-label="View slideshow"><Eye className="w-3.5 h-3.5" style={{ color: '#7B68EE' }} /></button>
+            {/* <button onClick={handleViewSlideshow} className="p-1.5 rounded-lg hover:bg-gray-50 transition" style={{ border: '1px solid rgba(66, 85, 134, 0.12)' }} aria-label="View slideshow"><Eye className="w-3.5 h-3.5" style={{ color: '#7B68EE' }} /></button> */}
             <button onClick={() => setShowDeleteDialog(true)} className="p-1.5 rounded-lg hover:bg-gray-50 transition" style={{ border: '1px solid rgba(66, 85, 134, 0.12)' }} aria-label="Delete slideshow"><Trash2 className="w-3.5 h-3.5" style={{ color: '#ef4444' }} /></button>
           </div>
         )}
@@ -793,6 +795,7 @@ const SlideshowPage: React.FC = () => {
                 <button
                   onClick={() => {
                     setShowTemplatePicker(!showTemplatePicker);
+                    setShowFrameSelector(false);
                     setShowColorPicker(false);
                     setShowGraphicsDropdown(false);
                   }}
@@ -845,16 +848,23 @@ const SlideshowPage: React.FC = () => {
                         <button
                           key={frame.value}
                           onClick={() => handleFrameChange(frame.value)}
-                          className={`w-full flex items-start gap-3 px-3 py-2.5 rounded-xl transition-all duration-200 text-left ${currentSlides[currentSlide]?.frameShape === frame.value
-                            ? 'bg-blue-50 text-[#0078d4] border border-blue-100'
+                          className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-200 text-left ${currentSlides[currentSlide]?.frameShape === frame.value
+                            ? 'bg-blue-50 text-[#0078d4] border border-blue-100 shadow-sm'
                             : 'hover:bg-gray-50 text-gray-700 border border-transparent hover:border-gray-100'
                             }`}
                         >
-                          <span className="text-xl mt-0.5 flex-shrink-0">{frame.icon}</span>
+                          <span className="text-xl flex-shrink-0 w-8 h-8 flex items-center justify-center bg-gray-50 rounded-lg group-hover:bg-white transition-colors">
+                            {frame.icon}
+                          </span>
                           <div className="flex-1 min-w-0">
                             <div className="text-[11px] font-bold uppercase tracking-tight">{frame.label}</div>
                             <div className="text-[10px] text-gray-500 truncate">{frame.description}</div>
                           </div>
+                          {currentSlides[currentSlide]?.frameShape === frame.value && (
+                            <div className="flex-shrink-0 w-5 h-5 rounded-full bg-[#0078d4] flex items-center justify-center shadow-sm">
+                              <Check className="w-3 h-3 text-white" />
+                            </div>
+                          )}
                         </button>
                       ))}
                     </div>

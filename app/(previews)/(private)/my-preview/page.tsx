@@ -1,5 +1,6 @@
 "use client"
-import { useState, useEffect } from "react"
+import { useState, useEffect, useMemo, Suspense } from "react"
+import { useSearchParams } from "next/navigation"
 import appServiceInstance from "@/app/services/AppServices"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
@@ -15,8 +16,9 @@ import {
   adaptMemorialMessages,
 } from "@/app/utils/memorialDataAdapter"
 import type { MemorialMessage } from "@/app/components/memorial/types"
+import SlideShowPreview from "./SlideShowPreview"
 
-export default function EnhancedMemorialPage() {
+function MemorialPageContent() {
   const router = useRouter();
   const [profileData, setProfileData] = useState<any>(null);
   const [galleryData, setGalleryData] = useState<any>([]);
@@ -24,6 +26,8 @@ export default function EnhancedMemorialPage() {
   const [slideshowData, setSlideshowData] = useState<any>(null);
   const [obituariesData, setObituariesData] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const searchParams = useSearchParams();
+  const previewOption = searchParams.get('option');
 
   const [likeCount, setLikeCount] = useState(0);
   const [isLiked, setIsLiked] = useState(false);
@@ -266,6 +270,23 @@ export default function EnhancedMemorialPage() {
     );
   }
 
+  if (previewOption === 'slideshow' && slideshowData) {
+    return (
+      <div className="min-h-screen bg-black flex flex-col">
+        <PreviewBar />
+        <div className="flex-1 flex items-center justify-center p-4">
+          <div className="w-full max-w-6xl mx-auto">
+            <SlideShowPreview
+              slideshowData={slideshowData}
+              currentSlides={slideshowData.mediaIds || []}
+              backgroundMusic={slideshowData.slideshowMetaData?.backgroundMusic || []}
+            />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-[#F8FAFC]">
       <PreviewBar />
@@ -287,5 +308,23 @@ export default function EnhancedMemorialPage() {
         onTributeModalSubmit={handleTributeModalSubmit}
       />
     </div>
+  );
+}
+
+export default function EnhancedMemorialPage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-blue-50/30 flex items-center justify-center p-4">
+        <div className="text-center">
+          <div className="relative w-16 h-16 sm:w-20 sm:h-20 mx-auto mb-4 sm:mb-6">
+            <div className="absolute inset-0 rounded-full border-2 sm:border-4 border-gray-200"></div>
+            <div className="absolute inset-0 rounded-full border-2 sm:border-4 border-[#425586] border-t-transparent animate-spin"></div>
+          </div>
+          <p className="text-sm sm:text-base text-gray-600 font-medium">Loading preview...</p>
+        </div>
+      </div>
+    }>
+      <MemorialPageContent />
+    </Suspense>
   );
 }

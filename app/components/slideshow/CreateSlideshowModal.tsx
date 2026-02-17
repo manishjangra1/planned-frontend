@@ -281,7 +281,7 @@ const CreateSlideshowModal: React.FC<CreateSlideshowModalProps> = ({
               </h4>
               <CustomTabs activeTab={selectMedia} setActiveTab={setSelectMedia} isAdd={false} />
               <div className="rounded-xl p-4 pt-0 text-center transition-colors bg-blue-50/30">
-                {allMedia.length > 0 && (
+                {allMedia.filter((item) => item.fileType === selectMedia && (item.fileType === 'image' || item.fileType === 'text')).length > 0 ? (
                   <div className="grid grid-cols-3 gap-4">
                     {allMedia
                       .filter((item) => item.fileType === selectMedia && (item.fileType === 'image' || item.fileType === 'text'))
@@ -294,12 +294,12 @@ const CreateSlideshowModal: React.FC<CreateSlideshowModalProps> = ({
                           >
                             <div
                               className={`h-22 flex items-center justify-center overflow-hidden ${item.fileType === 'image'
-                                  ? 'bg-gradient-to-br from-blue-200 to-indigo-200'
-                                  : item.fileType === 'video'
-                                    ? 'bg-gradient-to-br from-red-200 to-pink-200'
-                                    : item.fileType === 'text'
-                                      ? 'bg-gradient-to-br from-gray-200 to-gray-300'
-                                      : 'bg-gradient-to-br from-purple-200 to-pink-200'
+                                ? 'bg-gradient-to-br from-blue-200 to-indigo-200'
+                                : item.fileType === 'video'
+                                  ? 'bg-gradient-to-br from-red-200 to-pink-200'
+                                  : item.fileType === 'text'
+                                    ? 'bg-gradient-to-br from-gray-200 to-gray-300'
+                                    : 'bg-gradient-to-br from-purple-200 to-pink-200'
                                 }`}
                             >
                               {item.fileType === 'image' && (
@@ -321,6 +321,11 @@ const CreateSlideshowModal: React.FC<CreateSlideshowModalProps> = ({
                           </div>
                         </div>
                       ))}
+                  </div>
+                ) : (
+                  <div className="py-12 bg-white/50 rounded-2xl border-2 border-dashed border-gray-200">
+                    <p className="text-gray-500">No {selectMedia}s found in your gallery.</p>
+                    <p className="text-sm text-gray-400 mt-1">Please upload {selectMedia}s in the Gallery section first.</p>
                   </div>
                 )}
               </div>
@@ -420,9 +425,15 @@ const CreateSlideshowModal: React.FC<CreateSlideshowModalProps> = ({
               Cancel
             </button>
             <button
-              className="px-8 py-2.5 bg-blue-600 text-white rounded-xl font-medium shadow-lg hover:bg-blue-700 transition"
-              onClick={handleSubmit}
-              disabled={loading}
+              className={`px-8 py-2.5 bg-blue-600 text-white rounded-xl font-medium shadow-lg hover:bg-blue-700 transition ${slideshowData.mediaIds.length === 0 ? 'opacity-50 cursor-not-allowed' : ''}`}
+              onClick={() => {
+                if (slideshowData.mediaIds.length === 0) {
+                  toast.error('Please select at least one slide');
+                  return;
+                }
+                handleSubmit();
+              }}
+              disabled={loading || slideshowData.mediaIds.length === 0}
               aria-label="Create slideshow"
             >
               Create Slideshow
@@ -433,7 +444,7 @@ const CreateSlideshowModal: React.FC<CreateSlideshowModalProps> = ({
 
       {/* Text Input Dialog */}
       {showTextInput && selectedImageForText && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[600] flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6">
             <h3 className="text-xl font-bold text-gray-800 mb-4">Add Text to Image (Optional)</h3>
             <div className="mb-4">

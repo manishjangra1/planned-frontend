@@ -87,6 +87,8 @@ export function mapMediaWithText(
       graphics: mediaMeta?.graphics || media.graphics,
       imageSettings: mediaMeta?.imageSettings || media.imageSettings,
       backgroundColor: mediaMeta?.backgroundColor || media.backgroundColor,
+      templateId: mediaMeta?.templateId || media.templateId,
+      elements: mediaMeta?.elements || media.elements,
     };
   });
 }

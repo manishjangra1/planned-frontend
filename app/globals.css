@@ -371,6 +371,7 @@ select {
     opacity: 0;
     transform: scale(0.88);
   }
+
   to {
     opacity: 1;
     transform: scale(1);
@@ -807,7 +808,10 @@ select {
       rgba(184, 169, 217, 0.2) 50%,
       rgba(197, 201, 232, 0.3) 100%);
 }
-.hover\:scale-102:hover { transform: scale(1.02); }
+
+.hover\:scale-102:hover {
+  transform: scale(1.02);
+}
 
 /* Animation Classes */
 @keyframes gentle-float {

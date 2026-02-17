@@ -50,23 +50,6 @@ const ImageWithTextAutoSize: React.FC<{ slide: MediaItem; textBackgroundColor?: 
 
   return (
     <div className="relative w-full h-full flex min-h-0 rounded-2xl overflow-hidden" style={{ background: slide.backgroundColor || 'black' }}>
-      {graphics?.map((g: any) => (
-        <div
-          key={g.id}
-          style={{
-            position: 'absolute',
-            top: `${g.y}%`,
-            left: `${g.x}%`,
-            width: `${g.width}px`,
-            height: `${g.height}px`,
-            transform: `translate(-50%, -50%) rotate(${g.rotation || 0}deg)`,
-            zIndex: 20,
-            pointerEvents: 'none'
-          }}
-        >
-          <img src={g.url} alt="Graphic" className="w-full h-full object-contain" />
-        </div>
-      ))}
       <div className="relative flex-[0_0_70%] h-full flex items-center justify-center p-4 overflow-hidden">
         <div
           className="relative w-full h-full transition duration-300 flex items-center justify-center overflow-hidden"
@@ -140,23 +123,6 @@ const ImageOnlySlide: React.FC<{ slide: MediaItem }> = ({ slide }) => {
 
   return (
     <div className="relative w-full h-full flex items-center justify-center rounded-2xl overflow-hidden" style={{ background: slide.backgroundColor || 'black' }}>
-      {graphics?.map((g: any) => (
-        <div
-          key={g.id}
-          style={{
-            position: 'absolute',
-            top: `${g.y}%`,
-            left: `${g.x}%`,
-            width: `${g.width}px`,
-            height: `${g.height}px`,
-            transform: `translate(-50%, -50%) rotate(${g.rotation || 0}deg)`,
-            zIndex: 20,
-            pointerEvents: 'none'
-          }}
-        >
-          <img src={g.url} alt="Graphic" className="w-full h-full object-contain" />
-        </div>
-      ))}
       <div
         className="relative w-full h-full transition-all duration-300 flex items-center justify-center overflow-hidden"
         style={{
@@ -202,10 +168,11 @@ const SlideshowSection = ({ slideshowData }: SlideshowSectionProps) => {
 
   const slidesWithText = useMemo(() => {
     if (!slideshowData) return [];
-    return mapMediaWithText(slideshowData.mediaIds || [], slideshowData.slideshowMetaData as any);
+    const metaData = slideshowData.slideshowMetaData || (slideshowData as any).slideShowMetaData;
+    return mapMediaWithText(slideshowData.mediaIds || [], metaData as any);
   }, [slideshowData]);
 
-  const backgroundMusic = slideshowData?.slideshowMetaData?.backgroundMusic || [];
+  const backgroundMusic = slideshowData?.slideshowMetaData?.backgroundMusic || (slideshowData as any)?.slideShowMetaData?.backgroundMusic || [];
 
   const nextSlide = useCallback(() => {
     setDirection(1);
@@ -256,9 +223,10 @@ const SlideshowSection = ({ slideshowData }: SlideshowSectionProps) => {
       <SlideCanvas
         templateId={slide.templateId}
         elements={slide.elements}
+        graphics={slide.graphics}
         slideImageUrl={slide.downloadUrl}
         slideText={slide.slideText}
-        backgroundColor={slide.backgroundColor || slideshowData.slideshowMetaData?.backgroundColor}
+        backgroundColor={slide.backgroundColor || slideshowData.slideshowMetaData?.backgroundColor || (slideshowData as any).slideShowMetaData?.backgroundColor}
         isPlaying={isPlaying}
       >
         {(() => {

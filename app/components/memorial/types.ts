@@ -71,7 +71,7 @@ export interface MemorialSlideshowData {
   title?: string;
   description?: string;
   mediaIds?: any[];
-  slideshowMetaData?: {
+  slideShowMetaData?: {
     backgroundMusic?: any[];
     [key: string]: any;
   };

@@ -181,8 +181,8 @@ const SlideShowPreview: React.FC<SimpleSlideshowProps> = ({
 }) => {
   // Map media with text using the shared utility
   const slidesWithText = useMemo(() => {
-    return mapMediaWithText(currentSlides, slideshowData.slideshowMetaData || slideshowData.slideShowMetaData);
-  }, [currentSlides, slideshowData.slideshowMetaData, slideshowData.slideShowMetaData]);
+    return mapMediaWithText(currentSlides, slideshowData.slideShowMetaData || slideshowData.slideshowMetaData);
+  }, [currentSlides, slideshowData.slideShowMetaData, slideshowData.slideshowMetaData]);
 
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);
@@ -235,6 +235,7 @@ const SlideShowPreview: React.FC<SimpleSlideshowProps> = ({
 
   // Single Responsibility Principle: Separate rendering logic for each media type
   const renderMedia = (slide: MediaItem, slideIndex: number) => {
+    const metaData = slideshowData.slideShowMetaData || slideshowData.slideshowMetaData;
     return (
       <SlideCanvas
         templateId={slide.templateId}
@@ -242,7 +243,7 @@ const SlideShowPreview: React.FC<SimpleSlideshowProps> = ({
         graphics={slide.graphics}
         slideImageUrl={slide.downloadUrl}
         slideText={slide.slideText}
-        backgroundColor={slide.backgroundColor || slideshowData.slideshowMetaData?.backgroundColor}
+        backgroundColor={slide.backgroundColor || metaData?.backgroundColor}
         isPlaying={isPlaying && slideIndex === currentSlide}
       >
         {(() => {
@@ -256,8 +257,8 @@ const SlideShowPreview: React.FC<SimpleSlideshowProps> = ({
                       imageUrl={slide.downloadUrl}
                       alt={slide.title || 'Slide'}
                       text={slide.slideText}
-                      textBackgroundColor={slideshowData.slideshowMetaData?.textBackgroundColor}
-                      fontFamily={slideshowData.slideshowMetaData?.fontFamily}
+                      textBackgroundColor={metaData?.textBackgroundColor}
+                      fontFamily={metaData?.fontFamily}
                     />
                   );
                 }
@@ -281,7 +282,7 @@ const SlideShowPreview: React.FC<SimpleSlideshowProps> = ({
             case 'text':
               return (
                 <div className="w-full h-full flex items-center justify-center text-white p-4" style={{ background: slide.backgroundColor || 'transparent' }}>
-                  <div className="md:w-[80%] w-[90%]" style={{ fontFamily: slideshowData.slideshowMetaData?.fontFamily }}>
+                  <div className="md:w-[80%] w-[90%]" style={{ fontFamily: metaData?.fontFamily }}>
                     <h2 className="md:text-4xl text-2xl mb-5 font-bold line-clamp-2">
                       {slide.title || 'Text Slide'}
                     </h2>
@@ -340,7 +341,7 @@ const SlideShowPreview: React.FC<SimpleSlideshowProps> = ({
               onSlideChange={(swiper) => setCurrentSlide(swiper.realIndex)}
               modules={[Autoplay]}
               autoplay={{
-                delay: parseInt(slideshowData.slideshowMetaData.duration) * 1000,
+                delay: parseInt(slideshowData.slideShowMetaData?.duration || slideshowData.slideshowMetaData?.duration || '3') * 1000,
                 disableOnInteraction: false,
                 pauseOnMouseEnter: true,
               }}

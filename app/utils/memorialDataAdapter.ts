@@ -88,7 +88,7 @@ export function adaptSlideshowData(contentResult: any): MemorialSlideshowData | 
     title: slideshow.title || '',
     description: slideshow.description || '',
     mediaIds: slideshow.mediaIds || [],
-    slideshowMetaData: slideshow.slideshowMetaData || {},
+    slideShowMetaData: slideshow.slideShowMetaData || slideshow.slideshowMetaData || {},
   };
 }
 

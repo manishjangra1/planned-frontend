@@ -199,14 +199,18 @@ const PreviewSlideshowModal: React.FC<PreviewSlideshowModalProps> = ({
 
     // Map media with text from slideshowMetaData.media
     const slidesWithText = useMemo(() => {
-        return mapMediaWithText(currentSlides, slideshowData.slideShowMetaData)
-    }, [currentSlides, slideshowData.slideShowMetaData])
+        const metaData = slideshowData.slideShowMetaData || (slideshowData as any).slideshowMetaData;
+        return mapMediaWithText(currentSlides, metaData)
+    }, [currentSlides, slideshowData.slideShowMetaData, (slideshowData as any).slideshowMetaData])
 
     // Add slides without hardcoded animations - use API transition
-    const enhancedSlides = useMemo(() => slidesWithText.map((slide) => ({
-        ...slide,
-        animation: slideshowData.slideShowMetaData.transition || 'fade',
-    })), [slidesWithText, slideshowData.slideShowMetaData.transition])
+    const enhancedSlides = useMemo(() => slidesWithText.map((slide) => {
+        const metaData = slideshowData.slideShowMetaData || (slideshowData as any).slideshowMetaData;
+        return {
+            ...slide,
+            animation: metaData?.transition || 'fade',
+        }
+    }), [slidesWithText, slideshowData.slideShowMetaData, (slideshowData as any).slideshowMetaData])
 
     const isFirstSlide = currentSlide === 0
     const isLastSlide = currentSlide === enhancedSlides.length - 1
@@ -249,7 +253,7 @@ const PreviewSlideshowModal: React.FC<PreviewSlideshowModalProps> = ({
 
         intervalRef.current = setInterval(() => {
             nextSlide()
-        }, Number.parseInt(slideshowData.slideShowMetaData.duration) * 1000)
+        }, Number.parseInt(slideshowData.slideShowMetaData?.duration || (slideshowData as any).slideshowMetaData?.duration || '3') * 1000)
 
         return () => {
             if (intervalRef.current) {

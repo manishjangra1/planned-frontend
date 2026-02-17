@@ -108,7 +108,7 @@ function MemorialPageContent() {
                 title: slideshow.title || '',
                 description: slideshow.description || '',
                 mediaIds: slideshow.mediaIds || [],
-                slideshowMetaData: slideshow.slideshowMetaData || {},
+                slideShowMetaData: slideshow.slideShowMetaData || slideshow.slideshowMetaData || {},
               });
             } else {
               setSlideshowData(adaptSlideshowData(contentResult));
@@ -279,7 +279,7 @@ function MemorialPageContent() {
             <SlideShowPreview
               slideshowData={slideshowData}
               currentSlides={slideshowData.mediaIds || []}
-              backgroundMusic={slideshowData.slideshowMetaData?.backgroundMusic || []}
+              backgroundMusic={slideshowData.slideShowMetaData?.backgroundMusic || []}
             />
           </div>
         </div>

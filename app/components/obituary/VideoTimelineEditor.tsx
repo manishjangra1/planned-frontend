@@ -711,6 +711,21 @@ const VideoTimelineEditor: React.FC<VideoTimelineEditorProps> = ({
                                                 <Maximize className="w-3 h-3 text-blue-600" />
                                             </div>
                                         )}
+
+                                        {/* Delete Handle */}
+                                        {selection?.id === g.id && (
+                                            <div
+                                                className="absolute -left-3 -top-3 w-6 h-6 bg-white border-2 border-red-500 rounded-full cursor-pointer flex items-center justify-center shadow-lg z-50 hover:bg-red-50 hover:scale-110 transition-all"
+                                                onMouseDown={(e) => {
+                                                    e.stopPropagation();
+                                                    if (activeSegment) {
+                                                        removeItem(activeSegment.id, 'graphics', g.id);
+                                                    }
+                                                }}
+                                            >
+                                                <Trash2 className="w-3.5 h-3.5 text-red-600" />
+                                            </div>
+                                        )}
                                     </div>
                                 );
                             })}

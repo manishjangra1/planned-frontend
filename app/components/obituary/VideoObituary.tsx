@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useEffect } from "react";
+import { useRef, useState, useEffect, useMemo } from "react";
 import {
   Play,
   Pause,
@@ -54,8 +54,8 @@ export default function VideoObituary({ data, loading, userPlan, isPublic = fals
   // Segment-based playback state
   const [currentSegmentIndex, setCurrentSegmentIndex] = useState(0);
   const [isPlayingSegments, setIsPlayingSegments] = useState(false);
-  const [timeLeft, setTimeLeft] = useState(0);
-  const segmentIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  const [currentGlobalTime, setCurrentGlobalTime] = useState(0);
+  const playLoopRef = useRef<number | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
@@ -89,7 +89,7 @@ export default function VideoObituary({ data, loading, userPlan, isPublic = fals
       video.removeEventListener("loadedmetadata", handleLoadedMetadata);
       video.removeEventListener("ended", handleEnded);
       document.removeEventListener("fullscreenchange", handleFullscreenChange);
-      if (segmentIntervalRef.current) clearInterval(segmentIntervalRef.current);
+      if (playLoopRef.current) cancelAnimationFrame(playLoopRef.current);
       if (audioRef.current) audioRef.current.pause();
     };
   }, []);
@@ -186,54 +186,90 @@ export default function VideoObituary({ data, loading, userPlan, isPublic = fals
     }, 3000);
   };
 
-  const playSegment = (index: number) => {
-    const segments = data?.content?.segments || [];
-    if (index >= segments.length) {
-      setIsPlayingSegments(false);
-      setCurrentSegmentIndex(0);
-      if (audioRef.current) audioRef.current.pause();
+  const segmentsList = useMemo(() => data?.content?.segments || [], [data?.content?.segments]);
+  const hasSegmentsList = useMemo(() => segmentsList && segmentsList.length > 0, [segmentsList]);
+
+  const segmentStartTimes = useMemo(() => {
+    let t = 0;
+    return segmentsList.map((s: any) => {
+      const start = t;
+      t += (s.duration || 5);
+      return start;
+    });
+  }, [segmentsList]);
+
+  const totalDuration = useMemo(() => {
+    return segmentsList.reduce((acc: number, s: any) => acc + (s.duration || 5), 0);
+  }, [segmentsList]);
+
+  useEffect(() => {
+    if (isPlayingSegments) {
+      const idx = segmentStartTimes.findIndex((start, i) => {
+        const end = start + (segmentsList[i].duration || 5);
+        return currentGlobalTime >= start && currentGlobalTime < end;
+      });
+      if (idx !== -1 && idx !== currentSegmentIndex) {
+        setCurrentSegmentIndex(idx);
+      }
+    }
+  }, [currentGlobalTime, isPlayingSegments, segmentStartTimes, currentSegmentIndex, segmentsList]);
+
+  const activeSegment = segmentsList[currentSegmentIndex];
+  const activeSegmentStartTime = segmentStartTimes[currentSegmentIndex] || 0;
+  const currentLocalTime = Math.max(0, currentGlobalTime - activeSegmentStartTime);
+
+  // Smooth Playback Loop
+  useEffect(() => {
+    if (!isPlayingSegments) {
+      if (playLoopRef.current) cancelAnimationFrame(playLoopRef.current);
       return;
     }
 
-    const segment = segments[index];
-    setCurrentSegmentIndex(index);
-    setTimeLeft(segment.duration || 5);
+    let lastTime = performance.now();
+    const loop = (time: number) => {
+      const delta = (time - lastTime) / 1000;
+      lastTime = time;
 
-    if (segmentIntervalRef.current) {
-      clearInterval(segmentIntervalRef.current);
-    }
+      setCurrentGlobalTime(prev => {
+        const next = prev + delta;
+        if (next >= totalDuration) {
+          setIsPlayingSegments(false);
+          return 0;
+        }
+        return next;
+      });
 
-    let timeRemaining = segment.duration || 5;
-    segmentIntervalRef.current = setInterval(() => {
-      timeRemaining -= 1;
-      setTimeLeft(timeRemaining);
+      if (isPlayingSegments) playLoopRef.current = requestAnimationFrame(loop);
+    };
 
-      if (timeRemaining <= 0) {
-        if (segmentIntervalRef.current) clearInterval(segmentIntervalRef.current);
-        playSegment(index + 1);
-      }
-    }, 1000);
-  };
+    playLoopRef.current = requestAnimationFrame(loop);
+    return () => {
+      if (playLoopRef.current) cancelAnimationFrame(playLoopRef.current);
+    };
+  }, [isPlayingSegments, totalDuration]);
 
   const handleStartSegments = () => {
+    setCurrentGlobalTime(0);
     setIsPlayingSegments(true);
-    playSegment(0);
-
-    if (data.content.backgroundMusic && audioRef.current) {
-      audioRef.current.volume = 0.5;
+    if (audioRef.current) {
       audioRef.current.play().catch(console.error);
     }
   };
 
   const handleStopSegments = () => {
     setIsPlayingSegments(false);
-    if (segmentIntervalRef.current) {
-      clearInterval(segmentIntervalRef.current);
-    }
+    setCurrentGlobalTime(0);
     if (audioRef.current) {
       audioRef.current.pause();
-      audioRef.current.currentTime = 0;
     }
+  };
+
+  const playSegment = (index: number) => {
+    if (index >= segments.length) {
+      handleStopSegments();
+      return;
+    }
+    setCurrentGlobalTime(segmentStartTimes[index]);
   };
 
   const getSegmentIcon = (type: string) => {
@@ -290,8 +326,8 @@ export default function VideoObituary({ data, loading, userPlan, isPublic = fals
   const deathDate = data?.user?.deathDate;
   const location = data?.user?.location;
   const description = data?.content?.description || "";
-  const segments = data?.content?.segments || [];
-  const hasSegments = segments && segments.length > 0;
+  const segments = segmentsList;
+  const hasSegments = hasSegmentsList;
   const videoUrl = data?.content?.selectedMedia?.downloadUrl ||
     (typeof data?.content?.selectedMedia === 'string' ? `/api/v1/media/file/${data.content.selectedMedia}` : '');
 
@@ -357,38 +393,101 @@ export default function VideoObituary({ data, loading, userPlan, isPublic = fals
 
               {hasSegments ? (
                 /* Segmented Player */
-                <div className={`w-full h-full bg-gradient-to-br ${getThemeColors()} flex items-center justify-center`}>
+                <div className={`w-full h-full bg-gradient-to-br ${getThemeColors()} flex items-center justify-center relative`}>
                   <AnimatePresence mode="wait">
-                    {isPlayingSegments ? (
+                    {isPlayingSegments && activeSegment ? (
                       <motion.div
                         key={currentSegmentIndex}
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -20 }}
-                        className="w-full h-full flex flex-col items-center justify-center p-8 text-center"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.8 }}
+                        className="w-full h-full flex items-center justify-center p-0 text-center relative"
                       >
-                        {segments[currentSegmentIndex].type === 'photo' && segments[currentSegmentIndex].mediaUrl ? (
-                          <img
-                            src={segments[currentSegmentIndex].mediaUrl}
-                            className="max-w-full max-h-[80%] object-contain rounded-2xl shadow-2xl mb-6"
-                            alt={segments[currentSegmentIndex].title}
-                          />
-                        ) : segments[currentSegmentIndex].type === 'video' && segments[currentSegmentIndex].mediaUrl ? (
-                          <video
-                            src={segments[currentSegmentIndex].mediaUrl}
-                            autoPlay
-                            className="max-w-full max-h-[80%] object-contain rounded-2xl shadow-2xl mb-6"
-                          />
-                        ) : null}
+                        {/* 1. Background Layer */}
+                        {(() => {
+                          const bg = activeSegment.edits?.backgrounds?.find((b: any) => currentLocalTime >= b.startTime && currentLocalTime <= b.endTime);
+                          if (!bg || bg.backgroundScreen === 'none') return null;
 
-                        {!segments[currentSegmentIndex].mediaUrl && (
-                          <div className="mb-8 p-6 bg-white/10 rounded-full backdrop-blur-md">
-                            {getSegmentIcon(segments[currentSegmentIndex].type)}
-                          </div>
-                        )}
+                          return (
+                            <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
+                              {bg.backgroundScreen.startsWith('/') ? (
+                                <div className="w-full h-full relative">
+                                  <img
+                                    src={bg.backgroundScreen}
+                                    className="w-full h-full object-cover opacity-90"
+                                    alt="Environment"
+                                  />
+                                  <div className="absolute inset-0 bg-black/40" />
+                                </div>
+                              ) : (
+                                <div className={`absolute inset-0 bg-${bg.backgroundScreen} opacity-50 transition-colors duration-500`} />
+                              )}
+                            </div>
+                          );
+                        })()}
 
-                        <h3 className="text-3xl md:text-5xl font-bold text-white mb-4 drop-shadow-lg">{segments[currentSegmentIndex].title}</h3>
-                        <p className="text-xl md:text-2xl text-white/90 max-w-2xl drop-shadow-md leading-relaxed">{segments[currentSegmentIndex].content}</p>
+                        {/* 2. Media Content & Clipping Frames */}
+                        <div className={`flex-1 w-full h-full flex items-center justify-center overflow-hidden relative z-10 p-6 lg:p-12`}>
+                          {(() => {
+                            const f = activeSegment.type === 'photo'
+                              ? activeSegment.edits?.frames?.find((f: any) => currentLocalTime >= f.startTime && currentLocalTime <= f.endTime)
+                              : null;
+                            const shapeClass = f && f.frameShape !== 'none'
+                              ? `frame-${f.frameShape} overflow-hidden`
+                              : '';
+
+                            return (
+                              <div className={`relative w-full h-full flex items-center justify-center transition-all duration-500 ${shapeClass}`}>
+                                {activeSegment.type === 'photo' && activeSegment.mediaUrl ? (
+                                  <img
+                                    src={activeSegment.mediaUrl}
+                                    alt={activeSegment.title}
+                                    className={`${f && f.frameShape !== 'none' ? 'w-full h-full object-cover' : 'max-w-full max-h-full object-contain'} relative z-10 transition-all duration-500 drop-shadow-2xl`}
+                                  />
+                                ) : activeSegment.type === 'video' && activeSegment.mediaUrl ? (
+                                  <video
+                                    src={activeSegment.mediaUrl}
+                                    autoPlay
+                                    className="max-w-full max-h-[80%] object-contain relative z-10 rounded-2xl shadow-2xl"
+                                    muted={false}
+                                    playsInline
+                                    onTimeUpdate={(e: any) => {
+                                      // Sync global playback with video if needed?
+                                      // For public view, we let it be auto.
+                                    }}
+                                  />
+                                ) : (
+                                  <div className={`text-center text-white max-w-2xl px-6 relative z-10`}>
+                                    <div className="mb-6">{getSegmentIcon(activeSegment.type)}</div>
+                                    <h3 className="text-3xl md:text-5xl font-bold mb-4 drop-shadow-lg">{activeSegment.title}</h3>
+                                    <p className="text-xl md:text-2xl opacity-90 leading-relaxed font-light">{activeSegment.content}</p>
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })()}
+                        </div>
+
+                        {/* 3. Graphics Layer */}
+                        <div className="absolute inset-0 z-30 overflow-hidden pointer-events-none">
+                          {activeSegment.edits?.graphics?.filter((g: any) => currentLocalTime >= g.startTime && currentLocalTime <= g.endTime).map((g: any) => (
+                            <div
+                              key={g.id}
+                              className="absolute"
+                              style={{
+                                left: `${g.x}%`, top: `${g.y}%`,
+                                width: `${g.width}px`, height: `${g.height}px`,
+                                transform: `translate(-50%, -50%) rotate(${g.rotation}deg) scale(${g.scale})`,
+                                transformOrigin: 'center'
+                              }}
+                            >
+                              {g.url && (
+                                <img src={g.url} className="w-full h-full object-contain drop-shadow-lg" alt="graphic" />
+                              )}
+                            </div>
+                          ))}
+                        </div>
                       </motion.div>
                     ) : (
                       <div className="text-center text-white p-12">
@@ -418,13 +517,13 @@ export default function VideoObituary({ data, loading, userPlan, isPublic = fals
                         className="absolute bottom-0 left-0 right-0 p-8 bg-gradient-to-t from-black/80 to-transparent flex flex-col gap-4"
                       >
                         <div className="flex justify-between items-center text-white">
-                          <p className="font-semibold text-lg">{segments[currentSegmentIndex].title}</p>
-                          <p className="font-mono">{timeLeft}s</p>
+                          <p className="font-bold text-lg tracking-wide">{activeSegment.title}</p>
+                          <p className="font-mono bg-white/10 px-3 py-1 rounded-full text-sm">{formatTime(currentGlobalTime)} / {formatTime(totalDuration)}</p>
                         </div>
                         <div className="w-full bg-white/20 h-2 rounded-full overflow-hidden">
                           <div
-                            className="h-full bg-white transition-all duration-1000 ease-linear"
-                            style={{ width: `${((segments[currentSegmentIndex].duration - timeLeft) / segments[currentSegmentIndex].duration) * 100}%` }}
+                            className="h-full bg-white transition-all duration-100 ease-linear"
+                            style={{ width: `${(currentGlobalTime / totalDuration) * 100}%` }}
                           />
                         </div>
                         <div className="flex justify-center gap-6 mt-2">
@@ -452,123 +551,123 @@ export default function VideoObituary({ data, loading, userPlan, isPublic = fals
                     onClick={handlePlayPause}
                   />
 
-            {/* Video Controls Overlay */}
-            <AnimatePresence>
-              {showControls && (
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  className="absolute inset-0 pointer-events-none"
-                >
-                  {/* Top Gradient */}
-                  <div className="absolute top-0 left-0 right-0 h-24 bg-gradient-to-b from-black/70 to-transparent pointer-events-auto">
-                    <div className="flex items-start justify-between p-4">
-                      <div className="text-white">
-                        <h3 className="font-semibold text-lg">{userName}</h3>
-                        <p className="text-sm text-white/70">Memorial Video</p>
-                      </div>
-                      <div className="flex gap-2">
-                        <button
-                          onClick={handlePictureInPicture}
-                          className="p-2 bg-white/20 backdrop-blur-sm rounded-lg hover:bg-white/30 transition-colors"
-                        >
-                          <PictureInPicture2 className="w-5 h-5 text-white" />
-                        </button>
-                        <button
-                          onClick={handleFullscreen}
-                          className="p-2 bg-white/20 backdrop-blur-sm rounded-lg hover:bg-white/30 transition-colors"
-                        >
-                          <Maximize className="w-5 h-5 text-white" />
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Center Play Button */}
-                  {!isPlaying && (
-                    <button
-                      onClick={handlePlayPause}
-                      className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-24 h-24 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center hover:bg-white/30 transition pointer-events-auto group"
-                    >
-                      <Play className="w-10 h-10 text-white ml-1 group-hover:scale-110 transition-transform" />
-                    </button>
-                  )}
-
-                  {/* Bottom Controls */}
-                  <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 via-black/60 to-transparent pointer-events-auto">
-                    {/* Progress Bar */}
-                    <div className="px-4 pb-2">
-                      <input
-                        type="range"
-                        min="0"
-                        max="100"
-                        value={progress}
-                        onChange={handleSliderChange}
-                        className="w-full h-1 bg-white/30 rounded-full appearance-none cursor-pointer video-slider"
-                        style={{
-                          background: `linear-gradient(to right, #ffffff ${progress}%, rgba(255,255,255,0.3) ${progress}%)`
-                        }}
-                      />
-                    </div>
-
-                    {/* Control Buttons */}
-                    <div className="px-4 pb-4 flex items-center justify-between">
-                      <div className="flex items-center gap-4">
-                        {/* Play/Pause */}
-                        <button
-                          onClick={handlePlayPause}
-                          className="p-2 hover:bg-white/20 rounded-lg transition-colors"
-                        >
-                          {isPlaying ? (
-                            <Pause className="w-6 h-6 text-white" />
-                          ) : (
-                            <Play className="w-6 h-6 text-white" />
-                          )}
-                        </button>
-
-                        {/* Skip Buttons */}
-                        <button
-                          onClick={() => handleSkip(-10)}
-                          className="p-2 hover:bg-white/20 rounded-lg transition-colors"
-                        >
-                          <RotateCcw className="w-6 h-6 text-white" />
-                        </button>
-                        <button
-                          onClick={() => handleSkip(10)}
-                          className="p-2 hover:bg-white/20 rounded-lg transition-colors"
-                        >
-                          <RotateCw className="w-6 h-6 text-white" />
-                        </button>
-
-                        {/* Volume */}
-                        <div className="relative group">
-                          <button
-                            onClick={() => setShowVolumeSlider(!showVolumeSlider)}
-                            className="p-2 hover:bg-white/20 rounded-lg transition-colors"
-                          >
-                            <Volume2 className="w-6 h-6 text-white" />
-                          </button>
-                          {showVolumeSlider && (
-                            <div className="absolute bottom-full left-0 mb-2 bg-black/90 backdrop-blur-sm rounded-lg p-2">
-                              <input
-                                type="range"
-                                min="0" max="1" step="0.1"
-                                value={volume}
-                                onChange={handleVolumeChange}
-                                className="w-20 h-1 accent-white"
-                              />
+                  {/* Video Controls Overlay */}
+                  <AnimatePresence>
+                    {showControls && (
+                      <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        className="absolute inset-0 pointer-events-none"
+                      >
+                        {/* Top Gradient */}
+                        <div className="absolute top-0 left-0 right-0 h-24 bg-gradient-to-b from-black/70 to-transparent pointer-events-auto">
+                          <div className="flex items-start justify-between p-4">
+                            <div className="text-white">
+                              <h3 className="font-semibold text-lg">{userName}</h3>
+                              <p className="text-sm text-white/70">Memorial Video</p>
                             </div>
-                          )}
+                            <div className="flex gap-2">
+                              <button
+                                onClick={handlePictureInPicture}
+                                className="p-2 bg-white/20 backdrop-blur-sm rounded-lg hover:bg-white/30 transition-colors"
+                              >
+                                <PictureInPicture2 className="w-5 h-5 text-white" />
+                              </button>
+                              <button
+                                onClick={handleFullscreen}
+                                className="p-2 bg-white/20 backdrop-blur-sm rounded-lg hover:bg-white/30 transition-colors"
+                              >
+                                <Maximize className="w-5 h-5 text-white" />
+                              </button>
+                            </div>
+                          </div>
                         </div>
-                      </div>
-                      <div className="flex gap-2">
-                        <button onClick={handlePictureInPicture} className="p-2 hover:bg-white/10 rounded-lg"><MdPictureInPictureAlt className="w-6 h-6" /></button>
-                        <button onClick={handleFullscreen} className="p-2 hover:bg-white/10 rounded-lg"><Maximize className="w-6 h-6" /></button>
-                      </div>
-                    </div>
-                  </div>
-                </motion.div>
+
+                        {/* Center Play Button */}
+                        {!isPlaying && (
+                          <button
+                            onClick={handlePlayPause}
+                            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-24 h-24 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center hover:bg-white/30 transition pointer-events-auto group"
+                          >
+                            <Play className="w-10 h-10 text-white ml-1 group-hover:scale-110 transition-transform" />
+                          </button>
+                        )}
+
+                        {/* Bottom Controls */}
+                        <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 via-black/60 to-transparent pointer-events-auto">
+                          {/* Progress Bar */}
+                          <div className="px-4 pb-2">
+                            <input
+                              type="range"
+                              min="0"
+                              max="100"
+                              value={progress}
+                              onChange={handleSliderChange}
+                              className="w-full h-1 bg-white/30 rounded-full appearance-none cursor-pointer video-slider"
+                              style={{
+                                background: `linear-gradient(to right, #ffffff ${progress}%, rgba(255,255,255,0.3) ${progress}%)`
+                              }}
+                            />
+                          </div>
+
+                          {/* Control Buttons */}
+                          <div className="px-4 pb-4 flex items-center justify-between">
+                            <div className="flex items-center gap-4">
+                              {/* Play/Pause */}
+                              <button
+                                onClick={handlePlayPause}
+                                className="p-2 hover:bg-white/20 rounded-lg transition-colors"
+                              >
+                                {isPlaying ? (
+                                  <Pause className="w-6 h-6 text-white" />
+                                ) : (
+                                  <Play className="w-6 h-6 text-white" />
+                                )}
+                              </button>
+
+                              {/* Skip Buttons */}
+                              <button
+                                onClick={() => handleSkip(-10)}
+                                className="p-2 hover:bg-white/20 rounded-lg transition-colors"
+                              >
+                                <RotateCcw className="w-6 h-6 text-white" />
+                              </button>
+                              <button
+                                onClick={() => handleSkip(10)}
+                                className="p-2 hover:bg-white/20 rounded-lg transition-colors"
+                              >
+                                <RotateCw className="w-6 h-6 text-white" />
+                              </button>
+
+                              {/* Volume */}
+                              <div className="relative group">
+                                <button
+                                  onClick={() => setShowVolumeSlider(!showVolumeSlider)}
+                                  className="p-2 hover:bg-white/20 rounded-lg transition-colors"
+                                >
+                                  <Volume2 className="w-6 h-6 text-white" />
+                                </button>
+                                {showVolumeSlider && (
+                                  <div className="absolute bottom-full left-0 mb-2 bg-black/90 backdrop-blur-sm rounded-lg p-2">
+                                    <input
+                                      type="range"
+                                      min="0" max="1" step="0.1"
+                                      value={volume}
+                                      onChange={handleVolumeChange}
+                                      className="w-20 h-1 accent-white"
+                                    />
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                            <div className="flex gap-2">
+                              <button onClick={handlePictureInPicture} className="p-2 hover:bg-white/10 rounded-lg"><MdPictureInPictureAlt className="w-6 h-6" /></button>
+                              <button onClick={handleFullscreen} className="p-2 hover:bg-white/10 rounded-lg"><Maximize className="w-6 h-6" /></button>
+                            </div>
+                          </div>
+                        </div>
+                      </motion.div>
                     )}
                   </AnimatePresence>
                 </>
@@ -595,14 +694,14 @@ export default function VideoObituary({ data, loading, userPlan, isPublic = fals
               </section>
             </div>
 
-          {/* Memorial Actions */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.5 }}
-            className="grid md:grid-cols-4 gap-4 mb-12"
-          >
-            {/* <button
+            {/* Memorial Actions */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.5 }}
+              className="grid md:grid-cols-4 gap-4 mb-12"
+            >
+              {/* <button
               onClick={handleLike}
               className="p-6 bg-gradient-to-br from-red-50 to-pink-50 rounded-xl hover:shadow-lg transition group"
             >
@@ -613,36 +712,36 @@ export default function VideoObituary({ data, loading, userPlan, isPublic = fals
               <p className="text-sm text-gray-600 mt-1">{likeCount} people</p>
             </button> */}
 
-            <button
-              onClick={() => setShowShareModal(true)}
-              className="p-6 bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl hover:shadow-lg transition group"
-            >
-              <Share2 className="w-8 h-8 mx-auto mb-3 text-blue-500 group-hover:scale-110 transition-transform" />
-              <p className="font-semibold text-gray-800">Share Memorial</p>
-              <p className="text-sm text-gray-600 mt-1">Spread memories</p>
-            </button>
+              <button
+                onClick={() => setShowShareModal(true)}
+                className="p-6 bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl hover:shadow-lg transition group"
+              >
+                <Share2 className="w-8 h-8 mx-auto mb-3 text-blue-500 group-hover:scale-110 transition-transform" />
+                <p className="font-semibold text-gray-800">Share Memorial</p>
+                <p className="text-sm text-gray-600 mt-1">Spread memories</p>
+              </button>
 
 
-            <button
-              onClick={() => setShowTributeModal(true)}
-              className="p-6 bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl hover:shadow-lg transition group">
-              <MessageCircle className="w-8 h-8 mx-auto mb-3 text-green-500 group-hover:scale-110 transition-transform" />
-              <p className="font-semibold text-gray-800">Leave Tribute</p>
-              <p className="text-sm text-gray-600 mt-1">Share thoughts</p>
-            </button>
+              <button
+                onClick={() => setShowTributeModal(true)}
+                className="p-6 bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl hover:shadow-lg transition group">
+                <MessageCircle className="w-8 h-8 mx-auto mb-3 text-green-500 group-hover:scale-110 transition-transform" />
+                <p className="font-semibold text-gray-800">Leave Tribute</p>
+                <p className="text-sm text-gray-600 mt-1">Share thoughts</p>
+              </button>
 
-            {/* <button className="p-6 bg-gradient-to-br from-purple-50 to-violet-50 rounded-xl hover:shadow-lg transition group">
+              {/* <button className="p-6 bg-gradient-to-br from-purple-50 to-violet-50 rounded-xl hover:shadow-lg transition group">
               <Star className="w-8 h-8 mx-auto mb-3 text-purple-500 group-hover:scale-110 transition-transform" />
               <p className="font-semibold text-gray-800">Memories</p>
               <p className="text-sm text-gray-600 mt-1">View gallery</p>
             </button> */}
-          </motion.div>
+            </motion.div>
 
-          <TributeSection obituaryId={data._id} currentUser={currentUser} showModal={showTributeModal}
-            setShowModal={setShowTributeModal} />
+            <TributeSection obituaryId={data._id} currentUser={currentUser} showModal={showTributeModal}
+              setShowModal={setShowTributeModal} />
 
-          {/* QR Code Section */}
-          {/* {userPlan?.features?.qrCode && ( */}
+            {/* QR Code Section */}
+            {/* {userPlan?.features?.qrCode && ( */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -652,7 +751,7 @@ export default function VideoObituary({ data, loading, userPlan, isPublic = fals
               <h3 className="text-xl font-semibold text-gray-800 mb-4">Share This Memorial</h3>
               <div className="inline-block p-4 bg-white rounded-xl shadow-lg">
                 <QRCode
-                  value={data?.publicSlug && data?.type 
+                  value={data?.publicSlug && data?.type
                     ? urlService.getObituaryUrl(data.publicSlug, data.type)
                     : `${typeof window !== 'undefined' ? window.location.origin : ''}/memorial/${data._id || 'preview'}`
                   }

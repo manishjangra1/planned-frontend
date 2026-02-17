@@ -1290,12 +1290,12 @@ const SlideshowPage: React.FC = () => {
             </div>
 
             {/* Main Stage */}
-            <div className="flex-1 relative flex flex-col bg-[#E1DFDD] overflow-hidden p-8 sm:p-12 md:p-16">
+            <div className="flex-1 relative flex flex-col bg-[#E1DFDD] overflow-hidden">
               <div
                 ref={slideshowContainerRef}
                 className={`w-full h-full flex items-center justify-center ${isFullscreen ? 'fixed inset-0 z-50 bg-black' : ''}`}
               >
-                <div className={`shadow-2xl bg-white w-full max-w-5xl aspect-video relative overflow-hidden ${isFullscreen ? 'max-w-none' : 'rounded-sm'}`}>
+                <div className={`shadow-2xl bg-white w-full aspect-video relative overflow-hidden ${isFullscreen ? 'max-w-none' : 'rounded-sm'}`}>
                   <SlideViewer
                     slides={currentSlides}
                     currentSlide={currentSlide}

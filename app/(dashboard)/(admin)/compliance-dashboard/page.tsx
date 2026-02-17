@@ -534,7 +534,7 @@ export default function ComplianceDashboardPage() {
             <Grid size={{ xs: 12, lg: 4 }}>
               <Paper elevation={0} sx={{ p: 4, borderRadius: '24px', border: '1px solid', borderColor: 'divider', height: '100%', display: 'flex', flexDirection: 'column' }}>
                 <Typography variant="h6" fontWeight={700} mb={4}>Detailed System Activity</Typography>
-                <Box sx={{ flex: 1, overflowY: 'auto', mb: 0, maxHeight: '350px' }}>
+                <Box sx={{ flex: 1, mb: 0 }}>
                   {!data?.systemLogs || data.systemLogs.length === 0 ? (
                     <Box display="flex" flexDirection="column" alignItems="center" justifyContent="center" height="100%" color="text.secondary">
                       <Activity size={48} strokeWidth={1} style={{ opacity: 0.2 }} />
@@ -542,7 +542,7 @@ export default function ComplianceDashboardPage() {
                     </Box>
                   ) : (
                     <Box display="flex" flexDirection="column" gap={2}>
-                      {data.systemLogs.map((log) => (
+                      {data.systemLogs.slice(0, 5).map((log) => (
                         <Box
                           key={log._id}
                           sx={{
@@ -597,7 +597,7 @@ export default function ComplianceDashboardPage() {
           {/* Recent Activity Logs & Transactions */}
           <Grid container spacing={4} mb={8}>
             <Grid size={{ xs: 12, lg: 6 }}>
-              <Paper elevation={0} sx={{ p: 4, borderRadius: '24px', border: '1px solid', borderColor: 'divider', height: '600px', display: 'flex', flexDirection: 'column' }}>
+              <Paper elevation={0} sx={{ p: 4, borderRadius: '24px', border: '1px solid', borderColor: 'divider', display: 'flex', flexDirection: 'column' }}>
                 <Box display="flex" justifyContent="space-between" alignItems="center" mb={4}>
                   <Typography variant="h6" fontWeight={700}>Recent Transactions</Typography>
                   <Button
@@ -610,7 +610,7 @@ export default function ComplianceDashboardPage() {
                     View All
                   </Button>
                 </Box>
-                <Box sx={{ flex: 1, overflowY: 'auto' }}>
+                <Box sx={{ flex: 1 }}>
                   {topRecentTx.length === 0 ? (
                     <Box display="flex" flexDirection="column" alignItems="center" justifyContent="center" height="100%" color="text.secondary">
                       <Receipt size={48} strokeWidth={1} style={{ opacity: 0.2 }} />

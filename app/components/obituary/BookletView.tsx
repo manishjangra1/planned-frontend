@@ -117,28 +117,30 @@ const BookletView: React.FC<BookletProps> = ({ bookletData, obituaryId, publicSl
     const PageTemplate = ({ children, pageNum, isLeft = true }: any) => {
         // Determine padding based on screen size and page size
         const getPadding = () => {
-            if (isMobile) return pageSize === 'A5' ? '12px' : '16px';
+            if (isMobile) return pageSize === 'A5' ? '10px' : '16px';
             // Check if it's tablet size (768px - 1024px)
             if (typeof window !== 'undefined' && window.innerWidth >= 768 && window.innerWidth <= 1024) {
-                return pageSize === 'A5' ? '16px' : '20px'; // Reduced padding for tablet
+                return pageSize === 'A5' ? '14px' : '20px'; // Reduced padding for tablet
             }
-            return pageSize === 'A5' ? '24px' : '32px'; // Full padding for desktop
+            return pageSize === 'A5' ? '18px' : '32px'; // Full padding for desktop
         };
 
         // Get dimensions based on page size
         const getDimensions = () => {
+            // Standard A4 at 96dpi is 794x1123. We use ~70% scale for desktop preview (555x786)
+            // A5 at 96dpi is 559x794. ~70% scale is 392x555
             if (pageSize === 'A5') {
                 return {
-                    width: viewMode === 'spread' ? (isMobile ? '100%' : '315px') : '100%',
-                    height: isMobile ? '297px' : '420px', // A5 height: 210mm (297px at 96 DPI)
-                    minHeight: isMobile ? '297px' : '420px',
-                    aspectRatio: '210/297' // A5 aspect ratio
+                    width: viewMode === 'spread' ? (isMobile ? '100%' : '392px') : '100%',
+                    height: isMobile ? 'auto' : '555px',
+                    minHeight: isMobile ? '297px' : '555px',
+                    aspectRatio: '148/210' // A5 aspect ratio
                 };
             } else {
                 return {
-                    width: viewMode === 'spread' ? (isMobile ? '100%' : '420px') : '100%',
-                    height: isMobile ? '420px' : '595px', // A4 height: 297mm (420px at 96 DPI)
-                    minHeight: isMobile ? '420px' : '595px',
+                    width: viewMode === 'spread' ? (isMobile ? '100%' : '555px') : '100%',
+                    height: isMobile ? 'auto' : '786px',
+                    minHeight: isMobile ? '420px' : '786px',
                     aspectRatio: '210/297' // A4 aspect ratio
                 };
             }
@@ -153,36 +155,37 @@ const BookletView: React.FC<BookletProps> = ({ bookletData, obituaryId, publicSl
                     width: dimensions.width,
                     height: dimensions.height,
                     minHeight: dimensions.minHeight,
-                    aspectRatio: dimensions.aspectRatio,
+                    aspectRatio: isMobile ? 'auto' : dimensions.aspectRatio,
                     padding: getPadding(),
                     display: 'flex',
                     flexDirection: 'column',
                     pageBreakAfter: 'always',
-                    boxShadow: viewMode === 'spread' ? (isLeft ? 'inset -3px 0 10px rgba(0,0,0,0.1)' : 'inset 3px 0 10px rgba(0,0,0,0.1)') : 'none'
+                    boxShadow: viewMode === 'spread' ? (isLeft ? 'inset -3px 0 10px rgba(0,0,0,0.1)' : 'inset 3px 0 10px rgba(0,0,0,0.1)') : 'none',
+                    overflow: 'hidden'
                 }}
             >
                 {/* Header */}
-                <div className={`flex justify-between items-center border-b border-gray-200 ${pageSize === 'A5' ? 'pb-2 mb-3' : 'pb-3 mb-4'
+                <div className={`flex justify-between items-center border-b border-gray-200 ${pageSize === 'A5' ? 'pb-1 mb-2' : 'pb-3 mb-4'
                     }`}>
                     <div className="flex items-center gap-2">
-                        <img src="/img/logo-new.png" alt="Logo" className={`${pageSize === 'A5' ? 'h-4' : 'h-6'}`} />
-                        <div className={`text-gray-600 ${pageSize === 'A5' ? 'text-[8px]' : 'text-xs'}`}>
+                        <img src="/img/logo-new.png" alt="Logo" className={`${pageSize === 'A5' ? 'h-3' : 'h-6'}`} />
+                        <div className={`text-gray-600 ${pageSize === 'A5' ? 'text-[8px] sm:text-[9px]' : 'text-xs'}`}>
                             <div className="font-semibold">My Life, My Story</div>
                         </div>
                     </div>
-                    <div className={`text-gray-500 ${pageSize === 'A5' ? 'text-[8px]' : 'text-xs'}`}>Memorial Booklet</div>
+                    <div className={`text-gray-500 ${pageSize === 'A5' ? 'text-[8px] sm:text-[9px]' : 'text-xs'}`}>Memorial Booklet</div>
                 </div>
 
                 {/* Content */}
-                <div className="flex-1 overflow-hidden">
+                <div className="flex-1 overflow-hidden relative">
                     {children}
                 </div>
 
                 {/* Footer */}
-                <div className={`flex justify-between items-center border-t border-gray-200 ${pageSize === 'A5' ? 'pt-2 mt-3' : 'pt-3 mt-4'
+                <div className={`flex justify-between items-center border-t border-gray-200 ${pageSize === 'A5' ? 'pt-1 mt-2' : 'pt-3 mt-4'
                     }`}>
-                    <div className={`text-gray-500 ${pageSize === 'A5' ? 'text-[8px]' : 'text-[10px]'}`}>© 2025 My Life, My Story Obituary Services</div>
-                    <div className={`font-medium text-gray-600 ${pageSize === 'A5' ? 'text-[8px]' : 'text-xs'}`}>Page {pageNum} of {totalPages}</div>
+                    <div className={`text-gray-500 ${pageSize === 'A5' ? 'text-[7px] sm:text-[9px]' : 'text-[10px]'}`}>© 2025 MLMS Services</div>
+                    <div className={`font-medium text-gray-600 ${pageSize === 'A5' ? 'text-[8px] sm:text-[9px]' : 'text-xs'}`}>Page {pageNum} of {totalPages}</div>
                 </div>
             </div>
         );
@@ -191,51 +194,51 @@ const BookletView: React.FC<BookletProps> = ({ bookletData, obituaryId, publicSl
     // Cover Page (Page 1)
     const CoverPage = () => (
         <PageTemplate pageNum={1} isLeft={true}>
-            <div className="flex flex-col items-center justify-center h-full text-center px-2">
+            <div className="flex flex-col items-center justify-center h-full text-center px-1 sm:px-2">
                 <h1 className={`font-serif text-gray-800 mb-2 ${isMobile
-                    ? (pageSize === 'A5' ? 'text-lg' : 'text-xl')
-                    : (pageSize === 'A5' ? 'text-xl' : 'text-2xl')
+                    ? (pageSize === 'A5' ? 'text-sm' : 'text-base')
+                    : (pageSize === 'A5' ? 'text-lg' : 'text-xl')
                     }`} style={{ lineHeight: '1.2' }}>
                     {bookletData.section1.heading}
                 </h1>
 
                 {bookletData.section1.tagline && (
-                    <p className={`text-gray-600 mb-4 ${isMobile
-                        ? (pageSize === 'A5' ? 'text-sm' : 'text-base')
-                        : (pageSize === 'A5' ? 'text-base' : 'text-lg')
+                    <p className={`text-gray-600 mb-3 sm:mb-4 ${isMobile
+                        ? (pageSize === 'A5' ? 'text-[10px]' : 'text-sm')
+                        : (pageSize === 'A5' ? 'text-sm' : 'text-base')
                         }`} style={{ lineHeight: '1.3' }}>
                         {bookletData.section1.tagline}
                     </p>
                 )}
 
                 {bookletData.section1.image && (
-                    <div className={`mx-auto rounded-full overflow-hidden mb-4 ${isMobile
-                        ? (pageSize === 'A5' ? 'w-20 h-20 border-2 border-gray-200 shadow-lg' : 'w-24 h-24 border-4 border-gray-200 shadow-xl')
-                        : (pageSize === 'A5' ? 'w-28 h-28 border-3 border-gray-200 shadow-xl' : 'w-36 h-36 border-4 border-gray-200 shadow-xl')
-                        }`}>
+                    <div className={`mx-auto rounded-full overflow-hidden mb-3 sm:mb-4 ${isMobile
+                        ? (pageSize === 'A5' ? 'w-16 h-16 border-2' : 'w-24 h-24 border-4')
+                        : (pageSize === 'A5' ? 'w-24 h-24 border-3' : 'w-36 h-36 border-4')
+                        } border-gray-200 shadow-xl`}>
                         <img src={bookletData.section1.image} alt={bookletData.section1.name}
                             className="w-full h-full object-cover" />
                     </div>
                 )}
 
                 <h2 className={`font-bold text-gray-900 mb-2 ${isMobile
-                    ? (pageSize === 'A5' ? 'text-base' : 'text-lg')
-                    : (pageSize === 'A5' ? 'text-lg' : 'text-xl')
+                    ? (pageSize === 'A5' ? 'text-sm' : 'text-base')
+                    : (pageSize === 'A5' ? 'text-base' : 'text-lg')
                     }`} style={{ lineHeight: '1.3' }}>
                     {bookletData.section1.name}
                 </h2>
 
-                <div className={`flex items-center gap-2 text-gray-600 mb-4 ${isMobile
-                    ? (pageSize === 'A5' ? 'text-[9px] flex-col gap-0' : 'text-[10px] flex-col gap-0')
-                    : (pageSize === 'A5' ? 'text-[10px]' : 'text-xs')
+                <div className={`flex items-center gap-2 text-gray-600 mb-3 sm:mb-4 ${isMobile
+                    ? (pageSize === 'A5' ? 'text-[8px] flex-col' : 'text-[10px] flex-col')
+                    : (pageSize === 'A5' ? 'text-[9px]' : 'text-xs')
                     }`} style={{ lineHeight: '1.2' }}>
                     <span>{bookletData.section1.DOB}</span>
                     <span className={isMobile ? 'hidden' : ''}>—</span>
                     <span>{bookletData.section1.DOD}</span>
                 </div>
 
-                <div className="flex items-center gap-2 text-gray-500 mt-auto">
-                    <Heart className={`${pageSize === 'A5' ? 'w-2.5 h-2.5' : 'w-3 h-3'}`} />
+                <div className="flex items-center gap-1.5 text-gray-500 mt-auto">
+                    <Heart className={`${pageSize === 'A5' ? 'w-2 h-2' : 'w-3 h-3'}`} />
                     <span className={`italic ${isMobile
                         ? (pageSize === 'A5' ? 'text-[8px]' : 'text-[9px]')
                         : (pageSize === 'A5' ? 'text-[9px]' : 'text-[10px]')
@@ -249,22 +252,22 @@ const BookletView: React.FC<BookletProps> = ({ bookletData, obituaryId, publicSl
     const ContentPage = ({ item, pageNum }: any) => (
         <PageTemplate pageNum={pageNum} isLeft={pageNum % 2 === 0}>
             <div className="h-full flex flex-col">
-                <h3 className={`font-bold text-gray-800 mb-3 flex items-center gap-2 ${isMobile
-                    ? (pageSize === 'A5' ? 'text-sm' : 'text-base')
-                    : (pageSize === 'A5' ? 'text-base' : 'text-lg')
+                <h3 className={`font-bold text-gray-800 mb-2 flex items-center gap-2 ${isMobile
+                    ? (pageSize === 'A5' ? 'text-xs' : 'text-sm')
+                    : (pageSize === 'A5' ? 'text-sm' : 'text-base')
                     }`} style={{ lineHeight: '1.3' }}>
                     <Book className={`text-blue-500 ${isMobile
-                        ? (pageSize === 'A5' ? 'w-3 h-3' : 'w-3.5 h-3.5')
-                        : (pageSize === 'A5' ? 'w-3.5 h-3.5' : 'w-4 h-4')
+                        ? (pageSize === 'A5' ? 'w-2.5 h-2.5' : 'w-3 h-3')
+                        : (pageSize === 'A5' ? 'w-3 h-3' : 'w-3.5 h-3.5')
                         }`} />
                     {item.label}
                 </h3>
 
                 {item.image && (
-                    <div className="mb-3 rounded-lg overflow-hidden flex-shrink-0" style={{
+                    <div className="mb-2 rounded-lg overflow-hidden shrink-0" style={{
                         maxHeight: isMobile
-                            ? (pageSize === 'A5' ? '100px' : '120px')
-                            : (pageSize === 'A5' ? '140px' : '180px')
+                            ? (pageSize === 'A5' ? '80px' : '110px')
+                            : (pageSize === 'A5' ? '120px' : '160px')
                     }}>
                         <img src={item.image} alt={item.label}
                             className="w-full h-full object-cover" />
@@ -272,13 +275,13 @@ const BookletView: React.FC<BookletProps> = ({ bookletData, obituaryId, publicSl
                 )}
 
                 <div className="flex-1 overflow-hidden">
-                    <p className={`text-gray-700 text-justify ${isMobile
-                        ? (pageSize === 'A5' ? 'text-[9px]' : 'text-[10px]')
-                        : (pageSize === 'A5' ? 'text-[10px]' : 'text-xs')
+                    <p className={`text-gray-700 text-justify shrink break-words ${isMobile
+                        ? (pageSize === 'A5' ? 'text-[8px]' : 'text-[9px]')
+                        : (pageSize === 'A5' ? 'text-[9px]' : 'text-[11px]')
                         }`} style={{
-                            lineHeight: pageSize === 'A5' ? '1.4' : '1.5',
+                            lineHeight: pageSize === 'A5' ? '1.35' : '1.5',
                             display: '-webkit-box',
-                            WebkitLineClamp: pageSize === 'A5' ? 8 : 10,
+                            WebkitLineClamp: pageSize === 'A5' ? 12 : 14,
                             WebkitBoxOrient: 'vertical',
                             overflow: 'hidden'
                         }}>
@@ -848,6 +851,12 @@ const BookletView: React.FC<BookletProps> = ({ bookletData, obituaryId, publicSl
         const currentPageSize = pageSize as 'A4' | 'A5';
         const actualPageSize = PAGE_SIZES[currentPageSize] || PAGE_SIZES.A4;
 
+        // Calculate auto-scale ratio if the preview size differs from the design size
+        const designPageSize = (bookletData.pageSize || 'A4') as 'A4' | 'A5';
+        const designWidth = PAGE_SIZES[designPageSize].pixelWidth;
+        const previewWidth = PAGE_SIZES[currentPageSize].pixelWidth;
+        const autoScaleRatio = previewWidth / designWidth;
+
         // Scale factor for display (to fit on screen)
         const displayScale = viewMode === 'spread' ? 0.5 : 0.7;
 
@@ -904,9 +913,9 @@ const BookletView: React.FC<BookletProps> = ({ bookletData, obituaryId, publicSl
                     <div
                         style={{
                             position: 'relative',
-                            width: `${actualPageSize.pixelWidth}px`,
-                            height: `${actualPageSize.pixelHeight}px`,
-                            transform: `scale(${displayScale})`,
+                            width: `${designWidth}px`,
+                            height: `${PAGE_SIZES[designPageSize].pixelHeight}px`,
+                            transform: `scale(${displayScale * autoScaleRatio})`,
                             transformOrigin: 'top left',
                         }}
                     >

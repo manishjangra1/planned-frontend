@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
   ChevronLeft,
   ChevronRight,
@@ -71,6 +71,13 @@ const DraggableGraphic = ({
     };
   };
 
+  // Stable refs to avoid tearing down / re-attaching window listeners every
+  // frame during drag or resize.
+  const graphicRef = React.useRef(graphic);
+  const onUpdateRef = React.useRef(onUpdate);
+  graphicRef.current = graphic;
+  onUpdateRef.current = onUpdate;
+
   React.useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
       if (!parentRef.current) return;
@@ -80,8 +87,8 @@ const DraggableGraphic = ({
         const dx = ((e.clientX - dragStartRef.current.x) / parentRect.width) * 100;
         const dy = ((e.clientY - dragStartRef.current.y) / parentRect.height) * 100;
 
-        onUpdate({
-          ...graphic,
+        onUpdateRef.current({
+          ...graphicRef.current,
           x: graphicStartRef.current.x + dx,
           y: graphicStartRef.current.y + dy
         });
@@ -89,7 +96,6 @@ const DraggableGraphic = ({
         const dxPx = e.clientX - dragStartRef.current.x;
         const dyPx = e.clientY - dragStartRef.current.y;
 
-        // Convert pixel delta to percentage delta for position updates
         const dxPercent = (dxPx / parentRect.width) * 100;
         const dyPercent = (dyPx / parentRect.height) * 100;
 
@@ -98,20 +104,17 @@ const DraggableGraphic = ({
         let newX = graphicStartRef.current.x;
         let newY = graphicStartRef.current.y;
 
-        // Aspect ratio preservation could be added here
         switch (resizeHandleRef.current) {
           case 'se':
             newWidth += dxPx;
             newHeight += dyPx;
-            // Center moves by half the delta to keep top-left fixed?
-            // Since x,y are Center, growing Width by dx means center moves right by dx/2
             newX += dxPercent / 2;
             newY += dyPercent / 2;
             break;
           case 'sw':
             newWidth -= dxPx;
             newHeight += dyPx;
-            newX += dxPercent / 2; // Actually we moved left, simply adding half delta works for center?
+            newX += dxPercent / 2;
             newY += dyPercent / 2;
             break;
           case 'ne':
@@ -128,8 +131,8 @@ const DraggableGraphic = ({
             break;
         }
 
-        onUpdate({
-          ...graphic,
+        onUpdateRef.current({
+          ...graphicRef.current,
           width: Math.max(20, newWidth),
           height: Math.max(20, newHeight),
           x: newX,
@@ -153,7 +156,7 @@ const DraggableGraphic = ({
       window.removeEventListener('mousemove', handleMouseMove);
       window.removeEventListener('mouseup', handleMouseUp);
     };
-  }, [isDragging, isResizing, graphic, onUpdate, parentRef]);
+  }, [isDragging, isResizing, parentRef]);
 
   return (
     <div
@@ -450,97 +453,123 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
     }
   };
 
+  // Refs for tracking latest state to avoid stale closures in event handlers
+  const stateRef = React.useRef({ zoom, rotation, pan });
+  useEffect(() => {
+    stateRef.current = { zoom, rotation, pan };
+  }, [zoom, rotation, pan]);
+
+  const onUpdateImageSettingsRef = React.useRef(onUpdateImageSettings);
+  onUpdateImageSettingsRef.current = onUpdateImageSettings;
+
+  const pushSettingsToParent = useCallback(() => {
+    if (onUpdateImageSettingsRef.current && slides[currentSlide]) {
+      const { zoom: curZoom, rotation: curRot, pan: curPan } = stateRef.current;
+      const saved = slides[currentSlide].imageSettings;
+
+      // Only push if different from what's in props
+      if (
+        saved?.zoom !== curZoom ||
+        saved?.rotation !== curRot ||
+        saved?.pan?.x !== curPan.x ||
+        saved?.pan?.y !== curPan.y
+      ) {
+        onUpdateImageSettingsRef.current({ zoom: curZoom, rotation: curRot, pan: curPan });
+      }
+    }
+  }, [slides, currentSlide]);
+
   // Handle zoom
   const handleZoomIn = () => {
-    setZoom((prev) => Math.min(prev + 0.25, 3));
+    setZoom((prev) => {
+      const next = Math.min(prev + 0.25, 3);
+      setTimeout(pushSettingsToParent, 0);
+      return next;
+    });
   };
 
   const handleZoomOut = () => {
-    setZoom((prev) => Math.max(prev - 0.25, 0.5));
+    setZoom((prev) => {
+      const next = Math.max(prev - 0.25, 0.5);
+      setTimeout(pushSettingsToParent, 0);
+      return next;
+    });
   };
 
   const handleResetZoom = () => {
-    setZoom(0.5);
-    setRotation(0);
-    setPan({ x: 0, y: 0 });
+    const nextZoom = 0.5;
+    const nextRot = 0;
+    const nextPan = { x: 0, y: 0 };
+    setZoom(nextZoom);
+    setRotation(nextRot);
+    setPan(nextPan);
+    if (onUpdateImageSettings) {
+      onUpdateImageSettings({ zoom: nextZoom, rotation: nextRot, pan: nextPan });
+    }
   };
 
   const handleRotate = () => {
-    setRotation((prev) => (prev + 90) % 360);
+    setRotation((prev) => {
+      const next = (prev + 90) % 360;
+      setTimeout(pushSettingsToParent, 0);
+      return next;
+    });
   };
 
   const handleFill = () => {
-    setZoom(1.5);
-    setPan({ x: 0, y: 0 });
+    const nextZoom = 1.5;
+    const nextPan = { x: 0, y: 0 };
+    setZoom(nextZoom);
+    setPan(nextPan);
+    if (onUpdateImageSettings) {
+      onUpdateImageSettings({ zoom: nextZoom, rotation: rotation, pan: nextPan });
+    }
   };
 
   const handleFit = () => {
-    setZoom(0.5);
-    setPan({ x: 0, y: 0 });
+    const nextZoom = 0.5;
+    const nextPan = { x: 0, y: 0 };
+    setZoom(nextZoom);
+    setPan(nextPan);
+    if (onUpdateImageSettings) {
+      onUpdateImageSettings({ zoom: nextZoom, rotation: rotation, pan: nextPan });
+    }
   };
 
   // Image Panning Handlers
   const handleMouseDown = (e: React.MouseEvent) => {
-    // If clicking on the background/image, deselect graphic
-    // We check defaultPrevented to see if a graphic handled it
     if (!e.defaultPrevented) {
       setSelectedGraphicId(null);
     }
-
     e.preventDefault();
     setIsDragging(true);
     dragRef.current = {
       startX: e.clientX,
       startY: e.clientY,
-      initialPanX: pan.x,
-      initialPanY: pan.y
+      initialPanX: stateRef.current.pan.x,
+      initialPanY: stateRef.current.pan.y
     };
   };
 
   const handleMouseMove = React.useCallback((e: MouseEvent) => {
     if (isDragging && dragRef.current) {
-      const dx = (e.clientX - dragRef.current.startX) / zoom;
-      const dy = (e.clientY - dragRef.current.startY) / zoom;
+      const dx = (e.clientX - dragRef.current.startX) / stateRef.current.zoom;
+      const dy = (e.clientY - dragRef.current.startY) / stateRef.current.zoom;
 
       setPan({
         x: dragRef.current.initialPanX + dx,
         y: dragRef.current.initialPanY + dy
       });
     }
-  }, [isDragging, zoom]);
+  }, [isDragging]);
 
   const handleMouseUp = React.useCallback(() => {
-    if (isDragging && dragRef.current) {
-      // Save final pan state
-      // We need current pan calculation or just rely on state? 
-      // State 'pan' might be stale in callback if not in dependency. 
-      // But we updated state during move.
-      // However, access to 'pan' inside useCallback depends on deps.
-      // Let's use functional update or refs if needed. 
-      // But basically we just need to trigger the save.
-      // Since we can't easily get the 'final' pan here without recalculating or adding 'pan' to deps (which re-adds listener)
-      // A safe way is to call updateSettings with the latest pan from state? 
-      // BUT handleMouseUp doesn't have access to latest 'pan' due to closure if not in deps.
-      // And adding 'pan' to deps makes it re-bind on every move.
-      // Solution: Use the dragRef to calculate final pos OR assume effect handles it?
-      // No, effect shouldn't auto-save on drag.
-      // Let's update updateSettings in the MouseMove? No, expensive.
-
-      // Let's just defer the save logic to a separate useEffect that watches isDragging?
-      // When isDragging goes true -> false, save.
+    if (isDragging) {
+      pushSettingsToParent();
     }
     setIsDragging(false);
     dragRef.current = null;
-  }, [isDragging]); // Removed pan from deps
-
-  // Effect to save final state when dragging stops or zoom/rotate change
-  useEffect(() => {
-    if (!isDragging && dragRef.current === null) {
-      if (onUpdateImageSettings) {
-        onUpdateImageSettings({ zoom, rotation, pan });
-      }
-    }
-  }, [isDragging, zoom, rotation, pan, onUpdateImageSettings]);
+  }, [isDragging, pushSettingsToParent]);
 
   // Add global mouse listeners for dragging
   useEffect(() => {
@@ -554,11 +583,8 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
     };
   }, [isDragging, handleMouseMove, handleMouseUp]);
 
-  // Touch handlers for mobile swipe
+  // Touch handlers for mobile
   const handleTouchStart = (e: React.TouchEvent) => {
-    // Only handle swipe if not zoomed in significantly
-    // If zoomed, maybe we should allow panning instead?
-    // For now, keep existing logic but respect panning could overlap
     setTouchStart(e.targetTouches[0].clientX);
   };
 
@@ -568,34 +594,26 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
 
   const handleTouchEnd = () => {
     if (!touchStart || !touchEnd) return;
-
     const distance = touchStart - touchEnd;
-    const isLeftSwipe = distance > 50;
-    const isRightSwipe = distance < -50;
-
-    // Only swipe if zoom is 1 and not actively intent on panning details
-    // But since panning handles mouse, we might leave touch for swipe for now unless requested
-    if (zoom === 1) {
-      if (isLeftSwipe) {
-        onNextSlide();
-      }
-      if (isRightSwipe) {
-        onPrevSlide();
-      }
+    if (stateRef.current.zoom === 1) {
+      if (distance > 50) onNextSlide();
+      if (distance < -50) onPrevSlide();
     }
   };
 
-  // Restoring saved settings
+  // Restoring saved settings - SYNC FROM PROPS
   useEffect(() => {
-    const savedSettings = slides[currentSlide]?.imageSettings;
-    if (savedSettings) {
-      setZoom(savedSettings.zoom);
-      setRotation(savedSettings.rotation);
-      setPan(savedSettings.pan);
+    const saved = slides[currentSlide]?.imageSettings;
+    if (saved) {
+      if (saved.zoom !== zoom) setZoom(saved.zoom);
+      if (saved.rotation !== rotation) setRotation(saved.rotation);
+      if (saved.pan?.x !== pan.x || saved.pan?.y !== pan.y) {
+        setPan({ x: saved.pan.x, y: saved.pan.y });
+      }
     } else {
-      setZoom(0.5);
-      setRotation(0);
-      setPan({ x: 0, y: 0 });
+      if (zoom !== 0.5) setZoom(0.5);
+      if (rotation !== 0) setRotation(0);
+      if (pan.x !== 0 || pan.y !== 0) setPan({ x: 0, y: 0 });
     }
     setImageLoading(true);
     setSelectedGraphicId(null);

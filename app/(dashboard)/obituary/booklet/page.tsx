@@ -519,10 +519,42 @@ const BookletObituaryPage = () => {
     toast.success('Graphic added');
   };
 
-  // Handle page size change
+  // Handle page size change with content scaling
   const handlePageSizeChange = (size: 'A4' | 'A5') => {
-    setBookletData({ ...bookletData, pageSize: size });
-    toast.success(`Page size changed to ${size}`);
+    if (size === bookletData.pageSize) return;
+
+    // Calculate scaling ratio
+    const fromWidth = PAGE_SIZES[bookletData.pageSize].pixelWidth;
+    const toWidth = PAGE_SIZES[size].pixelWidth;
+    const ratio = toWidth / fromWidth;
+
+    // Scale all elements across all pages
+    const scaledPages = bookletData.pages.map(page => ({
+      ...page,
+      elements: page.elements.map(el => ({
+        ...el,
+        position: {
+          x: Math.round(el.position.x * ratio),
+          y: Math.round(el.position.y * ratio),
+        },
+        size: {
+          width: Math.round(el.size.width * ratio),
+          height: Math.round(el.size.height * ratio),
+        },
+        style: el.style ? {
+          ...el.style,
+          fontSize: el.style.fontSize ? Math.round(el.style.fontSize * ratio * 10) / 10 : el.style.fontSize,
+        } : el.style,
+      })),
+    }));
+
+    setBookletData({
+      ...bookletData,
+      pageSize: size,
+      pages: scaledPages
+    });
+
+    toast.success(`Page size changed to ${size} and content scaled to fit!`);
   };
 
   // Bridge component to connect tips context to parent ref

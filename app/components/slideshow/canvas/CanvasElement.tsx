@@ -319,11 +319,17 @@ const CanvasElement: React.FC<CanvasElementProps> = ({
         cursor: getCursor(),
         willChange: isDragging || isResizing ? 'transform' : 'auto',
         transform: 'translate3d(0, 0, 0)',
-        border: isSelected && !isPlaying ? '2px solid #425586' : '2px solid transparent',
+        border: isSelected && !isPlaying
+          ? '2px solid #425586'
+          : (!isPlaying && element.type === 'text')
+            ? '2px dashed rgba(66, 85, 134, 0.5)'
+            : '2px solid transparent',
         borderRadius: 4,
         boxSizing: 'border-box',
+        backgroundColor: !isPlaying && element.type === 'text' && !isSelected ? 'rgba(66, 85, 134, 0.08)' : undefined,
       }}
       onMouseDown={handleMouseDown}
+      onClick={(e) => e.stopPropagation()}
       className="group"
     >
       {renderContent()}

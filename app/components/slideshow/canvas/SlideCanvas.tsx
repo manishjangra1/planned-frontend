@@ -7,18 +7,25 @@ import {
   SlideTemplateElement,
   SlideTemplateId,
 } from '../types/slideshow.types';
+import { SlideGraphic } from '@/app/types/slideshow.types';
 import { getTemplateById } from '../templates/slideTemplates';
 import CanvasElement from './CanvasElement';
+import DraggableGraphic from './DraggableGraphic';
 
 interface SlideCanvasProps {
   templateId?: SlideTemplateId;
   elements?: SlideElement[];
+  graphics?: SlideGraphic[];
   slideImageUrl?: string;
   slideText?: string;
   textBackgroundColor?: string;
   backgroundColor?: string;
   isPlaying?: boolean;
   onUpdateElements?: (elements: SlideElement[]) => void;
+  onUpdateGraphic?: (graphic: SlideGraphic) => void;
+  onDeleteGraphic?: (id: string) => void;
+  selectedGraphicId?: string | null;
+  onSelectGraphic?: (id: string) => void;
   children?: React.ReactNode;
 }
 
@@ -99,6 +106,11 @@ const SlideCanvas: React.FC<SlideCanvasProps> = ({
   isPlaying = false,
   backgroundColor,
   onUpdateElements,
+  graphics,
+  onUpdateGraphic,
+  onDeleteGraphic,
+  selectedGraphicId,
+  onSelectGraphic,
   children,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -141,7 +153,8 @@ const SlideCanvas: React.FC<SlideCanvasProps> = ({
   // ── Deselect on background click ─────────────────────────────────────
   const handleBackgroundClick = useCallback(() => {
     setSelectedElementId(null);
-  }, []);
+    if (onSelectGraphic) onSelectGraphic(null);
+  }, [onSelectGraphic]);
 
   // ── Select an element ────────────────────────────────────────────────
   const handleSelect = useCallback((id: string) => {
@@ -203,6 +216,19 @@ const SlideCanvas: React.FC<SlideCanvasProps> = ({
         }}
       >
         {children}
+
+        {/* Render Graphics */}
+        {graphics?.map((g) => (
+          <DraggableGraphic
+            key={g.id}
+            graphic={g}
+            onUpdate={onUpdateGraphic || (() => { })}
+            onDelete={onDeleteGraphic || (() => { })}
+            isSelected={selectedGraphicId === g.id}
+            onSelect={onSelectGraphic || (() => { })}
+            parentRef={containerRef as React.RefObject<HTMLDivElement>}
+          />
+        ))}
       </div>
     );
   }
@@ -230,6 +256,19 @@ const SlideCanvas: React.FC<SlideCanvasProps> = ({
           onDelete={handleDelete}
           parentRef={containerRef as React.RefObject<HTMLDivElement>}
           isPlaying={isPlaying}
+        />
+      ))}
+
+      {/* Render Graphics */}
+      {graphics?.map((g) => (
+        <DraggableGraphic
+          key={g.id}
+          graphic={g}
+          onUpdate={onUpdateGraphic || (() => { })}
+          onDelete={onDeleteGraphic || (() => { })}
+          isSelected={selectedGraphicId === g.id}
+          onSelect={onSelectGraphic || (() => { })}
+          parentRef={containerRef as React.RefObject<HTMLDivElement>}
         />
       ))}
     </div>

@@ -155,7 +155,7 @@ const CanvasTextElement: React.FC<CanvasTextElementProps> = ({
           ...baseStyles,
           fontSize: `${fontSize}px`,
           outline: 'none',
-          border: '2px dashed rgba(66, 85, 134, 0.5)',
+          border: '2px dashed #425586',
           borderRadius: 4,
           cursor: 'text',
           padding: 4,

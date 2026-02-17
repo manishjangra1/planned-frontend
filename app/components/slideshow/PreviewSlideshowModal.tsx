@@ -8,6 +8,7 @@ import AudioPlayer from "./AudioPlayer"
 import { PanInfo } from "framer-motion";
 import type { SlideshowMediaItem as MediaItem, SlideshowData, SlideshowMetaData } from '@/app/types/slideshow.types';
 import { getFrameStyles, mapMediaWithText, getTransitionVariant } from '@/app/utils/slideshow.utils';
+import SlideCanvas from "./canvas/SlideCanvas"
 
 interface PreviewSlideshowModalProps {
     isOpen: boolean
@@ -66,28 +67,6 @@ const ImageWithTextAutoSize: React.FC<{ slide: MediaItem; textBackgroundColor?: 
 
     return (
         <div className="relative w-full h-full flex min-h-0 rounded-2xl overflow-hidden" style={{ background: slide.backgroundColor || 'black' }}>
-            {/* Read-Only Graphics Overlay */}
-            {graphics?.map((g: any) => (
-                <div
-                    key={g.id}
-                    style={{
-                        position: 'absolute',
-                        top: `${g.y}%`,
-                        left: `${g.x}%`,
-                        width: `${g.width}px`,
-                        height: `${g.height}px`,
-                        transform: `translate(-50%, -50%) rotate(${g.rotation || 0}deg)`,
-                        zIndex: 20,
-                        pointerEvents: 'none'
-                    }}
-                >
-                    <img
-                        src={g.url}
-                        alt="Graphic"
-                        className="w-full h-full object-contain"
-                    />
-                </div>
-            ))}
 
             <div className="relative flex-[0_0_70%] h-full flex items-center justify-center p-4 overflow-hidden">
                 <div
@@ -166,28 +145,6 @@ const ImageOnlySlide: React.FC<{ slide: MediaItem }> = ({ slide }) => {
 
     return (
         <div className="relative w-full h-full flex items-center justify-center rounded-2xl overflow-hidden" style={{ background: slide.backgroundColor || 'black' }}>
-            {/* Read-Only Graphics Overlay */}
-            {graphics?.map((g: any) => (
-                <div
-                    key={g.id}
-                    style={{
-                        position: 'absolute',
-                        top: `${g.y}%`,
-                        left: `${g.x}%`,
-                        width: `${g.width}px`,
-                        height: `${g.height}px`,
-                        transform: `translate(-50%, -50%) rotate(${g.rotation || 0}deg)`,
-                        zIndex: 20,
-                        pointerEvents: 'none'
-                    }}
-                >
-                    <img
-                        src={g.url}
-                        alt="Graphic"
-                        className="w-full h-full object-contain"
-                    />
-                </div>
-            ))}
 
             <div
                 className="relative w-full h-full transition-all duration-300 flex items-center justify-center overflow-hidden"
@@ -372,19 +329,17 @@ const PreviewSlideshowModal: React.FC<PreviewSlideshowModalProps> = ({
 
 
     const renderMedia = (slide: MediaItem) => {
-        switch (slide.fileType) {
-            case "image":
-                return slide.slideText ? (
-                    <ImageWithTextAutoSize
-                        slide={slide}
-                        textBackgroundColor={slideshowData.slideShowMetaData.textBackgroundColor}
-                        fontFamily={slideshowData.slideShowMetaData.fontFamily}
-                    />
-                ) : (
-                    <ImageOnlySlide slide={slide} />
-                )
-            case "video":
-                return (
+        return (
+            <SlideCanvas
+                templateId={slide.templateId}
+                elements={slide.elements}
+                graphics={slide.graphics}
+                slideImageUrl={slide.downloadUrl}
+                slideText={slide.slideText}
+                backgroundColor={slide.backgroundColor}
+                isPlaying={isPlaying}
+            >
+                {slide.fileType === "video" && (
                     <video
                         ref={videoRef}
                         src={slide.downloadUrl}
@@ -392,23 +347,33 @@ const PreviewSlideshowModal: React.FC<PreviewSlideshowModalProps> = ({
                         onEnded={nextSlide}
                         className="w-full h-full object-contain"
                     />
-                )
-            case "text":
-                return (
+                )}
+                {slide.fileType === "text" && (
                     <div className="w-full h-full flex items-center justify-center text-white p-4" style={{ background: slide.backgroundColor || 'transparent' }}>
                         <div className="w-[80%]" style={{ fontFamily: slideshowData.slideShowMetaData.fontFamily }}>
                             <h2 className="text-4xl mb-5 font-bold">{slide.title ? slide.title : "Title for this Text"}</h2>
                             <p className="text-xl line-clamp-6">{slide.textContent}</p>
                         </div>
                     </div>
-                )
-            case "audio":
-                return (
-                    <AudioPlayer item={slide} onEdit={() => { }} onDelete={() => { }} isPlaying={isPlaying} onEnded={nextSlide} />
-                )
-            default:
-                return null
-        }
+                )}
+                {slide.fileType === "audio" && (
+                    <div className="w-full h-full flex items-center justify-center">
+                        <AudioPlayer item={slide} onEdit={() => { }} onDelete={() => { }} isPlaying={isPlaying} onEnded={nextSlide} />
+                    </div>
+                )}
+                {slide.fileType === "image" && !slide.templateId && (
+                    slide.slideText ? (
+                        <ImageWithTextAutoSize
+                            slide={slide}
+                            textBackgroundColor={slideshowData.slideShowMetaData.textBackgroundColor}
+                            fontFamily={slideshowData.slideShowMetaData.fontFamily}
+                        />
+                    ) : (
+                        <ImageOnlySlide slide={slide} />
+                    )
+                )}
+            </SlideCanvas>
+        )
     }
 
     return (

@@ -30,6 +30,7 @@ import {
   Maximize,
   Minimize,
   Check,
+  Search,
 } from 'lucide-react';
 import { GRAPHIC_ASSETS } from '@/app/components/obituary/assets/GraphicAssets';
 import appServiceInstance from '@/app/services/AppServices';
@@ -48,6 +49,7 @@ import {
   FRAME_OPTIONS,
   TRANSITION_OPTIONS,
   DEFAULT_SLIDESHOW_DATA,
+  mapMediaWithText,
 } from '@/app/utils/slideshow.utils';
 
 // Dynamic imports with loading fallbacks (#16)
@@ -96,6 +98,7 @@ const SlideshowPage: React.FC = () => {
   const [showGraphicsDropdown, setShowGraphicsDropdown] = useState(false);
   const [showTemplatePicker, setShowTemplatePicker] = useState(false);
   const [showColorPicker, setShowColorPicker] = useState(false);
+  const [graphicsSearchQuery, setGraphicsSearchQuery] = useState('');
 
   // Refs
   const currentSlideRef = useRef(0);
@@ -396,10 +399,7 @@ const SlideshowPage: React.FC = () => {
       if (response?.status === 200) {
         const slideshow = response?.data?.data?.content?.find((e: any) => e.type === 'slideshow');
         if (slideshow) {
-          const mediaWithText = (slideshow.mediaIds || []).map((media: SlideshowMediaItem) => ({
-            ...media,
-            slideText: media.slideText || '',
-          }));
+          const mediaWithText = mapMediaWithText(slideshow.mediaIds || [], slideshow.slideshowMetaData);
           setCurrentSlides(mediaWithText);
           setSlideshowId(slideshow._id || '');
           setSlideshowData((prev) => ({
@@ -438,7 +438,19 @@ const SlideshowPage: React.FC = () => {
         backgroundColor: e.backgroundColor || undefined,
       })),
       type: 'slideshow',
-      slideshowMetaData: slideshowData.slideShowMetaData,
+      slideshowMetaData: {
+        ...slideshowData.slideShowMetaData,
+        media: slideshowData.mediaIds.map((e) => ({
+          mediaId: e._id,
+          text: e.slideText,
+          frameShape: e.frameShape,
+          graphics: e.graphics,
+          imageSettings: e.imageSettings,
+          templateId: e.templateId,
+          elements: e.elements,
+          backgroundColor: e.backgroundColor,
+        })),
+      },
     };
     try {
       const response = await appServiceInstance.createSlideshow(payload);
@@ -473,7 +485,19 @@ const SlideshowPage: React.FC = () => {
         backgroundColor: e.backgroundColor || undefined,
       })),
       type: 'slideshow',
-      slideshowMetaData: slideshowData.slideShowMetaData,
+      slideshowMetaData: {
+        ...slideshowData.slideShowMetaData,
+        media: slidesToSave.map((e) => ({
+          mediaId: e._id,
+          text: e.slideText,
+          frameShape: e.frameShape,
+          graphics: e.graphics,
+          imageSettings: e.imageSettings,
+          templateId: e.templateId,
+          elements: e.elements,
+          backgroundColor: e.backgroundColor,
+        })),
+      },
     };
     try {
       const response = await appServiceInstance.updateContent(slideshowId, payload);
@@ -994,14 +1018,42 @@ const SlideshowPage: React.FC = () => {
                         <span className="text-[11px] font-bold text-gray-800 tracking-wider">INSERT GRAPHIC</span>
                       </div>
                       <button
-                        onClick={() => setShowGraphicsDropdown(false)}
+                        onClick={() => {
+                          setShowGraphicsDropdown(false);
+                          setGraphicsSearchQuery('');
+                        }}
                         className="p-1 hover:bg-gray-100 rounded-full transition-colors"
                       >
                         <X className="w-3.5 h-3.5 text-gray-400" />
                       </button>
                     </div>
+
+                    {/* Search Bar */}
+                    <div className="mb-3">
+                      <div className="relative">
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400" />
+                        <input
+                          type="text"
+                          value={graphicsSearchQuery}
+                          onChange={(e) => setGraphicsSearchQuery(e.target.value)}
+                          placeholder="Search graphics..."
+                          className="w-full pl-9 pr-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-xs focus:outline-none focus:ring-1 focus:ring-[#107c10] focus:border-[#107c10] transition-all placeholder:text-gray-400"
+                        />
+                        {graphicsSearchQuery && (
+                          <button
+                            onClick={() => setGraphicsSearchQuery('')}
+                            className="absolute right-2 top-1/2 -translate-y-1/2 p-1 hover:bg-gray-200 rounded-full transition-colors"
+                          >
+                            <X className="w-3 h-3 text-gray-500" />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
                     <div className="grid grid-cols-4 gap-3 max-h-80 overflow-y-auto p-1 no-scrollbar">
-                      {GRAPHIC_ASSETS.map((graphic) => (
+                      {GRAPHIC_ASSETS.filter(graphic =>
+                        graphic.name.toLowerCase().includes(graphicsSearchQuery.toLowerCase())
+                      ).map((graphic) => (
                         <button
                           key={graphic.name}
                           onClick={() => handleGraphicAdd(graphic.path)}
@@ -1014,6 +1066,14 @@ const SlideshowPage: React.FC = () => {
                           <span className="text-[9px] text-gray-500 font-bold truncate w-full text-center uppercase tracking-tight">{graphic.name}</span>
                         </button>
                       ))}
+                      {GRAPHIC_ASSETS.filter(graphic =>
+                        graphic.name.toLowerCase().includes(graphicsSearchQuery.toLowerCase())
+                      ).length === 0 && (
+                          <div className="col-span-4 text-center py-8 text-gray-400">
+                            <Search className="w-8 h-8 mx-auto mb-2 opacity-50" />
+                            <p className="text-xs">No graphics found</p>
+                          </div>
+                        )}
                     </div>
                   </div>
                 )}

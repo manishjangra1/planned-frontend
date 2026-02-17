@@ -63,23 +63,6 @@ const ImageWithText: React.FC<ImageWithTextProps & { slide: MediaItem }> = ({ sl
 
   return (
     <div className="w-full h-full flex min-h-0 rounded-2xl overflow-hidden bg-black" style={{ background: slide.backgroundColor || 'black' }}>
-      {graphics?.map((g: any) => (
-        <div
-          key={g.id}
-          style={{
-            position: 'absolute',
-            top: `${g.y}%`,
-            left: `${g.x}%`,
-            width: `${g.width}px`,
-            height: `${g.height}px`,
-            transform: `translate(-50%, -50%) rotate(${g.rotation || 0}deg)`,
-            zIndex: 20,
-            pointerEvents: 'none'
-          }}
-        >
-          <img src={g.url} alt="Graphic" className="w-full h-full object-contain" />
-        </div>
-      ))}
       <div className="relative flex-[0_0_70%] h-full flex items-center justify-center p-4 overflow-hidden">
         <div
           className="relative w-full h-full transition duration-300 flex items-center justify-center overflow-hidden"
@@ -158,23 +141,6 @@ const ImageOnly: React.FC<{ slide: MediaItem }> = ({ slide }) => {
 
   return (
     <div className="relative w-full h-full flex items-center justify-center rounded-2xl overflow-hidden" style={{ background: slide.backgroundColor || 'black' }}>
-      {graphics?.map((g: any) => (
-        <div
-          key={g.id}
-          style={{
-            position: 'absolute',
-            top: `${g.y}%`,
-            left: `${g.x}%`,
-            width: `${g.width}px`,
-            height: `${g.height}px`,
-            transform: `translate(-50%, -50%) rotate(${g.rotation || 0}deg)`,
-            zIndex: 20,
-            pointerEvents: 'none'
-          }}
-        >
-          <img src={g.url} alt="Graphic" className="w-full h-full object-contain" />
-        </div>
-      ))}
       <div
         className="relative w-full h-full transition-all duration-300 flex items-center justify-center overflow-hidden"
         style={{
@@ -273,6 +239,7 @@ const SlideShowPreview: React.FC<SimpleSlideshowProps> = ({
       <SlideCanvas
         templateId={slide.templateId}
         elements={slide.elements}
+        graphics={slide.graphics}
         slideImageUrl={slide.downloadUrl}
         slideText={slide.slideText}
         backgroundColor={slide.backgroundColor || slideshowData.slideshowMetaData?.backgroundColor}
@@ -281,19 +248,22 @@ const SlideShowPreview: React.FC<SimpleSlideshowProps> = ({
         {(() => {
           switch (slide.fileType) {
             case 'image':
-              if (slide.slideText) {
-                return (
-                  <ImageWithText
-                    slide={slide}
-                    imageUrl={slide.downloadUrl}
-                    alt={slide.title || 'Slide'}
-                    text={slide.slideText}
-                    textBackgroundColor={slideshowData.slideshowMetaData?.textBackgroundColor}
-                    fontFamily={slideshowData.slideshowMetaData?.fontFamily}
-                  />
-                );
+              if (!slide.templateId) {
+                if (slide.slideText) {
+                  return (
+                    <ImageWithText
+                      slide={slide}
+                      imageUrl={slide.downloadUrl}
+                      alt={slide.title || 'Slide'}
+                      text={slide.slideText}
+                      textBackgroundColor={slideshowData.slideshowMetaData?.textBackgroundColor}
+                      fontFamily={slideshowData.slideshowMetaData?.fontFamily}
+                    />
+                  );
+                }
+                return <ImageOnly slide={slide} />;
               }
-              return <ImageOnly slide={slide} />;
+              return null;
             case 'video':
               return (
                 <video

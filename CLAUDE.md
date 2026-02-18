@@ -44,7 +44,7 @@ See `README_TESTING.md` for the comprehensive Playwright testing guide.
 
 ### Key Technologies
 - **Framework**: Next.js 15.3.2 with App Router (almost all components are `'use client'`)
-- **State**: Redux Toolkit + Redux-Persist (only `lifeReducer` is persisted, key `"root"`)
+- **State**: Redux Toolkit + Redux-Persist (global) + Zustand (editor-scoped stores)
 - **Styling**: Tailwind CSS v4 + MUI v7 + styled-components + Framer Motion
 - **Forms**: React Hook Form + Zod validation
 - **API**: Axios with 30-second timeout, interceptor for auth token injection
@@ -69,6 +69,7 @@ app/
 │   ├── ui/                 # Base UI: Button, Card, InputWithLabel
 │   └── [feature]/          # Feature-specific (obituary/, gallery/, slideshow/)
 ├── store/                  # Redux store, reducers, typed hooks
+├── stores/                 # Zustand stores (obituary editors)
 ├── services/               # AppServices.ts, apiConfig.ts, interceptor.ts
 ├── hooks/                  # useMediaManagement, usePageAccess, etc.
 ├── helper/                 # Sidebar config, utilities
@@ -90,6 +91,39 @@ const userInfo = useAppSelector(selectUserInfo);
 const dispatch = useAppDispatch();
 dispatch(setUserInfo(data));
 ```
+
+### Zustand Editor Stores
+
+Obituary editors use **Zustand** (not Redux) for component-scoped state, in `app/stores/obituary/`:
+
+- `trifoldStore.ts` — Trifold editor state (template, formatting, field order, image frames, UI panels)
+- `bookletStore.ts` — Booklet editor state (elements, pages, templates, save status)
+
+Both use a **context-provider pattern** — each editor instance gets its own store:
+
+```typescript
+// Wrap editor in provider
+<TrifoldEditorProvider>
+  <TrifoldEditor />
+</TrifoldEditorProvider>
+
+// Consume with selector
+const trifoldData = useTrifoldEditor(state => state.trifoldData);
+const updateField = useTrifoldEditor(state => state.updateTrifoldField);
+```
+
+Key methods: `hydrateFromApi(data)` (load from API), `buildSavePayload()` (construct save data), `updateTrifoldField(path, value)` (dot-notation deep updates).
+
+### Obituary Editor Shell
+
+`app/components/obituary/editor/` provides a unified editor framework for all obituary types:
+
+- `editorConfig.ts` — Config per editor type (trifold/booklet/video/voice) with accent colors and toolbar positions
+- `ObituaryEditorShell.tsx` — Layout wrapper managing header + toolbar + canvas
+- `EditorHeaderBar.tsx` — Save/preview buttons, undo/redo, fullscreen
+- `UnifiedToolbar.tsx` — Toolbar supporting left and top positions
+
+Editor types are color-coded: trifold=amber, booklet=blue, video=indigo, voice=purple.
 
 ### API Layer
 
@@ -150,6 +184,9 @@ The design aesthetic is warm and approachable (memorial/legacy audience), not co
 - `middleware.ts` — Auth and route protection (~560 lines, wide impact)
 - `app/services/AppServices.ts` — All API endpoints (~46KB, 70+ methods)
 - `app/store/store.ts` — Redux config (persist whitelist: only `lifeReducer`)
+- `app/stores/obituary/trifoldStore.ts` — Zustand store for trifold editor
+- `app/stores/obituary/bookletStore.ts` — Zustand store for booklet editor
+- `app/components/obituary/editor/editorConfig.ts` — Editor type configuration
 - `app/hooks/useMediaManagement.ts` — File upload/download with plan-based limits
 - `app/components/obituary/BookletObituary.tsx` — Booklet obituary (~69KB, largest component)
 - `app/components/slideshow/SlideViewer.tsx` — Slideshow viewer (~39KB)

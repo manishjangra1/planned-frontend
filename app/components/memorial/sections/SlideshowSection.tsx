@@ -168,11 +168,11 @@ const SlideshowSection = ({ slideshowData }: SlideshowSectionProps) => {
 
   const slidesWithText = useMemo(() => {
     if (!slideshowData) return [];
-    const metaData = slideshowData.slideshowMetaData || (slideshowData as any).slideShowMetaData;
+    const metaData = slideshowData.slideShowMetaData || (slideshowData as any).slideshowMetaData;
     return mapMediaWithText(slideshowData.mediaIds || [], metaData as any);
   }, [slideshowData]);
 
-  const backgroundMusic = slideshowData?.slideshowMetaData?.backgroundMusic || (slideshowData as any)?.slideShowMetaData?.backgroundMusic || [];
+  const backgroundMusic = slideshowData?.slideShowMetaData?.backgroundMusic || (slideshowData as any)?.slideshowMetaData?.backgroundMusic || [];
 
   const nextSlide = useCallback(() => {
     setDirection(1);
@@ -196,10 +196,10 @@ const SlideshowSection = ({ slideshowData }: SlideshowSectionProps) => {
       if (intervalRef.current) clearInterval(intervalRef.current);
       return;
     }
-    const duration = parseInt((slideshowData?.slideshowMetaData as any)?.duration || '3') * 1000;
+    const duration = parseInt((slideshowData?.slideShowMetaData as any)?.duration || '3') * 1000;
     intervalRef.current = setInterval(nextSlide, duration);
     return () => { if (intervalRef.current) clearInterval(intervalRef.current); };
-  }, [isPlaying, nextSlide, (slideshowData?.slideshowMetaData as any)?.duration, slidesWithText.length]);
+  }, [isPlaying, nextSlide, (slideshowData?.slideShowMetaData as any)?.duration, slidesWithText.length]);
 
   useEffect(() => {
     if (audioRef.current && backgroundMusic.length > 0) {
@@ -216,7 +216,7 @@ const SlideshowSection = ({ slideshowData }: SlideshowSectionProps) => {
   }
 
   const currentSlideData = slidesWithText[currentSlide];
-  const variant = getTransitionVariant(slideshowData.slideshowMetaData?.transition || 'zoom');
+  const variant = getTransitionVariant(slideshowData.slideShowMetaData?.transition || 'zoom');
 
   const renderMedia = (slide: MediaItem) => {
     return (
@@ -226,7 +226,7 @@ const SlideshowSection = ({ slideshowData }: SlideshowSectionProps) => {
         graphics={slide.graphics}
         slideImageUrl={slide.downloadUrl}
         slideText={slide.slideText}
-        backgroundColor={slide.backgroundColor || slideshowData.slideshowMetaData?.backgroundColor || (slideshowData as any).slideShowMetaData?.backgroundColor}
+        backgroundColor={slide.backgroundColor || slideshowData.slideShowMetaData?.backgroundColor || (slideshowData as any).slideshowMetaData?.backgroundColor}
         isPlaying={isPlaying}
       >
         {(() => {
@@ -235,8 +235,8 @@ const SlideshowSection = ({ slideshowData }: SlideshowSectionProps) => {
               return slide.slideText ? (
                 <ImageWithTextAutoSize
                   slide={slide}
-                  textBackgroundColor={slideshowData.slideshowMetaData?.textBackgroundColor}
-                  fontFamily={slideshowData.slideshowMetaData?.fontFamily}
+                  textBackgroundColor={slideshowData.slideShowMetaData?.textBackgroundColor}
+                  fontFamily={slideshowData.slideShowMetaData?.fontFamily}
                 />
               ) : (
                 <ImageOnlySlide slide={slide} />
@@ -246,7 +246,7 @@ const SlideshowSection = ({ slideshowData }: SlideshowSectionProps) => {
             case "text":
               return (
                 <div className="w-full h-full flex items-center justify-center text-white p-4" style={{ background: slide.backgroundColor || 'transparent' }}>
-                  <div className="w-[80%]" style={{ fontFamily: slideshowData.slideshowMetaData?.fontFamily }}>
+                  <div className="w-[80%]" style={{ fontFamily: slideshowData.slideShowMetaData?.fontFamily }}>
                     <h2 className="text-4xl mb-5 font-bold">{slide.title || "Text Slide"}</h2>
                     <p className="text-xl line-clamp-6">{slide.textContent}</p>
                   </div>

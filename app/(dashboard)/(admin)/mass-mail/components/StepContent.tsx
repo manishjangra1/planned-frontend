@@ -46,23 +46,37 @@ const StepContent: React.FC<StepContentProps> = ({
     }
   }
 
+  const stepDescriptions: Record<number, string> = {
+    0: "Give your campaign a memorable name",
+    1: "Choose who will receive this email",
+    2: "Compose your message content",
+    3: "Configure sender identity",
+    4: "Set delivery timing",
+    5: "Review everything before sending",
+  }
+
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6">
+    <div className="bg-white rounded-2xl border border-gray-200/80 p-6 md:p-8 mb-6" style={{ boxShadow: '0 1px 8px rgba(66, 85, 134, 0.06)' }}>
       <AnimatePresence mode="wait">
         <motion.div
           key={currentStep}
-          initial={{ opacity: 0, x: 20 }}
-          animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0, x: -20 }}
-          transition={{ duration: 0.3 }}
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -12 }}
+          transition={{ duration: 0.25, ease: [0.25, 0.1, 0.25, 1] }}
         >
-          <div className="mb-6 pb-4 border-b border-gray-200">
-            <h2 className="text-xl font-bold text-gray-800 flex items-center gap-2">
+          <div className="mb-6 pb-5 border-b border-gray-100">
+            <div className="flex items-center gap-3 mb-1.5">
               {React.createElement(steps[currentStep].icon, {
-                className: `w-5 h-5 ${steps[currentStep].color.replace("bg-", "text-")}`,
+                className: "w-5 h-5 text-[#4A90E2]",
               })}
-              {steps[currentStep].label}
-            </h2>
+              <h2 className="text-xl font-bold text-gray-800 tracking-tight" style={{ fontFamily: 'var(--font-playfair-display), Playfair Display, Georgia, serif' }}>
+                {steps[currentStep].label}
+              </h2>
+            </div>
+            <p className="text-xs text-gray-400 ml-8" style={{ letterSpacing: '0.02em' }}>
+              {stepDescriptions[currentStep]}
+            </p>
           </div>
           {renderStepContent()}
         </motion.div>

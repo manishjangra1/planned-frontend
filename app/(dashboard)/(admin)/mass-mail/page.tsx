@@ -47,13 +47,11 @@ const MassMailPage = () => {
   }
 
   const handleSubmit = async () => {
-    // Validate required fields
     if (!formData.campaignName || !formData.subject || !formData.emailBody || !formData.senderName || !formData.senderEmail) {
       alert("Please fill in all required fields")
       return
     }
 
-    // Validate recipients
     if (formData.recipientType === "selected" && formData.selectedUsers.length === 0) {
       alert("Please select at least one recipient")
       return
@@ -64,7 +62,6 @@ const MassMailPage = () => {
       return
     }
 
-    // Validate scheduled date/time if scheduled
     if (formData.sendType === "scheduled") {
       if (!formData.scheduledDate) {
         alert("Please select a scheduled date")
@@ -79,7 +76,6 @@ const MassMailPage = () => {
     try {
       setIsSubmitting(true)
 
-      // Convert attachments to base64
       const processedAttachments = await Promise.all(
         formData.attachments.map(async (attachment) => {
           return new Promise((resolve, reject) => {
@@ -100,7 +96,6 @@ const MassMailPage = () => {
         })
       )
 
-      // Prepare payload
       const payload = {
         campaignName: formData.campaignName,
         campaignDescription: formData.campaignDescription || "",
@@ -123,11 +118,7 @@ const MassMailPage = () => {
 
       if (response?.status === 201 || response?.status === 200) {
         alert("Mass mail campaign created successfully!")
-
-        // Refresh the campaign list by updating the key
         setRefreshKey(prev => prev + 1)
-
-        // Reset form
         setFormData({
           campaignName: "",
           campaignDescription: "",
@@ -171,7 +162,6 @@ const MassMailPage = () => {
     if (window.confirm("Are you sure you want to cancel? All unsaved changes will be lost.")) {
       setShowCreateForm(false)
       setCurrentStep(0)
-      // Reset form
       setFormData({
         campaignName: "",
         campaignDescription: "",
@@ -193,85 +183,81 @@ const MassMailPage = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 p-4 md:p-3">
-      <div className="">
+    <div className="min-h-screen bg-gray-50/80 p-4 md:p-6">
+      <div className="max-w-[1400px] mx-auto">
         {!showCreateForm ? (
-          // Stats and Campaign Status View
           <>
-            {/* Header with Create Button */}
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6">
+            {/* Dashboard Header */}
+            <div className="bg-white rounded-2xl border border-gray-200/80 p-6 mb-6" style={{ boxShadow: '0 1px 8px rgba(66, 85, 134, 0.06)' }}>
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-4">
                   <button
                     onClick={() => router.back()}
-                    className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                    className="p-2 rounded-lg hover:bg-gray-100 transition-colors"
                     aria-label="Back"
                   >
-                    <ArrowLeft className="w-5 h-5 text-gray-600" />
+                    <ArrowLeft className="w-5 h-5 text-gray-500" />
                   </button>
                   <div>
-                    <h1 className="text-2xl font-bold text-gray-800 mb-2">
+                    <h1 className="text-2xl font-bold bg-gradient-to-r from-[#425586] to-[#4A90E2] bg-clip-text text-transparent">
                       Mass Mail Campaigns
                     </h1>
-                    <p className="text-sm text-gray-600">
+                    <p className="text-sm text-gray-500 mt-0.5">
                       Manage and track your email campaigns
                     </p>
                   </div>
                 </div>
                 <button
                   onClick={() => setShowCreateForm(true)}
-                  className="px-6 py-3 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-lg font-medium flex items-center gap-2 hover:shadow-lg transition"
+                  className="group px-5 py-2.5 rounded-xl font-semibold flex items-center gap-2 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white text-sm transition-all duration-300 hover:scale-[1.02] hover:shadow-lg active:scale-[0.98]"
+                  style={{ boxShadow: '0 2px 12px rgba(66, 85, 134, 0.25)' }}
                 >
-                  <Plus className="w-5 h-5" />
+                  <Plus className="w-4 h-4 transition-transform duration-300 group-hover:rotate-90" />
                   Create Campaign
                 </button>
               </div>
             </div>
 
-            {/* Stats and Campaign Status */}
             <BasicInfoStep key={refreshKey} formData={formData} setFormData={setFormData} />
           </>
         ) : (
-          // Create Campaign Form View
           <>
-            {/* Header with Cancel Button */}
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6">
+            {/* Create Campaign Header */}
+            <div className="bg-white rounded-2xl border border-gray-200/80 p-6 mb-6" style={{ boxShadow: '0 1px 8px rgba(66, 85, 134, 0.06)' }}>
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-4">
                   <button
                     onClick={() => router.back()}
-                    className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                    className="p-2 rounded-lg hover:bg-gray-100 transition-colors"
                     aria-label="Back"
                   >
-                    <ArrowLeft className="w-5 h-5 text-gray-600" />
+                    <ArrowLeft className="w-5 h-5 text-gray-500" />
                   </button>
                   <div>
-                    <h1 className="text-2xl font-bold text-gray-800 mb-2">
-                      Create Mass Mail Campaign
+                    <h1 className="text-2xl font-bold bg-gradient-to-r from-[#425586] to-[#4A90E2] bg-clip-text text-transparent">
+                      Create Campaign
                     </h1>
-                    <p className="text-sm text-gray-600">
-                      Follow the steps below to create and send your email campaign
+                    <p className="text-sm text-gray-500 mt-0.5">
+                      Step {currentStep + 1} of {steps.length} &mdash; {steps[currentStep].label}
                     </p>
                   </div>
                 </div>
                 <button
                   onClick={handleCancelCreate}
-                  className="px-4 py-2 text-gray-600 hover:text-gray-800 border border-gray-300 rounded-lg font-medium flex items-center gap-2 hover:bg-gray-50 transition"
+                  className="px-4 py-2 rounded-lg font-medium flex items-center gap-2 text-gray-500 border border-gray-200 text-sm transition-all duration-200 hover:bg-gray-50 hover:text-gray-700 hover:scale-[1.02] active:scale-[0.98]"
                 >
-                  <X className="w-5 h-5" />
+                  <X className="w-4 h-4" />
                   Cancel
                 </button>
               </div>
             </div>
 
-            {/* Progress Steps */}
             <ProgressIndicator
               steps={steps}
               currentStep={currentStep}
               onStepClick={handleStepClick}
             />
 
-            {/* Step Content */}
             <StepContent
               currentStep={currentStep}
               steps={steps}
@@ -281,7 +267,6 @@ const MassMailPage = () => {
               refreshKey={refreshKey}
             />
 
-            {/* Navigation Buttons */}
             <NavigationButtons
               currentStep={currentStep}
               totalSteps={steps.length}

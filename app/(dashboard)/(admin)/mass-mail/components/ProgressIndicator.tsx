@@ -1,5 +1,5 @@
 import React from "react"
-import { CheckCircle } from "lucide-react"
+import { Check } from "lucide-react"
 import { Step } from "../types"
 
 interface ProgressIndicatorProps {
@@ -14,8 +14,8 @@ const ProgressIndicator: React.FC<ProgressIndicatorProps> = ({
   onStepClick,
 }) => {
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 mb-6">
-      <div className="flex items-center justify-between">
+    <div className="bg-white rounded-2xl border border-gray-200/80 p-6 mb-6" style={{ boxShadow: '0 1px 8px rgba(66, 85, 134, 0.06)' }}>
+      <div className="flex items-center">
         {steps.map((step, index) => {
           const Icon = step.icon
           const isActive = currentStep === index
@@ -24,45 +24,44 @@ const ProgressIndicator: React.FC<ProgressIndicatorProps> = ({
 
           return (
             <React.Fragment key={step.id}>
-              <div className="flex flex-col items-center flex-1">
+              <div className="flex flex-col items-center" style={{ flex: '0 0 auto' }}>
                 <button
                   onClick={() => isAccessible && onStepClick(index)}
                   disabled={!isAccessible}
                   className={`
-                    w-10 h-10 rounded-full flex items-center justify-center transition mb-1.5
-                    ${
-                      isActive
-                        ? `${step.color} text-white shadow-lg scale-110`
-                        : isCompleted
-                        ? "bg-green-500 text-white"
-                        : "bg-gray-200 text-gray-400"
+                    w-11 h-11 rounded-xl flex items-center justify-center transition-all duration-300
+                    ${isActive
+                      ? 'bg-gradient-to-br from-[#425586] to-[#4A90E2] text-white shadow-lg scale-110'
+                      : isCompleted
+                      ? 'bg-green-500 text-white shadow-md'
+                      : 'bg-gray-100 text-gray-400'
                     }
-                    ${isAccessible ? "cursor-pointer hover:scale-105" : "cursor-not-allowed"}
+                    ${isAccessible ? 'cursor-pointer hover:scale-105' : 'cursor-not-allowed'}
                   `}
                 >
                   {isCompleted ? (
-                    <CheckCircle className="w-5 h-5" />
+                    <Check className="w-4.5 h-4.5" strokeWidth={2.5} />
                   ) : (
-                    <Icon className="w-5 h-5" />
+                    <Icon className="w-4.5 h-4.5" />
                   )}
                 </button>
                 <span
                   className={`
-                    text-[10px] font-medium text-center
-                    ${isActive ? "text-[#425586]" : "text-gray-500"}
+                    mt-2 text-[10px] font-semibold uppercase tracking-[0.08em] text-center whitespace-nowrap
+                    ${isActive ? 'text-[#425586]' : isCompleted ? 'text-green-600' : 'text-gray-400'}
                   `}
                 >
                   {step.label}
                 </span>
               </div>
               {index < steps.length - 1 && (
-                <div className="flex-1 mx-2 mb-5">
-                  <div
-                    className={`
-                      h-0.5 rounded-full transition
-                      ${isCompleted ? "bg-green-500" : "bg-gray-200"}
-                    `}
-                  />
+                <div className="flex-1 mx-3 mb-5">
+                  <div className="relative h-[2px] rounded-full bg-gray-100 overflow-hidden">
+                    <div
+                      className="absolute inset-y-0 left-0 rounded-full transition-all duration-500 ease-out bg-green-500"
+                      style={{ width: isCompleted ? '100%' : '0%' }}
+                    />
+                  </div>
                 </div>
               )}
             </React.Fragment>

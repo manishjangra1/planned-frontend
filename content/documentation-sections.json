@@ -1,0 +1,397 @@
+{
+  "version": 1,
+  "generatedAt": "2026-02-18T04:25:14.481Z",
+  "sections": [
+    {
+      "id": "what-is-this-project",
+      "title": "1. What Is This Project?",
+      "keywords": [
+        "this",
+        "project?",
+        "what"
+      ],
+      "content": ". What Is This Project?\n\n**My Life – My Story** is a **digital legacy and memorial platform**. It lets users:\n\n- Create and manage **multimedia memorial content**: videos, audio, text, photo slideshows, and obituaries (trifold, booklet, voice, video).\n- Store **sensitive documents** in an **encrypted digital vault** (bank details, property, insurance, healthcare directives, legal/financial info).\n- Invite **trusted contacts** and **financial advisors** with configurable permissions and release triggers (date-based, event-based, or manual).\n- Publish **public memorial pages** with unique URLs/QR codes for sharing.\n- Subscribe to **plans** (Stripe) that unlock features (gallery, slideshow, timeline, obituary types, memorial page, etc.).\n\nThe system has two main parts:\n\n| Part | Tech | Purpose |\n|------|------|---------|\n| **Backend** | Node.js, Express 5, MongoDB, MinIO, Stripe, Socket.io | REST API, auth, file storage, billing, real-time notifications |\n| **Frontend** | Next.js 15 (App Router), React 19, Redux, Tailwind, MUI | Web app for legacy creators, trusted contacts, financial advisors, and admins |\n\n---"
+    },
+    {
+      "id": "why-is-it-used",
+      "title": "2. Why Is It Used?",
+      "keywords": [
+        "it",
+        "used?"
+      ],
+      "content": ". Why Is It Used?\n\n- **Legacy creators**: Preserve and share their life story (media, obituaries, timeline) and securely pass on important documents to chosen people after a defined trigger (e.g. date or “after I’m gone”).\n- **Trusted contacts**: Receive access to selected content and/or vault data when the creator decides (e.g. after death or a specific date).\n- **Financial advisors**: Get controlled access to a legacy creator’s vault to help with estate/financial matters, per invitation and permissions.\n- **Admins**: Manage users, content, plans, templates, campaigns (mass mail), reports, and compliance.\n\n---"
+    },
+    {
+      "id": "user-roles",
+      "title": "3.1 User Roles",
+      "keywords": [
+        "user",
+        "roles"
+      ],
+      "content": ".1 User Roles\n\n| Role | Who | Main use |\n|------|-----|----------|\n| **legacy_creator** | Primary account holder | Create memorial content, obituaries, timeline, gallery, slideshow; manage vault; invite trusted contacts and financial advisors; subscribe to plans. |\n| **trusted_contact** | Person invited by a legacy creator | View legacy creators’ shared content; accept/reject invitations; limited sidebar (Legacy Creators, Requests, Support, Financial Advisors, Settings). |\n| **financial_advisor** | Invited professional | Access a legacy creator’s vault (per invitation) to view financial/legal documents; manage invitations. |\n| **admin** / **sub_admin** | Platform staff | Content moderation, user/plan/template management, reports, mass mail, support tickets, compliance. |"
+    },
+    {
+      "id": "high-level-flows",
+      "title": "3.2 High-Level Flows",
+      "keywords": [
+        "high-level",
+        "flows"
+      ],
+      "content": ".2 High-Level Flows\n\n1. **Legacy creator**: Sign up → Choose plan → Add profile, gallery, timeline, slideshow, obituaries → Invite trusted contacts / financial advisors → Store documents in vault → (Optional) Publish public memorial page.\n2. **Trusted contact**: Receive invite → Register/login → Accept/decline → View shared legacy creators and their content.\n3. **Financial advisor**: Receive invite → Register/login → Accept → Access vault for the specific legacy creator (per permissions).\n4. **Public visitor**: Open public memorial URL (or scan QR) → View public memorial page (no login)."
+    },
+    {
+      "id": "access-control",
+      "title": "3.3 Access Control",
+      "keywords": [
+        "access",
+        "control"
+      ],
+      "content": ".3 Access Control\n\n- **Auth**: JWT in cookies; middleware validates token and role; some routes require an **active subscription** (e.g. gallery, slideshow, timeline, obituary).\n- **Features**: Gated by plan (e.g. `memorial_page`, `photo_slideshow`, `timeline`, `trifold_obituary`, `booklet_obituary`, `voice_obituary`, `video_obituary`). Frontend uses `usePackageFeatures()` / `canUse(feature)`; backend uses `requirePackageFeature(feature)`.\n\n---"
+    },
+    {
+      "id": "backend-overview",
+      "title": "4. Backend Overview (API)",
+      "keywords": [
+        "backend",
+        "overview",
+        "api",
+        "(api)"
+      ],
+      "content": ". Backend Overview (API)\n\n- **Base path**: `/api/v1`\n- **Pattern**: Controllers use `responseOnSuccess` / `responseOnFailure`; responses have `{ success, message, data, error }`.\n- **Auth**: `Authorization: Bearer <token>`; middleware: `protect`, `restrictToRoles`, `restrictToPermissions`, `optionalAuth`.\n- **File uploads**: Multer → MinIO/S3; limits (e.g. images 10MB, videos 500MB, audio 50MB, documents 10MB)."
+    },
+    {
+      "id": "main-api-route-groups",
+      "title": "4.1 Main API Route Groups",
+      "keywords": [
+        "main",
+        "api",
+        "route",
+        "groups"
+      ],
+      "content": ".1 Main API Route Groups\n\n| Route prefix | Purpose |\n|--------------|---------|\n| `/auth` | Login, register, password reset, token refresh, email verification, Google/Facebook login |\n| `/profile` | User profile CRUD |\n| `/content` | Legacy content CRUD, approval workflow |\n| `/file-manager` | File/folder operations |\n| `/timeline` | Life events with media |\n| `/obituaries` | Trifold and booklet obituaries |\n| `/trusted-contacts` | Trusted contact invitations and management |\n| `/invite-financial-advisor` | Financial advisor invitations and handling |\n| `/plans` | Stripe subscriptions, billing, webhook |\n| `/transactions` | Payment history |\n| `/notifications` | Notifications (Socket.io + CRUD) |\n| `/public` | Public memorial pages (no auth) |\n| `/admin` | Admin operations (users, content, plans, etc.) |\n| `/reports` | Admin analytics |\n| `/mass-mail` | Scheduled email campaigns (Agenda) |\n| `/memorial-messages` | Public condolences |\n| `/tributes` | Tributes/memorial |\n| `/templates` | Predefined templates |\n| `/custom-templates` | User-created templates |\n| `/template-graphics` | Template image library |\n| `/pages` | Static CMS (about, terms, privacy, FAQs) |\n| `/public-receipts` | PDF receipt downloads |\n| `/vault/*` | Bank details, property, insurance, healthcare, legal-financial, password, access control (encrypted) |\n| `/packages`, `/subscription` | Package/subscription APIs |\n\n---"
+    },
+    {
+      "id": "frontend-overview",
+      "title": "5. Frontend Overview",
+      "keywords": [
+        "frontend",
+        "overview"
+      ],
+      "content": ". Frontend Overview\n\n- **Framework**: Next.js 15 App Router, React 19.\n- **State**: Redux Toolkit; only `lifeReducer` (userinfo, role, userPlan) is persisted (localStorage).\n- **API**: All calls via `AppServices` (e.g. `app/services/AppServices.ts`); Axios interceptor injects JWT, 30s timeout, 401 clears session and redirects.\n- **Protection**: `middleware.ts` (JWT, plan, role); client hooks: `usePageAccess()`, `useFeatureAccess()`, `usePackageFeatures()`."
+    },
+    {
+      "id": "route-groups",
+      "title": "5.1 Route Groups (App Router)",
+      "keywords": [
+        "route",
+        "groups",
+        "app",
+        "router",
+        "(app",
+        "router)"
+      ],
+      "content": ".1 Route Groups (App Router)\n\n| Route group | Purpose |\n|-------------|---------|\n| `(auth)` | Login, signup, password reset |\n| `(dashboard)` | Protected app: dashboard, profile, gallery, vault, slideshow, timeline, obituary, trusted contacts, financial advisors, plans, transactions, support, etc. |\n| `(dashboard)/(admin)` | Admin: content-manage, users, plans, feature-management, reports, mass-mail, manage-templates, compliance-dashboard, manage-subadmins, etc. |\n| `(dashboard)/(trustee)` | Trustee: legacy-creators list, request (invitations) |\n| `(previews)` | Private and public memorial previews (my-preview, trustee-preview, admin-preview, public profiles/obituary) |\n| `(public-pages)` | Marketing: about-us, pricing, how-it-works, faqs, contact-us, terms-and-conditions, privacy-policy |\n| `payment` | success / cancel (Stripe) |\n| `memorial/[id]` | Public memorial page by ID |\n\n---"
+    },
+    {
+      "id": "user-side-components",
+      "title": "6. User-Side Components (Frontend)",
+      "keywords": [
+        "user-side",
+        "components",
+        "frontend",
+        "(frontend)"
+      ],
+      "content": ". User-Side Components (Frontend)\n\nBelow are **user-facing components** grouped by feature. Paths are under `my-life-my-story/my-life-my-story/app/`."
+    },
+    {
+      "id": "layout-navigation",
+      "title": "6.1 Layout & Navigation",
+      "keywords": [
+        "layout",
+        "navigation"
+      ],
+      "content": ".1 Layout & Navigation\n\n| Component | Path | Use |\n|-----------|------|-----|\n| **Sidebar** | `components/sidebar/Sidebar.tsx` | Main app navigation (role-based items). |\n| **SidebarHeader** | `components/sidebar/SidebarHeader.tsx` | Logo / branding in sidebar. |\n| **SidebarItems** | `components/sidebar/SidebarItems.tsx` | Renders sidebar menu items. |\n| **SidebarNavigation** | `components/sidebar/SidebarNavigation.tsx` | Navigation links and sub-items. |\n| **Dashboard layout** | `(dashboard)/layout.tsx` | Wraps dashboard with sidebar, top bar, notification bell, preview link. |\n\nSidebar content is driven by **`app/config/sidebar.config.ts`**: `legacyCreatorItems`, `adminItems`, `trustedContactItems`, and `clientRouteRoles` for role-based visibility.\n\n---"
+    },
+    {
+      "id": "auth-onboarding",
+      "title": "6.2 Auth & Onboarding",
+      "keywords": [
+        "auth",
+        "onboarding"
+      ],
+      "content": ".2 Auth & Onboarding\n\n| Component | Path | Use |\n|-----------|------|-----|\n| Login page | `(auth)/(loginsingup)/login/page.tsx` | Email/password and social login. |\n| Signup page | `(auth)/(loginsingup)/signup/page.tsx` | Registration. |\n| **LogoutDialog** | `components/popups/LogoutDialog.tsx` | Confirm logout. |\n\n---"
+    },
+    {
+      "id": "dashboard",
+      "title": "6.3 Dashboard (Legacy Creator)",
+      "keywords": [
+        "dashboard",
+        "legacy",
+        "creator",
+        "(legacy",
+        "creator)"
+      ],
+      "content": ".3 Dashboard (Legacy Creator)\n\n| Component | Path | Use |\n|-----------|------|-----|\n| Dashboard page | `(dashboard)/dashboard/page.tsx` | Stats, recent activity, quick actions (gallery, trusted contacts, obituary, timeline, vault). |\n\n---"
+    },
+    {
+      "id": "profile",
+      "title": "6.4 Profile",
+      "keywords": [
+        "profile",
+        "component",
+        "path"
+      ],
+      "content": ".4 Profile\n\n| Component | Path | Use |\n|-----------|------|-----|\n| Profile settings page | `(dashboard)/profile-settings/page.tsx` | Edit profile. |\n| **ProfilePictureSection** | `components/profile/ProfilePictureSection.tsx` | Profile photo upload/display. |\n| **ProfileFormFields** | `components/profile/ProfileFormFields.tsx` | Profile form fields. |\n| **BannerImageSection** | `components/profile/BannerImageSection.tsx` | Banner image for profile. |\n| **GalleryDialog** (profile) | `components/profile/GalleryDialog.tsx` | Pick images from gallery for profile. |\n\n---"
+    },
+    {
+      "id": "gallery",
+      "title": "6.5 Gallery",
+      "keywords": [
+        "gallery",
+        "component",
+        "path"
+      ],
+      "content": ".5 Gallery\n\n| Component | Path | Use |\n|-----------|------|-----|\n| Gallery page | `(dashboard)/gallery/page.tsx` | Media library (images, video, audio, text). |\n| **MediaGallery** | `components/gallery/MediaGallery.tsx` | Main gallery view and grid. |\n| **ImageCard** | `components/gallery/ImageCard.tsx` | Single image card. |\n| **VideoCard** | `components/gallery/VideoCard.tsx` | Video card. |\n| **AudioCard** | `components/gallery/AudioCard.tsx` | Audio card. |\n| **TextCard** | `components/gallery/TextCard.tsx` | Text content card. |\n| **SearchAndFilter** | `components/gallery/SearchAndFilter.tsx` | Search and filters. |\n| **Pagination** | `components/gallery/Pagination.tsx` | Pagination. |\n| **AudioPreviewPlayer** | `components/gallery/AudioPreviewPlayer.tsx` | In-gallery audio preview. |\n\n---"
+    },
+    {
+      "id": "slideshow",
+      "title": "6.6 Slideshow",
+      "keywords": [
+        "slideshow"
+      ],
+      "content": ".6 Slideshow\n\n| Component | Path | Use |\n|-----------|------|-----|\n| Slideshow page | `(dashboard)/slideshow/page.tsx` | List and manage slideshows. |\n| **SlideViewer** | `components/slideshow/SlideViewer.tsx` | View/edit slideshow (large component). |\n| **CreateSlideshowModal** | `components/slideshow/CreateSlideshowModal.tsx` | Create new slideshow. |\n| **EditSlideShowModal** | `components/slideshow/EditSlideShowModal.tsx` | Edit slideshow metadata. |\n| **PreviewSlideshowModal** | `components/slideshow/PreviewSlideshowModal.tsx` | Preview slideshow. |\n| **GalleryDialog** (slideshow) | `components/slideshow/GalleryDialog.tsx` | Pick media for slides. |\n| **SlideCanvas** | `components/slideshow/canvas/SlideCanvas.tsx` | Canvas for slide layout. |\n| **CanvasElement** | `components/slideshow/canvas/CanvasElement.tsx` | Generic canvas element. |\n| **CanvasTextElement** | `components/slideshow/canvas/CanvasTextElement.tsx` | Text on slide. |\n| **DraggableGraphic** | `components/slideshow/canvas/DraggableGraphic.tsx` | Draggable graphic. |\n| **SlideTemplatePicker** | `components/slideshow/templates/SlideTemplatePicker.tsx` | Choose slide template. |\n| **TemplatePreviewThumbnail** | `components/slideshow/templates/TemplatePreviewThumbnail.tsx` | Template thumb. |\n| **AudioPlayer** | `components/slideshow/AudioPlayer.tsx` | Audio in slideshow. |\n| **MediaRenderer** | `components/slideshow/MediaRenderer.tsx` | Renders media in slide. |\n| **CustomTabs** | `components/slideshow/CustomTabs.tsx` | Tabs in slideshow UI. |\n| **DeleteConfirmationDialog** | `components/slideshow/DeleteConfirmationDialog.tsx` | Confirm delete. |\n\n---"
+    },
+    {
+      "id": "timeline",
+      "title": "6.7 Timeline",
+      "keywords": [
+        "timeline"
+      ],
+      "content": ".7 Timeline\n\n| Component | Path | Use |\n|-----------|------|-----|\n| Timeline page | `(dashboard)/timeline/page.tsx` | Life events with media. |\n\n---"
+    },
+    {
+      "id": "obituary",
+      "title": "6.8 Obituary (Trifold, Booklet, Voice, Video)",
+      "keywords": [
+        "obituary",
+        "trifold",
+        "booklet",
+        "voice",
+        "video",
+        "(trifold,",
+        "booklet,",
+        "voice,",
+        "video)"
+      ],
+      "content": ".8 Obituary (Trifold, Booklet, Voice, Video)\n\n| Component | Path | Use |\n|-----------|------|-----|\n| Trifold list | `(dashboard)/obituary/trifold/page.tsx` | List trifold obituaries. |\n| Trifold edit | `(dashboard)/obituary/trifold/edit/page.tsx` | Edit trifold. |\n| Select template | `(dashboard)/obituary/trifold/select-template/page.tsx` | Choose trifold template. |\n| Booklet page | `(dashboard)/obituary/booklet/page.tsx` | Booklet obituaries. |\n| Voice obituary page | `(dashboard)/obituary/voice/page.tsx` | Voice obituary. |\n| Video obituary page | `(dashboard)/obituary/video/page.tsx` | Video obituary. |\n| **TrifoldObituary** | `components/obituary/TrifoldObituary.tsx` | Trifold obituary UI. |\n| **BookletObituary** | `components/obituary/BookletObituary.tsx` | Booklet editor (large). |\n| **BookletView** | `components/obituary/BookletView.tsx` | Read-only booklet view. |\n| **VoiceObituary** | `components/obituary/VoiceObituary.tsx` | Record/manage voice obituary. |\n| **VideoObituary** | `components/obituary/VideoObituary.tsx` | Video obituary. |\n| **VideoTimelineEditor** | `components/obituary/VideoTimelineEditor.tsx` | Timeline for video. |\n| **VideoEditorInterface** | `components/obituary/VideoEditorInterface.tsx` | Video editing UI. |\n| **ObituaryEditorShell** | `components/obituary/editor/ObituaryEditorShell.tsx` | Wrapper for obituary editor. |\n| **EditorHeaderBar** | `components/obituary/editor/EditorHeaderBar.tsx` | Editor header. |\n| **UnifiedToolbar** | `components/obituary/editor/UnifiedToolbar.tsx` | Editor toolbar. |\n| **SaveIndicator** | `components/obituary/editor/SaveIndicator.tsx` | Save status. |\n| **TrifoldTemplateRenderer** | `components/obituary/templates/TrifoldTemplateRenderer.tsx` | Renders trifold template. |\n| **EditableTrifoldTemplate** | `components/obituary/templates/EditableTrifoldTemplate.tsx` | Editable trifold. |\n| **EditableCustomTemplate** | `components/obituary/templates/EditableCustomTemplate.tsx` | Custom template edit. |\n| **CustomTemplateRenderer** | `components/obituary/templates/CustomTemplateRenderer.tsx` | Renders custom template. |\n| **FloatingToolbar** | `components/obituary/templates/FloatingToolbar.tsx` | Floating edit toolbar (trifold). |\n| **EditableField** | `components/obituary/templates/EditableField.tsx` | Single editable field. |\n| **EditableImage** | `components/obituary/templates/EditableImage.tsx` | Editable image. |\n| **DraggableField** | `components/obituary/templates/DraggableField.tsx` | Draggable field. |\n| **FormattingToolbar** | `components/obituary/templates/FormattingToolbar.tsx` | Text formatting (e.g. TipTap). |\n| **EditableBookletTemplate** | `components/obituary/templates/booklet/EditableBookletTemplate.tsx` | Editable booklet. |\n| **PageManager** | `components/obituary/templates/booklet/PageManager.tsx` | Booklet pages. |\n| **BookletFloatingToolbar** | `components/obituary/templates/booklet/BookletFloatingToolbar.tsx` | Booklet toolbar. |\n| **GraphicsLibrary** | `components/obituary/templates/booklet/GraphicsLibrary.tsx` | Graphics for booklet. |\n| **EditToolsSidebar** | `components/obituary/templates/EditToolsSidebar.tsx` | Edit tools sidebar. |\n| **SimpleImageSelector** | `components/obituary/SimpleImageSelector.tsx` | Simple image picker. |\n| **AllMediaDialog** | `components/obituary/AllMediaDialog.tsx` | Pick any media. |\n| **TrifoldWelcomeGuide** | `components/obituary/TrifoldWelcomeGuide.tsx` | Onboarding for trifold. |\n| **TrifoldTips** | `components/obituary/TrifoldTips.tsx` | Tips. |\n| **TrifoldHelpPanel** | `components/obituary/TrifoldHelpPanel.tsx` | Help panel. |\n| **TrifoldChecklist** | `components/obituary/TrifoldChecklist.tsx` | Checklist. |\n| **TrifoldPanelLabels** | `components/obituary/TrifoldPanelLabels.tsx` | Panel labels. |\n| **BookletWelcomeGuide** | `components/obituary/BookletWelcomeGuide.tsx` | Booklet onboarding. |\n| **BookletTips** | `components/obituary/BookletTips.tsx` | Booklet tips. |\n| **BookletHelpPanel** | `components/obituary/BookletHelpPanel.tsx` | Booklet help. |\n| **TributeSection** | `components/obituary/TributeSection.tsx` | Tribute block. |\n\n**Trifold layout variants** (under `components/obituary/templates/layouts/`): ClassicLayout, EditableClassicLayout, ModernLayout, ElegantLayout, TraditionalLayout, ReligiousLayout, RedLayout, PinkLayout, MinimalistLayout, LightGoldLayout, PatternLayout, FloralLayout, PhotoCentricLayout.\n\n---"
+    },
+    {
+      "id": "vault",
+      "title": "6.9 Vault (Encrypted Storage)",
+      "keywords": [
+        "vault",
+        "encrypted",
+        "storage",
+        "(encrypted",
+        "storage)"
+      ],
+      "content": ".9 Vault (Encrypted Storage)\n\n| Component | Path | Use |\n|-----------|------|-----|\n| Vault page | `(dashboard)/vault/page.tsx` | Vault home and section list. |\n| Access control | `(dashboard)/vault/access-control/page.tsx` | Who can access vault. |\n| View bank | `(dashboard)/vault/view/bank/[id]/page.tsx` | View bank detail. |\n| View insurance | `(dashboard)/vault/view/insurance/[id]/page.tsx` | View insurance. |\n| View healthcare | `(dashboard)/vault/view/healthcare/[id]/page.tsx` | View healthcare directive. |\n| View legal | `(dashboard)/vault/view/legal/[id]/page.tsx` | View legal/financial. |\n| View property | `(dashboard)/vault/view/property/[id]/page.tsx` | View property document. |\n| **VaultHeader** | `components/vault/VaultHeader.tsx` | Vault header. |\n| **VaultSection** | `components/vault/sections/VaultSection.tsx` | One vault section (e.g. bank, insurance). |\n| **SectionContent** | `components/vault/sections/SectionContent.tsx` | Section content. |\n| **BankDetailsSection** | `components/vault/sections/BankDetailsSection.tsx` | Bank details list/cards. |\n| **BankDetailsModal** | `components/vault/modals/BankDetailsModal.tsx` | Add/edit bank. |\n| **InsurancePolicyModal** | `components/vault/modals/InsurancePolicyModal.tsx` | Add/edit insurance. |\n| **HealthcareDirectiveModal** | `components/vault/modals/HealthcareDirectiveModal.tsx` | Add/edit healthcare. |\n| **LegalFinancialInfoModal** | `components/vault/modals/LegalFinancialInfoModal.tsx` | Add/edit legal/financial. |\n| **PropertyDocumentModal** | `components/vault/modals/PropertyDocumentModal.tsx` | Add/edit property. |\n| **UnlockDialog** | `components/vault/dialogs/UnlockDialog.tsx` | Unlock vault with password. |\n| **SetPasswordDialog** | `components/vault/dialogs/SetPasswordDialog.tsx` | Set vault password. |\n| **ResetVaultPasswordDialog** | `components/vault/dialogs/ResetVaultPasswordDialog.tsx` | Reset vault password. |\n| **VaultStats** | `components/vault/VaultStats.tsx` | Summary counts. |\n| **VaultSearch** | `components/vault/VaultSearch.tsx` | Search in vault. |\n| **VaultErrorBoundary** | `components/vault/VaultErrorBoundary.tsx` | Error boundary. |\n| **VaultDeleteConfirmationDialog** | `components/vault/VaultDeleteConfirmationDialog.tsx` | Confirm delete. |\n| **SkeletonLoader** | `components/vault/SkeletonLoader.tsx` | Loading skeleton. |\n\n---"
+    },
+    {
+      "id": "trusted-contacts-financial-advisors",
+      "title": "6.10 Trusted Contacts & Financial Advisors",
+      "keywords": [
+        "trusted",
+        "contacts",
+        "financial",
+        "advisors"
+      ],
+      "content": ".10 Trusted Contacts & Financial Advisors\n\n| Component | Path | Use |\n|-----------|------|-----|\n| Trusted contacts page | `(dashboard)/trusted-contacts/page.tsx` | Invite and manage trusted contacts. |\n| Invite financial advisor | `(dashboard)/invite-financial-advisor/page.tsx` | Invite financial advisor. |\n| Financial advisors list | `(dashboard)/financial-advisors/page.tsx` | List advisors. |\n| Financial advisor requests | `(dashboard)/financial-advisor-requests/page.tsx` | Incoming/outgoing invitations. |\n| Advisor vault access | `(dashboard)/financial-advisor-requests/vault/[legacyCreatorId]/page.tsx` | Advisor view of creator’s vault. |\n| Trustee request page | `(dashboard)/(trustee)/request/page.tsx` | Trustee: accept/decline invites. |\n| Legacy creators (trustee) | `(dashboard)/(trustee)/legacy-creators/page.tsx` | List legacy creators. |\n| Legacy creator detail (trustee) | `(dashboard)/(trustee)/legacy-creators/[id]/page.tsx` | One creator’s content. |\n| **LeagcyListing** | `components/trusted/LeagcyListing.tsx` | List legacy creators (trustee). |\n| **TrustedContactGuidance** | `components/trusted/TrustedContactGuidance.tsx` | Guidance for trusted contacts. |\n| **FinancialAdvisorGuidance** | `components/trusted/FinancialAdvisorGuidance.tsx` | Guidance for financial advisors. |\n| **DeathNotification** | `components/trustedContacts/DeathNotification.tsx` | Death notification flow. |\n\n---"
+    },
+    {
+      "id": "plans-payments",
+      "title": "6.11 Plans & Payments",
+      "keywords": [
+        "plans",
+        "payments"
+      ],
+      "content": ".11 Plans & Payments\n\n| Component | Path | Use |\n|-----------|------|-----|\n| Plans page | `(dashboard)/plans/page.tsx` | View/change subscription. |\n| User transactions | `(dashboard)/user-transactions/page.tsx` | Payment history. |\n| Payment success | `app/payment/success/page.tsx` | Post-Stripe success. |\n| Payment cancel | `app/payment/cancel/page.tsx` | Post-Stripe cancel. |\n| **FeatureGate** | `components/packages/FeatureGate.tsx` | Hides/blocks UI when feature not in plan. |\n| **CurrentPlanBadge** | `components/shared/CurrentPlanBadge.tsx` | Shows current plan. |\n\n---"
+    },
+    {
+      "id": "memorial",
+      "title": "6.12 Memorial (Public & Preview)",
+      "keywords": [
+        "memorial",
+        "public",
+        "preview",
+        "(public",
+        "preview)"
+      ],
+      "content": ".12 Memorial (Public & Preview)\n\n| Component | Path | Use |\n|-----------|------|-----|\n| My preview | `(previews)/(private)/my-preview/page.tsx` | Legacy creator’s own preview. |\n| Trustee preview | `(previews)/(private)/trustee-preview/[id]/page.tsx` | Trustee preview of a creator. |\n| Admin preview | `(previews)/(private)/admin-preview/[id]/page.tsx` | Admin preview. |\n| Public profile | `(previews)/public/profiles/[id]/page.tsx` | Public memorial profile. |\n| Public obituary list | `(previews)/public/obituary/page.tsx` | Public obituary listing. |\n| Public obituary detail | `(previews)/public/obituary/[id]/page.tsx` | Public obituary page. |\n| Memorial by ID | `memorial/[id]/page.tsx` | Public memorial page. |\n| **MemorialView** | `components/memorial/MemorialView.tsx` | Main memorial view. |\n| **MemorialHero** | `components/memorial/MemorialHero.tsx` | Hero section. |\n| **PreviewBar** | `components/memorial/PreviewBar.tsx` | Bar for private preview. |\n| **PublicBar** | `components/memorial/PublicBar.tsx` | Bar for public view. |\n| **ObituarySection** | `components/memorial/sections/ObituarySection.tsx` | Obituary section. |\n| **TimelineSection** | `components/memorial/sections/TimelineSection.tsx` | Timeline section. |\n| **ImagesSection** | `components/memorial/sections/ImagesSection.tsx` | Images section. |\n| **AudioSection** | `components/memorial/sections/AudioSection.tsx` | Audio section. |\n| **VideosSection** | `components/memorial/sections/VideosSection.tsx` | Videos section. |\n| **SlideshowSection** | `components/memorial/sections/SlideshowSection.tsx` | Slideshow section. |\n| **TributesSection** | `components/memorial/sections/TributesSection.tsx` | Tributes section. |\n| **ObituaryCard** | `components/memorial/ui/ObituaryCard.tsx` | Obituary card. |\n| **PostCard** | `components/memorial/ui/PostCard.tsx` | Post/card. |\n| **AudioCard** | `components/memorial/ui/AudioCard.tsx` | Audio card. |\n| **VideoPlayer** | `components/memorial/ui/VideoPlayer.tsx` | Video player. |\n| **TimelineSlideshow** | `components/memorial/ui/TimelineSlideshow.tsx` | Timeline slideshow. |\n| **MediaPopup** | `components/memorial/ui/MediaPopup.tsx` | Media popup. |\n| **TabButton** | `components/memorial/ui/TabButton.tsx` | Tab button. |\n| **DateInfo** | `components/memorial/ui/DateInfo.tsx` | Date display. |\n| **EnhancedBooklet** (preview) | `(previews)/(private)/my-preview/obituary/EnhancedBooklet.tsx` | Booklet in preview. |\n| **SlideShowPreview** | `(previews)/(private)/my-preview/SlideShowPreview.tsx` | Slideshow in preview. |\n\n---"
+    },
+    {
+      "id": "shared-reusable-ui",
+      "title": "6.13 Shared / Reusable UI",
+      "keywords": [
+        "shared",
+        "reusable",
+        "ui"
+      ],
+      "content": ".13 Shared / Reusable UI\n\n| Component | Path | Use |\n|-----------|------|-----|\n| **Button** | `components/ui/Button.tsx` | Primary button. |\n| **InputWithLabel** | `components/ui/InputWithLabel.tsx` | Labeled input. |\n| **NotificationBell** | `components/shared/NotificationBell.tsx` | Notifications in header. |\n| **ProfilePublicationCard** | `components/shared/ProfilePublicationCard.tsx` | Profile publish card. |\n| **CreatorProfileCard** | `components/shared/CreatorProfileCard.tsx` | Creator card. |\n| **LazyQRCode** | `components/shared/LazyQRCode.tsx` | Lazy-loaded QR code. |\n| **LazyImg** | `components/shared/LazyImg.tsx` | Lazy image. |\n| **VideoRecorderEnhanced** | `components/shared/VideoRecorderEnhanced.tsx` | Video recording. |\n| **CameraPhoto** | `components/shared/CameraPhoto.tsx` | Camera capture (photo). |\n| **CameraVideo** | `components/shared/CameraVideo.tsx` | Camera capture (video). |\n| **TopbarPortal** | `components/shared/TopbarPortal.tsx` | Portal for top bar. |\n| **SelectContentDialogEnhanced** | `components/popups/SelectContentDialogEnhanced.tsx` | Select content (e.g. for release). |\n| **MediaCaptureDialog** | `components/popups/MediaCaptureDialog.tsx` | Record/capture media. |\n| **SupportTicketDialog** | `components/popups/SupportTicketDialog.tsx` | Create support ticket. |\n| **MediaPicker** | `components/media/MediaPicker.tsx` | Pick media from library. |\n| **ServiceWorkerRegister** | `components/ServiceWorkerRegister.tsx` | PWA service worker registration. |\n\n---"
+    },
+    {
+      "id": "public-marketing-static-pages",
+      "title": "6.14 Public Marketing & Static Pages",
+      "keywords": [
+        "public",
+        "marketing",
+        "static",
+        "pages"
+      ],
+      "content": ".14 Public Marketing & Static Pages\n\n| Component | Path | Use |\n|-----------|------|-----|\n| **Home** | `components/home/Home.tsx` | Landing page. |\n| **header** | `components/frontend/header.tsx` | Site header. |\n| **footer** | `components/frontend/footer.tsx` | Site footer. |\n| **HeroBanner** | `components/frontend/common-components/HeroBanner.tsx` | Hero. |\n| **HeroSectionModern** | `components/frontend/common-components/HeroSectionModern.tsx` | Modern hero. |\n| **AboutSectionEnhanced** | `components/frontend/common-components/AboutSectionEnhanced.tsx` | About. |\n| **WhyChooseUsEnhanced** | `components/frontend/common-components/WhyChooseUsEnhanced.tsx` | Why choose us. |\n| **ServicesEnhanced** | `components/frontend/common-components/ServicesEnhanced.tsx` | Services. |\n| **HowItsWorkEnhanced** | `components/frontend/common-components/HowItsWorkEnhanced.tsx` | How it works. |\n| **HowItsWorkAccordian** | `components/frontend/common-components/HowItsWorkAccordian.tsx` | Accordion. |\n| **LeagacyPlansEnhanced** | `components/frontend/common-components/LeagacyPlansEnhanced.tsx` | Plans. |\n| **MyLifeMyStorySectionEnhanced** | `components/frontend/common-components/MyLifeMyStorySectionEnhanced.tsx` | Story section. |\n| **TimelineSectionEnhanced** | `components/frontend/common-components/TimelineSectionEnhanced.tsx` | Timeline. |\n| **ClientStories** / **ClientStoriesEnhanced** | `components/frontend/common-components/` | Testimonials. |\n| **FAQsEnhanced** | `components/frontend/common-components/FAQsEnhanced.tsx` | FAQs. |\n| **ContactUsEnhanced** | `components/frontend/common-components/ContactUsEnhanced.tsx` | Contact. |\n| **CommunityEnhanced** | `components/frontend/common-components/CommunityEnhanced.tsx` | Community. |\n| **Footer** / **FooterEnhanced** | `components/frontend/common-components/` | Footer variants. |\n| **ScrollToTop** | `components/frontend/ScrollToTop.tsx` | Scroll to top. |\n\nStatic routes: about-us, pricing, how-it-works, faqs, contact-us, terms-and-conditions, privacy-policy (under `(public-pages)/`).\n\n---"
+    },
+    {
+      "id": "admin",
+      "title": "6.15 Admin",
+      "keywords": [
+        "admin",
+        "component",
+        "path"
+      ],
+      "content": ".15 Admin\n\n| Component | Path | Use |\n|-----------|------|-----|\n| Content manage | `(dashboard)/(admin)/content-manage/page.tsx` | Moderate content. |\n| Users | `(dashboard)/(admin)/users/page.tsx` | Manage users. |\n| Trustees | `(dashboard)/(admin)/trustees/page.tsx` | Trustees. |\n| Manage plan | `(dashboard)/(admin)/manage-plan/page.tsx` | Plans. |\n| Feature management | `(dashboard)/(admin)/feature-management/page.tsx` | Feature flags. |\n| Reports | `(dashboard)/(admin)/reports/page.tsx` | Reports. |\n| Mass mail | `(dashboard)/(admin)/mass-mail/page.tsx` | Email campaigns. |\n| Manage templates | `(dashboard)/(admin)/manage-templates/page.tsx` | Templates. |\n| Compliance dashboard | `(dashboard)/(admin)/compliance-dashboard/page.tsx` | Compliance. |\n| Manage subadmins | `(dashboard)/(admin)/manage-subadmins/page.tsx` | Sub-admins. |\n| **ProfileListing** | `components/admin/ProfileListing.tsx` | List profiles. |\n| **HomeContent** | `components/content-manage/HomeContent.tsx` | Edit home CMS. |\n| **FaqContent** | `components/content-manage/FaqContent.tsx` | Edit FAQ CMS. |\n| **EnhancedFormComponents** | `components/content-manage/EnhancedFormComponents.tsx` | Form components. |\n| **AdminMediaDialog** | `components/content-manage/AdminMediaDialog.tsx` | Admin media picker. |\n| **TemplateBuilder** | `components/admin/TemplateBuilder/TemplateBuilder.tsx` | Template builder. |\n| **TemplateBuilderContext** | `components/admin/TemplateBuilder/TemplateBuilderContext.tsx` | Context for builder. |\n| Panels (Canvas, Elements, Color, Font, etc.) | `components/admin/TemplateBuilder/panels/` | Builder panels. |\n\n---"
+    },
+    {
+      "id": "settings-support",
+      "title": "6.16 Settings & Support",
+      "keywords": [
+        "settings",
+        "support"
+      ],
+      "content": ".16 Settings & Support\n\n| Component | Path | Use |\n|-----------|------|-----|\n| Update password | `(dashboard)/update-password/page.tsx` | Change password. |\n| Support tickets | `(dashboard)/support-tickets/page.tsx` | View/create tickets. |\n\n---"
+    },
+    {
+      "id": "quick-reference-sidebar-vs-role",
+      "title": "7. Quick Reference: Sidebar vs Role",
+      "keywords": [
+        "quick",
+        "reference:",
+        "sidebar",
+        "vs",
+        "role"
+      ],
+      "content": ". Quick Reference: Sidebar vs Role\n\n- **Legacy creator**: Dashboard, Profile, Gallery, Vault, SlideShow, Timeline, Plans, Transactions, Support, Obituary (Trifold, Booklet, Voice, Video), Financial Advisors, Trusted Contacts, Settings (Update Password).\n- **Trusted contact**: Legacy Creators, Requests, Support, Financial Advisors, Settings.\n- **Admin**: Content Management, Compliance, Manage Templates, Gallery, All Legacy Creators, Manage Plans, Feature Management, All Transactions, Reports, Campaigns, Support, Settings (Password, Manage Sub-Admins).\n\n---"
+    },
+    {
+      "id": "how-things-work",
+      "title": "8. How Things Work (Architecture & Flows)",
+      "keywords": [
+        "things",
+        "work",
+        "architecture",
+        "flows",
+        "(architecture",
+        "flows)"
+      ],
+      "content": ". How Things Work (Architecture & Flows)\n\nThis section describes **how** the system works end-to-end: request flow, authentication, file handling, real-time notifications, and data flow between frontend and backend."
+    },
+    {
+      "id": "request-flow",
+      "title": "8.1 Request Flow (Frontend → Backend)",
+      "keywords": [
+        "request",
+        "flow",
+        "frontend",
+        "backend",
+        "(frontend",
+        "backend)"
+      ],
+      "content": ".1 Request Flow (Frontend → Backend)\n\n1. **User action** in the UI (e.g. click “Save”, open gallery) triggers a call to `AppServices` (e.g. `AppServices.getGallery()`, `AppServices.updateProfile()`).\n2. **AppServices** uses a shared Axios instance (`app/services/interceptor.ts`) with:\n   - `baseURL`: `NEXT_PUBLIC_API_URL` or `${NEXT_PUBLIC_BASE_URL}/api/v1`\n   - **Request interceptor**: reads JWT from cookie `token` and sets `Authorization: Bearer <token>`\n   - **Timeout**: 30 seconds\n   - **Upload progress**: tracked for `FormData` requests\n3. **Response interceptor**: On **401**, clears cookies (`token`, `role`, `expiryTime`), clears `localStorage` and `persist:root`, then redirects to `/login` (only if the request was not a login attempt or public endpoint).\n4. **Backend** receives the request at `/api/v1/<route>` (e.g. `/api/v1/profile`, `/api/v1/file-manager/...`).\n5. **Route-specific middleware** runs in order: e.g. `protect` (JWT check) → `restrictToRoles(...)` or `restrictToPermissions(...)` → optional `requirePackageFeature(...)` or `requireActiveSubscription`.\n6. **Controller** runs business logic, uses Mongoose models, calls helpers (e.g. MinIO, Stripe, notification service).\n7. **Controller** responds with `responseOnSuccess(res, statusCode, message, data)` or `responseOnFailure(res, statusCode, message, error)`.\n8. **Response shape** is always `{ success, message, data, error }`. Frontend reads `data` and often updates Redux (e.g. `setUserInfo`) or local state."
+    },
+    {
+      "id": "backend-startup-sequence",
+      "title": "8.2 Backend Startup Sequence",
+      "keywords": [
+        "backend",
+        "startup",
+        "sequence"
+      ],
+      "content": ".2 Backend Startup Sequence\n\nWhen the backend starts (`node server.js` or `npm run dev`):\n\n1. **Dotenv** loads `.env`.\n2. **Express app** is created; middleware is applied in order:\n   - Static files (`/storage`, `/static`)\n   - Helmet (security, CSP)\n   - CORS (origin: `FRONTEND_URL`, credentials: true)\n   - **Stripe webhook** route uses `express.raw()` for signature verification (must be before `express.json()`).\n   - `express.json({ limit: '500mb' })`, `express.urlencoded()`, `cookieParser()`\n   - Morgan (logging), session\n3. **Routes** are mounted: `/health`, `/api/vault`, `/api/v1/temp`, `/api/v1` (main router).\n4. **Global error handler** catches errors and returns `responseOnFailure`.\n5. **startServer()** runs:\n   - **Vault** login (optional in dev, required in prod); then get MongoDB URI from Vault or env.\n   - **MongoDB** connect (`src/config/db.js`).\n   - **MinIO** bucket ensured (`ensureBucketExists()`).\n   - **HTTP server** created from Express app; **Socket.io** attached with same CORS as frontend.\n   - **Notification service** gets the Socket.io instance (`notificationService.setIo(io)`).\n   - On **connection**, client can emit `join` with `userId`; server joins the socket to room `user_${userId}` for targeted notifications.\n   - Server listens on `PORT`.\n\nAgenda (background jobs) is wired in `agendaSetup.js` and initializes after MongoDB connects (e.g. send invitation emails, mass mail, vault-status-monitor)."
+    },
+    {
+      "id": "authentication-flow",
+      "title": "8.3 Authentication Flow",
+      "keywords": [
+        "authentication",
+        "flow"
+      ],
+      "content": ".3 Authentication Flow\n\n- **Login**: User submits email/phone + password. Backend (`authController.login`) finds user, checks password with bcrypt, loads role and permissions, generates access + refresh JWT, optionally creates audit log. Response includes user + token. Frontend stores token in a cookie and user/role in Redux (persisted via `lifeReducer`).\n- **Token**: Access token is in JWT payload (e.g. `id`, `email`, `role`, `permissions`). It is sent as `Authorization: Bearer <token>` on every API request.\n- **Protected routes**: Backend uses `protect` middleware: reads Bearer token, checks **BlockedToken** (logout blacklist), verifies JWT, loads **User** with role and permissions, sets `req.user`. Then `restrictToRoles('legacy_creator', ...)` or `restrictToPermissions('create_video', ...)` can run. Admin bypasses permission checks; sub_admin uses only direct user permissions.\n- **Frontend route protection**: `middleware.ts` (Next.js) runs on each request: reads token from cookie, validates JWT (and optionally refreshes before expiry). For protected paths it checks role (legacy_creator / trusted_contact / admin) and, for plan-required routes, calls backend `/auth/me` and `/subscription` (with caching) to ensure user has an active plan; otherwise redirects to `/plans` or login.\n- **Logout**: Backend can blacklist the token (BlockedToken). Frontend on 401 clears cookies and storage and redirects to login."
+    },
+    {
+      "id": "file-upload-flow",
+      "title": "8.4 File Upload Flow",
+      "keywords": [
+        "file",
+        "upload",
+        "flow"
+      ],
+      "content": ".4 File Upload Flow\n\n- **Frontend**: User selects or records media; component builds `FormData` and calls something like `AppServices.uploadMedia(file)` or gallery/obituary-specific upload APIs. Optional progress is available via Axios.\n- **Backend**: Route uses `upload.single('file')` (or `.array()`) from `multerService.js`. Multer uses **memory storage** (no disk write). File type and size are validated (images 10MB, video 500MB, audio 50MB, documents 10MB, etc.). After multer, `multerErrorHandler` runs.\n- **Storage**: Controller uses **MinIO** (S3-compatible) via `minioService.js`: uploads buffer to the configured bucket, gets key/URL. Presigned URLs (e.g. 7-day expiry) are used for secure client-side access.\n- **Database**: Metadata (e.g. `Media` or content-specific model) is saved with user ref, type, key/URL, and any folder/association. Global media routes (`globalMediaRoutes`) are mounted at `/` under `/api/v1` and must be registered before `/file-manager` so that media endpoints take precedence where overlapping."
+    },
+    {
+      "id": "real-time-notifications",
+      "title": "8.5 Real-Time Notifications (Socket.io)",
+      "keywords": [
+        "real-time",
+        "notifications",
+        "socket.io",
+        "(socket.io)"
+      ],
+      "content": ".5 Real-Time Notifications (Socket.io)\n\n- **Server**: Socket.io is attached to the same HTTP server as Express. When a client connects and emits `join` with `userId`, the server joins that socket to the room `user_${userId}`.\n- **Notification service** (`notificationService.js`): When a system event occurs (e.g. legacy request, financial advisor request, support ticket), the rule engine maps the event to one or more notifications. For each notification it can:\n  - Create a **Notification** document for the user.\n  - Emit to Socket.io room `user_${recipientId}` so the client gets it in real time.\n  - Optionally send an email via `emailService`.\n- **Frontend**: Client connects to the same backend URL (or Socket.io path), then emits `join` with the current user id so it receives only its own notifications. The UI (e.g. NotificationBell) subscribes to these events and updates list/badge."
+    },
+    {
+      "id": "subscription-plan-gating",
+      "title": "8.6 Subscription & Plan Gating",
+      "keywords": [
+        "subscription",
+        "plan",
+        "gating"
+      ],
+      "content": ".6 Subscription & Plan Gating\n\n- **Backend**: User’s plan/subscription is stored (e.g. linked to Stripe). Middleware `requirePackageFeature(feature)` checks that the user’s active subscription includes the given feature (e.g. `memorial_page`, `photo_slideshow`); it may bypass the check for deceased users. `requireActiveSubscription` only enforces that a subscription exists and is active.\n- **Frontend**: After login, user (and optionally plan) are in Redux (`lifeReducer`). Hooks like `usePackageFeatures()` expose `canUse(feature)`. Pages or components use `useFeatureAccess()` / `usePageAccess()` or wrap UI in `FeatureGate` to hide or block features the user’s plan doesn’t include. Middleware also blocks access to plan-required routes (e.g. `/gallery`, `/obituary/*`) when the user has no active plan and redirects to `/plans`."
+    },
+    {
+      "id": "vault-encrypted-storage-flow",
+      "title": "8.7 Vault (Encrypted Storage) Flow",
+      "keywords": [
+        "vault",
+        "encrypted",
+        "storage",
+        "flow",
+        "(encrypted",
+        "storage)"
+      ],
+      "content": ".7 Vault (Encrypted Storage) Flow\n\n- **Unlock**: User enters vault password. Backend checks it against **VaultPassword** (bcrypt). After 5 failed attempts, vault is locked for a period (e.g. 30 minutes). On success, a temporary unlock state or token can be used for subsequent vault requests in the session.\n- **Vault middleware**: `vaultVerifyMiddleware` ensures the user has unlocked the vault (e.g. session or token) before allowing access to bank details, property, insurance, healthcare, legal-financial.\n- **Data**: All sensitive fields in vault models are encrypted with **vaultEncryption.js** (field-level; format like `{ iv, content }`). Keys can come from env or HashiCorp Vault in production. Reads decrypt before sending to client; writes encrypt before saving."
+    },
+    {
+      "id": "data-flow-summary",
+      "title": "8.8 Data Flow Summary (Frontend)",
+      "keywords": [
+        "data",
+        "flow",
+        "summary",
+        "frontend",
+        "(frontend)"
+      ],
+      "content": ".8 Data Flow Summary (Frontend)\n\n- **Auth state**: Stored in Redux `lifeReducer` (userinfo, role, userPlan), persisted to localStorage. Updated on login and when the app refetches `/auth/me` or subscription.\n- **API calls**: All go through the Axios instance used by AppServices; JWT is attached from cookies. Responses are parsed and either update Redux (e.g. `dispatch(setUserInfo(data))`) or local component state.\n- **Pages**: Next.js App Router. Dashboard and feature pages are under `(dashboard)`; middleware ensures only allowed roles and plans can reach plan-required routes. Admin routes under `(dashboard)/(admin)`; trustee routes under `(dashboard)/(trustee)`.\n\n---"
+    },
+    {
+      "id": "where-to-run-things",
+      "title": "9. Where to Run Things",
+      "keywords": [
+        "where",
+        "to",
+        "run",
+        "things"
+      ],
+      "content": ". Where to Run Things\n\n- **Backend**: `my-life-my-story-backend` — `npm run dev` (Nodemon) or `npm start`; health: `GET /health`.\n- **Frontend**: `my-life-my-story/my-life-my-story` — `npm run dev` (port 3000), `npm run build`, `npm start`.\n- **Env**: Backend uses `.env` (see backend CLAUDE.md); frontend uses `NEXT_PUBLIC_*` (see frontend CLAUDE.md).\n\nThis document is the single place for **what** the project is, **why** it’s used, **how** it’s used, and **all user-side components** in one place."
+    }
+  ]
+}

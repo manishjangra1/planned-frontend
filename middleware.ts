@@ -18,7 +18,8 @@ const protectedPaths = [
   "/vault",
   "/financial-advisors",
   "/financial-advisor-requests",
-  "/invite-financial-advisor"
+  "/invite-financial-advisor",
+  "/assistant"
 ];
 
 // Routes that require a plan to be purchased (locked when no active plan)
@@ -46,7 +47,8 @@ const alwaysAccessibleRoutes = [
   "/vault",
   "/financial-advisors",
   "/financial-advisor-requests",
-  "/invite-financial-advisor"
+  "/invite-financial-advisor",
+  "/assistant"
 ];
 
 const adminPaths = [

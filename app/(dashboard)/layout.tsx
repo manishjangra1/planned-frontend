@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { usePathname } from 'next/navigation';
 import { Suspense, useEffect, useMemo, useState } from 'react';
@@ -10,6 +10,7 @@ import { X, Menu, Link } from 'lucide-react';
 import Sidebar from '../components/sidebar/Sidebar';
 import { usePackageFeatures } from '../hooks/usePackageFeatures';
 import NotificationBell from '../components/shared/NotificationBell';
+import FloatingAssistantChat from '../components/assistant/FloatingAssistantChat';
 
 const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
   const pathname = usePathname();
@@ -89,6 +90,7 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
           </Suspense>
         </div>
       </div>
+      <FloatingAssistantChat />
     </div>
   );
 };

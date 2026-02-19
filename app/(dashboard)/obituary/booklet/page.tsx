@@ -26,6 +26,7 @@ const BookletFloatingToolbar = dynamic(() => import('@/app/components/obituary/t
 const PageManager = dynamic(() => import('@/app/components/obituary/templates/booklet/PageManager'), { ssr: false });
 const GraphicsLibrary = dynamic(() => import('@/app/components/obituary/templates/booklet/GraphicsLibrary'), { ssr: false });
 import { migrateBookletData, isOldFormat, isTemplateFormat } from '@/app/utils/bookletMigration';
+import { urlService } from '@/app/utils/urlService';
 
 // Dynamically import BookletView to avoid SSR issues
 const BookletView = dynamic(() => import('@/app/components/obituary/BookletView'), {
@@ -466,6 +467,25 @@ const BookletObituaryPage = () => {
       case 'graphic':
         // No longer using modal
         return;
+
+      case 'qrcode': {
+        const defaultQrUrl =
+          bookletData.publicSlug && bookletData.type
+            ? urlService.getObituaryUrl(bookletData.publicSlug, bookletData.type)
+            : (typeof window !== 'undefined' ? window.location.origin : '') + '/public/obituary?type=booklet';
+        const qrSize = 120;
+        newElement = {
+          id: elementId,
+          type: 'qrcode',
+          content: defaultQrUrl,
+          position: { x: pageSize.pixelWidth / 2 - qrSize / 2, y: pageSize.pixelHeight - 180 },
+          size: { width: qrSize, height: qrSize },
+          style: {},
+          pageIndex: currentPageIndex,
+          zIndex: maxZIndex + 1,
+        };
+        break;
+      }
 
       default:
         return;

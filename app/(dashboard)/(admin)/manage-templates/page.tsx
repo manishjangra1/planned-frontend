@@ -23,7 +23,10 @@ import {
   CheckCircle2,
   Clock,
   GripVertical,
-  BookOpen
+  BookOpen,
+  ImagePlus,
+  Upload,
+  FileImage
 } from 'lucide-react';
 import Image from 'next/image';
 import appServiceInstance from '@/app/services/AppServices';
@@ -131,22 +134,51 @@ const BookletTemplateCard = ({ template, onEdit, onDelete }: BookletTemplateCard
   );
 };
 
+type TabType = 'trifold' | 'booklet' | 'graphics';
+
+interface GraphicRecord {
+  _id: string;
+  id?: string;
+  name: string;
+  originalName?: string;
+  fileName?: string;
+  url: string;
+  category: string;
+  fileSize: number;
+  mimeType: string;
+  templateType: string;
+  templateId?: string | null;
+  metadata?: { width?: number; height?: number };
+  createdAt: string;
+}
+
 const ManageTemplatesPage = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [templateType, setTemplateType] = useState<'trifold' | 'booklet'>('trifold');
+  const [templateType, setTemplateType] = useState<TabType>('trifold');
 
   // Sync tab state with URL
   React.useEffect(() => {
     const tab = searchParams.get('tab');
-    if (tab === 'booklet' || tab === 'trifold') {
+    if (tab === 'booklet' || tab === 'trifold' || tab === 'graphics') {
       setTemplateType(tab);
     }
   }, [searchParams]);
+
+  const setTabWithUrl = (tab: TabType) => {
+    setTemplateType(tab);
+    const url = new URL(window.location.href);
+    url.searchParams.set('tab', tab);
+    router.replace(url.pathname + url.search, { scroll: false });
+  };
+
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<TrifoldTemplateCategory | 'all'>('all');
   const [customTemplates, setCustomTemplates] = useState<CustomTemplateData[]>([]);
   const [bookletTemplates, setBookletTemplates] = useState<any[]>([]);
+  const [globalGraphics, setGlobalGraphics] = useState<GraphicRecord[]>([]);
+  const [graphicsLoading, setGraphicsLoading] = useState(false);
+  const [graphicsUploading, setGraphicsUploading] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [isReordering, setIsReordering] = useState(false);
@@ -241,6 +273,81 @@ const ManageTemplatesPage = () => {
 
     fetchTemplates();
   }, []);
+
+  const [graphicsCategoryFilter, setGraphicsCategoryFilter] = useState<string>('all');
+
+  // Load all graphics when on Graphics tab (no templateType = all)
+  React.useEffect(() => {
+    if (templateType !== 'graphics') return;
+    const fetchGraphics = async () => {
+      setGraphicsLoading(true);
+      try {
+        const response = await appServiceInstance.getAllTemplateGraphics({
+          ...(searchTerm ? { search: searchTerm } : {}),
+          ...(graphicsCategoryFilter !== 'all' ? { category: graphicsCategoryFilter } : {}),
+        });
+        if (response?.status === 200 && response.data?.data?.graphics) {
+          setGlobalGraphics(response.data.data.graphics);
+        } else {
+          setGlobalGraphics([]);
+        }
+      } catch (error) {
+        console.error('Failed to fetch graphics:', error);
+        toast.error('Failed to load graphics');
+        setGlobalGraphics([]);
+      } finally {
+        setGraphicsLoading(false);
+      }
+    };
+    fetchGraphics();
+  }, [templateType, searchTerm, graphicsCategoryFilter]);
+
+  const handleUploadGraphic = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      toast.error('Please upload an image (JPG, PNG, WEBP, or SVG)');
+      return;
+    }
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('templateType', 'global');
+    formData.append('category', 'General');
+    formData.append('name', file.name.replace(/\.[^/.]+$/, '') || file.name);
+    setGraphicsUploading(true);
+    try {
+      const response = await appServiceInstance.uploadTemplateGraphic(formData);
+      if (response?.status === 201 && response.data?.data?.graphic) {
+        const newGraphic = response.data.data.graphic;
+        setGlobalGraphics(prev => [newGraphic, ...prev]);
+        toast.success('Graphic uploaded. It is now available in Booklet, Trifold, Slideshow, and Video Obituary.');
+      } else {
+        toast.error(response?.data?.message || 'Failed to upload graphic');
+      }
+    } catch (error) {
+      console.error('Upload graphic error:', error);
+      toast.error('Failed to upload graphic');
+    } finally {
+      setGraphicsUploading(false);
+      e.target.value = '';
+    }
+  };
+
+  const handleDeleteGraphic = async (id: string) => {
+    if (!window.confirm('Are you sure you want to delete this graphic? It will be removed from all sections.')) return;
+    try {
+      const response = await appServiceInstance.deleteTemplateGraphic(id);
+      if (response?.status === 200) {
+        setGlobalGraphics(prev => prev.filter(g => (g._id || g.id) !== id));
+        toast.success('Graphic deleted');
+      } else {
+        toast.error(response?.data?.message || 'Failed to delete graphic');
+      }
+    } catch (error) {
+      console.error('Delete graphic error:', error);
+      toast.error('Failed to delete graphic');
+    }
+  };
 
   // Handle drag start
   const handleDragStart = (event: DragStartEvent) => {
@@ -474,28 +581,53 @@ const ManageTemplatesPage = () => {
           <div>
             <h1 className="text-2xl font-bold text-[#1E293B]">Manage Templates</h1>
             <p className="text-sm text-[#64748B]">
-              Create and manage {templateType === 'trifold' ? 'trifold' : 'booklet'} obituary templates for users
+              {templateType === 'graphics'
+                ? 'Upload and manage shared graphics for booklet, trifold, slideshow, and video obituary'
+                : `Create and manage ${templateType === 'trifold' ? 'trifold' : 'booklet'} obituary templates for users`}
             </p>
           </div>
-          <button
-            onClick={() => {
-              if (templateType === 'trifold') {
-                router.push('/manage-templates/create');
-              } else {
-                router.push('/manage-templates/booklet/create');
-              }
-            }}
-            className="flex items-center justify-center gap-2 bg-gradient-to-r from-[#425586] to-[#4A90E2] hover:shadow-lg hover:shadow-blue-500/20 text-white px-6 py-2.5 rounded-xl font-bold transition active:scale-95"
-          >
-            <Plus className="w-5 h-5" />
-            Create {templateType === 'trifold' ? 'Trifold' : 'Booklet'}
-          </button>
+          {templateType === 'graphics' ? (
+            <label className="flex items-center justify-center gap-2 bg-gradient-to-r from-[#425586] to-[#4A90E2] hover:shadow-lg hover:shadow-blue-500/20 text-white px-6 py-2.5 rounded-xl font-bold transition active:scale-95 cursor-pointer disabled:opacity-60">
+              <input
+                type="file"
+                accept="image/jpeg,image/jpg,image/png,image/webp,image/svg+xml"
+                className="hidden"
+                onChange={handleUploadGraphic}
+                disabled={graphicsUploading}
+              />
+              {graphicsUploading ? (
+                <span className="flex items-center gap-2">
+                  <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  Uploading...
+                </span>
+              ) : (
+                <>
+                  <Upload className="w-5 h-5" />
+                  Upload Graphic
+                </>
+              )}
+            </label>
+          ) : (
+            <button
+              onClick={() => {
+                if (templateType === 'trifold') {
+                  router.push('/manage-templates/create');
+                } else {
+                  router.push('/manage-templates/booklet/create');
+                }
+              }}
+              className="flex items-center justify-center gap-2 bg-gradient-to-r from-[#425586] to-[#4A90E2] hover:shadow-lg hover:shadow-blue-500/20 text-white px-6 py-2.5 rounded-xl font-bold transition active:scale-95"
+            >
+              <Plus className="w-5 h-5" />
+              Create {templateType === 'trifold' ? 'Trifold' : 'Booklet'}
+            </button>
+          )}
         </div>
 
         {/* Template Type Tabs */}
-        <div className="px-6 py-3 border-t border-[#F1F5F9] flex gap-2">
+        <div className="px-6 py-3 border-t border-[#F1F5F9] flex gap-2 flex-wrap">
           <button
-            onClick={() => setTemplateType('trifold')}
+            onClick={() => setTabWithUrl('trifold')}
             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition ${
               templateType === 'trifold'
                 ? 'bg-[#425586] text-white shadow-md'
@@ -506,7 +638,7 @@ const ManageTemplatesPage = () => {
             Trifold Templates
           </button>
           <button
-            onClick={() => setTemplateType('booklet')}
+            onClick={() => setTabWithUrl('booklet')}
             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition ${
               templateType === 'booklet'
                 ? 'bg-[#425586] text-white shadow-md'
@@ -516,6 +648,17 @@ const ManageTemplatesPage = () => {
             <BookOpen className="w-4 h-4" />
             Booklet Templates
           </button>
+          <button
+            onClick={() => setTabWithUrl('graphics')}
+            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition ${
+              templateType === 'graphics'
+                ? 'bg-[#425586] text-white shadow-md'
+                : 'bg-white border border-[#E2E8F0] text-[#64748B] hover:border-[#425586] hover:text-[#425586]'
+            }`}
+          >
+            <ImagePlus className="w-4 h-4" />
+            Graphics Library
+          </button>
         </div>
 
         {/* Filters & Search */}
@@ -524,50 +667,162 @@ const ManageTemplatesPage = () => {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#94A3B8]" />
             <input
               type="text"
-              placeholder="Search templates..."
+              placeholder={templateType === 'graphics' ? 'Search graphics by name...' : 'Search templates...'}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="w-full pl-10 pr-4 py-2 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#425586]/10 focus:border-[#425586] transition"
             />
           </div>
-          <div className="flex items-center gap-2 overflow-x-auto pb-2 md:pb-0">
-            <button
-              onClick={() => setSelectedCategory('all')}
-              className={`px-4 py-2 rounded-xl text-sm font-medium transition whitespace-nowrap ${
-                selectedCategory === 'all' 
-                  ? 'bg-[#425586] text-white shadow-md' 
-                  : 'bg-white border border-[#E2E8F0] text-[#64748B] hover:border-[#425586] hover:text-[#425586]'
-              }`}
-            >
-              All Types
-            </button>
-            <button
-              onClick={() => setSelectedCategory('design')}
-              className={`px-4 py-2 rounded-xl text-sm font-medium transition whitespace-nowrap ${
-                selectedCategory === 'design' 
-                  ? 'bg-[#425586] text-white shadow-md' 
-                  : 'bg-white border border-[#E2E8F0] text-[#64748B] hover:border-[#425586] hover:text-[#425586]'
-              }`}
-            >
-              Design Templates
-            </button>
-            <button
-              onClick={() => setSelectedCategory('graphics')}
-              className={`px-4 py-2 rounded-xl text-sm font-medium transition whitespace-nowrap ${
-                selectedCategory === 'graphics' 
-                  ? 'bg-[#425586] text-white shadow-md' 
-                  : 'bg-white border border-[#E2E8F0] text-[#64748B] hover:border-[#425586] hover:text-[#425586]'
-              }`}
-            >
-              Graphics Templates
-            </button>
-          </div>
+          {templateType === 'graphics' ? (
+            <div className="flex items-center gap-2">
+              <select
+                id="graphic-category"
+                value={graphicsCategoryFilter}
+                onChange={(e) => setGraphicsCategoryFilter(e.target.value)}
+                className="px-4 py-2 bg-white border border-[#E2E8F0] rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#425586]/10 focus:border-[#425586]"
+              >
+                <option value="all">All categories</option>
+                <option value="General">General</option>
+                <option value="Decorative">Decorative</option>
+                <option value="design">Design</option>
+                <option value="graphics">Graphics</option>
+              </select>
+            </div>
+          ) : (
+            <div className="flex items-center gap-2 overflow-x-auto pb-2 md:pb-0">
+              <button
+                onClick={() => setSelectedCategory('all')}
+                className={`px-4 py-2 rounded-xl text-sm font-medium transition whitespace-nowrap ${
+                  selectedCategory === 'all' 
+                    ? 'bg-[#425586] text-white shadow-md' 
+                    : 'bg-white border border-[#E2E8F0] text-[#64748B] hover:border-[#425586] hover:text-[#425586]'
+                }`}
+              >
+                All Types
+              </button>
+              <button
+                onClick={() => setSelectedCategory('design')}
+                className={`px-4 py-2 rounded-xl text-sm font-medium transition whitespace-nowrap ${
+                  selectedCategory === 'design' 
+                    ? 'bg-[#425586] text-white shadow-md' 
+                    : 'bg-white border border-[#E2E8F0] text-[#64748B] hover:border-[#425586] hover:text-[#425586]'
+                }`}
+              >
+                Design Templates
+              </button>
+              <button
+                onClick={() => setSelectedCategory('graphics')}
+                className={`px-4 py-2 rounded-xl text-sm font-medium transition whitespace-nowrap ${
+                  selectedCategory === 'graphics' 
+                    ? 'bg-[#425586] text-white shadow-md' 
+                    : 'bg-white border border-[#E2E8F0] text-[#64748B] hover:border-[#425586] hover:text-[#425586]'
+                }`}
+              >
+                Graphics Templates
+              </button>
+            </div>
+          )}
         </div>
       </div>
 
-      {/* Templates Grid */}
+      {/* Templates Grid / Graphics Library */}
       <div className="p-6">
-        {templateType === 'booklet' ? (
+        {templateType === 'graphics' ? (
+          /* Graphics Library Tab */
+          <>
+            <div className="mb-4 p-4 bg-white rounded-2xl border border-[#E2E8F0]">
+              <h2 className="text-sm font-semibold text-[#1E293B] mb-2 flex items-center gap-2">
+                <FileImage className="w-4 h-4 text-[#425586]" />
+                Shared graphics library
+              </h2>
+              <p className="text-sm text-[#64748B]">
+                Graphics uploaded here are available in <strong>Booklet</strong>, <strong>Trifold</strong>, <strong>Slideshow</strong>, and <strong>Video Obituary</strong>. Upload once and use everywhere.
+              </p>
+            </div>
+            {graphicsLoading ? (
+              <div className="flex justify-center py-20">
+                <div className="text-center">
+                  <div className="w-12 h-12 border-4 border-[#425586] border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+                  <p className="text-[#64748B]">Loading graphics...</p>
+                </div>
+              </div>
+            ) : globalGraphics.length === 0 ? (
+              <div className="flex flex-col items-center justify-center py-20 bg-white rounded-3xl border-2 border-dashed border-[#E2E8F0]">
+                <div className="w-20 h-20 bg-[#F8FAFC] rounded-full flex items-center justify-center mb-4">
+                  <ImagePlus className="w-10 h-10 text-[#94A3B8]" />
+                </div>
+                <h3 className="text-xl font-bold text-[#1E293B] mb-2">No graphics yet</h3>
+                <p className="text-[#64748B] mb-4">Upload graphics to make them available across all obituary sections.</p>
+                <label className="flex items-center gap-2 bg-[#425586] text-white px-5 py-2.5 rounded-xl font-medium cursor-pointer hover:bg-[#364a6b] transition">
+                  <Upload className="w-4 h-4" />
+                  Upload Graphic
+                  <input type="file" accept="image/jpeg,image/jpg,image/png,image/webp,image/svg+xml" className="hidden" onChange={handleUploadGraphic} />
+                </label>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-6 gap-3">
+                {globalGraphics.map((g) => {
+                  const id = g._id || (g as any).id;
+                  const url = g.url || (g as any).path;
+                  return (
+                    <div
+                      key={id}
+                      className="bg-white rounded-2xl border-2 border-[#E2E8F0] overflow-hidden group hover:shadow-xl hover:shadow-[#425586]/5 hover:border-[#425586]/30 transition duration-300"
+                    >
+                      <div className="relative h-40 bg-[#F1F5F9] flex items-center justify-center p-2">
+                        {url ? (
+                          <img
+                            src={url}
+                            alt={g.name}
+                            className="max-w-full max-h-full object-contain"
+                          />
+                        ) : (
+                          <FileImage className="w-12 h-12 text-[#425586]/30" />
+                        )}
+                        <span className="absolute top-2 left-2 bg-[#425586] text-white text-[10px] font-bold px-2 py-0.5 rounded-md uppercase">
+                          {g.templateType || 'global'}
+                        </span>
+                      </div>
+                      <div className="p-4">
+                        <h3 className="font-semibold text-[#1E293B] truncate" title={g.name}>{g.name}</h3>
+                        <div className="flex flex-wrap gap-1 mt-1 text-xs text-[#64748B]">
+                          <span>{g.category}</span>
+                          {g.metadata?.width != null && g.metadata?.height != null && (
+                            <span>• {g.metadata.width}×{g.metadata.height}</span>
+                          )}
+                          {g.fileSize != null && (
+                            <span>• {(g.fileSize / 1024).toFixed(1)} KB</span>
+                          )}
+                        </div>
+                        <p className="text-xs text-[#94A3B8] mt-1">
+                          {new Date(g.createdAt).toLocaleDateString()}
+                        </p>
+                        <div className="flex justify-end gap-2 mt-3 pt-3 border-t border-[#F1F5F9]">
+                          <a
+                            href={url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="p-1.5 text-[#94A3B8] hover:text-[#425586] hover:bg-[#425586]/5 rounded-lg transition"
+                            title="Open in new tab"
+                          >
+                            <Eye className="w-4 h-4" />
+                          </a>
+                          <button
+                            onClick={() => handleDeleteGraphic(id)}
+                            className="p-1.5 text-[#94A3B8] hover:text-rose-600 hover:bg-rose-50 rounded-lg transition"
+                            title="Delete graphic"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </>
+        ) : templateType === 'booklet' ? (
           /* Booklet Templates Section */
           <>
             {filteredBookletTemplates.length === 0 && searchTerm ? (

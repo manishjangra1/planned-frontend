@@ -5,6 +5,7 @@ import { Trash2, Copy, MoveVertical, Image as ImageIcon, Type, Lock, Unlock, Ali
 import QRCode from '@/app/components/shared/LazyQRCode';
 import { toast } from 'sonner';
 import { getFrameStyles as getSharedFrameStyles } from '@/app/utils/frameStyles';
+import { urlService } from '@/app/utils/urlService';
 
 // Page size configurations
 export const PAGE_SIZES = {
@@ -534,8 +535,34 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
             />
           </div>
         ) : element.type === 'qrcode' ? (
-          <div className="flex items-center justify-center w-full h-full bg-white p-2">
-            <div className="text-xs text-gray-500 text-center pointer-events-none">QR Code<br />{element.content}</div>
+          <div className="flex flex-col items-center justify-center w-full h-full bg-white p-1 overflow-hidden">
+            {(() => {
+              const qrValue =
+                element.content?.trim() ||
+                (data.publicSlug && data.type
+                  ? urlService.getObituaryUrl(data.publicSlug, data.type)
+                  : typeof window !== 'undefined'
+                    ? `${window.location.origin}/public/obituary?type=booklet`
+                    : 'https://mylifemystory.com');
+              const size = Math.max(32, Math.min(element.size.width, element.size.height) - 8);
+              return (
+                <>
+                  <div className="flex-shrink-0" style={{ lineHeight: 0 }}>
+                    <QRCode
+                      value={qrValue}
+                      size={size}
+                      style={{ height: 'auto', maxWidth: '100%', width: '100%' }}
+                      viewBox="0 0 256 256"
+                      fgColor="#1f2937"
+                      bgColor="#ffffff"
+                    />
+                  </div>
+                  <span className="text-[10px] text-gray-500 text-center truncate w-full mt-0.5 pointer-events-none" title={qrValue}>
+                    {qrValue.replace(/^https?:\/\//, '').split('/')[0] || 'QR Code'}
+                  </span>
+                </>
+              );
+            })()}
           </div>
         ) : null}
 

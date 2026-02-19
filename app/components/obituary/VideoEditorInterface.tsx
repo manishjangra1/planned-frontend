@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { toast } from 'sonner';
+import appServiceInstance from '@/app/services/AppServices';
 import { GRAPHIC_ASSETS, GraphicAsset } from './assets/GraphicAssets';
 
 interface VideoEditorProps {
@@ -62,6 +63,10 @@ const VideoEditorInterface: React.FC<VideoEditorProps> = ({ videoUrl, onSave, in
     const [showBackgroundsPanel, setShowBackgroundsPanel] = useState(false);
     const [showFiltersPanel, setShowFiltersPanel] = useState(false);
 
+    // Global template graphics (from Manage Templates → Graphics Library)
+    const [templateGraphics, setTemplateGraphics] = useState<{ name: string; path: string }[]>([]);
+    const [templateGraphicsLoading, setTemplateGraphicsLoading] = useState(false);
+
     // Frame options
     const frameOptions = [
         { value: 'none', label: 'None', icon: '□' },
@@ -82,6 +87,33 @@ const VideoEditorInterface: React.FC<VideoEditorProps> = ({ videoUrl, onSave, in
     ];
 
     // Video controls
+    // Fetch global template graphics when Graphics panel is opened
+    useEffect(() => {
+        if (!showGraphicsPanel) return;
+        const fetchGraphics = async () => {
+            setTemplateGraphicsLoading(true);
+            try {
+                const response = await appServiceInstance.getAllTemplateGraphics({ templateType: 'global' });
+                if (response?.status === 200 && response.data?.data?.graphics) {
+                    setTemplateGraphics(
+                        response.data.data.graphics.map((g: { name?: string; originalName?: string; fileName?: string; url?: string }) => ({
+                            name: g.name ?? g.originalName ?? g.fileName ?? 'Graphic',
+                            path: g.url ?? '',
+                        })).filter((g: { path: string }) => g.path)
+                    );
+                } else {
+                    setTemplateGraphics([]);
+                }
+            } catch (error) {
+                console.error('Failed to fetch template graphics:', error);
+                setTemplateGraphics([]);
+            } finally {
+                setTemplateGraphicsLoading(false);
+            }
+        };
+        fetchGraphics();
+    }, [showGraphicsPanel]);
+
     const togglePlayPause = () => {
         if (videoRef.current) {
             if (isPlaying) {
@@ -398,20 +430,29 @@ const VideoEditorInterface: React.FC<VideoEditorProps> = ({ videoUrl, onSave, in
                                 Add Graphics & Stickers
                             </h3>
                             <div className="grid grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-3 max-h-64 overflow-y-auto">
-                                {GRAPHIC_ASSETS.map((graphic) => (
-                                    <button
-                                        key={graphic.path}
-                                        onClick={() => addGraphic(graphic.path)}
-                                        className="aspect-square bg-gray-700 rounded-lg p-2 hover:bg-gray-600 transition group"
-                                        title={graphic.name}
-                                    >
-                                        <img
-                                            src={graphic.path}
-                                            alt={graphic.name}
-                                            className="w-full h-full object-contain group-hover:scale-110 transition"
-                                        />
-                                    </button>
-                                ))}
+                                {templateGraphicsLoading ? (
+                                    <div className="col-span-full flex items-center justify-center py-6">
+                                        <div className="w-8 h-8 border-2 border-blue-400 border-t-transparent rounded-full animate-spin" />
+                                        <span className="ml-2 text-sm text-gray-400">Loading graphics...</span>
+                                    </div>
+                                ) : (
+                                    [...templateGraphics.map((g) => ({ name: g.name, path: g.path })), ...GRAPHIC_ASSETS.map((a) => ({ name: a.name, path: a.path }))].map((graphic) => (
+                                        <button
+                                            key={`${graphic.path}-${graphic.name}`}
+                                            onClick={() => addGraphic(graphic.path)}
+                                            className="aspect-square bg-gray-700 rounded-lg p-2 hover:bg-gray-600 transition group"
+                                            title={graphic.name}
+                                        >
+                                            <img
+                                                src={graphic.path}
+                                                alt={graphic.name}
+                                                className="w-full h-full object-contain group-hover:scale-110 transition"
+                                                referrerPolicy="no-referrer"
+                                                crossOrigin="anonymous"
+                                            />
+                                        </button>
+                                    ))
+                                )}
                             </div>
                         </div>
                     </motion.div>

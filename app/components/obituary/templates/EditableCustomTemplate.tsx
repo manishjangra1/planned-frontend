@@ -898,7 +898,11 @@ const renderEditablePanel = (
           const graphicData = e.dataTransfer.getData('application/json');
           if (!graphicData) return;
 
-          const graphic = JSON.parse(graphicData);
+          const payload = JSON.parse(graphicData);
+          // Support both { type: 'graphic', graphic: { name, path } } (FloatingToolbar) and raw { name, path }
+          const graphic = payload?.graphic ?? payload;
+          const graphicName = graphic?.name ?? graphic?.originalName ?? graphic?.fileName ?? 'Graphic';
+          const graphicPath = graphic?.path ?? graphic?.url ?? '';
 
           // Calculate drop position relative to the panel
           const panelRect = e.currentTarget.getBoundingClientRect();
@@ -909,8 +913,8 @@ const renderEditablePanel = (
           const newElement = {
             id: `graphic-${Date.now()}`,
             type: 'image',
-            label: graphic.name,
-            content: graphic.path,
+            label: graphicName,
+            content: graphicPath,
             position: { x, y, z: 10, width: 100, height: 100 },
             size: { width: 100, height: 100 },
             styles: {

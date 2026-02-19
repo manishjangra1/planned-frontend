@@ -99,6 +99,9 @@ const SlideshowPage: React.FC = () => {
   const [showTemplatePicker, setShowTemplatePicker] = useState(false);
   const [showColorPicker, setShowColorPicker] = useState(false);
   const [graphicsSearchQuery, setGraphicsSearchQuery] = useState('');
+  // Global template graphics (from Manage Templates → Graphics Library)
+  const [templateGraphics, setTemplateGraphics] = useState<{ name: string; path: string }[]>([]);
+  const [templateGraphicsLoading, setTemplateGraphicsLoading] = useState(false);
 
   // Refs
   const currentSlideRef = useRef(0);
@@ -677,6 +680,40 @@ const SlideshowPage: React.FC = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [allMediaIds, currentSlideIds]);
 
+  // Fetch global template graphics when Graphics dropdown is opened
+  useEffect(() => {
+    if (!showGraphicsDropdown) return;
+    const fetchGraphics = async () => {
+      setTemplateGraphicsLoading(true);
+      try {
+        const response = await appServiceInstance.getAllTemplateGraphics({ templateType: 'global' });
+        if (response?.status === 200 && response.data?.data?.graphics) {
+          setTemplateGraphics(
+            response.data.data.graphics.map((g: { name?: string; originalName?: string; fileName?: string; url?: string }) => ({
+              name: g.name ?? g.originalName ?? g.fileName ?? 'Graphic',
+              path: g.url ?? '',
+            })).filter((g: { path: string }) => g.path)
+          );
+        } else {
+          setTemplateGraphics([]);
+        }
+      } catch (error) {
+        console.error('Failed to fetch template graphics:', error);
+        setTemplateGraphics([]);
+      } finally {
+        setTemplateGraphicsLoading(false);
+      }
+    };
+    fetchGraphics();
+  }, [showGraphicsDropdown]);
+
+  // Combined list: template graphics first, then static GRAPHIC_ASSETS (same shape { name, path })
+  const allGraphicsForSlideshow = useMemo(() => {
+    const fromApi = templateGraphics.map((g) => ({ name: g.name, path: g.path }));
+    const fromStatic = GRAPHIC_ASSETS.map((g) => ({ name: g.name, path: g.path }));
+    return [...fromApi, ...fromStatic];
+  }, [templateGraphics]);
+
   // Background music playback
   useEffect(() => {
     if (backgroundAudioRef && slideshowData.slideShowMetaData.backgroundMusic.length > 0) {
@@ -1051,22 +1088,31 @@ const SlideshowPage: React.FC = () => {
                     </div>
 
                     <div className="grid grid-cols-4 gap-3 max-h-80 overflow-y-auto p-1 no-scrollbar">
-                      {GRAPHIC_ASSETS.filter(graphic =>
-                        graphic.name.toLowerCase().includes(graphicsSearchQuery.toLowerCase())
-                      ).map((graphic) => (
-                        <button
-                          key={graphic.name}
-                          onClick={() => handleGraphicAdd(graphic.path)}
-                          className="flex flex-col items-center gap-1.5 p-2 rounded-xl hover:bg-gray-50 border border-transparent hover:border-gray-100 transition-all duration-200 hover:scale-105 active:scale-95 group"
-                          title={graphic.name}
-                        >
-                          <div className="w-12 h-12 flex items-center justify-center bg-gray-50 rounded-lg group-hover:bg-white transition-colors shadow-sm">
-                            <img src={graphic.path} alt={graphic.name} className="max-w-[70%] max-h-[70%] object-contain" />
-                          </div>
-                          <span className="text-[9px] text-gray-500 font-bold truncate w-full text-center uppercase tracking-tight">{graphic.name}</span>
-                        </button>
-                      ))}
-                      {GRAPHIC_ASSETS.filter(graphic =>
+                      {templateGraphicsLoading ? (
+                        <div className="col-span-4 flex items-center justify-center py-8">
+                          <div className="w-8 h-8 border-2 border-[#107c10] border-t-transparent rounded-full animate-spin" />
+                          <span className="ml-2 text-xs text-gray-500">Loading graphics...</span>
+                        </div>
+                      ) : (
+                        allGraphicsForSlideshow
+                          .filter((graphic) =>
+                            graphic.name.toLowerCase().includes(graphicsSearchQuery.toLowerCase())
+                          )
+                          .map((graphic) => (
+                            <button
+                              key={`${graphic.path}-${graphic.name}`}
+                              onClick={() => handleGraphicAdd(graphic.path)}
+                              className="flex flex-col items-center gap-1.5 p-2 rounded-xl hover:bg-gray-50 border border-transparent hover:border-gray-100 transition-all duration-200 hover:scale-105 active:scale-95 group"
+                              title={graphic.name}
+                            >
+                              <div className="w-12 h-12 flex items-center justify-center bg-gray-50 rounded-lg group-hover:bg-white transition-colors shadow-sm">
+                                <img src={graphic.path} alt={graphic.name} className="max-w-[70%] max-h-[70%] object-contain" referrerPolicy="no-referrer" crossOrigin="anonymous" />
+                              </div>
+                              <span className="text-[9px] text-gray-500 font-bold truncate w-full text-center uppercase tracking-tight">{graphic.name}</span>
+                            </button>
+                          ))
+                      )}
+                      {!templateGraphicsLoading && allGraphicsForSlideshow.filter((graphic) =>
                         graphic.name.toLowerCase().includes(graphicsSearchQuery.toLowerCase())
                       ).length === 0 && (
                           <div className="col-span-4 text-center py-8 text-gray-400">

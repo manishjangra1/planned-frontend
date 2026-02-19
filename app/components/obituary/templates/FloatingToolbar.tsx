@@ -338,8 +338,8 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
           });
           if (response?.status === 200 && response.data?.data?.graphics) {
             setGraphicsList(response.data.data.graphics.map((g: any) => ({
-              name: g.name,
-              path: g.url,
+              name: g.name ?? g.originalName ?? g.fileName ?? 'Graphic',
+              path: g.url ?? g.path ?? '',
               category: g.category || 'Decorative'
             })));
           }

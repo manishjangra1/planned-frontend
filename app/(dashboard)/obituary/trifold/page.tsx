@@ -1203,7 +1203,7 @@ const TrifoldObituaryPage = () => {
                 return newData;
             });
 
-            toast.success(`${element.label} added to template!`);
+            toast.success(`${element?.label ?? element?.content ?? 'Graphic'} added to template!`);
         };
 
         window.addEventListener('addGraphicElement', handleAddGraphicElement);
@@ -1371,11 +1371,13 @@ const TrifoldObituaryPage = () => {
                     }
                 }
 
+                const graphicLabel = graphic?.name ?? graphic?.path ?? 'Graphic';
+                const graphicPath = graphic?.path ?? '';
                 const newElement = {
                     id: `graphic-${Date.now()}`,
                     type: 'image',
-                    label: graphic.name,
-                    content: graphic.path,
+                    label: graphicLabel,
+                    content: graphicPath,
                     position: dropData && 'x' in dropData ? { x: dropData.x, y: dropData.y, z: 10 } : { x: 50, y: 50, z: 10 },
                     size: { width: 100, height: 100 },
                     styles: {
@@ -1394,7 +1396,7 @@ const TrifoldObituaryPage = () => {
                 }
                 return newData;
             });
-            toast.success(`${graphic.name} added to template`);
+            toast.success(`${graphic?.name ?? graphic?.path ?? 'Graphic'} added to template`);
         } else {
             // Predefined Template Logic: Store in TrifoldData.graphics with position
             let xPos = 50;
@@ -1422,8 +1424,8 @@ const TrifoldObituaryPage = () => {
                     ...(prev.graphics || []),
                     {
                         id: `g-${Date.now()}`,
-                        name: graphic.name,
-                        url: graphic.path,
+                        name: graphic?.name ?? graphic?.path ?? 'Graphic',
+                        url: graphic?.path ?? '',
                         position: { x: xPos, y: yPos },
                         size: { width: 100, height: 100 },
                         page: page,
@@ -1431,7 +1433,7 @@ const TrifoldObituaryPage = () => {
                     }
                 ]
             }));
-            toast.success(`${graphic.name} added to template`);
+            toast.success(`${graphic?.name ?? graphic?.path ?? 'Graphic'} added to template`);
         }
     }, [selectedTemplate, customTemplateData]);
 

@@ -46,8 +46,9 @@ const RecipientsModal: React.FC<RecipientsModalProps> = ({
             })
 
             if (response?.status === 200 && response.data?.data) {
-                setRecipients(response.data.data.recipients || [])
-                setTotalRecipients(response.data.data.total || 0)
+                const data = response.data.data
+                setRecipients(data.recipients || [])
+                setTotalRecipients(data.pagination?.total ?? data.total ?? 0)
             }
         } catch (error) {
             console.error("Error fetching recipients:", error)
@@ -240,7 +241,7 @@ const RecipientsModal: React.FC<RecipientsModalProps> = ({
             </div>
 
             {/* Pagination */}
-            {!loading && totalRecipients > itemsPerPage && (
+            {!loading && totalRecipients > 0 && (
                 <div className="px-6 py-4 flex items-center justify-between border-t border-gray-100 bg-gray-50/50">
                     <div className="text-xs text-gray-400">
                         <span className="font-semibold text-gray-600">

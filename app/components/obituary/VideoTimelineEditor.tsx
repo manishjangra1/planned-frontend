@@ -11,6 +11,7 @@ import {
 
 } from 'lucide-react';
 import { toast } from 'sonner';
+import appServiceInstance from '@/app/services/AppServices';
 import { GRAPHIC_ASSETS } from './assets/GraphicAssets';
 
 // --- Background Assets ---
@@ -107,8 +108,39 @@ const VideoTimelineEditor: React.FC<VideoTimelineEditorProps> = ({
         setMounted(true);
     }, []);
 
+    // Fetch global template graphics when graphics tab is shown
+    useEffect(() => {
+        if (!mounted) return;
+        const fetchGraphics = async () => {
+            setTemplateGraphicsLoading(true);
+            try {
+                const response = await appServiceInstance.getAllTemplateGraphics({ templateType: 'global' });
+                if (response?.status === 200 && response.data?.data?.graphics) {
+                    setTemplateGraphics(
+                        response.data.data.graphics.map((g: { name?: string; originalName?: string; fileName?: string; url?: string }) => ({
+                            name: g.name ?? g.originalName ?? g.fileName ?? 'Graphic',
+                            path: g.url ?? '',
+                        })).filter((g: { path: string }) => g.path)
+                    );
+                } else {
+                    setTemplateGraphics([]);
+                }
+            } catch (error) {
+                console.error('Failed to fetch template graphics:', error);
+                setTemplateGraphics([]);
+            } finally {
+                setTemplateGraphicsLoading(false);
+            }
+        };
+        fetchGraphics();
+    }, [mounted]);
+
     const [zoomLevel, setZoomLevel] = useState(1);
     const [activeToolTab, setActiveToolTab] = useState<'graphics' | 'backgrounds'>('graphics');
+
+    // Global template graphics (from Manage Templates → Graphics Library)
+    const [templateGraphics, setTemplateGraphics] = useState<{ name: string; path: string }[]>([]);
+    const [templateGraphicsLoading, setTemplateGraphicsLoading] = useState(false);
 
     // Selection State
     const [selection, setSelection] = useState<SelectionState | null>(null);
@@ -522,22 +554,25 @@ const VideoTimelineEditor: React.FC<VideoTimelineEditorProps> = ({
                     <div className={`flex-1 overflow-y-auto p-4 custom-scrollbar bg-gray-50/30`}>
                         {activeToolTab === 'graphics' && (
                             <div className={`grid ${isFullscreen ? 'grid-cols-2' : 'grid-cols-3'} gap-3`}>
-
-
-
-
-                                {GRAPHIC_ASSETS.map(asset => (
-                                    <button
-                                        key={asset.path}
-                                        onClick={() => addItem('graphics', asset.path)}
-                                        className="aspect-square bg-white rounded-lg border border-gray-200 hover:border-blue-500 p-1 group relative transition-all shadow-sm hover:shadow-md"
-                                    >
-                                        <img src={asset.path} className="w-full h-full object-contain group-hover:scale-105 transition-transform" alt={asset.name} />
-                                        <div className="absolute inset-0 bg-blue-500/10 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                                            <span className="text-[10px] bg-blue-600 text-white px-1.5 py-0.5 rounded shadow-lg">+</span>
-                                        </div>
-                                    </button>
-                                ))}
+                                {templateGraphicsLoading ? (
+                                    <div className="col-span-full flex items-center justify-center py-8">
+                                        <div className="w-8 h-8 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
+                                        <span className="ml-2 text-xs text-gray-500">Loading graphics...</span>
+                                    </div>
+                                ) : (
+                                    [...templateGraphics.map((g) => ({ name: g.name, path: g.path })), ...GRAPHIC_ASSETS.map((a) => ({ name: a.name, path: a.path }))].map((asset) => (
+                                        <button
+                                            key={`${asset.path}-${asset.name}`}
+                                            onClick={() => addItem('graphics', asset.path)}
+                                            className="aspect-square bg-white rounded-lg border border-gray-200 hover:border-blue-500 p-1 group relative transition-all shadow-sm hover:shadow-md"
+                                        >
+                                            <img src={asset.path} className="w-full h-full object-contain group-hover:scale-105 transition-transform" alt={asset.name} referrerPolicy="no-referrer" crossOrigin="anonymous" />
+                                            <div className="absolute inset-0 bg-blue-500/10 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                                                <span className="text-[10px] bg-blue-600 text-white px-1.5 py-0.5 rounded shadow-lg">+</span>
+                                            </div>
+                                        </button>
+                                    ))
+                                    )}
                             </div>
                         )}
 

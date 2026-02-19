@@ -1,10 +1,11 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { BadgeDollarSign, Users, UserCheck, Calendar, X, UserPlus, Mail, Settings, Shield, CreditCard, Home, FileText, Heart, Scale, ChevronDown, ChevronUp, Send, AlertCircle, Trash2, Clock, Search, Check, Eye, Edit } from 'lucide-react';
+import { BadgeDollarSign, Users, UserCheck, Calendar, X, UserPlus, Mail, Settings, Shield, CreditCard, Home, FileText, Heart, Scale, ChevronDown, ChevronUp, Send, AlertCircle, Trash2, Clock, Search, Check, Eye, Edit, ExternalLink } from 'lucide-react';
 import { Dialog } from '@mui/material';
 import { toast } from 'sonner';
 import appServiceInstance from '@/app/services/AppServices';
+import { useRouter } from 'next/navigation';
 import Button from '@/app/components/ui/Button';
 import AlertDialog from '@/app/components/popups/AlertDialog';
 import { z } from 'zod';
@@ -31,6 +32,7 @@ const legacyAdvisorSchema = z.object({
 type LegacyAdvisorType = z.infer<typeof legacyAdvisorSchema>;
 
 const FinancialAdvisorsPage = () => {
+  const router = useRouter();
   const userEmail = useAppSelector(getUserEmail);
   const [loading, setLoading] = useState(true);
   const [advisors, setAdvisors] = useState<FinancialAdvisor[]>([]);
@@ -947,6 +949,21 @@ const FinancialAdvisorsPage = () => {
               </p>
             </div>
 
+            <div className="bg-amber-50 border border-amber-200 rounded-md p-2.5 flex-shrink-0">
+              <p className="text-[10px] font-medium text-amber-800">Note</p>
+              <p className="text-[10px] text-amber-700 mt-0.5">
+                The document list is only available after you unlock your Vault in this session. Unlock your Vault from the Vault page to see and select documents here. You can still save now and add document access later.
+              </p>
+              <button
+                type="button"
+                onClick={() => { handleClosePermissionsModal(); router.push('/vault'); }}
+                className="mt-2 inline-flex items-center gap-1 text-[10px] font-semibold text-amber-800 hover:text-amber-900"
+              >
+                Go to Vault
+                <ExternalLink className="w-3 h-3" />
+              </button>
+            </div>
+
             <div className="space-y-1.5 flex-1 overflow-hidden flex flex-col">
               <h4 className="font-semibold text-gray-800 text-xs flex-shrink-0">Vault Documents</h4>
               {bankDetailsHook.loading || propertyDocumentsHook.loading || insurancePoliciesHook.loading || healthcareDirectivesHook.loading || legalFinancialInfoHook.loading ? (
@@ -1184,6 +1201,21 @@ const FinancialAdvisorsPage = () => {
                   Select the documents you want to share with this financial advisor.
                   They will only be able to access the documents you select.
                 </p>
+              </div>
+
+              <div className="bg-amber-50 border border-amber-200 rounded-lg p-3">
+                <p className="text-xs font-medium text-amber-800">Note</p>
+                <p className="text-xs text-amber-700 mt-0.5">
+                  The document list is only available after you unlock your Vault in this session. Unlock your Vault from the Vault page to see and select documents here. You can still send the invitation and add document access later.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => { handleCloseInviteModal(); router.push('/vault'); }}
+                  className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-amber-800 hover:text-amber-900"
+                >
+                  Go to Vault
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </button>
               </div>
 
               {bankDetailsHook.loading || propertyDocumentsHook.loading || insurancePoliciesHook.loading || healthcareDirectivesHook.loading || legalFinancialInfoHook.loading ? (

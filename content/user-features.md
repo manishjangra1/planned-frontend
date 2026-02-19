@@ -530,7 +530,6 @@ Open Support from the sidebar → Create a ticket → Describe your issue → Su
 
 3 part \
 
-
 # My Life – My Story — Chatbot Knowledge Base
 
 ---
@@ -1224,3 +1223,67 @@ A: Go to Settings from the sidebar, then Update Password. Enter your current pas
 <!-- CHUNK_ID: FAQ_GREETING_BOT -->
 **Q: Can I talk to the assistant casually?**
 A: Absolutely! You can greet the assistant, ask how it is doing, or ask what it can help with. The assistant is always happy to assist you in a friendly and professional manner.
+
+<!-- CHUNK_ID: FAQ_OKAY -->
+**Q: Okay / Ok / Alright / Sure / Got it / Fine / Noted**
+A: Great! If you have any more questions or need help with anything on the platform, feel free to ask. I am always here to assist you.
+
+<!-- CHUNK_ID: FAQ_OKAY_THANKS -->
+**Q: Okay thank you / Ok thanks / Alright thanks / Sure thanks**
+A: You are most welcome! If you ever need further assistance, do not hesitate to ask. Have a great day!
+
+<!-- CHUNK_ID: FAQ_OKAY_GOT_IT -->
+**Q: Okay got it / Ok I understand / Alright I get it / Makes sense**
+A: Wonderful! I am glad that was helpful. If you have any more questions about the platform, feel free to ask anytime.
+
+<!-- CHUNK_ID: FAQ_OKAY_ILL_TRY -->
+**Q: Okay I will try / Ok let me try / Alright I will do that**
+A: Perfect! Go ahead and give it a try. If you face any difficulty or need further guidance, I am right here to help you.
+
+<!-- CHUNK_ID: FAQ_DELETE_GENERAL -->
+**Q: How do I delete something? / Can I delete items on the platform?**
+A: Yes, you can delete items on the platform. The delete option is available for most items such as Gallery media, Timeline events, Slideshows, and Obituaries. Simply open the section from the sidebar, find the item you want to remove, click the delete or remove icon next to it, and confirm the action. Please note that deleted items cannot be recovered, so make sure you want to permanently remove it before confirming.
+
+<!-- CHUNK_ID: FAQ_DELETE_GALLERY -->
+**Q: How do I delete a photo or media from the Gallery?**
+A: Open Gallery from the sidebar, find the media item you want to delete, click the delete icon on that item, and confirm the deletion. Once deleted, that media will be permanently removed and will no longer be available for slideshows, obituaries, or the timeline.
+
+<!-- CHUNK_ID: FAQ_DELETE_TIMELINE -->
+**Q: How do I delete a Timeline event?**
+A: Open Timeline from the sidebar, find the event you want to remove, click the delete icon next to it, and confirm. The event will be permanently removed from your timeline and will no longer appear on your memorial page.
+
+<!-- CHUNK_ID: FAQ_DELETE_SLIDESHOW -->
+**Q: How do I delete a Slideshow?**
+A: Open Slideshow from the sidebar, find the slideshow you want to delete, click the delete option, and confirm the action. The slideshow will be permanently removed from your memorial page.
+
+<!-- CHUNK_ID: FAQ_DELETE_OBITUARY -->
+**Q: How do I delete an Obituary?**
+A: Open Obituary from the sidebar, locate the obituary you wish to delete, click the delete icon, and confirm. The obituary will be permanently removed and will no longer be visible on your memorial page.
+
+<!-- CHUNK_ID: FAQ_DELETE_TRUSTED_CONTACT -->
+**Q: How do I delete or remove a Trusted Contact?**
+A: Open Trusted Contacts from the sidebar, find the contact you want to remove, click the remove or delete option next to their name, and confirm. They will no longer have access to your legacy content or vault based on the permissions you had set.
+
+<!-- CHUNK_ID: FAQ_DELETE_CONFIRMED -->
+**Q: I deleted the item. Is it gone? / I deleted it successfully.**
+A: Yes, if you confirmed the deletion, the item has been permanently removed from the platform. It will no longer appear in your Gallery, Timeline, Slideshow, Obituary, or any related section. If you did not see a confirmation message, please refresh the page and check if the item is still there.
+
+<!-- CHUNK_ID: FAQ_DELETE_NOT_FOUND -->
+**Q: I tried to delete but it is still showing. / The item did not get deleted.**
+A: If the item is still showing after deletion, please try the following steps. First, refresh the page and check again. If it is still visible, try logging out and logging back in. If the issue continues, please open a Support Ticket from the sidebar and describe the item you are trying to delete — our team will assist you as soon as possible.
+
+<!-- CHUNK_ID: FAQ_DELETE_VAULT_DOC -->
+**Q: How do I delete a document from the Vault?**
+A: Open Vault from the sidebar, enter your vault password to unlock it, navigate to the section where the document is stored (Bank, Insurance, Property, Healthcare, or Legal), find the document, click the delete icon, and confirm. The document will be permanently removed from your vault.
+
+<!-- CHUNK_ID: FAQ_DELETE_ACCOUNT -->
+**Q: How do I delete my account? / Can I delete my account? / I want to delete my account.**
+A: Account deletion is not something you can do directly from the platform yourself. To request account deletion, please open a Support Ticket from the sidebar, describe your request clearly, and our support team will assist you with the account deletion process. Please note that once your account is deleted, all your content including your Gallery, Timeline, Obituaries, Vault documents, and Memorial Page will be permanently removed and cannot be recovered.
+
+<!-- CHUNK_ID: FAQ_NOT_FOUND -->
+**Fallback — when no answer is found:**
+A: I could not find that. Please ask a valid question about the platform features such as Gallery, Vault, Timeline, Obituary, Trusted Contacts, Plans, or Support.
+
+<!-- CHUNK_ID: FAQ_FA_DOCUMENTS_NOT_VISIBLE -->
+**Q: I did not see any documents on the Financial Advisor side. Why?**
+A: This happens because the Digital Vault is password protected. As the Legacy Creator, you must first open your Vault by entering your vault password. Once the Vault is unlocked, the documents you have added (such as Bank, Insurance, Property, Healthcare, or Legal records) will become visible to the Financial Advisor on their invited side — but only for the sections you have permitted them to access. If you have not unlocked the Vault yet, the Financial Advisor will not be able to see any documents. Please log in, go to Vault from the sidebar, enter your vault password to unlock it, and then the Financial Advisor will be able to view the permitted documents from their side.

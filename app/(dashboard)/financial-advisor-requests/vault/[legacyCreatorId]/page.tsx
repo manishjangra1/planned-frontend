@@ -115,22 +115,29 @@ const AdvisorVaultViewPage = () => {
   };
 
   const handleSetPassword = async () => {
-    if (!newPassword || newPassword.length < 8) {
+    const pwd = newPassword || passwordInput;
+    const confirm = confirmNewPassword || confirmPasswordInput;
+    if (!pwd || pwd.length < 8) {
       setPasswordError("Password must be at least 8 characters");
       return;
     }
-    if (newPassword !== confirmNewPassword) {
+    if (pwd !== confirm) {
       setPasswordError("Passwords do not match");
       return;
     }
-
+  
     setLoading(true);
+    setPasswordError("");
     try {
-      const response = await appServiceInstance.setVaultPasswordForAdvisor(legacyCreatorId, { password: newPassword });
+      const response = await appServiceInstance.setVaultPasswordForAdvisor(legacyCreatorId, { password: pwd });
       if (response?.status === 200) {
         toast.success("Vault password set successfully");
         setShowSetPasswordDialog(false);
-        fetchVaultData(newPassword);
+        setPasswordInput("");
+        setConfirmPasswordInput("");
+        setNewPassword("");
+        setConfirmNewPassword("");
+        fetchVaultData(pwd);
       } else {
         setPasswordError(response?.data?.message || "Failed to set password");
       }
@@ -202,7 +209,7 @@ const AdvisorVaultViewPage = () => {
                 <p className="text-gray-500 text-sm mt-1">
                   {isPasswordSet
                     ? "Enter your password to access the vault"
-                    : "Create a password to lock your vault"}
+                    : "Create a password to lock vault section"}
                 </p>
               </div>
             </div>
@@ -452,19 +459,7 @@ const AdvisorVaultViewPage = () => {
         </div>
 
         {/* Vault Sections */}
-        <div className="space-y-4 advisor-vault-view">
-          <style jsx global>{`
-            .advisor-vault-view button[class*="bg-gray-800"] {
-              display: none !important;
-            }
-            .advisor-vault-view button:has(svg.lucide-edit),
-            .advisor-vault-view button:has(svg.lucide-trash-2) {
-              display: none !important;
-            }
-            .advisor-vault-view button:empty {
-              display: none !important;
-            }
-          `}</style>
+        <div className="space-y-4">
           {/* Bank Details Section */}
           <VaultSection
             title="Bank Details"
@@ -490,6 +485,7 @@ const AdvisorVaultViewPage = () => {
               emptyTitle="No bank accounts found"
               emptyDescription="This legacy creator has not added any bank details yet."
               addButtonText=""
+              viewOnly
             />
           </VaultSection>
 
@@ -518,6 +514,7 @@ const AdvisorVaultViewPage = () => {
               emptyTitle="No property documents found"
               emptyDescription="This legacy creator has not added any property documents yet."
               addButtonText=""
+              viewOnly
             />
           </VaultSection>
 
@@ -546,6 +543,7 @@ const AdvisorVaultViewPage = () => {
               emptyTitle="No insurance policies found"
               emptyDescription="This legacy creator has not added any insurance policies yet."
               addButtonText=""
+              viewOnly
             />
           </VaultSection>
 
@@ -574,6 +572,7 @@ const AdvisorVaultViewPage = () => {
               emptyTitle="No healthcare directives found"
               emptyDescription="This legacy creator has not added any healthcare directives yet."
               addButtonText=""
+              viewOnly
             />
           </VaultSection>
 
@@ -602,6 +601,7 @@ const AdvisorVaultViewPage = () => {
               emptyTitle="No legal documents found"
               emptyDescription="This legacy creator has not added any legal documents yet."
               addButtonText=""
+              viewOnly
             />
           </VaultSection>
         </div>

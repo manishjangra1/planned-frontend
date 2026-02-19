@@ -49,6 +49,34 @@ const CONVERSATIONAL: { patterns: string[]; reply: string }[] = [
     patterns: ['are you a bot', 'are you human', 'are you ai', 'are you real'],
     reply: 'I am a smart assistant built for My Life – My Story. I am here to guide you through the platform features.',
   },
+  {
+    patterns: ['okay', 'ok', 'alright', 'sure', 'got it', 'fine', 'noted'],
+    reply: 'Great! If you have any more questions or need help with anything on the platform, feel free to ask. I am always here to assist you.',
+  },
+  {
+    patterns: ['okay thank you', 'ok thanks', 'alright thanks'],
+    reply: 'You are most welcome! If you ever need further assistance, do not hesitate to ask. Have a great day!',
+  },
+  {
+    patterns: ['okay got it', 'i understand', 'makes sense', 'i get it'],
+    reply: 'Wonderful! I am glad that was helpful. Feel free to ask anytime.',
+  },
+  {
+    patterns: ['okay i will try', 'let me try', 'i will do that'],
+    reply: 'Perfect! Go ahead and give it a try. If you face any difficulty, I am right here to help.',
+  },
+  {
+    patterns: ['deleted successfully', 'i deleted it', 'item is gone'],
+    reply: 'Yes, the item has been permanently removed. It will no longer appear anywhere on the platform.',
+  },
+  {
+    patterns: ['still showing', 'did not delete', 'not deleted', 'item still there'],
+    reply: 'Please refresh the page and try again. If it is still visible, open a Support Ticket from the sidebar and our team will help you.',
+  },
+  {
+    patterns: ['delete my account', 'delete account', 'remove my account', 'close my account'],
+    reply: 'Account deletion is not available directly from the platform. Please open a Support Ticket from the sidebar and our team will assist you. Note that all your content will be permanently removed once deleted.',
+  },
 ];
 
 function isConversational(message: string): string | null {
@@ -207,7 +235,7 @@ export async function POST(req: NextRequest) {
       if (!top || top.score < 0.40 ) {
         return NextResponse.json({
           success: true,
-          reply: "I could not find that in the documentation.",
+          reply: "I could not find that Please ask valid question.",
         });
     }
 
@@ -238,7 +266,7 @@ export async function POST(req: NextRequest) {
         
         STRICT RULES:
         1. If the answer is not clearly supported by the context, say:
-           "I could not find that in the documentation."
+           "I could not find that Please ask valid question."
         2. Do NOT guess.
         3. Do NOT invent features.
         4. Do NOT combine unrelated features.
@@ -294,7 +322,7 @@ export async function POST(req: NextRequest) {
         - Detect the intent of the question first.
         - Return ONLY the matching piece of information for that intent.
         - If the answer is not explicitly supported by the excerpts, say:
-          "I could not find that in the documentation."
+          "I could not find that Please ask valid question."
         `;
 
     const historyMessages = history.map((h) => ({

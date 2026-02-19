@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
+import { Trash2 } from "lucide-react";
 
 type Message = { role: "user" | "assistant"; content: string };
 
@@ -37,6 +38,15 @@ function saveMessagesToStorage(messages: Message[]) {
     sessionStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(messages));
   } catch {
     // ignore quota or other storage errors
+  }
+}
+
+function clearChatFromStorage() {
+  if (typeof window === "undefined") return;
+  try {
+    sessionStorage.removeItem(CHAT_STORAGE_KEY);
+  } catch {
+    // ignore
   }
 }
 
@@ -95,15 +105,31 @@ export default function ProjectAssistantChat() {
     }
   };
 
+  const clearChat = () => {
+    clearChatFromStorage();
+    setMessages(DEFAULT_WELCOME);
+  };
+
   return (
     <div className="flex flex-col h-[calc(100vh-12rem)] min-h-[420px] rounded-2xl border border-[var(--color-sage-200)] bg-[var(--color-cream-50)] shadow-sm overflow-hidden">
-      <div className="px-4 py-3 border-b border-[var(--color-sage-200)] bg-[var(--color-cream-100)]">
-        <h2 className="text-lg font-semibold text-[var(--color-sage-800)]">
-          Personal assistant
-        </h2>
-        <p className="text-sm text-[var(--color-sage-600)] mt-0.5">
-          Ask how the platform works from a user perspective
-        </p>
+      <div className="px-4 py-3 border-b border-[var(--color-sage-200)] bg-[var(--color-cream-100)] flex items-center justify-between gap-2">
+        <div>
+          <h2 className="text-lg font-semibold text-[var(--color-sage-800)]">
+            Personal assistant
+          </h2>
+          <p className="text-sm text-[var(--color-sage-600)] mt-0.5">
+            Ask how the platform works from a user perspective
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={clearChat}
+          className="shrink-0 p-2 rounded-lg text-[var(--color-sage-600)] hover:bg-[var(--color-sage-200)] hover:text-[var(--color-sage-800)] transition-colors"
+          aria-label="Clear chat"
+          title="Clear chat"
+        >
+          <Trash2 className="w-4 h-4" />
+        </button>
       </div>
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
         {messages.map((m, i) => (

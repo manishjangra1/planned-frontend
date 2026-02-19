@@ -62,7 +62,7 @@ export default function SetPasswordDialog({
             <div>
               <h3 className="text-lg sm:text-xl font-bold text-gray-800">Set Vault Password</h3>
               <p id="set-password-dialog-description" className="text-sm text-gray-600">
-                Create a password to lock your vault
+                Create a password to lock vault section
               </p>
             </div>
           </div>

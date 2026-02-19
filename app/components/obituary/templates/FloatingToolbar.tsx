@@ -29,7 +29,7 @@ import {
   PanelLeft,
   Shapes,
 } from 'lucide-react';
-import { GRAPHIC_ASSETS, GraphicAsset } from '../assets/GraphicAssets';
+import { GraphicAsset } from '../assets/GraphicAssets';
 import { TrifoldTemplateType, TRIFOLD_TEMPLATES } from './trifoldTemplates';
 import { BACKGROUND_COLOR_LIST, BackgroundColorType, isDarkBackground } from './backgroundColors';
 import appServiceInstance from '@/app/services/AppServices';
@@ -997,7 +997,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
     // Fall through to the default view below
 
 
-    // Default view for Custom Templates: Grid of Graphics
+    // Default view for Custom Templates: Grid of Graphics (admin-uploaded first, then defaults)
     return (
       <div className="space-y-4 p-4">
         <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
@@ -1007,10 +1007,13 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
         <p className="text-[11px] text-gray-500 leading-tight">
           <strong>Drag and drop</strong> a graphic onto any page section to place it.
         </p>
+        {isLoadingGraphics ? (
+          <div className="text-sm text-gray-500 py-4">Loading graphics...</div>
+        ) : (
         <div className="grid grid-cols-3 gap-3">
-          {GRAPHIC_ASSETS.map((graphic) => (
+          {graphicsList.map((graphic) => (
             <div
-              key={graphic.name}
+              key={graphic.path}
               draggable
               onDragStart={(e) => {
                 e.dataTransfer.setData('application/json', JSON.stringify({
@@ -1018,7 +1021,6 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
                     graphic: graphic
                 }));
                 e.dataTransfer.effectAllowed = 'copy';
-                // Add a ghost image if needed, or let browser handle it
               }}
               className="flex flex-col items-center p-2 bg-white border border-gray-200 rounded-lg hover:border-purple-500 hover:shadow-md hover:scale-105 transition group relative aspect-square justify-center cursor-grab active:cursor-grabbing"
               title={`Drag to place ${graphic.name}`}
@@ -1033,6 +1035,7 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
             </div>
           ))}
         </div>
+        )}
       </div>
     );
   };

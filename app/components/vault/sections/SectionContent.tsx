@@ -17,6 +17,8 @@ interface SectionContentProps {
   emptyTitle: string;
   emptyDescription: string;
   addButtonText: string;
+  /** When true, only the view (eye) button is shown; edit and delete are hidden. */
+  viewOnly?: boolean;
 }
 
 export default function SectionContent({
@@ -31,6 +33,7 @@ export default function SectionContent({
   emptyTitle,
   emptyDescription,
   addButtonText,
+  viewOnly = false,
 }: SectionContentProps) {
   const router = useRouter();
 
@@ -114,24 +117,28 @@ export default function SectionContent({
               >
                 <Eye className="w-3.5 h-3.5 text-gray-600" />
               </button>
-              <button
-                onClick={() => onEdit(bank)}
-                className="p-1.5 hover:bg-white/50 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                disabled={isLocked}
-                title="Edit"
-                aria-label="Edit"
-              >
-                <Edit className="w-3.5 h-3.5 text-gray-600" />
-              </button>
-              <button
-                onClick={() => onDelete(bank._id, getVaultField(bank.bankName, "Bank Detail"))}
-                className="p-1.5 hover:bg-white/50 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                disabled={isLocked}
-                title="Delete"
-                aria-label="Delete"
-              >
-                <Trash2 className="w-3.5 h-3.5 text-red-600" />
-              </button>
+              {!viewOnly && (
+                <>
+                  <button
+                    onClick={() => onEdit(bank)}
+                    className="p-1.5 hover:bg-white/50 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    disabled={isLocked}
+                    title="Edit"
+                    aria-label="Edit"
+                  >
+                    <Edit className="w-3.5 h-3.5 text-gray-600" />
+                  </button>
+                  <button
+                    onClick={() => onDelete(bank._id, getVaultField(bank.bankName, "Bank Detail"))}
+                    className="p-1.5 hover:bg-white/50 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    disabled={isLocked}
+                    title="Delete"
+                    aria-label="Delete"
+                  >
+                    <Trash2 className="w-3.5 h-3.5 text-red-600" />
+                  </button>
+                </>
+              )}
             </div>
           </div>
           <div className="space-y-1 text-xs sm:text-sm">
@@ -187,24 +194,28 @@ export default function SectionContent({
               >
                 <Eye className="w-3.5 h-3.5 text-gray-600" />
               </button>
-              <button
-                onClick={() => onEdit(doc)}
-                className="p-1.5 hover:bg-white/50 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                disabled={isLocked}
-                title="Edit"
-                aria-label="Edit"
-              >
-                <Edit className="w-3.5 h-3.5 text-gray-600" />
-              </button>
-              <button
-                onClick={() => onDelete(doc._id, getVaultField(doc.propertyType, getVaultField(doc.fileName, "Property Document")))}
-                className="p-1.5 hover:bg-white/50 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                disabled={isLocked}
-                title="Delete"
-                aria-label="Delete"
-              >
-                <Trash2 className="w-3.5 h-3.5 text-red-600" />
-              </button>
+              {!viewOnly && (
+                <>
+                  <button
+                    onClick={() => onEdit(doc)}
+                    className="p-1.5 hover:bg-white/50 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    disabled={isLocked}
+                    title="Edit"
+                    aria-label="Edit"
+                  >
+                    <Edit className="w-3.5 h-3.5 text-gray-600" />
+                  </button>
+                  <button
+                    onClick={() => onDelete(doc._id, getVaultField(doc.propertyType, getVaultField(doc.fileName, "Property Document")))}
+                    className="p-1.5 hover:bg-white/50 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    disabled={isLocked}
+                    title="Delete"
+                    aria-label="Delete"
+                  >
+                    <Trash2 className="w-3.5 h-3.5 text-red-600" />
+                  </button>
+                </>
+              )}
             </div>
           </div>
           <div className="text-xs text-gray-500 mt-1.5 pt-1 border-t border-gray-200">
@@ -265,24 +276,28 @@ export default function SectionContent({
               >
                 <Eye className="w-3.5 h-3.5 text-gray-600" />
               </button>
-              <button
-                onClick={() => onEdit(policy)}
-                className="p-1.5 hover:bg-white/50 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                disabled={isLocked}
-                title="Edit"
-                aria-label="Edit"
-              >
-                <Edit className="w-3.5 h-3.5 text-gray-600" />
-              </button>
-              <button
-                onClick={() => onDelete(policy._id, getVaultField(policy.policyType, getVaultField(policy.insuranceCompany, "Insurance Policy")))}
-                className="p-1.5 hover:bg-white/50 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                disabled={isLocked}
-                title="Delete"
-                aria-label="Delete"
-              >
-                <Trash2 className="w-3.5 h-3.5 text-red-600" />
-              </button>
+              {!viewOnly && (
+                <>
+                  <button
+                    onClick={() => onEdit(policy)}
+                    className="p-1.5 hover:bg-white/50 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    disabled={isLocked}
+                    title="Edit"
+                    aria-label="Edit"
+                  >
+                    <Edit className="w-3.5 h-3.5 text-gray-600" />
+                  </button>
+                  <button
+                    onClick={() => onDelete(policy._id, getVaultField(policy.policyType, getVaultField(policy.insuranceCompany, "Insurance Policy")))}
+                    className="p-1.5 hover:bg-white/50 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    disabled={isLocked}
+                    title="Delete"
+                    aria-label="Delete"
+                  >
+                    <Trash2 className="w-3.5 h-3.5 text-red-600" />
+                  </button>
+                </>
+              )}
             </div>
           </div>
         </div>
@@ -328,24 +343,28 @@ export default function SectionContent({
               >
                 <Eye className="w-3.5 h-3.5 text-gray-600" />
               </button>
-              <button
-                onClick={() => onEdit(directive)}
-                className="p-1.5 hover:bg-white/50 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                disabled={isLocked}
-                title="Edit"
-                aria-label="Edit"
-              >
-                <Edit className="w-3.5 h-3.5 text-gray-600" />
-              </button>
-              <button
-                onClick={() => onDelete(directive._id, getVaultField(directive.title, getVaultField(directive.directiveType, getVaultField(directive.fileName, "Healthcare Directive"))))}
-                className="p-1.5 hover:bg-white/50 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                disabled={isLocked}
-                title="Delete"
-                aria-label="Delete"
-              >
-                <Trash2 className="w-3.5 h-3.5 text-red-600" />
-              </button>
+              {!viewOnly && (
+                <>
+                  <button
+                    onClick={() => onEdit(directive)}
+                    className="p-1.5 hover:bg-white/50 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    disabled={isLocked}
+                    title="Edit"
+                    aria-label="Edit"
+                  >
+                    <Edit className="w-3.5 h-3.5 text-gray-600" />
+                  </button>
+                  <button
+                    onClick={() => onDelete(directive._id, getVaultField(directive.title, getVaultField(directive.directiveType, getVaultField(directive.fileName, "Healthcare Directive"))))}
+                    className="p-1.5 hover:bg-white/50 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    disabled={isLocked}
+                    title="Delete"
+                    aria-label="Delete"
+                  >
+                    <Trash2 className="w-3.5 h-3.5 text-red-600" />
+                  </button>
+                </>
+              )}
             </div>
           </div>
           <div className="text-xs text-gray-500 mt-1.5 pt-1 border-t border-gray-200">
@@ -397,24 +416,28 @@ export default function SectionContent({
               >
                 <Eye className="w-3.5 h-3.5 text-gray-600" />
               </button>
-              <button
-                onClick={() => onEdit(item)}
-                className="p-1.5 hover:bg-white/50 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                disabled={isLocked}
-                title="Edit"
-                aria-label="Edit"
-              >
-                <Edit className="w-3.5 h-3.5 text-gray-600" />
-              </button>
-              <button
-                onClick={() => onDelete(item._id, getVaultField(item.title, getVaultField(item.category, getVaultField(item.fileName, "Legal/Financial Document"))))}
-                className="p-1.5 hover:bg-white/50 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                disabled={isLocked}
-                title="Delete"
-                aria-label="Delete"
-              >
-                <Trash2 className="w-3.5 h-3.5 text-red-600" />
-              </button>
+              {!viewOnly && (
+                <>
+                  <button
+                    onClick={() => onEdit(item)}
+                    className="p-1.5 hover:bg-white/50 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    disabled={isLocked}
+                    title="Edit"
+                    aria-label="Edit"
+                  >
+                    <Edit className="w-3.5 h-3.5 text-gray-600" />
+                  </button>
+                  <button
+                    onClick={() => onDelete(item._id, getVaultField(item.title, getVaultField(item.category, getVaultField(item.fileName, "Legal/Financial Document"))))}
+                    className="p-1.5 hover:bg-white/50 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    disabled={isLocked}
+                    title="Delete"
+                    aria-label="Delete"
+                  >
+                    <Trash2 className="w-3.5 h-3.5 text-red-600" />
+                  </button>
+                </>
+              )}
             </div>
           </div>
           <div className="text-xs text-gray-500 mt-1.5 pt-1 border-t border-gray-200">

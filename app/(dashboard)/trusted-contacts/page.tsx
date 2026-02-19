@@ -285,7 +285,7 @@ const Page = () => {
     try {
       const response = await appServiceInstance.deleteTrustedContact(selectedContactId);
       if (response?.status === 200) {
-        toast.success("Trusted Contact deleted successfully!");
+        toast.success("Trusted contact removed. Any death certificate has been cleared and your memorial profile is now private.");
         setDeleteOpen(false);
         // Reset the selected ID after successful deletion
         setSelectedContactId('');
@@ -655,7 +655,7 @@ const Page = () => {
         confirmText="Delete Contact"
         cancelText="Cancel"
         title="Delete Trusted Contact"
-        description={`Are you sure you want to delete ${selectedContactName || 'this trusted contact'}?`}
+        description={`Are you sure you want to remove ${selectedContactName || 'this trusted contact'}? This will also clear any death certificate and date of death they may have added, and your memorial profile will be set to private (unpublished) if it was published.`}
         isLoading={loading}
         icon={<Trash2 className="w-8 h-8 text-red-600" />}
       />

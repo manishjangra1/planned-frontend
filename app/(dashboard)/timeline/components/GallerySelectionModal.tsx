@@ -1,6 +1,6 @@
 'use client';
 
-import { X, Image as ImageIcon, Video, LayoutGrid } from 'lucide-react';
+import { X, Image as ImageIcon, Video, LayoutGrid, ChevronLeft, ChevronRight } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Dialog from '@mui/material/Dialog';
 import DialogContent from '@mui/material/DialogContent';
@@ -99,6 +99,35 @@ export default function GallerySelectionModal({
           ))}
         </div>
 
+        {/* Pagination bar - always visible so users can go to next/previous page */}
+        {filteredMedia.length > ITEMS_PER_PAGE && (
+          <div className="flex items-center justify-between px-4 sm:px-6 py-3 bg-white border-b border-gray-100">
+            <span className="text-sm text-gray-500">
+              Page {galleryPage} of {Math.ceil(filteredMedia.length / ITEMS_PER_PAGE)} · {filteredMedia.length} items
+            </span>
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                disabled={galleryPage <= 1}
+                onClick={() => setGalleryPage(Math.max(1, galleryPage - 1))}
+                aria-label="Previous page"
+                className="p-2 rounded-lg text-gray-600 hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              >
+                <ChevronLeft className="w-5 h-5" />
+              </button>
+              <button
+                type="button"
+                disabled={galleryPage >= Math.ceil(filteredMedia.length / ITEMS_PER_PAGE)}
+                onClick={() => setGalleryPage(galleryPage + 1)}
+                aria-label="Next page"
+                className="p-2 rounded-lg text-gray-600 hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              >
+                <ChevronRight className="w-5 h-5" />
+              </button>
+            </div>
+          </div>
+        )}
+
         {/* Gallery Grid */}
         <div className="flex-1 overflow-y-auto p-4 sm:p-6">
           <MediaGallery
@@ -116,6 +145,8 @@ export default function GallerySelectionModal({
             page={galleryPage}
             setPage={setGalleryPage}
             hasMore={filteredMedia.length > galleryPage * ITEMS_PER_PAGE}
+            totalItems={filteredMedia.length}
+            itemsPerPage={ITEMS_PER_PAGE}
           />
         </div>
 

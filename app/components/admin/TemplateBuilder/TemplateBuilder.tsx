@@ -993,42 +993,58 @@ const TemplateBuilderContent: React.FC = () => {
               <div className="space-y-4">
                 <div className="pb-2 border-b border-gray-100 mb-4">
                   <h3 className="text-sm font-bold text-[#111827]">Graphics & Symbols</h3>
-                  <p className="text-xs text-[#6B7280] mt-1">Pre-uploaded PNG graphics to enhance your design</p>
+                  <p className="text-xs text-[#6B7280] mt-1">Pre-uploaded PNG graphics to enhance your design. Uploaded graphics appear here and on the user obituary.</p>
                 </div>
-                
+                <div className="flex items-center gap-2 mb-3">
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={!templateId || isUploadingGraphic}
+                    className="flex items-center gap-2 px-3 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    <Upload className="w-4 h-4" />
+                    {isUploadingGraphic ? 'Uploading...' : 'Upload Graphic'}
+                  </button>
+                </div>
+                {isLoadingGraphics ? (
+                  <div className="text-sm text-gray-500 py-4">Loading graphics...</div>
+                ) : (
                 <div className="grid grid-cols-2 gap-4">
-                  {[
-                    { name: 'Jesus', path: '/img/jesus (1).png', category: 'Religious' },
-                    { name: 'Angels', path: '/img/Angels.png', category: 'Religious' },
-                    { name: 'Crosses', path: '/img/Crosses.png', category: 'Religious' },
-                    { name: 'Rosary Beads', path: '/img/Rosary_beads.png', category: 'Religious' },
-                    { name: 'Angel Wings', path: '/img/Angel _wings.png', category: 'Religious' },
-                    { name: 'Praying Hands', path: '/img/Praying_hands.png', category: 'Religious' },
-                    { name: 'Dove', path: '/img/bird.png', category: 'Nature' },
-                    { name: 'Leaf', path: '/img/leaf.png', category: 'Nature' },
-                    { name: 'Flower', path: '/img/flower-bg.png', category: 'Nature' },
-                    { name: 'Heart', path: '/img/heart.svg', category: 'Symbols' },
-                  ].map((graphic) => (
-                    <button
-                      key={graphic.name}
-                      onClick={() => handleAddElement('image', graphic.name, {
-                        borderRadius: '0px',
-                        backgroundColor: 'transparent'
-                      }, graphic.path)}
+                  {graphicsList.map((graphic) => (
+                    <div
+                      key={graphic.id}
                       className="group relative flex flex-col items-center p-3 bg-white border border-gray-200 rounded-xl hover:border-indigo-500 hover:shadow-md transition"
                     >
-                      <div className="w-20 h-20 flex items-center justify-center mb-2 overflow-hidden rounded-lg bg-gray-50 group-hover:bg-indigo-50 transition-colors">
-                        <img 
-                          src={graphic.path} 
-                          alt={graphic.name} 
-                          className="max-w-full max-h-full object-contain transform group-hover:scale-110 transition-transform duration-300" 
-                        />
-                      </div>
-                      <span className="text-[11px] font-bold text-gray-700">{graphic.name}</span>
-                      <span className="text-[9px] text-gray-400 capitalize">{graphic.category}</span>
-                    </button>
+                      <button
+                        type="button"
+                        onClick={() => handleAddElement('image', graphic.name, {
+                          borderRadius: '0px',
+                          backgroundColor: 'transparent'
+                        }, graphic.path)}
+                        className="flex flex-col items-center w-full"
+                      >
+                        <div className="w-20 h-20 flex items-center justify-center mb-2 overflow-hidden rounded-lg bg-gray-50 group-hover:bg-indigo-50 transition-colors">
+                          <img 
+                            src={graphic.path} 
+                            alt={graphic.name} 
+                            className="max-w-full max-h-full object-contain transform group-hover:scale-110 transition-transform duration-300" 
+                          />
+                        </div>
+                        <span className="text-[11px] font-bold text-gray-700">{graphic.name}</span>
+                        <span className="text-[9px] text-gray-400 capitalize">{graphic.category}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={(e) => handleDeleteGraphic(graphic.id, e)}
+                        className="absolute top-1.5 right-1.5 p-1.5 rounded-lg bg-red-100 text-red-600 hover:bg-red-200 opacity-0 group-hover:opacity-100 transition-opacity"
+                        title="Delete graphic"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
                   ))}
                 </div>
+                )}
               </div>
             )}
 
@@ -1450,6 +1466,13 @@ const TemplateBuilderContent: React.FC = () => {
           </span>
         </div>
       </div>
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/*"
+        className="hidden"
+        onChange={handleGraphicUpload}
+      />
     </div>
   );
 };

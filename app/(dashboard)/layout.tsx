@@ -38,11 +38,12 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
 
   if (loading) return <DashboardLoading />;
 
-  // For edit page, render without sidebar
+  // For edit page, render without sidebar but keep floating chatbot
   if (isEditPage) {
     return (
       <div className="w-full min-h-screen">
         {children}
+        <FloatingAssistantChat />
       </div>
     );
   }

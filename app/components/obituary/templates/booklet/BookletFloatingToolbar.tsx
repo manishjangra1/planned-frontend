@@ -12,7 +12,6 @@ import { BookletElement, BookletTemplateData, PAGE_SIZES, ImageFrameType } from 
 import { toast } from 'sonner';
 import SimpleImageSelector from '@/app/components/obituary/SimpleImageSelector';
 import appServiceInstance from '@/app/services/AppServices';
-import { GRAPHIC_ASSETS } from '../../assets/GraphicAssets';
 
 interface BookletFloatingToolbarProps {
   data: BookletTemplateData;
@@ -101,9 +100,7 @@ const BookletFloatingToolbar: React.FC<BookletFloatingToolbarProps> = ({
   };
 
   useEffect(() => {
-    if (templateId) {
-      fetchGraphics();
-    }
+    fetchGraphics();
   }, [templateId, templateType]);
 
   const handleGraphicUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -171,10 +168,6 @@ const BookletFloatingToolbar: React.FC<BookletFloatingToolbarProps> = ({
       toast.error("Failed to delete graphic");
     }
   };
-
-  useEffect(() => {
-    fetchGraphics();
-  }, []);
 
   // Update selected element
   const updateSelectedElement = (updates: Partial<BookletElement>) => {
@@ -324,7 +317,12 @@ const BookletFloatingToolbar: React.FC<BookletFloatingToolbarProps> = ({
         </button>
         <div className="relative">
           <button
-            onClick={() => setShowGraphicsDropdown(!showGraphicsDropdown)}
+            onClick={() => {
+              // #region agent log
+              fetch('http://127.0.0.1:7242/ingest/10ef3955-2aa9-49a2-892e-8f946c1df3c9',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'BookletFloatingToolbar.tsx:graphicsDropdown',message:'Graphics dropdown opened',data:{graphicsListCount:graphicsList.length,isLoadingGraphics,templateId,templateType},timestamp:Date.now(),hypothesisId:'A'})}).catch(()=>{});
+              // #endregion
+              setShowGraphicsDropdown(!showGraphicsDropdown);
+            }}
             className={`p-2 rounded transition-colors ${showGraphicsDropdown ? 'bg-blue-100' : 'hover:bg-blue-50'}`}
             title="Add Graphic"
           >
@@ -339,25 +337,59 @@ const BookletFloatingToolbar: React.FC<BookletFloatingToolbarProps> = ({
                   <X className="w-4 h-4 text-gray-400" />
                 </button>
               </div>
+              {isAdmin && (
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={!templateId || isUploadingGraphic}
+                  className="w-full flex items-center justify-center gap-2 py-2 mb-2 text-sm font-medium rounded-lg bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  <Upload className="w-4 h-4" />
+                  {isUploadingGraphic ? 'Uploading...' : 'Upload Graphic'}
+                </button>
+              )}
+              {isLoadingGraphics ? (
+                <div className="flex items-center justify-center py-6 text-gray-500 text-sm">Loading graphics...</div>
+              ) : (
               <div className="grid grid-cols-3 gap-2 max-h-60 overflow-y-auto pr-1">
-                {GRAPHIC_ASSETS.map((graphic) => (
-                  <button
-                    key={graphic.name}
-                    onClick={() => {
-                      onAddGraphic(graphic.path);
-                      setShowGraphicsDropdown(false);
-                    }}
-                    className="flex flex-col items-center p-1.5 bg-gray-50 border border-gray-200 rounded hover:border-blue-500 hover:bg-blue-50 transition group aspect-square justify-center"
-                    title={graphic.name}
+                {/* Admin-uploaded graphics from API (show first; admin can delete) */}
+                {graphicsList.map((graphic) => (
+                  <div
+                    key={graphic.id}
+                    className="relative group flex flex-col items-center aspect-square"
                   >
-                    <img 
-                      src={graphic.path} 
-                      alt={graphic.name}
-                      className="max-w-full max-h-full object-contain"
-                    />
-                  </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onAddGraphic(graphic.path);
+                        setShowGraphicsDropdown(false);
+                      }}
+                      className="w-full h-full flex flex-col items-center p-1.5 bg-gray-50 border border-gray-200 rounded hover:border-blue-500 hover:bg-blue-50 transition aspect-square justify-center"
+                      title={graphic.name}
+                    >
+                      <img 
+                        src={graphic.path} 
+                        alt={graphic.name}
+                        className="max-w-full max-h-full object-contain"
+                      />
+                    </button>
+                    {isAdmin && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleDeleteGraphic(graphic.id, e);
+                        }}
+                        className="absolute top-0.5 right-0.5 p-1 rounded bg-red-100 text-red-600 hover:bg-red-200 opacity-0 group-hover:opacity-100 transition-opacity"
+                        title="Delete graphic"
+                      >
+                        <Trash2 className="w-3 h-3" />
+                      </button>
+                    )}
+                  </div>
                 ))}
               </div>
+              )}
             </div>
           )}
         </div>

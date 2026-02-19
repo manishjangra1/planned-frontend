@@ -13,9 +13,10 @@ import {
   Plus,
   Check
 } from 'lucide-react';
-import { GRAPHIC_ASSETS, GraphicAsset } from '../assets/GraphicAssets';
+import { GraphicAsset } from '../assets/GraphicAssets';
 import { TrifoldTemplateType, TRIFOLD_TEMPLATES } from './trifoldTemplates';
 import { BACKGROUND_COLOR_LIST, BackgroundColorType, isDarkBackground } from './backgroundColors';
+import appServiceInstance from '@/app/services/AppServices';
 
 interface EditToolsSidebarProps {
   onSave: () => void;
@@ -172,6 +173,8 @@ const EditToolsSidebar: React.FC<EditToolsSidebarProps> = ({
   const [fontSize, setFontSize] = useState(currentTypography.fontSize || 16);
   const [lineHeight, setLineHeight] = useState(currentTypography.lineHeight || 1.7);
   const [letterSpacing, setLetterSpacing] = useState(currentTypography.letterSpacing || 0);
+  const [graphicsList, setGraphicsList] = useState<GraphicAsset[]>([]);
+  const [isLoadingGraphics, setIsLoadingGraphics] = useState(false);
   const [showFontFamily, setShowFontFamily] = useState(false);
   const [showFontSize, setShowFontSize] = useState(false);
   const [showColorPicker, setShowColorPicker] = useState(false);
@@ -224,6 +227,30 @@ const EditToolsSidebar: React.FC<EditToolsSidebarProps> = ({
       if (tool) {
         setActiveSection(tool.section);
       }
+    }
+  }, [activeTool]);
+
+  // Fetch trifold graphics when images panel is shown (so admin-uploaded graphics appear on user side)
+  useEffect(() => {
+    if (activeTool === 'images') {
+      const fetchGraphics = async () => {
+        setIsLoadingGraphics(true);
+        try {
+          const response = await appServiceInstance.getAllTemplateGraphics({ templateType: 'trifold' });
+          if (response?.status === 200 && response.data?.data?.graphics) {
+            setGraphicsList(response.data.data.graphics.map((g: any) => ({
+              name: g.name,
+              path: g.url,
+              category: (g.category || 'Decorative') as GraphicAsset['category']
+            })));
+          }
+        } catch (error) {
+          console.error('Failed to fetch graphics:', error);
+        } finally {
+          setIsLoadingGraphics(false);
+        }
+      };
+      fetchGraphics();
     }
   }, [activeTool]);
 
@@ -881,13 +908,16 @@ const EditToolsSidebar: React.FC<EditToolsSidebarProps> = ({
               </div>
             </div>
 
-            {/* Graphics Section */}
+            {/* Graphics Section: admin-uploaded first, then default assets */}
             <div className="space-y-4 pt-4 border-t border-gray-200">
               <h3 className="text-sm font-semibold text-gray-700">Graphics & Symbols</h3>
+              {isLoadingGraphics ? (
+                <div className="text-xs text-gray-500 py-2">Loading graphics...</div>
+              ) : (
               <div className="grid grid-cols-2 gap-3">
-                {GRAPHIC_ASSETS.map((graphic) => (
+                {graphicsList.map((graphic) => (
                   <button
-                    key={graphic.name}
+                    key={graphic.path}
                     onClick={() => onAddGraphic?.(graphic)}
                     className="flex flex-col items-center p-2 bg-white border border-gray-200 rounded-lg hover:border-blue-500 hover:shadow-sm transition group"
                   >
@@ -904,6 +934,7 @@ const EditToolsSidebar: React.FC<EditToolsSidebarProps> = ({
                   </button>
                 ))}
               </div>
+              )}
             </div>
           </div>
         )}

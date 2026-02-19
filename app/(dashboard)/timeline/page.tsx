@@ -2,9 +2,9 @@
 
 import {
   Calendar, Clock, Edit, Plus, Save, Search, Trash, X, Sparkles,
-  Star, TrendingUp, ArrowUpDown, Trophy,
+  Star, TrendingUp, ArrowUpDown, Trophy, Filter,
 } from 'lucide-react';
-import React from 'react';
+import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import AlertDialog from '@/app/components/popups/AlertDialog';
 
@@ -25,202 +25,265 @@ import MediaUploadGrid from './components/MediaUploadGrid';
 
 // ── Shared style tokens ───────────────────────────────────────────────────
 const inputClass =
-  'w-full px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg border border-gray-200 bg-white focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 focus:outline-none transition duration-200 text-sm placeholder:text-gray-400';
-const labelClass = 'block text-xs sm:text-sm font-semibold text-gray-700 mb-1';
+  'w-full px-3 py-2.5 rounded-lg border border-gray-200 bg-white focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 focus:outline-none transition duration-200 text-sm placeholder:text-gray-400';
+const labelClass = 'block text-xs font-semibold text-gray-600 mb-1';
 const charCountClass = 'text-[10px] text-gray-400 mt-0.5 text-right';
 
 const Page = () => {
   const tl = useTimeline();
+  const [showMoreFilters, setShowMoreFilters] = useState(false);
+  const [activeYearJump, setActiveYearJump] = useState<number | null>(null);
+
+  // Group items by year for the year nav
+  const yearGroups = useMemo(() => {
+    const groups: Record<number, number> = {};
+    tl.filteredAndSortedData.forEach(item => {
+      groups[item.year] = (groups[item.year] || 0) + 1;
+    });
+    return Object.entries(groups)
+      .map(([year, count]) => ({ year: parseInt(year), count }))
+      .sort((a, b) => a.year - b.year);
+  }, [tl.filteredAndSortedData]);
+
+  // Track which year is in view
+  useEffect(() => {
+    if (tl.filteredAndSortedData.length === 0) return;
+    const observer = new IntersectionObserver(
+      entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            const year = parseInt(entry.target.getAttribute('data-year') || '0');
+            if (year) setActiveYearJump(year);
+          }
+        });
+      },
+      { threshold: 0.5, rootMargin: '-80px 0px' }
+    );
+    const yearEls = document.querySelectorAll('[data-year]');
+    yearEls.forEach(el => observer.observe(el));
+    return () => observer.disconnect();
+  }, [tl.filteredAndSortedData]);
+
+  const scrollToYear = (year: number) => {
+    const el = document.querySelector(`[data-year="${year}"]`);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+
+  const hasActiveFilters = tl.searchTerm || tl.filterCategory !== 'all' || tl.filterYear !== 'all';
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50/30 to-purple-50/30 p-3 sm:p-5 md:p-6">
-      <div className="max-w-4xl mx-auto">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50/30 to-purple-50/20 p-4 sm:p-6">
+      <div className="max-w-5xl mx-auto">
 
-        {/* ── Header ──────────────────────────────────────────────────── */}
+        {/* ── Header + Stats ──────────────────────────────────────── */}
         <motion.div
-          initial={{ opacity: 0, y: -12 }}
+          initial={{ opacity: 0, y: -8 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4 }}
-          className="bg-white rounded-xl sm:rounded-2xl p-4 sm:p-6 mb-4 sm:mb-5 shadow-lg border border-gray-100"
+          transition={{ duration: 0.3 }}
+          className="bg-white rounded-2xl p-5 sm:p-6 mb-4 shadow-md border border-gray-100"
         >
-          <div className="flex items-start sm:items-center justify-between gap-4 mb-4">
+          <div className="flex items-center justify-between gap-4 mb-4">
             <div className="min-w-0">
               <h1 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-[#425586] to-[#7B68EE] bg-clip-text text-transparent leading-tight">
                 Life Timeline
               </h1>
-              <p className="text-xs sm:text-sm text-gray-500 mt-0.5">
-                Document and celebrate your life&apos;s most meaningful moments
+              <p className="text-xs text-gray-400 mt-1">
+                Your story, one milestone at a time
               </p>
             </div>
             <motion.button
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.97 }}
               onClick={() => (tl.showForm ? tl.closeCreateForm() : tl.setShowForm(true))}
-              className="flex-shrink-0 px-4 sm:px-5 py-2 sm:py-2.5 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-lg font-semibold flex items-center gap-2 shadow-lg hover:shadow-xl transition duration-300 text-sm"
+              className="flex-shrink-0 px-4 py-2.5 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-xl font-semibold flex items-center gap-2 shadow-md hover:shadow-lg transition-all duration-300 text-sm"
             >
               {tl.showForm ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
               <span className="hidden sm:inline">{tl.showForm ? 'Close' : 'Add Milestone'}</span>
             </motion.button>
           </div>
 
-          {/* Inline Stats */}
-          <StatRow data={tl.filteredAndSortedData} stats={tl.stats} />
+          {/* Stats */}
+          <CompactStats data={tl.filteredAndSortedData} stats={tl.stats} />
         </motion.div>
 
-        {/* ── Search & Filter ─────────────────────────────────────────── */}
+        {/* ── Filter Bar ───────────────────────────────────────────── */}
         <motion.div
-          initial={{ opacity: 0, y: 8 }}
+          initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1, duration: 0.35 }}
-          className="bg-white rounded-xl sm:rounded-2xl shadow-md border border-gray-100 p-4 sm:p-5 mb-4 sm:mb-5"
+          transition={{ delay: 0.08, duration: 0.3 }}
+          className="bg-white rounded-xl shadow-sm border border-gray-100 px-4 py-3 mb-4"
         >
-          <div className="flex flex-col sm:flex-row gap-2.5 sm:gap-3 items-stretch sm:items-center">
-            <div className="flex-1 min-w-0 relative">
+          <div className="flex items-center gap-2.5 flex-wrap">
+            {/* Search */}
+            <div className="flex-1 min-w-[160px] relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
               <input
                 type="text"
                 placeholder="Search milestones..."
                 value={tl.searchTerm}
                 onChange={(e) => tl.setSearchTerm(e.target.value)}
-                className={`${inputClass} !pl-9`}
+                className="w-full pl-9 pr-3 py-2 rounded-lg bg-gray-50 border border-gray-200 focus:border-[#425586] focus:ring-1 focus:ring-[#425586]/20 focus:outline-none text-sm text-gray-700 placeholder:text-gray-400 transition"
               />
             </div>
 
-            <div className="flex gap-2 sm:gap-2.5">
-              <select
-                value={tl.filterCategory}
-                onChange={(e) => tl.setFilterCategory(e.target.value)}
-                className={`${inputClass} !w-auto min-w-[120px] sm:min-w-[140px]`}
-              >
-                <option value="all">All Categories</option>
-                {CATEGORIES.map(cat => (
-                  <option key={cat.value} value={cat.value}>{cat.label}</option>
-                ))}
-              </select>
-
-              <select
-                value={tl.filterYear}
-                onChange={(e) => tl.setFilterYear(e.target.value)}
-                className={`${inputClass} !w-auto min-w-[80px] sm:min-w-[100px]`}
-              >
-                <option value="all">Year</option>
-                {tl.availableYears.map(year => (
-                  <option key={year} value={year.toString()}>{year}</option>
-                ))}
-              </select>
-
+            {/* Category pills */}
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
               <button
-                onClick={() => tl.setSortOrder(tl.sortOrder === 'asc' ? 'desc' : 'asc')}
-                className="hidden sm:flex items-center gap-1.5 px-3 py-2 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 text-xs font-medium text-gray-600 transition-colors duration-200 whitespace-nowrap"
+                onClick={() => tl.setFilterCategory('all')}
+                className={`px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all ${
+                  tl.filterCategory === 'all'
+                    ? 'bg-[#425586] text-white shadow-sm'
+                    : 'bg-gray-100 text-gray-500 hover:bg-gray-200'
+                }`}
               >
-                <ArrowUpDown className="w-3.5 h-3.5" />
-                {tl.sortOrder === 'asc' ? 'Oldest' : 'Newest'}
+                All
+              </button>
+              {CATEGORIES.slice(0, 5).map(cat => (
+                <button
+                  key={cat.value}
+                  onClick={() => tl.setFilterCategory(tl.filterCategory === cat.value ? 'all' : cat.value)}
+                  className={`px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all ${
+                    tl.filterCategory === cat.value
+                      ? 'bg-[#425586] text-white shadow-sm'
+                      : 'bg-gray-100 text-gray-500 hover:bg-gray-200'
+                  }`}
+                >
+                  {cat.label}
+                </button>
+              ))}
+              <button
+                onClick={() => setShowMoreFilters(!showMoreFilters)}
+                className={`px-2.5 py-1.5 rounded-full text-xs font-medium transition-all flex items-center gap-1 ${
+                  showMoreFilters ? 'bg-[#425586] text-white' : 'bg-gray-100 text-gray-500 hover:bg-gray-200'
+                }`}
+              >
+                <Filter className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">More</span>
               </button>
             </div>
+
+            {/* Sort */}
+            <button
+              onClick={() => tl.setSortOrder(tl.sortOrder === 'asc' ? 'desc' : 'asc')}
+              className="px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-xs font-medium text-gray-500 flex items-center gap-1.5 whitespace-nowrap transition"
+            >
+              <ArrowUpDown className="w-3.5 h-3.5" />
+              {tl.sortOrder === 'asc' ? 'Oldest' : 'Newest'}
+            </button>
           </div>
+
+          {/* Extended filters */}
+          <AnimatePresence>
+            {showMoreFilters && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                exit={{ opacity: 0, height: 0 }}
+                className="overflow-hidden"
+              >
+                <div className="flex flex-wrap items-center gap-1.5 mt-3 pt-3 border-t border-gray-100">
+                  {CATEGORIES.slice(5).map(cat => (
+                    <button
+                      key={cat.value}
+                      onClick={() => tl.setFilterCategory(tl.filterCategory === cat.value ? 'all' : cat.value)}
+                      className={`px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all ${
+                        tl.filterCategory === cat.value
+                          ? 'bg-[#425586] text-white shadow-sm'
+                          : 'bg-gray-100 text-gray-500 hover:bg-gray-200'
+                      }`}
+                    >
+                      {cat.label}
+                    </button>
+                  ))}
+                  <select
+                    value={tl.filterYear}
+                    onChange={(e) => tl.setFilterYear(e.target.value)}
+                    className="px-3 py-1.5 rounded-lg bg-gray-100 text-xs font-medium text-gray-600 border-0 focus:ring-1 focus:ring-[#425586]/20 cursor-pointer"
+                  >
+                    <option value="all">All Years</option>
+                    {tl.availableYears.map(year => (
+                      <option key={year} value={year.toString()}>{year}</option>
+                    ))}
+                  </select>
+                  {hasActiveFilters && (
+                    <button
+                      onClick={() => { tl.setSearchTerm(''); tl.setFilterCategory('all'); tl.setFilterYear('all'); }}
+                      className="px-3 py-1.5 rounded-full text-xs font-medium text-red-500 bg-red-50 hover:bg-red-100 transition-all"
+                    >
+                      Clear All
+                    </button>
+                  )}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </motion.div>
 
-        {/* ── Create Form ─────────────────────────────────────────────── */}
+        {/* ── Create Form ─────────────────────────────────────────── */}
         <AnimatePresence>
           {tl.showForm && (
             <motion.div
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: 'auto' }}
               exit={{ opacity: 0, height: 0 }}
-              className="mb-4 sm:mb-5 overflow-hidden"
+              className="mb-4 overflow-hidden"
             >
-              <div className="bg-white rounded-xl sm:rounded-2xl p-4 sm:p-6 border border-gray-100 shadow-xl">
+              <div className="bg-white rounded-2xl p-5 sm:p-6 border border-gray-100 shadow-lg">
                 <div className="flex items-center justify-between mb-4">
                   <h2 className="text-lg sm:text-xl font-bold bg-gradient-to-r from-[#425586] to-[#7B68EE] bg-clip-text text-transparent">
                     Add New Milestone
                   </h2>
-                  <button
-                    onClick={tl.closeCreateForm}
-                    className="p-1.5 hover:bg-gray-100 rounded-lg transition-colors"
-                  >
-                    <X className="w-4 h-4 text-gray-500" />
+                  <button onClick={tl.closeCreateForm} className="p-1.5 hover:bg-gray-100 rounded-lg transition-colors">
+                    <X className="w-4 h-4 text-gray-400" />
                   </button>
                 </div>
 
-                <form className="space-y-3.5 sm:space-y-4" onSubmit={tl.handleSubmit}>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                <form className="space-y-4" onSubmit={tl.handleSubmit}>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label className={labelClass}>Milestone Title *</label>
-                      <input
-                        type="text"
-                        placeholder="e.g., Graduated from University"
-                        value={tl.formData.heading}
-                        onChange={(e) => {
-                          if (e.target.value.length <= MAX_HEADING_LENGTH)
-                            tl.setFormData(prev => ({ ...prev, heading: e.target.value }));
-                        }}
-                        className={inputClass}
-                      />
+                      <input type="text" placeholder="e.g., Graduated from University" value={tl.formData.heading}
+                        onChange={(e) => { if (e.target.value.length <= MAX_HEADING_LENGTH) tl.setFormData(prev => ({ ...prev, heading: e.target.value })); }}
+                        className={inputClass} />
                       <p className={charCountClass}>{MAX_HEADING_LENGTH - tl.formData.heading.length}</p>
                     </div>
                     <div>
                       <label className={labelClass}>Month & Year *</label>
-                      <input
-                        type="month"
-                        value={tl.selectedDate}
-                        onChange={tl.handleDateChange}
-                        className={inputClass}
-                      />
+                      <input type="month" value={tl.selectedDate} onChange={tl.handleDateChange} className={inputClass} />
                     </div>
                   </div>
 
                   <div>
                     <label className={labelClass}>Short Title *</label>
-                    <input
-                      type="text"
-                      placeholder="e.g., Bachelor's Degree in Computer Science"
-                      value={tl.formData.title}
-                      onChange={(e) => {
-                        if (e.target.value.length <= MAX_TITLE_LENGTH)
-                          tl.setFormData(prev => ({ ...prev, title: e.target.value }));
-                      }}
-                      className={inputClass}
-                    />
+                    <input type="text" placeholder="e.g., Bachelor's Degree in Computer Science" value={tl.formData.title}
+                      onChange={(e) => { if (e.target.value.length <= MAX_TITLE_LENGTH) tl.setFormData(prev => ({ ...prev, title: e.target.value })); }}
+                      className={inputClass} />
                     <p className={charCountClass}>{MAX_TITLE_LENGTH - tl.formData.title.length}</p>
                   </div>
 
                   <div>
                     <label className={labelClass}>Description</label>
-                    <textarea
-                      placeholder="Share more details about this milestone..."
-                      value={tl.formData.description}
-                      onChange={(e) => {
-                        if (e.target.value.length <= MAX_DESCRIPTION_LENGTH)
-                          tl.setFormData(prev => ({ ...prev, description: e.target.value }));
-                      }}
-                      rows={3}
-                      className={`${inputClass} resize-none`}
-                    />
+                    <textarea placeholder="Share more details about this milestone..." value={tl.formData.description}
+                      onChange={(e) => { if (e.target.value.length <= MAX_DESCRIPTION_LENGTH) tl.setFormData(prev => ({ ...prev, description: e.target.value })); }}
+                      rows={3} className={`${inputClass} resize-none`} />
                     <p className={charCountClass}>{MAX_DESCRIPTION_LENGTH - tl.formData.description.length}</p>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label className={labelClass}>Category</label>
-                      <select
-                        value={tl.formData.category}
+                      <select value={tl.formData.category}
                         onChange={(e) => tl.setFormData(prev => ({ ...prev, category: e.target.value }))}
-                        className={inputClass}
-                      >
-                        {CATEGORIES.map(cat => (
-                          <option key={cat.value} value={cat.value}>{cat.label}</option>
-                        ))}
+                        className={inputClass}>
+                        {CATEGORIES.map(cat => (<option key={cat.value} value={cat.value}>{cat.label}</option>))}
                       </select>
                     </div>
                     <div className="flex items-center">
-                      <label className="flex items-center gap-2.5 cursor-pointer group">
-                        <input
-                          type="checkbox"
-                          checked={tl.formData.isHighlight}
+                      <label className="flex items-center gap-2 cursor-pointer group">
+                        <input type="checkbox" checked={tl.formData.isHighlight}
                           onChange={(e) => tl.setFormData(prev => ({ ...prev, isHighlight: e.target.checked }))}
-                          className="w-4 h-4 rounded border-gray-300 text-[#425586] focus:ring-[#425586]"
-                        />
-                        <span className="text-xs sm:text-sm font-semibold text-gray-700 group-hover:text-[#425586] transition-colors">
+                          className="w-4 h-4 rounded border-gray-300 text-[#425586] focus:ring-[#425586]" />
+                        <span className="text-sm font-medium text-gray-600 group-hover:text-[#425586] transition-colors">
                           Mark as highlight
                         </span>
                       </label>
@@ -234,31 +297,15 @@ const Page = () => {
                     loading={tl.loading}
                   />
 
-                  <div className="flex gap-2.5 pt-1">
-                    <motion.button
-                      whileHover={{ scale: 1.02 }}
-                      whileTap={{ scale: 0.98 }}
-                      type="submit"
-                      disabled={tl.loading}
-                      className="flex-1 py-2 sm:py-2.5 px-4 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-lg font-semibold shadow-lg hover:shadow-xl transition duration-300 flex items-center justify-center gap-2 disabled:opacity-50 text-sm"
-                    >
-                      {tl.loading ? (
-                        <>
-                          <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                          Adding...
-                        </>
-                      ) : (
-                        <>
-                          <Plus className="w-4 h-4" />
-                          Add Milestone
-                        </>
-                      )}
+                  <div className="flex gap-3 pt-1">
+                    <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
+                      type="submit" disabled={tl.loading}
+                      className="flex-1 py-2.5 px-5 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-xl font-semibold shadow-md hover:shadow-lg transition-all duration-300 flex items-center justify-center gap-2 disabled:opacity-50 text-sm">
+                      {tl.loading ? (<><div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />Adding...</>)
+                        : (<><Plus className="w-4 h-4" />Add Milestone</>)}
                     </motion.button>
-                    <button
-                      type="button"
-                      onClick={tl.closeCreateForm}
-                      className="py-2 sm:py-2.5 px-4 border border-gray-300 rounded-lg font-semibold hover:bg-gray-50 transition duration-300 text-sm"
-                    >
+                    <button type="button" onClick={tl.closeCreateForm}
+                      className="py-2.5 px-5 border border-gray-300 rounded-xl font-semibold hover:bg-gray-50 transition text-sm">
                       Cancel
                     </button>
                   </div>
@@ -268,81 +315,100 @@ const Page = () => {
           )}
         </AnimatePresence>
 
-        {/* ── Timeline Display ─────────────────────────────────────────── */}
+        {/* ── Timeline Display ─────────────────────────────────────── */}
         {tl.initialLoading ? (
-          <div className="flex flex-col items-center py-20 gap-3">
-            <div className="w-8 h-8 border-3 border-[#425586] border-t-transparent rounded-full animate-spin" />
-            <p className="text-sm text-gray-500">Loading your timeline...</p>
+          <div className="flex flex-col items-center py-16 gap-3">
+            <div className="w-7 h-7 border-2 border-[#425586] border-t-transparent rounded-full animate-spin" />
+            <p className="text-xs text-gray-500">Loading your timeline...</p>
           </div>
         ) : tl.filteredAndSortedData.length > 0 ? (
-          <motion.div
-            variants={containerVariants}
-            initial="hidden"
-            animate="visible"
-          >
-            {/* Timeline summary */}
-            <div className="flex items-center gap-3 mb-5 sm:mb-6 pl-11 sm:pl-14">
-              <div className="h-px flex-1 bg-gradient-to-r from-[#425586]/30 to-transparent" />
-              <p className="text-[10px] sm:text-xs text-gray-500 tracking-wide uppercase whitespace-nowrap font-medium">
-                {tl.filteredAndSortedData.length} {tl.filteredAndSortedData.length === 1 ? 'moment' : 'moments'}
-                {tl.stats.yearSpan > 0 && ` across ${tl.stats.yearSpan} years`}
-              </p>
-              <div className="h-px flex-1 bg-gradient-to-l from-[#425586]/30 to-transparent" />
-            </div>
+          <div className="flex gap-4 relative">
 
-            {/* Timeline rail + events */}
-            <div className="relative">
-              {/* Continuous timeline rail */}
-              <div
-                className="absolute left-[11px] sm:left-[13px] top-0 bottom-16 w-0.5"
-                style={{
-                  background: 'linear-gradient(180deg, #425586 0%, #7B68EE 50%, #425586 100%)',
-                  opacity: 0.25,
-                }}
-              />
-
-              {/* Event cards */}
-              {tl.filteredAndSortedData.map((item, idx) => (
-                <TimelineEventCard
-                  key={item._id}
-                  item={item}
-                  index={idx}
-                  totalItems={tl.filteredAndSortedData.length}
-                  category={getCategoryDetails(item.category || 'other')}
-                  currentSlideIndex={Math.min(
-                    tl.slideshowIndices.get(item._id) || 0,
-                    Math.max(0, (item.images?.length || 0) + (item.media?.length || 0) + (item.video ? 1 : 0) - 1)
-                  )}
-                  onEdit={() => tl.openEditModal(item)}
-                  onDelete={() => tl.openDeleteConfirm(item._id)}
-                  onAddMedia={() => tl.openEditModal(item, true)}
-                  onPrevSlide={tl.handlePrevSlide}
-                  onNextSlide={tl.handleNextSlide}
-                  onSetSlideIndex={tl.setSlideIndex}
-                  onImageClick={tl.openFullscreenModal}
-                />
-              ))}
-
-              {/* End node */}
-              <motion.div
-                initial={{ opacity: 0, scale: 0 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true }}
-                className="relative pl-11 sm:pl-14 pt-1 pb-4"
-              >
-                <div className="absolute left-0 w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-gradient-to-br from-green-400 to-emerald-500 flex items-center justify-center shadow-md">
-                  <Trophy className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-white" />
+            {/* ── Year Navigation Sidebar ────────────────────────── */}
+            {yearGroups.length > 1 && (
+              <div className="hidden lg:flex flex-col items-center sticky top-20 self-start pt-3">
+                <div className="bg-white/90 backdrop-blur-sm rounded-xl border border-gray-100 shadow-sm py-2 px-1.5">
+                  {yearGroups.map(({ year }) => (
+                    <button
+                      key={year}
+                      onClick={() => scrollToYear(year)}
+                      className={`block w-full text-center py-1 px-2.5 rounded-lg text-[11px] font-semibold transition-all mb-0.5 ${
+                        activeYearJump === year
+                          ? 'bg-[#425586] text-white shadow-sm'
+                          : 'text-gray-400 hover:text-[#425586] hover:bg-blue-50'
+                      }`}
+                    >
+                      {year}
+                    </button>
+                  ))}
                 </div>
-                <p className="text-xs text-gray-400 italic pt-0.5">
-                  The story continues...
-                </p>
+              </div>
+            )}
+
+            {/* ── Timeline Content ──────────────────────────────── */}
+            <div className="flex-1 min-w-0">
+              <motion.div variants={containerVariants} initial="hidden" animate="visible">
+                {/* Summary line */}
+                <div className="flex items-center gap-3 mb-4 pl-10 sm:pl-12">
+                  <div className="h-px flex-1 bg-gradient-to-r from-[#425586]/20 to-transparent" />
+                  <p className="text-[11px] text-gray-400 tracking-wide uppercase font-medium whitespace-nowrap">
+                    {tl.filteredAndSortedData.length} {tl.filteredAndSortedData.length === 1 ? 'moment' : 'moments'}
+                    {tl.stats.yearSpan > 0 && ` across ${tl.stats.yearSpan} years`}
+                  </p>
+                  <div className="h-px flex-1 bg-gradient-to-l from-[#425586]/20 to-transparent" />
+                </div>
+
+                {/* Timeline rail + events */}
+                <div className="relative">
+                  {/* Gradient rail */}
+                  <div
+                    className="absolute left-[13px] sm:left-[15px] top-0 bottom-8 w-[2px]"
+                    style={{ background: 'linear-gradient(180deg, #425586 0%, #7B68EE 50%, #425586 100%)', opacity: 0.2 }}
+                  />
+
+                  {/* Event cards */}
+                  {tl.filteredAndSortedData.map((item, idx) => (
+                    <TimelineEventCard
+                      key={item._id}
+                      item={item}
+                      index={idx}
+                      totalItems={tl.filteredAndSortedData.length}
+                      category={getCategoryDetails(item.category || 'other')}
+                      currentSlideIndex={Math.min(
+                        tl.slideshowIndices.get(item._id) || 0,
+                        Math.max(0, (item.images?.length || 0) + (item.media?.length || 0) + (item.video ? 1 : 0) - 1)
+                      )}
+                      onEdit={() => tl.openEditModal(item)}
+                      onDelete={() => tl.openDeleteConfirm(item._id)}
+                      onAddMedia={() => tl.openEditModal(item, true)}
+                      onPrevSlide={tl.handlePrevSlide}
+                      onNextSlide={tl.handleNextSlide}
+                      onSetSlideIndex={tl.setSlideIndex}
+                      onImageClick={tl.openFullscreenModal}
+                    />
+                  ))}
+
+                  {/* End node */}
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0 }}
+                    whileInView={{ opacity: 1, scale: 1 }}
+                    viewport={{ once: true }}
+                    className="relative pl-10 sm:pl-12 pt-1 pb-3"
+                  >
+                    <div className="absolute left-0 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-gradient-to-br from-green-400 to-emerald-500 flex items-center justify-center shadow-md">
+                      <Trophy className="w-3.5 h-3.5 text-white" />
+                    </div>
+                    <p className="text-xs text-gray-400 italic pt-1">The story continues...</p>
+                  </motion.div>
+                </div>
               </motion.div>
             </div>
-          </motion.div>
+          </div>
         ) : (
           <EmptyState
             hasFilters={!!tl.searchTerm || tl.filterCategory !== 'all'}
             onClearFilters={() => { tl.setSearchTerm(''); tl.setFilterCategory('all'); }}
+            onAddFirst={() => tl.setShowForm(true)}
           />
         )}
       </div>
@@ -366,10 +432,8 @@ const Page = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Update milestone"
+            className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 sm:p-6"
+            role="dialog" aria-modal="true" aria-label="Update milestone"
           >
             <motion.div
               initial={{ scale: 0.95, opacity: 0, y: 12 }}
@@ -379,98 +443,67 @@ const Page = () => {
               className="bg-white rounded-2xl shadow-2xl w-full max-w-[95vw] sm:max-w-2xl md:max-w-3xl max-h-[90vh] flex flex-col"
             >
               {/* Modal header */}
-              <div className="p-4 sm:p-5 border-b border-gray-200 bg-gradient-to-r from-gray-50 to-gray-100 flex-shrink-0 rounded-t-2xl">
+              <div className="p-5 sm:p-6 border-b border-gray-200 bg-gradient-to-r from-gray-50 to-gray-100 flex-shrink-0 rounded-t-2xl">
                 <div className="flex items-center justify-between">
                   <h3 className="text-lg sm:text-xl font-bold bg-gradient-to-r from-[#425586] to-[#7B68EE] bg-clip-text text-transparent">
                     Update Milestone
                   </h3>
-                  <button
-                    onClick={tl.closeEditModal}
-                    className="p-1.5 hover:bg-white rounded-lg transition-colors"
-                  >
+                  <button onClick={tl.closeEditModal} className="p-1.5 hover:bg-white rounded-lg transition-colors">
                     <X className="w-4 h-4 text-gray-500" />
                   </button>
                 </div>
               </div>
 
               {/* Modal body */}
-              <div className="p-4 sm:p-5 md:p-6 overflow-y-auto flex-1 no-scrollbar">
-                <form className="space-y-3.5 sm:space-y-4" onSubmit={tl.handleUpdateTimeline}>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+              <div className="p-5 sm:p-6 overflow-y-auto flex-1 no-scrollbar">
+                <form className="space-y-4" onSubmit={tl.handleUpdateTimeline}>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label className={labelClass}>Milestone Title</label>
-                      <input
-                        type="text"
-                        value={tl.editData.heading || ''}
-                        onChange={(e) => {
-                          if (e.target.value.length <= MAX_HEADING_LENGTH)
-                            tl.setEditData({ ...tl.editData, heading: e.target.value });
-                        }}
-                        className={inputClass}
-                      />
+                      <input type="text" value={tl.editData.heading || ''}
+                        onChange={(e) => { if (e.target.value.length <= MAX_HEADING_LENGTH) tl.setEditData({ ...tl.editData, heading: e.target.value }); }}
+                        className={inputClass} />
                       <p className={charCountClass}>{MAX_HEADING_LENGTH - (tl.editData.heading?.length || 0)}</p>
                     </div>
                     <div>
                       <label className={labelClass}>Year</label>
-                      <input
-                        type="number"
-                        value={tl.editData.year || ''}
+                      <input type="number" value={tl.editData.year || ''}
                         onChange={(e) => tl.setEditData({ ...tl.editData, year: parseInt(e.target.value) })}
-                        className={inputClass}
-                      />
+                        className={inputClass} />
                     </div>
                   </div>
 
                   <div>
                     <label className={labelClass}>Short Title</label>
-                    <input
-                      type="text"
-                      value={tl.editData.title || ''}
-                      onChange={(e) => {
-                        if (e.target.value.length <= MAX_TITLE_LENGTH)
-                          tl.setEditData({ ...tl.editData, title: e.target.value });
-                      }}
-                      className={inputClass}
-                    />
+                    <input type="text" value={tl.editData.title || ''}
+                      onChange={(e) => { if (e.target.value.length <= MAX_TITLE_LENGTH) tl.setEditData({ ...tl.editData, title: e.target.value }); }}
+                      className={inputClass} />
                     <p className={charCountClass}>{MAX_TITLE_LENGTH - (tl.editData.title?.length || 0)}</p>
                   </div>
 
                   <div>
                     <label className={labelClass}>Description</label>
-                    <textarea
-                      value={tl.editData.description || ''}
-                      onChange={(e) => {
-                        if (e.target.value.length <= MAX_DESCRIPTION_LENGTH)
-                          tl.setEditData({ ...tl.editData, description: e.target.value });
-                      }}
-                      rows={3}
-                      className={`${inputClass} resize-none`}
-                    />
+                    <textarea value={tl.editData.description || ''}
+                      onChange={(e) => { if (e.target.value.length <= MAX_DESCRIPTION_LENGTH) tl.setEditData({ ...tl.editData, description: e.target.value }); }}
+                      rows={3} className={`${inputClass} resize-none`} />
                     <p className={charCountClass}>{MAX_DESCRIPTION_LENGTH - (tl.editData.description?.length || 0)}</p>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label className={labelClass}>Category</label>
-                      <select
-                        value={tl.editData.category || 'other'}
+                      <select value={tl.editData.category || 'other'}
                         onChange={(e) => tl.setEditData({ ...tl.editData, category: e.target.value })}
-                        className={inputClass}
-                      >
-                        {CATEGORIES.map(cat => (
-                          <option key={cat.value} value={cat.value}>{cat.label}</option>
-                        ))}
+                        className={inputClass}>
+                        {CATEGORIES.map(cat => (<option key={cat.value} value={cat.value}>{cat.label}</option>))}
                       </select>
                     </div>
                     <div className="flex items-center">
-                      <label className="flex items-center gap-2.5 cursor-pointer group">
-                        <input
-                          type="checkbox"
-                          checked={tl.editData.isHighlight || false}
+                      <label className="flex items-center gap-2 cursor-pointer group">
+                        <input type="checkbox" checked={tl.editData.isHighlight || false}
                           onChange={(e) => tl.setEditData({ ...tl.editData, isHighlight: e.target.checked })}
-                          className="w-4 h-4 rounded border-gray-300 text-[#425586] focus:ring-[#425586]"
-                        />
-                        <span className="text-xs sm:text-sm font-semibold text-gray-700 group-hover:text-[#425586] transition-colors">
+                          className="w-4 h-4 rounded border-gray-300 text-[#425586] focus:ring-[#425586]" />
+                        <span className="text-sm font-medium text-gray-600 group-hover:text-[#425586] transition-colors">
                           Mark as highlight
                         </span>
                       </label>
@@ -492,31 +525,15 @@ const Page = () => {
                     />
                   </div>
 
-                  <div className="flex gap-2.5 pt-1">
-                    <motion.button
-                      whileHover={{ scale: 1.02 }}
-                      whileTap={{ scale: 0.98 }}
-                      type="submit"
-                      disabled={tl.loading}
-                      className="flex-1 py-2 sm:py-2.5 px-4 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-lg font-semibold shadow-lg hover:shadow-xl transition duration-300 flex items-center justify-center gap-2 disabled:opacity-50 text-sm"
-                    >
-                      {tl.loading ? (
-                        <>
-                          <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                          Updating...
-                        </>
-                      ) : (
-                        <>
-                          <Save className="w-4 h-4" />
-                          Update Milestone
-                        </>
-                      )}
+                  <div className="flex gap-3 pt-1">
+                    <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
+                      type="submit" disabled={tl.loading}
+                      className="flex-1 py-2.5 px-5 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-xl font-semibold shadow-md hover:shadow-lg transition-all duration-300 flex items-center justify-center gap-2 disabled:opacity-50 text-sm">
+                      {tl.loading ? (<><div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />Updating...</>)
+                        : (<><Save className="w-4 h-4" />Update Milestone</>)}
                     </motion.button>
-                    <button
-                      type="button"
-                      onClick={tl.closeEditModal}
-                      className="py-2 sm:py-2.5 px-4 border border-gray-300 rounded-lg font-semibold hover:bg-gray-50 transition duration-300 text-sm"
-                    >
+                    <button type="button" onClick={tl.closeEditModal}
+                      className="py-2.5 px-5 border border-gray-300 rounded-xl font-semibold hover:bg-gray-50 transition text-sm">
                       Cancel
                     </button>
                   </div>
@@ -553,34 +570,28 @@ const Page = () => {
   );
 };
 
-// ── Stat Row ──────────────────────────────────────────────────────────────
+// ── Stats Row ───────────────────────────────────────────────────────────
 
-function StatRow({ data, stats }: { data: any[]; stats: { yearSpan: number; highlights: number; categoryCount: number } }) {
+function CompactStats({ data, stats }: { data: any[]; stats: { yearSpan: number; highlights: number; categoryCount: number } }) {
   const items = [
-    { label: 'Milestones', value: data.length, icon: Calendar, bgColor: 'bg-blue-50', color: 'text-blue-500' },
-    { label: 'Year Span', value: stats.yearSpan || 0, icon: TrendingUp, bgColor: 'bg-green-50', color: 'text-green-500' },
-    { label: 'Highlights', value: stats.highlights, icon: Star, bgColor: 'bg-yellow-50', color: 'text-yellow-500' },
-    { label: 'Categories', value: stats.categoryCount, icon: Sparkles, bgColor: 'bg-purple-50', color: 'text-purple-500' },
+    { label: 'Milestones', value: data.length, icon: Calendar, color: 'text-[#425586]', bg: 'bg-blue-50' },
+    { label: 'Year Span', value: stats.yearSpan || 0, icon: TrendingUp, color: 'text-emerald-600', bg: 'bg-emerald-50' },
+    { label: 'Highlights', value: stats.highlights, icon: Star, color: 'text-yellow-500', bg: 'bg-yellow-50' },
+    { label: 'Categories', value: stats.categoryCount, icon: Sparkles, color: 'text-[#7B68EE]', bg: 'bg-purple-50' },
   ];
 
   return (
     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-      {items.map((stat, i) => (
-        <motion.div
-          key={stat.label}
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: i * 0.06 + 0.15 }}
-          className="flex items-center gap-2.5 p-2.5 sm:p-3 rounded-xl border border-gray-100 hover:shadow-md transition-shadow duration-200"
-        >
-          <div className={`p-1.5 sm:p-2 rounded-lg ${stat.bgColor} flex-shrink-0`}>
-            <stat.icon className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${stat.color}`} />
+      {items.map((stat) => (
+        <div key={stat.label} className="flex items-center gap-3 py-2.5 px-3 rounded-xl bg-gray-50/80">
+          <div className={`p-1.5 rounded-lg ${stat.bg} flex-shrink-0`}>
+            <stat.icon className={`w-4 h-4 ${stat.color}`} />
           </div>
           <div className="min-w-0">
-            <p className="text-lg sm:text-xl font-bold text-gray-900 leading-none">{stat.value}</p>
-            <p className="text-[10px] sm:text-xs text-gray-500 uppercase tracking-wider leading-none mt-0.5">{stat.label}</p>
+            <p className="text-lg font-bold text-gray-900 leading-none">{stat.value}</p>
+            <p className="text-[10px] text-gray-400 uppercase tracking-wider leading-none mt-1">{stat.label}</p>
           </div>
-        </motion.div>
+        </div>
       ))}
     </div>
   );
@@ -588,32 +599,27 @@ function StatRow({ data, stats }: { data: any[]; stats: { yearSpan: number; high
 
 // ── Empty State ───────────────────────────────────────────────────────────
 
-function EmptyState({ hasFilters, onClearFilters }: { hasFilters: boolean; onClearFilters: () => void }) {
+function EmptyState({ hasFilters, onClearFilters, onAddFirst }: { hasFilters: boolean; onClearFilters: () => void; onAddFirst: () => void }) {
   return (
-    <motion.div
-      initial={{ opacity: 0, scale: 0.95 }}
-      animate={{ opacity: 1, scale: 1 }}
-      className="text-center py-16"
-    >
+    <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="text-center py-20">
       <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gradient-to-br from-[#425586]/10 to-[#7B68EE]/10 border-2 border-dashed border-[#425586]/30 mb-4">
         <Plus className="w-6 h-6 text-[#425586]" />
       </div>
-      <h3 className="text-lg sm:text-xl font-bold text-gray-800 mb-1.5">
+      <h3 className="text-xl font-bold text-gray-800 mb-1.5">
         {hasFilters ? 'No Matches Found' : 'Start Your Timeline'}
       </h3>
-      <p className="text-xs sm:text-sm text-gray-500 max-w-xs mx-auto mb-4">
-        {hasFilters
-          ? 'No milestones match your current filters'
-          : 'Add your first milestone to begin documenting your journey'}
+      <p className="text-sm text-gray-500 max-w-sm mx-auto mb-5">
+        {hasFilters ? 'No milestones match your current filters' : 'Add your first milestone to begin documenting your journey'}
       </p>
-      {hasFilters && (
-        <motion.button
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-          onClick={onClearFilters}
-          className="px-4 py-2 text-sm font-semibold bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-lg shadow-lg hover:shadow-xl transition duration-300"
-        >
+      {hasFilters ? (
+        <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} onClick={onClearFilters}
+          className="px-5 py-2.5 text-sm font-semibold bg-gray-100 text-gray-600 rounded-xl hover:bg-gray-200 transition">
           Clear Filters
+        </motion.button>
+      ) : (
+        <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} onClick={onAddFirst}
+          className="px-5 py-2.5 text-sm font-semibold bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-xl shadow-md hover:shadow-lg transition">
+          Add Your First Milestone
         </motion.button>
       )}
     </motion.div>

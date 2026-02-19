@@ -110,8 +110,9 @@ const MassMailPage = () => {
         senderEmail: formData.senderEmail,
         replyTo: formData.replyTo || formData.senderEmail,
         sendType: formData.sendType,
-        scheduledDate: formData.sendType === "scheduled" && formData.scheduledDate ? formData.scheduledDate : null,
-        scheduledTime: formData.sendType === "scheduled" ? formData.scheduledTime : null,
+        scheduledAt: formData.sendType === "scheduled" && formData.scheduledDate && formData.scheduledTime
+          ? new Date(`${formData.scheduledDate}T${formData.scheduledTime}`).toISOString()
+          : null,
       }
 
       const response = await appServiceInstance.createMassMail(payload)

@@ -156,7 +156,7 @@ const ScheduleStep: React.FC<ScheduleStepProps> = ({
                       scheduledDate: e.target.value,
                     })
                   }
-                  min={new Date().toISOString().split("T")[0]}
+                  min={`${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, '0')}-${String(new Date().getDate()).padStart(2, '0')}`}
                   className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#425586]/20 focus:border-[#425586] transition duration-200"
                 />
               </div>

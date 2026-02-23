@@ -19,7 +19,7 @@ interface UseFileValidationOptions {
 
 export const useFileValidation = (options: UseFileValidationOptions = {}) => {
   const {
-    maxFiles = 20,
+    maxFiles = 10,
     customSizeLimit,
     showToast = true,
     onValidationChange
@@ -93,7 +93,7 @@ export const useFileValidation = (options: UseFileValidationOptions = {}) => {
     
     try {
       // Simulate validation progress for large files
-      if (file.size > 10 * 1024 * 1024) { // 10MB
+      if (file.size > 50 * 1024 * 1024) { // 50MB
         for (let i = 0; i <= 100; i += 10) {
           await new Promise(resolve => setTimeout(resolve, 10));
           onProgress?.(i);

@@ -767,9 +767,9 @@ const ManageTemplatesPage = () => {
                   return (
                     <div
                       key={id}
-                      className="bg-white rounded-2xl border-2 border-[#E2E8F0] overflow-hidden group hover:shadow-xl hover:shadow-[#425586]/5 hover:border-[#425586]/30 transition duration-300"
+                      className="bg-white rounded-2xl border-2 border-[#E2E8F0] overflow-hidden group hover:shadow-xl hover:shadow-[#425586]/5 hover:border-[#425586]/30 transition duration-300 flex flex-col h-full"
                     >
-                      <div className="relative h-40 bg-[#F1F5F9] flex items-center justify-center p-2">
+                      <div className="relative h-28 flex-shrink-0 bg-[#F1F5F9] flex items-center justify-center p-2">
                         {url ? (
                           <img
                             src={url}
@@ -783,9 +783,9 @@ const ManageTemplatesPage = () => {
                           {g.templateType || 'global'}
                         </span>
                       </div>
-                      <div className="p-4">
+                      <div className="p-3 flex-1 flex flex-col min-h-0">
                         <h3 className="font-semibold text-[#1E293B] truncate" title={g.name}>{g.name}</h3>
-                        <div className="flex flex-wrap gap-1 mt-1 text-xs text-[#64748B]">
+                        <div className="flex flex-wrap gap-1 mt-0.5 text-xs text-[#64748B]">
                           <span>{g.category}</span>
                           {g.metadata?.width != null && g.metadata?.height != null && (
                             <span>• {g.metadata.width}×{g.metadata.height}</span>
@@ -794,10 +794,10 @@ const ManageTemplatesPage = () => {
                             <span>• {(g.fileSize / 1024).toFixed(1)} KB</span>
                           )}
                         </div>
-                        <p className="text-xs text-[#94A3B8] mt-1">
+                        <p className="text-xs text-[#94A3B8] mt-0.5">
                           {new Date(g.createdAt).toLocaleDateString()}
                         </p>
-                        <div className="flex justify-end gap-2 mt-3 pt-3 border-t border-[#F1F5F9]">
+                        <div className="flex justify-end gap-2 mt-2 pt-2 border-t border-[#F1F5F9]">
                           <a
                             href={url}
                             target="_blank"

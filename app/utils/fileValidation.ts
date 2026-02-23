@@ -28,11 +28,11 @@ const MAGIC_BYTES: Record<string, number[][]> = {
 
 // File size limits in MB
 export const FILE_SIZE_LIMITS = {
-  image: 10, // 10MB for images
+  image: 50, // 50MB for images
   video: 500, // 500MB for videos
   audio: 50, // 50MB for audio
   text: 10, // 10MB for text files
-  default: 10 // Default limit
+  default: 50 // Default limit
 } as const;
 
 // Maximum total size for multiple file uploads (2GB)
@@ -167,14 +167,14 @@ export const validateFileAsync = async (
 export const validateMultipleFiles = (
   files: File[],
   expectedType: keyof typeof ALLOWED_FILE_TYPES,
-  maxFiles: number = 20
+  maxFiles: number = 10
 ): FileValidationResult => {
   const errors: string[] = [];
   const warnings: string[] = [];
 
-  // Check number of files
+  // Check number of files (e.g. 11+ when limit is 10 → show popup)
   if (files.length > maxFiles) {
-    errors.push(`Too many files. Maximum allowed: ${maxFiles}`);
+    errors.push(`Too many files. Maximum allowed: ${maxFiles}. You selected ${files.length}.`);
   }
 
   // Check total size (sum of all files) - 2GB limit for multiple uploads

@@ -868,7 +868,7 @@ const renderEditablePanel = (
     borderRight: normalizedPanel.styles?.border || (panelKey !== 'frontCover' && panelKey !== 'poemScripture' ? '1px solid rgba(0,0,0,0.1)' : 'none'),
     padding: normalizedPanel.styles?.padding || '0',
     position: 'relative',
-    width: `${PANEL_WIDTH}px`,
+    // width: `${PANEL_WIDTH}px`,
     height: `${PANEL_HEIGHT}px`,
     overflow: 'visible',
     minHeight: `${PANEL_HEIGHT}px`,
@@ -887,7 +887,7 @@ const renderEditablePanel = (
     <div
       key={panelKey}
       style={panelStyle}
-      className="custom-panel-container"
+      className="custom-panel-container flex-1"
       onDragOver={(e) => {
         e.preventDefault();
         e.dataTransfer.dropEffect = 'copy';
@@ -1097,15 +1097,18 @@ const EditableCustomTemplate: React.FC<EditableCustomTemplateProps> = ({
   return (
     <div className="flex flex-col items-center gap-12 py-10 w-full overflow-visible z-[1]">
       {/* Page 1: Outside panels (3 upper) - always rendered for PDF capture */}
-      <div className="flex flex-col items-center gap-4" style={!showOutside ? { position: 'absolute', left: '-9999px', pointerEvents: 'none' } : undefined}>
+      <div className="flex flex-col items-center gap-4 w-full" style={!showOutside ? { position: 'absolute', left: '-9999px', pointerEvents: 'none' } : undefined}>
         <div className="text-xs font-bold text-gray-400 uppercase tracking-[0.2em]">Outside Panels (Back, Middle, Front)</div>
         <div
           className="flex shadow-[0_20px_60px_-15px_rgba(0,0,0,0.3)] bg-white overflow-visible trifold-page-container trifold-outside-panel"
           style={{
-            width: `${PANEL_WIDTH * 3}px`,
+            // width: `${PANEL_WIDTH * 3}px`,
+            width: '100%',
             height: `${PANEL_HEIGHT}px`,
-            minWidth: `${PANEL_WIDTH * 3}px`,
-            transition: 'all 0.3s ease'
+            // minWidth: `${PANEL_WIDTH * 3}px`,
+            transition: 'all 0.3s ease',
+            alignItems: 'start',
+            justifyContent: 'start',
           }}
         >
           {renderEditablePanel('backCover', template.panels.backCover, template, content, sharedProps)}
@@ -1115,14 +1118,15 @@ const EditableCustomTemplate: React.FC<EditableCustomTemplateProps> = ({
       </div>
 
       {/* Page 2: Inside panels (3 lower) - always rendered for PDF capture */}
-      <div className="flex flex-col items-center gap-4" style={!showInside ? { position: 'absolute', left: '-9999px', pointerEvents: 'none' } : undefined}>
+      <div className="flex flex-col items-center gap-4 w-full" style={!showInside ? { position: 'absolute', left: '-9999px', pointerEvents: 'none' } : undefined}>
         <div className="text-xs font-bold text-gray-400 uppercase tracking-[0.2em]">Inside Panels (Left, Center, Right)</div>
         <div
           className="flex shadow-[0_20px_60px_-15px_rgba(0,0,0,0.3)] bg-white overflow-visible trifold-page-container trifold-inside-panel"
           style={{
-            width: `${PANEL_WIDTH * 3}px`,
+            // width: `${PANEL_WIDTH * 3}px`,
+            width: '100%',
             height: `${PANEL_HEIGHT}px`,
-            minWidth: `${PANEL_WIDTH * 3}px`,
+            // minWidth: `${PANEL_WIDTH * 3}px`,
             transition: 'all 0.3s ease'
           }}
         >

@@ -89,6 +89,12 @@ const nextConfig: NextConfig = {
         hostname: process.env.NEXT_PUBLIC_DOMAIN || "",
         pathname: "/**",
       },
+      {
+        protocol: "http",
+        hostname: "127.0.0.1",
+        port: "9000",
+        pathname: "/project-uploads/**",
+      },
     ],
   },
 };

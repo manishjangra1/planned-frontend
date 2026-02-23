@@ -25,6 +25,7 @@ import { ALLOWED_FILE_TYPES, tabsValue } from "@/app/services/constant";
 import dynamic from "next/dynamic";
 const MediaCaptureDialog = dynamic(() => import("./MediaCaptureDialog"), { ssr: false });
 import { useFileValidation } from "@/app/hooks/useFileValidation";
+import { FILE_SIZE_LIMITS } from "@/app/utils/fileValidation";
 import FileErrorDisplay from "@/app/components/shared/FileErrorDisplay";
 import { FileValidationResult } from "@/app/utils/fileValidation";
 import { toast } from "sonner";
@@ -74,8 +75,8 @@ const SelectContentDialogEnhanced = ({
 
     // File validation hook
     const { validateFiles, getFileSizeInfo, clearValidationResults } = useFileValidation({
-        maxFiles: selectedContenetType === 'text' ? 1 : 20,
-        showToast: false, // Disable automatic toasts - we handle custom error messages below
+        maxFiles: selectedContenetType === 'text' ? 1 : 10, // max 10 files for image/video/audio
+        showToast: false, // We show custom popup toasts below for file count and size
         onValidationChange: (result) => {
             setValidationResults(prev => [...prev, result]);
         }
@@ -173,9 +174,9 @@ const SelectContentDialogEnhanced = ({
                                    selectedContenetType === 'audio' ? 'MP3, WAV, M4A, OGG' : 'Text files';
                 toast.error(`Please select valid ${selectedContenetType} files (${allowedTypes})`);
             } else if (validationResult.errors.some(error => error.includes('File size'))) {
-                const maxSizeMB = selectedContenetType === 'image' ? 10 :
-                              selectedContenetType === 'video' ? 500 :
-                              selectedContenetType === 'audio' ? 50 : 5;
+                const maxSizeMB = selectedContenetType === 'image' ? FILE_SIZE_LIMITS.image :
+                              selectedContenetType === 'video' ? FILE_SIZE_LIMITS.video :
+                              selectedContenetType === 'audio' ? FILE_SIZE_LIMITS.audio : FILE_SIZE_LIMITS.default;
                 
                 // Calculate the actual file size
                 const totalSizeBytes = files.reduce((sum, file) => sum + file.size, 0);
@@ -191,9 +192,10 @@ const SelectContentDialogEnhanced = ({
                     ? `${(maxSizeMB / 1024).toFixed(2)}GB` 
                     : `${maxSizeMB}MB`;
                 
-                toast.error(`File is too large. Maximum size limit to upload ${selectedContenetType} is ${maxSizeDisplay} and you are trying to upload ${actualSize}`);
+                toast.error(`File is too large. Maximum size for ${selectedContenetType} is ${maxSizeDisplay}. You are trying to upload ${actualSize}.`);
             } else if (validationResult.errors.some(error => error.includes('Too many files'))) {
-                toast.error('Too many files selected. Please select fewer files.');
+                const maxAllowed = selectedContenetType === 'text' ? 1 : 10;
+                toast.error(`Too many files. Maximum ${maxAllowed} files allowed. You selected ${files.length}.`);
             } else {
                 toast.error('Please check the file requirements and try again.');
             }
@@ -289,9 +291,9 @@ const SelectContentDialogEnhanced = ({
             border: "border-blue-300", 
             icon: "bg-blue-500",
             hover: "hover:border-blue-400 hover:shadow-blue-200",
-            features: ["Upload multiple photos", "Take pictures"],
+            features: ["Up to 10 photos at a time", "Take pictures"],
             formats: "JPG, PNG, GIF",
-            maxSize: "10MB"
+            maxSize: "50MB"
         },
         video: { 
             bg: "from-green-50 to-green-100", 

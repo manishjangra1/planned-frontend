@@ -57,7 +57,7 @@ const ProfilePictureSection: React.FC<ProfilePictureSectionProps> = ({
               Choose from Gallery
             </button>
           </div>
-          <p className="text-[11px] text-gray-400 mt-0.5">Square, up to 10MB</p>
+          <p className="text-[11px] text-gray-400 mt-0.5">Square, up to 50MB</p>
         </div>
       </div>
     </div>

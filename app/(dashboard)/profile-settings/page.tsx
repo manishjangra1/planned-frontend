@@ -123,7 +123,7 @@ const ProfileSettings: React.FC = () => {
       return;
     }
 
-    const MAX_FILE_SIZE_MB = 10;
+    const MAX_FILE_SIZE_MB = 50;
     const fileSizeMB = image.size / (1024 * 1024);
 
     if (fileSizeMB > MAX_FILE_SIZE_MB) {

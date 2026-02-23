@@ -23,42 +23,42 @@ interface MediaStats {
 // Plan-based file size limits (in MB) - Updated with new limits
 const PLAN_LIMITS = {
   Free: {
-    maxFileSize: 10, // 10MB for images and text
+    maxFileSize: 50, // 50MB for images and text
     maxVideoSize: 500, // 500MB for videos
     maxAudioSize: 50, // 50MB for audio
     maxTotalStorage: 10000, // 100MB
     maxTotalUploadSize: 2 * 1024, // 2GB for multiple uploads
   },
   Basic: {
-    maxFileSize: 10, // 10MB for images and text
+    maxFileSize: 50, // 50MB for images and text
     maxVideoSize: 500, // 500MB for videos
     maxAudioSize: 50, // 50MB for audio
     maxTotalStorage: 250, // 250MB
     maxTotalUploadSize: 2 * 1024, // 2GB for multiple uploads
   },
   "Tier One": {
-    maxFileSize: 10, // 10MB for images and text
+    maxFileSize: 50, // 50MB for images and text
     maxVideoSize: 500, // 500MB for videos
     maxAudioSize: 50, // 50MB for audio
     maxTotalStorage: 500, // 500MB
     maxTotalUploadSize: 2 * 1024, // 2GB for multiple uploads
   },
   "Tier Two": {
-    maxFileSize: 10, // 10MB for images and text
+    maxFileSize: 50, // 50MB for images and text
     maxVideoSize: 500, // 500MB for videos
     maxAudioSize: 50, // 50MB for audio
     maxTotalStorage: 1000, // 1GB
     maxTotalUploadSize: 2 * 1024, // 2GB for multiple uploads
   },
   "Tier Three": {
-    maxFileSize: 10, // 10MB for images and text
+    maxFileSize: 50, // 50MB for images and text
     maxVideoSize: 500, // 500MB for videos
     maxAudioSize: 50, // 50MB for audio
     maxTotalStorage: 2000, // 2GB
     maxTotalUploadSize: 2 * 1024, // 2GB for multiple uploads
   },
   "Tier Four": {
-    maxFileSize: 10, // 10MB for images and text
+    maxFileSize: 50, // 50MB for images and text
     maxVideoSize: 500, // 500MB for videos
     maxAudioSize: 50, // 50MB for audio
     maxTotalStorage: 5000, // 5GB

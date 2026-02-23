@@ -267,10 +267,10 @@ class AppService {
 
           // Get content type from FormData to determine appropriate limit
           const contentType = payload.get('contentType') as string;
-          let maxSizeMB = 10; // Default limit
+          let maxSizeMB = 50; // Default limit (images)
 
           if (contentType === 'image') {
-            maxSizeMB = 10; // 10MB for images
+            maxSizeMB = 50; // 50MB for images
           } else if (contentType === 'video') {
             maxSizeMB = 500; // 500MB for videos
           } else if (contentType === 'audio') {
@@ -324,17 +324,18 @@ class AppService {
       if (payload instanceof FormData) {
         const files = payload.getAll('files') as File[];
         if (files.length > 0) {
-          // Check total number of files
-          if (files.length > 20) {
-            throw new Error('Too many files. Maximum allowed: 20');
-          }
-
           // Get content type from FormData to determine appropriate limits
           const contentType = payload.get('contentType') as string;
-          let maxFileSizeMB = 10; // Default limit
+          const maxFiles = contentType === 'image' ? 10 : 20;
+          if (files.length > maxFiles) {
+            throw new Error(contentType === 'image'
+              ? 'Too many files. Maximum allowed: 10 images at a time'
+              : 'Too many files. Maximum allowed: 20');
+          }
+          let maxFileSizeMB = 50; // Default limit (images)
 
           if (contentType === 'image') {
-            maxFileSizeMB = 10; // 10MB for images
+            maxFileSizeMB = 50; // 50MB for images
           } else if (contentType === 'video') {
             maxFileSizeMB = 500; // 500MB for videos
           } else if (contentType === 'audio') {

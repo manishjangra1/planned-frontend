@@ -64,7 +64,7 @@ const BannerImageSection: React.FC<BannerImageSectionProps> = ({
           })}
         </div>
       )}
-      <p className="text-[11px] text-gray-400 mt-1.5">1920x1080, up to 10MB</p>
+      <p className="text-[11px] text-gray-400 mt-1.5">1920x1080, up to 50MB</p>
     </div>
   );
 };

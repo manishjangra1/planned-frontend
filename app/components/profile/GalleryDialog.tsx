@@ -51,8 +51,8 @@ const GalleryDialog: React.FC<GalleryDialogProps> = ({
     const file = e.target.files?.[0];
     if (!file) return;
 
-    // Validate file size (10MB limit)
-    const MAX_FILE_SIZE_MB = 10;
+    // Validate file size (50MB limit)
+    const MAX_FILE_SIZE_MB = 50;
     const fileSizeMB = file.size / (1024 * 1024);
 
     if (fileSizeMB > MAX_FILE_SIZE_MB) {
@@ -114,7 +114,7 @@ const GalleryDialog: React.FC<GalleryDialogProps> = ({
           </div>
           {isBannerSelection && (
             <p className="text-sm text-gray-500 mb-2">
-              Please select a wide horizontal banner (e.g. 1280×720 px or 1920×1080 px, only 1 image, up to 10MB) for the best display.
+              Please select a wide horizontal banner (e.g. 1280×720 px or 1920×1080 px, only 1 image, up to 50MB) for the best display.
             </p>
           )}
           <div className="rounded-xl p-3 mb-4 text-center transition-colors bg-blue-50/30  md:max-h-[calc(100vh-200px)] max-h-[calc(100vh-300px)] overflow-y-auto overflow-x-hidden">

@@ -13,6 +13,7 @@ import { safeRemoveElementById } from '@/app/utils/domUtils';
 import { urlService } from '@/app/utils/urlService';
 import { getFrameStyles as getSharedFrameStyles } from '@/app/utils/frameStyles';
 import { useResponsive } from '@/app/hooks/obituary/useResponsive';
+import { BookletPageFlip, type BookletPageFlipRef } from '@/app/components/obituary/BookletPageFlip';
 
 interface BookletProps {
     bookletData: any;
@@ -25,7 +26,9 @@ interface BookletProps {
 
 const BookletView: React.FC<BookletProps> = ({ bookletData, obituaryId, publicSlug, type, onBack, onChange }) => {
     const bookRef = useRef<HTMLDivElement>(null);
+    const flipBookRef = useRef<BookletPageFlipRef>(null);
     const [currentSpread, setCurrentSpread] = useState(0);
+    const [flipCurrentPage, setFlipCurrentPage] = useState(0);
     const [viewMode, setViewMode] = useState<'spread' | 'single'>('single');
     const [pageSize, setPageSize] = useState<'A4' | 'A5'>('A4');
     const [isExporting, setIsExporting] = useState(false);
@@ -1082,114 +1085,46 @@ const BookletView: React.FC<BookletProps> = ({ bookletData, obituaryId, publicSl
                     </div>
                 </div>
 
-                {/* Book Display */}
+                {/* Book Display - Page flip (A4/A5, spread + single) */}
                 <div className="py-8">
-                    <div className="max-w-6xl mx-auto px-4">
-                        {viewMode === 'spread' && !isMobile ? (
-                            <>
-                                {/* Book Spread View - Desktop Only */}
-                                <div className="bg-gray-800 rounded-2xl p-8 shadow-2xl">
-                                    <div
-                                        ref={bookRef}
-                                        className="flex justify-center items-center gap-0 bg-white rounded-lg overflow-hidden shadow-inner relative"
-                                        style={{
-                                            minHeight: pageSize === 'A5' ? '420px' : '595px',
-                                            maxHeight: pageSize === 'A5' ? '420px' : '595px',
-                                        }}
-                                    >
-                                        {/* Book spine divider */}
-                                        <div
-                                            className="absolute left-1/2 top-0 bottom-0 w-1 bg-gradient-to-r from-gray-300 via-gray-400 to-gray-300 z-10"
-                                            style={{
-                                                transform: 'translateX(-50%)',
-                                                boxShadow: '0 0 10px rgba(0,0,0,0.2)'
-                                            }}
-                                        />
+                    <div className="max-w-6xl mx-auto px-4 flex flex-col items-center">
+                        <div className="bg-gray-800 rounded-2xl p-6 sm:p-8 shadow-2xl flex justify-center">
+                            <BookletPageFlip
+                                key={`flip-${currentPageSize}-${displayScale}`}
+                                ref={flipBookRef}
+                                pageSize={currentPageSize}
+                                scale={displayScale}
+                                showCover={true}
+                                onFlip={(e) => setFlipCurrentPage(e?.data ?? flipBookRef.current?.getCurrentPageIndex?.() ?? 0)}
+                            >
+                                {templatePages}
+                            </BookletPageFlip>
+                        </div>
 
-                                        {/* Pages */}
-                                        <div className="flex gap-0">
-                                            {getCurrentTemplateSpreadPages().map((page, idx) => page && (
-                                                <div key={idx}>
-                                                    {page}
-                                                </div>
-                                            ))}
-                                        </div>
-                                    </div>
-                                </div>
+                        {/* Navigation */}
+                        <div className="flex items-center justify-center gap-2 mt-4 sm:mt-6">
+                            <button
+                                onClick={() => flipBookRef.current?.flipPrev()}
+                                className="flex items-center gap-1 px-2 py-1.5 bg-white rounded-md shadow hover:shadow-md disabled:opacity-50 text-xs w-auto justify-center"
+                            >
+                                <ChevronLeft className="w-3 h-3" />
+                                <span className="hidden sm:inline">Previous</span>
+                                <span className="sm:hidden">Prev</span>
+                            </button>
 
-                                {/* Navigation */}
-                                <div className="flex items-center justify-center gap-2 mt-4 sm:mt-6">
-                                    <button
-                                        onClick={() => setCurrentSpread(Math.max(0, currentSpread - 1))}
-                                        disabled={currentSpread === 0}
-                                        className="flex items-center gap-1 px-2 py-1.5 bg-white rounded-md shadow hover:shadow-md disabled:opacity-50 text-xs w-auto justify-center"
-                                    >
-                                        <ChevronLeft className="w-3 h-3" />
-                                        <span className="hidden sm:inline">Previous</span>
-                                        <span className="sm:hidden">Prev</span>
-                                    </button>
+                            <span className="px-2 py-1.5 bg-blue-100 text-blue-700 rounded-md font-medium text-xs text-center min-w-[120px]">
+                                Page {flipCurrentPage + 1} of {totalTemplatePages}
+                            </span>
 
-                                    <span className="px-2 py-1.5 bg-blue-100 text-blue-700 rounded-md font-medium text-xs text-center">
-                                        Pages {currentSpread * 2 + 1}-{Math.min((currentSpread + 1) * 2, totalTemplatePages)} of {totalTemplatePages}
-                                    </span>
-
-                                    <button
-                                        onClick={() => setCurrentSpread(Math.min(totalTemplateSpreads - 1, currentSpread + 1))}
-                                        disabled={currentSpread >= totalTemplateSpreads - 1}
-                                        className="flex items-center gap-1 px-2 py-1.5 bg-white rounded-md shadow hover:shadow-md disabled:opacity-50 text-xs w-auto justify-center"
-                                    >
-                                        <span className="hidden sm:inline">Next</span>
-                                        <span className="sm:hidden">Next</span>
-                                        <ChevronRight className="w-3 h-3" />
-                                    </button>
-                                </div>
-                            </>
-                        ) : (
-                            <>
-                                {/* Single Page View */}
-                                <div className="max-w-2xl mx-auto">
-                                    <div
-                                        className="bg-white rounded-lg shadow-2xl overflow-hidden mx-auto"
-                                        onTouchStart={onTouchStart}
-                                        onTouchMove={onTouchMove}
-                                        onTouchEnd={onTouchEnd}
-                                        style={{
-                                            width: 'fit-content',
-                                            maxWidth: '100%'
-                                        }}
-                                    >
-                                        {templatePages[currentSpread]}
-                                    </div>
-                                </div>
-
-                                {/* Navigation */}
-                                <div className="flex items-center justify-center gap-2 mt-4 sm:mt-6">
-                                    <button
-                                        onClick={() => setCurrentSpread(Math.max(0, currentSpread - 1))}
-                                        disabled={currentSpread === 0}
-                                        className="flex items-center gap-1 px-2 py-1.5 bg-white rounded-md shadow hover:shadow-md disabled:opacity-50 text-xs w-auto justify-center"
-                                    >
-                                        <ChevronLeft className="w-3 h-3" />
-                                        <span className="hidden sm:inline">Previous</span>
-                                        <span className="sm:hidden">Prev</span>
-                                    </button>
-
-                                    <span className="px-2 py-1.5 bg-blue-100 text-blue-700 rounded-md font-medium text-xs text-center">
-                                        Page {currentSpread + 1} of {totalTemplatePages}
-                                    </span>
-
-                                    <button
-                                        onClick={() => setCurrentSpread(Math.min(totalTemplatePages - 1, currentSpread + 1))}
-                                        disabled={currentSpread >= totalTemplatePages - 1}
-                                        className="flex items-center gap-1 px-2 py-1.5 bg-white rounded-md shadow hover:shadow-md disabled:opacity-50 text-xs w-auto justify-center"
-                                    >
-                                        <span className="hidden sm:inline">Next</span>
-                                        <span className="sm:hidden">Next</span>
-                                        <ChevronRight className="w-3 h-3" />
-                                    </button>
-                                </div>
-                            </>
-                        )}
+                            <button
+                                onClick={() => flipBookRef.current?.flipNext()}
+                                className="flex items-center gap-1 px-2 py-1.5 bg-white rounded-md shadow hover:shadow-md disabled:opacity-50 text-xs w-auto justify-center"
+                            >
+                                <span className="hidden sm:inline">Next</span>
+                                <span className="sm:hidden">Next</span>
+                                <ChevronRight className="w-3 h-3" />
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -1302,100 +1237,42 @@ const BookletView: React.FC<BookletProps> = ({ bookletData, obituaryId, publicSl
                 </div>
             </div>
 
-            {/* Book Display */}
+            {/* Book Display - Page flip (A4/A5) */}
             <div className="py-8">
-                <div className="max-w-6xl mx-auto px-4">
-                    {viewMode === 'spread' && !isMobile ? (
-                        <>
-                            {/* Book Spread View - Desktop Only */}
-                            <div className="bg-gray-800 rounded-2xl p-8 shadow-2xl">
-                                <div
-                                    ref={bookRef}
-                                    className="flex justify-center items-center gap-0 bg-white rounded-lg overflow-hidden shadow-inner"
-                                    style={{
-                                        minHeight: pageSize === 'A5' ? '420px' : '595px',
-                                        maxHeight: pageSize === 'A5' ? '420px' : '595px',
-                                        background: 'linear-gradient(to right, #f8f8f8 50%, white 50%)'
-                                    }}
-                                >
-                                    {/* Pages */}
-                                    {getCurrentSpreadPages().map((page, idx) => page && (
-                                        <div key={idx}>
-                                            {page}
-                                        </div>
-                                    ))}
-                                </div>
-                            </div>
+                <div className="max-w-6xl mx-auto px-4 flex flex-col items-center">
+                    <div className="bg-gray-800 rounded-2xl p-6 sm:p-8 shadow-2xl flex justify-center">
+                        <BookletPageFlip
+                            ref={flipBookRef}
+                            pageSize={pageSize}
+                            scale={viewMode === 'spread' ? 0.5 : 0.6}
+                            showCover={true}
+                            onFlip={(e) => setFlipCurrentPage(e?.data ?? flipBookRef.current?.getCurrentPageIndex?.() ?? 0)}
+                        >
+                            {allPages}
+                        </BookletPageFlip>
+                    </div>
 
-                            {/* Navigation */}
-                            <div className="flex items-center justify-center gap-2 mt-4 sm:mt-6">
-                                <button
-                                    onClick={() => setCurrentSpread(Math.max(0, currentSpread - 1))}
-                                    disabled={currentSpread === 0}
-                                    className="flex items-center gap-1 px-2 py-1.5 bg-white rounded-md shadow hover:shadow-md disabled:opacity-50 text-xs w-auto justify-center"
-                                >
-                                    <ChevronLeft className="w-3 h-3" />
-                                    <span className="hidden sm:inline">Previous</span>
-                                    <span className="sm:hidden">Prev</span>
-                                </button>
-
-                                <span className="px-2 py-1.5 bg-blue-100 text-blue-700 rounded-md font-medium text-xs text-center">
-                                    Pages {currentSpread * 2 + 1}-{Math.min((currentSpread + 1) * 2, totalPages)} of {totalPages}
-                                </span>
-
-                                <button
-                                    onClick={() => setCurrentSpread(Math.min(totalSpreads - 1, currentSpread + 1))}
-                                    disabled={currentSpread >= totalSpreads - 1}
-                                    className="flex items-center gap-1 px-2 py-1.5 bg-white rounded-md shadow hover:shadow-md disabled:opacity-50 text-xs w-auto justify-center"
-                                >
-                                    <span className="hidden sm:inline">Next</span>
-                                    <span className="sm:hidden">Next</span>
-                                    <ChevronRight className="w-3 h-3" />
-                                </button>
-                            </div>
-                        </>
-                    ) : (
-                        <>
-                            {/* Single Page View */}
-                            <div className="max-w-2xl mx-auto">
-                                <div
-                                    className="bg-white rounded-lg shadow-2xl overflow-hidden"
-                                    onTouchStart={onTouchStart}
-                                    onTouchMove={onTouchMove}
-                                    onTouchEnd={onTouchEnd}
-                                >
-                                    {allPages[currentSpread]}
-                                </div>
-                            </div>
-
-                            {/* Navigation */}
-                            <div className="flex items-center justify-center gap-2 mt-4 sm:mt-6">
-                                <button
-                                    onClick={() => setCurrentSpread(Math.max(0, currentSpread - 1))}
-                                    disabled={currentSpread === 0}
-                                    className="flex items-center gap-1 px-2 py-1.5 bg-white rounded-md shadow hover:shadow-md disabled:opacity-50 text-xs w-auto justify-center"
-                                >
-                                    <ChevronLeft className="w-3 h-3" />
-                                    <span className="hidden sm:inline">Previous</span>
-                                    <span className="sm:hidden">Prev</span>
-                                </button>
-
-                                <span className="px-2 py-1.5 bg-blue-100 text-blue-700 rounded-md font-medium text-xs text-center">
-                                    Page {currentSpread + 1} of {totalPages}
-                                </span>
-
-                                <button
-                                    onClick={() => setCurrentSpread(Math.min(totalPages - 1, currentSpread + 1))}
-                                    disabled={currentSpread >= totalPages - 1}
-                                    className="flex items-center gap-1 px-2 py-1.5 bg-white rounded-md shadow hover:shadow-md disabled:opacity-50 text-xs w-auto justify-center"
-                                >
-                                    <span className="hidden sm:inline">Next</span>
-                                    <span className="sm:hidden">Next</span>
-                                    <ChevronRight className="w-3 h-3" />
-                                </button>
-                            </div>
-                        </>
-                    )}
+                    <div className="flex items-center justify-center gap-2 mt-4 sm:mt-6">
+                        <button
+                            onClick={() => flipBookRef.current?.flipPrev()}
+                            className="flex items-center gap-1 px-2 py-1.5 bg-white rounded-md shadow hover:shadow-md disabled:opacity-50 text-xs w-auto justify-center"
+                        >
+                            <ChevronLeft className="w-3 h-3" />
+                            <span className="hidden sm:inline">Previous</span>
+                            <span className="sm:hidden">Prev</span>
+                        </button>
+                        <span className="px-2 py-1.5 bg-blue-100 text-blue-700 rounded-md font-medium text-xs text-center min-w-[120px]">
+                            Page {flipCurrentPage + 1} of {totalPages}
+                        </span>
+                        <button
+                            onClick={() => flipBookRef.current?.flipNext()}
+                            className="flex items-center gap-1 px-2 py-1.5 bg-white rounded-md shadow hover:shadow-md disabled:opacity-50 text-xs w-auto justify-center"
+                        >
+                            <span className="hidden sm:inline">Next</span>
+                            <span className="sm:hidden">Next</span>
+                            <ChevronRight className="w-3 h-3" />
+                        </button>
+                    </div>
                 </div>
             </div>
 

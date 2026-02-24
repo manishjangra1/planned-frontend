@@ -22,7 +22,7 @@ import {
     Tooltip,
     InputAdornment
 } from '@mui/material';
-import { RefreshCcw, Pencil, Info, DollarSign, Users, Package, TrendingUp } from 'lucide-react';
+import { RefreshCcw, Pencil, Info, DollarSign, Users, Package, TrendingUp, Tag, Plus, ChevronLeft, ChevronRight, Calendar } from 'lucide-react';
 import { toast } from 'sonner';
 import appServiceInstance from '@/app/services/AppServices';
 import { useForm } from 'react-hook-form';
@@ -52,6 +52,13 @@ const PlansAdminPage = () => {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [analyticsPlan, setAnalyticsPlan] = useState<any | null>(null);
     const [analyticsOpen, setAnalyticsOpen] = useState(false);
+
+    const [promoCodes, setPromoCodes] = useState<any[]>([]);
+    const [promoLoading, setPromoLoading] = useState(false);
+    const [promoCreateOpen, setPromoCreateOpen] = useState(false);
+    const [promoForm, setPromoForm] = useState({ code: '', discountType: 'percentage' as 'percentage' | 'flat', discountValue: 10, expiryDate: '', usageLimit: 1 });
+    const PROMO_PAGE_SIZE = 10;
+    const [promoPage, setPromoPage] = useState(1);
 
     const [features, setFeatures] = useState<string[]>([]);
     const [newFeature, setNewFeature] = useState('');
@@ -171,8 +178,66 @@ const PlansAdminPage = () => {
     };
 
 
+    const fetchPromoCodes = async () => {
+        setPromoLoading(true);
+        try {
+            const res = await appServiceInstance.getPromoCodesAdmin();
+            if (res?.data?.data?.promoCodes) setPromoCodes(res.data.data.promoCodes);
+        } catch {
+            setPromoCodes([]);
+        } finally {
+            setPromoLoading(false);
+        }
+    };
+
+    const handleCreatePromo = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!promoForm.code.trim() || !promoForm.expiryDate) {
+            toast.error('Code and expiry date required');
+            return;
+        }
+        try {
+            const res = await appServiceInstance.createPromoCodeAdmin({
+                code: promoForm.code.trim().toUpperCase(),
+                discountType: promoForm.discountType,
+                discountValue: Number(promoForm.discountValue),
+                expiryDate: new Date(promoForm.expiryDate).toISOString(),
+                usageLimit: Math.max(1, Number(promoForm.usageLimit) || 1),
+            });
+            if (res?.status === 201) {
+                toast.success('Promo code created');
+                setPromoCreateOpen(false);
+                setPromoForm({ code: '', discountType: 'percentage', discountValue: 10, expiryDate: '', usageLimit: 1 });
+                setPromoPage(1);
+                fetchPromoCodes();
+            } else {
+                toast.error(res?.data?.message || 'Failed to create promo code');
+            }
+        } catch (err: any) {
+            toast.error(err?.response?.data?.message || err?.message || 'Failed to create');
+        }
+    };
+
+    const handleTogglePromo = async (id: string) => {
+        try {
+            const res = await appServiceInstance.togglePromoCodeAdmin(id);
+            if (res?.status === 200) {
+                toast.success('Promo code updated');
+                fetchPromoCodes();
+            } else {
+                toast.error(res?.data?.message || 'Failed to update');
+            }
+        } catch (err: any) {
+            toast.error(err?.response?.data?.message || 'Failed to update');
+        }
+    };
+
     useEffect(() => {
         fetchAllPlans();
+    }, []);
+
+    useEffect(() => {
+        fetchPromoCodes();
     }, []);
 
     return (
@@ -266,7 +331,7 @@ const PlansAdminPage = () => {
                     </Alert>
                 )}
 
-                <div className="bg-white rounded-lg shadow-sm overflow-hidden border border-gray-200">
+                <div className="bg-white rounded-lg shadow-sm overflow-hidden border border-gray-200 mb-8">
                     <Table>
                         <TableHead>
                             <TableRow className="bg-gray-50 border-b border-gray-200">
@@ -382,6 +447,217 @@ const PlansAdminPage = () => {
                         </TableBody>
                     </Table>
                 </div>
+                {/* Promo Codes – prominent section for admins */}
+                
+
+                <div className="bg-gradient-to-br from-green-50 to-emerald-50/60 rounded-xl border-2 border-green-200/80 shadow-md mb-6 overflow-hidden">
+                    <div className="px-5 py-4 border-b border-green-200/60 bg-white/60 flex flex-wrap items-center justify-between gap-3">
+                        <div className="flex items-center gap-3">
+                            <div className="p-2 rounded-xl bg-green-100">
+                                <Tag className="w-6 h-6 text-green-700" />
+                            </div>
+                            <div>
+                                <h2 className="text-xl font-bold text-gray-800">Promo Codes</h2>
+                                <p className="text-sm text-gray-600 mt-0.5">Create and manage discount codes for plans. Users enter these on the plans page.</p>
+                            </div>
+                        </div>
+                        <button
+                            type="button"
+                            onClick={() => setPromoCreateOpen(true)}
+                            className="px-4 py-2.5 bg-green-600 text-white rounded-lg text-sm font-semibold flex items-center gap-2 hover:bg-green-700 shadow-sm transition-colors"
+                        >
+                            <Plus className="w-4 h-4" /> Create promo code
+                        </button>
+                    </div>
+                    <div className="p-4 sm:p-5">
+                        {promoLoading ? (
+                            <div className="flex justify-center py-10"><CircularProgress size={32} /></div>
+                        ) : promoCodes.length === 0 ? (
+                            <div className="text-center py-10 px-4 bg-white/60 rounded-lg border border-green-200/50">
+                                <Tag className="w-12 h-12 text-green-400 mx-auto mb-3" />
+                                <p className="text-base font-medium text-gray-700">No promo codes yet</p>
+                                <p className="text-sm text-gray-500 mt-1">Create one to offer percentage or flat discounts to users.</p>
+                                <button
+                                    type="button"
+                                    onClick={() => setPromoCreateOpen(true)}
+                                    className="mt-4 px-4 py-2 bg-green-600 text-white rounded-lg text-sm font-medium hover:bg-green-700"
+                                >
+                                    Create your first promo code
+                                </button>
+                            </div>
+                        ) : (() => {
+                            const totalPromoPages = Math.max(1, Math.ceil(promoCodes.length / PROMO_PAGE_SIZE));
+                            const currentPromoPage = Math.max(1, Math.min(promoPage, totalPromoPages));
+                            const startIdx = (currentPromoPage - 1) * PROMO_PAGE_SIZE;
+                            const endIdx = Math.min(currentPromoPage * PROMO_PAGE_SIZE, promoCodes.length);
+                            const paginatedPromos = promoCodes.slice(startIdx, endIdx);
+                            return (
+                            <>
+                            <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+                                <Table size="medium">
+                                    <TableHead>
+                                        <TableRow className="bg-gray-50">
+                                            <TableCell className="!font-semibold !text-gray-700 !py-3">Code</TableCell>
+                                            <TableCell className="!font-semibold !text-gray-700 !py-3">Type</TableCell>
+                                            <TableCell className="!font-semibold !text-gray-700 !py-3">Value</TableCell>
+                                            <TableCell className="!font-semibold !text-gray-700 !py-3">Expiry</TableCell>
+                                            <TableCell className="!font-semibold !text-gray-700 !py-3">Used</TableCell>
+                                            <TableCell className="!font-semibold !text-gray-700 !py-3">Status</TableCell>
+                                            <TableCell className="!font-semibold !text-gray-700 !py-3">Actions</TableCell>
+                                        </TableRow>
+                                    </TableHead>
+                                    <TableBody>
+                                        {paginatedPromos.map((p: any) => (
+                                            <TableRow key={p._id} className="hover:bg-green-50/50">
+                                                <TableCell className="!py-3"><span className="font-mono !font-bold text-gray-800">{p.code}</span></TableCell>
+                                                <TableCell className="!py-3 capitalize">{p.discountType}</TableCell>
+                                                <TableCell className="!py-3 font-medium">{p.discountType === 'percentage' ? `${p.discountValue}%` : `$${p.discountValue}`}</TableCell>
+                                                <TableCell className="!py-3 text-sm">{new Date(p.expiryDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</TableCell>
+                                                <TableCell className="!py-3"><span className="font-medium">{p.usedCount}</span> / {p.usageLimit}</TableCell>
+                                                <TableCell className="!py-3">
+                                                    <Chip size="small" label={p.isActive ? 'Active' : 'Disabled'} className={p.isActive ? '!bg-green-100 !text-green-800 !font-medium' : '!bg-gray-200 !text-gray-600'} />
+                                                </TableCell>
+                                                <TableCell className="!py-3">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => handleTogglePromo(p._id)}
+                                                        className="text-xs px-3 py-1.5 rounded-lg font-medium bg-green-100 text-green-700 hover:bg-green-200 transition-colors"
+                                                    >
+                                                        {p.isActive ? 'Disable' : 'Enable'}
+                                                    </button>
+                                                </TableCell>
+                                            </TableRow>
+                                        ))}
+                                    </TableBody>
+                                </Table>
+                            </div>
+                            {totalPromoPages > 1 && (
+                                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-gray-200 pt-4">
+                                    <p className="text-sm text-gray-600">
+                                        Showing <span className="font-medium">{startIdx + 1}</span>–<span className="font-medium">{endIdx}</span> of <span className="font-medium">{promoCodes.length}</span> promo codes
+                                    </p>
+                                    <div className="flex items-center gap-2">
+                                        <button
+                                            type="button"
+                                            onClick={() => setPromoPage((prev) => Math.max(1, prev - 1))}
+                                            disabled={currentPromoPage <= 1}
+                                            className="p-2 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-50 disabled:pointer-events-none transition-colors"
+                                            aria-label="Previous page"
+                                        >
+                                            <ChevronLeft className="w-4 h-4" />
+                                        </button>
+                                        <span className="text-sm font-medium text-gray-700 min-w-[6rem] text-center">
+                                            Page {currentPromoPage} of {totalPromoPages}
+                                        </span>
+                                        <button
+                                            type="button"
+                                            onClick={() => setPromoPage((prev) => Math.min(totalPromoPages, prev + 1))}
+                                            disabled={currentPromoPage >= totalPromoPages}
+                                            className="p-2 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 disabled:opacity-50 disabled:pointer-events-none transition-colors"
+                                            aria-label="Next page"
+                                        >
+                                            <ChevronRight className="w-4 h-4" />
+                                        </button>
+                                    </div>
+                                </div>
+                            )}
+                            </>
+                            );
+                        })()}
+                    </div>
+                </div>
+                <Dialog
+                    open={promoCreateOpen}
+                    onClose={() => setPromoCreateOpen(false)}
+                    maxWidth="xs"
+                    fullWidth
+                    PaperProps={{ className: 'rounded-xl shadow-lg' }}
+                >
+                    <DialogTitle className="!bg-white !border-b !border-gray-200 !font-bold !text-gray-900 !text-lg !py-4 !px-6">
+                        Create Promo Code
+                    </DialogTitle>
+                    <form onSubmit={handleCreatePromo}>
+                        <DialogContent className="!pt-6 !px-6 !pb-2 !bg-white">
+                            <div className="flex flex-col gap-4">
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">Code</label>
+                                    <input
+                                        type="text"
+                                        value={promoForm.code}
+                                        onChange={(e) => setPromoForm((f) => ({ ...f, code: e.target.value.toUpperCase() }))}
+                                        // placeholder="SAVE20"
+                                        className="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                                    />
+                                </div>
+                                <div className="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-1">Type</label>
+                                        <select
+                                            value={promoForm.discountType}
+                                            onChange={(e) => setPromoForm((f) => ({ ...f, discountType: e.target.value as 'percentage' | 'flat' }))}
+                                            className="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-gray-900 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors appearance-none cursor-pointer"
+                                            style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%236b7280'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E")`, backgroundRepeat: 'no-repeat', backgroundPosition: 'right 0.5rem center', backgroundSize: '1.25rem', paddingRight: '2rem' }}
+                                        >
+                                            <option value="percentage">Percentage</option>
+                                            <option value="flat">Flat ($)</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-1">{promoForm.discountType === 'percentage' ? 'Percent' : 'Amount ($)'}</label>
+                                        <input
+                                            type="number"
+                                            min={0}
+                                            max={promoForm.discountType === 'percentage' ? 100 : undefined}
+                                            value={promoForm.discountValue}
+                                            onChange={(e) => setPromoForm((f) => ({ ...f, discountValue: Number(e.target.value) || 0 }))}
+                                            className="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                                        />
+                                    </div>
+                                </div>
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">Expiry date</label>
+                                    <div className="relative">
+                                        <input
+                                            type="date"
+                                            value={promoForm.expiryDate}
+                                            onChange={(e) => setPromoForm((f) => ({ ...f, expiryDate: e.target.value }))}
+                                            min={new Date().toISOString().slice(0, 10)}
+                                            className="w-full px-3 py-2.5 pr-10 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                                        />
+                                        <span className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-500">
+                                            <Calendar className="w-5 h-5" />
+                                        </span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">Usage limit</label>
+                                    <input
+                                        type="number"
+                                        min={1}
+                                        value={promoForm.usageLimit}
+                                        onChange={(e) => setPromoForm((f) => ({ ...f, usageLimit: Number(e.target.value) || 1 }))}
+                                        className="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                                    />
+                                </div>
+                            </div>
+                        </DialogContent>
+                        <DialogActions className="!p-4 !pt-3 !bg-gray-50 !border-t !border-gray-200 !flex !justify-end !gap-2">
+                            <button
+                                type="button"
+                                onClick={() => setPromoCreateOpen(false)}
+                                className="px-4 py-2 border border-gray-300 rounded-lg font-medium text-gray-600 bg-white hover:bg-gray-50 transition-colors"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                type="submit"
+                                className="px-4 py-2 rounded-lg font-medium text-white bg-[#2563eb] hover:bg-[#1d4ed8] transition-colors"
+                            >
+                                Create
+                            </button>
+                        </DialogActions>
+                    </form>
+                </Dialog>
 
                 {/* Update Modal */}
                 <Dialog open={isModalOpen} onClose={() => setIsModalOpen(false)} maxWidth="sm" fullWidth>

@@ -39,6 +39,7 @@ const ApiConfig = {
   createSlideshow: `${apiURL}/content`,
 
   plans: `${apiURL}/plans`,
+  promoApply: `${apiURL}/promo/apply`,
   packages: `${apiURL}/packages`,
 
   // content
@@ -88,6 +89,7 @@ const ApiConfig = {
 
   //CRUD Plans
   adminPlan: `${apiURL}/admin/plans`,
+  adminPromoCode: `${apiURL}/admin/promocode`,
 
 
   // transaction

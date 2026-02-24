@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Check, Star, Shield, Zap, Package } from 'lucide-react';
+import { Check, Star, Shield, Zap, Package, X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import appServiceInstance from '@/app/services/AppServices';
@@ -99,8 +99,42 @@ const PricingPlans: React.FC = () => {
   const [userPlanDetails, setUserPlanDetails] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [purchasing, setPurchasing] = useState(false);
+  const [promoCode, setPromoCode] = useState('');
+  const [promoApplyLoading, setPromoApplyLoading] = useState(false);
+  const [promoError, setPromoError] = useState<string | null>(null);
+  const [promoSuccess, setPromoSuccess] = useState<string | null>(null);
+  const [appliedPromo, setAppliedPromo] = useState<{
+    promoId: string;
+    originalPrice: number;
+    finalPrice: number;
+    discount: number;
+    discountType: 'percentage' | 'flat';
+    discountValue: number;
+  } | null>(null);
   const subscriptionStatus = useSubscriptionStatus();
   const { hasActivePlan } = subscriptionStatus;
+  const promoApplied = !!appliedPromo;
+
+  const getDisplayDiscount = useCallback(
+    (planPrice: number): { displayDiscount: number; displayFinalPrice: number } => {
+      if (!appliedPromo) return { displayDiscount: 0, displayFinalPrice: planPrice };
+      const { discountType, discountValue } = appliedPromo;
+      const displayDiscount =
+        discountType === 'percentage'
+          ? (planPrice * discountValue) / 100
+          : Math.min(discountValue, planPrice);
+      const displayFinalPrice = Math.max(0, planPrice - displayDiscount);
+      return { displayDiscount, displayFinalPrice };
+    },
+    [appliedPromo]
+  );
+
+  const handleClearPromo = useCallback(() => {
+    setAppliedPromo(null);
+    setPromoCode('');
+    setPromoSuccess(null);
+    setPromoError(null);
+  }, []);
 
   const fetchPackages = useCallback(async () => {
     try {
@@ -153,15 +187,49 @@ const PricingPlans: React.FC = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const handleApplyPromo = useCallback(async (planPrice: number) => {
+    const code = promoCode.trim();
+    if (!code) {
+      setPromoError('Enter a promo code');
+      return;
+    }
+    setPromoError(null);
+    setPromoSuccess(null);
+    setPromoApplyLoading(true);
+    try {
+      const result = await packageServiceInstance.applyPromoCode(code, planPrice);
+      if (result.success && result.data) {
+        const d = result.data;
+        setAppliedPromo({
+          promoId: d.promoId,
+          originalPrice: d.originalPrice,
+          finalPrice: d.finalPrice,
+          discount: d.discount,
+          discountType: d.discountType ?? 'percentage',
+          discountValue: d.discountValue ?? 0,
+        });
+        setPromoSuccess('Promo Applied ✅');
+      } else {
+        setAppliedPromo(null);
+        setPromoError(result.message || 'Invalid promo code');
+      }
+    } catch {
+      setAppliedPromo(null);
+      setPromoError('Failed to apply promo code');
+    } finally {
+      setPromoApplyLoading(false);
+    }
+  }, [promoCode]);
+
   const handlePurchasePlan = useCallback(async (packageId: string) => {
     if (!packageId) return;
     const isUpgrade = hasActivePlan;
     setPurchasing(true);
-
+    const promoId = appliedPromo?.promoId;
     try {
       const response: any = isUpgrade
         ? await packageServiceInstance.changePackage(packageId)
-        : await packageServiceInstance.purchasePackage(packageId);
+        : await packageServiceInstance.purchasePackage(packageId, undefined, promoId);
 
       if (response?.data?.checkoutUrl || response?.data?.sessionId) {
         if (response.data?.sessionId) {
@@ -192,7 +260,7 @@ const PricingPlans: React.FC = () => {
     } finally {
       setPurchasing(false);
     }
-  }, [hasActivePlan, fetchUserPlanDetails, router]);
+  }, [hasActivePlan, appliedPromo, fetchUserPlanDetails, router]);
 
   // Memoized filter (rerender-memo)
   const filteredPackages = useMemo(() => {
@@ -218,6 +286,80 @@ const PricingPlans: React.FC = () => {
             <div className="w-14 h-14 border-[3px] border-[var(--custom-primary)] border-t-transparent rounded-full animate-spin mx-auto mb-4" />
             <p className="text-base font-semibold text-gray-800 mb-1">Processing...</p>
             <p className="text-sm text-gray-500">Redirecting to payment</p>
+          </div>
+        </div>
+      )}
+
+      {/* Promo code – only for new users (no active plan) */}
+      {!hasActivePlan && (
+        <div className="bg-gradient-to-r from-green-50 to-emerald-50/80 rounded-xl border border-green-200/80 shadow-sm mb-4">
+          <div className="px-4 py-4 sm:px-5 sm:py-4 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="text-base font-semibold text-gray-800">Promo code</span>
+                <span className="text-xs text-gray-500 font-normal">(optional)</span>
+              </div>
+              {promoApplied && (
+                <button
+                  type="button"
+                  onClick={handleClearPromo}
+                  disabled={promoApplyLoading || purchasing}
+                  className="p-1.5 rounded-full text-gray-500 hover:bg-gray-200 hover:text-gray-700 transition-colors disabled:opacity-50"
+                  aria-label="Remove promo code"
+                  title="Remove and enter a new code"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+            <p className="text-sm text-gray-600">Enter your code below to see discounted prices on all plans.</p>
+            <div className="flex flex-col sm:flex-row gap-2 sm:items-center">
+              <input
+                type="text"
+                value={promoCode}
+                onChange={(e) => {
+                  setPromoCode(e.target.value.toUpperCase());
+                  setPromoError(null);
+                  if (!promoApplied) setPromoSuccess(null);
+                }}
+                placeholder="e.g. PROMOCODE"
+                className="flex-1 min-w-0 px-4 py-2.5 border border-gray-200 rounded-lg text-sm font-medium placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-400 disabled:bg-gray-100"
+                disabled={promoApplyLoading || purchasing}
+                aria-label="Promo code"
+              />
+              <div className="flex gap-2">
+                {promoApplied ? (
+                  <button
+                    type="button"
+                    onClick={handleClearPromo}
+                    disabled={promoApplyLoading || purchasing}
+                    className="px-4 py-2.5 text-sm font-medium border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-100 disabled:opacity-50 shrink-0"
+                  >
+                    Remove
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => handleApplyPromo(filteredPackages[0]?.price ?? 0)}
+                    disabled={promoApplyLoading || purchasing || !promoCode.trim()}
+                    className="px-5 py-2.5 text-sm font-semibold bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 disabled:pointer-events-none transition-colors shrink-0"
+                  >
+                    {promoApplyLoading ? 'Applying...' : 'Apply'}
+                  </button>
+                )}
+              </div>
+            </div>
+            {promoError && <p className="text-sm text-red-600 font-medium">{promoError}</p>}
+            {promoSuccess && <p className="text-sm text-green-700 font-semibold">{promoSuccess}</p>}
+            {promoApplied && appliedPromo && (
+              <p className="text-sm text-gray-600">
+                {appliedPromo.discountType === 'percentage'
+                  ? `You save ${appliedPromo.discountValue}% on any plan. Final price at checkout for your selected plan.`
+                  : `You save $${appliedPromo.discountValue.toFixed(2)} on any plan. Final price at checkout for your selected plan.`}
+                {' '}
+                <button type="button" onClick={handleClearPromo} className="text-green-600 underline hover:no-underline">Use a different code</button>
+              </p>
+            )}
           </div>
         </div>
       )}
@@ -333,9 +475,36 @@ const PricingPlans: React.FC = () => {
                     } text-white text-center py-4 px-4 relative`}
                   >
                     <h3 className="text-base font-bold mb-1">{pkg.displayName || pkg.name}</h3>
-                    <div className="flex items-baseline justify-center gap-1">
-                      <span className="text-3xl font-bold">${pkg.price}</span>
-                      <span className="text-white/70 text-xs">one-time</span>
+                    <div className="plan-price-container flex flex-col items-center gap-0.5">
+                      {!promoApplied ? (
+                        <div className="flex flex-wrap items-baseline justify-center gap-1">
+                          <span className="text-3xl font-bold">${pkg.price}</span>
+                          <span className="text-white/70 text-xs">one-time</span>
+                        </div>
+                      ) : (() => {
+                        const { displayDiscount, displayFinalPrice } = getDisplayDiscount(pkg.price);
+                        const hasDiscount = displayDiscount > 0;
+                        return hasDiscount ? (
+                          <div className="animate-promo-price-pop flex flex-col items-center gap-0.5 w-full">
+                            <div className="flex flex-wrap items-center justify-center gap-2">
+                              <span className="text-lg text-white/80 line-through font-medium">${pkg.price}</span>
+                              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-green-400/90 text-green-900">Discount</span>
+                            </div>
+                            <div className="flex flex-wrap items-baseline justify-center gap-1">
+                              <span className="text-3xl font-bold text-green-300">
+                                ${displayFinalPrice.toFixed(displayFinalPrice % 1 === 0 ? 0 : 2)}
+                              </span>
+                              <span className="text-white/70 text-xs">one-time</span>
+                            </div>
+                            <p className="text-xs font-medium text-green-200 mt-0.5">You saved ${displayDiscount.toFixed(2)}</p>
+                          </div>
+                        ) : (
+                          <div className="flex flex-wrap items-baseline justify-center gap-1">
+                            <span className="text-3xl font-bold">${pkg.price}</span>
+                            <span className="text-white/70 text-xs">one-time</span>
+                          </div>
+                        );
+                      })()}
                     </div>
                     {pkg.monthlyFee > 0 && (
                       <p className="text-[11px] text-white/80 mt-1">

@@ -912,6 +912,33 @@ class AppService {
     }
   }
 
+  async getPromoCodesAdmin() {
+    try {
+      const response = await instance.get(ApiConfig.adminPromoCode);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async createPromoCodeAdmin(data: { code: string; discountType: 'percentage' | 'flat'; discountValue: number; expiryDate: string; usageLimit?: number }) {
+    try {
+      const response = await instance.post(ApiConfig.adminPromoCode, data);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async togglePromoCodeAdmin(id: string) {
+    try {
+      const response = await instance.patch(`${ApiConfig.adminPromoCode}/${id}`);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
   // <---plans-->
   async getPlans() {
     try {

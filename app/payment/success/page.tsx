@@ -39,19 +39,13 @@ const PaymentSuccessPage: React.FC = () => {
 
   useEffect(() => {
     if (data) {
-      // Immediately update localStorage with the fresh data
-      const updateSuccess = updateUserDataInLocalStorage(data);
-
-      if (updateSuccess) {
-        // Use the fresh data for display
-        setDisplayData(data);
-        dispatch(setUserPlan(data.activePlan));
-        
-      } else {
-        console.error('Payment success - failed to update localStorage');
-        // Fallback to the data anyway
-        setDisplayData(data);
-        dispatch(setUserPlan(data.activePlan));
+      setDisplayData(data);
+      const plan = data.activePlan ?? data.subscription?.package;
+      if (plan) dispatch(setUserPlan(plan));
+      try {
+        updateUserDataInLocalStorage(data);
+      } catch {
+        // localStorage may be full or disabled (e.g. private mode) - non-fatal
       }
     }
   }, [data, dispatch]);
@@ -60,14 +54,15 @@ const PaymentSuccessPage: React.FC = () => {
   useEffect(() => {
     if (!data && !loading && !isRefreshing) {
       try {
-        const localStorageData = localStorage.getItem('userData');
-        if (localStorageData) {
-          const parsedData = JSON.parse(localStorageData);
-          setDisplayData(parsedData);
-          dispatch(setUserPlan(parsedData.activePlan));
+        const raw = typeof window !== 'undefined' ? localStorage.getItem('userData') : null;
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          setDisplayData(parsed);
+          const plan = parsed.activePlan ?? parsed.subscription?.package;
+          if (plan) dispatch(setUserPlan(plan));
         }
-      } catch (error) {
-        console.error('Error reading from localStorage:', error);
+      } catch {
+        // Ignore parse or localStorage errors
       }
     }
   }, [data, loading, isRefreshing, dispatch]);
@@ -93,8 +88,9 @@ const PaymentSuccessPage: React.FC = () => {
     );
   }
 
-  const { activePlan, purchaseHistory } = currentData;
-  const purchase = purchaseHistory?.[purchaseHistory.length - 1];
+  const activePlan = currentData.activePlan ?? currentData.subscription?.package;
+  const purchaseHistory = currentData.purchaseHistory ?? currentData.subscription?.packageHistory;
+  const purchase = Array.isArray(purchaseHistory) ? purchaseHistory[purchaseHistory.length - 1] : null;
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
@@ -125,24 +121,28 @@ const PaymentSuccessPage: React.FC = () => {
           </p>
         </div>
 
-        {/* Plan Details */}
+        {/* Plan Details - only when we have plan info */}
+        {activePlan && (
         <div className="mt-6 bg-gray-100 p-4 rounded-md shadow-inner">
           <h3 className="text-lg font-semibold text-gray-800 mb-2">Your Plan Details</h3>
           <ul className="text-sm text-gray-700 space-y-1">
-            <li><strong>Plan Name:</strong> {activePlan.name}</li>
-            <li><strong>Price:</strong> ${activePlan.price}</li>
-            <li><strong>Status:</strong> {activePlan?.status || 'active'}</li>
-            <li><strong>Purchase Date:</strong> {purchase?.purchasedAt ? new Date(purchase.purchasedAt).toLocaleDateString() : 'N/A'}</li>
+            <li><strong>Plan Name:</strong> {activePlan.name ?? '—'}</li>
+            <li><strong>Price:</strong> ${activePlan.price ?? '—'}</li>
+            <li><strong>Status:</strong> {activePlan?.status ?? 'active'}</li>
+            <li><strong>Purchase Date:</strong> {purchase?.purchasedAt ? new Date(purchase.purchasedAt).toLocaleDateString() : (purchase?.date ? new Date(purchase.date).toLocaleDateString() : 'N/A')}</li>
+            {activePlan.features?.length > 0 && (
             <li>
               <strong>Features:</strong>
               <ul className="list-disc ml-5">
-                {activePlan.features?.map((feature: string, idx: number) => (
-                  <li key={idx}>{feature}</li>
+                {activePlan.features.map((feature: string, idx: number) => (
+                  <li key={idx}>{typeof feature === 'string' ? feature : String(feature)}</li>
                 ))}
               </ul>
             </li>
+            )}
           </ul>
         </div>
+        )}
 
         {/* CTA Button */}
         <div className="mt-8 space-y-6">

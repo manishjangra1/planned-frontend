@@ -115,13 +115,41 @@ class PackageService {
     }
   }
 
-  // Purchase a package
-  async purchasePackage(packageId: string, paymentMethodId?: string) {
+  // Apply promo code (returns originalPrice, discount, finalPrice, promoId, discountType, discountValue). Trust backend only.
+  async applyPromoCode(code: string, planPrice: number): Promise<{
+    success: boolean;
+    message?: string;
+    data?: {
+      originalPrice: number;
+      discount: number;
+      finalPrice: number;
+      promoId: string;
+      discountType?: 'percentage' | 'flat';
+      discountValue?: number;
+    };
+  }> {
     try {
-      const response = await instance.post(`${ApiConfig.plans}/purchase`, {
+      const response = await instance.post(ApiConfig.promoApply, { code, planPrice });
+      const data = response.data?.data;
+      if (data && typeof data.promoId === 'string') {
+        return { success: true, data };
+      }
+      return { success: false, message: 'Invalid response' };
+    } catch (error: any) {
+      const message = error.response?.data?.message || error.message || 'Failed to apply promo code';
+      return { success: false, message };
+    }
+  }
+
+  // Purchase a package (optionally with promoId from applyPromoCode)
+  async purchasePackage(packageId: string, paymentMethodId?: string, promoId?: string) {
+    try {
+      const body: { packageId: string; paymentMethodId?: string; promoId?: string } = {
         packageId,
         paymentMethodId
-      });
+      };
+      if (promoId) body.promoId = promoId;
+      const response = await instance.post(`${ApiConfig.plans}/purchase`, body);
       return response.data;
     } catch (error: any) {
       // Re-throw with more context - no console.error to avoid Next.js warnings

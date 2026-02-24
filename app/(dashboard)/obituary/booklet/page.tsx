@@ -28,6 +28,119 @@ const GraphicsLibrary = dynamic(() => import('@/app/components/obituary/template
 import { migrateBookletData, isOldFormat, isTemplateFormat } from '@/app/utils/bookletMigration';
 import { urlService } from '@/app/utils/urlService';
 
+const getInitialServicePage = (pageSize: 'A4' | 'A5'): BookletPage => {
+  const pixelWidth = PAGE_SIZES[pageSize].pixelWidth;
+  // const pixelHeight = PAGE_SIZES[pageSize].pixelHeight;
+
+  return {
+    id: 'page-service',
+    type: 'service',
+    backgroundColor: '#F8FAFC',
+    includeInExport: true,
+    elements: [
+      {
+        id: 'service-heading',
+        type: 'heading',
+        content: 'Our Premium Services',
+        position: { x: pixelWidth / 2 - 250, y: 80 },
+        size: { width: 500, height: 60 },
+        style: { fontSize: 32, fontWeight: 'bold', color: '#1E293B', textAlign: 'center' },
+        pageIndex: 1,
+        zIndex: 1,
+        locked: true
+      },
+      {
+        id: 'service-desc',
+        type: 'text',
+        content: 'We provide a comprehensive suite of digital legacy services designed to preserve your memories forever.',
+        position: { x: pixelWidth / 2 - 200, y: 150 },
+        size: { width: 400, height: 60 },
+        style: { fontSize: 15, color: '#64748B', textAlign: 'center' },
+        pageIndex: 1,
+        zIndex: 2,
+        locked: true
+      },
+      {
+        id: 'service-1-title',
+        type: 'text',
+        content: '🎥 Video Obituary',
+        position: { x: 100, y: 250 },
+        size: { width: pixelWidth - 200, height: 40 },
+        style: { fontSize: 20, fontWeight: 'bold', color: '#425586' },
+        pageIndex: 1,
+        zIndex: 3,
+        locked: true
+      },
+      {
+        id: 'service-1-content',
+        type: 'text',
+        content: 'Record your story in your own voice and presence with professional video quality that captures your essence forever.',
+        position: { x: 100, y: 290 },
+        size: { width: pixelWidth - 200, height: 60 },
+        style: { fontSize: 14, color: '#334155' },
+        pageIndex: 1,
+        zIndex: 4,
+        locked: true
+      },
+      {
+        id: 'service-2-title',
+        type: 'text',
+        content: '🎙️ Voice Recording',
+        position: { x: 100, y: 360 },
+        size: { width: pixelWidth - 200, height: 40 },
+        style: { fontSize: 20, fontWeight: 'bold', color: '#425586' },
+        pageIndex: 1,
+        zIndex: 5,
+        locked: true
+      },
+      {
+        id: 'service-2-content',
+        type: 'text',
+        content: 'Share your message through heartfelt audio recordings that capture your voice and preserve your words for generations.',
+        position: { x: 100, y: 400 },
+        size: { width: pixelWidth - 200, height: 60 },
+        style: { fontSize: 13, color: '#334155' },
+        pageIndex: 1,
+        zIndex: 6,
+        locked: true
+      },
+      {
+        id: 'service-3-title',
+        type: 'text',
+        content: '✍️ Written Legacy',
+        position: { x: 100, y: 470 },
+        size: { width: pixelWidth - 200, height: 40 },
+        style: { fontSize: 20, fontWeight: 'bold', color: '#425586' },
+        pageIndex: 1,
+        zIndex: 7,
+        locked: true
+      },
+      {
+        id: 'service-3-content',
+        type: 'text',
+        content: 'Express yourself through beautifully formatted written words, stories, and memories that tell your unique life story.',
+        position: { x: 100, y: 510 },
+        size: { width: pixelWidth - 200, height: 60 },
+        style: { fontSize: 13, color: '#334155' },
+        pageIndex: 1,
+        zIndex: 8,
+        locked: true
+      },
+      {
+        id: 'service-footer',
+        type: 'text',
+        content: 'Visit mylifemystory.com to learn more about our memorial services.',
+        position: { x: 100, y: 620 },
+        size: { width: pixelWidth - 200, height: 40 },
+        style: { fontSize: 12, color: '#94A3B8', textAlign: 'center', fontWeight: 'bold' },
+        pageIndex: 1,
+        zIndex: 9,
+        locked: true
+      }
+    ]
+  };
+};
+
 // Dynamically import BookletView to avoid SSR issues
 const BookletView = dynamic(() => import('@/app/components/obituary/BookletView'), {
   ssr: false,
@@ -86,6 +199,8 @@ const BookletObituaryPage = () => {
         backgroundColor: '#FFFFFF',
         pageNumber: 2,
       },
+      // Fixed Service Page
+      getInitialServicePage('A4'),
       // Back page
       {
         id: 'page-back',
@@ -149,6 +264,11 @@ const BookletObituaryPage = () => {
     onPreview: () => setShowPreview(true),
     onHelp: () => setShowHelpPanel(prev => !prev),
     onDelete: selectedElementId ? () => {
+      const currentPage = bookletData.pages[currentPageIndex];
+      if (currentPage.type === 'service') {
+        toast.error('Cannot modify service page content');
+        return;
+      }
       const updatedPages = bookletData.pages.map((page, idx) => {
         if (idx === currentPageIndex) {
           return { ...page, elements: page.elements.filter(el => el.id !== selectedElementId) };
@@ -202,21 +322,31 @@ const BookletObituaryPage = () => {
               migratedData.publicSlug = selectedBooklet.publicSlug || '';
               migratedData.type = selectedBooklet.type || 'booklet';
               resolvedData = migratedData;
-              setBookletData(resolvedData);
               toast.info('Your booklet has been upgraded to the new template editor!');
-            } else if (isTemplateFormat(loadedData)) {
+            } else {
               resolvedData = {
                 ...loadedData,
                 publicSlug: selectedBooklet.publicSlug || '',
                 type: selectedBooklet.type || 'booklet',
               };
-              setBookletData(resolvedData);
-              // Restore template ID if it was saved
-              if (loadedData.sourceTemplateId) {
-                setCurrentTemplateId(loadedData.sourceTemplateId);
+            }
+
+            // Ensure service page exists (placed before back page)
+            if (!resolvedData.pages.some(p => p.type === 'service')) {
+              const newPages = [...resolvedData.pages];
+              const backPageIndex = newPages.findIndex(p => p.type === 'back');
+              if (backPageIndex !== -1) {
+                newPages.splice(backPageIndex, 0, getInitialServicePage(resolvedData.pageSize || 'A4'));
+              } else {
+                newPages.push(getInitialServicePage(resolvedData.pageSize || 'A4'));
               }
-            } else {
-              resolvedData = loadedData;
+              resolvedData.pages = newPages;
+            }
+
+            setBookletData(resolvedData);
+
+            if (loadedData.sourceTemplateId) {
+              setCurrentTemplateId(loadedData.sourceTemplateId);
             }
             savedSnapshotRef.current = JSON.stringify(resolvedData);
 
@@ -408,6 +538,11 @@ const BookletObituaryPage = () => {
     const pageSize = PAGE_SIZES[bookletData.pageSize];
     const currentPage = bookletData.pages[currentPageIndex];
 
+    if (currentPage.type === 'service') {
+      toast.error('Cannot add elements to service page');
+      return;
+    }
+
     let newElement: BookletElement;
     const elementId = `element-${Date.now()}-${Math.random()}`;
     const maxZIndex = currentPage.elements.reduce((max, el) => Math.max(max, el.zIndex ?? 0), 0);
@@ -511,6 +646,12 @@ const BookletObituaryPage = () => {
   const handleSelectGraphic = (url: string) => {
     const pageSize = PAGE_SIZES[bookletData.pageSize];
     const currentPage = bookletData.pages[currentPageIndex];
+
+    if (currentPage.type === 'service') {
+      toast.error('Cannot add graphics to service page');
+      return;
+    }
+
     const maxZIndex = currentPage.elements.reduce((max, el) => Math.max(max, el.zIndex ?? 0), 0);
 
     const newElement: BookletElement = {

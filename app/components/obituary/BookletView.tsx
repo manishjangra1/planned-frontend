@@ -66,9 +66,14 @@ const BookletView: React.FC<BookletProps> = ({ bookletData, obituaryId, publicSl
     // Use shared frame styles utility
     const getFrameStyles = getSharedFrameStyles;
 
+    // For template format, filter pages based on includeInExport
+    const filteredTemplatePages = isTemplateFormat
+        ? bookletData.pages.filter((p: any) => p.includeInExport !== false || p.type !== 'content')
+        : [];
+
     // Calculate total pages based on format
     const totalPages = isTemplateFormat
-        ? bookletData.pages.length
+        ? filteredTemplatePages.length
         : (bookletData.showCover !== false ? 1 : 0) +
         (bookletData.selectedPageIndices ? bookletData.selectedPageIndices.length : (bookletData.section2?.length || 0)) +
         (bookletData.showBack !== false ? 1 : 0);
@@ -496,8 +501,8 @@ const BookletView: React.FC<BookletProps> = ({ bookletData, obituaryId, publicSl
 
                 toast.info('Generating PDF... Please wait');
 
-                for (let i = 0; i < bookletData.pages.length; i++) {
-                    const page = bookletData.pages[i];
+                for (let i = 0; i < filteredTemplatePages.length; i++) {
+                    const page = filteredTemplatePages[i];
 
                     // Create a temporary container for this page
                     const tempContainer = document.createElement('div');
@@ -863,10 +868,7 @@ const BookletView: React.FC<BookletProps> = ({ bookletData, obituaryId, publicSl
         // Scale factor for display (to fit on screen)
         const displayScale = viewMode === 'spread' ? 0.5 : 0.7;
 
-        // Filter pages based on includeInExport property (default to true if not set)
-        const includedPages = bookletData.pages.filter((page: any) => page.includeInExport !== false);
-
-        const templatePages = includedPages.map((page: any, pageIndex: number) => {
+        const renderedTemplatePages = filteredTemplatePages.map((page: any, pageIndex: number) => {
             const pageNum = pageIndex + 1;
             const isLeft = pageNum % 2 === 0;
 
@@ -988,13 +990,13 @@ const BookletView: React.FC<BookletProps> = ({ bookletData, obituaryId, publicSl
             );
         });
 
-        const totalTemplatePages = templatePages.length;
+        const totalTemplatePages = filteredTemplatePages.length;
         const totalTemplateSpreads = Math.ceil(totalTemplatePages / 2);
 
         // Get current spread pages for book view
         const getCurrentTemplateSpreadPages = () => {
             const startIdx = currentSpread * 2;
-            return [templatePages[startIdx], templatePages[startIdx + 1]];
+            return [renderedTemplatePages[startIdx], renderedTemplatePages[startIdx + 1]];
         };
 
         return (
@@ -1106,7 +1108,7 @@ const BookletView: React.FC<BookletProps> = ({ bookletData, obituaryId, publicSl
                                 showCover={true}
                                 onFlip={(e) => setFlipCurrentPage(e?.data ?? flipBookRef.current?.getCurrentPageIndex?.() ?? 0)}
                             >
-                                {templatePages}
+                                {renderedTemplatePages}
                             </BookletPageFlip>
                         </div>
 

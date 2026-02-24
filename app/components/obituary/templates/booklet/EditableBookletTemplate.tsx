@@ -66,7 +66,7 @@ export interface BookletElement {
 
 export interface BookletPage {
   id: string;
-  type: 'cover' | 'content' | 'back';
+  type: 'cover' | 'content' | 'back' | 'service';
   elements: BookletElement[];
   backgroundColor?: string;
   backgroundImage?: string;
@@ -131,6 +131,7 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
 
   // Handle element selection
   const handleElementClick = (e: React.MouseEvent, elementId: string) => {
+    if (currentPage?.type === 'service') return;
     e.stopPropagation();
     onSelectElement(elementId);
   };
@@ -143,7 +144,7 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
   // Start dragging
   const handleMouseDown = (e: React.MouseEvent, elementId: string) => {
     const element = currentPage.elements.find(el => el.id === elementId);
-    if (!element || element.locked || isEditing) return;
+    if (!element || element.locked || isEditing || currentPage?.type === 'service') return;
 
     e.stopPropagation();
 
@@ -226,7 +227,7 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
 
   // Start resizing
   const handleResizeStart = (e: React.MouseEvent, handle: string) => {
-    if (!selectedElement || selectedElement.locked) return;
+    if (!selectedElement || selectedElement.locked || currentPage?.type === 'service') return;
 
     e.stopPropagation();
     e.preventDefault();
@@ -330,6 +331,7 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
 
   // Update element
   const updateElement = (elementId: string, updates: Partial<BookletElement>) => {
+    if (currentPage?.type === 'service') return;
     const updatedPages = data.pages.map((page, idx) => {
       if (idx === currentPageIndex) {
         return {
@@ -347,6 +349,7 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
 
   // Delete element
   const deleteElement = (elementId: string) => {
+    if (currentPage?.type === 'service') return;
     const updatedPages = data.pages.map((page, idx) => {
       if (idx === currentPageIndex) {
         return {
@@ -364,6 +367,7 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
 
   // Duplicate element
   const duplicateElement = (elementId: string) => {
+    if (currentPage?.type === 'service') return;
     const element = currentPage.elements.find(el => el.id === elementId);
     if (!element) return;
 
@@ -406,6 +410,7 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
 
   // Toggle lock
   const toggleLock = (elementId: string) => {
+    if (currentPage?.type === 'service') return;
     const element = currentPage.elements.find(el => el.id === elementId);
     if (!element) return;
     updateElement(elementId, { locked: !element.locked });
@@ -429,14 +434,14 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
       transform: isSelected ? 'scale(1.001)' : 'scale(1)',
       // For images and graphics, only show selection outline, no default shadow/border/background
       boxShadow: (element.type === 'image' || element.type === 'graphic')
-        ? (isSelected
+        ? (isSelected && currentPage?.type !== 'service'
           ? '0 0 0 2px #3b82f6, 0 4px 12px rgba(59, 130, 246, 0.3)'
-          : isHovered
+          : isHovered && currentPage?.type !== 'service'
             ? '0 0 0 2px #93c5fd, 0 2px 8px rgba(147, 197, 253, 0.2)'
             : 'none')
-        : (isSelected
+        : (isSelected && currentPage?.type !== 'service'
           ? '0 0 0 2px #3b82f6, 0 4px 12px rgba(59, 130, 246, 0.3)'
-          : isHovered
+          : isHovered && currentPage?.type !== 'service'
             ? '0 0 0 2px #93c5fd, 0 2px 8px rgba(147, 197, 253, 0.2)'
             : '0 1px 3px rgba(0, 0, 0, 0.1)'),
       ...element.style,
@@ -567,7 +572,7 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
         ) : null}
 
         {/* Resize handles and Action buttons (only when selected) */}
-        {isSelected && (
+        {isSelected && currentPage?.type !== 'service' && (
           <>
             {/* Resize handles (only when not locked) */}
             {!element.locked && (
@@ -720,8 +725,8 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
           }}
           disabled={currentPageIndex === 0}
           className={`absolute -left-16 top-1/2 -translate-y-1/2 p-3 rounded-full shadow-xl transition z-10 ${currentPageIndex === 0
-              ? 'bg-gray-300 text-gray-500 cursor-not-allowed opacity-50'
-              : 'bg-white text-gray-800 hover:bg-blue-500 hover:text-white hover:scale-110 hover:shadow-2xl'
+            ? 'bg-gray-300 text-gray-500 cursor-not-allowed opacity-50'
+            : 'bg-white text-gray-800 hover:bg-blue-500 hover:text-white hover:scale-110 hover:shadow-2xl'
             }`}
           title={currentPageIndex === 0 ? 'First page' : 'Previous page'}
         >
@@ -738,8 +743,8 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
           }}
           disabled={currentPageIndex === data.pages.length - 1}
           className={`absolute -right-16 top-1/2 -translate-y-1/2 p-3 rounded-full shadow-xl transition z-10 ${currentPageIndex === data.pages.length - 1
-              ? 'bg-gray-300 text-gray-500 cursor-not-allowed opacity-50'
-              : 'bg-white text-gray-800 hover:bg-blue-500 hover:text-white hover:scale-110 hover:shadow-2xl'
+            ? 'bg-gray-300 text-gray-500 cursor-not-allowed opacity-50'
+            : 'bg-white text-gray-800 hover:bg-blue-500 hover:text-white hover:scale-110 hover:shadow-2xl'
             }`}
           title={currentPageIndex === data.pages.length - 1 ? 'Last page' : 'Next page'}
         >

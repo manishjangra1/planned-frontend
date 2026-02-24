@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Plus, Trash2, Copy, FileText, BookOpen, FileCheck, MoreVertical, Eye, EyeOff } from 'lucide-react';
+import { Plus, Trash2, Copy, FileText, BookOpen, FileCheck, MoreVertical, Eye, EyeOff, Sparkles } from 'lucide-react';
 import { BookletPage, BookletTemplateData } from './EditableBookletTemplate';
 import { toast } from 'sonner';
 
@@ -28,15 +28,21 @@ const PageManager: React.FC<PageManagerProps> = ({
       pageNumber: data.pages.length,
     };
 
-    // Insert before the back page (last page)
+    // Insert before the service page if it exists, otherwise before the back page
+    const backPageIndex = data.pages.findIndex(p => p.type === 'back');
+    const servicePageIndex = data.pages.findIndex(p => p.type === 'service');
+
+    // Target index is service page if found, otherwise back page
+    const targetIndex = servicePageIndex !== -1 ? servicePageIndex : backPageIndex;
+
     const updatedPages = [
-      ...data.pages.slice(0, -1),
+      ...data.pages.slice(0, targetIndex),
       newPage,
-      data.pages[data.pages.length - 1],
+      ...data.pages.slice(targetIndex),
     ];
 
     onChange({ ...data, pages: updatedPages });
-    onPageChange(updatedPages.length - 2); // Select the new page
+    onPageChange(targetIndex); // Select the new page
     toast.success('Page added');
   };
 
@@ -45,7 +51,7 @@ const PageManager: React.FC<PageManagerProps> = ({
     const page = data.pages[index];
 
     if (page.type !== 'content') {
-      toast.error('Cannot delete cover or back page');
+      toast.error(`Cannot delete ${page.type === 'service' ? 'service' : 'cover or back'} page`);
       return;
     }
 
@@ -72,7 +78,7 @@ const PageManager: React.FC<PageManagerProps> = ({
     const page = data.pages[index];
 
     if (page.type !== 'content') {
-      toast.error('Cannot duplicate cover or back page');
+      toast.error(`Cannot duplicate ${page.type === 'service' ? 'service' : 'cover or back'} page`);
       return;
     }
 
@@ -206,24 +212,26 @@ const PageManager: React.FC<PageManagerProps> = ({
                       </div>
                     </div>
 
-                    {/* Include/Exclude Toggle - Always Visible */}
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        toggleIncludeInExport(index);
-                      }}
-                      className={`p-1.5 rounded-lg transition ${page.includeInExport === false
-                        ? 'bg-red-100 hover:bg-red-200 text-red-600'
-                        : 'bg-green-100 hover:bg-green-200 text-green-600'
-                        }`}
-                      title={page.includeInExport === false ? 'Click to include in export' : 'Click to exclude from export'}
-                    >
-                      {page.includeInExport === false ? (
-                        <EyeOff className="w-4 h-4" />
-                      ) : (
-                        <Eye className="w-4 h-4" />
-                      )}
-                    </button>
+                    {/* Include/Exclude Toggle - Only for content pages */}
+                    {page.type === 'content' && (
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          toggleIncludeInExport(index);
+                        }}
+                        className={`p-1.5 rounded-lg transition ${page.includeInExport === false
+                          ? 'bg-red-100 hover:bg-red-200 text-red-600'
+                          : 'bg-green-100 hover:bg-green-200 text-green-600'
+                          }`}
+                        title={page.includeInExport === false ? 'Click to include in export' : 'Click to exclude from export'}
+                      >
+                        {page.includeInExport === false ? (
+                          <EyeOff className="w-4 h-4" />
+                        ) : (
+                          <Eye className="w-4 h-4" />
+                        )}
+                      </button>
+                    )}
                   </div>
 
                   {/* Export Status Badge */}
@@ -259,33 +267,35 @@ const PageManager: React.FC<PageManagerProps> = ({
                     </div>
                   )}
 
-                  {/* Quick Actions */}
-                  <div className="absolute top-1 right-1 flex gap-1 bg-white/90 backdrop-blur-sm rounded-md shadow-sm opacity-0 group-hover:opacity-100 transition-opacity p-0.5 z-10">
-                    {page.type === 'content' && (
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          duplicatePage(index);
-                        }}
-                        className="p-1.5 hover:bg-blue-100 text-blue-600 rounded-md transition-colors"
-                        title="Duplicate page"
-                      >
-                        <Copy className="w-3.5 h-3.5" />
-                      </button>
-                    )}
-                    {isDeletable && (
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          deletePage(index);
-                        }}
-                        className="p-1.5 hover:bg-red-100 text-red-600 rounded-md transition-colors"
-                        title="Delete page"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    )}
-                  </div>
+                  {/* Quick Actions - bottom of card so they don't cover header or include/exclude button */}
+                  {(page.type === 'content' || isDeletable) && (
+                    <div className="flex gap-1 justify-end mt-1 pt-1 border-t border-gray-100">
+                      {page.type === 'content' && (
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            duplicatePage(index);
+                          }}
+                          className="p-1 hover:bg-blue-100 text-blue-600 rounded-md transition-colors"
+                          title="Duplicate page"
+                        >
+                          <Copy className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                      {isDeletable && (
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            deletePage(index);
+                          }}
+                          className="p-1 hover:bg-red-100 text-red-600 rounded-md transition-colors"
+                          title="Delete page"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  )}
                 </div>
               </div>
             );

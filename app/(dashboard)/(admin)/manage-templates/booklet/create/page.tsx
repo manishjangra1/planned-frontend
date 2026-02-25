@@ -357,6 +357,7 @@ const CreateBookletTemplatePage = () => {
           onChange={setBookletData}
           currentPageIndex={currentPageIndex}
           onPageChange={setCurrentPageIndex}
+          allowServicePageDelete={true}
         />
 
         {/* Canvas Area */}
@@ -368,6 +369,7 @@ const CreateBookletTemplatePage = () => {
             onSelectElement={setSelectedElementId}
             currentPageIndex={currentPageIndex}
             onPageChange={setCurrentPageIndex}
+            allowEditServicePage={true}
           />
         </div>
       </div>

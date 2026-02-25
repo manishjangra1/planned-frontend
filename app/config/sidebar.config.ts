@@ -56,6 +56,7 @@ export const clientRouteRoles: Record<string, string[]> = {
   "/template-builder": ["admin", "sub_admin", "subadmin"],
   "/template-builder/create": ["admin", "sub_admin", "subadmin"],
   "/template-builder/edit": ["admin", "sub_admin", "subadmin"],
+  "/booklet-service-page": ["admin", "sub_admin", "subadmin"],
 };
 
 // Legacy Creator sidebar items

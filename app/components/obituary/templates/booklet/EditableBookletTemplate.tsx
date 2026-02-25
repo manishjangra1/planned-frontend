@@ -92,6 +92,8 @@ interface EditableBookletTemplateProps {
   currentPageIndex: number;
   onPageChange: (index: number) => void;
   zoom?: number;
+  /** When true (admin template editor), allow editing the Premium Service page like any other page */
+  allowEditServicePage?: boolean;
 }
 
 const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
@@ -102,6 +104,7 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
   currentPageIndex,
   onPageChange,
   zoom = 1,
+  allowEditServicePage = false,
 }) => {
   const [isDragging, setIsDragging] = useState(false);
   const [isResizing, setIsResizing] = useState(false);
@@ -117,6 +120,7 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
 
   const currentPage = data.pages?.[currentPageIndex] || data.pages?.[0];
   const pageSize = PAGE_SIZES[data.pageSize || 'A4'];
+  const isServicePageReadOnly = currentPage?.type === 'service' && !allowEditServicePage;
 
   // Use shared frame styles utility
   const getFrameStyles = getSharedFrameStyles;
@@ -131,7 +135,7 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
 
   // Handle element selection
   const handleElementClick = (e: React.MouseEvent, elementId: string) => {
-    if (currentPage?.type === 'service') return;
+    if (isServicePageReadOnly) return;
     e.stopPropagation();
     onSelectElement(elementId);
   };
@@ -144,7 +148,7 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
   // Start dragging
   const handleMouseDown = (e: React.MouseEvent, elementId: string) => {
     const element = currentPage.elements.find(el => el.id === elementId);
-    if (!element || element.locked || isEditing || currentPage?.type === 'service') return;
+    if (!element || element.locked || isEditing || isServicePageReadOnly) return;
 
     e.stopPropagation();
 
@@ -227,7 +231,7 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
 
   // Start resizing
   const handleResizeStart = (e: React.MouseEvent, handle: string) => {
-    if (!selectedElement || selectedElement.locked || currentPage?.type === 'service') return;
+    if (!selectedElement || selectedElement.locked || isServicePageReadOnly) return;
 
     e.stopPropagation();
     e.preventDefault();
@@ -331,7 +335,7 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
 
   // Update element
   const updateElement = (elementId: string, updates: Partial<BookletElement>) => {
-    if (currentPage?.type === 'service') return;
+    if (isServicePageReadOnly) return;
     const updatedPages = data.pages.map((page, idx) => {
       if (idx === currentPageIndex) {
         return {
@@ -349,7 +353,7 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
 
   // Delete element
   const deleteElement = (elementId: string) => {
-    if (currentPage?.type === 'service') return;
+    if (isServicePageReadOnly) return;
     const updatedPages = data.pages.map((page, idx) => {
       if (idx === currentPageIndex) {
         return {
@@ -367,7 +371,7 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
 
   // Duplicate element
   const duplicateElement = (elementId: string) => {
-    if (currentPage?.type === 'service') return;
+    if (isServicePageReadOnly) return;
     const element = currentPage.elements.find(el => el.id === elementId);
     if (!element) return;
 
@@ -410,7 +414,7 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
 
   // Toggle lock
   const toggleLock = (elementId: string) => {
-    if (currentPage?.type === 'service') return;
+    if (isServicePageReadOnly) return;
     const element = currentPage.elements.find(el => el.id === elementId);
     if (!element) return;
     updateElement(elementId, { locked: !element.locked });
@@ -434,14 +438,14 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
       transform: isSelected ? 'scale(1.001)' : 'scale(1)',
       // For images and graphics, only show selection outline, no default shadow/border/background
       boxShadow: (element.type === 'image' || element.type === 'graphic')
-        ? (isSelected && currentPage?.type !== 'service'
+        ? (isSelected && !isServicePageReadOnly
           ? '0 0 0 2px #3b82f6, 0 4px 12px rgba(59, 130, 246, 0.3)'
-          : isHovered && currentPage?.type !== 'service'
+          : isHovered && !isServicePageReadOnly
             ? '0 0 0 2px #93c5fd, 0 2px 8px rgba(147, 197, 253, 0.2)'
             : 'none')
-        : (isSelected && currentPage?.type !== 'service'
+        : (isSelected && !isServicePageReadOnly
           ? '0 0 0 2px #3b82f6, 0 4px 12px rgba(59, 130, 246, 0.3)'
-          : isHovered && currentPage?.type !== 'service'
+          : isHovered && !isServicePageReadOnly
             ? '0 0 0 2px #93c5fd, 0 2px 8px rgba(147, 197, 253, 0.2)'
             : '0 1px 3px rgba(0, 0, 0, 0.1)'),
       ...element.style,
@@ -572,7 +576,7 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
         ) : null}
 
         {/* Resize handles and Action buttons (only when selected) */}
-        {isSelected && currentPage?.type !== 'service' && (
+        {isSelected && !isServicePageReadOnly && (
           <>
             {/* Resize handles (only when not locked) */}
             {!element.locked && (

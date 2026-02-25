@@ -1774,6 +1774,30 @@ class AppService {
     }
   }
 
+  /**
+   * Get booklet service page (public – used by booklet editor; admin-defined content shown in all booklets)
+   */
+  async getBookletServicePage() {
+    try {
+      const response = await instance.get(ApiConfig.bookletServicePage);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  /**
+   * Update booklet service page (admin only)
+   */
+  async updateBookletServicePage(payload: { page: any; pageSize?: 'A4' | 'A5' }) {
+    try {
+      const response = await instance.put(ApiConfig.adminBookletServicePage, payload);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
   // <---------Template Graphics--------->
   async uploadTemplateGraphic(payload: FormData, onUploadProgress?: (progress: number) => void) {
     try {

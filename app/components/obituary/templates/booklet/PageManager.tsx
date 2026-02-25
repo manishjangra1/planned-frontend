@@ -1,15 +1,22 @@
 'use client';
 
-import React from 'react';
-import { Plus, Trash2, Copy, FileText, BookOpen, FileCheck, MoreVertical, Eye, EyeOff, Sparkles } from 'lucide-react';
+import React, { useState, useRef, useEffect } from 'react';
+import { Plus, Trash2, Copy, FileText, BookOpen, FileCheck, Eye, EyeOff, Sparkles, ChevronDown } from 'lucide-react';
 import { BookletPage, BookletTemplateData } from './EditableBookletTemplate';
 import { toast } from 'sonner';
+import { getDefaultBookletServicePage } from '@/app/utils/bookletServicePageDefault';
 
 interface PageManagerProps {
   data: BookletTemplateData;
   onChange: (data: BookletTemplateData) => void;
   currentPageIndex: number;
   onPageChange: (index: number) => void;
+  /** When true (admin template editor), allow deleting the Premium Service page from the template */
+  allowServicePageDelete?: boolean;
+  /** When false (user booklet), hide "Add Premium Service page" from the Add Page menu */
+  showAddServicePageOption?: boolean;
+  /** When true (user booklet), service page cannot be hidden or deleted; hide include/exclude toggle for it */
+  lockServicePageForUser?: boolean;
 }
 
 const PageManager: React.FC<PageManagerProps> = ({
@@ -17,7 +24,21 @@ const PageManager: React.FC<PageManagerProps> = ({
   onChange,
   currentPageIndex,
   onPageChange,
+  allowServicePageDelete = false,
+  showAddServicePageOption = true,
+  lockServicePageForUser = false,
 }) => {
+  const [addMenuOpen, setAddMenuOpen] = useState(false);
+  const addMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (addMenuRef.current && !addMenuRef.current.contains(e.target as Node)) setAddMenuOpen(false);
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
   // Add new content page
   const addPage = () => {
     const newPage: BookletPage = {
@@ -44,14 +65,41 @@ const PageManager: React.FC<PageManagerProps> = ({
     onChange({ ...data, pages: updatedPages });
     onPageChange(targetIndex); // Select the new page
     toast.success('Page added');
+    setAddMenuOpen(false);
   };
 
-  // Delete page (only content pages)
+  // Add Premium Service page (admin template editor)
+  const addServicePage = () => {
+    const hasService = data.pages.some(p => p.type === 'service');
+    if (hasService) {
+      toast.error('This template already has a Premium Service page');
+      setAddMenuOpen(false);
+      return;
+    }
+    const servicePage = getDefaultBookletServicePage(data.pageSize || 'A4');
+    const backPageIndex = data.pages.findIndex(p => p.type === 'back');
+    const insertIndex = backPageIndex !== -1 ? backPageIndex : data.pages.length;
+    const updatedPages = [
+      ...data.pages.slice(0, insertIndex),
+      servicePage,
+      ...data.pages.slice(insertIndex),
+    ];
+    onChange({ ...data, pages: updatedPages });
+    onPageChange(insertIndex);
+    toast.success('Premium Service page added – edit content on the canvas');
+    setAddMenuOpen(false);
+  };
+
+  // Delete page (content pages; service only when allowServicePageDelete)
   const deletePage = (index: number) => {
     const page = data.pages[index];
 
-    if (page.type !== 'content') {
-      toast.error(`Cannot delete ${page.type === 'service' ? 'service' : 'cover or back'} page`);
+    if (page.type === 'content') {
+      // allow delete
+    } else if (page.type === 'service' && allowServicePageDelete) {
+      // allow delete in admin template editor
+    } else {
+      toast.error(`Cannot delete ${page.type === 'service' ? 'Premium Service' : 'cover or back'} page`);
       return;
     }
 
@@ -110,6 +158,8 @@ const PageManager: React.FC<PageManagerProps> = ({
         return <BookOpen className="w-4 h-4" />;
       case 'back':
         return <FileCheck className="w-4 h-4" />;
+      case 'service':
+        return <Sparkles className="w-4 h-4" />;
       default:
         return <FileText className="w-4 h-4" />;
     }
@@ -122,21 +172,26 @@ const PageManager: React.FC<PageManagerProps> = ({
         return 'Cover';
       case 'back':
         return 'Back';
+      case 'service':
+        return 'Premium Service';
       default:
         return `Page ${index + 1}`;
     }
   };
 
-  // Toggle include in export
+  // Toggle include in export (user cannot hide service page when lockServicePageForUser)
   const toggleIncludeInExport = (index: number) => {
-    const updatedPages = data.pages.map((page, idx) => {
+    const page = data.pages[index];
+    if (lockServicePageForUser && page?.type === 'service') return;
+
+    const updatedPages = data.pages.map((p, idx) => {
       if (idx === index) {
         return {
-          ...page,
-          includeInExport: page.includeInExport === false ? true : false,
+          ...p,
+          includeInExport: p.includeInExport === false ? true : false,
         };
       }
-      return page;
+      return p;
     });
 
     onChange({ ...data, pages: updatedPages });
@@ -154,13 +209,38 @@ const PageManager: React.FC<PageManagerProps> = ({
             {data.pages.length}
           </div>
         </div>
-        <button
-          onClick={addPage}
-          className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-lg hover:from-blue-600 hover:to-blue-700 transition shadow-sm hover:shadow-md font-medium"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Add Page</span>
-        </button>
+        <div className="relative" ref={addMenuRef}>
+          <button
+            onClick={() => setAddMenuOpen((o) => !o)}
+            className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-lg hover:from-blue-600 hover:to-blue-700 transition shadow-sm hover:shadow-md font-medium"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Add Page</span>
+            <ChevronDown className="w-4 h-4 ml-0.5" />
+          </button>
+          {addMenuOpen && (
+            <div className="absolute top-full left-0 right-0 mt-1 py-1 bg-white border border-gray-200 rounded-lg shadow-lg z-20">
+              <button
+                type="button"
+                onClick={addPage}
+                className="w-full flex items-center gap-2 px-4 py-2 text-left text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700"
+              >
+                <FileText className="w-4 h-4" />
+                Content page
+              </button>
+              {showAddServicePageOption && (
+                <button
+                  type="button"
+                  onClick={addServicePage}
+                  className="w-full flex items-center gap-2 px-4 py-2 text-left text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700"
+                >
+                  <Sparkles className="w-4 h-4" />
+                  Premium Service page
+                </button>
+              )}
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Pages Grid - 2 columns */}
@@ -168,7 +248,7 @@ const PageManager: React.FC<PageManagerProps> = ({
         <div className="grid grid-cols-2 gap-2">
           {data.pages.map((page, index) => {
             const isActive = index === currentPageIndex;
-            const isDeletable = page.type === 'content';
+            const isDeletable = page.type === 'content' || (page.type === 'service' && allowServicePageDelete);
 
             return (
               <div
@@ -212,8 +292,8 @@ const PageManager: React.FC<PageManagerProps> = ({
                       </div>
                     </div>
 
-                    {/* Include/Exclude Toggle - Only for content pages */}
-                    {page.type === 'content' && (
+                    {/* Include/Exclude Toggle - content and service (service only when not locked for user) */}
+                    {(page.type === 'content' || (page.type === 'service' && !lockServicePageForUser)) && (
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
@@ -267,8 +347,8 @@ const PageManager: React.FC<PageManagerProps> = ({
                     </div>
                   )}
 
-                  {/* Quick Actions - bottom of card so they don't cover header or include/exclude button */}
-                  {(page.type === 'content' || isDeletable) && (
+                  {/* Quick Actions - duplicate for content only; delete when isDeletable */}
+                  {(page.type === 'content' || page.type === 'service' || isDeletable) && (
                     <div className="flex gap-1 justify-end mt-1 pt-1 border-t border-gray-100">
                       {page.type === 'content' && (
                         <button

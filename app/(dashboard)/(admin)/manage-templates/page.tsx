@@ -24,6 +24,7 @@ import {
   Clock,
   GripVertical,
   BookOpen,
+  BookText,
   ImagePlus,
   Upload,
   FileImage
@@ -31,6 +32,7 @@ import {
 import Image from 'next/image';
 import appServiceInstance from '@/app/services/AppServices';
 import { toast } from 'sonner';
+import BookletServicePageEditor from '@/app/components/admin/BookletServicePageEditor';
 import { CustomTemplateData } from '@/app/components/admin/TemplateBuilder/types';
 import {
   DndContext,
@@ -134,7 +136,7 @@ const BookletTemplateCard = ({ template, onEdit, onDelete }: BookletTemplateCard
   );
 };
 
-type TabType = 'trifold' | 'booklet' | 'graphics';
+type TabType = 'trifold' | 'booklet' | 'booklet-service' | 'graphics';
 
 interface GraphicRecord {
   _id: string;
@@ -160,7 +162,7 @@ const ManageTemplatesPage = () => {
   // Sync tab state with URL
   React.useEffect(() => {
     const tab = searchParams.get('tab');
-    if (tab === 'booklet' || tab === 'trifold' || tab === 'graphics') {
+    if (tab === 'booklet' || tab === 'trifold' || tab === 'graphics' || tab === 'booklet-service') {
       setTemplateType(tab);
     }
   }, [searchParams]);
@@ -583,10 +585,12 @@ const ManageTemplatesPage = () => {
             <p className="text-sm text-[#64748B]">
               {templateType === 'graphics'
                 ? 'Upload and manage shared graphics for booklet, trifold, slideshow, and video obituary'
-                : `Create and manage ${templateType === 'trifold' ? 'trifold' : 'booklet'} obituary templates for users`}
+                : templateType === 'booklet-service'
+                  ? 'Edit the Service page content that appears in every booklet (users cannot edit it)'
+                  : `Create and manage ${templateType === 'trifold' ? 'trifold' : 'booklet'} obituary templates for users`}
             </p>
           </div>
-          {templateType === 'graphics' ? (
+          {templateType === 'booklet-service' ? null : templateType === 'graphics' ? (
             <label className="flex items-center justify-center gap-2 bg-gradient-to-r from-[#425586] to-[#4A90E2] hover:shadow-lg hover:shadow-blue-500/20 text-white px-6 py-2.5 rounded-xl font-bold transition active:scale-95 cursor-pointer disabled:opacity-60">
               <input
                 type="file"
@@ -649,6 +653,17 @@ const ManageTemplatesPage = () => {
             Booklet Templates
           </button>
           <button
+            onClick={() => setTabWithUrl('booklet-service')}
+            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition ${
+              templateType === 'booklet-service'
+                ? 'bg-[#425586] text-white shadow-md'
+                : 'bg-white border border-[#E2E8F0] text-[#64748B] hover:border-[#425586] hover:text-[#425586]'
+            }`}
+          >
+            <BookText className="w-4 h-4" />
+            Booklet Service Page
+          </button>
+          <button
             onClick={() => setTabWithUrl('graphics')}
             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition ${
               templateType === 'graphics'
@@ -661,7 +676,8 @@ const ManageTemplatesPage = () => {
           </button>
         </div>
 
-        {/* Filters & Search */}
+        {/* Filters & Search - hidden on Booklet Service Page tab */}
+        {templateType !== 'booklet-service' && (
         <div className="px-6 py-3 border-t border-[#F1F5F9] flex flex-col md:flex-row gap-4">
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#94A3B8]" />
@@ -723,11 +739,16 @@ const ManageTemplatesPage = () => {
             </div>
           )}
         </div>
+        )}
       </div>
 
-      {/* Templates Grid / Graphics Library */}
+      {/* Templates Grid / Graphics Library / Booklet Service Page */}
       <div className="p-6">
-        {templateType === 'graphics' ? (
+        {templateType === 'booklet-service' ? (
+          <div className="w-full">
+            <BookletServicePageEditor />
+          </div>
+        ) : templateType === 'graphics' ? (
           /* Graphics Library Tab */
           <>
             <div className="mb-4 p-4 bg-white rounded-2xl border border-[#E2E8F0]">

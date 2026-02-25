@@ -118,6 +118,10 @@ const ApiConfig = {
   customTemplates: `${apiURL}/custom-templates`,
   customTemplatesActive: `${apiURL}/custom-templates/active`,
 
+  // Booklet Service Page (public GET for editor; admin GET/PUT under admin)
+  bookletServicePage: `${apiURL}/booklet-service-page`,
+  adminBookletServicePage: `${apiURL}/admin/booklet-service-page`,
+
   // Notifications
   notifications: `${apiURL}/notifications`,
   notificationsUnread: `${apiURL}/notifications/unread-count`,

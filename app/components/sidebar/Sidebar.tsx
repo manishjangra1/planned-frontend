@@ -10,6 +10,7 @@ import LogoutDialog from "../popups/LogoutDialog";
 const Sidebar: React.FC<SidebarProps> = ({
   showLogoutDialog,
   setShowLogoutDialog,
+  onCloseOverlay,
 }) => {
   const {
     state,
@@ -19,9 +20,7 @@ const Sidebar: React.FC<SidebarProps> = ({
     toggleSidebar,
     handleSectionClick,
     handleSubSectionClick,
-    closeSidebar,
   } = useSidebar(setShowLogoutDialog);
-
 
   // Don't render during hydration
   if (!state.isHydrated) return null;
@@ -42,7 +41,6 @@ const Sidebar: React.FC<SidebarProps> = ({
           onItemClick={handleSectionClick}
           onSubItemClick={handleSubSectionClick}
           onLogoutClick={() => setShowLogoutDialog(true)}
-          closeSidebar={closeSidebar}
         />
 
         <LogoutDialog

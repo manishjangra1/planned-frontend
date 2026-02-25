@@ -126,6 +126,7 @@ declare global {
   interface SidebarProps {
     showLogoutDialog: boolean;
     setShowLogoutDialog: React.Dispatch<React.SetStateAction<boolean>>;
+    onCloseOverlay?: () => void;
   }
 
   interface UserInfo {

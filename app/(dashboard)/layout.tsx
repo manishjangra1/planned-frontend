@@ -50,10 +50,23 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
 
   return (
     <div className={`${showLogoutDialog ? 'overflow-hidden h-screen' : ''} relative w-full flex gap-8`}>
+      {/* Backdrop when sidebar overlay is open (below xl) — click to close */}
+      {sidebarHide && (
+        <button
+          type="button"
+          aria-label="Close sidebar"
+          onClick={() => setSidebarHide(false)}
+          className="xl:hidden fixed inset-0 z-[9] bg-black/40 transition-opacity duration-300"
+        />
+      )}
       <div
-        className={`${sidebarHide ? 'transform -translate-x-0' : 'transform -translate-x-100'} fixed xl:static xl:translate-x-0 z-10 transition duration-300`}
+        className={`${sidebarHide ? 'translate-x-0' : '-translate-x-full'} fixed left-0 top-0 xl:static xl:translate-x-0 z-10 transition-transform duration-300 ease-out ${!sidebarHide ? 'xl:pointer-events-auto pointer-events-none' : ''}`}
       >
-        <Sidebar showLogoutDialog={showLogoutDialog} setShowLogoutDialog={setShowLogoutDialog} />
+        <Sidebar
+          showLogoutDialog={showLogoutDialog}
+          setShowLogoutDialog={setShowLogoutDialog}
+          onCloseOverlay={() => setSidebarHide(false)}
+        />
       </div>
       <div className="bg-[#fff] min-h-screen flex-1 min-w-0 px-4 xl:pl-0">
         <div className="flex items-center justify-between gap-3 sticky top-0 z-5 py-2.5 px-4 md:px-6 md:m-[0_-10px_12px_-32px] m-[0_-10px_12px_-32px] bg-white border-b border-gray-100">

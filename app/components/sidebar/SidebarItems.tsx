@@ -16,7 +16,6 @@ interface SidebarItemProps {
   activeSubSection: string;
   onItemClick: (item: SidebarItem) => void;
   onSubItemClick: (subItem: SidebarItem) => void;
-  onCloseSidebar?: () => void;
 }
 
 const SidebarItem: React.FC<SidebarItemProps> = ({
@@ -26,7 +25,6 @@ const SidebarItem: React.FC<SidebarItemProps> = ({
   activeSubSection,
   onItemClick,
   onSubItemClick,
-  onCloseSidebar,
 }) => {
   const { canUse } = usePackageFeatures();
   const router = useRouter();
@@ -41,12 +39,6 @@ const SidebarItem: React.FC<SidebarItemProps> = ({
   const handleUpgrade = () => {
     router.push("/plans");
     setShowUpgradeDialog(false);
-  };
-
-  const closeMobileIfNeeded = () => {
-    if (window.innerWidth < 1280 && onCloseSidebar) {
-      onCloseSidebar();
-    }
   };
 
   const lockReason = item?.lockReason || (item?.subItems?.find((s: any) => s.isLocked)?.lockReason);
@@ -90,10 +82,7 @@ const SidebarItem: React.FC<SidebarItemProps> = ({
         {shouldRenderAsLink ? (
           <Link
             href={item.url!}
-            onClick={() => {
-              onItemClick(item);
-              closeMobileIfNeeded();
-            }}
+            onClick={() => onItemClick(item)}
             className={itemClasses}
             aria-label={item.label}
           >
@@ -106,7 +95,6 @@ const SidebarItem: React.FC<SidebarItemProps> = ({
                 handleLockedClick(e);
               } else {
                 onItemClick(item);
-                closeMobileIfNeeded();
               }
             }}
             className={itemClasses}
@@ -151,10 +139,7 @@ const SidebarItem: React.FC<SidebarItemProps> = ({
                 {shouldRenderSubAsLink ? (
                   <Link
                     href={subItem.url!}
-                    onClick={() => {
-                      onSubItemClick(subItem);
-                      closeMobileIfNeeded();
-                    }}
+                    onClick={() => onSubItemClick(subItem)}
                     className={subItemClasses}
                     aria-label={subItem.label}
                   >
@@ -167,7 +152,6 @@ const SidebarItem: React.FC<SidebarItemProps> = ({
                         handleLockedClick(e);
                       } else {
                         onSubItemClick(subItem);
-                        closeMobileIfNeeded();
                       }
                     }}
                     className={subItemClasses}

@@ -137,16 +137,16 @@ export const useSidebar = (setShowLogoutDialog: (show: boolean) => void) => {
     }
   }, [dispatch, setShowLogoutDialog, updateState]);
 
-  // Handle sidebar toggle
+  // Handle sidebar toggle — below xl (1280px) sidebar is an overlay, so keep it expanded
   const toggleSidebar = useCallback(() => {
-    if (window.innerWidth < 768) return; // Prevent collapse on small screens
+    if (window.innerWidth < 1280) return; // Prevent collapse when sidebar is used as overlay
     updateState({ sidebarCollapsed: !state.sidebarCollapsed });
   }, [state.sidebarCollapsed, updateState]);
 
-  // Close sidebar (force expanded state offscreen only for < md)
+  // Close sidebar overlay (called when navigating from sidebar on small screens)
   const closeSidebar = useCallback(() => {
-    if (window.innerWidth < 768) {
-      updateState({ sidebarCollapsed: false }); // or track "sidebarOpen" separately if using overlay
+    if (window.innerWidth < 1280) {
+      updateState({ sidebarCollapsed: false });
     }
   }, [updateState]);
 
@@ -249,10 +249,10 @@ export const useSidebar = (setShowLogoutDialog: (show: boolean) => void) => {
     syncUserData();
   }, [pathname, state.isHydrated, userRoleStr, userInfo?.permissions, userInfo?.name, userInfo?.email]);
 
-  // Ensure expanded on small screens
+  // Below xl (1280px) sidebar is a slide-over overlay — keep it expanded so it shows full menu when open
   useEffect(() => {
     const handleResize = () => {
-      if (window.innerWidth < 768 && state.sidebarCollapsed) {
+      if (window.innerWidth < 1280 && state.sidebarCollapsed) {
         updateState({ sidebarCollapsed: false });
       }
     };

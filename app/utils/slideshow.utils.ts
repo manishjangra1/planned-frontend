@@ -84,6 +84,7 @@ export function mapMediaWithText(
       ...media,
       slideText: mediaMeta?.text || media.slideText || '',
       frameShape: mediaMeta?.frameShape || media.frameShape,
+      frameSize: mediaMeta?.frameSize ?? media.frameSize ?? 'medium',
       graphics: mediaMeta?.graphics || media.graphics,
       imageSettings: mediaMeta?.imageSettings || media.imageSettings,
       backgroundColor: mediaMeta?.backgroundColor || media.backgroundColor,
@@ -124,6 +125,28 @@ export const ANIMATION_VARIANTS: Record<string, any> = {
 /** Get the animation variant for a given transition name */
 export function getTransitionVariant(transition: string) {
   return ANIMATION_VARIANTS[transition.toLowerCase()] ?? ANIMATION_VARIANTS.fade;
+}
+
+/** Frame size options: percentage of container used by the frame (when a frame shape is applied) */
+export type FrameSizeKey = 'small' | 'medium' | 'large';
+
+export const FRAME_SIZE_OPTIONS: { value: FrameSizeKey; label: string; description: string }[] = [
+  { value: 'small', label: 'Small', description: 'Compact frame' },
+  { value: 'medium', label: 'Medium', description: 'Default size' },
+  { value: 'large', label: 'Large', description: 'Big frame' },
+];
+
+/** Returns the CSS width/height percentage for the frame container based on frame size. */
+export function getFrameSizePercent(frameSize?: FrameSizeKey | string | null): string {
+  switch (frameSize) {
+    case 'small':
+      return '70%';
+    case 'large':
+      return '95%';
+    case 'medium':
+    default:
+      return '85%';
+  }
 }
 
 /** Frame options used in the frame selector dropdown */

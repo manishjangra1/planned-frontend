@@ -7,7 +7,7 @@ import { ChevronLeft, ChevronRight, Pause, Play, X } from "lucide-react"
 import AudioPlayer from "./AudioPlayer"
 import { PanInfo } from "framer-motion";
 import type { SlideshowMediaItem as MediaItem, SlideshowData, SlideshowMetaData } from '@/app/types/slideshow.types';
-import { getFrameStyles, mapMediaWithText, getTransitionVariant } from '@/app/utils/slideshow.utils';
+import { getFrameStyles, getFrameSizePercent, mapMediaWithText, getTransitionVariant } from '@/app/utils/slideshow.utils';
 import SlideCanvas from "./canvas/SlideCanvas"
 
 interface PreviewSlideshowModalProps {
@@ -24,6 +24,8 @@ const ImageWithTextAutoSize: React.FC<{ slide: MediaItem; textBackgroundColor?: 
 
     // Get settings safely
     const frameShape = slide.frameShape || 'none';
+    const frameSize = slide.frameSize ?? 'medium';
+    const framePercent = getFrameSizePercent(frameSize);
     const graphics = slide.graphics || [];
     const savedSettings = slide.imageSettings;
     const settings = {
@@ -73,8 +75,8 @@ const ImageWithTextAutoSize: React.FC<{ slide: MediaItem; textBackgroundColor?: 
                     className="relative w-full h-full transition duration-300 flex items-center justify-center"
                     style={{
                         ...getFrameStyles(frameShape),
-                        width: frameShape !== 'none' ? '90%' : '100%',
-                        height: frameShape !== 'none' ? '90%' : '100%',
+                        width: frameShape !== 'none' ? framePercent : '100%',
+                        height: frameShape !== 'none' ? framePercent : '100%',
                         aspectRatio: ['circle', 'square', 'halo'].includes(frameShape) ? '1/1' : 'auto',
                     }}
                 >
@@ -132,6 +134,8 @@ const ImageWithTextAutoSize: React.FC<{ slide: MediaItem; textBackgroundColor?: 
 const ImageOnlySlide: React.FC<{ slide: MediaItem }> = ({ slide }) => {
     // Get settings safely
     const frameShape = slide.frameShape || 'none';
+    const frameSize = slide.frameSize ?? 'medium';
+    const framePercent = getFrameSizePercent(frameSize);
     const graphics = slide.graphics || [];
     const savedSettings = slide.imageSettings;
     const settings = {
@@ -150,8 +154,8 @@ const ImageOnlySlide: React.FC<{ slide: MediaItem }> = ({ slide }) => {
                 className="relative w-full h-full transition-all duration-300 flex items-center justify-center overflow-hidden"
                 style={{
                     ...getFrameStyles(frameShape),
-                    width: frameShape !== 'none' ? '90%' : '100%',
-                    height: frameShape !== 'none' ? '90%' : '100%',
+                    width: frameShape !== 'none' ? framePercent : '100%',
+                    height: frameShape !== 'none' ? framePercent : '100%',
                     aspectRatio: ['circle', 'square', 'halo'].includes(frameShape) ? '1/1' : 'auto',
                 }}
             >

@@ -29,6 +29,8 @@ export interface SlideshowMediaItem {
   textContent?: string;
   slideText?: string;
   frameShape?: string;
+  /** Size of the frame: small, medium (default), or large */
+  frameSize?: 'small' | 'medium' | 'large';
   graphics?: SlideGraphic[];
   imageSettings?: {
     zoom: number;
@@ -54,6 +56,7 @@ export interface SlideshowMetaData {
     transition?: string;
     text?: string;
     frameShape?: string;
+    frameSize?: 'small' | 'medium' | 'large';
     graphics?: SlideGraphic[];
     imageSettings?: {
       zoom: number;

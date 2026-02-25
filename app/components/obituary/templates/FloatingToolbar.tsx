@@ -99,7 +99,7 @@ const getSidebarTools = (selectedTemplate: string) => {
     },
     { id: 'frames' as const, panel: 'frames' as const, icon: Square, label: 'Frames' },
     { id: 'colors' as const, panel: 'colors' as const, icon: Palette, label: 'Colors' },
-    { id: 'templates' as const, panel: 'templates' as const, icon: Grid3x3, label: 'Layouts' },
+    { id: 'templates' as const, panel: 'templates' as const, icon: Grid3x3, label: 'Themes' },
     { id: 'customTemplates' as const, panel: 'customTemplates' as const, icon: Sparkles, label: 'Custom' },
   ];
 };

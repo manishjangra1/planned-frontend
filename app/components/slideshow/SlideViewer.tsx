@@ -23,7 +23,7 @@ import AudioPlayer from './AudioPlayer';
 import { Tooltip } from '@mui/material';
 import SlideCanvas from './canvas/SlideCanvas';
 import type { SlideGraphic, ImageFrameType, SlideElement } from '@/app/types/slideshow.types';
-import { getFrameStyles } from '@/app/utils/slideshow.utils';
+import { getFrameStyles, getFrameSizePercent } from '@/app/utils/slideshow.utils';
 
 import DraggableGraphic from './canvas/DraggableGraphic';
 
@@ -57,6 +57,7 @@ interface ImageWithTextSlideProps {
   rotation: number;
   pan: { x: number; y: number };
   frameShape?: ImageFrameType;
+  frameSize?: 'small' | 'medium' | 'large';
   onMouseDown: (e: React.MouseEvent) => void;
   isDragging: boolean;
   backgroundColor?: string;
@@ -74,11 +75,13 @@ const ImageWithTextSlide = React.memo<ImageWithTextSlideProps & { textBackground
   pan,
   textBackgroundColor = '#0d1324',
   frameShape = 'none',
+  frameSize = 'medium',
   onMouseDown,
   isDragging,
   backgroundColor,
   fontFamily,
 }) => {
+  const framePercent = getFrameSizePercent(frameSize);
   const textRef = React.useRef<HTMLParagraphElement>(null);
   const containerRef = React.useRef<HTMLDivElement>(null);
   const imageRef = React.useRef<HTMLImageElement>(null);
@@ -125,9 +128,8 @@ const ImageWithTextSlide = React.memo<ImageWithTextSlideProps & { textBackground
           className="relative w-full h-full text-center overflow-hidden transition duration-300 flex items-center justify-center"
           style={{
             ...getFrameStyles(frameShape),
-            // Ensure frame fits
-            width: frameShape !== 'none' ? '90%' : '100%',
-            height: frameShape !== 'none' ? '90%' : '100%',
+            width: frameShape !== 'none' ? framePercent : '100%',
+            height: frameShape !== 'none' ? framePercent : '100%',
             aspectRatio: ['circle', 'square', 'halo'].includes(frameShape || '') ? '1/1' : 'auto',
           }}
           onMouseDown={onMouseDown}
@@ -533,6 +535,7 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
                           textBackgroundColor={textBackgroundColor}
                           backgroundColor={slides[currentSlide]?.backgroundColor}
                           frameShape={slides[currentSlide]?.frameShape}
+                          frameSize={slides[currentSlide]?.frameSize}
                           onMouseDown={handleMouseDown}
                           isDragging={isDragging}
                           fontFamily={fontFamily}
@@ -547,10 +550,12 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
                             className="relative overflow-hidden transition duration-300 flex items-center justify-center"
                             style={{
                               ...getFrameStyles(slides[currentSlide]?.frameShape),
-                              // Use flexible width/height but constrain
-                              width: slides[currentSlide]?.frameShape && slides[currentSlide]?.frameShape !== 'none' ? '85%' : '100%',
-                              height: slides[currentSlide]?.frameShape && slides[currentSlide]?.frameShape !== 'none' ? '85%' : '100%',
-                              // For certain shapes, aspect ratio 1:1 looks better
+                              width: slides[currentSlide]?.frameShape && slides[currentSlide]?.frameShape !== 'none'
+                                ? getFrameSizePercent(slides[currentSlide]?.frameSize)
+                                : '100%',
+                              height: slides[currentSlide]?.frameShape && slides[currentSlide]?.frameShape !== 'none'
+                                ? getFrameSizePercent(slides[currentSlide]?.frameSize)
+                                : '100%',
                               aspectRatio: ['circle', 'square', 'halo'].includes(slides[currentSlide]?.frameShape || '') ? '1/1' : 'auto',
                               position: 'relative'
                             }}

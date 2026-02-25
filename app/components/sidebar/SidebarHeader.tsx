@@ -17,7 +17,7 @@ const SidebarHeader: React.FC<SidebarHeaderProps> = ({
     <div className={`py-4 relative shrink-0 ${isCollapsed ? "px-3" : "px-6"}`}>
       <button
         onClick={onToggle}
-        className="max-xl:hidden absolute -right-3 top-8 w-8 h-8 bg-gradient-to-br from-white to-gray-100 rounded-full flex items-center justify-center text-[#425586] transition duration-300 shadow-lg hover:shadow-xl hover:scale-110 z-10 group"
+        className=" absolute -right-3 top-8 w-8 h-8 bg-gradient-to-br from-white to-gray-100 rounded-full flex items-center justify-center text-[#425586] transition duration-300 shadow-lg hover:shadow-xl hover:scale-110 z-10 group"
         aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
       >
         {isCollapsed ? (

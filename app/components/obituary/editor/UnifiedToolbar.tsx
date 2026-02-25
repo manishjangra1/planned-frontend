@@ -12,7 +12,7 @@ export const UnifiedToolbar: React.FC<UnifiedToolbarProps> = ({ position, childr
 
   if (position === 'left') {
     return (
-      <div data-tour="toolbar" role="toolbar" aria-label="Editor toolbar" className="shrink-0 z-40 h-full">
+      <div data-tour="toolbar" role="toolbar" aria-label="Editor toolbar" className="shrink-0 z-0 h-full">
         {children}
       </div>
     );

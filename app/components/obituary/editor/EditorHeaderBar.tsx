@@ -44,7 +44,7 @@ export const EditorHeaderBar: React.FC<EditorHeaderBarProps> = ({
   const { accentColor } = config;
 
   return (
-    <div className="relative z-10 bg-gradient-to-r from-stone-50 via-white to-stone-50 border-b border-stone-200/80 px-3 sm:px-5 py-1.5">
+    <div className="relative z-10 bg-gradient-to-r from-stone-50 via-white to-stone-50 border-b border-stone-200/80 px-3 sm:px-5 py-1.5 "style={{ zIndex: 0 }}>
       {/* Accent line at top */}
       <div className={`absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r ${accentColor.line}`} />
 

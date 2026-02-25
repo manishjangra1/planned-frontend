@@ -9,6 +9,7 @@ import { SortableContext, sortableKeyboardCoordinates, verticalListSortingStrate
 import { restrictToParentElement } from '@dnd-kit/modifiers';
 import { Trash2 } from 'lucide-react';
 import { CSS } from '@dnd-kit/utilities';
+import { TrifoldGlobalStyles } from './TrifoldTemplateRenderer';
 
 interface TrifoldContent {
   page1: {
@@ -75,6 +76,9 @@ const EditableTextField = ({
         ...style,
         position: 'relative',
         minHeight: style?.minHeight || '1em',
+        overflowWrap: 'break-word',
+        wordBreak: 'break-word',
+        maxWidth: '100%',
       }}
       className={`${className} ${!value ? 'before:content-[attr(data-placeholder)] before:absolute before:text-gray-400 before:pointer-events-none' : ''}`}
       data-placeholder={placeholder}
@@ -524,7 +528,7 @@ const EditableImageElement = ({
     return (
       <div
         key={element.id}
-        style={elementStyle}
+        style={{ ...elementStyle, minWidth: 0, minHeight: 0, overflow: 'hidden' }}
         className="group relative h-full w-full"
         onFocus={() => props.onFieldFocus?.(fieldPath)}
       >
@@ -548,7 +552,7 @@ const EditableImageElement = ({
             backgroundColor: finalStyles.backgroundColor,
             boxShadow: props.activeField === fieldPath ? '0 0 0 2px #3b82f6, 0 10px 15px -3px rgba(0, 0, 0, 0.1)' : finalStyles.boxShadow,
           }}
-          className={`w-full h-full overflow-hidden whitespace-pre-wrap flex flex-col justify-center outline-none transition rounded ${props.activeField === fieldPath ? 'z-50' : ''}`}
+          className={`w-full h-full overflow-hidden whitespace-pre-wrap break-words flex flex-col justify-center outline-none transition rounded ${props.activeField === fieldPath ? 'z-50' : ''}`}
         />
         
         {/* Delete button on hover or focus */}
@@ -866,12 +870,13 @@ const renderEditablePanel = (
 
   const panelStyle: React.CSSProperties = {
     borderRight: normalizedPanel.styles?.border || (panelKey !== 'frontCover' && panelKey !== 'poemScripture' ? '1px solid rgba(0,0,0,0.1)' : 'none'),
-    padding: normalizedPanel.styles?.padding || '0',
+    padding: 0,
     position: 'relative',
-    // width: `${PANEL_WIDTH}px`,
-    height: `${PANEL_HEIGHT}px`,
-    overflow: 'visible',
-    minHeight: `${PANEL_HEIGHT}px`,
+    height: '100%',
+    overflow: 'hidden',
+    minHeight: 0,
+    display: 'flex',
+    flexDirection: 'column',
   };
 
   // Debug logging for styles
@@ -887,7 +892,7 @@ const renderEditablePanel = (
     <div
       key={panelKey}
       style={panelStyle}
-      className="custom-panel-container flex-1"
+      className="custom-panel-container trifold-panel flex-1"
       onDragOver={(e) => {
         e.preventDefault();
         e.dataTransfer.dropEffect = 'copy';
@@ -953,7 +958,7 @@ const renderEditablePanel = (
         }
       }}
     >
-      <div className="relative w-full h-full" style={{ padding: normalizedPanel.styles?.padding || '24px' }}>
+      <div className="relative w-full flex-1 min-h-0 overflow-y-auto overflow-x-hidden" style={{ padding: normalizedPanel.styles?.padding || '24px' }}>
         {sortedElements && sortedElements.length > 0 ? (
           <DndContext
             sensors={props.sensors}
@@ -1095,47 +1100,50 @@ const EditableCustomTemplate: React.FC<EditableCustomTemplateProps> = ({
   const showInside = showPage === 'both' || showPage === 'inside';
 
   return (
-    <div className="flex flex-col items-center gap-12 py-10 w-full overflow-visible z-[1]">
-      {/* Page 1: Outside panels (3 upper) - always rendered for PDF capture */}
-      <div className="flex flex-col items-center gap-4 w-full" style={!showOutside ? { position: 'absolute', left: '-9999px', pointerEvents: 'none' } : undefined}>
-        <div className="text-xs font-bold text-gray-400 uppercase tracking-[0.2em]">Outside Panels (Back, Middle, Front)</div>
-        <div
-          className="flex shadow-[0_20px_60px_-15px_rgba(0,0,0,0.3)] bg-white overflow-visible trifold-page-container trifold-outside-panel"
-          style={{
-            // width: `${PANEL_WIDTH * 3}px`,
-            width: '100%',
-            height: `${PANEL_HEIGHT}px`,
-            // minWidth: `${PANEL_WIDTH * 3}px`,
-            transition: 'all 0.3s ease',
-            alignItems: 'start',
-            justifyContent: 'start',
-          }}
-        >
-          {renderEditablePanel('backCover', template.panels.backCover, template, content, sharedProps)}
-          {renderEditablePanel('orderOfService', template.panels.orderOfService, template, content, sharedProps)}
-          {renderEditablePanel('frontCover', template.panels.frontCover, template, content, sharedProps)}
+    <>
+      <TrifoldGlobalStyles />
+      <div className="flex flex-col items-center gap-12 py-10 w-full max-w-full z-[1]">
+        {/* Page 1: Outside panels (3 upper) - horizontal scroll to view all 3 sections */}
+        <div className="flex flex-col items-center gap-4 w-full max-w-full" style={!showOutside ? { position: 'absolute', left: '-9999px', pointerEvents: 'none' } : undefined}>
+          <div className="text-xs font-bold text-gray-400 uppercase tracking-[0.2em] w-full max-w-full text">Outside Panels (Back, Middle, Front)</div>
+          <div className="w-full max-w-full overflow-x-auto overflow-y-visible scroll-smooth" style={{ scrollbarGutter: 'stable' }}>
+            <div
+              className="print-container trifold-outside-panel trifold-responsive mx-auto mb-8 trifold-page-container shadow-[0_20px_60px_-15px_rgba(0,0,0,0.3)] bg-white"
+              style={{
+                boxSizing: 'border-box',
+                transition: 'all 0.3s ease',
+              }}
+            >
+              <div className="trifold-grid w-full h-full">
+                {renderEditablePanel('backCover', template.panels.backCover, template, content, sharedProps)}
+                {renderEditablePanel('orderOfService', template.panels.orderOfService, template, content, sharedProps)}
+                {renderEditablePanel('frontCover', template.panels.frontCover, template, content, sharedProps)}
+              </div>
+            </div>
+          </div>
         </div>
-      </div>
 
-      {/* Page 2: Inside panels (3 lower) - always rendered for PDF capture */}
-      <div className="flex flex-col items-center gap-4 w-full" style={!showInside ? { position: 'absolute', left: '-9999px', pointerEvents: 'none' } : undefined}>
-        <div className="text-xs font-bold text-gray-400 uppercase tracking-[0.2em]">Inside Panels (Left, Center, Right)</div>
-        <div
-          className="flex shadow-[0_20px_60px_-15px_rgba(0,0,0,0.3)] bg-white overflow-visible trifold-page-container trifold-inside-panel"
-          style={{
-            // width: `${PANEL_WIDTH * 3}px`,
-            width: '100%',
-            height: `${PANEL_HEIGHT}px`,
-            // minWidth: `${PANEL_WIDTH * 3}px`,
-            transition: 'all 0.3s ease'
-          }}
-        >
-          {renderEditablePanel('obituary', template.panels.obituary, template, content, sharedProps)}
-          {renderEditablePanel('familyAcknowledgments', template.panels.familyAcknowledgments, template, content, sharedProps)}
-          {renderEditablePanel('poemScripture', template.panels.poemScripture, template, content, sharedProps)}
+        {/* Page 2: Inside panels (3 lower) - horizontal scroll to view all 3 sections */}
+        <div className="flex flex-col items-center gap-4 w-full max-w-full" style={!showInside ? { position: 'absolute', left: '-9999px', pointerEvents: 'none' } : undefined}>
+          <div className="text-xs font-bold text-gray-400 uppercase tracking-[0.2em] w-full max-w-full">Inside Panels (Left, Center, Right)</div>
+          <div className="w-full max-w-full overflow-x-auto overflow-y-visible scroll-smooth" style={{ scrollbarGutter: 'stable' }}>
+            <div
+              className="print-container trifold-inside-panel trifold-responsive mx-auto mb-8 trifold-page-container shadow-[0_20px_60px_-15px_rgba(0,0,0,0.3)] bg-white"
+              style={{
+                boxSizing: 'border-box',
+                transition: 'all 0.3s ease',
+              }}
+            >
+              <div className="trifold-grid w-full h-full">
+                {renderEditablePanel('obituary', template.panels.obituary, template, content, sharedProps)}
+                {renderEditablePanel('familyAcknowledgments', template.panels.familyAcknowledgments, template, content, sharedProps)}
+                {renderEditablePanel('poemScripture', template.panels.poemScripture, template, content, sharedProps)}
+              </div>
+            </div>
+          </div>
         </div>
       </div>
-    </div>
+    </>
   );
 };
 

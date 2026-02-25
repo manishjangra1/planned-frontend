@@ -68,7 +68,7 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
           onCloseOverlay={() => setSidebarHide(false)}
         />
       </div>
-      <div className="bg-[#fff] min-h-screen flex-1 min-w-0 px-4 xl:pl-0">
+      <div className="bg-[#fff] min-h-screen flex-1 min-w-0 px-4 xl:pl-0" style={{ zIndex: 1 }}>
         <div className="flex items-center justify-between gap-3 sticky top-0 z-5 py-2.5 px-4 md:px-6 md:m-[0_-10px_12px_-32px] m-[0_-10px_12px_-32px] bg-white border-b border-gray-100">
           <div className="flex items-center gap-3 min-w-0">
             <button

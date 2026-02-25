@@ -25,12 +25,21 @@ const Sidebar: React.FC<SidebarProps> = ({
   // Don't render during hydration
   if (!state.isHydrated) return null;
 
+  // On small screens (sidebar overlay), chevron closes the overlay; on xl+, it toggles collapse
+  const handleChevronClick = () => {
+    if (typeof window !== "undefined" && window.innerWidth < 1280) {
+      onCloseOverlay();
+    } else {
+      toggleSidebar();
+    }
+  };
+
   return (
     <div className="h-full">
       <div className={getSidebarContainerClasses(state.sidebarCollapsed)}>
         <SidebarHeader
           isCollapsed={state.sidebarCollapsed}
-          onToggle={toggleSidebar}
+          onToggle={handleChevronClick}
         />
 
         <SidebarNavigation

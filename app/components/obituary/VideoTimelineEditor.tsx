@@ -7,7 +7,7 @@ import {
     Play, Pause,
     Frame, Sparkles, Layers, Trash2, Image as ImageIcon,
     Maximize, Maximize2, ZoomIn, ZoomOut, GripVertical, Copy,
-    ArrowRightLeft, Film, Video, X, Minimize2
+    ArrowRightLeft, Film, Video, X, Minimize2, Type
 
 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -98,11 +98,16 @@ const VideoTimelineEditor: React.FC<VideoTimelineEditorProps> = ({
     const timelineRef = useRef<HTMLDivElement>(null); // Timeline Scroll Container
     const trackRef = useRef<HTMLDivElement>(null);   // Timeline Inner Track (Width source)
     const playLoopRef = useRef<number | null>(null); // For non-video playback loop
+    const prevSegmentIndexRef = useRef<number>(-1); // Track previous segment for transitions
 
     // Playback State
     const [isPlaying, setIsPlaying] = useState(false);
     const [currentGlobalTime, setCurrentGlobalTime] = useState(0);
     const [mounted, setMounted] = useState(false);
+
+    // Transition animation state
+    const [transitionClass, setTransitionClass] = useState<string>('');
+    const transitionTimerRef = useRef<NodeJS.Timeout | null>(null);
 
     useEffect(() => {
         setMounted(true);
@@ -203,6 +208,31 @@ const VideoTimelineEditor: React.FC<VideoTimelineEditorProps> = ({
     const activeSegmentStartTime = segmentStartTimes[activeSegmentIndex] || 0;
     const currentLocalTime = Math.max(0, currentGlobalTime - activeSegmentStartTime);
     const activeSegmentDuration = activeSegment?.duration || 5;
+
+    // --- Transition Detection: fire CSS animation when active segment changes ---
+    useEffect(() => {
+        if (prevSegmentIndexRef.current === -1) {
+            // First render — just record, no animation
+            prevSegmentIndexRef.current = activeSegmentIndex;
+            return;
+        }
+        if (activeSegmentIndex !== prevSegmentIndexRef.current && isPlaying) {
+            const seg = segments[activeSegmentIndex];
+            const transitionType = seg?.transition || 'none';
+            if (transitionType !== 'none') {
+                // Apply the CSS animation class
+                setTransitionClass(`vte-transition-${transitionType}`);
+                // Clear the class after the animation completes
+                if (transitionTimerRef.current) clearTimeout(transitionTimerRef.current);
+                transitionTimerRef.current = setTimeout(() => {
+                    setTransitionClass('');
+                }, 600); // Match the animation duration
+            }
+            prevSegmentIndexRef.current = activeSegmentIndex;
+        } else if (!isPlaying) {
+            prevSegmentIndexRef.current = activeSegmentIndex;
+        }
+    }, [activeSegmentIndex, isPlaying, segments]);
 
     // --- Playback Logic (Hybrid Engine) ---
 
@@ -501,6 +531,7 @@ const VideoTimelineEditor: React.FC<VideoTimelineEditorProps> = ({
         const newG: TimelineGraphic = { id: `g-${Date.now()}`, url: val, startTime, endTime, x: 50, y: 50, width: 100, height: 100, rotation: 0, scale: 1 };
         const updated = [...(currentEdits.graphics || []), newG];
         onUpdateSegment(activeSegment.id, { edits: { ...currentEdits, graphics: updated } });
+        setSelection({ id: newG.id, type: 'graphics', segmentId: activeSegment.id });
         toast.success('Added graphic');
     };
 
@@ -572,7 +603,7 @@ const VideoTimelineEditor: React.FC<VideoTimelineEditorProps> = ({
                                             </div>
                                         </button>
                                     ))
-                                    )}
+                                )}
                             </div>
                         )}
 
@@ -613,7 +644,24 @@ const VideoTimelineEditor: React.FC<VideoTimelineEditorProps> = ({
                 <div className={`flex-1 flex flex-col min-h-0 ${isFullscreen ? 'p-0' : 'gap-2'}`}>
                     <div ref={containerRef} className={`relative bg-black/90 overflow-hidden flex-1 shadow-2xl group/player ${isFullscreen ? 'rounded-none border-none' : 'rounded-xl ring-1 ring-black/5'}`}>
 
-
+                        {/* Transition CSS Keyframes (injected once) */}
+                        <style>{`
+                            @keyframes vteFadeIn {
+                                0% { opacity: 0; }
+                                100% { opacity: 1; }
+                            }
+                            @keyframes vteSlideIn {
+                                0% { transform: translateX(100%); opacity: 0; }
+                                100% { transform: translateX(0); opacity: 1; }
+                            }
+                            @keyframes vteZoomIn {
+                                0% { transform: scale(1.4); opacity: 0; }
+                                100% { transform: scale(1); opacity: 1; }
+                            }
+                            .vte-transition-fade { animation: vteFadeIn 0.6s ease-out forwards; }
+                            .vte-transition-slide { animation: vteSlideIn 0.6s ease-out forwards; }
+                            .vte-transition-zoom { animation: vteZoomIn 0.6s ease-out forwards; }
+                        `}</style>
 
                         {/* A. MEDIA LAYER (Video/Image/Background) - Clipped by Frame Shape */}
                         {(() => {
@@ -632,11 +680,11 @@ const VideoTimelineEditor: React.FC<VideoTimelineEditorProps> = ({
                             const bg = activeSegment.edits?.backgrounds?.find(b => currentLocalTime >= b.startTime && currentLocalTime <= b.endTime);
 
                             return (
-                                <>
+                                <div key={activeSegmentIndex} className={`absolute inset-0 ${transitionClass}`}>
                                     {/* 1. Background Layer (Environment - Behind everything) */}
                                     {bg && bg.backgroundScreen !== 'none' && (
                                         <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
-                                            {bg.backgroundScreen.startsWith('/') ? (
+                                            {bg.backgroundScreen.startsWith('/') || bg.backgroundScreen.startsWith('http') ? (
                                                 <div className="w-full h-full relative">
                                                     <img
                                                         src={bg.backgroundScreen}
@@ -646,7 +694,10 @@ const VideoTimelineEditor: React.FC<VideoTimelineEditorProps> = ({
                                                     <div className="absolute inset-0 bg-black/40" />
                                                 </div>
                                             ) : (
-                                                <div className={`absolute inset-0 bg-${bg.backgroundScreen} opacity-50 transition-colors duration-500`} />
+                                                <div
+                                                    className="absolute inset-0 opacity-50 transition-colors duration-500"
+                                                    style={{ backgroundColor: bg.backgroundScreen }}
+                                                />
                                             )}
                                         </div>
                                     )}
@@ -673,14 +724,49 @@ const VideoTimelineEditor: React.FC<VideoTimelineEditorProps> = ({
                                                     />
                                                 )
                                             ) : (
-                                                <div className="z-10 text-gray-400 flex flex-col items-center gap-2">
-                                                    <Video className="w-8 h-8 opacity-20" />
-                                                    <span className="text-xs font-medium">No media selected</span>
-                                                </div>
+                                                /* Fallback for segments without media */
+                                                activeSegment.type === 'intro' || activeSegment.type === 'message' || activeSegment.type === 'outro' ? (
+                                                    /* Text-based segments: show title & content like the viewer does */
+                                                    <div className="z-10 flex flex-col items-center justify-center text-center px-8 max-w-xl">
+                                                        <div className="mb-4 p-3 rounded-full bg-white/10 backdrop-blur-sm">
+                                                            {activeSegment.type === 'intro' ? (
+                                                                <Sparkles className="w-10 h-10 text-amber-400" />
+                                                            ) : activeSegment.type === 'message' ? (
+                                                                <Type className="w-10 h-10 text-pink-400" />
+                                                            ) : (
+                                                                <Sparkles className="w-10 h-10 text-blue-400" />
+                                                            )}
+                                                        </div>
+                                                        {activeSegment.title ? (
+                                                            <h3 className="text-xl md:text-2xl font-bold text-white mb-2 drop-shadow-lg">
+                                                                {activeSegment.title}
+                                                            </h3>
+                                                        ) : (
+                                                            <h3 className="text-lg text-white/40 italic mb-2">
+                                                                No title set
+                                                            </h3>
+                                                        )}
+                                                        {activeSegment.content ? (
+                                                            <p className="text-sm md:text-base text-white/80 leading-relaxed line-clamp-4">
+                                                                {activeSegment.content}
+                                                            </p>
+                                                        ) : (
+                                                            <p className="text-xs text-white/30 italic">
+                                                                Add content in the Story step
+                                                            </p>
+                                                        )}
+                                                    </div>
+                                                ) : (
+                                                    /* Photo/Video without media: prompt to add */
+                                                    <div className="z-10 text-gray-400 flex flex-col items-center gap-2">
+                                                        <Video className="w-8 h-8 opacity-20" />
+                                                        <span className="text-xs font-medium">No media selected</span>
+                                                    </div>
+                                                )
                                             )}
                                         </div>
                                     </div>
-                                </>
+                                </div>
                             );
                         })()}
 

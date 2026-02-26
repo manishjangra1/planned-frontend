@@ -13,6 +13,7 @@ import { GRAPHIC_ASSETS, GraphicAsset } from './assets/GraphicAssets';
 
 interface VideoEditorProps {
     videoUrl: string;
+    mediaType?: 'video' | 'photo';
     onSave?: (edits: VideoEdits) => void;
     initialEdits?: VideoEdits;
 }
@@ -39,7 +40,7 @@ interface GraphicElement {
     scale: number;
 }
 
-const VideoEditorInterface: React.FC<VideoEditorProps> = ({ videoUrl, onSave, initialEdits }) => {
+const VideoEditorInterface: React.FC<VideoEditorProps> = ({ videoUrl, mediaType = 'video', onSave, initialEdits }) => {
     const videoRef = useRef<HTMLVideoElement>(null);
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const containerRef = useRef<HTMLDivElement>(null);
@@ -57,6 +58,10 @@ const VideoEditorInterface: React.FC<VideoEditorProps> = ({ videoUrl, onSave, in
     const [frameShape, setFrameShape] = useState<string>(initialEdits?.frameShape || 'none');
     const [backgroundScreen, setBackgroundScreen] = useState<string>(initialEdits?.backgroundScreen || 'none');
 
+    // Drag & Interaction state
+    const [dragging, setDragging] = useState<{ id: string; mode: 'move' | 'resize'; startX: number; startY: number; initialX: number; initialY: number; initialWidth: number; initialHeight: number } | null>(null);
+    const dragRef = useRef<typeof dragging>(null);
+
     // UI state
     const [showGraphicsPanel, setShowGraphicsPanel] = useState(false);
     const [showFramesPanel, setShowFramesPanel] = useState(false);
@@ -66,6 +71,43 @@ const VideoEditorInterface: React.FC<VideoEditorProps> = ({ videoUrl, onSave, in
     // Global template graphics (from Manage Templates → Graphics Library)
     const [templateGraphics, setTemplateGraphics] = useState<{ name: string; path: string }[]>([]);
     const [templateGraphicsLoading, setTemplateGraphicsLoading] = useState(false);
+
+    // Effect for dragging
+    useEffect(() => {
+        const handleMouseMove = (e: MouseEvent) => {
+            if (!dragRef.current || !containerRef.current) return;
+            const { mode, id, startX, startY, initialX, initialY, initialWidth, initialHeight } = dragRef.current;
+            const rect = containerRef.current.getBoundingClientRect();
+
+            if (mode === 'move') {
+                const deltaX = ((e.clientX - startX) / rect.width) * 100;
+                const deltaY = ((e.clientY - startY) / rect.height) * 100;
+                updateGraphic(id, { x: Math.max(0, Math.min(100, initialX + deltaX)), y: Math.max(0, Math.min(100, initialY + deltaY)) });
+            } else if (mode === 'resize') {
+                const deltaX = e.clientX - startX;
+                const newWidth = Math.max(20, initialWidth + deltaX);
+                const aspectRatio = initialWidth / initialHeight;
+                updateGraphic(id, { width: newWidth, height: newWidth / aspectRatio });
+            }
+        };
+
+        const handleMouseUp = () => {
+            if (dragRef.current) {
+                setDragging(null);
+                dragRef.current = null;
+            }
+        };
+
+        if (dragging) {
+            window.addEventListener('mousemove', handleMouseMove);
+            window.addEventListener('mouseup', handleMouseUp);
+        }
+
+        return () => {
+            window.removeEventListener('mousemove', handleMouseMove);
+            window.removeEventListener('mouseup', handleMouseUp);
+        };
+    }, [dragging]);
 
     // Frame options
     const frameOptions = [
@@ -77,13 +119,16 @@ const VideoEditorInterface: React.FC<VideoEditorProps> = ({ videoUrl, onSave, in
         { value: 'halo', label: 'Halo', icon: '◯' },
     ];
 
-    // Background screen options
+    // Background screen options — values are stored as the image path for consistency
     const backgroundScreens = [
-        { value: 'none', label: 'None', preview: '/img/backgrounds/none.jpg' },
-        { value: 'library', label: 'Library/Office', preview: '/img/backgrounds/library.jpg' },
-        { value: 'sky-angels', label: 'Sky with Angels', preview: '/img/backgrounds/sky-angels.jpg' },
-        { value: 'cross-church', label: 'Cross/Church', preview: '/img/backgrounds/church.jpg' },
-        { value: 'paradise', label: 'Paradise', preview: '/img/backgrounds/paradise.jpg' },
+        { value: 'none', label: 'None', preview: '' },
+        { value: '/backgroundImages/Library.jpg', label: 'Library/Office', preview: '/backgroundImages/Library.jpg' },
+        { value: '/backgroundImages/Church.jpg', label: 'Cross/Church', preview: '/backgroundImages/Church.jpg' },
+        { value: '/backgroundImages/Praradise.png', label: 'Paradise', preview: '/backgroundImages/Praradise.png' },
+        { value: '/backgroundImages/Cross.jpg', label: 'Beautiful Cross', preview: '/backgroundImages/Cross.jpg' },
+        { value: '/backgroundImages/Cross 2.png', label: 'Cross & Sky', preview: '/backgroundImages/Cross 2.png' },
+        { value: '/backgroundImages/cute-angels.jpg', label: 'Sky with Angels', preview: '/backgroundImages/cute-angels.jpg' },
+        { value: '/backgroundImages/Office 1.jpg', label: 'Office View', preview: '/backgroundImages/Office 1.jpg' },
     ];
 
     // Video controls
@@ -179,17 +224,18 @@ const VideoEditorInterface: React.FC<VideoEditorProps> = ({ videoUrl, onSave, in
             scale: 1,
         };
         setGraphics([...graphics, newGraphic]);
+        setSelectedGraphic(newGraphic.id);
         toast.success('Graphic added to video');
     };
 
     const removeGraphic = (id: string) => {
-        setGraphics(graphics.filter(g => g.id !== id));
-        setSelectedGraphic(null);
+        setGraphics(graphics.filter((g) => g.id !== id));
+        if (selectedGraphic === id) setSelectedGraphic(null);
         toast.success('Graphic removed');
     };
 
     const updateGraphic = (id: string, updates: Partial<GraphicElement>) => {
-        setGraphics(graphics.map(g => g.id === id ? { ...g, ...updates } : g));
+        setGraphics(prev => prev.map((g) => (g.id === id ? { ...g, ...updates } : g)));
     };
 
     // Save edits
@@ -200,7 +246,7 @@ const VideoEditorInterface: React.FC<VideoEditorProps> = ({ videoUrl, onSave, in
             backgroundScreen,
         };
         onSave?.(edits);
-        toast.success('Video edits saved!');
+        toast.success(`${mediaType === 'video' ? 'Video' : 'Photo'} edits saved!`);
     };
 
     const formatTime = (time: number) => {
@@ -214,11 +260,11 @@ const VideoEditorInterface: React.FC<VideoEditorProps> = ({ videoUrl, onSave, in
             {/* Video Preview Area */}
             <div className="relative bg-black aspect-video" ref={containerRef}>
                 {/* Background Screen Layer */}
-                {backgroundScreen !== 'none' && (
+                {backgroundScreen !== 'none' && backgroundScreen && (
                     <div
                         className="absolute inset-0 z-0"
                         style={{
-                            backgroundImage: `url(${backgroundScreens.find(b => b.value === backgroundScreen)?.preview})`,
+                            backgroundImage: `url(${backgroundScreen})`,
                             backgroundSize: 'cover',
                             backgroundPosition: 'center',
                             opacity: 0.3,
@@ -226,47 +272,79 @@ const VideoEditorInterface: React.FC<VideoEditorProps> = ({ videoUrl, onSave, in
                     />
                 )}
 
-                {/* Video Layer */}
-                <video
-                    ref={videoRef}
-                    src={videoUrl}
-                    className={`w-full h-full object-contain relative z-10 ${frameShape !== 'none' ? `frame-${frameShape}` : ''
-                        }`}
-                    onTimeUpdate={handleTimeUpdate}
-                    onLoadedMetadata={handleLoadedMetadata}
-                    onClick={togglePlayPause}
-                />
+                {/* Media Layer */}
+                {mediaType === 'video' ? (
+                    <video
+                        ref={videoRef}
+                        src={videoUrl}
+                        className={`w-full h-full object-contain relative z-10 ${frameShape !== 'none' ? `frame-${frameShape}` : ''
+                            }`}
+                        onTimeUpdate={handleTimeUpdate}
+                        onLoadedMetadata={handleLoadedMetadata}
+                        onClick={togglePlayPause}
+                    />
+                ) : (
+                    <img
+                        src={videoUrl}
+                        className={`w-full h-full object-contain relative z-10 ${frameShape !== 'none' ? `frame-${frameShape}` : ''
+                            }`}
+                        alt="Preview"
+                    />
+                )}
 
                 {/* Graphics Overlay Layer */}
                 <div className="absolute inset-0 z-20 pointer-events-none">
                     {graphics.map((graphic) => (
                         <div
                             key={graphic.id}
-                            className={`absolute pointer-events-auto cursor-move ${selectedGraphic === graphic.id ? 'ring-2 ring-blue-500' : ''
-                                }`}
+                            className={`absolute pointer-events-auto group/graphic ${selectedGraphic === graphic.id ? 'z-50' : 'z-20 hover:ring-1 hover:ring-white/30'}`}
                             style={{
                                 left: `${graphic.x}%`,
                                 top: `${graphic.y}%`,
                                 width: `${graphic.width}px`,
                                 height: `${graphic.height}px`,
-                                transform: `rotate(${graphic.rotation}deg) scale(${graphic.scale})`,
+                                transform: `translate(-50%, -50%) rotate(${graphic.rotation}deg) scale(${graphic.scale})`,
                                 transformOrigin: 'center',
+                                cursor: dragging?.id === graphic.id ? (dragging.mode === 'move' ? 'grabbing' : 'se-resize') : 'move'
                             }}
-                            onClick={() => setSelectedGraphic(graphic.id)}
+                            onMouseDown={(e) => {
+                                e.stopPropagation();
+                                setSelectedGraphic(graphic.id);
+                                const dragData = { mode: 'move' as const, id: graphic.id, startX: e.clientX, startY: e.clientY, initialX: graphic.x, initialY: graphic.y, initialWidth: graphic.width, initialHeight: graphic.height };
+                                setDragging(dragData);
+                                dragRef.current = dragData;
+                            }}
                         >
                             <img
                                 src={graphic.url}
                                 alt="Graphic"
-                                className="w-full h-full object-contain"
+                                className={`w-full h-full object-contain pointer-events-none ${selectedGraphic === graphic.id ? 'ring-2 ring-blue-500 rounded-sm' : ''}`}
                                 draggable={false}
                             />
+
+                            {/* Resize Handle */}
+                            {selectedGraphic === graphic.id && (
+                                <div
+                                    className="absolute -right-3 -bottom-3 w-6 h-6 bg-white border-2 border-blue-500 rounded-full cursor-se-resize flex items-center justify-center shadow-lg z-50 hover:scale-110 transition-transform"
+                                    onMouseDown={(e) => {
+                                        e.stopPropagation();
+                                        const dragData = { mode: 'resize' as const, id: graphic.id, startX: e.clientX, startY: e.clientY, initialX: graphic.x, initialY: graphic.y, initialWidth: graphic.width, initialHeight: graphic.height };
+                                        setDragging(dragData);
+                                        dragRef.current = dragData;
+                                    }}
+                                >
+                                    <Maximize2 className="w-3 h-3 text-blue-600" />
+                                </div>
+                            )}
+
+                            {/* Delete Handle */}
                             {selectedGraphic === graphic.id && (
                                 <button
                                     onClick={(e) => {
                                         e.stopPropagation();
                                         removeGraphic(graphic.id);
                                     }}
-                                    className="absolute -top-2 -right-2 w-6 h-6 bg-red-500 text-white rounded-full flex items-center justify-center hover:bg-red-600"
+                                    className="absolute -left-3 -top-3 w-6 h-6 bg-white border-2 border-red-500 rounded-full text-red-500 flex items-center justify-center shadow-lg z-50 hover:bg-red-50 hover:scale-110 transition-all"
                                 >
                                     <X className="w-4 h-4" />
                                 </button>
@@ -292,66 +370,68 @@ const VideoEditorInterface: React.FC<VideoEditorProps> = ({ videoUrl, onSave, in
                 </AnimatePresence>
             </div>
 
-            {/* Timeline Controls */}
-            <div className="bg-gray-800 p-4">
-                {/* Seekbar */}
-                <div className="mb-4">
-                    <input
-                        type="range"
-                        min="0"
-                        max={duration || 0}
-                        value={currentTime}
-                        onChange={handleSeek}
-                        className="w-full h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer accent-blue-500"
-                    />
-                    <div className="flex justify-between text-xs text-gray-400 mt-1">
-                        <span>{formatTime(currentTime)}</span>
-                        <span>{formatTime(duration)}</span>
-                    </div>
-                </div>
-
-                {/* Playback Controls */}
-                <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                        <button
-                            onClick={() => skip(-10)}
-                            className="p-2 bg-gray-700 text-white rounded-lg hover:bg-gray-600 transition"
-                        >
-                            <SkipBack className="w-5 h-5" />
-                        </button>
-                        <button
-                            onClick={togglePlayPause}
-                            className="p-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
-                        >
-                            {isPlaying ? <Pause className="w-6 h-6" /> : <Play className="w-6 h-6" />}
-                        </button>
-                        <button
-                            onClick={() => skip(10)}
-                            className="p-2 bg-gray-700 text-white rounded-lg hover:bg-gray-600 transition"
-                        >
-                            <SkipForward className="w-5 h-5" />
-                        </button>
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                        <button
-                            onClick={toggleMute}
-                            className="p-2 bg-gray-700 text-white rounded-lg hover:bg-gray-600 transition"
-                        >
-                            {isMuted ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
-                        </button>
+            {/* Timeline Controls (Only for Video) */}
+            {mediaType === 'video' && (
+                <div className="bg-gray-800 p-4">
+                    {/* Seekbar */}
+                    <div className="mb-4">
                         <input
                             type="range"
                             min="0"
-                            max="1"
-                            step="0.1"
-                            value={volume}
-                            onChange={handleVolumeChange}
-                            className="w-20 h-1 bg-gray-600 rounded-lg appearance-none cursor-pointer accent-blue-500"
+                            max={duration || 0}
+                            value={currentTime}
+                            onChange={handleSeek}
+                            className="w-full h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer accent-blue-500"
                         />
+                        <div className="flex justify-between text-xs text-gray-400 mt-1">
+                            <span>{formatTime(currentTime)}</span>
+                            <span>{formatTime(duration)}</span>
+                        </div>
+                    </div>
+
+                    {/* Playback Controls */}
+                    <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                            <button
+                                onClick={() => skip(-10)}
+                                className="p-2 bg-gray-700 text-white rounded-lg hover:bg-gray-600 transition"
+                            >
+                                <SkipBack className="w-5 h-5" />
+                            </button>
+                            <button
+                                onClick={togglePlayPause}
+                                className="p-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
+                            >
+                                {isPlaying ? <Pause className="w-6 h-6" /> : <Play className="w-6 h-6" />}
+                            </button>
+                            <button
+                                onClick={() => skip(10)}
+                                className="p-2 bg-gray-700 text-white rounded-lg hover:bg-gray-600 transition"
+                            >
+                                <SkipForward className="w-5 h-5" />
+                            </button>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                            <button
+                                onClick={toggleMute}
+                                className="p-2 bg-gray-700 text-white rounded-lg hover:bg-gray-600 transition"
+                            >
+                                {isMuted ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
+                            </button>
+                            <input
+                                type="range"
+                                min="0"
+                                max="1"
+                                step="0.1"
+                                value={volume}
+                                onChange={handleVolumeChange}
+                                className="w-20 h-1 bg-gray-600 rounded-lg appearance-none cursor-pointer accent-blue-500"
+                            />
+                        </div>
                     </div>
                 </div>
-            </div>
+            )}
 
             {/* Editor Toolbar */}
             <div className="bg-gray-800 border-t border-gray-700 p-4">

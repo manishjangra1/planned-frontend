@@ -18,6 +18,7 @@ interface AllMediaDialogProps {
     setOpen: (open: boolean) => void;
     setSelectedMediaId: (id: string | any) => void;
     allowedTabs?: ('image' | 'video' | 'audio')[];
+    defaultTab?: 'image' | 'video' | 'audio';
     forSlideshow?: boolean;
 }
 
@@ -26,11 +27,13 @@ const AllMediaDialog = ({
     setOpen,
     setSelectedMediaId,
     allowedTabs = ['image', 'video', 'audio'],
+    defaultTab,
     forSlideshow = false
 }: AllMediaDialogProps) => {
+    const initialTab = defaultTab && allowedTabs.includes(defaultTab) ? defaultTab : allowedTabs[0];
     const [allMedia, setAllMedia] = useState<Media[]>([]);
     const [selectedMedia, setSelectedMedia] = useState<any>('');
-    const [activeTab, setActiveTab] = useState<'image' | 'video' | 'audio'>(allowedTabs[0]);
+    const [activeTab, setActiveTab] = useState<'image' | 'video' | 'audio'>(initialTab);
     const [isLoading, setIsLoading] = useState<boolean>(false);
     const [error, setError] = useState<string | null>(null);
     const [page, setPage] = useState<number>(1);
@@ -68,25 +71,29 @@ const AllMediaDialog = ({
             setActiveTab(allowedTabs[0]);
         }
     }, [allowedTabs]);
-    
-    // Reset selection when dialog opens
+
+    // Reset selection and tab when dialog opens
     useEffect(() => {
         if (open) {
             setSelectedMedia(null);
+            // Reset to the correct default tab
+            const resetTab = defaultTab && allowedTabs.includes(defaultTab) ? defaultTab : allowedTabs[0];
+            setActiveTab(resetTab);
+            setPage(1);
         }
-    }, [open]);
+    }, [open, defaultTab]);
 
     const handleMediaSelect = (media: any) => {
         setSelectedMedia(media);
         // Don't set the ID immediately - wait for Add button click
     };
-    
+
     const handleAddMedia = () => {
         if (!selectedMedia) {
             console.warn('No media selected');
             return;
         }
-        
+
         try {
             if (forSlideshow) {
                 // For slideshow, pass the full media object
@@ -99,7 +106,7 @@ const AllMediaDialog = ({
                     // Pass the full media object to parent component
                     // The parent component can handle both string and object
                     setSelectedMediaId(selectedMedia);
-                    
+
                     // Close dialog immediately
                     setOpen(false);
                 } else {
@@ -125,11 +132,10 @@ const AllMediaDialog = ({
                         {allowedTabs.map((tab) => (
                             <button
                                 key={tab}
-                                className={`px-6 py-3 text-sm font-medium ${
-                                    activeTab === tab
+                                className={`px-6 py-3 text-sm font-medium ${activeTab === tab
                                         ? 'border-b-2 border-blue-500 text-blue-600'
                                         : 'text-gray-600 hover:text-blue-500'
-                                }`}
+                                    }`}
                                 onClick={() => {
                                     setActiveTab(tab);
                                     setPage(1);
@@ -153,14 +159,13 @@ const AllMediaDialog = ({
                                 </div>
                             ))
                         ) : allMedia.length > 0 ? (
-                            allMedia.map((media:any, index:number) => (
+                            allMedia.map((media: any, index: number) => (
                                 <div
                                     key={index}
-                                    className={`media-item relative  cursor-pointer p-3 rounded-lg border transition ${
-                                        selectedMedia?._id === media._id
+                                    className={`media-item relative  cursor-pointer p-3 rounded-lg border transition ${selectedMedia?._id === media._id
                                             ? 'border-blue-500 bg-blue-50'
                                             : 'border-gray-200 hover:border-blue-300'
-                                    }`}
+                                        }`}
                                     onClick={() => handleMediaSelect(media)}
                                     tabIndex={0}
                                     role="button"
@@ -227,16 +232,16 @@ const AllMediaDialog = ({
                             Add more media in the gallery to show here
                         </p>
                         <div className='flex gap-3'>
-                        <Button variant="outline" onClick={() => setOpen(false)}>
-                            Cancel
-                        </Button>
-                        <Button 
-                            onClick={handleAddMedia}
-                            disabled={!selectedMedia}
-                            className={!selectedMedia ? 'opacity-50 cursor-not-allowed' : ''}
-                        >
-                            Add Selected {activeTab === 'image' ? 'Image' : activeTab === 'video' ? 'Video' : activeTab === 'audio' ? 'Audio' : 'Media'}
-                        </Button>
+                            <Button variant="outline" onClick={() => setOpen(false)}>
+                                Cancel
+                            </Button>
+                            <Button
+                                onClick={handleAddMedia}
+                                disabled={!selectedMedia}
+                                className={!selectedMedia ? 'opacity-50 cursor-not-allowed' : ''}
+                            >
+                                Add Selected {activeTab === 'image' ? 'Image' : activeTab === 'video' ? 'Video' : activeTab === 'audio' ? 'Audio' : 'Media'}
+                            </Button>
                         </div>
                     </div>
                 </div>

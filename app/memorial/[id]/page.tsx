@@ -5,24 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import appServiceInstance from '@/app/services/AppServices';
 import { Film, Play, Square, ChevronLeft, ChevronRight, Volume2, Clock } from 'lucide-react';
 import { motion } from 'framer-motion';
-
-interface VideoSegment {
-    id: string;
-    type: 'intro' | 'photo' | 'video' | 'message' | 'outro';
-    title: string;
-    content: string;
-    duration?: number;
-    mediaUrl?: string;
-    transition?: 'fade' | 'slide' | 'zoom';
-}
-
-interface VideoObituary {
-    title: string;
-    subtitle: string;
-    segments: VideoSegment[];
-    backgroundMusic?: string;
-    theme?: 'classic' | 'modern' | 'warm' | 'celebration';
-}
+import type { VideoSegment, VideoObituary } from '@/app/types/obituary.types';
 
 const MemorialVideoPlayer = ({ videoObituary, showLogo }: { videoObituary: VideoObituary; showLogo: boolean }) => {
     const [isPlaying, setIsPlaying] = useState(false);
@@ -66,7 +49,7 @@ const MemorialVideoPlayer = ({ videoObituary, showLogo }: { videoObituary: Video
         intervalRef.current = setInterval(() => {
             timeRemaining -= 1;
             setTimeLeft(timeRemaining);
-            
+
             if (timeRemaining <= 0) {
                 if (intervalRef.current) clearInterval(intervalRef.current);
                 playSegment(index + 1);
@@ -77,12 +60,12 @@ const MemorialVideoPlayer = ({ videoObituary, showLogo }: { videoObituary: Video
     const startPreview = () => {
         setIsPlaying(true);
         setCurrentSegmentIndex(0);
-        
+
         if (videoObituary.backgroundMusic && audioRef.current) {
-            const isValidUrl = videoObituary.backgroundMusic.startsWith('http') || 
-                              videoObituary.backgroundMusic.startsWith('/') ||
-                              videoObituary.backgroundMusic.startsWith('data:');
-            
+            const isValidUrl = videoObituary.backgroundMusic.startsWith('http') ||
+                videoObituary.backgroundMusic.startsWith('/') ||
+                videoObituary.backgroundMusic.startsWith('data:');
+
             if (isValidUrl) {
                 audioRef.current.volume = 0.5;
                 audioRef.current.play().catch(error => {
@@ -97,7 +80,7 @@ const MemorialVideoPlayer = ({ videoObituary, showLogo }: { videoObituary: Video
     const stopPreview = () => {
         setIsPlaying(false);
         setCurrentSegmentIndex(0);
-        
+
         if (audioRef.current) {
             audioRef.current.pause();
             audioRef.current.currentTime = 0;
@@ -113,29 +96,29 @@ const MemorialVideoPlayer = ({ videoObituary, showLogo }: { videoObituary: Video
             {videoObituary.backgroundMusic && (
                 <audio ref={audioRef} src={videoObituary.backgroundMusic} loop />
             )}
-            
+
             <div className={`relative w-full aspect-video bg-gradient-to-br ${getThemeColors()} rounded-xl overflow-hidden shadow-2xl`}>
                 {showLogo && (
                     <div className="absolute top-4 right-4 z-10 opacity-80">
-                        <img 
-                            src="/img/logo.png" 
-                            alt="My Life My Story" 
+                        <img
+                            src="/img/logo.png"
+                            alt="My Life My Story"
                             className="h-12 w-auto drop-shadow-lg"
                         />
                     </div>
                 )}
-                
+
                 {isPlaying && currentSegment ? (
                     <div className="w-full h-full flex flex-col">
                         <div className="flex-1 flex items-center justify-center p-8">
                             {currentSegment.type === 'photo' && currentSegment.mediaUrl ? (
-                                <img 
-                                    src={currentSegment.mediaUrl} 
+                                <img
+                                    src={currentSegment.mediaUrl}
                                     alt={currentSegment.title}
                                     className="max-w-full max-h-full object-contain rounded-lg shadow-2xl"
                                 />
                             ) : currentSegment.type === 'video' && currentSegment.mediaUrl ? (
-                                <video 
+                                <video
                                     src={currentSegment.mediaUrl}
                                     autoPlay
                                     playsInline
@@ -149,7 +132,7 @@ const MemorialVideoPlayer = ({ videoObituary, showLogo }: { videoObituary: Video
                                 </div>
                             )}
                         </div>
-                        
+
                         <div className="bg-black/30 backdrop-blur p-4">
                             <div className="flex items-center justify-between text-white mb-2">
                                 <span className="text-sm font-medium">
@@ -158,10 +141,10 @@ const MemorialVideoPlayer = ({ videoObituary, showLogo }: { videoObituary: Video
                                 <span className="text-sm">{timeLeft}s remaining</span>
                             </div>
                             <div className="w-full bg-white/20 rounded-full h-2 mb-3">
-                                <div 
+                                <div
                                     className="bg-gradient-to-r from-[#425586] to-[#4A90E2] h-2 rounded-full transition duration-1000"
-                                    style={{ 
-                                        width: `${((currentSegment.duration! - timeLeft) / currentSegment.duration!) * 100}%` 
+                                    style={{
+                                        width: `${(currentSegment.duration && currentSegment.duration > 0) ? ((currentSegment.duration - timeLeft) / currentSegment.duration) * 100 : 0}%`
                                     }}
                                 />
                             </div>
@@ -210,7 +193,7 @@ const MemorialVideoPlayer = ({ videoObituary, showLogo }: { videoObituary: Video
                                 <h2 className="text-4xl font-bold mb-3">{videoObituary.title}</h2>
                                 <p className="text-xl opacity-90 mb-4">{videoObituary.subtitle}</p>
                             </div>
-                            
+
                             <div className="bg-white/10 backdrop-blur rounded-lg p-4 mb-6">
                                 <div className="grid grid-cols-3 gap-4 text-sm">
                                     <div>
@@ -230,8 +213,8 @@ const MemorialVideoPlayer = ({ videoObituary, showLogo }: { videoObituary: Video
                                     </div>
                                 </div>
                             </div>
-                            
-                            <button 
+
+                            <button
                                 onClick={startPreview}
                                 className="px-8 py-4 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white rounded-lg hover:from-[#3a4a76] hover:to-[#3d7dc9] transition duration-300 shadow-lg transform hover:scale-105"
                                 disabled={!videoObituary.segments || videoObituary.segments.length === 0}
@@ -257,7 +240,7 @@ export default function MemorialPage() {
     useEffect(() => {
         const fetchObituary = async () => {
             if (!id) return;
-            
+
             setLoading(true);
             try {
                 // First try to get it as a public obituary
@@ -265,14 +248,14 @@ export default function MemorialPage() {
 
                 if (response?.status === 200) {
                     const obituaryData = response.data?.data?.obituary;
-                    
-                    if (obituaryData) {                        
+
+                    if (obituaryData) {
                         setObituary(obituaryData);
                         setLoading(false);
                         return;
                     }
                 }
-                
+
                 // If public fetch fails, try to get user's own obituaries (for preview)
                 try {
                     const userObituaries = await appServiceInstance.getObituaryContent('video');
@@ -287,7 +270,7 @@ export default function MemorialPage() {
                     }
                 } catch {
                 }
-                
+
                 // If both fail, show appropriate error
                 if (response?.status === 403) {
                     setError('This memorial is private or not yet published');
@@ -341,7 +324,7 @@ export default function MemorialPage() {
                     </div>
                     <h2 className="text-2xl font-bold text-gray-800 mb-2">{error}</h2>
                     <p className="text-gray-600 mb-6">
-                        If this is your memorial, please ensure it is saved and published in your dashboard. 
+                        If this is your memorial, please ensure it is saved and published in your dashboard.
                         Memorials must be published to be viewable via shared links.
                     </p>
                     <div className="space-y-3">
@@ -396,7 +379,7 @@ export default function MemorialPage() {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.5 }}
                 >
-                    <MemorialVideoPlayer 
+                    <MemorialVideoPlayer
                         videoObituary={videoObituary}
                         showLogo={true}
                     />
@@ -405,7 +388,7 @@ export default function MemorialPage() {
                     <div className="mt-8 bg-white rounded-xl shadow-sm p-6">
                         <h2 className="text-2xl font-bold text-gray-800 mb-2">{videoObituary.title}</h2>
                         <p className="text-gray-600 mb-4">{videoObituary.subtitle}</p>
-                        
+
                         <div className="flex items-center gap-6 text-sm text-gray-500">
                             <div className="flex items-center gap-2">
                                 <Clock className="w-4 h-4" />

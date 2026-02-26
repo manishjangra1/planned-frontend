@@ -221,6 +221,50 @@ export function useMediaRecorder({
     stopRecording,
     deleteRecording,
     formatTime,
+    /** Swap the active MediaRecorder to record from a different stream
+     * (e.g. a canvas stream with virtual background).
+     * Call this after startRecording, once the composited stream is ready. */
+    swapRecordStream: (newStream: MediaStream) => {
+      if (!isRecording || !mediaRecorderRef.current) return;
+      // Stop the current recorder without triggering onstop cleanup
+      try {
+        const currentRecorder = mediaRecorderRef.current;
+        // Temporarily remove onstop to prevent cleanup
+        const originalOnStop = currentRecorder.onstop;
+        currentRecorder.onstop = null;
+        if (currentRecorder.state !== 'inactive') currentRecorder.stop();
+
+        // Determine MIME type
+        let selectedMimeType = resolvedMimeTypes[0];
+        for (const type of resolvedMimeTypes) {
+          if (MediaRecorder.isTypeSupported(type)) {
+            selectedMimeType = type;
+            break;
+          }
+        }
+
+        const recorderOptions: MediaRecorderOptions = { mimeType: selectedMimeType };
+        if (videoBitsPerSecond && isVideo) {
+          recorderOptions.videoBitsPerSecond = videoBitsPerSecond;
+        }
+
+        // Reset chunks and create new recorder from composited stream
+        chunksRef.current = [];
+        const newRecorder = new MediaRecorder(newStream, recorderOptions);
+        mediaRecorderRef.current = newRecorder;
+
+        newRecorder.ondataavailable = (event) => {
+          if (event.data.size > 0) {
+            chunksRef.current.push(event.data);
+          }
+        };
+        // Restore the original onstop handler
+        newRecorder.onstop = originalOnStop;
+        newRecorder.start();
+      } catch (err) {
+        console.error('Failed to swap recording stream:', err);
+      }
+    },
   };
 }
 

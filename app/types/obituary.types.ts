@@ -144,10 +144,12 @@ export interface VideoObituary {
   segments: VideoSegment[];
   backgroundMusic?: string;
   totalDuration?: number;
-  createdBy: string;
-  theme: 'classic' | 'modern' | 'warm' | 'celebration';
+  createdBy?: string;
+  theme?: 'classic' | 'modern' | 'warm' | 'celebration';
   publicSlug?: string;
   type?: string;
+  description?: string;
+  selectedMedia?: { downloadUrl?: string } | string;
 }
 
 // ─── Voice Types ─────────────────────────────────────────────────────────────

@@ -26,8 +26,6 @@ import {
   Link as LinkIcon
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-
-const MdPictureInPictureAlt = PictureInPicture2;
 import QRCode from "react-qr-code";
 import { toast } from "sonner";
 import { urlService } from "@/app/utils/urlService";
@@ -35,7 +33,34 @@ import TributeSection from "./TributeSection";
 import { getUserInfoData } from "@/app/store/reducers/life.selector";
 import { useSelector } from "react-redux";
 
-export default function VideoObituary({ data, loading, userPlan, isPublic = false }: any) {
+// ─── Background Color Map ────────────────────────────────────────────
+// Dynamic Tailwind classes like `bg-${value}` are purged at build time.
+// Use this fixed map plus inline styles instead.
+const BACKGROUND_COLOR_MAP: Record<string, string> = {
+  'red-500': '#ef4444',
+  'blue-500': '#3b82f6',
+  'green-500': '#22c55e',
+  'yellow-500': '#eab308',
+  'purple-500': '#a855f7',
+  'pink-500': '#ec4899',
+  'orange-500': '#f97316',
+  'teal-500': '#14b8a6',
+  'cyan-500': '#06b6d4',
+  'indigo-500': '#6366f1',
+  'gray-500': '#6b7280',
+  'white': '#ffffff',
+  'black': '#000000',
+};
+
+// ─── Props Interface ─────────────────────────────────────────────────
+interface VideoObituaryProps {
+  data: any;
+  loading: boolean;
+  userPlan?: any;
+  isPublic?: boolean;
+}
+
+export default function VideoObituary({ data, loading, userPlan, isPublic = false }: VideoObituaryProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -265,7 +290,7 @@ export default function VideoObituary({ data, loading, userPlan, isPublic = fals
   };
 
   const playSegment = (index: number) => {
-    if (index >= segments.length) {
+    if (index < 0 || index >= segmentsList.length) {
       handleStopSegments();
       return;
     }
@@ -387,7 +412,7 @@ export default function VideoObituary({ data, loading, userPlan, isPublic = fals
             onMouseMove={handleMouseMove}
           >
             <div className="relative aspect-video bg-black rounded-3xl overflow-hidden shadow-[0_0_50px_rgba(0,0,0,0.5)] border border-white/10">
-              {data.content.backgroundMusic && (
+              {data?.content?.backgroundMusic && (
                 <audio ref={audioRef} src={data.content.backgroundMusic} loop />
               )}
 
@@ -398,10 +423,18 @@ export default function VideoObituary({ data, loading, userPlan, isPublic = fals
                     {isPlayingSegments && activeSegment ? (
                       <motion.div
                         key={currentSegmentIndex}
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
+                        initial={
+                          activeSegment.transition === 'slide' ? { x: '100%', opacity: 0 }
+                            : activeSegment.transition === 'zoom' ? { scale: 1.4, opacity: 0 }
+                              : { opacity: 0 }
+                        }
+                        animate={
+                          activeSegment.transition === 'slide' ? { x: 0, opacity: 1 }
+                            : activeSegment.transition === 'zoom' ? { scale: 1, opacity: 1 }
+                              : { opacity: 1 }
+                        }
                         exit={{ opacity: 0 }}
-                        transition={{ duration: 0.8 }}
+                        transition={{ duration: 0.6, ease: 'easeOut' }}
                         className="w-full h-full flex items-center justify-center p-0 text-center relative"
                       >
                         {/* 1. Background Layer */}
@@ -421,7 +454,10 @@ export default function VideoObituary({ data, loading, userPlan, isPublic = fals
                                   <div className="absolute inset-0 bg-black/40" />
                                 </div>
                               ) : (
-                                <div className={`absolute inset-0 bg-${bg.backgroundScreen} opacity-50 transition-colors duration-500`} />
+                                <div
+                                  className="absolute inset-0 opacity-50 transition-colors duration-500"
+                                  style={{ backgroundColor: BACKGROUND_COLOR_MAP[bg.backgroundScreen] || bg.backgroundScreen }}
+                                />
                               )}
                             </div>
                           );
@@ -436,6 +472,8 @@ export default function VideoObituary({ data, loading, userPlan, isPublic = fals
                             const shapeClass = f && f.frameShape !== 'none'
                               ? `frame-${f.frameShape} overflow-hidden`
                               : '';
+                            const hasMedia = activeSegment.mediaUrl && (activeSegment.type === 'photo' || activeSegment.type === 'video');
+                            const hasText = activeSegment.title || activeSegment.content;
 
                             return (
                               <div className={`relative w-full h-full flex items-center justify-center transition-all duration-500 ${shapeClass}`}>
@@ -450,12 +488,8 @@ export default function VideoObituary({ data, loading, userPlan, isPublic = fals
                                     src={activeSegment.mediaUrl}
                                     autoPlay
                                     className="max-w-full max-h-[80%] object-contain relative z-10 rounded-2xl shadow-2xl"
-                                    muted={false}
+                                    muted
                                     playsInline
-                                    onTimeUpdate={(e: any) => {
-                                      // Sync global playback with video if needed?
-                                      // For public view, we let it be auto.
-                                    }}
                                   />
                                 ) : (
                                   <div className={`text-center text-white max-w-2xl px-6 relative z-10`}>
@@ -463,6 +497,29 @@ export default function VideoObituary({ data, loading, userPlan, isPublic = fals
                                     <h3 className="text-3xl md:text-5xl font-bold mb-4 drop-shadow-lg">{activeSegment.title}</h3>
                                     <p className="text-xl md:text-2xl opacity-90 leading-relaxed font-light">{activeSegment.content}</p>
                                   </div>
+                                )}
+
+                                {/* Text overlay for segments that have media — shows title & content on top of the media */}
+                                {hasMedia && hasText && (
+                                  <motion.div
+                                    initial={{ opacity: 0, y: 20 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    transition={{ delay: 0.3, duration: 0.6 }}
+                                    className="absolute bottom-0 left-0 right-0 z-20 pointer-events-none"
+                                  >
+                                    <div className="bg-gradient-to-t from-black/80 via-black/50 to-transparent px-6 pb-6 pt-16 lg:px-10 lg:pb-8 lg:pt-20">
+                                      {activeSegment.title && (
+                                        <h3 className="text-xl md:text-3xl font-bold text-white mb-2 drop-shadow-lg">
+                                          {activeSegment.title}
+                                        </h3>
+                                      )}
+                                      {activeSegment.content && (
+                                        <p className="text-sm md:text-lg text-white/90 leading-relaxed font-light line-clamp-3 drop-shadow-md">
+                                          {activeSegment.content}
+                                        </p>
+                                      )}
+                                    </div>
+                                  </motion.div>
                                 )}
                               </div>
                             );
@@ -494,8 +551,8 @@ export default function VideoObituary({ data, loading, userPlan, isPublic = fals
                         <div className="w-24 h-24 bg-white/10 backdrop-blur-md rounded-full flex items-center justify-center mx-auto mb-8 animate-pulse">
                           <Film className="w-12 h-12" />
                         </div>
-                        <h2 className="text-4xl md:text-6xl font-bold mb-4">{data.content.title || 'In Loving Memory'}</h2>
-                        <p className="text-xl md:text-2xl opacity-80 mb-10">{data.content.subtitle || 'Press play to begin the memorial'}</p>
+                        <h2 className="text-4xl md:text-6xl font-bold mb-4">{data?.content?.title || 'In Loving Memory'}</h2>
+                        <p className="text-xl md:text-2xl opacity-80 mb-10">{data?.content?.subtitle || 'Press play to begin the memorial'}</p>
                         <button
                           onClick={handleStartSegments}
                           className="px-10 py-5 bg-white text-[#425586] rounded-full font-bold text-xl hover:scale-105 transition-transform shadow-2xl flex items-center gap-3 mx-auto"
@@ -523,17 +580,25 @@ export default function VideoObituary({ data, loading, userPlan, isPublic = fals
                         <div className="w-full bg-white/20 h-2 rounded-full overflow-hidden">
                           <div
                             className="h-full bg-white transition-all duration-100 ease-linear"
-                            style={{ width: `${(currentGlobalTime / totalDuration) * 100}%` }}
+                            style={{ width: `${totalDuration > 0 ? (currentGlobalTime / totalDuration) * 100 : 0}%` }}
                           />
                         </div>
                         <div className="flex justify-center gap-6 mt-2">
-                          <button onClick={() => currentSegmentIndex > 0 && playSegment(currentSegmentIndex - 1)} className="p-3 bg-white/10 rounded-full hover:bg-white/20">
+                          <button
+                            onClick={() => currentSegmentIndex > 0 && playSegment(currentSegmentIndex - 1)}
+                            disabled={currentSegmentIndex <= 0}
+                            className="p-3 bg-white/10 rounded-full hover:bg-white/20 disabled:opacity-40 disabled:cursor-not-allowed"
+                          >
                             <ChevronUp className="-rotate-90 w-6 h-6 text-white" />
                           </button>
                           <button onClick={handleStopSegments} className="px-8 py-3 bg-red-500 rounded-xl font-bold text-white flex items-center gap-2 hover:bg-red-600">
                             <Square className="w-4 h-4 fill-white" /> Stop
                           </button>
-                          <button onClick={() => currentSegmentIndex < segments.length - 1 ? playSegment(currentSegmentIndex + 1) : handleStopSegments()} className="p-3 bg-white/10 rounded-full hover:bg-white/20">
+                          <button
+                            onClick={() => currentSegmentIndex < segmentsList.length - 1 ? playSegment(currentSegmentIndex + 1) : handleStopSegments()}
+                            disabled={currentSegmentIndex >= segmentsList.length - 1}
+                            className="p-3 bg-white/10 rounded-full hover:bg-white/20 disabled:opacity-40 disabled:cursor-not-allowed"
+                          >
                             <ChevronDown className="-rotate-90 w-6 h-6 text-white" />
                           </button>
                         </div>
@@ -541,7 +606,7 @@ export default function VideoObituary({ data, loading, userPlan, isPublic = fals
                     )}
                   </AnimatePresence>
                 </div>
-              ) : (
+              ) : videoUrl ? (
                 /* Single Video Player */
                 <>
                   <video
@@ -662,7 +727,7 @@ export default function VideoObituary({ data, loading, userPlan, isPublic = fals
                               </div>
                             </div>
                             <div className="flex gap-2">
-                              <button onClick={handlePictureInPicture} className="p-2 hover:bg-white/10 rounded-lg"><MdPictureInPictureAlt className="w-6 h-6" /></button>
+                              <button onClick={handlePictureInPicture} className="p-2 hover:bg-white/10 rounded-lg"><PictureInPicture2 className="w-6 h-6" /></button>
                               <button onClick={handleFullscreen} className="p-2 hover:bg-white/10 rounded-lg"><Maximize className="w-6 h-6" /></button>
                             </div>
                           </div>
@@ -671,6 +736,15 @@ export default function VideoObituary({ data, loading, userPlan, isPublic = fals
                     )}
                   </AnimatePresence>
                 </>
+              ) : (
+                /* Empty Video State — no segments and no video URL */
+                <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-gray-800 to-gray-900">
+                  <div className="text-center text-white/70 p-12">
+                    <Film className="w-16 h-16 mx-auto mb-4 opacity-50" />
+                    <h3 className="text-xl font-semibold mb-2">No Video Available</h3>
+                    <p className="text-sm">This memorial does not have a video attached yet.</p>
+                  </div>
+                </div>
               )}
             </div>
           </motion.div>
@@ -737,8 +811,10 @@ export default function VideoObituary({ data, loading, userPlan, isPublic = fals
             </button> */}
             </motion.div>
 
-            <TributeSection obituaryId={data._id} currentUser={currentUser} showModal={showTributeModal}
-              setShowModal={setShowTributeModal} />
+            {data?._id && (
+              <TributeSection obituaryId={data._id} currentUser={currentUser} showModal={showTributeModal}
+                setShowModal={setShowTributeModal} />
+            )}
 
             {/* QR Code Section */}
             {/* {userPlan?.features?.qrCode && ( */}

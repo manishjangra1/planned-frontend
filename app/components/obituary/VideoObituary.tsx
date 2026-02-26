@@ -472,30 +472,32 @@ export default function VideoObituary({ data, loading, userPlan, isPublic = fals
                             const shapeClass = f && f.frameShape !== 'none'
                               ? `frame-${f.frameShape} overflow-hidden`
                               : '';
-                            const hasMedia = activeSegment.mediaUrl && (activeSegment.type === 'photo' || activeSegment.type === 'video');
-                            const hasText = activeSegment.title || activeSegment.content;
+                            const hasMedia = !!activeSegment.mediaUrl;
+                            const hasText = !!(activeSegment.title || activeSegment.content);
 
                             return (
                               <div className={`relative w-full h-full flex items-center justify-center transition-all duration-500 ${shapeClass}`}>
-                                {activeSegment.type === 'photo' && activeSegment.mediaUrl ? (
-                                  <img
-                                    src={activeSegment.mediaUrl}
-                                    alt={activeSegment.title}
-                                    className={`${f && f.frameShape !== 'none' ? 'w-full h-full object-cover' : 'max-w-full max-h-full object-contain'} relative z-10 transition-all duration-500 drop-shadow-2xl`}
-                                  />
-                                ) : activeSegment.type === 'video' && activeSegment.mediaUrl ? (
-                                  <video
-                                    src={activeSegment.mediaUrl}
-                                    autoPlay
-                                    className="max-w-full max-h-[80%] object-contain relative z-10 rounded-2xl shadow-2xl"
-                                    muted
-                                    playsInline
-                                  />
+                                {hasMedia ? (
+                                  activeSegment.type === 'video' ? (
+                                    <video
+                                      src={activeSegment.mediaUrl}
+                                      autoPlay
+                                      className="max-w-full max-h-[80%] object-contain relative z-10 rounded-2xl shadow-2xl"
+                                      muted
+                                      playsInline
+                                    />
+                                  ) : (
+                                    <img
+                                      src={activeSegment.mediaUrl}
+                                      alt={activeSegment.title}
+                                      className={`${f && f.frameShape !== 'none' ? 'w-full h-full object-cover' : 'max-w-full max-h-full object-contain'} relative z-10 transition-all duration-500 drop-shadow-2xl`}
+                                    />
+                                  )
                                 ) : (
                                   <div className={`text-center text-white max-w-2xl px-6 relative z-10`}>
                                     <div className="mb-6">{getSegmentIcon(activeSegment.type)}</div>
-                                    <h3 className="text-3xl md:text-5xl font-bold mb-4 drop-shadow-lg">{activeSegment.title}</h3>
-                                    <p className="text-xl md:text-2xl opacity-90 leading-relaxed font-light">{activeSegment.content}</p>
+                                    {activeSegment.title && <h3 className="text-3xl md:text-5xl font-bold mb-4 drop-shadow-lg">{activeSegment.title}</h3>}
+                                    {activeSegment.content && <p className="text-xl md:text-2xl opacity-90 leading-relaxed font-light">{activeSegment.content}</p>}
                                   </div>
                                 )}
 

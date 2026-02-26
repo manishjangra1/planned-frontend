@@ -62,7 +62,7 @@ const EditableField: React.FC<EditableFieldProps> = ({
             : (typeof widthFromStyle === 'string' && widthFromStyle.includes('px')
               ? parseInt(widthFromStyle) || rect.width
               : rect.width);
-          
+
           // Copy styles to measurement element
           measureEl.style.fontFamily = computedStyle.fontFamily;
           measureEl.style.fontSize = computedStyle.fontSize;
@@ -72,12 +72,12 @@ const EditableField: React.FC<EditableFieldProps> = ({
           measureEl.style.padding = computedStyle.padding;
           measureEl.style.border = computedStyle.border;
           measureEl.style.boxSizing = computedStyle.boxSizing;
-          const widthValue = typeof measuredWidth === 'number' 
-            ? `${measuredWidth}px` 
-            : (typeof widthFromStyle === 'string' 
-              ? widthFromStyle 
-              : typeof widthFromStyle === 'number' 
-                ? `${widthFromStyle}px` 
+          const widthValue = typeof measuredWidth === 'number'
+            ? `${measuredWidth}px`
+            : (typeof widthFromStyle === 'string'
+              ? widthFromStyle
+              : typeof widthFromStyle === 'number'
+                ? `${widthFromStyle}px`
                 : '100%');
           measureEl.style.width = widthValue;
           measureEl.style.whiteSpace = multiline ? 'pre-wrap' : 'pre-wrap';
@@ -89,17 +89,17 @@ const EditableField: React.FC<EditableFieldProps> = ({
           measureEl.style.position = 'absolute';
           measureEl.style.top = '-9999px';
           measureEl.style.left = '-9999px';
-          
+
           measureEl.textContent = value || placeholder || ' ';
           measureEl.offsetHeight;
-          
+
           const contentHeight = measureEl.scrollHeight;
           const paddingTop = parseFloat(computedStyle.paddingTop) || 0;
           const paddingBottom = parseFloat(computedStyle.paddingBottom) || 0;
           const borderTop = parseFloat(computedStyle.borderTopWidth) || 0;
           const borderBottom = parseFloat(computedStyle.borderBottomWidth) || 0;
           const totalHeight = contentHeight + paddingTop + paddingBottom + borderTop + borderBottom;
-          
+
           originalDimensionsRef.current.height = Math.max(totalHeight, 20);
         }
       }, 0);
@@ -129,7 +129,7 @@ const EditableField: React.FC<EditableFieldProps> = ({
       const timer = setTimeout(() => {
         if (containerRef.current && hiddenMeasureRef.current) {
           const widthFromStyle = style.width || '100%'; // Always use width from style prop
-          
+
           // Measure width from container
           const rect = containerRef.current.getBoundingClientRect();
           const measuredWidth = typeof widthFromStyle === 'string' && widthFromStyle.includes('%')
@@ -137,11 +137,11 @@ const EditableField: React.FC<EditableFieldProps> = ({
             : (typeof widthFromStyle === 'string' && widthFromStyle.includes('px')
               ? parseInt(widthFromStyle) || rect.width
               : rect.width);
-          
+
           // Measure actual content height using hidden element (like we do on blur)
           const measureEl = hiddenMeasureRef.current;
           const computedStyle = window.getComputedStyle(containerRef.current);
-          
+
           // Copy all relevant styles to measurement element
           measureEl.style.fontFamily = computedStyle.fontFamily;
           measureEl.style.fontSize = computedStyle.fontSize;
@@ -151,12 +151,12 @@ const EditableField: React.FC<EditableFieldProps> = ({
           measureEl.style.padding = computedStyle.padding;
           measureEl.style.border = computedStyle.border;
           measureEl.style.boxSizing = computedStyle.boxSizing;
-          const widthValue = typeof measuredWidth === 'number' 
-            ? `${measuredWidth}px` 
-            : (typeof widthFromStyle === 'string' 
-              ? widthFromStyle 
-              : typeof widthFromStyle === 'number' 
-                ? `${widthFromStyle}px` 
+          const widthValue = typeof measuredWidth === 'number'
+            ? `${measuredWidth}px`
+            : (typeof widthFromStyle === 'string'
+              ? widthFromStyle
+              : typeof widthFromStyle === 'number'
+                ? `${widthFromStyle}px`
                 : '100%');
           measureEl.style.width = widthValue;
           measureEl.style.whiteSpace = multiline ? 'pre-wrap' : 'pre-wrap';
@@ -168,25 +168,25 @@ const EditableField: React.FC<EditableFieldProps> = ({
           measureEl.style.position = 'absolute';
           measureEl.style.top = '-9999px';
           measureEl.style.left = '-9999px';
-          
+
           // Set content and measure
           measureEl.textContent = value || placeholder || ' ';
-          
+
           // Force a reflow to ensure measurement is accurate
           measureEl.offsetHeight;
-          
+
           // Get measured content height
           const contentHeight = measureEl.scrollHeight;
-          
+
           // Get padding and borders from computed style
           const paddingTop = parseFloat(computedStyle.paddingTop) || 0;
           const paddingBottom = parseFloat(computedStyle.paddingBottom) || 0;
           const borderTop = parseFloat(computedStyle.borderTopWidth) || 0;
           const borderBottom = parseFloat(computedStyle.borderBottomWidth) || 0;
-          
+
           // Calculate total height: content + padding + borders
           const totalHeight = contentHeight + paddingTop + paddingBottom + borderTop + borderBottom;
-          
+
           // Store initial dimensions with accurate content height
           originalDimensionsRef.current = {
             width: measuredWidth,
@@ -194,7 +194,7 @@ const EditableField: React.FC<EditableFieldProps> = ({
           };
         }
       }, 0);
-      
+
       return () => clearTimeout(timer);
     }
   }, [isFocused, style.width, value, placeholder, multiline]);
@@ -207,14 +207,14 @@ const EditableField: React.FC<EditableFieldProps> = ({
       const timer = setTimeout(() => {
         if (inputRef.current && originalDimensionsRef.current) {
           inputRef.current.focus();
-          
+
           // Canva behavior: Expand for comfortable editing, then measure content on blur
           // Calculate expanded size for editing (give more room for typing)
           const expandedWidth = Math.max(originalDimensionsRef.current.width, 200); // Minimum 200px for editing
-          const expandedHeight = multiline 
+          const expandedHeight = multiline
             ? Math.max(originalDimensionsRef.current.height, 100) // Minimum 100px for multiline
             : Math.max(originalDimensionsRef.current.height, 40); // Minimum 40px for single line
-          
+
           // Set expanded dimensions during editing (Canva behavior)
           // CRITICAL: Use width from style prop (universal width), ensure minimum for editing
           const widthFromStyle = style.width || '100%';
@@ -223,7 +223,7 @@ const EditableField: React.FC<EditableFieldProps> = ({
             : (typeof widthFromStyle === 'string' && widthFromStyle.includes('px')
               ? Math.max(parseInt(widthFromStyle) || 200, 200)
               : Math.max(originalDimensionsRef.current.width, 200));
-          
+
           inputRef.current.style.width = `${styleWidthValue}px`;
           inputRef.current.style.minWidth = `${styleWidthValue}px`;
           inputRef.current.style.maxWidth = 'none'; // Allow growth during editing
@@ -234,7 +234,7 @@ const EditableField: React.FC<EditableFieldProps> = ({
           const scrollHeight = inputRef.current.scrollHeight;
           inputRef.current.style.height = `${Math.max(scrollHeight, expandedHeight)}px`;
           inputRef.current.style.minHeight = `${expandedHeight}px`;
-          
+
           if (!multiline) {
             // For single-line, select all for immediate replacement
             const length = inputRef.current.value.length;
@@ -285,7 +285,7 @@ const EditableField: React.FC<EditableFieldProps> = ({
       const timer = setTimeout(() => {
         document.addEventListener('mousedown', handleClickOutside);
       }, 100);
-      
+
       return () => {
         clearTimeout(timer);
         document.removeEventListener('mousedown', handleClickOutside);
@@ -297,10 +297,10 @@ const EditableField: React.FC<EditableFieldProps> = ({
     if (readOnly) {
       return; // Don't allow editing in read-only mode
     }
-    
+
     e.preventDefault();
     e.stopPropagation();
-    
+
     // Store original dimensions before switching to textarea
     // CRITICAL: Width comes from style prop (universal width), only store height
     if (containerRef.current && !isFocused) {
@@ -315,15 +315,15 @@ const EditableField: React.FC<EditableFieldProps> = ({
         height: rect.height,
       };
     }
-    
+
     setIsFocused(true);
     onFocus?.();
-    
+
     // Place cursor for immediate typing
     setTimeout(() => {
       if (inputRef.current) {
         inputRef.current.focus();
-        
+
         // For single-line, select all so user can immediately type to replace
         if (!multiline && inputRef.current instanceof HTMLTextAreaElement) {
           inputRef.current.select();
@@ -342,20 +342,20 @@ const EditableField: React.FC<EditableFieldProps> = ({
     if (inputRef.current && originalDimensionsRef.current) {
       // Get scrollHeight (content height) - this is what the textarea expanded to fit
       const contentHeight = inputRef.current.scrollHeight;
-      
+
       // Get computed styles to check current padding
       const computedStyle = window.getComputedStyle(inputRef.current);
       const paddingTop = parseFloat(computedStyle.paddingTop) || 0;
       const paddingBottom = parseFloat(computedStyle.paddingBottom) || 0;
       const borderTop = parseFloat(computedStyle.borderTopWidth) || 0;
       const borderBottom = parseFloat(computedStyle.borderBottomWidth) || 0;
-      
+
       // Calculate total height: content + padding + borders
       // When not focused, padding will be 0 (from style.padding || '0'), so we need to preserve
       // the total height including the padding that will be removed
       // Add 2px buffer to account for any rounding differences or rendering variations
       const totalHeight = contentHeight + paddingTop + paddingBottom + borderTop + borderBottom + 2;
-      
+
       // Update dimensions with the total height to maintain exact layout
       // This ensures the content stays exactly as it was during editing - no shrinking, no scrollbars
       originalDimensionsRef.current.height = Math.max(totalHeight, 20); // Minimum height
@@ -363,11 +363,11 @@ const EditableField: React.FC<EditableFieldProps> = ({
       // Width should always come from the style prop, not from measurements
       // This ensures consistent width across all fields after refresh
     }
-    
+
     // Don't reset styles - preserve everything as is (Canva behavior)
     // The component will switch from textarea to span, and the span will use
     // the preserved dimensions from originalDimensionsRef.current.height
-    
+
     setIsFocused(false);
     onChange(localValue);
     onBlur?.();
@@ -448,7 +448,7 @@ const EditableField: React.FC<EditableFieldProps> = ({
   // CRITICAL: Width always comes from style prop (UNIVERSAL_FIELD_WIDTH), never from measurements
   const dimensionStyle: React.CSSProperties = {};
   const widthFromStyle = style.width || '100%'; // Always use width from style prop (universal width)
-  
+
   if (!isFocused && originalDimensionsRef.current) {
     // After blur, use the updated height (which reflects actual content size)
     // But ALWAYS use width from style prop, not measured width
@@ -473,13 +473,13 @@ const EditableField: React.FC<EditableFieldProps> = ({
       : (typeof widthFromStyle === 'string' && widthFromStyle.includes('px')
         ? parseInt(widthFromStyle) || 200
         : 200);
-    const expandedWidth = typeof styleWidthValue === 'number' 
+    const expandedWidth = typeof styleWidthValue === 'number'
       ? Math.max(styleWidthValue, 200)
       : widthFromStyle;
-    const expandedHeight = multiline 
+    const expandedHeight = multiline
       ? Math.max(originalDimensionsRef.current.height, 100)
       : Math.max(originalDimensionsRef.current.height, 40);
-    
+
     dimensionStyle.width = typeof expandedWidth === 'number' ? `${expandedWidth}px` : expandedWidth;
     dimensionStyle.minWidth = typeof expandedWidth === 'number' ? `${expandedWidth}px` : expandedWidth;
     dimensionStyle.minHeight = `${expandedHeight}px`;
@@ -501,12 +501,12 @@ const EditableField: React.FC<EditableFieldProps> = ({
     outline: isFocused ? '1px solid #6366f1' : 'none',
     outlineOffset: isFocused ? '1px' : '0',
     borderRadius: isFocused ? '4px' : (style.borderRadius || '0'),
-    backgroundColor: isFocused 
-      ? 'rgba(99, 102, 241, 0.04)' 
-      : (isHovered 
-        ? 'rgba(99, 102, 241, 0.015)' 
+    backgroundColor: isFocused
+      ? 'rgba(99, 102, 241, 0.04)'
+      : (isHovered
+        ? 'rgba(99, 102, 241, 0.015)'
         : (style.backgroundColor || 'transparent')),
-    transition: isFocused 
+    transition: isFocused
       ? 'height 0.15s cubic-bezier(0.4, 0, 0.2, 1), width 0.15s cubic-bezier(0.4, 0, 0.2, 1)' // Smooth expansion when entering edit mode
       : 'height 0.2s cubic-bezier(0.4, 0, 0.2, 1), width 0.2s cubic-bezier(0.4, 0, 0.2, 1)', // Smooth size change after blur (Canva behavior)
     padding: isFocused ? '2px 6px' : (style.padding || '0'),
@@ -605,9 +605,9 @@ const EditableField: React.FC<EditableFieldProps> = ({
         className={`${className} relative group`}
         title={readOnly ? undefined : "Click to edit"}
       >
-        <span style={{ 
-          display: 'block', 
-          width: '100%', 
+        <span style={{
+          display: 'block',
+          width: '100%',
           wordWrap: 'break-word',
           wordBreak: 'break-word',
           whiteSpace: 'pre-wrap',

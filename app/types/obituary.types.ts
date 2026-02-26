@@ -145,7 +145,7 @@ export interface VideoObituary {
   backgroundMusic?: string;
   totalDuration?: number;
   createdBy?: string;
-  theme?: 'classic' | 'modern' | 'warm' | 'celebration';
+  theme?: 'classic' | 'modern' | 'warm' | 'celebration' | 'serene' | 'twilight' | 'midnight' | 'rose' | 'ocean' | 'emerald' | 'royal' | 'ethereal';
   publicSlug?: string;
   type?: string;
   description?: string;

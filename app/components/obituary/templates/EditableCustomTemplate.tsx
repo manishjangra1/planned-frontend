@@ -524,7 +524,7 @@ const EditableImageElement = ({
 
   if (element.type === 'text') {
     const textContent = getElementContent(element, content, panelKey);
-    
+
     return (
       <div
         key={element.id}
@@ -554,7 +554,7 @@ const EditableImageElement = ({
           }}
           className={`w-full h-full overflow-hidden whitespace-pre-wrap break-words flex flex-col justify-center outline-none transition rounded ${props.activeField === fieldPath ? 'z-50' : ''}`}
         />
-        
+
         {/* Delete button on hover or focus */}
         {!props.readOnly && props.onDeleteElement && (
           <button
@@ -575,16 +575,16 @@ const EditableImageElement = ({
   }
 
   if (element.type === 'image') {
-  // Is this a static graphic from admin?
-  // Graphics are identified by having 'content' set to a path and no user-assigned data override
-  const isGraphic = !!element.content && (element.content.startsWith('/') || element.content.startsWith('http'));
-  const frameStyle = !isGraphic ? getFrameClipStyle(props.imageFrame || 'rectangle') : {};
+    // Is this a static graphic from admin?
+    // Graphics are identified by having 'content' set to a path and no user-assigned data override
+    const isGraphic = !!element.content && (element.content.startsWith('/') || element.content.startsWith('http'));
+    const frameStyle = !isGraphic ? getFrameClipStyle(props.imageFrame || 'rectangle') : {};
 
     const handleDrop = async (e: React.DragEvent) => {
       if (isGraphic) return;
       e.preventDefault();
       setIsDragging(false);
-      
+
       const file = e.dataTransfer.files[0];
       if (file && file.type.startsWith('image/')) {
         // Create a temporary URL for immediate preview and handle upload
@@ -598,7 +598,7 @@ const EditableImageElement = ({
         reader.readAsDataURL(file);
       }
     };
-    
+
     return (
       <div
         key={element.id}
@@ -607,7 +607,7 @@ const EditableImageElement = ({
         onClick={(e) => {
           e.stopPropagation(); // Prevent ensuring parent click
           props.onFieldFocus?.(fieldPath); // Select the field
-          
+
           if (isGraphic) return;
           // Fix: Ensure clicking an image always opens the gallery even if mapping is loose
           const effectivePath = imagePath || `customImages.${element.id}`;
@@ -616,10 +616,10 @@ const EditableImageElement = ({
           }
         }}
         onFocus={() => props.onFieldFocus?.(fieldPath)}
-        onDragOver={(e) => { 
+        onDragOver={(e) => {
           if (isGraphic) return;
-          e.preventDefault(); 
-          setIsDragging(true); 
+          e.preventDefault();
+          setIsDragging(true);
         }}
         onDragLeave={() => setIsDragging(false)}
         onDrop={handleDrop}
@@ -639,22 +639,22 @@ const EditableImageElement = ({
             }}
           >
             {imageUrl.startsWith('/') || imageUrl.startsWith('http') || imageUrl.startsWith('data:') ? (
-               <Image
-                 src={imageUrl}
-                 alt={element.label || 'Image'}
-                 fill
-                 className={`transition-transform ${isGraphic ? 'object-contain' : 'object-cover group-hover:scale-105'}`}
-                 style={{
-                   maskImage: elementStyles.maskImage,
-                   WebkitMaskImage: elementStyles.WebkitMaskImage,
-                   maskSize: elementStyles.maskSize,
-                   WebkitMaskSize: elementStyles.WebkitMaskSize,
-                   maskRepeat: elementStyles.maskRepeat,
-                   WebkitMaskRepeat: elementStyles.WebkitMaskRepeat,
-                   maskPosition: elementStyles.maskPosition,
-                   WebkitMaskPosition: elementStyles.WebkitMaskPosition,
-                 }}
-               />
+              <Image
+                src={imageUrl}
+                alt={element.label || 'Image'}
+                fill
+                className={`transition-transform ${isGraphic ? 'object-contain' : 'object-cover group-hover:scale-105'}`}
+                style={{
+                  maskImage: elementStyles.maskImage,
+                  WebkitMaskImage: elementStyles.WebkitMaskImage,
+                  maskSize: elementStyles.maskSize,
+                  WebkitMaskSize: elementStyles.WebkitMaskSize,
+                  maskRepeat: elementStyles.maskRepeat,
+                  WebkitMaskRepeat: elementStyles.WebkitMaskRepeat,
+                  maskPosition: elementStyles.maskPosition,
+                  WebkitMaskPosition: elementStyles.WebkitMaskPosition,
+                }}
+              />
             ) : null}
             {!props.readOnly && !isGraphic && (
               <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex flex-col items-center justify-center opacity-0 group-hover:opacity-100">

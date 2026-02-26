@@ -199,11 +199,10 @@ function AssistantChatPanel({
             className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}
           >
             <div
-              className={`max-w-[90%] rounded-2xl px-3.5 py-2.5 text-sm ${
-                m.role === "user"
+              className={`max-w-[90%] rounded-2xl px-3.5 py-2.5 text-sm ${m.role === "user"
                   ? "bg-gradient-to-br from-[var(--custom-primary)] to-[var(--custom-primary-light)] text-white shadow-[var(--shadow-soft)]"
                   : "bg-[var(--color-bg-mist)] border-2 border-[var(--custom-primary-light)]/25 text-[var(--color-text-primary)]"
-              }`}
+                }`}
             >
               <p className="whitespace-pre-wrap">{m.content}</p>
             </div>

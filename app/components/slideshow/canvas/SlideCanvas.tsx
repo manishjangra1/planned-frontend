@@ -61,7 +61,7 @@ function templateElementToSlideElement(
 function mergeElements(
   template: SlideTemplateConfig,
   savedElements?: SlideElement[],
-): SlideElement[] {
+): { merged: SlideElement[]; templateIds: Set<string> } {
   const savedMap = new Map<string, SlideElement>();
   if (savedElements) {
     for (const el of savedElements) {
@@ -95,7 +95,7 @@ function mergeElements(
     }
   }
 
-  return merged;
+  return { merged, templateIds };
 }
 
 const SlideCanvas: React.FC<SlideCanvasProps> = ({
@@ -125,19 +125,17 @@ const SlideCanvas: React.FC<SlideCanvasProps> = ({
   }, [templateId]);
 
   // ── Merge template + saved elements ──────────────────────────────────
-  const mergedElements: SlideElement[] = useMemo(() => {
-    if (!template) return elements ?? [];
-    const merged = mergeElements(template, elements);
+  const { mergedElements, lockedIds } = useMemo(() => {
+    if (!template) return { mergedElements: elements ?? [], lockedIds: new Set<string>() };
+    const { merged, templateIds } = mergeElements(template, elements);
 
-    let imageInjected = false;
     let textInjected = false;
 
-    return merged.map((el) => {
-      // Inject the slide's image URL into the first image element that has no
-      // content yet — this bridges the per-slide downloadUrl with the
-      // template's image placeholder(s).
-      if (!imageInjected && slideImageUrl && el.type === 'image' && !el.content) {
-        imageInjected = true;
+    const final = merged.map((el) => {
+      // Inject the slide's image URL into every image element that has no
+      // content yet — this fills all image slots in multi-image layouts
+      // (e.g. Photo Collage) with the slide's photo by default.
+      if (slideImageUrl && el.type === 'image' && !el.content) {
         return { ...el, content: slideImageUrl };
       }
       // Inject slideText into the first text element that has no custom content
@@ -148,6 +146,8 @@ const SlideCanvas: React.FC<SlideCanvasProps> = ({
       }
       return el;
     });
+
+    return { mergedElements: final, lockedIds: templateIds };
   }, [template, elements, slideImageUrl, slideText]);
 
   // ── Deselect on background click ─────────────────────────────────────
@@ -256,6 +256,7 @@ const SlideCanvas: React.FC<SlideCanvasProps> = ({
           onDelete={handleDelete}
           parentRef={containerRef as React.RefObject<HTMLDivElement>}
           isPlaying={isPlaying}
+          isTemplateLocked={lockedIds.has(el.id)}
         />
       ))}
 

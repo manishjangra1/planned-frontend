@@ -141,9 +141,8 @@ function TrifoldDiagram() {
           ].map((panel, i) => (
             <div
               key={panel.label}
-              className={`flex-1 bg-gradient-to-b ${panel.gradient} px-3 py-5 flex flex-col items-center justify-center text-center ${
-                i < 2 ? 'border-r border-dashed border-gray-600' : ''
-              }`}
+              className={`flex-1 bg-gradient-to-b ${panel.gradient} px-3 py-5 flex flex-col items-center justify-center text-center ${i < 2 ? 'border-r border-dashed border-gray-600' : ''
+                }`}
             >
               <span className="text-sm font-semibold text-white/90 leading-tight">
                 {panel.label}
@@ -191,9 +190,8 @@ function TrifoldDiagram() {
           ].map((panel, i) => (
             <div
               key={panel.label}
-              className={`flex-1 bg-gradient-to-b ${panel.gradient} px-3 py-5 flex flex-col items-center justify-center text-center ${
-                i < 2 ? 'border-r border-dashed border-gray-600' : ''
-              }`}
+              className={`flex-1 bg-gradient-to-b ${panel.gradient} px-3 py-5 flex flex-col items-center justify-center text-center ${i < 2 ? 'border-r border-dashed border-gray-600' : ''
+                }`}
             >
               <span className="text-sm font-semibold text-white/90 leading-tight">
                 {panel.label}
@@ -478,13 +476,12 @@ function TourTooltipContent({
         {Array.from({ length: totalSteps }).map((_, i) => (
           <div
             key={i}
-            className={`h-1.5 rounded-full transition-all duration-300 ${
-              i === currentStep
-                ? 'w-6 bg-amber-400'
-                : i < currentStep
+            className={`h-1.5 rounded-full transition-all duration-300 ${i === currentStep
+              ? 'w-6 bg-amber-400'
+              : i < currentStep
                 ? 'w-1.5 bg-amber-600'
                 : 'w-1.5 bg-gray-600'
-            }`}
+              }`}
           />
         ))}
       </div>
@@ -494,11 +491,10 @@ function TourTooltipContent({
         <button
           onClick={onPrev}
           disabled={currentStep === 0}
-          className={`flex items-center gap-1 px-3 py-1.5 rounded-lg text-sm transition-colors ${
-            currentStep === 0
-              ? 'text-gray-600 cursor-not-allowed'
-              : 'text-gray-300 hover:text-white hover:bg-gray-800'
-          }`}
+          className={`flex items-center gap-1 px-3 py-1.5 rounded-lg text-sm transition-colors ${currentStep === 0
+            ? 'text-gray-600 cursor-not-allowed'
+            : 'text-gray-300 hover:text-white hover:bg-gray-800'
+            }`}
         >
           <ChevronLeft className="w-4 h-4" />
           Back
@@ -647,53 +643,19 @@ export function GuidedTour({
           style={{ pointerEvents: 'auto' }}
         />
 
-        {/* Positioned tooltip when target element is found */}
-        {spotlightRect && (
+        {/* Centered tooltip (Unified behavior like Booklet) */}
+        {step && (
           <motion.div
             key={`tour-step-${currentStep}`}
-            className="w-80 max-w-[calc(100vw-2rem)] bg-gray-900 border border-gray-700 rounded-xl shadow-2xl p-5"
+            className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 max-w-[calc(100vw-2rem)] bg-gray-900 border border-gray-700 rounded-xl shadow-2xl p-5"
             style={{
-              ...computeTooltipStyle(spotlightRect, step.position),
               pointerEvents: 'auto',
               zIndex: 10001,
             }}
-            initial={{
-              opacity: 0,
-              y:
-                step.position === 'top'
-                  ? 10
-                  : step.position === 'bottom'
-                  ? -10
-                  : 0,
-              x:
-                step.position === 'left'
-                  ? 10
-                  : step.position === 'right'
-                  ? -10
-                  : 0,
-            }}
-            animate={{ opacity: 1, y: 0, x: 0 }}
-            exit={{ opacity: 0 }}
+            initial={{ opacity: 0, scale: 0.9, y: '-40%' }}
+            animate={{ opacity: 1, scale: 1, y: '-50%' }}
+            exit={{ opacity: 0, scale: 0.9 }}
             transition={{ duration: 0.25 }}
-          >
-            <TourTooltipContent
-              step={step}
-              currentStep={currentStep}
-              totalSteps={steps.length}
-              onNext={handleNext}
-              onPrev={handlePrev}
-              onSkip={onSkip}
-            />
-          </motion.div>
-        )}
-
-        {/* Centered fallback tooltip when the target element is not in the DOM */}
-        {!spotlightRect && (
-          <motion.div
-            className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 bg-gray-900 border border-gray-700 rounded-xl shadow-2xl p-5"
-            style={{ pointerEvents: 'auto', zIndex: 10001 }}
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
           >
             <TourTooltipContent
               step={step}

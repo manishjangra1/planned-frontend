@@ -508,7 +508,7 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
               width: '100%',
               height: '100%',
               outline: 'none',
-              overflow: 'auto',
+              overflow: 'hidden',
               wordWrap: 'break-word',
               userSelect: isEditing ? 'text' : 'none',
               padding: element.style?.padding || '8px',
@@ -666,8 +666,8 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
           </>
         )}
 
-        {/* Locked indicator */}
-        {element.locked && (
+        {/* Locked indicator - Hide on service pages for better aesthetics on user side */}
+        {element.locked && currentPage?.type !== 'service' && (
           <div className="absolute top-2 right-2 bg-gray-800 text-white p-1 rounded">
             <Lock className="w-3 h-3" />
           </div>
@@ -709,15 +709,19 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
           />
         )}
 
-        {/* Page info overlay */}
-        <div className="absolute top-4 right-4 bg-gradient-to-r from-blue-600 to-blue-700 text-white px-4 py-2 rounded-lg shadow-lg text-sm font-medium flex items-center gap-2">
-          <span>Page {currentPageIndex + 1} of {data.pages.length}</span>
-        </div>
+        {/* Page info overlay - Hide on service page */}
+        {currentPage?.type !== 'service' && (
+          <div className="absolute top-4 right-4 bg-gradient-to-r from-blue-600 to-blue-700 text-white px-4 py-2 rounded-lg shadow-lg text-sm font-medium flex items-center gap-2">
+            <span>Page {currentPageIndex + 1} of {data.pages.length}</span>
+          </div>
+        )}
 
-        {/* Page type indicator */}
-        <div className="absolute top-4 left-4 bg-gradient-to-r from-purple-600 to-purple-700 text-white px-4 py-2 rounded-lg shadow-lg text-sm font-medium capitalize">
-          {currentPage?.type} Page
-        </div>
+        {/* Page type indicator - Hide on service page */}
+        {currentPage?.type !== 'service' && (
+          <div className="absolute top-4 left-4 bg-gradient-to-r from-purple-600 to-purple-700 text-white px-4 py-2 rounded-lg shadow-lg text-sm font-medium capitalize">
+            {currentPage?.type} Page
+          </div>
+        )}
 
         {/* Left Navigation Arrow - Middle of sheet */}
         <button

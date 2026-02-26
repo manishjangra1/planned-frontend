@@ -764,6 +764,24 @@ const VideoTimelineEditor: React.FC<VideoTimelineEditorProps> = ({
                                                     </div>
                                                 )
                                             )}
+
+                                            {/* Text overlay for photo/video segments with media */}
+                                            {(activeSegment.type === 'photo' || activeSegment.type === 'video') && activeSegment.mediaUrl && (activeSegment.title || activeSegment.content) && (
+                                                <div className="absolute bottom-0 left-0 right-0 z-20 pointer-events-none">
+                                                    <div className="bg-gradient-to-t from-black/80 via-black/40 to-transparent px-6 pb-6 pt-16 lg:px-10 lg:pb-8 lg:pt-20 text-center">
+                                                        {activeSegment.title && (
+                                                            <h3 className="text-lg md:text-xl font-bold text-white mb-1 drop-shadow-lg">
+                                                                {activeSegment.title}
+                                                            </h3>
+                                                        )}
+                                                        {activeSegment.content && (
+                                                            <p className="text-xs md:text-sm text-white/90 leading-relaxed font-light line-clamp-2 drop-shadow-md">
+                                                                {activeSegment.content}
+                                                            </p>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                            )}
                                         </div>
                                     </div>
                                 </div>
@@ -789,7 +807,7 @@ const VideoTimelineEditor: React.FC<VideoTimelineEditorProps> = ({
                         })()}
 
                         {/* C. GRAPHICS CANVAS - Topmost Interactive Layer */}
-                        <div className="absolute inset-0 z-20 overflow-hidden pointer-events-none">
+                        <div className="absolute inset-0 z-30 overflow-hidden pointer-events-none">
                             {activeSegment?.edits?.graphics?.filter(g => currentLocalTime >= g.startTime && currentLocalTime <= g.endTime).map(g => {
                                 const isDragging = canvasDragPreview?.itemId === g.id;
                                 const displayScale = isDragging ? (canvasDragPreview?.scale ?? 1) : g.scale;

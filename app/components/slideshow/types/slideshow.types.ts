@@ -20,6 +20,12 @@ export interface SlideElement {
   textAlign?: 'left' | 'center' | 'right';
   frameShape?: string;
   graphicUrl?: string;
+  /** Per-element image pan / zoom / rotation (used inside layout image slots) */
+  imageSettings?: {
+    zoom: number;
+    rotation: number;
+    pan: { x: number; y: number };
+  };
 }
 
 export type SlideTemplateId =

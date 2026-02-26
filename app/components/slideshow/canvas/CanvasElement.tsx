@@ -13,6 +13,9 @@ interface CanvasElementProps {
   onDelete: (id: string) => void;
   parentRef: React.RefObject<HTMLDivElement>;
   isPlaying?: boolean;
+  /** When true the element position is locked (template slot) – only the image
+   *  inside can be panned / zoomed.  Drag, resize, and delete are disabled. */
+  isTemplateLocked?: boolean;
 }
 
 import { getFrameStyles } from '@/app/utils/slideshow.utils';
@@ -28,10 +31,14 @@ const CanvasElement: React.FC<CanvasElementProps> = ({
   onDelete,
   parentRef,
   isPlaying = false,
+  isTemplateLocked = false,
 }) => {
   const [isDragging, setIsDragging] = useState(false);
   const [isResizing, setIsResizing] = useState(false);
   const [isEditingText, setIsEditingText] = useState(false);
+
+  // ── Image-panning state (used when element is a template-locked image) ──
+  const [isImagePanning, setIsImagePanning] = useState(false);
 
   const dragStartRef = useRef({ x: 0, y: 0 });
   const elementStartRef = useRef({
@@ -42,6 +49,9 @@ const CanvasElement: React.FC<CanvasElementProps> = ({
   });
   const resizeHandleRef = useRef<ResizeHandle | null>(null);
 
+  // For image panning inside a locked image element
+  const imagePanStartRef = useRef({ x: 0, y: 0, panX: 0, panY: 0, zoom: 1 });
+
   // Stable refs to avoid tearing down / re-attaching window listeners every
   // frame during drag or resize (the effect now only re-runs when
   // isDragging / isResizing toggles, not on every position update).
@@ -50,7 +60,10 @@ const CanvasElement: React.FC<CanvasElementProps> = ({
   elementRef.current = element;
   onUpdateRef.current = onUpdate;
 
-  // ── Drag start ──────────────────────────────────────────────────────────
+  // ── Image settings helpers ──────────────────────────────────────────────
+  const imgSettings = element.imageSettings ?? { zoom: 1, rotation: 0, pan: { x: 0, y: 0 } };
+
+  // ── Drag start (element drag — disabled when template-locked) ───────────
   const handleMouseDown = useCallback(
     (e: React.MouseEvent) => {
       if (isPlaying || isEditingText) return;
@@ -58,6 +71,10 @@ const CanvasElement: React.FC<CanvasElementProps> = ({
       e.preventDefault();
 
       onSelect(element.id);
+
+      // If template-locked, don't start element drag
+      if (isTemplateLocked) return;
+
       setIsDragging(true);
       dragStartRef.current = { x: e.clientX, y: e.clientY };
       elementStartRef.current = {
@@ -67,13 +84,35 @@ const CanvasElement: React.FC<CanvasElementProps> = ({
         height: element.position.height,
       };
     },
-    [isPlaying, isEditingText, onSelect, element.id, element.position],
+    [isPlaying, isEditingText, onSelect, element.id, element.position, isTemplateLocked],
   );
 
-  // ── Resize start ────────────────────────────────────────────────────────
+  // ── Image pan start (only for template-locked image elements) ───────────
+  const handleImagePanStart = useCallback(
+    (e: React.MouseEvent) => {
+      if (isPlaying || !isTemplateLocked || element.type !== 'image') return;
+      e.stopPropagation();
+      e.preventDefault();
+
+      onSelect(element.id);
+      setIsImagePanning(true);
+
+      const settings = elementRef.current.imageSettings ?? { zoom: 1, rotation: 0, pan: { x: 0, y: 0 } };
+      imagePanStartRef.current = {
+        x: e.clientX,
+        y: e.clientY,
+        panX: settings.pan.x,
+        panY: settings.pan.y,
+        zoom: settings.zoom,
+      };
+    },
+    [isPlaying, isTemplateLocked, element.type, element.id, onSelect],
+  );
+
+  // ── Resize start (disabled when template-locked) ────────────────────────
   const handleResizeStart = useCallback(
     (e: React.MouseEvent, handle: ResizeHandle) => {
-      if (isPlaying) return;
+      if (isPlaying || isTemplateLocked) return;
       e.stopPropagation();
       e.preventDefault();
 
@@ -88,14 +127,33 @@ const CanvasElement: React.FC<CanvasElementProps> = ({
         height: element.position.height,
       };
     },
-    [isPlaying, onSelect, element.id, element.position],
+    [isPlaying, isTemplateLocked, onSelect, element.id, element.position],
   );
 
-  // ── Mouse move / mouse up via window (same pattern as DraggableGraphic) ─
-  // Uses refs for element/onUpdate so the effect only re-runs when
-  // isDragging or isResizing toggles — NOT on every position update.
+  // ── Mouse move / mouse up via window ────────────────────────────────────
   useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
+      // ── Image panning inside a locked element ─────────────────────────
+      if (isImagePanning) {
+        const ref = imagePanStartRef.current;
+        const dx = (e.clientX - ref.x) / ref.zoom;
+        const dy = (e.clientY - ref.y) / ref.zoom;
+
+        const el = elementRef.current;
+        const curSettings = el.imageSettings ?? { zoom: 1, rotation: 0, pan: { x: 0, y: 0 } };
+        onUpdateRef.current({
+          ...el,
+          imageSettings: {
+            ...curSettings,
+            pan: {
+              x: ref.panX + dx,
+              y: ref.panY + dy,
+            },
+          },
+        });
+        return;
+      }
+
       if (!parentRef.current) return;
       const parentRect = parentRef.current.getBoundingClientRect();
 
@@ -184,10 +242,11 @@ const CanvasElement: React.FC<CanvasElementProps> = ({
     const handleMouseUp = () => {
       setIsDragging(false);
       setIsResizing(false);
+      setIsImagePanning(false);
       resizeHandleRef.current = null;
     };
 
-    if (isDragging || isResizing) {
+    if (isDragging || isResizing || isImagePanning) {
       window.addEventListener('mousemove', handleMouseMove);
       window.addEventListener('mouseup', handleMouseUp);
     }
@@ -196,7 +255,29 @@ const CanvasElement: React.FC<CanvasElementProps> = ({
       window.removeEventListener('mousemove', handleMouseMove);
       window.removeEventListener('mouseup', handleMouseUp);
     };
-  }, [isDragging, isResizing, parentRef]);
+  }, [isDragging, isResizing, isImagePanning, parentRef]);
+
+  // ── Mouse wheel zoom for locked image elements ─────────────────────────
+  const handleWheel = useCallback(
+    (e: React.WheelEvent) => {
+      if (!isTemplateLocked || element.type !== 'image' || isPlaying) return;
+      e.stopPropagation();
+      e.preventDefault();
+
+      const curSettings = element.imageSettings ?? { zoom: 1, rotation: 0, pan: { x: 0, y: 0 } };
+      const delta = e.deltaY > 0 ? -0.1 : 0.1;
+      const newZoom = Math.max(0.5, Math.min(3, curSettings.zoom + delta));
+
+      onUpdate({
+        ...element,
+        imageSettings: {
+          ...curSettings,
+          zoom: newZoom,
+        },
+      });
+    },
+    [isTemplateLocked, element, isPlaying, onUpdate],
+  );
 
   // ── Text editing handlers ───────────────────────────────────────────────
   const handleStartTextEdit = useCallback(() => {
@@ -218,13 +299,14 @@ const CanvasElement: React.FC<CanvasElementProps> = ({
     setIsEditingText(false);
   }, []);
 
-  // ── Delete handler ──────────────────────────────────────────────────────
+  // ── Delete handler (disabled for template-locked) ──────────────────────
   const handleDelete = useCallback(
     (e: React.MouseEvent) => {
       e.stopPropagation();
+      if (isTemplateLocked) return;
       onDelete(element.id);
     },
-    [onDelete, element.id],
+    [onDelete, element.id, isTemplateLocked],
   );
 
   // ── Content rendering ──────────────────────────────────────────────────
@@ -238,6 +320,43 @@ const CanvasElement: React.FC<CanvasElementProps> = ({
             </div>
           );
         }
+
+        // If template-locked, use the pan/zoom approach (image panning within frame)
+        if (isTemplateLocked) {
+          return (
+            <div
+              className="w-full h-full overflow-hidden relative flex items-center justify-center"
+              style={{
+                ...getFrameStyles(element.frameShape),
+              }}
+              onMouseDown={handleImagePanStart}
+              onWheel={handleWheel}
+            >
+              <img
+                src={element.content}
+                alt=""
+                draggable={false}
+                className={`pointer-events-none transition-transform ${isImagePanning ? 'duration-0' : 'duration-300'}`}
+                style={{
+                  position: 'absolute',
+                  top: '50%',
+                  left: '50%',
+                  minWidth: '100%',
+                  minHeight: '100%',
+                  maxWidth: 'none',
+                  maxHeight: 'none',
+                  width: 'auto',
+                  height: 'auto',
+                  transform: `translate(calc(-50% + ${imgSettings.pan.x}px), calc(-50% + ${imgSettings.pan.y}px)) scale(${imgSettings.zoom}) rotate(${imgSettings.rotation}deg)`,
+                  objectFit: 'contain',
+                  cursor: isImagePanning ? 'grabbing' : 'grab',
+                }}
+              />
+            </div>
+          );
+        }
+
+        // Non-template mode: simple cover image
         return (
           <img
             src={element.content}
@@ -302,6 +421,9 @@ const CanvasElement: React.FC<CanvasElementProps> = ({
   // ── Cursor ──────────────────────────────────────────────────────────────
   const getCursor = () => {
     if (isPlaying) return 'default';
+    if (isImagePanning) return 'grabbing';
+    if (isTemplateLocked && element.type === 'image') return 'grab';
+    if (isTemplateLocked) return 'default';
     if (isDragging) return 'grabbing';
     if (isEditingText) return 'text';
     return 'grab';
@@ -317,7 +439,7 @@ const CanvasElement: React.FC<CanvasElementProps> = ({
         height: `${element.position.height}%`,
         zIndex: resolvedZIndex,
         cursor: getCursor(),
-        willChange: isDragging || isResizing ? 'transform' : 'auto',
+        willChange: isDragging || isResizing || isImagePanning ? 'transform' : 'auto',
         transform: 'translate3d(0, 0, 0)',
         border: isSelected && !isPlaying
           ? '2px solid #425586'
@@ -337,61 +459,64 @@ const CanvasElement: React.FC<CanvasElementProps> = ({
       {/* Selection controls (only visible when selected and not playing) */}
       {isSelected && !isPlaying && (
         <>
-          {/* Delete button */}
-          <button
-            className="absolute flex items-center justify-center w-6 h-6 bg-red-500 text-white rounded-full shadow-md hover:bg-red-600 z-50 pointer-events-auto cursor-pointer"
-            style={{ top: -8, right: -8 }}
-            onClick={handleDelete}
-          >
-            <X size={14} />
-          </button>
+          {/* Delete button – hidden for template-locked elements */}
+          {!isTemplateLocked && (
+            <button
+              className="absolute flex items-center justify-center w-6 h-6 bg-red-500 text-white rounded-full shadow-md hover:bg-red-600 z-50 pointer-events-auto cursor-pointer"
+              style={{ top: -8, right: -8 }}
+              onClick={handleDelete}
+            >
+              <X size={14} />
+            </button>
+          )}
 
-          {/* Resize handles */}
-          {RESIZE_HANDLES.map((handle) => {
-            const positionStyles: React.CSSProperties = {};
-            const cursorMap: Record<ResizeHandle, string> = {
-              nw: 'nw-resize',
-              ne: 'ne-resize',
-              sw: 'sw-resize',
-              se: 'se-resize',
-            };
+          {/* Resize handles – hidden for template-locked elements */}
+          {!isTemplateLocked &&
+            RESIZE_HANDLES.map((handle) => {
+              const positionStyles: React.CSSProperties = {};
+              const cursorMap: Record<ResizeHandle, string> = {
+                nw: 'nw-resize',
+                ne: 'ne-resize',
+                sw: 'sw-resize',
+                se: 'se-resize',
+              };
 
-            switch (handle) {
-              case 'nw':
-                positionStyles.top = -5;
-                positionStyles.left = -5;
-                break;
-              case 'ne':
-                positionStyles.top = -5;
-                positionStyles.right = -5;
-                break;
-              case 'sw':
-                positionStyles.bottom = -5;
-                positionStyles.left = -5;
-                break;
-              case 'se':
-                positionStyles.bottom = -5;
-                positionStyles.right = -5;
-                break;
-            }
+              switch (handle) {
+                case 'nw':
+                  positionStyles.top = -5;
+                  positionStyles.left = -5;
+                  break;
+                case 'ne':
+                  positionStyles.top = -5;
+                  positionStyles.right = -5;
+                  break;
+                case 'sw':
+                  positionStyles.bottom = -5;
+                  positionStyles.left = -5;
+                  break;
+                case 'se':
+                  positionStyles.bottom = -5;
+                  positionStyles.right = -5;
+                  break;
+              }
 
-            return (
-              <div
-                key={handle}
-                className="absolute z-40 pointer-events-auto"
-                style={{
-                  ...positionStyles,
-                  width: 10,
-                  height: 10,
-                  backgroundColor: '#ffffff',
-                  border: '2px solid #425586',
-                  borderRadius: '50%',
-                  cursor: cursorMap[handle],
-                }}
-                onMouseDown={(e) => handleResizeStart(e, handle)}
-              />
-            );
-          })}
+              return (
+                <div
+                  key={handle}
+                  className="absolute z-40 pointer-events-auto"
+                  style={{
+                    ...positionStyles,
+                    width: 10,
+                    height: 10,
+                    backgroundColor: '#ffffff',
+                    border: '2px solid #425586',
+                    borderRadius: '50%',
+                    cursor: cursorMap[handle],
+                  }}
+                  onMouseDown={(e) => handleResizeStart(e, handle)}
+                />
+              );
+            })}
         </>
       )}
     </div>

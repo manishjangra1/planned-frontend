@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useRef, useEffect, useCallback } from 'react';
-import { Layout, X, Check } from 'lucide-react';
+import { Layout, X, Check, Trash2 } from 'lucide-react';
 import { SLIDE_TEMPLATES } from './slideTemplates';
 import TemplatePreviewThumbnail from './TemplatePreviewThumbnail';
 import { SlideTemplateId } from '../types/slideshow.types';
@@ -9,6 +9,7 @@ import { SlideTemplateId } from '../types/slideshow.types';
 interface SlideTemplatePickerProps {
   currentTemplateId?: SlideTemplateId;
   onSelectTemplate: (id: SlideTemplateId) => void;
+  onRemoveTemplate?: () => void;
   onApplyToAll?: (id: SlideTemplateId) => void;
   onClose: () => void;
 }
@@ -16,6 +17,7 @@ interface SlideTemplatePickerProps {
 const SlideTemplatePicker: React.FC<SlideTemplatePickerProps> = ({
   currentTemplateId,
   onSelectTemplate,
+  onRemoveTemplate,
   onApplyToAll,
   onClose,
 }) => {
@@ -119,11 +121,17 @@ const SlideTemplatePicker: React.FC<SlideTemplatePickerProps> = ({
             return (
               <button
                 key={template.id}
-                onClick={() => onSelectTemplate(template.id)}
+                onClick={() => {
+                  if (selected && onRemoveTemplate) {
+                    onRemoveTemplate();
+                  } else {
+                    onSelectTemplate(template.id);
+                  }
+                }}
                 aria-pressed={selected}
                 className={`relative flex flex-col gap-1.5 p-2 rounded-xl cursor-pointer text-left transition-all duration-150 ${selected
-                    ? 'border-[1.5px] border-[#425586] bg-[rgba(66,85,134,0.06)]'
-                    : 'border-[1.5px] border-transparent bg-transparent hover:bg-[rgba(66,85,134,0.06)] hover:border-[rgba(66,85,134,0.2)]'
+                  ? 'border-[1.5px] border-[#425586] bg-[rgba(66,85,134,0.06)]'
+                  : 'border-[1.5px] border-transparent bg-transparent hover:bg-[rgba(66,85,134,0.06)] hover:border-[rgba(66,85,134,0.2)]'
                   }`}
               >
                 {/* Selected badge */}
@@ -187,21 +195,41 @@ const SlideTemplatePicker: React.FC<SlideTemplatePickerProps> = ({
         </div>
       </div>
 
-      {/* ── Apply to All ───────────────────────────────────────────────── */}
-      {onApplyToAll && currentTemplateId && (
+      {/* ── Footer Actions ────────────────────────────────────────────── */}
+      {currentTemplateId && (
         <div
           style={{
             padding: '10px 14px 14px',
             borderTop: '1px solid rgba(66, 85, 134, 0.08)',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 8,
           }}
         >
-          <button
-            onClick={() => onApplyToAll(currentTemplateId)}
-            className="w-full py-2.5 rounded-[10px] border-[1.5px] border-[rgba(66,85,134,0.25)] bg-[rgba(66,85,134,0.06)] text-[#425586] text-[13px] font-semibold cursor-pointer transition-all duration-150 hover:bg-[rgba(66,85,134,0.12)] hover:border-[rgba(66,85,134,0.4)]"
-            style={{ fontFamily: "'Playfair Display', serif" }}
-          >
-            Apply to all slides
-          </button>
+          {/* Remove Layout */}
+          {onRemoveTemplate && (
+            <button
+              onClick={() => {
+                onRemoveTemplate();
+              }}
+              className="w-full py-2.5 rounded-[10px] border-[1.5px] border-[rgba(220,38,38,0.25)] bg-[rgba(220,38,38,0.04)] text-[#dc2626] text-[13px] font-semibold cursor-pointer transition-all duration-150 hover:bg-[rgba(220,38,38,0.1)] hover:border-[rgba(220,38,38,0.4)] flex items-center justify-center gap-2"
+              style={{ fontFamily: "'Playfair Display', serif" }}
+            >
+              <Trash2 size={14} />
+              Remove Layout
+            </button>
+          )}
+
+          {/* Apply to All */}
+          {onApplyToAll && (
+            <button
+              onClick={() => onApplyToAll(currentTemplateId)}
+              className="w-full py-2.5 rounded-[10px] border-[1.5px] border-[rgba(66,85,134,0.25)] bg-[rgba(66,85,134,0.06)] text-[#425586] text-[13px] font-semibold cursor-pointer transition-all duration-150 hover:bg-[rgba(66,85,134,0.12)] hover:border-[rgba(66,85,134,0.4)]"
+              style={{ fontFamily: "'Playfair Display', serif" }}
+            >
+              Apply to all slides
+            </button>
+          )}
         </div>
       )}
     </div>

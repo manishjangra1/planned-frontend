@@ -243,6 +243,23 @@ const SlideshowPage: React.FC = () => {
     [currentSlide, currentSlides.length],
   );
 
+  const handleRemoveTemplate = useCallback(() => {
+    if (currentSlides.length === 0) return;
+    setCurrentSlides((prev) => {
+      const newSlides = [...prev];
+      if (newSlides[currentSlide]) {
+        newSlides[currentSlide] = {
+          ...newSlides[currentSlide],
+          templateId: undefined,
+          elements: []
+        };
+      }
+      return newSlides;
+    });
+    toast.success('Layout removed');
+    setShowTemplatePicker(false);
+  }, [currentSlide, currentSlides.length]);
+
   const handleBackgroundColorChange = useCallback(
     (backgroundColor: string) => {
       if (currentSlides.length === 0) return;
@@ -890,6 +907,7 @@ const SlideshowPage: React.FC = () => {
                     <SlideTemplatePicker
                       currentTemplateId={currentSlides[currentSlide]?.templateId}
                       onSelectTemplate={handleTemplateChange}
+                      onRemoveTemplate={handleRemoveTemplate}
                       onApplyToAll={handleApplyTemplateToAll}
                       onClose={() => setShowTemplatePicker(false)}
                     />

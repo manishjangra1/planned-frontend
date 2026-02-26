@@ -1723,7 +1723,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
         }}
       >
         <div className="trifold-grid" style={{ display: 'grid', gridTemplateColumns: `${PANEL_WIDTH}px ${PANEL_WIDTH}px ${PANEL_WIDTH}px`, height: '100%', width: '100%' }}>
-          <div className="trifold-panel" style={{ padding: '0.4in 0.35in', backgroundColor: adaptiveColors.cardBg, borderRight: `1px solid ${adaptiveColors.border}`, height: '100%', overflow: 'hidden' }}>
+          <div className="trifold-panel" style={{backgroundColor: adaptiveColors.cardBg, borderRight: `1px solid ${adaptiveColors.border}`, height: '100%', overflow: 'hidden' }}>
             {(() => {
               // Define field configurations for page2.section1
               // Handle images specially to maintain grid layout while allowing individual drag

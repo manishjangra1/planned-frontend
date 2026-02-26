@@ -15,7 +15,7 @@ import {
     Play, Pause, RotateCcw, Download, Music, Image as ImageIcon,
     Plus, Trash2, Edit3, Save, X, ChevronUp, ChevronDown,
     Clock, Calendar, Heart, Star, Film, Volume2, Eye, Sparkles,
-    FileText, Share2, QrCode, Link, Maximize2, Minimize2, Check
+    FileText, Share2, QrCode, Link, Maximize2, Minimize2, Check, Search
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -99,9 +99,9 @@ interface VideoObituary {
 // ─── Step Definitions ───────────────────────────────────────────────
 const STEPS = [
     { id: 'details', label: 'Details', icon: FileText },
-    { id: 'story',   label: 'Story',   icon: Film },
-    { id: 'style',   label: 'Style',   icon: Sparkles },
-    { id: 'music',   label: 'Music',   icon: Music },
+    { id: 'story', label: 'Story', icon: Film },
+    { id: 'style', label: 'Style', icon: Sparkles },
+    { id: 'music', label: 'Music', icon: Music },
     { id: 'preview', label: 'Preview', icon: Eye },
 ] as const;
 
@@ -134,9 +134,8 @@ const StoryProgressBar = ({ currentStep, goToStep, isMobile }: { currentStep: nu
                             {isCompleted ? <Check className="w-3 h-3" /> : <Icon className="w-3 h-3" />}
                         </div>
                         {!isMobile && (
-                            <span className={`text-[10px] font-medium transition-colors ${
-                                isCompleted ? 'text-indigo-600' : isActive ? 'text-indigo-600' : 'text-stone-400'
-                            }`}>
+                            <span className={`text-[10px] font-medium transition-colors ${isCompleted ? 'text-indigo-600' : isActive ? 'text-indigo-600' : 'text-stone-400'
+                                }`}>
                                 {step.label}
                             </span>
                         )}
@@ -155,11 +154,10 @@ const StoryNavButtons = ({ currentStep, goNext, goPrev, onSave, isSaving, isMobi
         <button
             onClick={goPrev}
             disabled={currentStep === 0}
-            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
-                currentStep === 0
-                    ? 'text-stone-300 cursor-not-allowed'
-                    : 'text-stone-500 hover:bg-stone-100 border border-stone-200'
-            }`}
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${currentStep === 0
+                ? 'text-stone-300 cursor-not-allowed'
+                : 'text-stone-500 hover:bg-stone-100 border border-stone-200'
+                }`}
         >
             Back
         </button>
@@ -281,7 +279,7 @@ const VideoPreview = ({ videoObituary, getThemeColors, getSegmentIcon, showLogo,
             {isValidAudioUrl && (
                 <audio ref={audioRef} src={videoObituary.backgroundMusic} loop preload="none"
                     onError={(e) => { console.warn('Audio loading error:', e); }}
-                    onLoadedData={() => {}} />
+                    onLoadedData={() => { }} />
             )}
 
             <div className={`aspect-video bg-gradient-to-r ${getThemeColors()} rounded-lg overflow-hidden relative z-0`}>
@@ -338,8 +336,10 @@ const VideoPreview = ({ videoObituary, getThemeColors, getSegmentIcon, showLogo,
                         <div className="absolute inset-0 z-30 overflow-hidden pointer-events-none">
                             {currentSegment.edits?.graphics?.filter((g: any) => currentLocalTime >= g.startTime && currentLocalTime <= g.endTime).map((g: any) => (
                                 <div key={g.id} className="absolute"
-                                    style={{ left: `${g.x}%`, top: `${g.y}%`, width: `${g.width}px`, height: `${g.height}px`,
-                                        transform: `translate(-50%, -50%) rotate(${g.rotation}deg) scale(${g.scale})`, transformOrigin: 'center' }}>
+                                    style={{
+                                        left: `${g.x}%`, top: `${g.y}%`, width: `${g.width}px`, height: `${g.height}px`,
+                                        transform: `translate(-50%, -50%) rotate(${g.rotation}deg) scale(${g.scale})`, transformOrigin: 'center'
+                                    }}>
                                     {g.url && <img src={g.url} className="w-full h-full object-contain" alt="graphic" />}
                                 </div>
                             ))}
@@ -470,8 +470,8 @@ const VideoObituaryPage = () => {
     }, [videoObituary]);
 
     useObituaryKeyboardShortcuts({
-        onUndo: () => {},
-        onRedo: () => {},
+        onUndo: () => { },
+        onRedo: () => { },
         onSave: () => { saveVideoObituary(); },
         onPreview: () => setCurrentStep(currentStep === 4 ? 0 : 4),
     });
@@ -588,9 +588,11 @@ const VideoObituaryPage = () => {
     };
 
     const addSegment = (type: VideoSegment['type']) => {
-        setVideoObituary(prev => ({ ...prev, segments: [...prev.segments, {
-            id: Date.now().toString(), type, title: `New ${type} segment`, content: '', duration: 5, transition: 'fade'
-        }] }));
+        setVideoObituary(prev => ({
+            ...prev, segments: [...prev.segments, {
+                id: Date.now().toString(), type, title: `New ${type} segment`, content: '', duration: 5, transition: 'fade'
+            }]
+        }));
     };
 
     const removeSegment = (id: string) => {
@@ -740,7 +742,7 @@ const VideoObituaryPage = () => {
         ${processedSegments.map((segment) => `
         <div class="segment" data-duration="${Number(segment.duration) || 5}">
             ${segment.type === 'photo' && isSafeMediaUrl(segment.mediaUrl) ? `<img src="${escapeHtml(segment.mediaUrl!)}" alt="${escapeHtml(segment.title)}">` :
-                segment.type === 'video' && isSafeMediaUrl(segment.mediaUrl) ? `<video controls autoplay playsinline muted><source src="${escapeHtml(segment.mediaUrl!)}" type="${segment.mediaUrl!.startsWith('data:video/webm') ? 'video/webm' : 'video/mp4'}"></video>` : ''}
+                    segment.type === 'video' && isSafeMediaUrl(segment.mediaUrl) ? `<video controls autoplay playsinline muted><source src="${escapeHtml(segment.mediaUrl!)}" type="${segment.mediaUrl!.startsWith('data:video/webm') ? 'video/webm' : 'video/mp4'}"></video>` : ''}
             <h2>${escapeHtml(segment.title)}</h2>
             <p>${escapeHtml(segment.content)}</p>
         </div>`).join('')}
@@ -794,22 +796,22 @@ const VideoObituaryPage = () => {
 
     const getSegmentIcon = (type: VideoSegment['type']) => {
         switch (type) {
-            case 'intro': return <Sparkles className="w-3.5 h-3.5" />;
-            case 'photo': return <ImageIcon className="w-3.5 h-3.5" />;
-            case 'video': return <Video className="w-3.5 h-3.5" />;
-            case 'message': return <Heart className="w-3.5 h-3.5" />;
-            case 'outro': return <Star className="w-3.5 h-3.5" />;
-            default: return <Film className="w-3.5 h-3.5" />;
+            case 'intro': return <Sparkles className="w-5 h-5" />;
+            case 'photo': return <ImageIcon className="w-5 h-5" />;
+            case 'video': return <Video className="w-5 h-5" />;
+            case 'message': return <Heart className="w-5 h-5" />;
+            case 'outro': return <Star className="w-5 h-5" />;
+            default: return <Film className="w-5 h-5" />;
         }
     };
 
     const getThemeColors = () => {
         switch (videoObituary.theme) {
-            case 'classic': return 'from-gray-700 to-gray-900';
-            case 'modern': return 'from-blue-600 to-purple-700';
-            case 'warm': return 'from-orange-500 to-red-600';
-            case 'celebration': return 'from-green-500 to-teal-600';
-            default: return 'from-gray-700 to-gray-900';
+            case 'classic': return 'from-stone-700 via-stone-800 to-stone-950';
+            case 'modern': return 'from-indigo-600 via-violet-700 to-purple-800';
+            case 'warm': return 'from-orange-500 via-rose-500 to-red-600';
+            case 'celebration': return 'from-emerald-500 via-teal-600 to-cyan-700';
+            default: return 'from-stone-700 via-stone-800 to-stone-950';
         }
     };
 
@@ -832,55 +834,69 @@ const VideoObituaryPage = () => {
     // ─── Step Renderers ─────────────────────────────────────────────
 
     const renderStepDetails = () => (
-        <div className="space-y-3">
-            <div className="flex items-baseline justify-between">
-                <h2 className="text-sm font-semibold text-stone-800" style={{ fontFamily: 'var(--font-playfair-display)' }}>Begin Your Memorial</h2>
-                <span className="text-[10px] text-stone-400">Step 1 of 5</span>
+        <div className="space-y-8 max-w-6xl mx-auto py-4">
+            <div className="flex items-baseline justify-between border-b border-stone-100 pb-4">
+                <div className="space-y-1">
+                    <h2 className="text-2xl font-bold text-stone-800" style={{ fontFamily: 'var(--font-playfair-display)' }}>Begin Your Memorial</h2>
+                    <p className="text-sm text-stone-500">Set the foundation for your video tribute</p>
+                </div>
+                <span className="text-xs font-medium text-stone-400 bg-stone-100 px-2 py-1 rounded-full">Step 1 of 5</span>
             </div>
 
             {/* Title & Subtitle — side by side on desktop */}
-            <div className={`grid ${isMobile ? 'grid-cols-1 gap-2' : 'grid-cols-2 gap-3'}`}>
-                <div>
-                    <label className="text-[10px] font-semibold text-stone-500 uppercase tracking-wide mb-1 block">Title</label>
+            <div className={`grid ${isMobile ? 'grid-cols-1 gap-6' : 'grid-cols-2 gap-8'}`}>
+                <div className="space-y-2">
+                    <label className="text-xs font-bold text-stone-500 uppercase tracking-widest mb-1 block">Memorial Title</label>
                     <input type="text" value={videoObituary.title}
                         onChange={(e) => setVideoObituary(prev => ({ ...prev, title: e.target.value }))}
-                        className="w-full px-2.5 py-1.5 text-sm border border-stone-200 rounded-lg focus:border-indigo-400 focus:ring-1 focus:ring-indigo-200 outline-none transition-all"
+                        className="w-full px-4 py-3 text-lg border border-stone-200 rounded-xl focus:border-indigo-400 focus:ring-4 focus:ring-indigo-200/20 outline-none transition-all shadow-sm"
                         placeholder="In Loving Memory" />
+                    <p className="text-[10px] text-stone-400">This will be the main title on the opening screen</p>
                 </div>
-                <div>
-                    <label className="text-[10px] font-semibold text-stone-500 uppercase tracking-wide mb-1 block">Subtitle</label>
+                <div className="space-y-2">
+                    <label className="text-xs font-bold text-stone-500 uppercase tracking-widest mb-1 block">Subtitle / Tagline</label>
                     <input type="text" value={videoObituary.subtitle}
                         onChange={(e) => setVideoObituary(prev => ({ ...prev, subtitle: e.target.value }))}
-                        className="w-full px-2.5 py-1.5 text-sm border border-stone-200 rounded-lg focus:border-indigo-400 focus:ring-1 focus:ring-indigo-200 outline-none transition-all text-stone-600"
+                        className="w-full px-4 py-3 text-lg border border-stone-200 rounded-xl focus:border-indigo-400 focus:ring-4 focus:ring-indigo-200/20 outline-none transition-all shadow-sm text-stone-600"
                         placeholder="A Life Well Lived" />
+                    <p className="text-[10px] text-stone-400">Displayed below the title for additional context</p>
                 </div>
             </div>
 
             {/* Templates */}
-            <div>
-                <label className="text-[10px] font-semibold text-stone-500 uppercase tracking-wide mb-1.5 block">Quick Start Template</label>
-                <div className={`grid ${isMobile ? 'grid-cols-1' : 'grid-cols-3'} gap-2`}>
+            <div className="space-y-4">
+                <div className="flex items-center gap-3 mb-2">
+                    <label className="text-xs font-bold text-stone-500 uppercase tracking-widest block">Quick Start Template</label>
+                    <div className="h-px flex-1 bg-stone-100" />
+                </div>
+
+                <div className={`grid ${isMobile ? 'grid-cols-1' : 'grid-cols-3'} gap-6`}>
                     {templates.map((template, index) => (
                         <button key={index} onClick={() => applyTemplate(template)}
-                            className="text-left p-2.5 rounded-lg border border-stone-200 hover:border-indigo-300 transition-all group"
+                            className="text-left p-6 rounded-2xl border border-stone-200 hover:border-indigo-400 hover:shadow-xl transition-all group relative overflow-hidden bg-white"
                             style={{ boxShadow: 'var(--shadow-soft)' }}>
-                            <div className={`h-1.5 w-full rounded-full bg-gradient-to-r ${template.gradient} mb-2`} />
-                            <div className="flex items-center gap-1 mb-1">
-                                {template.segments.slice(0, 4).map((seg, si) => {
-                                    const Icon = seg.type === 'intro' ? Sparkles : seg.type === 'photo' ? ImageIcon : seg.type === 'video' ? Video : seg.type === 'message' ? Heart : Star;
-                                    return <Icon key={si} className="w-2.5 h-2.5 text-stone-400" />;
-                                })}
-                                {template.segments.length > 4 && <span className="text-[9px] text-stone-400">+{template.segments.length - 4}</span>}
+                            <div className={`h-2 w-full absolute top-0 left-0 bg-gradient-to-r ${template.gradient}`} />
+                            <div className="mt-2">
+                                <div className="flex items-center gap-1.5 mb-3">
+                                    {template.segments.slice(0, 5).map((seg, si) => {
+                                        const Icon = seg.type === 'intro' ? Sparkles : seg.type === 'photo' ? ImageIcon : seg.type === 'video' ? Video : seg.type === 'message' ? Heart : Star;
+                                        return <Icon key={si} className="w-3.5 h-3.5 text-stone-300 group-hover:text-indigo-400 transition-colors" />;
+                                    })}
+                                    {template.segments.length > 5 && <span className="text-[10px] text-stone-400">+{template.segments.length - 5}</span>}
+                                </div>
+                                <div className="text-lg font-bold text-stone-800 group-hover:text-indigo-600 transition-colors mb-2">{template.name}</div>
+                                <div className="text-sm text-stone-500 leading-relaxed">{template.desc}</div>
                             </div>
-                            <div className="text-xs font-semibold text-stone-700 group-hover:text-indigo-600 transition-colors">{template.name}</div>
-                            <div className="text-[10px] text-stone-500 leading-tight mt-0.5">{template.desc}</div>
                         </button>
                     ))}
 
                     <button onClick={() => { setVideoObituary(prev => ({ ...prev, segments: [] })); toast.info('Starting with a blank canvas'); }}
-                        className="p-2.5 rounded-lg border border-dashed border-stone-200 hover:border-indigo-300 transition-all group flex flex-col items-center justify-center text-center">
-                        <Plus className="w-4 h-4 text-stone-300 group-hover:text-indigo-500 transition-colors mb-1" />
-                        <div className="text-xs font-medium text-stone-500 group-hover:text-indigo-600 transition-colors">Blank Canvas</div>
+                        className="p-6 rounded-2xl border-2 border-dashed border-stone-200 hover:border-indigo-400 hover:bg-indigo-50/30 transition-all group flex flex-col items-center justify-center text-center bg-white/50">
+                        <div className="w-12 h-12 rounded-full bg-stone-50 flex items-center justify-center mb-3 group-hover:bg-indigo-100 transition-colors">
+                            <Plus className="w-6 h-6 text-stone-400 group-hover:text-indigo-600 transition-colors" />
+                        </div>
+                        <div className="text-lg font-bold text-stone-700 group-hover:text-indigo-600 transition-colors">Blank Canvas</div>
+                        <p className="text-sm text-stone-500 mt-1">Build your own structure from scratch</p>
                     </button>
                 </div>
             </div>
@@ -888,167 +904,219 @@ const VideoObituaryPage = () => {
     );
 
     const renderStepStory = () => (
-        <div className="space-y-3">
-            <div className="flex items-baseline justify-between">
-                <h2 className="text-sm font-semibold text-stone-800" style={{ fontFamily: 'var(--font-playfair-display)' }}>Tell Their Story</h2>
-                <span className="text-[10px] text-stone-400">{videoObituary.segments.length} segment{videoObituary.segments.length !== 1 ? 's' : ''}</span>
+        <div className="space-y-6 max-w-6xl mx-auto py-4">
+            <div className="flex items-baseline justify-between border-b border-stone-100 pb-4">
+                <div className="space-y-1">
+                    <h2 className="text-2xl font-bold text-stone-800" style={{ fontFamily: 'var(--font-playfair-display)' }}>Tell Their Story</h2>
+                    <p className="text-sm text-stone-500">Add photos, videos, and messages to build your timeline</p>
+                </div>
+                <span className="text-xs font-semibold px-3 py-1 bg-indigo-50 text-indigo-600 rounded-full">
+                    {videoObituary.segments.length} segment{videoObituary.segments.length !== 1 ? 's' : ''}
+                </span>
             </div>
 
-            {/* Add Segment — compact row */}
-            <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="text-[10px] text-stone-400 font-medium mr-1">Add:</span>
-                {segmentTypes.map(({ type, label, icon: Icon, bg }) => (
-                    <button key={type} onClick={() => addSegment(type)}
-                        className={`flex items-center gap-1 px-2 py-1 rounded-md border text-[10px] font-semibold ${bg} transition-all hover:shadow-sm active:scale-95`}>
-                        <Icon className="w-3 h-3" /> {label}
-                    </button>
-                ))}
+            {/* Add Segment — prominent row */}
+            <div className="bg-white p-4 rounded-2xl border border-stone-200 shadow-sm space-y-3">
+                <div className="flex items-center gap-2">
+                    <span className="text-xs font-bold text-stone-400 uppercase tracking-widest">Add to your story</span>
+                    <div className="h-px flex-1 bg-stone-100" />
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                    {segmentTypes.map(({ type, label, icon: Icon, bg }) => (
+                        <button key={type} onClick={() => addSegment(type)}
+                            className={`flex flex-col items-center justify-center gap-2 p-4 rounded-xl border-2 transition-all hover:scale-[1.02] active:scale-95 group shadow-sm ${bg}`}>
+                            <div className="p-2 rounded-full bg-white shadow-sm transition-transform group-hover:rotate-6">
+                                <Icon className="w-5 h-5" />
+                            </div>
+                            <span className="text-xs font-bold uppercase tracking-tight">{label}</span>
+                        </button>
+                    ))}
+                </div>
             </div>
 
             {/* Segment List */}
-            <div className="space-y-1.5">
+            <div className="space-y-4">
                 <AnimatePresence>
                     {videoObituary.segments && videoObituary.segments.length > 0 ? (
                         videoObituary.segments.map((segment, index) => (
                             <motion.div key={segment.id}
-                                initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 10 }}
-                                className="p-2.5 bg-white rounded-lg border border-stone-100"
-                                style={{ boxShadow: 'var(--shadow-soft)' }}>
-                                <div className="flex items-start gap-2">
-                                    <div className="p-1.5 rounded-md bg-indigo-50 text-indigo-500 shrink-0 mt-0.5">
-                                        {getSegmentIcon(segment.type)}
+                                initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 20 }}
+                                className="group relative bg-white rounded-2xl border border-stone-200 hover:border-indigo-400 p-5 transition-all shadow-sm hover:shadow-md">
+
+                                {/* Drag/Index Indicator */}
+                                <div className="absolute -left-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-stone-800 text-white text-[10px] font-bold flex items-center justify-center shadow-lg border-2 border-white z-10">
+                                    {index + 1}
+                                </div>
+
+                                <div className="flex items-start gap-5">
+                                    {/* Icon Column */}
+                                    <div className="p-4 rounded-xl bg-indigo-50 text-indigo-600 shrink-0 shadow-inner">
+                                        {React.cloneElement(getSegmentIcon(segment.type) as React.ReactElement<{ className?: string }>, { className: "w-6 h-6" })}
                                     </div>
 
-                                    <div className="flex-1 min-w-0 space-y-1">
-                                        <div className="flex items-center gap-2">
+                                    {/* Main Content Column */}
+                                    <div className="flex-1 min-w-0 space-y-3">
+                                        <div className="flex items-center gap-3">
                                             <input type="text" value={segment.title}
                                                 onChange={(e) => updateSegment(segment.id, { title: e.target.value })}
-                                                className="flex-1 text-xs font-medium text-stone-800 bg-transparent border-b border-transparent focus:border-indigo-300 outline-none transition-colors min-w-0"
-                                                placeholder="Segment title" />
-                                            <span className="text-[9px] text-stone-400 capitalize shrink-0">{segment.type}</span>
+                                                className="flex-1 text-lg font-bold text-stone-800 bg-transparent border-b-2 border-transparent focus:border-indigo-400 outline-none transition-all py-1"
+                                                placeholder="Enter a title for this segment..." />
+                                            <span className="text-[10px] font-bold text-stone-400 uppercase tracking-widest bg-stone-50 px-2 py-1 rounded">{segment.type}</span>
                                         </div>
 
                                         <textarea value={segment.content}
                                             onChange={(e) => updateSegment(segment.id, { content: e.target.value })}
-                                            className="w-full p-1.5 text-[11px] text-stone-600 bg-stone-50 border border-stone-100 rounded resize-none focus:border-indigo-300 outline-none transition-colors"
-                                            placeholder="Description" rows={1} />
+                                            className="w-full p-4 text-sm text-stone-600 bg-stone-50/50 border border-stone-100 rounded-xl resize-none focus:border-indigo-400 focus:bg-white outline-none transition-all leading-relaxed"
+                                            placeholder="Tell the story or add a description for this part..." rows={2} />
 
-                                        <div className="flex items-center gap-2 flex-wrap">
-                                            <div className="flex items-center gap-1 bg-stone-50 px-1.5 py-1 rounded border border-stone-100">
-                                                <Clock className="w-3 h-3 text-stone-400" />
+                                        <div className="flex items-center gap-4 flex-wrap pt-1">
+                                            {/* Duration Control */}
+                                            <div className="flex items-center gap-2 bg-stone-100/50 px-3 py-2 rounded-lg border border-stone-200">
+                                                <Clock className="w-4 h-4 text-stone-400" />
                                                 <input type="number" value={segment.duration || 5}
                                                     onChange={(e) => updateSegment(segment.id, { duration: parseInt(e.target.value) })}
-                                                    className="w-8 text-[10px] text-center font-semibold text-stone-700 bg-transparent outline-none" min="1" max="60" />
-                                                <span className="text-[9px] text-stone-400">s</span>
+                                                    className="w-10 text-sm text-center font-bold text-indigo-600 bg-transparent outline-none" min="1" max="60" />
+                                                <span className="text-xs font-bold text-stone-400">seconds</span>
                                             </div>
 
+                                            {/* Media Buttons */}
                                             {(segment.type === 'photo' || segment.type === 'video') && (
                                                 <button onClick={() => { setCurrentSegmentIndex(index); setShowMediaDialog(true); }}
-                                                    className="text-[10px] px-2 py-1 bg-indigo-50 text-indigo-600 rounded border border-indigo-200/60 font-semibold hover:bg-indigo-100 transition-all active:scale-95">
-                                                    {segment.mediaUrl ? 'Change Media' : 'Add Media'}
+                                                    className={`flex items-center gap-2 px-4 py-2 rounded-lg border-2 font-bold text-xs transition-all shadow-sm ${segment.mediaUrl
+                                                        ? 'bg-white border-indigo-200 text-indigo-600 hover:bg-indigo-50'
+                                                        : 'bg-indigo-600 border-indigo-600 text-white hover:bg-indigo-700'
+                                                        }`}>
+                                                    {segment.mediaUrl ? <ImageIcon className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
+                                                    {segment.mediaUrl ? 'Change Media' : 'Add Gallery Media'}
                                                 </button>
                                             )}
+
                                             {segment.type === 'video' && segment.mediaUrl && (
                                                 <button onClick={() => { setEditingSegmentIndex(index); setShowVideoEditor(true); }}
-                                                    className="text-[10px] px-2 py-1 bg-indigo-50 text-indigo-600 rounded border border-indigo-200/60 font-semibold hover:bg-indigo-100 transition-all active:scale-95">
-                                                    Edit Video
+                                                    className="flex items-center gap-2 px-4 py-2 bg-white border-2 border-emerald-200 text-emerald-600 rounded-lg font-bold text-xs hover:bg-emerald-50 transition-all shadow-sm">
+                                                    <Video className="w-3.5 h-3.5" />
+                                                    Crop / Edit Video
                                                 </button>
                                             )}
 
                                             {/* Frame selection for photos with media */}
                                             {segment.type === 'photo' && segment.mediaUrl && (
-                                                <div className="flex items-center gap-1">
-                                                    <Sparkles className="w-2.5 h-2.5 text-stone-400" />
-                                                    {['square', 'rectangle', 'oval', 'circle'].map(shape => {
-                                                        const activeFrame = segment.edits?.frames?.[0]?.frameShape || 'square';
-                                                        return (
-                                                            <button key={shape}
-                                                                onClick={() => { updateSegment(segment.id, { edits: { ...(segment.edits || {}), frames: [{ id: `f-${Date.now()}`, frameShape: shape, startTime: 0, endTime: segment.duration || 5 }] } }); }}
-                                                                className={`px-1.5 py-0.5 rounded text-[9px] font-bold capitalize transition-all border ${activeFrame === shape
-                                                                    ? 'bg-indigo-500 text-white border-indigo-500'
-                                                                    : 'bg-white text-stone-500 border-stone-200 hover:border-indigo-300'}`}>
-                                                                {shape}
-                                                            </button>
-                                                        );
-                                                    })}
+                                                <div className="flex items-center gap-2 bg-stone-50 px-3 py-1.5 rounded-lg border border-stone-200">
+                                                    <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
+                                                    <div className="flex items-center gap-1">
+                                                        {['square', 'rectangle', 'oval', 'circle'].map(shape => {
+                                                            const activeFrame = segment.edits?.frames?.[0]?.frameShape || 'square';
+                                                            return (
+                                                                <button key={shape}
+                                                                    onClick={() => { updateSegment(segment.id, { edits: { ...(segment.edits || {}), frames: [{ id: `f-${Date.now()}`, frameShape: shape, startTime: 0, endTime: segment.duration || 5 }] } }); }}
+                                                                    className={`px-2 py-1 rounded text-[10px] font-black uppercase transition-all ${activeFrame === shape
+                                                                        ? 'bg-indigo-600 text-white shadow-inner'
+                                                                        : 'bg-white text-stone-500 border border-stone-200 hover:border-indigo-400'}`}>
+                                                                    {shape}
+                                                                </button>
+                                                            );
+                                                        })}
+                                                    </div>
                                                 </div>
                                             )}
                                         </div>
                                     </div>
 
-                                    {/* Segment actions */}
-                                    <div className="flex items-center gap-0.5 shrink-0">
-                                        <button onClick={() => moveSegment(index, 'up')} disabled={index === 0} className="p-0.5 text-stone-400 hover:text-stone-600 disabled:opacity-25">
-                                            <ChevronUp className="w-3.5 h-3.5" />
+                                    {/* Actions Column */}
+                                    <div className="flex flex-col gap-2 shrink-0">
+                                        <button onClick={() => moveSegment(index, 'up')} disabled={index === 0}
+                                            className="p-2 text-stone-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg disabled:opacity-0 transition-colors">
+                                            <ChevronUp className="w-5 h-5" />
                                         </button>
-                                        <button onClick={() => moveSegment(index, 'down')} disabled={index === videoObituary.segments.length - 1} className="p-0.5 text-stone-400 hover:text-stone-600 disabled:opacity-25">
-                                            <ChevronDown className="w-3.5 h-3.5" />
+                                        <button onClick={() => moveSegment(index, 'down')} disabled={index === videoObituary.segments.length - 1}
+                                            className="p-2 text-stone-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg disabled:opacity-0 transition-colors">
+                                            <ChevronDown className="w-5 h-5" />
                                         </button>
-                                        <button onClick={() => removeSegment(segment.id)} className="p-0.5 text-red-400 hover:text-red-600">
-                                            <X className="w-3.5 h-3.5" />
+                                        <div className="flex-1" />
+                                        <button onClick={() => removeSegment(segment.id)}
+                                            className="p-2 text-stone-300 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors group/del">
+                                            <X className="w-5 h-5 transition-transform group-hover/del:rotate-90" />
                                         </button>
                                     </div>
                                 </div>
                             </motion.div>
                         ))
                     ) : (
-                        <div className="text-center py-6 text-stone-400">
-                            <Film className="w-8 h-8 mx-auto mb-2 opacity-30" />
-                            <p className="text-xs">No segments yet — tap the buttons above</p>
+                        <div className="text-center py-20 bg-stone-50/50 rounded-3xl border-2 border-dashed border-stone-200">
+                            <div className="w-20 h-20 bg-white rounded-full flex items-center justify-center mx-auto mb-4 shadow-sm border border-stone-100">
+                                <Film className="w-10 h-10 text-stone-200" />
+                            </div>
+                            <h3 className="text-lg font-bold text-stone-700 mb-1">Your story is empty</h3>
+                            <p className="text-sm text-stone-400 max-w-xs mx-auto">Use the buttons above to start adding chapters to your video memorial</p>
                         </div>
                     )}
                 </AnimatePresence>
             </div>
 
-            {/* Recording — compact collapsible */}
-            <div className="bg-white rounded-lg border border-stone-100" style={{ boxShadow: 'var(--shadow-soft)' }}>
+            {/* Recording — more prominent collapsible */}
+            <div className="bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-sm hover:shadow-md transition-shadow">
                 <button onClick={() => setIsRecordingExpanded(prev => !prev)}
-                    className="w-full flex items-center justify-between px-2.5 py-2 cursor-pointer hover:bg-stone-50/50 transition-colors rounded-lg">
-                    <div className="flex items-center gap-1.5">
-                        <Camera className="w-3.5 h-3.5 text-red-500" />
-                        <span className="text-xs font-semibold text-stone-700">Record Message</span>
+                    className="w-full flex items-center justify-between px-6 py-5 cursor-pointer hover:bg-stone-50/50 transition-colors">
+                    <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-full bg-red-50 flex items-center justify-center">
+                            <Camera className="w-5 h-5 text-red-500" />
+                        </div>
+                        <div className="text-left">
+                            <span className="block text-base font-bold text-stone-800">Record a Personal Message</span>
+                            <span className="block text-xs text-stone-500">Add a direct video recording to your tribute</span>
+                        </div>
                         {isRecording && (
-                            <span className="flex items-center gap-1 px-1.5 py-0.5 bg-red-100 text-red-600 rounded-full text-[9px] font-bold uppercase animate-pulse">
-                                <span className="w-1 h-1 bg-red-500 rounded-full" /> REC
+                            <span className="flex items-center gap-1.5 px-3 py-1 bg-red-600 text-white rounded-full text-[10px] font-black uppercase animate-pulse shadow-sm">
+                                <span className="w-1.5 h-1.5 bg-white rounded-full" /> LIVE
                             </span>
                         )}
                     </div>
-                    <ChevronDown className={`w-3.5 h-3.5 text-stone-400 transition-transform duration-200 ${isRecordingExpanded ? 'rotate-180' : ''}`} />
+                    <div className={`p-2 rounded-full border border-stone-100 transition-all duration-300 ${isRecordingExpanded ? 'bg-stone-800 text-white rotate-180' : 'text-stone-400'}`}>
+                        <ChevronDown className="w-5 h-5" />
+                    </div>
                 </button>
 
-                <div className={`overflow-hidden transition-all duration-300 ease-in-out ${isRecordingExpanded ? 'max-h-[500px] opacity-100' : 'max-h-0 opacity-0'}`}>
-                    <div className="px-2.5 pb-2.5 space-y-2">
-                        <div className="aspect-video bg-black rounded-lg overflow-hidden">
+                <div className={`overflow-hidden transition-all duration-500 ease-in-out ${isRecordingExpanded ? 'max-h-[800px] opacity-100' : 'max-h-0 opacity-0'}`}>
+                    <div className="px-6 pb-6 space-y-6">
+                        <div className="aspect-video bg-stone-900 rounded-3xl overflow-hidden shadow-2xl ring-8 ring-stone-900/5 relative">
                             {recordedVideoUrl ? (
-                                <video src={recordedVideoUrl} controls playsInline className="w-full h-full"
+                                <video src={recordedVideoUrl} controls playsInline className="w-full h-full object-contain"
                                     onError={() => { toast.error('Video format not supported. Try recording again.'); }} />
                             ) : (
-                                <video ref={videoRef} autoPlay muted playsInline className="w-full h-full" />
+                                <video ref={videoRef} autoPlay muted playsInline className="w-full h-full object-cover" />
+                            )}
+
+                            {!recordedVideoUrl && !isRecording && (
+                                <div className="absolute inset-0 flex items-center justify-center bg-black/40 backdrop-blur-[2px]">
+                                    <p className="text-white text-sm font-medium">Camera preview active</p>
+                                </div>
                             )}
                         </div>
-                        <div className="flex justify-center gap-1.5">
+
+                        <div className="flex justify-center items-center gap-4">
                             {!isRecording ? (
                                 <button onClick={startRecording}
-                                    className="flex items-center gap-1.5 px-3 py-1.5 text-xs bg-gradient-to-r from-red-500 to-pink-500 text-white rounded-lg hover:from-red-600 hover:to-pink-600 shadow-sm transition">
-                                    <Circle className="w-3 h-3" /> Record
+                                    className="px-8 py-3.5 bg-red-600 text-white rounded-2xl font-bold hover:bg-red-700 shadow-lg hover:shadow-red-600/20 transition-all flex items-center gap-2 active:scale-95">
+                                    <div className="w-3 h-3 bg-white rounded-full animate-pulse" /> Start Recording
                                 </button>
                             ) : (
                                 <button onClick={stopRecording}
-                                    className="flex items-center gap-1.5 px-3 py-1.5 text-xs bg-stone-700 text-white rounded-lg hover:bg-stone-800 shadow-sm transition">
-                                    <Square className="w-3 h-3" /> Stop
+                                    className="px-8 py-3.5 bg-stone-800 text-white rounded-2xl font-bold hover:bg-stone-950 shadow-lg transition-all flex items-center gap-2 active:scale-95">
+                                    <Square className="w-4 h-4 fill-current" /> Finish Recording
                                 </button>
                             )}
+
                             {recordedVideoUrl && (
-                                <>
+                                <div className="flex items-center gap-3">
                                     <button onClick={deleteRecording}
-                                        className="flex items-center gap-1 px-2.5 py-1.5 text-xs bg-white text-stone-600 border border-stone-200 rounded-lg hover:bg-stone-50 transition">
-                                        <RotateCcw className="w-3 h-3" /> Redo
+                                        className="px-6 py-3.5 bg-white text-stone-600 border-2 border-stone-200 rounded-2xl font-bold hover:bg-stone-50 transition-all flex items-center gap-2">
+                                        <RotateCcw className="w-4 h-4" /> Try Again
                                     </button>
                                     <button onClick={handleSaveRecordedVideo}
-                                        className="flex items-center gap-1 px-3 py-1.5 text-xs bg-gradient-to-r from-indigo-500 to-indigo-600 text-white rounded-lg hover:from-indigo-600 hover:to-indigo-700 shadow-sm transition">
-                                        <Save className="w-3 h-3" /> Use Video
+                                        className="px-8 py-3.5 bg-indigo-600 text-white rounded-2xl font-bold hover:bg-indigo-700 shadow-lg hover:shadow-indigo-600/20 transition-all flex items-center gap-2 active:scale-95">
+                                        <Save className="w-4 h-4" /> Use this recording
                                     </button>
-                                </>
+                                </div>
                             )}
                         </div>
                     </div>
@@ -1058,40 +1126,42 @@ const VideoObituaryPage = () => {
     );
 
     const renderStepStyle = () => (
-        <div className="space-y-5">
-            {/* Header */}
-            <div>
-                <h2 className="text-base font-semibold text-stone-800" style={{ fontFamily: 'var(--font-playfair-display)' }}>Set the Mood</h2>
-                <p className="text-xs text-stone-400 mt-0.5">Choose a theme that reflects their personality</p>
+        <div className="space-y-8 max-w-6xl mx-auto py-4">
+            <div className="flex items-baseline justify-between border-b border-stone-100 pb-4">
+                <div className="space-y-1">
+                    <h2 className="text-2xl font-bold text-stone-800" style={{ fontFamily: 'var(--font-playfair-display)' }}>Set the Mood</h2>
+                    <p className="text-sm text-stone-500">Choose a theme that reflects their personality and legacy</p>
+                </div>
             </div>
 
-            {/* Theme Selection — two-row layout: swatches + live preview */}
-            <div className={`${isMobile ? 'space-y-4' : 'grid grid-cols-[1fr_auto] gap-5 items-start'}`}>
+            {/* Theme Selection — more expansive layout */}
+            <div className={`${isMobile ? 'space-y-6' : 'flex flex-col lg:flex-row gap-8 items-start'}`}>
                 {/* Theme Swatches */}
-                <div className={`grid ${isMobile ? 'grid-cols-2' : 'grid-cols-2'} gap-3`}>
+                <div className={`grid ${isMobile ? 'grid-cols-1' : 'grid-cols-2'} gap-4 flex-1 w-full`}>
                     {themeOptions.map((theme) => {
                         const isSelected = videoObituary.theme === theme.id;
                         return (
                             <button key={theme.id}
                                 onClick={() => { setVideoObituary(prev => ({ ...prev, theme: theme.id as any })); toast.success(`Theme: ${theme.name}`); }}
-                                className={`relative text-left rounded-xl overflow-hidden border-2 transition-all duration-200 group ${
-                                    isSelected
-                                        ? 'border-indigo-500 ring-2 ring-indigo-200 shadow-md'
-                                        : 'border-stone-200 hover:border-stone-300 hover:shadow-sm'
-                                }`}>
-                                {/* Gradient preview — taller for visual impact */}
-                                <div className={`h-16 w-full bg-gradient-to-r ${theme.gradient} transition-all duration-300 ${isSelected ? '' : 'group-hover:h-20'}`} />
-                                {/* Label area */}
-                                <div className={`px-3 py-2.5 ${isSelected ? 'bg-indigo-50/50' : 'bg-white'}`}>
-                                    <div className="flex items-center justify-between">
-                                        <div className="text-sm font-semibold text-stone-800">{theme.name}</div>
-                                        {isSelected && (
-                                            <div className="w-5 h-5 bg-indigo-500 rounded-full flex items-center justify-center">
-                                                <Check className="w-3 h-3 text-white" />
-                                            </div>
-                                        )}
+                                className={`relative text-left rounded-3xl overflow-hidden border-4 transition-all duration-300 group ${isSelected
+                                    ? 'border-indigo-500 bg-indigo-50/10 shadow-xl scale-[1.02]'
+                                    : 'border-transparent bg-white hover:bg-stone-50 shadow-sm hover:shadow-md'
+                                    }`}>
+                                {/* Gradient preview — tall for visual impact */}
+                                <div className={`h-32 w-full bg-gradient-to-br ${theme.gradient} transition-all duration-500 relative overflow-hidden`}>
+                                    <div className="absolute inset-0 opacity-20 group-hover:opacity-30 transition-opacity">
+                                        <div className="absolute top-0 left-0 w-full h-full bg-white/20 -skew-y-12 translate-y-8" />
                                     </div>
-                                    <div className="text-[11px] text-stone-500 mt-0.5">{theme.desc}</div>
+                                    {isSelected && (
+                                        <div className="absolute top-4 right-4 w-10 h-10 bg-white rounded-full flex items-center justify-center shadow-lg animate-in zoom-in-50 duration-300">
+                                            <Check className="w-6 h-6 text-indigo-600" />
+                                        </div>
+                                    )}
+                                </div>
+                                {/* Label area */}
+                                <div className={`p-6`}>
+                                    <div className="text-xl font-bold text-stone-900 group-hover:text-indigo-600 transition-colors uppercase tracking-tight">{theme.name}</div>
+                                    <div className="text-sm text-stone-500 mt-1 leading-relaxed">{theme.desc}</div>
                                 </div>
                             </button>
                         );
@@ -1100,50 +1170,75 @@ const VideoObituaryPage = () => {
 
                 {/* Live mini preview of selected theme */}
                 {!isMobile && (
-                    <div className="w-56 shrink-0">
-                        <div className="text-[10px] font-semibold text-stone-400 uppercase tracking-wide mb-2">Preview</div>
-                        <div className={`aspect-video rounded-xl overflow-hidden bg-gradient-to-r ${getThemeColors()} relative`}
-                            style={{ boxShadow: 'var(--shadow-soft)' }}>
-                            {showLogo && (
-                                <div className="absolute top-2 right-2 z-10 opacity-70">
-                                    <img src="/img/logo.png" alt="Logo" className="h-5 w-auto drop-shadow" />
+                    <div className="w-full lg:w-96 shrink-0 sticky top-4">
+                        <div className="bg-stone-900 rounded-[2.5rem] p-4 shadow-2xl border-8 border-stone-800">
+                            <div className="text-[10px] font-black text-stone-500 uppercase tracking-[0.2em] mb-3 text-center">Live Theme Preview</div>
+                            <div className={`aspect-[9/16] rounded-[1.5rem] overflow-hidden bg-gradient-to-br ${getThemeColors()} relative transition-all duration-700 shadow-inner`}
+                                style={{ boxShadow: 'var(--shadow-soft)' }}>
+                                {showLogo && (
+                                    <div className="absolute top-4 right-4 z-10 opacity-70">
+                                        <img src="/img/logo.png" alt="Logo" className="h-8 w-auto drop-shadow-xl" />
+                                    </div>
+                                )}
+                                <div className="absolute inset-0 flex flex-col items-center justify-center text-white text-center px-8">
+                                    <div className="w-20 h-20 rounded-full bg-white/10 backdrop-blur-md flex items-center justify-center mb-6 border border-white/20">
+                                        <Film className="w-10 h-10 text-white animate-pulse" />
+                                    </div>
+                                    <div className="text-2xl font-black truncate w-full mb-2" style={{ fontFamily: 'var(--font-playfair-display)' }}>{videoObituary.title || 'In Loving Memory'}</div>
+                                    <div className="text-sm font-medium opacity-80 tracking-wide uppercase">{videoObituary.subtitle || 'Rajesh Kumar'}</div>
+                                    <div className="mt-12 w-12 h-1 bg-white/30 rounded-full" />
                                 </div>
-                            )}
-                            <div className="absolute inset-0 flex flex-col items-center justify-center text-white text-center px-3">
-                                <Film className="w-5 h-5 mb-1.5 opacity-80" />
-                                <div className="text-xs font-bold truncate w-full">{videoObituary.title || 'Your Title'}</div>
-                                <div className="text-[9px] opacity-80 mt-0.5">{videoObituary.subtitle || 'Subtitle'}</div>
+                                <div className="absolute bottom-8 left-0 right-0 px-8">
+                                    <div className="h-0.5 w-full bg-white/20 rounded-full overflow-hidden">
+                                        <div className="h-full bg-white w-1/2" />
+                                    </div>
+                                </div>
                             </div>
                         </div>
-                        <div className="mt-2 text-center">
-                            <span className="text-[10px] text-stone-400">
-                                Theme: <strong className="text-stone-600 capitalize">{videoObituary.theme}</strong>
+                        <div className="mt-6 p-4 rounded-2xl bg-indigo-50 border border-indigo-100 flex items-center justify-center gap-2">
+                            <Sparkles className="w-4 h-4 text-indigo-500" />
+                            <span className="text-xs font-bold text-indigo-700 uppercase tracking-widest">
+                                Current: <span className="text-stone-900">{videoObituary.theme}</span>
                             </span>
                         </div>
                     </div>
                 )}
             </div>
 
-            {/* Logo Toggle — slightly more spacious */}
-            <label className="flex items-center gap-3 px-4 py-3 bg-white rounded-xl border border-stone-150 cursor-pointer hover:bg-stone-50/50 transition-colors"
-                style={{ boxShadow: 'var(--shadow-soft)' }}>
-                <input type="checkbox" checked={showLogo} onChange={(e) => setShowLogo(e.target.checked)}
-                    className="w-4 h-4 rounded accent-indigo-500 shrink-0" />
-                <div>
-                    <span className="text-sm font-medium text-stone-700">Show Logo Watermark</span>
-                    <p className="text-[11px] text-stone-400 mt-0.5">Display the My Life My Story logo in the video corner</p>
-                </div>
-            </label>
+            {/* Logo Toggle — significantly more spacious & visual */}
+            <div className="bg-white rounded-3xl border border-stone-200 p-2 shadow-sm">
+                <label className="flex items-center gap-6 px-6 py-5 cursor-pointer hover:bg-stone-50/50 rounded-2xl transition-all">
+                    <div className="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" checked={showLogo} onChange={(e) => setShowLogo(e.target.checked)} className="sr-only peer" />
+                        <div className="w-14 h-8 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-indigo-300 rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[4px] after:start-[4px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-indigo-600"></div>
+                    </div>
+                    <div className="flex-1">
+                        <span className="text-lg font-bold text-stone-800">Show Brand Watermark</span>
+                        <p className="text-sm text-stone-500 mt-1">Include the "My Life My Story" logo in the top-right corner of your video</p>
+                    </div>
+                    <div className="p-3 bg-stone-50 rounded-xl border border-stone-100 grayscale opacity-50">
+                        <img src="/img/logo.png" alt="Logo" className="h-8 w-auto" />
+                    </div>
+                </label>
+            </div>
 
             {/* Timeline Editor */}
             {videoObituary.segments?.length > 0 && (
-                <div className="bg-white rounded-xl border border-stone-150 overflow-hidden" style={{ boxShadow: 'var(--shadow-soft)' }}>
-                    <div className="flex items-center gap-2 px-4 py-3 border-b border-stone-100 bg-stone-50/50">
-                        <Film className="w-4 h-4 text-indigo-500" />
-                        <span className="text-xs font-semibold text-stone-600 uppercase tracking-wide">Graphics & Timeline</span>
-                        <span className="text-[10px] text-stone-400 ml-auto">{videoObituary.segments.length} segment{videoObituary.segments.length !== 1 ? 's' : ''}</span>
+                <div className="bg-white rounded-[2rem] border border-stone-200 overflow-hidden shadow-sm" style={{ boxShadow: 'var(--shadow-soft)' }}>
+                    <div className="flex items-center gap-3 px-8 py-6 border-b border-stone-100 bg-stone-50/50">
+                        <div className="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center">
+                            <Film className="w-5 h-5 text-indigo-600" />
+                        </div>
+                        <div>
+                            <span className="block text-lg font-bold text-stone-800 uppercase tracking-tight">Timeline & Graphics Editor</span>
+                            <span className="text-xs text-stone-400">{videoObituary.segments.length} segment{videoObituary.segments.length !== 1 ? 's' : ''} total</span>
+                        </div>
+                        <button onClick={() => setIsFullscreen(!isFullscreen)}
+                            className="ml-auto p-3 text-stone-400 hover:text-indigo-600 hover:bg-white rounded-xl transition-all border border-transparent hover:border-stone-200 shadow-sm">
+                            <Maximize2 className="w-5 h-5" />
+                        </button>
                     </div>
-                    <div className="p-3">
+                    <div className="p-8">
                         <VideoTimelineEditor segments={videoObituary.segments} onUpdateSegment={updateSegment}
                             isFullscreen={isFullscreen} onToggleFullscreen={() => setIsFullscreen(!isFullscreen)} />
                     </div>
@@ -1153,27 +1248,34 @@ const VideoObituaryPage = () => {
     );
 
     const renderStepMusic = () => (
-        <div className="space-y-3">
-            <div className="flex items-baseline justify-between">
-                <h2 className="text-sm font-semibold text-stone-800" style={{ fontFamily: 'var(--font-playfair-display)' }}>Choose the Music</h2>
-                <span className="text-[10px] text-stone-400">{videoObituary.backgroundMusic ? 'Music selected' : 'No music'}</span>
+        <div className="space-y-8 max-w-6xl mx-auto py-4">
+            <div className="flex items-baseline justify-between border-b border-stone-100 pb-4">
+                <div className="space-y-1">
+                    <h2 className="text-2xl font-bold text-stone-800" style={{ fontFamily: 'var(--font-playfair-display)' }}>Choose the Music</h2>
+                    <p className="text-sm text-stone-500">Pick a background track that sets the right emotional tone</p>
+                </div>
+                <span className="text-xs font-semibold px-3 py-1 bg-emerald-50 text-emerald-600 rounded-full">
+                    {videoObituary.backgroundMusic ? 'Music selected' : 'No music'}
+                </span>
             </div>
 
             {/* Music Grid */}
-            <div className={`grid ${isMobile ? 'grid-cols-1' : 'grid-cols-3'} gap-2`}>
+            <div className={`grid ${isMobile ? 'grid-cols-1' : 'grid-cols-3'} gap-6`}>
                 {/* No Music */}
                 <button onClick={() => { setVideoObituary(prev => ({ ...prev, backgroundMusic: '' })); toast.info('Music removed'); }}
-                    className={`p-2.5 rounded-lg border text-left transition-all ${
-                        !videoObituary.backgroundMusic ? 'border-indigo-400 bg-indigo-50/30 ring-1 ring-indigo-200' : 'border-stone-200 bg-white hover:border-stone-300'
-                    }`} style={{ boxShadow: 'var(--shadow-soft)' }}>
-                    <div className="flex items-center gap-2">
-                        <div className={`w-7 h-7 rounded-md flex items-center justify-center ${!videoObituary.backgroundMusic ? 'bg-indigo-100 text-indigo-500' : 'bg-stone-100 text-stone-400'}`}>
-                            <X className="w-3.5 h-3.5" />
+                    className={`p-6 rounded-3xl border-4 text-left transition-all group relative overflow-hidden ${!videoObituary.backgroundMusic
+                        ? 'border-indigo-500 bg-indigo-50/10 shadow-lg scale-[1.02]'
+                        : 'border-transparent bg-white hover:bg-stone-50 shadow-sm hover:shadow-md'
+                        }`}>
+                    <div className="flex items-center gap-4 relative z-10">
+                        <div className={`w-14 h-14 rounded-2xl flex items-center justify-center transition-colors ${!videoObituary.backgroundMusic ? 'bg-indigo-600 text-white' : 'bg-stone-100 text-stone-400 group-hover:bg-stone-200'}`}>
+                            <Music className="w-6 h-6" />
                         </div>
                         <div>
-                            <div className="text-xs font-semibold text-stone-700">No Music</div>
-                            <div className="text-[10px] text-stone-400">Silent</div>
+                            <div className="text-lg font-bold text-stone-900">Silent Tribute</div>
+                            <div className="text-sm text-stone-500">No background music</div>
                         </div>
+                        {!videoObituary.backgroundMusic && <div className="ml-auto p-1.5 bg-indigo-100 text-indigo-600 rounded-full"><Check className="w-4 h-4" /></div>}
                     </div>
                 </button>
 
@@ -1182,173 +1284,218 @@ const VideoObituaryPage = () => {
                     return (
                         <button key={music.id}
                             onClick={() => { setVideoObituary(prev => ({ ...prev, backgroundMusic: music.url })); toast.success(`Selected "${music.name}"`); }}
-                            className={`p-2.5 rounded-lg border text-left transition-all ${
-                                isSelected ? 'border-indigo-400 bg-indigo-50/30 ring-1 ring-indigo-200' : 'border-stone-200 bg-white hover:border-stone-300'
-                            }`} style={{ boxShadow: 'var(--shadow-soft)' }}>
-                            <div className="flex items-center gap-2">
-                                <div className={`w-7 h-7 rounded-md flex items-center justify-center ${isSelected ? 'bg-indigo-100 text-indigo-500' : 'bg-stone-100 text-stone-400'}`}>
-                                    <Music className="w-3.5 h-3.5" />
+                            className={`p-6 rounded-3xl border-4 text-left transition-all group relative overflow-hidden ${isSelected
+                                ? 'border-indigo-500 bg-indigo-50/10 shadow-lg scale-[1.02]'
+                                : 'border-transparent bg-white hover:bg-stone-50 shadow-sm hover:shadow-md'
+                                }`}>
+                            <div className="flex items-center gap-4 relative z-10">
+                                <div className={`w-14 h-14 rounded-2xl flex items-center justify-center transition-colors ${isSelected ? 'bg-indigo-600 text-white shadow-indigo-200 shadow-xl' : 'bg-stone-100 text-stone-400 group-hover:bg-stone-200'}`}>
+                                    <Volume2 className="w-6 h-6" />
                                 </div>
                                 <div className="flex-1 min-w-0">
-                                    <div className="text-xs font-semibold text-stone-700 truncate">{music.name}</div>
-                                    <span className={`inline-block text-[9px] px-1.5 py-0.5 rounded-full mt-0.5 ${isSelected ? 'bg-indigo-100 text-indigo-600' : 'bg-stone-100 text-stone-500'}`}>{music.mood}</span>
+                                    <div className="text-lg font-bold text-stone-900 truncate">{music.name}</div>
+                                    <span className={`inline-block text-[10px] font-black px-2 py-0.5 rounded-full mt-1 uppercase tracking-widest ${isSelected ? 'bg-indigo-600 text-white' : 'bg-stone-100 text-stone-500'}`}>{music.mood}</span>
                                 </div>
-                                {isSelected && <Check className="w-3.5 h-3.5 text-indigo-500 shrink-0" />}
+                                {isSelected && <div className="p-1.5 bg-indigo-100 text-indigo-600 rounded-full"><Check className="w-4 h-4" /></div>}
                             </div>
                         </button>
                     );
                 })}
             </div>
 
-            {/* Upload & Gallery */}
-            <div className="flex items-center gap-2">
-                <div className="flex-1 h-px bg-stone-200" />
-                <span className="text-[9px] text-stone-400 font-medium uppercase tracking-wider">or add your own</span>
-                <div className="flex-1 h-px bg-stone-200" />
+            {/* Upload & Gallery — More Prominent */}
+            <div className="py-8 space-y-6">
+                <div className="flex items-center gap-4">
+                    <div className="h-px flex-1 bg-stone-100" />
+                    <span className="text-[10px] text-stone-400 font-black uppercase tracking-[0.2em]">or customize your soundtrack</span>
+                    <div className="h-px flex-1 bg-stone-100" />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <input ref={musicFileRef} type="file" accept="audio/*" className="hidden" onChange={handleMusicUpload} />
+                    <button onClick={() => musicFileRef.current?.click()} disabled={isMusicUploading}
+                        className="flex items-center justify-center gap-4 p-8 bg-white rounded-[2rem] border-2 border-dashed border-stone-200 hover:border-indigo-400 hover:bg-indigo-50/30 transition-all group shadow-sm">
+                        <div className="w-12 h-12 rounded-full bg-stone-50 flex items-center justify-center transition-colors group-hover:bg-indigo-100">
+                            {isMusicUploading ? <div className="w-6 h-6 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin" /> : <Upload className="w-6 h-6 text-stone-400 group-hover:text-indigo-600" />}
+                        </div>
+                        <div className="text-left">
+                            <div className="text-lg font-bold text-stone-800 group-hover:text-indigo-600 transition-colors">Upload Custom Audio</div>
+                            <div className="text-sm text-stone-500">MP3, WAV, or AAC formats</div>
+                        </div>
+                    </button>
+
+                    <button onClick={() => setMusicDialogOpen(true)}
+                        className="flex items-center justify-center gap-4 p-8 bg-white rounded-[2rem] border-2 border-dashed border-stone-200 hover:border-indigo-400 hover:bg-indigo-50/30 transition-all group shadow-sm">
+                        <div className="w-12 h-12 rounded-full bg-stone-50 flex items-center justify-center transition-colors group-hover:bg-indigo-100">
+                            <Search className="w-6 h-6 text-stone-400 group-hover:text-indigo-600" />
+                        </div>
+                        <div className="text-left">
+                            <div className="text-lg font-bold text-stone-800 group-hover:text-indigo-600 transition-colors">Select from Gallery</div>
+                            <div className="text-sm text-stone-500">Pick from your media library</div>
+                        </div>
+                    </button>
+                </div>
             </div>
 
-            <div className="flex gap-2">
-                <input ref={musicFileRef} type="file" accept="audio/*" className="hidden" onChange={handleMusicUpload} />
-                <button onClick={() => musicFileRef.current?.click()} disabled={isMusicUploading}
-                    className="flex-1 flex items-center justify-center gap-1.5 px-3 py-1.5 bg-indigo-50 text-indigo-600 rounded-lg border border-indigo-200/60 text-xs font-semibold hover:bg-indigo-100 transition-all disabled:opacity-50">
-                    {isMusicUploading ? (<><div className="w-3 h-3 border-2 border-indigo-200 border-t-indigo-500 rounded-full animate-spin" /> Uploading...</>)
-                    : (<><Upload className="w-3.5 h-3.5" /> Upload</>)}
-                </button>
-                <button onClick={() => setMusicDialogOpen(true)}
-                    className="flex-1 flex items-center justify-center gap-1.5 px-3 py-1.5 bg-stone-50 text-stone-600 rounded-lg border border-stone-200 text-xs font-semibold hover:bg-stone-100 transition-all">
-                    <Music className="w-3.5 h-3.5" /> Gallery
-                </button>
-            </div>
-
-            {/* Audio Preview */}
+            {/* Audio Preview — Larger & Better Styled */}
             {videoObituary.backgroundMusic && isSafeMediaUrl(videoObituary.backgroundMusic) && (
-                <div className="p-2.5 bg-white rounded-lg border border-stone-100" style={{ boxShadow: 'var(--shadow-soft)' }}>
-                    <div className="flex items-center justify-between mb-1.5">
-                        <p className="text-[10px] text-emerald-600 flex items-center gap-1 font-semibold">
-                            <Volume2 className="w-3 h-3" /> Playing
-                        </p>
+                <div className="p-8 bg-stone-900 rounded-[2.5rem] shadow-2xl border-8 border-stone-800 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                    <div className="flex items-center justify-between mb-6">
+                        <div className="flex items-center gap-3">
+                            <div className="w-12 h-12 bg-emerald-500 rounded-full flex items-center justify-center shadow-lg shadow-emerald-500/20">
+                                <Music className="w-6 h-6 text-white animate-bounce" />
+                            </div>
+                            <div>
+                                <p className="text-sm font-bold text-emerald-400 tracking-wide uppercase">Track Currently Selected</p>
+                                <p className="text-xs text-stone-400">Ready for your video memorial</p>
+                            </div>
+                        </div>
                         <button onClick={() => { setVideoObituary(prev => ({ ...prev, backgroundMusic: '' })); toast.info('Music removed'); }}
-                            className="text-[10px] text-red-400 hover:text-red-600 flex items-center gap-0.5 transition-colors">
-                            <X className="w-2.5 h-2.5" /> Remove
+                            className="bg-white/10 hover:bg-red-500/20 text-stone-400 hover:text-red-400 p-2.5 rounded-xl transition-all border border-white/5 hover:border-red-500/30">
+                            <X className="w-5 h-5" />
                         </button>
                     </div>
-                    <audio controls src={videoObituary.backgroundMusic} className="w-full h-7" preload="metadata" />
+                    <div className="bg-white/5 p-4 rounded-2xl border border-white/10">
+                        <audio controls src={videoObituary.backgroundMusic} className="w-full h-10 invert hue-rotate-180 brightness-200" preload="metadata" />
+                    </div>
                 </div>
             )}
         </div>
     );
 
     const renderStepPreview = () => (
-        <div className="space-y-3">
-            <div className="flex items-baseline justify-between">
-                <h2 className="text-sm font-semibold text-stone-800" style={{ fontFamily: 'var(--font-playfair-display)' }}>Preview Your Memorial</h2>
-                <span className="text-[10px] text-stone-400">{videoObituary.segments?.length || 0} segments, {videoObituary.segments?.reduce((acc, seg) => acc + (seg.duration || 5), 0) || 0}s total</span>
+        <div className="space-y-8 max-w-6xl mx-auto py-4">
+            <div className="flex items-baseline justify-between border-b border-stone-100 pb-4">
+                <div className="space-y-1">
+                    <h2 className="text-2xl font-bold text-stone-800" style={{ fontFamily: 'var(--font-playfair-display)' }}>Preview Your Memorial</h2>
+                    <p className="text-sm text-stone-500">Review your creation before sharing it with the world</p>
+                </div>
+                <div className="flex items-center gap-3">
+                    <span className="text-xs font-black px-3 py-1 bg-stone-100 text-stone-600 rounded-full uppercase tracking-widest">{videoObituary.segments?.length || 0} chapters</span>
+                    <span className="text-xs font-black px-3 py-1 bg-stone-100 text-stone-600 rounded-full uppercase tracking-widest">{videoObituary.segments?.reduce((acc, seg) => acc + (seg.duration || 5), 0) || 0}s Runtime</span>
+                </div>
             </div>
 
-            {/* Preview Player */}
-            <VideoPreview videoObituary={videoObituary} getThemeColors={getThemeColors} getSegmentIcon={getSegmentIcon}
-                showLogo={showLogo} isMobile={isMobile} isTablet={isTablet} />
+            {/* Preview Player — Massive for impact */}
+            <div className="bg-stone-900 rounded-[3rem] p-4 shadow-2xl border-8 border-stone-800 relative group overflow-hidden">
+                <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent pointer-events-none" />
+                <VideoPreview videoObituary={videoObituary} getThemeColors={getThemeColors} getSegmentIcon={getSegmentIcon}
+                    showLogo={showLogo} isMobile={isMobile} isTablet={isTablet} />
+            </div>
 
-            {/* Info + Share — compact 3-column */}
-            <div className={`grid ${isMobile ? 'grid-cols-1' : 'grid-cols-1 lg:grid-cols-3'} gap-3`}>
-                {/* QR + Share */}
-                <div className="bg-white p-3 rounded-lg border border-stone-100" style={{ boxShadow: 'var(--shadow-soft)' }}>
-                    <div className="flex items-center gap-1.5 mb-2">
-                        <QrCode className="w-3.5 h-3.5 text-indigo-500" />
-                        <h3 className="text-xs font-semibold text-stone-700">Share</h3>
+            {/* Info + Share — 2 column expansive layout */}
+            <div className={`grid ${isMobile ? 'grid-cols-1' : 'grid-cols-1 lg:grid-cols-2'} gap-8`}>
+                {/* Share Column */}
+                <div className="bg-white p-8 rounded-[2.5rem] border border-stone-200 shadow-sm space-y-6">
+                    <div className="flex items-center gap-3 border-b border-stone-100 pb-4">
+                        <div className="w-10 h-10 rounded-full bg-indigo-50 flex items-center justify-center">
+                            <QrCode className="w-5 h-5 text-indigo-600" />
+                        </div>
+                        <h3 className="text-xl font-bold text-stone-800">Share with Family</h3>
                     </div>
-                    <div className="bg-stone-50 p-3 rounded text-center mb-2">
-                        <QRCode
-                            value={videoObituary?.publicSlug && videoObituary?.type
-                                ? urlService.getObituaryUrl(videoObituary.publicSlug, videoObituary.type)
-                                : `${typeof window !== 'undefined' ? window.location.origin : ''}/memorial/${obituaryId || 'preview'}`}
-                            size={140} style={{ height: "auto", maxWidth: "100%", width: "100%" }} viewBox="0 0 256 256"
-                            fgColor="#6366f1" bgColor="#ffffff" />
-                        <p className="text-[10px] text-stone-400 mt-1.5">Scan to view</p>
-                    </div>
-                    <div className="space-y-1.5">
-                        <button onClick={async () => {
+
+                    <div className="flex flex-col md:flex-row gap-8 items-center">
+                        <div className="bg-white p-6 rounded-3xl shadow-xl border border-stone-100 relative group">
+                            <div className="absolute -inset-1 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-3xl blur opacity-10 group-hover:opacity-20 transition duration-1000"></div>
+                            <div className="relative">
+                                <QRCode
+                                    value={videoObituary?.publicSlug && videoObituary?.type
+                                        ? urlService.getObituaryUrl(videoObituary.publicSlug, videoObituary.type)
+                                        : `${typeof window !== 'undefined' ? window.location.origin : ''}/memorial/${obituaryId || 'preview'}`}
+                                    size={180} style={{ height: "auto", maxWidth: "100%", width: "100%" }} viewBox="0 0 256 256"
+                                    fgColor="#312e81" bgColor="#ffffff" />
+                            </div>
+                            <p className="text-[10px] font-black text-stone-400 mt-4 text-center uppercase tracking-[0.2em]">Scan QR Code</p>
+                        </div>
+
+                        <div className="flex-1 space-y-4 w-full">
+                            <p className="text-sm text-stone-500 leading-relaxed mb-4">
+                                Once saved, you can share this memorial link via text, email, or social media.
+                                Family members can view the tribute on any device.
+                            </p>
+                            <button onClick={async () => {
                                 try {
                                     const url = videoObituary?.publicSlug && videoObituary?.type
                                         ? urlService.getObituaryUrl(videoObituary.publicSlug, videoObituary.type)
                                         : `${window.location.origin}/memorial/${obituaryId || 'preview'}`;
-                                    await urlService.copyToClipboard(url); toast.success('Link copied!');
+                                    await urlService.copyToClipboard(url); toast.success('Link copied to clipboard!');
                                 } catch { toast.error('Failed to copy link'); }
                             }}
-                            className="w-full flex items-center justify-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-indigo-500 to-indigo-600 text-white rounded-lg text-xs font-medium hover:from-indigo-600 hover:to-indigo-700 transition shadow-sm">
-                            <Link className="w-3 h-3" /> Copy Link
-                        </button>
-                        <button onClick={async () => {
+                                className="w-full flex items-center justify-center gap-3 px-6 py-4 bg-indigo-600 text-white rounded-2xl font-bold hover:bg-indigo-700 transition-all shadow-lg hover:shadow-indigo-600/20 active:scale-[0.98]">
+                                <Link className="w-5 h-5" /> Copy Shareable Link
+                            </button>
+                            <button onClick={async () => {
                                 try {
                                     const url = videoObituary?.publicSlug && videoObituary?.type
                                         ? urlService.getObituaryUrl(videoObituary.publicSlug, videoObituary.type)
                                         : `${window.location.origin}/memorial/${obituaryId || 'preview'}`;
-                                    await urlService.shareUrl(url, videoObituary.title, videoObituary.subtitle); toast.success('Shared!');
+                                    await urlService.shareUrl(url, videoObituary.title, videoObituary.subtitle); toast.success('Shared successfully!');
                                 } catch { toast.error('Failed to share'); }
                             }}
-                            className="w-full flex items-center justify-center gap-1.5 px-3 py-1.5 bg-white text-stone-600 border border-stone-200 rounded-lg text-xs font-medium hover:bg-stone-50 transition">
-                            <Share2 className="w-3 h-3" /> Share
-                        </button>
+                                className="w-full flex items-center justify-center gap-3 px-6 py-4 bg-white text-stone-700 border-2 border-stone-100 rounded-2xl font-bold hover:bg-stone-50 transition-all active:scale-[0.98]">
+                                <Share2 className="w-5 h-5" /> Universal Share
+                            </button>
+                        </div>
                     </div>
                 </div>
 
-                {/* Info + Timeline + Export */}
-                <div className="lg:col-span-2 space-y-2">
-                    {/* Memorial Info */}
-                    <div className="bg-white p-3 rounded-lg border border-stone-100" style={{ boxShadow: 'var(--shadow-soft)' }}>
-                        <div className="flex items-center justify-between mb-2">
+                {/* Export Column */}
+                <div className="space-y-6">
+                    {/* Stats Card */}
+                    <div className="bg-white p-8 rounded-[2.5rem] border border-stone-200 shadow-sm">
+                        <div className="flex items-center justify-between mb-6">
                             <div>
-                                <h3 className="text-sm font-bold text-stone-800" style={{ fontFamily: 'var(--font-playfair-display)' }}>{videoObituary.title}</h3>
-                                <p className="text-[10px] text-stone-500">{videoObituary.subtitle}</p>
+                                <h3 className="text-2xl font-black text-stone-800" style={{ fontFamily: 'var(--font-playfair-display)' }}>{videoObituary.title || 'In Loving Memory'}</h3>
+                                <p className="text-sm text-stone-500 mt-1">{videoObituary.subtitle || 'Tribute Presentation'}</p>
                             </div>
-                            <img src="/img/logo.png" alt="My Life My Story" className="h-7 w-auto opacity-50" />
+                            <div className="w-16 h-16 bg-stone-50 rounded-2xl flex items-center justify-center border border-stone-100 p-2 opacity-50">
+                                <img src="/img/logo.png" alt="Logo" className="max-w-full grayscale" />
+                            </div>
                         </div>
-                        <div className="grid grid-cols-4 gap-2 text-[10px]">
-                            <div><span className="text-stone-400">Theme</span><div className="font-medium text-stone-700 capitalize">{videoObituary.theme}</div></div>
-                            <div><span className="text-stone-400">Segments</span><div className="font-medium text-stone-700">{videoObituary.segments?.length || 0}</div></div>
-                            <div><span className="text-stone-400">Duration</span><div className="font-medium text-stone-700">{videoObituary.segments?.reduce((acc, seg) => acc + (seg.duration || 5), 0) || 0}s</div></div>
-                            <div><span className="text-stone-400">Music</span><div className="font-medium text-stone-700">{videoObituary.backgroundMusic ? 'Yes' : 'No'}</div></div>
-                        </div>
-                    </div>
-
-                    {/* Timeline Strip */}
-                    <div className="bg-white p-2.5 rounded-lg border border-stone-100" style={{ boxShadow: 'var(--shadow-soft)' }}>
-                        <div className="flex gap-1.5 overflow-x-auto pb-1">
-                            {videoObituary.segments?.length > 0 ? videoObituary.segments.map((segment) => (
-                                <div key={segment.id} className="flex-shrink-0 w-20 p-2 bg-stone-50 rounded text-center">
-                                    <div className="mb-1 flex justify-center text-indigo-500">{getSegmentIcon(segment.type)}</div>
-                                    <div className="text-[10px] font-medium text-stone-700 truncate">{segment.title}</div>
-                                    <div className="text-[9px] text-stone-400">{segment.duration}s</div>
+                        <div className="grid grid-cols-2 gap-4">
+                            <div className="bg-stone-50 p-4 rounded-2xl border border-stone-100/50">
+                                <span className="text-[10px] font-black text-stone-400 uppercase tracking-widest block mb-1">Theme</span>
+                                <div className="text-lg font-bold text-stone-700 capitalize">{videoObituary.theme}</div>
+                            </div>
+                            <div className={`bg-stone-50 p-4 rounded-2xl border border-stone-100/50 ${videoObituary.backgroundMusic ? 'ring-2 ring-emerald-500/20 bg-emerald-50/10' : ''}`}>
+                                <span className="text-[10px] font-black text-stone-400 uppercase tracking-widest block mb-1">Audio</span>
+                                <div className="text-lg font-bold text-stone-700 flex items-center gap-2">
+                                    {videoObituary.backgroundMusic ? <Volume2 className="w-5 h-5 text-emerald-500" /> : <MicOff className="w-5 h-5 text-stone-300" />}
+                                    {videoObituary.backgroundMusic ? 'Musical Track' : 'None'}
                                 </div>
-                            )) : (
-                                <p className="text-[10px] text-stone-400 text-center w-full py-2">No segments</p>
-                            )}
+                            </div>
                         </div>
                     </div>
 
-                    {/* Export Row */}
-                    <div className="flex gap-1.5">
+                    {/* Actions Card */}
+                    <div className="bg-stone-900 p-8 rounded-[2.5rem] shadow-xl text-white space-y-4">
                         <button onClick={generateDownloadableVideo}
-                            className="flex-1 flex items-center justify-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-indigo-500 to-indigo-600 text-white rounded-lg text-xs font-medium hover:from-indigo-600 hover:to-indigo-700 transition shadow-sm">
-                            <Download className="w-3 h-3" /> Download
+                            className="w-full h-16 flex items-center justify-center gap-3 bg-white text-stone-900 rounded-2xl font-black text-lg hover:scale-[1.02] active:scale-[0.98] transition-all shadow-xl">
+                            <Download className="w-6 h-6" /> Offline Presentation
                         </button>
-                        <button onClick={() => exportVideoObituary('json')}
-                            className="flex-1 flex items-center justify-center gap-1.5 px-3 py-1.5 bg-white text-stone-600 border border-stone-200 rounded-lg text-xs font-medium hover:bg-stone-50 transition">
-                            <FileText className="w-3 h-3" /> Export
-                        </button>
-                        <button onClick={generateVideoSummary}
-                            className="flex-1 flex items-center justify-center gap-1.5 px-3 py-1.5 bg-white text-stone-600 border border-stone-200 rounded-lg text-xs font-medium hover:bg-stone-50 transition">
-                            <Edit3 className="w-3 h-3" /> Script
-                        </button>
+                        <div className="grid grid-cols-2 gap-3">
+                            <button onClick={() => exportVideoObituary('json')}
+                                className="h-14 flex items-center justify-center gap-2 bg-white/10 hover:bg-white/20 text-white rounded-2xl font-bold transition-all border border-white/5">
+                                <FileText className="w-5 h-5 opacity-70" /> Export Data
+                            </button>
+                            <button onClick={generateVideoSummary}
+                                className="h-14 flex items-center justify-center gap-2 bg-white/10 hover:bg-white/20 text-white rounded-2xl font-bold transition-all border border-white/5">
+                                <Edit3 className="w-5 h-5 opacity-70" /> Get Script
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
 
             {obituaryId && (
-                <div className="p-2.5 bg-indigo-50 border border-indigo-200/60 rounded-lg">
-                    <p className="text-[10px] text-indigo-700">
-                        <strong>Note:</strong> Save your changes to enable sharing via QR code or link.
-                    </p>
+                <div className="p-6 bg-indigo-50 border-2 border-dashed border-indigo-200 rounded-3xl flex items-center gap-4 group">
+                    <div className="w-12 h-12 rounded-full bg-white flex items-center justify-center shadow-sm text-indigo-500 border border-indigo-100 group-hover:scale-110 transition-transform">
+                        <Save className="w-5 h-5" />
+                    </div>
+                    <div>
+                        <p className="text-sm text-indigo-900 font-bold mb-0.5">Don't forget to save!</p>
+                        <p className="text-xs text-indigo-700 opacity-80">Permanent changes require saving before they appear on the public memorial page.</p>
+                    </div>
                 </div>
             )}
         </div>

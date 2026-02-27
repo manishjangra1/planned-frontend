@@ -115,21 +115,35 @@ class PackageService {
     }
   }
 
-  // Apply promo code (returns originalPrice, discount, finalPrice, promoId, discountType, discountValue). Trust backend only.
-  async applyPromoCode(code: string, planPrice: number): Promise<{
+  // Apply promo code. Trust backend only. Pass maintenanceFee when plan has monthly fee.
+  async applyPromoCode(
+    code: string,
+    planPrice: number,
+    maintenanceFee?: number
+  ): Promise<{
     success: boolean;
     message?: string;
     data?: {
       originalPrice: number;
       discount: number;
       finalPrice: number;
+      oneTimeOriginalPrice?: number;
+      oneTimeFinalPrice?: number;
+      oneTimeDiscount?: number;
+      subscriptionOriginalPrice?: number;
+      subscriptionFinalPrice?: number;
+      subscriptionDiscount?: number;
       promoId: string;
       discountType?: 'percentage' | 'flat';
       discountValue?: number;
+      applicableTo?: 'one_time' | 'subscription' | 'both';
+      subscriptionDiscountMonths?: number | null;
     };
   }> {
     try {
-      const response = await instance.post(ApiConfig.promoApply, { code, planPrice });
+      const body: { code: string; planPrice: number; maintenanceFee?: number } = { code, planPrice };
+      if (maintenanceFee != null && maintenanceFee >= 0) body.maintenanceFee = maintenanceFee;
+      const response = await instance.post(ApiConfig.promoApply, body);
       const data = response.data?.data;
       if (data && typeof data.promoId === 'string') {
         return { success: true, data };

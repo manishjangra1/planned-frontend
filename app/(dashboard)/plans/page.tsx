@@ -110,6 +110,8 @@ const PricingPlans: React.FC = () => {
     discount: number;
     discountType: 'percentage' | 'flat';
     discountValue: number;
+    applicableTo?: 'one_time' | 'subscription' | 'both';
+    subscriptionDiscountMonths?: number | null;
   } | null>(null);
   const [showCancelModal, setShowCancelModal] = useState(false);
   const [cancelling, setCancelling] = useState(false);
@@ -117,9 +119,12 @@ const PricingPlans: React.FC = () => {
   const { hasActivePlan } = subscriptionStatus;
   const promoApplied = !!appliedPromo;
 
+  const appliesToOneTime = !appliedPromo ? false : appliedPromo.applicableTo === 'one_time' || appliedPromo.applicableTo === 'both';
+  const appliesToSubscription = !appliedPromo ? false : appliedPromo.applicableTo === 'subscription' || appliedPromo.applicableTo === 'both';
+
   const getDisplayDiscount = useCallback(
     (planPrice: number): { displayDiscount: number; displayFinalPrice: number } => {
-      if (!appliedPromo) return { displayDiscount: 0, displayFinalPrice: planPrice };
+      if (!appliedPromo || !appliesToOneTime) return { displayDiscount: 0, displayFinalPrice: planPrice };
       const { discountType, discountValue } = appliedPromo;
       const displayDiscount =
         discountType === 'percentage'
@@ -128,7 +133,21 @@ const PricingPlans: React.FC = () => {
       const displayFinalPrice = Math.max(0, planPrice - displayDiscount);
       return { displayDiscount, displayFinalPrice };
     },
-    [appliedPromo]
+    [appliedPromo, appliesToOneTime]
+  );
+
+  const getDisplayDiscountSubscription = useCallback(
+    (monthlyFee: number): { displayDiscount: number; displayFinalPrice: number } => {
+      if (!appliedPromo || !appliesToSubscription || monthlyFee <= 0) return { displayDiscount: 0, displayFinalPrice: monthlyFee };
+      const { discountType, discountValue } = appliedPromo;
+      const displayDiscount =
+        discountType === 'percentage'
+          ? (monthlyFee * discountValue) / 100
+          : Math.min(discountValue, monthlyFee);
+      const displayFinalPrice = Math.max(0, monthlyFee - displayDiscount);
+      return { displayDiscount, displayFinalPrice };
+    },
+    [appliedPromo, appliesToSubscription]
   );
 
   const handleClearPromo = useCallback(() => {
@@ -189,7 +208,7 @@ const PricingPlans: React.FC = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const handleApplyPromo = useCallback(async (planPrice: number) => {
+  const handleApplyPromo = useCallback(async (planPrice: number, maintenanceFee: number = 0) => {
     const code = promoCode.trim();
     if (!code) {
       setPromoError('Enter a promo code');
@@ -199,7 +218,7 @@ const PricingPlans: React.FC = () => {
     setPromoSuccess(null);
     setPromoApplyLoading(true);
     try {
-      const result = await packageServiceInstance.applyPromoCode(code, planPrice);
+      const result = await packageServiceInstance.applyPromoCode(code, planPrice, maintenanceFee);
       if (result.success && result.data) {
         const d = result.data;
         setAppliedPromo({
@@ -209,6 +228,8 @@ const PricingPlans: React.FC = () => {
           discount: d.discount,
           discountType: d.discountType ?? 'percentage',
           discountValue: d.discountValue ?? 0,
+          applicableTo: d.applicableTo,
+          subscriptionDiscountMonths: d.subscriptionDiscountMonths ?? null,
         });
         setPromoSuccess('Promo Applied ✅');
       } else {
@@ -397,7 +418,7 @@ const PricingPlans: React.FC = () => {
                 ) : (
                   <button
                     type="button"
-                    onClick={() => handleApplyPromo(filteredPackages[0]?.price ?? 0)}
+                    onClick={() => handleApplyPromo(filteredPackages[0]?.price ?? 0, filteredPackages[0]?.monthlyFee ?? 0)}
                     disabled={promoApplyLoading || purchasing || !promoCode.trim()}
                     className="px-5 py-2.5 text-sm font-semibold bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 disabled:pointer-events-none transition-colors shrink-0"
                   >
@@ -409,13 +430,32 @@ const PricingPlans: React.FC = () => {
             {promoError && <p className="text-sm text-red-600 font-medium">{promoError}</p>}
             {promoSuccess && <p className="text-sm text-green-700 font-semibold">{promoSuccess}</p>}
             {promoApplied && appliedPromo && (
-              <p className="text-sm text-gray-600">
-                {appliedPromo.discountType === 'percentage'
-                  ? `You save ${appliedPromo.discountValue}% on any plan. Final price at checkout for your selected plan.`
-                  : `You save $${appliedPromo.discountValue.toFixed(2)} on any plan. Final price at checkout for your selected plan.`}
-                {' '}
-                <button type="button" onClick={handleClearPromo} className="text-green-600 underline hover:no-underline">Use a different code</button>
-              </p>
+              <div className="text-sm text-gray-600 space-y-0.5">
+                <p>
+                  {appliedPromo.applicableTo === 'one_time' && (
+                    appliedPromo.discountType === 'percentage'
+                      ? `You save ${appliedPromo.discountValue}% on the one-time price.`
+                      : `You save $${appliedPromo.discountValue.toFixed(2)} on the one-time price.`
+                  )}
+                  {appliedPromo.applicableTo === 'subscription' && (
+                    appliedPromo.discountType === 'percentage'
+                      ? `You save ${appliedPromo.discountValue}% on maintenance.`
+                      : `You save $${appliedPromo.discountValue.toFixed(2)} on maintenance.`
+                  )}
+                  {appliedPromo.applicableTo === 'both' && (
+                    appliedPromo.discountType === 'percentage'
+                      ? `You save ${appliedPromo.discountValue}% on one-time and maintenance.`
+                      : `You save $${appliedPromo.discountValue.toFixed(2)} on one-time and maintenance.`
+                  )}
+                  {appliedPromo.subscriptionDiscountMonths != null && appliedPromo.subscriptionDiscountMonths > 0 && (appliedPromo.applicableTo === 'subscription' || appliedPromo.applicableTo === 'both') && (
+                    <span> Discount applies for the first {appliedPromo.subscriptionDiscountMonths} months of maintenance; then full price.</span>
+                  )}
+                  {' '}Final price at checkout for your selected plan.
+                </p>
+                <p>
+                  <button type="button" onClick={handleClearPromo} className="text-green-600 underline hover:no-underline">Use a different code</button>
+                </p>
+              </div>
             )}
           </div>
         </div>
@@ -575,7 +615,19 @@ const PricingPlans: React.FC = () => {
                     </div>
                     {pkg.monthlyFee > 0 && (
                       <p className="text-[11px] text-white/80 mt-1">
-                        + ${pkg.monthlyFee}/mo maintenance
+                        {promoApplied && appliesToSubscription ? (() => {
+                          const { displayFinalPrice, displayDiscount } = getDisplayDiscountSubscription(pkg.monthlyFee);
+                          const hasSubDiscount = displayDiscount > 0;
+                          return hasSubDiscount ? (
+                            <>
+                              + <span className="line-through">${pkg.monthlyFee}</span> ${displayFinalPrice.toFixed(displayFinalPrice % 1 === 0 ? 0 : 2)}/mo maintenance
+                            </>
+                          ) : (
+                            <>+ ${pkg.monthlyFee}/mo maintenance</>
+                          );
+                        })() : (
+                          <>+ ${pkg.monthlyFee}/mo maintenance</>
+                        )}
                       </p>
                     )}
                   </div>

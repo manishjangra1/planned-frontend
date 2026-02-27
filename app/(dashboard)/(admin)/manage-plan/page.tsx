@@ -56,7 +56,15 @@ const PlansAdminPage = () => {
     const [promoCodes, setPromoCodes] = useState<any[]>([]);
     const [promoLoading, setPromoLoading] = useState(false);
     const [promoCreateOpen, setPromoCreateOpen] = useState(false);
-    const [promoForm, setPromoForm] = useState({ code: '', discountType: 'percentage' as 'percentage' | 'flat', discountValue: 10, expiryDate: '', usageLimit: 1 });
+    const [promoForm, setPromoForm] = useState({
+        code: '',
+        discountType: 'percentage' as 'percentage' | 'flat',
+        discountValue: 10,
+        expiryDate: '',
+        usageLimit: 1,
+        applicableTo: 'both' as 'one_time' | 'subscription' | 'both',
+        subscriptionDiscountMonths: '' as number | '',
+    });
     const PROMO_PAGE_SIZE = 10;
     const [promoPage, setPromoPage] = useState(1);
 
@@ -197,17 +205,29 @@ const PlansAdminPage = () => {
             return;
         }
         try {
-            const res = await appServiceInstance.createPromoCodeAdmin({
+            const payload: Parameters<typeof appServiceInstance.createPromoCodeAdmin>[0] = {
                 code: promoForm.code.trim().toUpperCase(),
                 discountType: promoForm.discountType,
                 discountValue: Number(promoForm.discountValue),
                 expiryDate: new Date(promoForm.expiryDate).toISOString(),
                 usageLimit: Math.max(1, Number(promoForm.usageLimit) || 1),
-            });
+                applicableTo: promoForm.applicableTo,
+            };
+            const months = promoForm.subscriptionDiscountMonths === '' ? undefined : Number(promoForm.subscriptionDiscountMonths);
+            if (months != null && !isNaN(months) && months >= 1) payload.subscriptionDiscountMonths = months;
+            const res = await appServiceInstance.createPromoCodeAdmin(payload);
             if (res?.status === 201) {
                 toast.success('Promo code created');
                 setPromoCreateOpen(false);
-                setPromoForm({ code: '', discountType: 'percentage', discountValue: 10, expiryDate: '', usageLimit: 1 });
+                setPromoForm({
+                    code: '',
+                    discountType: 'percentage',
+                    discountValue: 10,
+                    expiryDate: '',
+                    usageLimit: 1,
+                    applicableTo: 'both',
+                    subscriptionDiscountMonths: '',
+                });
                 setPromoPage(1);
                 fetchPromoCodes();
             } else {
@@ -614,6 +634,35 @@ const PlansAdminPage = () => {
                                         />
                                     </div>
                                 </div>
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">Applicable to</label>
+                                    <select
+                                        value={promoForm.applicableTo}
+                                        onChange={(e) => setPromoForm((f) => ({ ...f, applicableTo: e.target.value as 'one_time' | 'subscription' | 'both' }))}
+                                        className="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-gray-900 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors appearance-none cursor-pointer"
+                                        style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%236b7280'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E")`, backgroundRepeat: 'no-repeat', backgroundPosition: 'right 0.5rem center', backgroundSize: '1.25rem', paddingRight: '2rem' }}
+                                    >
+                                        <option value="one_time">One-time only</option>
+                                        <option value="subscription">Subscription only</option>
+                                        <option value="both">Both</option>
+                                    </select>
+                                </div>
+                                {(promoForm.applicableTo === 'subscription' || promoForm.applicableTo === 'both') && (
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-1">Subscription discount duration (months)</label>
+                                        <input
+                                            type="number"
+                                            min={1}
+                                            placeholder="e.g. 6 — discount for first N months, then full price"
+                                            value={promoForm.subscriptionDiscountMonths === '' ? '' : promoForm.subscriptionDiscountMonths}
+                                            onChange={(e) => {
+                                                const v = e.target.value;
+                                                setPromoForm((f) => ({ ...f, subscriptionDiscountMonths: v === '' ? '' : Number(v) || 0 }));
+                                            }}
+                                            className="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                                        />
+                                    </div>
+                                )}
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">Expiry date</label>
                                     <div className="relative">

@@ -921,7 +921,15 @@ class AppService {
     }
   }
 
-  async createPromoCodeAdmin(data: { code: string; discountType: 'percentage' | 'flat'; discountValue: number; expiryDate: string; usageLimit?: number }) {
+  async createPromoCodeAdmin(data: {
+    code: string;
+    discountType: 'percentage' | 'flat';
+    discountValue: number;
+    expiryDate: string;
+    usageLimit?: number;
+    applicableTo?: 'one_time' | 'subscription' | 'both';
+    subscriptionDiscountMonths?: number;
+  }) {
     try {
       const response = await instance.post(ApiConfig.adminPromoCode, data);
       return response;

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Check, Star, Shield, Zap, Package, X } from 'lucide-react';
+import { Check, Star, Shield, Zap, Package, X, XCircle } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import appServiceInstance from '@/app/services/AppServices';
@@ -111,6 +111,8 @@ const PricingPlans: React.FC = () => {
     discountType: 'percentage' | 'flat';
     discountValue: number;
   } | null>(null);
+  const [showCancelModal, setShowCancelModal] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
   const subscriptionStatus = useSubscriptionStatus();
   const { hasActivePlan } = subscriptionStatus;
   const promoApplied = !!appliedPromo;
@@ -262,6 +264,21 @@ const PricingPlans: React.FC = () => {
     }
   }, [hasActivePlan, appliedPromo, fetchUserPlanDetails, router]);
 
+  const handleCancelSubscription = useCallback(async () => {
+    setCancelling(true);
+    try {
+      await packageServiceInstance.cancelSubscription();
+      toast.success('Subscription cancelled. You are now on the free plan.');
+      setShowCancelModal(false);
+      await fetchUserPlanDetails();
+      dispatch(setUserPlan(null));
+    } catch (err: any) {
+      toast.error(err?.response?.data?.message || err?.message || 'Failed to cancel subscription');
+    } finally {
+      setCancelling(false);
+    }
+  }, [fetchUserPlanDetails, dispatch]);
+
   // Memoized filter (rerender-memo)
   const filteredPackages = useMemo(() => {
     return packagesData.filter((pkg) => {
@@ -286,6 +303,46 @@ const PricingPlans: React.FC = () => {
             <div className="w-14 h-14 border-[3px] border-[var(--custom-primary)] border-t-transparent rounded-full animate-spin mx-auto mb-4" />
             <p className="text-base font-semibold text-gray-800 mb-1">Processing...</p>
             <p className="text-sm text-gray-500">Redirecting to payment</p>
+          </div>
+        </div>
+      )}
+
+      {/* Cancel subscription confirmation modal */}
+      {showCancelModal && (
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-[9999] flex items-center justify-center p-4">
+          <div className="bg-white rounded-xl shadow-xl max-w-md w-full p-5">
+            <div className="flex items-center gap-2 text-red-600 mb-3">
+              <XCircle className="w-5 h-5 flex-shrink-0" />
+              <h3 className="text-lg font-semibold text-gray-900">Cancel subscription?</h3>
+            </div>
+            <p className="text-sm text-gray-600 mb-5">
+              Are you sure you want to cancel? You will be switched to the free plan and will lose access to premium features. Your subscription will be cancelled in Stripe and you will not be charged again.
+            </p>
+            <div className="flex gap-3 justify-end">
+              <button
+                type="button"
+                onClick={() => !cancelling && setShowCancelModal(false)}
+                disabled={cancelling}
+                className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 disabled:opacity-50"
+              >
+                Keep subscription
+              </button>
+              <button
+                type="button"
+                onClick={handleCancelSubscription}
+                disabled={cancelling}
+                className="px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 disabled:opacity-50 flex items-center gap-2"
+              >
+                {cancelling ? (
+                  <>
+                    <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    Cancelling...
+                  </>
+                ) : (
+                  'Yes, cancel my subscription'
+                )}
+              </button>
+            </div>
           </div>
         </div>
       )}
@@ -383,6 +440,16 @@ const PricingPlans: React.FC = () => {
                       : 'Manage from dashboard'}
                   </p>
                 </div>
+                {userPlanDetails?.subscription?.status !== 'cancelled' && (
+                  <button
+                    type="button"
+                    onClick={() => setShowCancelModal(true)}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-red-700 bg-red-50 border border-red-200 hover:bg-red-100 rounded-lg transition-colors flex-shrink-0"
+                  >
+                    <XCircle className="w-3.5 h-3.5 text-red-600" />
+                    Cancel subscription
+                  </button>
+                )}
               </div>
               <button
                 onClick={() => router.push('/dashboard')}

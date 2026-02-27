@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState, useRef, useEffect, useCallback } from "react";
-import { Bot, X, MessageCircle, Trash2, GripVertical } from "lucide-react";
+import React, { useState, useRef, useEffect } from "react";
+import { Bot, X, MessageCircle, Trash2 } from "lucide-react";
 import { useAppSelector } from "@/app/store/hooks";
 import { getRole } from "@/app/store/reducers/life.selector";
 
@@ -9,8 +9,6 @@ type Message = { role: "user" | "assistant"; content: string };
 
 const ASSISTANT_ROLES = ["admin", "sub_admin", "subadmin", "trusted_contact", "legacy_creator"];
 const CHAT_STORAGE_KEY = "assistant_chat_messages";
-const POSITION_STORAGE_KEY = "assistant_chat_position";
-const DRAG_THRESHOLD = 5;
 
 const DEFAULT_WELCOME: Message[] = [
   {
@@ -55,40 +53,10 @@ function clearChatFromStorage() {
   }
 }
 
-function loadPositionFromStorage(): { x: number; y: number } | null {
-  if (typeof window === "undefined") return null;
-  try {
-    const raw = sessionStorage.getItem(POSITION_STORAGE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as unknown;
-    if (
-      !parsed ||
-      typeof parsed !== "object" ||
-      typeof (parsed as { x?: number }).x !== "number" ||
-      typeof (parsed as { y?: number }).y !== "number"
-    )
-      return null;
-    return { x: (parsed as { x: number }).x, y: (parsed as { y: number }).y };
-  } catch {
-    return null;
-  }
-}
-
-function savePositionToStorage(x: number, y: number) {
-  if (typeof window === "undefined") return;
-  try {
-    sessionStorage.setItem(POSITION_STORAGE_KEY, JSON.stringify({ x, y }));
-  } catch {
-    // ignore
-  }
-}
-
 function AssistantChatPanel({
   onClose,
-  onDragStart,
 }: {
   onClose: () => void;
-  onDragStart?: (e: React.MouseEvent | React.TouchEvent) => void;
 }) {
   const [messages, setMessages] = useState<Message[]>(DEFAULT_WELCOME);
   const [input, setInput] = useState("");
@@ -147,19 +115,7 @@ function AssistantChatPanel({
   return (
     <div className="flex flex-col w-full h-full min-h-0 rounded-2xl overflow-hidden bg-[var(--color-bg-soft-white)] border-2 border-[var(--custom-primary-light)]/50 shadow-[var(--shadow-large)]">
       <div className="flex items-center justify-between shrink-0 px-4 py-3 bg-gradient-to-r from-[var(--custom-primary)]/15 to-[var(--custom-primary-light)]/20 border-b-2 border-[var(--custom-primary-light)]/40">
-        <div
-          className="flex items-center gap-2 cursor-grab active:cursor-grabbing min-w-0"
-          onMouseDown={onDragStart as React.MouseEventHandler<HTMLDivElement>}
-          onTouchStart={onDragStart as React.TouchEventHandler<HTMLDivElement>}
-          role="button"
-          tabIndex={0}
-          aria-label="Drag to move chat"
-        >
-          {onDragStart && (
-            <div className="text-[var(--color-text-secondary)] touch-none shrink-0" aria-hidden>
-              <GripVertical className="w-4 h-4" />
-            </div>
-          )}
+        <div className="flex items-center gap-2 min-w-0">
           <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[var(--custom-primary)] to-[var(--custom-primary-light)] flex items-center justify-center shadow-[var(--shadow-soft)] shrink-0">
             <Bot className="w-5 h-5 text-white" />
           </div>
@@ -250,134 +206,17 @@ function AssistantChatPanel({
 
 export default function FloatingAssistantChat() {
   const [open, setOpen] = useState(false);
-  const [position, setPosition] = useState<{ x: number; y: number } | null>(null);
-  const [isDragging, setIsDragging] = useState(false);
-  const wrapperRef = useRef<HTMLDivElement>(null);
-  const dragStartRef = useRef<{ clientX: number; clientY: number; startX: number; startY: number } | null>(null);
-  const didDragRef = useRef(false);
-  const positionRef = useRef<{ x: number; y: number } | null>(null);
   const role = useAppSelector(getRole);
 
-  positionRef.current = position;
   const roleStr = typeof role === "string" ? role : (role as { name?: string })?.name;
   const normalizedRole = roleStr?.toLowerCase();
   const canShow = ASSISTANT_ROLES.includes(normalizedRole ?? "");
 
-  useEffect(() => {
-    const stored = loadPositionFromStorage();
-    if (stored) setPosition(stored);
-  }, []);
-
-  const clampPosition = useCallback((x: number, y: number) => {
-    if (typeof window === "undefined") return { x, y };
-    const pw = Math.min(380, window.innerWidth - 32);
-    const ph = Math.min(520, Math.floor(window.innerHeight * 0.7)) + 56 + 12;
-    return {
-      x: Math.max(0, Math.min(window.innerWidth - pw, x)),
-      y: Math.max(0, Math.min(window.innerHeight - 60, y)),
-    };
-  }, []);
-
-  const getClientCoords = useCallback((e: MouseEvent | TouchEvent) => {
-    if ("touches" in e) return { clientX: e.touches[0].clientX, clientY: e.touches[0].clientY };
-    return { clientX: e.clientX, clientY: e.clientY };
-  }, []);
-
-  const handleDragStart = useCallback(
-    (e: React.MouseEvent | React.TouchEvent) => {
-      didDragRef.current = false;
-      const coords = getClientCoords(e.nativeEvent);
-      let startX: number;
-      let startY: number;
-      if (position !== null) {
-        startX = position.x;
-        startY = position.y;
-      } else if (wrapperRef.current) {
-        const rect = wrapperRef.current.getBoundingClientRect();
-        startX = rect.left;
-        startY = rect.top;
-        setPosition({ x: rect.left, y: rect.top });
-      } else {
-        return;
-      }
-      dragStartRef.current = {
-        clientX: coords.clientX,
-        clientY: coords.clientY,
-        startX,
-        startY,
-      };
-      setIsDragging(true);
-    },
-    [position, getClientCoords]
-  );
-
-  useEffect(() => {
-    if (!isDragging) return;
-    const handleMove = (e: MouseEvent | TouchEvent) => {
-      const ref = dragStartRef.current;
-      if (!ref) return;
-      const coords = getClientCoords(e);
-      const dx = coords.clientX - ref.clientX;
-      const dy = coords.clientY - ref.clientY;
-      const { x, y } = clampPosition(ref.startX + dx, ref.startY + dy);
-      setPosition({ x, y });
-    };
-    const handleEnd = () => {
-      const ref = dragStartRef.current;
-      const currentPos = positionRef.current;
-      if (ref && currentPos !== null) {
-        const moved =
-          Math.abs(currentPos.x - ref.startX) > DRAG_THRESHOLD ||
-          Math.abs(currentPos.y - ref.startY) > DRAG_THRESHOLD;
-        didDragRef.current = moved;
-        const { x, y } = clampPosition(currentPos.x, currentPos.y);
-        savePositionToStorage(x, y);
-      }
-      dragStartRef.current = null;
-      setIsDragging(false);
-    };
-    window.addEventListener("mousemove", handleMove);
-    window.addEventListener("mouseup", handleEnd);
-    window.addEventListener("touchmove", handleMove, { passive: true });
-    window.addEventListener("touchend", handleEnd);
-    return () => {
-      window.removeEventListener("mousemove", handleMove);
-      window.removeEventListener("mouseup", handleEnd);
-      window.removeEventListener("touchmove", handleMove);
-      window.removeEventListener("touchend", handleEnd);
-    };
-  }, [isDragging, clampPosition, getClientCoords]);
-
-  const handleButtonPointerDown = useCallback(
-    (e: React.MouseEvent | React.TouchEvent) => {
-      if (!open) handleDragStart(e);
-    },
-    [open, handleDragStart]
-  );
-
-  const handleButtonClick = useCallback((e: React.MouseEvent) => {
-    if (open) {
-      setOpen(false);
-      return;
-    }
-    if (!didDragRef.current) setOpen(true);
-  }, [open]);
-
   if (!canShow) return null;
-
-  const wrapperStyle: React.CSSProperties =
-    position !== null
-      ? { left: position.x, top: position.y }
-      : {};
-  const wrapperClass =
-    "fixed z-[100] flex flex-col items-end gap-0 " +
-    (position === null ? "bottom-6 right-6" : "");
 
   return (
     <div
-      ref={wrapperRef}
-      className={wrapperClass}
-      style={wrapperStyle}
+      className="fixed z-[100] flex flex-col items-end gap-0 bottom-20 right-6"
       aria-label="Assistant chat"
     >
       {open && (
@@ -385,16 +224,14 @@ export default function FloatingAssistantChat() {
           className="w-[min(100vw-2rem,380px)] h-[min(70vh,520px)] mb-3 animate-fadeIn"
           style={{ animation: "fadeIn 0.25s ease-out" }}
         >
-          <AssistantChatPanel onClose={() => setOpen(false)} onDragStart={handleDragStart} />
+          <AssistantChatPanel onClose={() => setOpen(false)} />
         </div>
       )}
 
       <button
         type="button"
-        onMouseDown={handleButtonPointerDown}
-        onTouchStart={handleButtonPointerDown}
-        onClick={handleButtonClick}
-        className="flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-[#425586] to-[#4A90E2] text-white shadow-[0 4px 24px rgba(66,85,134,0.4)] hover:shadow-[0 6px 28px rgba(66,85,134,0.5)] hover:scale-105 active:scale-98 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#4A90E2]/60 focus:ring-offset-2 select-none touch-none"
+        onClick={() => setOpen((prev) => !prev)}
+        className="flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-[#425586] to-[#4A90E2] text-white shadow-[0_4px_24px_rgba(66,85,134,0.4)] hover:shadow-[0_6px_28px_rgba(66,85,134,0.5)] hover:scale-105 active:scale-98 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#4A90E2]/60 focus:ring-offset-2"
         aria-label={open ? "Close assistant" : "Open assistant"}
       >
         {open ? (

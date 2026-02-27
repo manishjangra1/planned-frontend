@@ -318,7 +318,8 @@ const HeroSectionModern: React.FC<HeroSectionProps> = ({ data, useModernDesign =
     <>
       <style jsx global>{`
         @keyframes float-slow {
-          0%, 100% {
+          0%,
+          100% {
             transform: translate(0, 0) rotate(0deg) scale(1);
             opacity: 0.3;
           }
@@ -337,7 +338,8 @@ const HeroSectionModern: React.FC<HeroSectionProps> = ({ data, useModernDesign =
         }
 
         @keyframes float-reverse {
-          0%, 100% {
+          0%,
+          100% {
             transform: translate(0, 0) rotate(0deg) scale(1);
             opacity: 0.3;
           }
@@ -373,7 +375,8 @@ const HeroSectionModern: React.FC<HeroSectionProps> = ({ data, useModernDesign =
         }
 
         @keyframes pulse-slow {
-          0%, 100% {
+          0%,
+          100% {
             opacity: 0.1;
             transform: scale(1);
           }
@@ -395,7 +398,8 @@ const HeroSectionModern: React.FC<HeroSectionProps> = ({ data, useModernDesign =
         }
 
         @keyframes glow-pulse {
-          0%, 100% {
+          0%,
+          100% {
             filter: drop-shadow(0 0 20px rgba(74, 144, 226, 0.5));
           }
           50% {
@@ -404,7 +408,8 @@ const HeroSectionModern: React.FC<HeroSectionProps> = ({ data, useModernDesign =
         }
 
         @keyframes text-gradient {
-          0%, 100% {
+          0%,
+          100% {
             background-position: 0% 50%;
           }
           50% {
@@ -442,8 +447,8 @@ const HeroSectionModern: React.FC<HeroSectionProps> = ({ data, useModernDesign =
         }
 
         .text-gradient-animate {
-          color: #FFFFFF;
-          text-shadow: 
+          color: #ffffff;
+          text-shadow:
             0 2px 4px rgba(0, 0, 0, 0.8),
             0 4px 8px rgba(0, 0, 0, 0.6),
             0 8px 16px rgba(0, 0, 0, 0.4),
@@ -452,9 +457,9 @@ const HeroSectionModern: React.FC<HeroSectionProps> = ({ data, useModernDesign =
         }
 
         .text-highlight {
-          color: #FFFFFF;
+          color: #ffffff;
           font-weight: bold;
-          text-shadow: 
+          text-shadow:
             0 2px 4px rgba(0, 0, 0, 0.9),
             0 4px 8px rgba(0, 0, 0, 0.7),
             0 8px 20px rgba(0, 0, 0, 0.5),
@@ -462,38 +467,46 @@ const HeroSectionModern: React.FC<HeroSectionProps> = ({ data, useModernDesign =
         }
 
         .text-glow-premium {
-          text-shadow: 
+          text-shadow:
             0 0 10px rgba(74, 144, 226, 0.8),
             0 0 20px rgba(74, 144, 226, 0.6),
             0 0 30px rgba(66, 85, 134, 0.4),
             0 0 40px rgba(123, 104, 238, 0.2),
             0 4px 16px rgba(0, 0, 0, 0.3);
         }
-        
+
         .text-subtitle {
-          color: #FFFFFF;
+          color: #ffffff;
           font-weight: 600;
-          text-shadow: 
+          text-shadow:
             0 1px 3px rgba(0, 0, 0, 0.9),
             0 2px 6px rgba(0, 0, 0, 0.7),
             0 4px 12px rgba(0, 0, 0, 0.5);
         }
 
         .btn-premium {
-          background: linear-gradient(135deg, #425586 0%, #4A90E2 50%, #7B68EE 100%);
+          background: linear-gradient(
+            135deg,
+            #425586 0%,
+            #4a90e2 50%,
+            #7b68ee 100%
+          );
           background-size: 200% 100%;
           position: relative;
           overflow: hidden;
-          transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.5s cubic-bezier(0.4, 0, 0.2, 1), background-position 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+          transition:
+            transform 0.5s cubic-bezier(0.4, 0, 0.2, 1),
+            box-shadow 0.5s cubic-bezier(0.4, 0, 0.2, 1),
+            background-position 0.5s cubic-bezier(0.4, 0, 0.2, 1);
           animation: text-gradient 3s ease infinite;
-          box-shadow: 
+          box-shadow:
             0 4px 15px rgba(74, 144, 226, 0.3),
             0 1px 3px rgba(0, 0, 0, 0.2),
             inset 0 1px 0 rgba(255, 255, 255, 0.2);
         }
 
         .btn-premium::before {
-          content: '';
+          content: "";
           position: absolute;
           top: -50%;
           left: -50%;
@@ -506,7 +519,9 @@ const HeroSectionModern: React.FC<HeroSectionProps> = ({ data, useModernDesign =
             transparent
           );
           transform: rotate(45deg);
-          transition: opacity 0.6s, transform 0.6s;
+          transition:
+            opacity 0.6s,
+            transform 0.6s;
           opacity: 0;
         }
 
@@ -517,7 +532,7 @@ const HeroSectionModern: React.FC<HeroSectionProps> = ({ data, useModernDesign =
 
         .btn-premium:hover {
           transform: translateY(-3px) scale(1.02);
-          box-shadow: 
+          box-shadow:
             0 8px 25px rgba(74, 144, 226, 0.4),
             0 2px 8px rgba(0, 0, 0, 0.2),
             inset 0 1px 0 rgba(255, 255, 255, 0.3);
@@ -525,10 +540,10 @@ const HeroSectionModern: React.FC<HeroSectionProps> = ({ data, useModernDesign =
         }
 
         .btn-premium::after {
-          content: '';
+          content: "";
           position: absolute;
           inset: -2px;
-          background: linear-gradient(135deg, #4A90E2, #7B68EE, #425586);
+          background: linear-gradient(135deg, #4a90e2, #7b68ee, #425586);
           border-radius: 50px;
           opacity: 0;
           z-index: -1;
@@ -541,19 +556,29 @@ const HeroSectionModern: React.FC<HeroSectionProps> = ({ data, useModernDesign =
         }
 
         .play-btn-premium {
-          background: linear-gradient(135deg, rgba(66, 85, 134, 0.9), rgba(74, 144, 226, 0.9));
+          background: linear-gradient(
+            135deg,
+            rgba(66, 85, 134, 0.9),
+            rgba(74, 144, 226, 0.9)
+          );
           backdrop-filter: blur(12px);
           border: 2px solid rgba(255, 255, 255, 0.2);
           position: relative;
           overflow: hidden;
-          transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+          transition:
+            transform 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+            box-shadow 0.4s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
         .play-btn-premium::before {
-          content: '';
+          content: "";
           position: absolute;
           inset: 0;
-          background: radial-gradient(circle at center, rgba(74, 144, 226, 0.3), transparent);
+          background: radial-gradient(
+            circle at center,
+            rgba(74, 144, 226, 0.3),
+            transparent
+          );
           opacity: 0;
           transition: opacity 0.3s;
         }
@@ -564,7 +589,7 @@ const HeroSectionModern: React.FC<HeroSectionProps> = ({ data, useModernDesign =
 
         .play-btn-premium:hover {
           transform: scale(1.15) rotate(90deg);
-          box-shadow: 
+          box-shadow:
             0 0 30px rgba(74, 144, 226, 0.6),
             0 0 60px rgba(123, 104, 238, 0.3),
             inset 0 0 20px rgba(255, 255, 255, 0.2);
@@ -576,10 +601,16 @@ const HeroSectionModern: React.FC<HeroSectionProps> = ({ data, useModernDesign =
         }
 
         .border-glow-premium::before {
-          content: '';
+          content: "";
           position: absolute;
           inset: -2px;
-          background: linear-gradient(135deg, #4A90E2, #7B68EE, #425586, #00D4FF);
+          background: linear-gradient(
+            135deg,
+            #4a90e2,
+            #7b68ee,
+            #425586,
+            #00d4ff
+          );
           border-radius: 20px;
           opacity: 0.5;
           animation: text-gradient 3s linear infinite;
@@ -587,7 +618,7 @@ const HeroSectionModern: React.FC<HeroSectionProps> = ({ data, useModernDesign =
         }
 
         .border-glow-premium::after {
-          content: '';
+          content: "";
           position: absolute;
           inset: 0;
           background: rgba(6, 19, 51, 0.9);
@@ -601,7 +632,8 @@ const HeroSectionModern: React.FC<HeroSectionProps> = ({ data, useModernDesign =
         }
 
         @keyframes scroll-bounce {
-          0%, 100% {
+          0%,
+          100% {
             transform: translateY(0);
           }
           50% {
@@ -618,7 +650,9 @@ const HeroSectionModern: React.FC<HeroSectionProps> = ({ data, useModernDesign =
         }
 
         @media (prefers-reduced-motion: reduce) {
-          *, *::before, *::after {
+          *,
+          *::before,
+          *::after {
             animation-duration: 0.01ms !important;
             animation-iteration-count: 1 !important;
             transition-duration: 0.01ms !important;
@@ -629,46 +663,55 @@ const HeroSectionModern: React.FC<HeroSectionProps> = ({ data, useModernDesign =
       <div className="relative w-full md:h-screen h-screen overflow-hidden mx-auto bg-gradient-to-br from-gray-900 via-[#0a1628] to-[#061333]">
         {/* Add padding div to push content below nav */}
         <div className="absolute top-0 left-0 right-0 h-[100px] md:h-[120px] z-20 pointer-events-none" />
-        
+
         <video
           ref={videoRef}
+          key={videoSrc} // important: forces reload when src changes
           src={videoSrc}
-          muted
+          autoPlay // ✅ REQUIRED for production autoplay
+          muted // ✅ required by browser policy
           loop
           playsInline
-          preload="metadata"
+          preload="auto" // better than metadata for hero videos
           onError={handleVideoError}
-          className={`w-full h-full object-cover transition-opacity duration-300 ease-out ${
-            videoReady ? 'opacity-100' : 'opacity-70'
+          onLoadedData={() => setVideoReady(true)}
+          className={`w-full h-full object-cover transition-opacity duration-500 ease-out ${
+            videoReady ? "opacity-100" : "opacity-0"
           }`}
         />
 
         {/* Multi-layer gradient overlays */}
-        <div className={`absolute inset-0 z-0 ${useModernDesign ? modernOverlay : originalOverlay}`} />
-        
+        <div
+          className={`absolute inset-0 z-0 ${useModernDesign ? modernOverlay : originalOverlay}`}
+        />
+
         {/* Premium gradient layers - lighter for better text visibility */}
         {useModernDesign && (
           <>
             {/* Radial gradient from center - much lighter */}
-            <div className="absolute inset-0 z-0 bg-radial-gradient"
+            <div
+              className="absolute inset-0 z-0 bg-radial-gradient"
               style={{
-                background: 'radial-gradient(circle at 50% 50%, transparent 0%, rgba(6, 19, 51, 0.15) 100%)'
+                background:
+                  "radial-gradient(circle at 50% 50%, transparent 0%, rgba(6, 19, 51, 0.15) 100%)",
               }}
             />
-            
+
             {/* Dark vignette for text contrast - focused on center */}
-            <div className="absolute inset-0 z-0"
+            <div
+              className="absolute inset-0 z-0"
               style={{
-                background: 'radial-gradient(ellipse at center, rgba(0, 0, 0, 0.3) 0%, transparent 60%)'
+                background:
+                  "radial-gradient(ellipse at center, rgba(0, 0, 0, 0.3) 0%, transparent 60%)",
               }}
             />
-            
+
             {/* Top shimmer - very subtle */}
             <div className="absolute top-0 left-0 right-0 h-64 bg-gradient-to-b from-[#4A90E2]/5 via-transparent to-transparent z-0" />
-            
+
             {/* Bottom fog - lighter */}
             <div className="absolute bottom-0 left-0 right-0 h-48 bg-gradient-to-t from-[#061333]/30 via-[#425586]/10 to-transparent z-0" />
-            
+
             {/* Side glows - more subtle */}
             <div className="absolute top-1/2 -translate-y-1/2 -left-32 w-64 h-64 bg-[#4A90E2]/10 rounded-full blur-3xl" />
             <div className="absolute top-1/2 -translate-y-1/2 -right-32 w-64 h-64 bg-[#7B68EE]/10 rounded-full blur-3xl" />
@@ -682,118 +725,169 @@ const HeroSectionModern: React.FC<HeroSectionProps> = ({ data, useModernDesign =
 
         {/* Hero Content Container with safe area for navigation */}
         <div className="absolute inset-0 flex items-center justify-center z-10 pt-[120px] md:pt-[140px]">
-          <div className={`w-full max-w-[625px] px-[20px] md:px-[30px] font-custom-sans text-center text-white ${
-            useModernDesign && textVisible ? 'animate-slide-up' : ''
-          }`}>
-          {/* Premium border frame */}
-          {useModernDesign && (
-            <div className="border-glow-premium">
-              <div className="absolute inset-0" />
-            </div>
-          )}
-          
-          {/* Corner accents */}
-          {useModernDesign && (
-            <>
-              <div className="absolute -top-6 -left-6 w-12 h-12">
-                <div className="absolute top-0 left-0 w-full h-0.5 bg-gradient-to-r from-[#4A90E2] to-transparent" />
-                <div className="absolute top-0 left-0 h-full w-0.5 bg-gradient-to-b from-[#4A90E2] to-transparent" />
-              </div>
-              <div className="absolute -top-6 -right-6 w-12 h-12">
-                <div className="absolute top-0 right-0 w-full h-0.5 bg-gradient-to-l from-[#7B68EE] to-transparent" />
-                <div className="absolute top-0 right-0 h-full w-0.5 bg-gradient-to-b from-[#7B68EE] to-transparent" />
-              </div>
-              <div className="absolute -bottom-6 -left-6 w-12 h-12">
-                <div className="absolute bottom-0 left-0 w-full h-0.5 bg-gradient-to-r from-[#4A90E2] to-transparent" />
-                <div className="absolute bottom-0 left-0 h-full w-0.5 bg-gradient-to-t from-[#4A90E2] to-transparent" />
-              </div>
-              <div className="absolute -bottom-6 -right-6 w-12 h-12">
-                <div className="absolute bottom-0 right-0 w-full h-0.5 bg-gradient-to-l from-[#7B68EE] to-transparent" />
-                <div className="absolute bottom-0 right-0 h-full w-0.5 bg-gradient-to-t from-[#7B68EE] to-transparent" />
-              </div>
-            </>
-          )}
-          
-          <h4 className={`font-bold text-[18px] mb-3 ${
-            useModernDesign ? 'text-white uppercase tracking-[0.3em] animate-slide-up text-subtitle' : ''
-          }`}
-          style={useModernDesign ? { animationDelay: '0.2s', animationFillMode: 'both' } : {}}>
-            {useModernDesign && (
-              <span className="inline-block px-4 py-2 border-2 border-white/30 rounded-full bg-black/30 backdrop-blur-sm">
-                {data?.subHeading}
-              </span>
-            )}
-            {!useModernDesign && data?.subHeading}
-          </h4>
-          
-          <h1 className={`font-[700] font-custom-playfair text-[40px] md:text-[87px] md:leading-[89px] md:mb-10 mb-6 ${
-            useModernDesign ? 'text-gradient-animate animate-slide-up relative' : ''
-          }`}
-          style={useModernDesign ? { animationDelay: '0.4s', animationFillMode: 'both' } : {}}>
-            {useModernDesign && (
-              <span className="absolute inset-0 text-black/50 blur-md" style={{ transform: 'translate(2px, 2px)' }}>{data?.Heading}</span>
-            )}
-            <span className={useModernDesign ? 'relative text-highlight' : ''}>{data?.Heading}</span>
-          </h1>
-          
-          <p className={`font-semibold md:text-[20px] text-[18px] mb-8 leading-relaxed ${
-            useModernDesign ? 'text-white animate-slide-up text-subtitle max-w-[600px] mx-auto' : ''
-          }`}
-          style={useModernDesign ? { animationDelay: '0.6s', animationFillMode: 'both' } : {}}>
-            {data?.description}
-          </p>
-          
-          <div 
-            className={useModernDesign ? 'animate-slide-up' : ''}
-            style={useModernDesign ? { animationDelay: '0.8s', animationFillMode: 'both' } : {}}
+          <div
+            className={`w-full max-w-[625px] px-[20px] md:px-[30px] font-custom-sans text-center text-white ${
+              useModernDesign && textVisible ? "animate-slide-up" : ""
+            }`}
           >
-            {useModernDesign ? (
-              <button 
-                onClick={() => window.location.href = '/signup'}
-                className="btn-premium px-10 py-4 rounded-full text-white font-bold text-[16px] uppercase tracking-wider inline-block cursor-pointer"
-              >
-                Start Your Journey
-              </button>
-            ) : (
-              <PrimaryButton text="Start Your Journey" url="/signup" />
+            {/* Premium border frame */}
+            {useModernDesign && (
+              <div className="border-glow-premium">
+                <div className="absolute inset-0" />
+              </div>
             )}
-          </div>
 
-          {/* Additional CTA elements */}
-          {useModernDesign && (
-            <div className="mt-8 flex items-center justify-center gap-6 md:gap-8 animate-slide-up flex-wrap"
-              style={{ animationDelay: '1s', animationFillMode: 'both' }}>
-              <div className="flex items-center gap-2 text-white text-sm font-medium bg-black/20 backdrop-blur-sm px-3 py-1 rounded-full">
-                <div className="w-2 h-2 bg-[#4A90E2] rounded-full animate-pulse shadow-lg shadow-[#4A90E2]/50" />
-                <span>Free to Start</span>
-              </div>
-              <div className="flex items-center gap-2 text-white text-sm font-medium bg-black/20 backdrop-blur-sm px-3 py-1 rounded-full">
-                <div className="w-2 h-2 bg-[#7B68EE] rounded-full animate-pulse shadow-lg shadow-[#7B68EE]/50" />
-                <span>Secure & Private</span>
-              </div>
-              <div className="flex items-center gap-2 text-white text-sm font-medium bg-black/20 backdrop-blur-sm px-3 py-1 rounded-full">
-                <div className="w-2 h-2 bg-[#00D4FF] rounded-full animate-pulse shadow-lg shadow-[#00D4FF]/50" />
-                <span>Forever Preserved</span>
-              </div>
+            {/* Corner accents */}
+            {useModernDesign && (
+              <>
+                <div className="absolute -top-6 -left-6 w-12 h-12">
+                  <div className="absolute top-0 left-0 w-full h-0.5 bg-gradient-to-r from-[#4A90E2] to-transparent" />
+                  <div className="absolute top-0 left-0 h-full w-0.5 bg-gradient-to-b from-[#4A90E2] to-transparent" />
+                </div>
+                <div className="absolute -top-6 -right-6 w-12 h-12">
+                  <div className="absolute top-0 right-0 w-full h-0.5 bg-gradient-to-l from-[#7B68EE] to-transparent" />
+                  <div className="absolute top-0 right-0 h-full w-0.5 bg-gradient-to-b from-[#7B68EE] to-transparent" />
+                </div>
+                <div className="absolute -bottom-6 -left-6 w-12 h-12">
+                  <div className="absolute bottom-0 left-0 w-full h-0.5 bg-gradient-to-r from-[#4A90E2] to-transparent" />
+                  <div className="absolute bottom-0 left-0 h-full w-0.5 bg-gradient-to-t from-[#4A90E2] to-transparent" />
+                </div>
+                <div className="absolute -bottom-6 -right-6 w-12 h-12">
+                  <div className="absolute bottom-0 right-0 w-full h-0.5 bg-gradient-to-l from-[#7B68EE] to-transparent" />
+                  <div className="absolute bottom-0 right-0 h-full w-0.5 bg-gradient-to-t from-[#7B68EE] to-transparent" />
+                </div>
+              </>
+            )}
+
+            <h4
+              className={`font-bold text-[18px] mb-3 ${
+                useModernDesign
+                  ? "text-white uppercase tracking-[0.3em] animate-slide-up text-subtitle"
+                  : ""
+              }`}
+              style={
+                useModernDesign
+                  ? { animationDelay: "0.2s", animationFillMode: "both" }
+                  : {}
+              }
+            >
+              {useModernDesign && (
+                <span className="inline-block px-4 py-2 border-2 border-white/30 rounded-full bg-black/30 backdrop-blur-sm">
+                  {data?.subHeading}
+                </span>
+              )}
+              {!useModernDesign && data?.subHeading}
+            </h4>
+
+            <h1
+              className={`font-[700] font-custom-playfair text-[40px] md:text-[87px] md:leading-[89px] md:mb-10 mb-6 ${
+                useModernDesign
+                  ? "text-gradient-animate animate-slide-up relative"
+                  : ""
+              }`}
+              style={
+                useModernDesign
+                  ? { animationDelay: "0.4s", animationFillMode: "both" }
+                  : {}
+              }
+            >
+              {useModernDesign && (
+                <span
+                  className="absolute inset-0 text-black/50 blur-md"
+                  style={{ transform: "translate(2px, 2px)" }}
+                >
+                  {data?.Heading}
+                </span>
+              )}
+              <span
+                className={useModernDesign ? "relative text-highlight" : ""}
+              >
+                {data?.Heading}
+              </span>
+            </h1>
+
+            <p
+              className={`font-semibold md:text-[20px] text-[18px] mb-8 leading-relaxed ${
+                useModernDesign
+                  ? "text-white animate-slide-up text-subtitle max-w-[600px] mx-auto"
+                  : ""
+              }`}
+              style={
+                useModernDesign
+                  ? { animationDelay: "0.6s", animationFillMode: "both" }
+                  : {}
+              }
+            >
+              {data?.description}
+            </p>
+
+            <div
+              className={useModernDesign ? "animate-slide-up" : ""}
+              style={
+                useModernDesign
+                  ? { animationDelay: "0.8s", animationFillMode: "both" }
+                  : {}
+              }
+            >
+              {useModernDesign ? (
+                <button
+                  onClick={() => (window.location.href = "/signup")}
+                  className="btn-premium px-10 py-4 rounded-full text-white font-bold text-[16px] uppercase tracking-wider inline-block cursor-pointer"
+                >
+                  Start Your Journey
+                </button>
+              ) : (
+                <PrimaryButton text="Start Your Journey" url="/signup" />
+              )}
             </div>
-          )}
+
+            {/* Additional CTA elements */}
+            {useModernDesign && (
+              <div
+                className="mt-8 flex items-center justify-center gap-6 md:gap-8 animate-slide-up flex-wrap"
+                style={{ animationDelay: "1s", animationFillMode: "both" }}
+              >
+                <div className="flex items-center gap-2 text-white text-sm font-medium bg-black/20 backdrop-blur-sm px-3 py-1 rounded-full">
+                  <div className="w-2 h-2 bg-[#4A90E2] rounded-full animate-pulse shadow-lg shadow-[#4A90E2]/50" />
+                  <span>Free to Start</span>
+                </div>
+                <div className="flex items-center gap-2 text-white text-sm font-medium bg-black/20 backdrop-blur-sm px-3 py-1 rounded-full">
+                  <div className="w-2 h-2 bg-[#7B68EE] rounded-full animate-pulse shadow-lg shadow-[#7B68EE]/50" />
+                  <span>Secure & Private</span>
+                </div>
+                <div className="flex items-center gap-2 text-white text-sm font-medium bg-black/20 backdrop-blur-sm px-3 py-1 rounded-full">
+                  <div className="w-2 h-2 bg-[#00D4FF] rounded-full animate-pulse shadow-lg shadow-[#00D4FF]/50" />
+                  <span>Forever Preserved</span>
+                </div>
+              </div>
+            )}
           </div>
         </div>
 
         <button
           onClick={togglePlay}
           className={`absolute bottom-10 right-10 z-10 text-white w-[60px] h-[60px] flex justify-center items-center rounded-full transition ${
-            useModernDesign ? 'play-btn-premium' : 'bg-[#919396]/80'
+            useModernDesign ? "play-btn-premium" : "bg-[#919396]/80"
           }`}
           aria-label="Toggle Video"
         >
           {isPlaying ? (
-            <svg xmlns="http://www.w3.org/2000/svg" className="w-[35px] h-[35px]" fill="currentColor" viewBox="0 0 24 24">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              className="w-[35px] h-[35px]"
+              fill="currentColor"
+              viewBox="0 0 24 24"
+            >
               <rect x="6" y="4" width="4" height="16" rx="1" />
               <rect x="14" y="4" width="4" height="16" rx="1" />
             </svg>
           ) : (
-            <svg xmlns="http://www.w3.org/2000/svg" className="w-[35px] h-[35px]" fill="currentColor" viewBox="0 0 24 24">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              className="w-[35px] h-[35px]"
+              fill="currentColor"
+              viewBox="0 0 24 24"
+            >
               <path d="M5 3v18l15-9L5 3z" />
             </svg>
           )}
@@ -815,15 +909,15 @@ const HeroSectionModern: React.FC<HeroSectionProps> = ({ data, useModernDesign =
 
         {/* Interactive light effect following mouse */}
         {useModernDesign && (
-          <div 
+          <div
             className="absolute pointer-events-none z-[5] w-96 h-96 opacity-20"
             style={{
               left: `${mousePosition.x}%`,
               top: `${mousePosition.y}%`,
-              transform: 'translate(-50%, -50%)',
+              transform: "translate(-50%, -50%)",
               background: `radial-gradient(circle at center, rgba(74, 144, 226, 0.3), transparent 70%)`,
-              filter: 'blur(40px)',
-              transition: 'all 0.3s ease-out'
+              filter: "blur(40px)",
+              transition: "all 0.3s ease-out",
             }}
           />
         )}

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Image, Music, Type, Palette, Timer, Check, Play, Pause, Volume2, VolumeX, X, AlertTriangle } from 'lucide-react';
+import { Image, Music, Type, Palette, Timer, X, AlertTriangle } from 'lucide-react';
 import { formatFileSize, formatTime } from '@/app/utils/helpers';
 import CustomTabs from './CustomTabs';
 import { toast } from 'sonner';
@@ -146,9 +146,9 @@ const CreateSlideshowModal: React.FC<CreateSlideshowModalProps> = ({
 
   return (
     <>
-      <div className="fixed inset-0 bg-black/60 backdrop-blur-md z-[500] flex items-center justify-center p-4 animate-in fade-in duration-300">
-        <div className="bg-white rounded-3xl shadow-2xl max-w-4xl w-full overflow-hidden">
-          <div className="p-6 border-b border-gray-200 flex items-center justify-between sticky top-0 bg-white">
+      <div className="fixed inset-0 bg-black/60 backdrop-blur-md z-[500] flex items-start justify-center pt-8 pb-8 px-4 md:pl-80 animate-in fade-in duration-300">
+        <div className="bg-white rounded-3xl shadow-2xl max-w-4xl w-full max-h-[calc(100vh-4rem)] overflow-hidden flex flex-col">
+          <div className="p-6 border-b border-gray-200 flex items-center justify-between sticky top-0 bg-white flex-shrink-0">
             <h3 className="text-2xl font-bold text-gray-800">Create New Slideshow</h3>
             <button
               onClick={onClose}
@@ -158,7 +158,7 @@ const CreateSlideshowModal: React.FC<CreateSlideshowModalProps> = ({
               <X className="w-5 h-5 text-gray-600" />
             </button>
           </div>
-          <div className="p-6 space-y-6 max-h-[calc(100vh-250px)] overflow-y-auto overflow-x-hidden">
+          <div className="p-6 space-y-6 overflow-y-auto overflow-x-hidden flex-1 min-h-0">
             {/* Basic Information */}
             <div>
               <h4 className="text-lg font-semibold text-gray-700 mb-4 flex items-center">
@@ -417,7 +417,7 @@ const CreateSlideshowModal: React.FC<CreateSlideshowModalProps> = ({
               </div>
             )}
           </div>
-          <div className="p-6 border-t border-gray-200 flex items-center justify-end space-x-4 sticky bottom-0 bg-white">
+          <div className="p-6 border-t border-gray-200 flex items-center justify-end space-x-4 sticky bottom-0 bg-white flex-shrink-0">
             <button
               onClick={onClose}
               className="px-6 py-2.5 text-gray-600 cursor-pointer bg-gray-100 rounded-xl font-medium hover:bg-gray-200 transition-colors"

@@ -25,6 +25,7 @@ const EditableBookletTemplate = dynamic(() => import('@/app/components/obituary/
 const BookletFloatingToolbar = dynamic(() => import('@/app/components/obituary/templates/booklet/BookletFloatingToolbar'), { ssr: false });
 const PageManager = dynamic(() => import('@/app/components/obituary/templates/booklet/PageManager'), { ssr: false });
 const GraphicsLibrary = dynamic(() => import('@/app/components/obituary/templates/booklet/GraphicsLibrary'), { ssr: false });
+const OrderOfServiceEditor = dynamic(() => import('@/app/components/obituary/templates/booklet/OrderOfServiceEditor'), { ssr: false });
 import { migrateBookletData, isOldFormat, isTemplateFormat } from '@/app/utils/bookletMigration';
 import { urlService } from '@/app/utils/urlService';
 import { getDefaultBookletServicePage as getInitialServicePage } from '@/app/utils/bookletServicePageDefault';
@@ -487,6 +488,11 @@ const BookletObituaryPage = () => {
       return;
     }
 
+    if (currentPage.type === 'order_of_service') {
+      toast.error('Use the Order of Service form to edit this page');
+      return;
+    }
+
     let newElement: BookletElement;
     const elementId = `element-${Date.now()}-${Math.random()}`;
     const maxZIndex = currentPage.elements.reduce((max, el) => Math.max(max, el.zIndex ?? 0), 0);
@@ -593,6 +599,11 @@ const BookletObituaryPage = () => {
 
     if (currentPage.type === 'service') {
       toast.error('Cannot add graphics to service page');
+      return;
+    }
+
+    if (currentPage.type === 'order_of_service') {
+      toast.error('Use the Order of Service form to edit this page');
       return;
     }
 
@@ -747,14 +758,23 @@ const BookletObituaryPage = () => {
 
           {/* Canvas Area */}
           <div className="flex-1 overflow-hidden">
-            <EditableBookletTemplate
-              data={bookletData}
-              onChange={setBookletData}
-              selectedElementId={selectedElementId}
-              onSelectElement={setSelectedElementId}
-              currentPageIndex={currentPageIndex}
-              onPageChange={setCurrentPageIndex}
-            />
+            {bookletData.pages[currentPageIndex]?.type === 'order_of_service' ? (
+              <OrderOfServiceEditor
+                page={bookletData.pages[currentPageIndex]}
+                data={bookletData}
+                onChange={setBookletData}
+                currentPageIndex={currentPageIndex}
+              />
+            ) : (
+              <EditableBookletTemplate
+                data={bookletData}
+                onChange={setBookletData}
+                selectedElementId={selectedElementId}
+                onSelectElement={setSelectedElementId}
+                currentPageIndex={currentPageIndex}
+                onPageChange={setCurrentPageIndex}
+              />
+            )}
           </div>
         </div>
 

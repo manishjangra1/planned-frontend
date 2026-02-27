@@ -14,6 +14,7 @@ import { toast } from 'sonner';
 import { urlService } from '@/app/utils/urlService';
 import { safeRemoveElementById, triggerDownload } from '@/app/utils/domUtils';
 import { BookletPageFlip, type BookletPageFlipRef } from '@/app/components/obituary/BookletPageFlip';
+import { OrderOfServicePageContent } from '@/app/components/obituary/templates/booklet/OrderOfServiceEditor';
 
 interface BookletProps {
     data: any;
@@ -553,7 +554,7 @@ const BookletObituary: React.FC<BookletProps> = ({ data, loading, isPublic = fal
             : (viewMode === 'spread' ? 0.5 : 0.7);
 
         data.content.pages
-            .filter((p: any) => p.includeInExport !== false || p.type !== 'content')
+            .filter((p: any) => p.includeInExport !== false || (p.type !== 'content' && p.type !== 'order_of_service'))
             .forEach((page: any, pageIdx: number) => {
                 allPages.push(
                     <div
@@ -591,7 +592,12 @@ const BookletObituary: React.FC<BookletProps> = ({ data, loading, isPublic = fal
                                 zIndex: 1
                             }}
                         >
-                            {page.elements
+                            {page.type === 'order_of_service' && page.orderOfServiceData ? (
+                                <OrderOfServicePageContent
+                                    osData={page.orderOfServiceData}
+                                    pageWidth={actualPageSize.pixelWidth}
+                                />
+                            ) : page.elements
                                 .sort((a: any, b: any) => (a.zIndex || 0) - (b.zIndex || 0))
                                 .map((element: any) => {
                                     const isText = ['text', 'heading', 'name', 'date', 'bio'].includes(element.type);
@@ -681,7 +687,8 @@ const BookletObituary: React.FC<BookletProps> = ({ data, loading, isPublic = fal
                                             )}
                                         </div>
                                     );
-                                })}
+                                })
+                            }
                         </div>
 
                         {/* Add page number if requested (positioned outside the scaled container) */}

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
-import { Plus, Trash2, Copy, FileText, BookOpen, FileCheck, Eye, EyeOff, Sparkles, ChevronDown } from 'lucide-react';
+import { Plus, Trash2, Copy, FileText, BookOpen, FileCheck, Eye, EyeOff, Sparkles, ChevronDown, ClipboardList } from 'lucide-react';
 import { BookletPage, BookletTemplateData } from './EditableBookletTemplate';
 import { toast } from 'sonner';
 import { getDefaultBookletServicePage } from '@/app/utils/bookletServicePageDefault';
@@ -90,11 +90,49 @@ const PageManager: React.FC<PageManagerProps> = ({
     setAddMenuOpen(false);
   };
 
+  // Add Order of Service page
+  const addOrderOfServicePage = () => {
+    const hasOrderOfService = data.pages.some(p => p.type === 'order_of_service');
+    if (hasOrderOfService) {
+      toast.error('This booklet already has an Order of Service page');
+      setAddMenuOpen(false);
+      return;
+    }
+    const orderPage: BookletPage = {
+      id: `page-order-of-service-${Date.now()}`,
+      type: 'order_of_service',
+      elements: [],
+      backgroundColor: '#FFFFFF',
+      orderOfServiceData: {
+        name: '',
+        serviceName: '',
+        location: '',
+        serviceDate: '',
+        serviceTime: '',
+        visitation: '',
+        events: [],
+        pallbearers: [],
+      },
+    };
+    const backPageIndex = data.pages.findIndex(p => p.type === 'back');
+    const servicePageIndex = data.pages.findIndex(p => p.type === 'service');
+    const targetIndex = servicePageIndex !== -1 ? servicePageIndex : (backPageIndex !== -1 ? backPageIndex : data.pages.length);
+    const updatedPages = [
+      ...data.pages.slice(0, targetIndex),
+      orderPage,
+      ...data.pages.slice(targetIndex),
+    ];
+    onChange({ ...data, pages: updatedPages });
+    onPageChange(targetIndex);
+    toast.success('Order of Service page added');
+    setAddMenuOpen(false);
+  };
+
   // Delete page (content pages; service only when allowServicePageDelete)
   const deletePage = (index: number) => {
     const page = data.pages[index];
 
-    if (page.type === 'content') {
+    if (page.type === 'content' || page.type === 'order_of_service') {
       // allow delete
     } else if (page.type === 'service' && allowServicePageDelete) {
       // allow delete in admin template editor
@@ -160,6 +198,8 @@ const PageManager: React.FC<PageManagerProps> = ({
         return <FileCheck className="w-4 h-4" />;
       case 'service':
         return <Sparkles className="w-4 h-4" />;
+      case 'order_of_service':
+        return <ClipboardList className="w-4 h-4" />;
       default:
         return <FileText className="w-4 h-4" />;
     }
@@ -174,6 +214,8 @@ const PageManager: React.FC<PageManagerProps> = ({
         return 'Back';
       case 'service':
         return 'Premium Service';
+      case 'order_of_service':
+        return 'Order of Service';
       default:
         return `Page ${index + 1}`;
     }
@@ -228,6 +270,14 @@ const PageManager: React.FC<PageManagerProps> = ({
                 <FileText className="w-4 h-4" />
                 Content page
               </button>
+              <button
+                type="button"
+                onClick={addOrderOfServicePage}
+                className="w-full flex items-center gap-2 px-4 py-2 text-left text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700"
+              >
+                <ClipboardList className="w-4 h-4" />
+                Order of Service page
+              </button>
               {showAddServicePageOption && (
                 <button
                   type="button"
@@ -248,7 +298,7 @@ const PageManager: React.FC<PageManagerProps> = ({
         <div className="grid grid-cols-2 gap-2">
           {data.pages.map((page, index) => {
             const isActive = index === currentPageIndex;
-            const isDeletable = page.type === 'content' || (page.type === 'service' && allowServicePageDelete);
+            const isDeletable = page.type === 'content' || page.type === 'order_of_service' || (page.type === 'service' && allowServicePageDelete);
 
             return (
               <div
@@ -292,8 +342,8 @@ const PageManager: React.FC<PageManagerProps> = ({
                       </div>
                     </div>
 
-                    {/* Include/Exclude Toggle - content and service (service only when not locked for user) */}
-                    {(page.type === 'content' || (page.type === 'service' && !lockServicePageForUser)) && (
+                    {/* Include/Exclude Toggle - content, order_of_service, and service (service only when not locked for user) */}
+                    {(page.type === 'content' || page.type === 'order_of_service' || (page.type === 'service' && !lockServicePageForUser)) && (
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
@@ -348,7 +398,7 @@ const PageManager: React.FC<PageManagerProps> = ({
                   )}
 
                   {/* Quick Actions - duplicate for content only; delete when isDeletable */}
-                  {(page.type === 'content' || page.type === 'service' || isDeletable) && (
+                  {(page.type === 'content' || page.type === 'service' || page.type === 'order_of_service' || isDeletable) && (
                     <div className="flex gap-1 justify-end mt-1 pt-1 border-t border-gray-100">
                       {page.type === 'content' && (
                         <button

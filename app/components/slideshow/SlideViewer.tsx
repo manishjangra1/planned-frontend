@@ -24,6 +24,7 @@ import { Tooltip } from '@mui/material';
 import SlideCanvas from './canvas/SlideCanvas';
 import type { SlideGraphic, ImageFrameType, SlideElement } from '@/app/types/slideshow.types';
 import { getFrameStyles, getFrameSizePercent } from '@/app/utils/slideshow.utils';
+import { getAccessibleImageUrl } from '@/app/utils/imageUtils';
 
 import DraggableGraphic from './canvas/DraggableGraphic';
 
@@ -136,7 +137,7 @@ const ImageWithTextSlide = React.memo<ImageWithTextSlideProps & { textBackground
         >
           <img
             ref={imageRef}
-            src={imageUrl}
+            src={getAccessibleImageUrl(imageUrl) || ''}
             alt={alt}
             className={`transition duration-700 ease-out ${isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
             style={{
@@ -482,7 +483,7 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
                 <SlideCanvas
                   templateId={slides[currentSlide]?.templateId}
                   elements={slides[currentSlide]?.elements}
-                  slideImageUrl={slides[currentSlide]?.downloadUrl}
+                  slideImageUrl={getAccessibleImageUrl(slides[currentSlide]?.downloadUrl) || ''}
                   slideText={slides[currentSlide]?.slideText}
                   backgroundColor={slides[currentSlide]?.backgroundColor || backgroundColor}
                   isPlaying={isPlaying}
@@ -495,7 +496,7 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
                 >
                   {slides[currentSlide]?.fileType === 'video' && (
                     <video
-                      src={slides[currentSlide]?.downloadUrl}
+                      src={getAccessibleImageUrl(slides[currentSlide]?.downloadUrl) || ''}
                       controls
                       autoPlay
                       className="w-full h-full object-contain rounded-lg shadow-2xl"
@@ -524,7 +525,7 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
                     <>
                       {slides[currentSlide]?.slideText ? (
                         <ImageWithTextSlide
-                          imageUrl={slides[currentSlide]?.downloadUrl}
+                          imageUrl={getAccessibleImageUrl(slides[currentSlide]?.downloadUrl) || ''}
                           alt={slides[currentSlide]?.title || 'Slide'}
                           text={slides[currentSlide]?.slideText || ''}
                           imageLoading={imageLoading}
@@ -563,7 +564,7 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
                           >
                             <img
                               ref={imageRef}
-                              src={slides[currentSlide]?.downloadUrl}
+                              src={getAccessibleImageUrl(slides[currentSlide]?.downloadUrl) || ''}
                               alt={slides[currentSlide]?.title || 'Slide'}
                               className={`transition duration-700 ease-out ${isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
                               style={{
@@ -659,7 +660,7 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
                 >
                   {slide.fileType === 'image' && (
                     <img
-                      src={slide.downloadUrl}
+                      src={getAccessibleImageUrl(slide.downloadUrl) || ''}
                       alt={slide.title || `Slide ${index + 1}`}
                       className="w-full h-full object-cover"
                       crossOrigin="anonymous"
@@ -668,7 +669,7 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
                   )}
                   {slide.fileType === 'video' && (
                     <video
-                      src={slide.downloadUrl}
+                      src={getAccessibleImageUrl(slide.downloadUrl) || ''}
                       muted
                       className="w-full h-full object-cover"
                     />
@@ -711,7 +712,7 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
                 >
                   {slide.fileType === 'image' && (
                     <img
-                      src={slide.downloadUrl}
+                      src={getAccessibleImageUrl(slide.downloadUrl) || ''}
                       alt={slide.title || `Slide ${index + 1}`}
                       className="w-full h-full object-cover"
                       crossOrigin="anonymous"

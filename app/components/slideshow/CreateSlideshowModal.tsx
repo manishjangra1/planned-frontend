@@ -11,6 +11,7 @@ const AllMediaDialog = dynamic(() => import('../obituary/AllMediaDialog'), { ssr
 import LazyImg from '@/app/components/shared/LazyImg';
 
 import type { SlideshowMediaItem as MediaItem, SlideshowData, SlideshowMetaData, TransitionOption } from '@/app/types/slideshow.types';
+import { getAccessibleImageUrl } from '@/app/utils/imageUtils';
 
 interface CreateSlideshowModalProps {
   isOpen: boolean;
@@ -303,11 +304,11 @@ const CreateSlideshowModal: React.FC<CreateSlideshowModalProps> = ({
                                 }`}
                             >
                               {item.fileType === 'image' && (
-                                <LazyImg src={item.downloadUrl} alt={item.title} className="w-full z-20 h-full object-cover" />
+                                <LazyImg src={getAccessibleImageUrl(item.downloadUrl) || ''} alt={item.title} className="w-full z-20 h-full object-cover" />
                               )}
-                              {item.fileType === 'video' && <video src={item.downloadUrl} loop autoPlay muted className="w-full h-full object-cover" />}
+                              {item.fileType === 'video' && <video src={getAccessibleImageUrl(item.downloadUrl) || ''} loop autoPlay muted className="w-full h-full object-cover" />}
                               {item.fileType === 'text' && <div className="italic text-sm text-gray-700">{(item?.textContent || '').slice(0, 80)}...</div>}
-                              {item.fileType === 'audio' && <audio src={item.downloadUrl} controls className="w-full h-full" />}
+                              {item.fileType === 'audio' && <audio src={getAccessibleImageUrl(item.downloadUrl) || ''} controls className="w-full h-full" />}
                             </div>
                             <div className="text-center p-3 flex justify-between">
                               <span>{item.title.length > 10 ? `${item.title.slice(0, 10)}...` : item.title}</span>
@@ -377,7 +378,7 @@ const CreateSlideshowModal: React.FC<CreateSlideshowModalProps> = ({
                         style={{ height: '32px' }}
                       >
                         <source
-                          src={slideshowData.slideShowMetaData.backgroundMusic[0].downloadUrl}
+                          src={getAccessibleImageUrl(slideshowData.slideShowMetaData.backgroundMusic[0].downloadUrl) || ''}
                           type="audio/mpeg"
                         />
                         Your browser does not support the audio element.
@@ -449,7 +450,7 @@ const CreateSlideshowModal: React.FC<CreateSlideshowModalProps> = ({
             <h3 className="text-xl font-bold text-gray-800 mb-4">Add Text to Image (Optional)</h3>
             <div className="mb-4">
               <LazyImg
-                src={selectedImageForText.downloadUrl}
+                src={getAccessibleImageUrl(selectedImageForText.downloadUrl) || ''}
                 alt={selectedImageForText.title}
                 className="w-full h-32 object-cover rounded-lg mb-4"
               />

@@ -4,6 +4,7 @@ import { formatFileSize } from '@/app/utils/helpers';
 import CustomTabs from './CustomTabs';
 import { toast } from 'sonner';
 // import LazyImg from '@/app/components/shared/LazyImg';
+import { getAccessibleImageUrl } from '@/app/utils/imageUtils';
 
 interface MediaItem {
   _id: string;
@@ -145,7 +146,7 @@ const GalleryDialog: React.FC<GalleryDialogProps> = ({
                       >
                         {item.fileType === 'image' && (
                           <img
-                            src={item.downloadUrl}
+                            src={getAccessibleImageUrl(item.downloadUrl) || ''}
                             alt={item.title}
                             className="w-full z-20 h-full object-cover"
                             crossOrigin="anonymous"
@@ -228,7 +229,7 @@ const GalleryDialog: React.FC<GalleryDialogProps> = ({
             <h3 className="text-xl font-bold text-gray-800 mb-4">Add Text to Image (Optional)</h3>
             <div className="mb-4">
               <img
-                src={selectedImageForText.downloadUrl}
+                src={getAccessibleImageUrl(selectedImageForText.downloadUrl) || ''}
                 alt={selectedImageForText.title}
                 className="w-full h-32 object-cover rounded-lg mb-4"
                 crossOrigin="anonymous"

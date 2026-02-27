@@ -9,6 +9,7 @@ import { toast } from 'sonner'
 
 import type { SlideshowMediaItem as MediaItem } from '@/app/types/slideshow.types';
 import { FONT_OPTIONS } from '@/app/utils/slideshow.utils';
+import { getAccessibleImageUrl } from '@/app/utils/imageUtils';
 
 interface SortableSlideItemProps {
     slide: MediaItem;
@@ -37,7 +38,7 @@ function SortableSlideItem({ slide, index, editingTextIndex, editTextValue, setE
                     <span className="text-sm px-1">{index + 1}</span>
                 </div>
                 {slide.fileType === 'image' && slide.downloadUrl ? (
-                    <img src={slide.downloadUrl} alt={slide.title || slide.fileName || 'Slide'} className="w-full h-full object-cover rounded-lg" />
+                    <img src={getAccessibleImageUrl(slide.downloadUrl) || ''} alt={slide.title || slide.fileName || 'Slide'} className="w-full h-full object-cover rounded-lg" />
                 ) : slide.fileType === 'video' ? (
                     <Play className="w-16 h-16 text-white/80" />
                 ) : slide.fileType === 'text' ? (
@@ -426,7 +427,7 @@ const EditSlideshowModal: React.FC<EditSlideshowModalProps> = ({
                                             {allData.slideShowMetaData.backgroundMusic[0]?.downloadUrl && (
                                                 <audio
                                                     key={allData.slideShowMetaData.backgroundMusic[0]._id}
-                                                    src={allData.slideShowMetaData.backgroundMusic[0].downloadUrl}
+                                                    src={getAccessibleImageUrl(allData.slideShowMetaData.backgroundMusic[0].downloadUrl) || ''}
                                                     controls
                                                     className="w-full h-8"
                                                     style={{ height: '32px' }}

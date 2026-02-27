@@ -8,6 +8,7 @@ import AudioPlayer from "./AudioPlayer"
 import { PanInfo } from "framer-motion";
 import type { SlideshowMediaItem as MediaItem, SlideshowData, SlideshowMetaData } from '@/app/types/slideshow.types';
 import { getFrameStyles, getFrameSizePercent, mapMediaWithText, getTransitionVariant } from '@/app/utils/slideshow.utils';
+import { getAccessibleImageUrl } from '@/app/utils/imageUtils';
 import SlideCanvas from "./canvas/SlideCanvas"
 
 interface PreviewSlideshowModalProps {
@@ -81,7 +82,7 @@ const ImageWithTextAutoSize: React.FC<{ slide: MediaItem; textBackgroundColor?: 
                     }}
                 >
                     <img
-                        src={slide.downloadUrl || "/placeholder.svg"}
+                        src={getAccessibleImageUrl(slide.downloadUrl) || "/placeholder.svg"}
                         alt={slide.title || "Slide"}
                         className="transition"
                         crossOrigin="anonymous"
@@ -160,7 +161,7 @@ const ImageOnlySlide: React.FC<{ slide: MediaItem }> = ({ slide }) => {
                 }}
             >
                 <img
-                    src={slide.downloadUrl || "/placeholder.svg"}
+                    src={getAccessibleImageUrl(slide.downloadUrl) || "/placeholder.svg"}
                     alt={slide.title || "Slide"}
                     className=""
                     crossOrigin="anonymous"
@@ -342,7 +343,7 @@ const PreviewSlideshowModal: React.FC<PreviewSlideshowModalProps> = ({
                 templateId={slide.templateId}
                 elements={slide.elements}
                 graphics={slide.graphics}
-                slideImageUrl={slide.downloadUrl}
+                slideImageUrl={getAccessibleImageUrl(slide.downloadUrl) || ''}
                 slideText={slide.slideText}
                 backgroundColor={slide.backgroundColor}
                 isPlaying={isPlaying}
@@ -350,7 +351,7 @@ const PreviewSlideshowModal: React.FC<PreviewSlideshowModalProps> = ({
                 {slide.fileType === "video" && (
                     <video
                         ref={videoRef}
-                        src={slide.downloadUrl}
+                        src={getAccessibleImageUrl(slide.downloadUrl) || ''}
                         autoPlay={isPlaying}
                         onEnded={nextSlide}
                         className="w-full h-full object-contain"
@@ -390,7 +391,7 @@ const PreviewSlideshowModal: React.FC<PreviewSlideshowModalProps> = ({
                 {backgroundMusic.length > 0 && (
                     <audio
                         ref={audioRef}
-                        src={backgroundMusic[0].downloadUrl}
+                        src={getAccessibleImageUrl(backgroundMusic[0].downloadUrl) || ''}
                         loop
                         playsInline
                         preload="metadata"

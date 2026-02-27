@@ -12,16 +12,17 @@ interface SubscriptionStatus {
   canUpgrade: boolean;
   subscriptionStatus: string | null;
   loading: boolean;
+  refreshSubscription: () => Promise<void>;
 }
 
 /**
  * Centralized hook for subscription status detection
  * This ensures consistent subscription detection across all components
  */
-export function useSubscriptionStatus(): SubscriptionStatus {
+export function useSubscriptionStatus(userId?: string): SubscriptionStatus {
   const userInfo = useAppSelector(getUserInfoData);
   const userPlan = useAppSelector(getUserPlan);
-  const { features, loading, status } = usePackageFeatures();
+  const { features, loading, status, refreshFeatures } = usePackageFeatures(userId);
 
   const statusRet = useMemo(() => {
     // Safe check for active subscription (new system)
@@ -64,5 +65,5 @@ export function useSubscriptionStatus(): SubscriptionStatus {
     };
   }, [features, userPlan, loading, status]);
 
-  return statusRet;
+  return { ...statusRet, refreshSubscription: refreshFeatures };
 }

@@ -116,7 +116,16 @@ const PricingPlans: React.FC = () => {
   const [showCancelModal, setShowCancelModal] = useState(false);
   const [cancelling, setCancelling] = useState(false);
   const subscriptionStatus = useSubscriptionStatus();
-  const { hasActivePlan } = subscriptionStatus;
+  const { hasActivePlan, refreshSubscription } = subscriptionStatus;
+
+  const hasActiveSubscriptionToShow = useMemo(
+    () =>
+      (userPlanDetails?.subscription && userPlanDetails.subscription.status !== 'cancelled') ||
+      (userPlanDetails?.activePlan && !userPlanDetails?.subscription),
+    [userPlanDetails]
+  );
+  const showCurrentPlanBanner = hasActiveSubscriptionToShow && !loading;
+  const showPromoSection = !hasActiveSubscriptionToShow;
   const promoApplied = !!appliedPromo;
 
   const appliesToOneTime = !appliedPromo ? false : appliedPromo.applicableTo === 'one_time' || appliedPromo.applicableTo === 'both';
@@ -293,12 +302,13 @@ const PricingPlans: React.FC = () => {
       setShowCancelModal(false);
       await fetchUserPlanDetails();
       dispatch(setUserPlan(null));
+      await refreshSubscription();
     } catch (err: any) {
       toast.error(err?.response?.data?.message || err?.message || 'Failed to cancel subscription');
     } finally {
       setCancelling(false);
     }
-  }, [fetchUserPlanDetails, dispatch]);
+  }, [fetchUserPlanDetails, dispatch, refreshSubscription]);
 
   // Memoized filter (rerender-memo)
   const filteredPackages = useMemo(() => {
@@ -369,7 +379,7 @@ const PricingPlans: React.FC = () => {
       )}
 
       {/* Promo code – only for new users (no active plan) */}
-      {!hasActivePlan && (
+      {showPromoSection && (
         <div className="bg-gradient-to-r from-green-50 to-emerald-50/80 rounded-xl border border-green-200/80 shadow-sm mb-4">
           <div className="px-4 py-4 sm:px-5 sm:py-4 space-y-3">
             <div className="flex items-center justify-between gap-2">
@@ -463,7 +473,7 @@ const PricingPlans: React.FC = () => {
 
       <div className={`max-w-[1400px] mx-auto w-full flex-1 flex flex-col ${isDisabled ? "pointer-events-none opacity-60" : ""}`}>
         {/* Current plan banner */}
-        {hasActivePlan && !loading && (
+        {showCurrentPlanBanner && (
           <div className="bg-white rounded-xl border border-gray-200/80 shadow-sm mb-4">
             <div className="flex items-center justify-between px-4 py-3">
               <div className="flex items-center gap-3 min-w-0">
@@ -505,7 +515,7 @@ const PricingPlans: React.FC = () => {
         <div className="bg-white rounded-xl border border-gray-200/80 shadow-sm mb-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3">
             <p className="text-sm text-gray-500">
-              {hasActivePlan
+              {showCurrentPlanBanner
                 ? "Upgrade your current subscription"
                 : "Choose a plan to preserve your life story"}
             </p>

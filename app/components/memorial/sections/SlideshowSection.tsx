@@ -6,6 +6,7 @@ import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react"
 import { PanInfo } from "framer-motion"
 import type { MemorialSlideshowData } from "../types"
 import { getFrameStyles, mapMediaWithText, getTransitionVariant } from '@/app/utils/slideshow.utils'
+import { getAccessibleImageUrl } from '@/app/utils/imageUtils'
 import type { SlideshowMediaItem as MediaItem, SlideshowData, SlideGraphic } from '@/app/types/slideshow.types'
 import SlideCanvas from '@/app/components/slideshow/canvas/SlideCanvas'
 
@@ -264,7 +265,7 @@ const SlideshowSection = ({ slideshowData }: SlideshowSectionProps) => {
 
   return (
     <div className="relative w-full aspect-video bg-black rounded-2xl overflow-hidden shadow-2xl">
-      {backgroundMusic.length > 0 && <audio ref={audioRef} src={backgroundMusic[0].downloadUrl} loop playsInline />}
+      {backgroundMusic.length > 0 && <audio ref={audioRef} src={getAccessibleImageUrl(backgroundMusic[0].downloadUrl) || ''} loop playsInline />}
 
       <div className="absolute top-6 left-8 right-8 z-10 flex justify-between items-start pointer-events-none">
         <div className="text-white drop-shadow-lg">

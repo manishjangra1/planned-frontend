@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react"
 import { Play, Star } from "lucide-react"
 import LazyImg from "@/app/components/shared/LazyImg"
+import { getAccessibleImageUrl } from "@/app/utils/imageUtils"
 
 interface TimelineSlideshowProps {
   items: { url: string; type: "image" | "video" }[];
@@ -33,13 +34,13 @@ const TimelineSlideshow = ({ items, onMediaClick, isRight }: TimelineSlideshowPr
         >
           {items[0].type === "video" ? (
             <div className="w-full h-full bg-black flex items-center justify-center relative">
-              <video src={items[0].url} className="w-full h-full object-cover" />
+              <video src={getAccessibleImageUrl(items[0].url) || ""} className="w-full h-full object-cover" />
               <div className="absolute inset-0 flex items-center justify-center bg-black/20">
                 <Play className="w-6 h-6 text-white fill-white" />
               </div>
             </div>
           ) : (
-            <LazyImg src={items[0].url} alt="Timeline event" className="w-full h-full object-cover" />
+            <LazyImg src={getAccessibleImageUrl(items[0].url) || ""} alt="Timeline event" className="w-full h-full object-cover" />
           )}
           <div className="absolute inset-0 bg-black/0 hover:bg-black/10 transition-colors"></div>
         </div>
@@ -61,7 +62,7 @@ const TimelineSlideshow = ({ items, onMediaClick, isRight }: TimelineSlideshowPr
             {item.type === "video" ? (
               <div className="w-full h-full bg-black flex items-center justify-center relative">
                 <video
-                  src={item.url}
+                  src={getAccessibleImageUrl(item.url) || ""}
                   className="w-full h-full object-cover"
                   autoPlay={idx === currentIndex}
                   muted
@@ -73,7 +74,7 @@ const TimelineSlideshow = ({ items, onMediaClick, isRight }: TimelineSlideshowPr
                 </div>
               </div>
             ) : (
-              <LazyImg src={item.url} alt={`Slide ${idx}`} className="w-full h-full object-cover" />
+              <LazyImg src={getAccessibleImageUrl(item.url) || ""} alt={`Slide ${idx}`} className="w-full h-full object-cover" />
             )}
           </div>
         ))}

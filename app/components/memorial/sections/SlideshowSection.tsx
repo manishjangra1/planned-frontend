@@ -2,12 +2,12 @@
 
 import React, { useEffect, useState, useRef, useCallback, useMemo } from 'react'
 import { motion, AnimatePresence } from "framer-motion"
-import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react"
+import { ChevronLeft, ChevronRight, Pause, Play, Volume2, VolumeX, Maximize2, Minimize2, Music } from "lucide-react"
 import { PanInfo } from "framer-motion"
 import type { MemorialSlideshowData } from "../types"
 import { getFrameStyles, mapMediaWithText, getTransitionVariant } from '@/app/utils/slideshow.utils'
 import { getAccessibleImageUrl } from '@/app/utils/imageUtils'
-import type { SlideshowMediaItem as MediaItem, SlideshowData, SlideGraphic } from '@/app/types/slideshow.types'
+import type { SlideshowMediaItem as MediaItem } from '@/app/types/slideshow.types'
 import SlideCanvas from '@/app/components/slideshow/canvas/SlideCanvas'
 
 interface SlideshowSectionProps {
@@ -19,7 +19,6 @@ const ImageWithTextAutoSize: React.FC<{ slide: MediaItem; textBackgroundColor?: 
   const containerRef = useRef<HTMLDivElement>(null);
 
   const frameShape = slide.frameShape || 'none';
-  const graphics = slide.graphics || [];
   const settings = {
     zoom: slide.imageSettings?.zoom ?? 0.5,
     rotation: slide.imageSettings?.rotation ?? 0,
@@ -112,7 +111,6 @@ const ImageWithTextAutoSize: React.FC<{ slide: MediaItem; textBackgroundColor?: 
 
 const ImageOnlySlide: React.FC<{ slide: MediaItem }> = ({ slide }) => {
   const frameShape = slide.slideText ? 'none' : (slide.frameShape || 'none');
-  const graphics = slide.graphics || [];
   const settings = {
     zoom: slide.imageSettings?.zoom ?? 0.5,
     rotation: slide.imageSettings?.rotation ?? 0,
@@ -164,8 +162,13 @@ const SlideshowSection = ({ slideshowData }: SlideshowSectionProps) => {
   const [isPlaying, setIsPlaying] = useState(false);
   const [direction, setDirection] = useState(1);
   const [hasUserInteracted, setHasUserInteracted] = useState(false);
+  const [isMuted, setIsMuted] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [showControls, setShowControls] = useState(true);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
+  const controlsTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
 
   const slidesWithText = useMemo(() => {
     if (!slideshowData) return [];
@@ -174,6 +177,7 @@ const SlideshowSection = ({ slideshowData }: SlideshowSectionProps) => {
   }, [slideshowData]);
 
   const backgroundMusic = slideshowData?.slideShowMetaData?.backgroundMusic || (slideshowData as any)?.slideshowMetaData?.backgroundMusic || [];
+  const hasMusic = backgroundMusic.length > 0;
 
   const nextSlide = useCallback(() => {
     setDirection(1);
@@ -192,6 +196,48 @@ const SlideshowSection = ({ slideshowData }: SlideshowSectionProps) => {
     setHasUserInteracted(true);
   }, []);
 
+  const toggleMute = useCallback(() => {
+    if (audioRef.current) {
+      audioRef.current.muted = !isMuted;
+    }
+    setIsMuted((prev) => !prev);
+  }, [isMuted]);
+
+  const toggleFullscreen = useCallback(() => {
+    if (!containerRef.current) return;
+    if (!document.fullscreenElement) {
+      containerRef.current.requestFullscreen().catch(() => {});
+      setIsFullscreen(true);
+    } else {
+      document.exitFullscreen().catch(() => {});
+      setIsFullscreen(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    const handler = () => setIsFullscreen(!!document.fullscreenElement);
+    document.addEventListener('fullscreenchange', handler);
+    return () => document.removeEventListener('fullscreenchange', handler);
+  }, []);
+
+  const resetControlsTimer = useCallback(() => {
+    setShowControls(true);
+    if (controlsTimerRef.current) clearTimeout(controlsTimerRef.current);
+    if (isPlaying) {
+      controlsTimerRef.current = setTimeout(() => setShowControls(false), 3000);
+    }
+  }, [isPlaying]);
+
+  useEffect(() => {
+    if (isPlaying) {
+      controlsTimerRef.current = setTimeout(() => setShowControls(false), 3000);
+    } else {
+      setShowControls(true);
+      if (controlsTimerRef.current) clearTimeout(controlsTimerRef.current);
+    }
+    return () => { if (controlsTimerRef.current) clearTimeout(controlsTimerRef.current); };
+  }, [isPlaying]);
+
   useEffect(() => {
     if (!isPlaying || slidesWithText.length === 0) {
       if (intervalRef.current) clearInterval(intervalRef.current);
@@ -203,21 +249,42 @@ const SlideshowSection = ({ slideshowData }: SlideshowSectionProps) => {
   }, [isPlaying, nextSlide, (slideshowData?.slideShowMetaData as any)?.duration, slidesWithText.length]);
 
   useEffect(() => {
-    if (audioRef.current && backgroundMusic.length > 0) {
+    if (audioRef.current && hasMusic) {
       if (isPlaying && hasUserInteracted) {
-        audioRef.current.play().catch(() => { });
+        audioRef.current.play().catch(() => {});
       } else {
         audioRef.current.pause();
       }
     }
-  }, [isPlaying, hasUserInteracted, backgroundMusic.length]);
+  }, [isPlaying, hasUserInteracted, hasMusic]);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowRight') nextSlide();
+      else if (e.key === 'ArrowLeft') prevSlide();
+      else if (e.key === ' ') { e.preventDefault(); togglePlayPause(); }
+      else if (e.key === 'm' || e.key === 'M') toggleMute();
+      else if (e.key === 'f' || e.key === 'F') toggleFullscreen();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [nextSlide, prevSlide, togglePlayPause, toggleMute, toggleFullscreen]);
 
   if (!slideshowData || !slideshowData.mediaIds || slideshowData.mediaIds.length === 0) {
-    return <div className="text-center py-10"><p className="text-gray-400 text-sm">No slideshow data available.</p></div>;
+    return (
+      <div className="text-center py-16">
+        <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-slate-50 flex items-center justify-center">
+          <Play className="w-7 h-7 text-slate-300" />
+        </div>
+        <p className="text-slate-400 text-sm font-medium">No slideshow available yet.</p>
+        <p className="text-slate-300 text-xs mt-1">Slides will appear here once created.</p>
+      </div>
+    );
   }
 
   const currentSlideData = slidesWithText[currentSlide];
   const variant = getTransitionVariant(slideshowData.slideShowMetaData?.transition || 'zoom');
+  const progress = slidesWithText.length > 0 ? ((currentSlide + 1) / slidesWithText.length) * 100 : 0;
 
   const renderMedia = (slide: MediaItem) => {
     return (
@@ -264,16 +331,83 @@ const SlideshowSection = ({ slideshowData }: SlideshowSectionProps) => {
   };
 
   return (
-    <div className="relative w-full aspect-video bg-black rounded-2xl overflow-hidden shadow-2xl">
-      {backgroundMusic.length > 0 && <audio ref={audioRef} src={getAccessibleImageUrl(backgroundMusic[0].downloadUrl) || ''} loop playsInline />}
+    <div
+      ref={containerRef}
+      className={`relative w-full bg-black overflow-hidden select-none group ${isFullscreen ? 'h-screen' : 'aspect-video rounded-2xl shadow-2xl'}`}
+      onMouseMove={resetControlsTimer}
+      onTouchStart={resetControlsTimer}
+    >
+      {hasMusic && (
+        <audio
+          ref={audioRef}
+          src={getAccessibleImageUrl(backgroundMusic[0].downloadUrl) || ''}
+          loop
+          playsInline
+        />
+      )}
 
-      <div className="absolute top-6 left-8 right-8 z-10 flex justify-between items-start pointer-events-none">
-        <div className="text-white drop-shadow-lg">
-          <h3 className="text-2xl font-bold line-clamp-1">{slideshowData.title}</h3>
-          <p className="text-white/80 text-sm mt-1 line-clamp-2 max-w-xl">{slideshowData.description}</p>
+      {/* Top gradient overlay */}
+      <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/60 via-black/20 to-transparent z-10 pointer-events-none" />
+
+      {/* Bottom gradient overlay */}
+      <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-black/70 via-black/30 to-transparent z-10 pointer-events-none" />
+
+      {/* Title & metadata - top left */}
+      <motion.div
+        className="absolute top-0 left-0 right-0 z-20 px-5 sm:px-8 pt-5 sm:pt-6"
+        animate={{ opacity: showControls ? 1 : 0, y: showControls ? 0 : -10 }}
+        transition={{ duration: 0.3 }}
+      >
+        <div className="flex items-start justify-between">
+          <div className="min-w-0 flex-1">
+            <h3 className="text-white text-lg sm:text-xl font-bold line-clamp-1 drop-shadow-lg">
+              {slideshowData.title}
+            </h3>
+            {slideshowData.description && (
+              <p className="text-white/60 text-xs sm:text-sm mt-1 line-clamp-1 max-w-lg">
+                {slideshowData.description}
+              </p>
+            )}
+          </div>
+          <div className="flex items-center gap-2 ml-4 flex-shrink-0">
+            {hasMusic && (
+              <button
+                onClick={toggleMute}
+                className="w-8 h-8 rounded-full bg-white/10 backdrop-blur-md flex items-center justify-center text-white hover:bg-white/20 transition-all"
+                title={isMuted ? "Unmute" : "Mute"}
+              >
+                {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+              </button>
+            )}
+            <button
+              onClick={toggleFullscreen}
+              className="w-8 h-8 rounded-full bg-white/10 backdrop-blur-md flex items-center justify-center text-white hover:bg-white/20 transition-all"
+              title={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
+            >
+              {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+            </button>
+          </div>
         </div>
-      </div>
+      </motion.div>
 
+      {/* Music playing indicator */}
+      {hasMusic && isPlaying && hasUserInteracted && !isMuted && (
+        <div className="absolute top-5 sm:top-6 right-20 z-20 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 backdrop-blur-md">
+          <Music className="w-3 h-3 text-white/70" />
+          <div className="flex items-end gap-[2px] h-3">
+            {[1, 2, 3].map((i) => (
+              <motion.div
+                key={i}
+                className="w-[2px] bg-white/70 rounded-full"
+                animate={{ height: ['4px', '12px', '4px'] }}
+                transition={{ duration: 0.6 + i * 0.15, repeat: Infinity, ease: 'easeInOut' }}
+              />
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Slides */}
       <div className="relative w-full h-full">
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
@@ -295,32 +429,114 @@ const SlideshowSection = ({ slideshowData }: SlideshowSectionProps) => {
         </AnimatePresence>
       </div>
 
-      <div className="absolute bottom-6 left-0 right-0 z-20 px-8">
-        <div className="flex flex-col items-center gap-4">
-          <div className="flex items-center gap-6">
-            <button onClick={prevSlide} className="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition"><ChevronLeft size={24} /></button>
-            <button onClick={togglePlayPause} className="w-14 h-14 rounded-full bg-blue-600 hover:bg-blue-700 text-white flex items-center justify-center transition shadow-lg">{isPlaying ? <Pause size={28} /> : <Play size={28} className="ml-1" />}</button>
-            <button onClick={nextSlide} className="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition"><ChevronRight size={24} /></button>
-          </div>
+      {/* Side navigation arrows */}
+      <motion.button
+        onClick={prevSlide}
+        className="absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-black/30 backdrop-blur-md flex items-center justify-center text-white hover:bg-black/50 transition-all active:scale-95"
+        animate={{ opacity: showControls ? 1 : 0 }}
+        transition={{ duration: 0.3 }}
+      >
+        <ChevronLeft className="w-5 h-5" />
+      </motion.button>
+      <motion.button
+        onClick={nextSlide}
+        className="absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-black/30 backdrop-blur-md flex items-center justify-center text-white hover:bg-black/50 transition-all active:scale-95"
+        animate={{ opacity: showControls ? 1 : 0 }}
+        transition={{ duration: 0.3 }}
+      >
+        <ChevronRight className="w-5 h-5" />
+      </motion.button>
 
-          <div className="flex items-center gap-2">
+      {/* Bottom controls bar */}
+      <motion.div
+        className="absolute bottom-0 left-0 right-0 z-20 px-5 sm:px-8 pb-5 sm:pb-6"
+        animate={{ opacity: showControls ? 1 : 0, y: showControls ? 0 : 10 }}
+        transition={{ duration: 0.3 }}
+      >
+        {/* Progress bar */}
+        <div className="w-full mb-4">
+          <div className="flex gap-1">
             {slidesWithText.map((_, index) => (
               <button
                 key={index}
                 onClick={() => { setCurrentSlide(index); setHasUserInteracted(true); }}
-                className={`transition-all duration-300 rounded-full h-1.5 ${index === currentSlide ? 'w-8 bg-white' : 'w-1.5 bg-white/30'}`}
-              />
+                className="flex-1 h-1 rounded-full overflow-hidden bg-white/20 hover:bg-white/30 transition-colors cursor-pointer"
+              >
+                <motion.div
+                  className="h-full bg-white rounded-full"
+                  initial={false}
+                  animate={{ width: index < currentSlide ? '100%' : index === currentSlide ? '100%' : '0%' }}
+                  transition={{ duration: 0.3 }}
+                />
+              </button>
             ))}
           </div>
         </div>
-      </div>
 
-      <div className="absolute top-0 left-0 right-0 h-1 bg-white/10 z-30">
+        {/* Controls row */}
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <button
+              onClick={togglePlayPause}
+              className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-white flex items-center justify-center text-slate-900 hover:bg-white/90 transition-all shadow-lg active:scale-95"
+            >
+              {isPlaying ? (
+                <Pause className="w-5 h-5" />
+              ) : (
+                <Play className="w-5 h-5 ml-0.5" />
+              )}
+            </button>
+
+            <div className="text-white ml-1">
+              <span className="text-sm font-semibold tabular-nums">{currentSlide + 1}</span>
+              <span className="text-white/40 text-sm mx-1">/</span>
+              <span className="text-white/60 text-sm tabular-nums">{slidesWithText.length}</span>
+            </div>
+          </div>
+
+          {/* Dot indicators for small slide counts */}
+          {slidesWithText.length <= 12 && (
+            <div className="hidden sm:flex items-center gap-1.5">
+              {slidesWithText.map((_, index) => (
+                <button
+                  key={index}
+                  onClick={() => { setCurrentSlide(index); setHasUserInteracted(true); }}
+                  className={`transition-all duration-300 rounded-full ${
+                    index === currentSlide
+                      ? 'w-6 h-2 bg-white'
+                      : 'w-2 h-2 bg-white/30 hover:bg-white/50'
+                  }`}
+                />
+              ))}
+            </div>
+          )}
+
+          <div className="flex items-center gap-2">
+            {hasMusic && (
+              <button
+                onClick={toggleMute}
+                className="w-9 h-9 rounded-full bg-white/10 backdrop-blur-md flex items-center justify-center text-white hover:bg-white/20 transition-all sm:hidden"
+              >
+                {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+              </button>
+            )}
+            <button
+              onClick={toggleFullscreen}
+              className="w-9 h-9 rounded-full bg-white/10 backdrop-blur-md flex items-center justify-center text-white hover:bg-white/20 transition-all sm:hidden"
+            >
+              {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+            </button>
+          </div>
+        </div>
+      </motion.div>
+
+      {/* Continuous progress bar at very top */}
+      <div className="absolute top-0 left-0 right-0 h-[3px] bg-white/10 z-30">
         <motion.div
-          className="h-full bg-blue-500"
+          className="h-full bg-gradient-to-r from-blue-400 to-purple-400"
           initial={{ width: "0%" }}
-          animate={{ width: `${((currentSlide + 1) / slidesWithText.length) * 100}%` }}
-          transition={{ duration: 0.3 }}
+          animate={{ width: `${progress}%` }}
+          transition={{ duration: 0.4, ease: "easeOut" }}
         />
       </div>
     </div>

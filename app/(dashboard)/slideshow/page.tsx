@@ -14,6 +14,7 @@ import {
   Music,
   Image,
   Maximize2,
+  Minimize2,
   Camera,
   Film,
   Volume2,
@@ -861,8 +862,8 @@ const SlideshowPage: React.FC = () => {
       ) : (
         <div className="flex flex-col h-[calc(100vh-140px)] max-w-[1600px] mx-auto overflow-hidden rounded-2xl border bg-white shadow-xl">
           {/* PowerPoint Ribbon/Toolbar */}
-          <div className="flex items-center gap-2 p-2 border-b bg-[#F3F2F1] relative z-[100]">
-            <div className="flex items-center gap-1.5 px-3 py-1 border-r border-gray-300">
+          <div className="flex items-center p-2 border-b bg-[#F3F2F1] relative z-[100]">
+            <div className="flex items-center gap-1.5 px-3 py-1 border-r border-gray-300 shrink-0">
               <button
                 onClick={handlePrevSlide}
                 className="p-1.5 rounded hover:bg-white transition-colors"
@@ -888,7 +889,8 @@ const SlideshowPage: React.FC = () => {
               </button>
             </div>
 
-            <div className="flex items-center gap-2 px-3 border-r border-gray-300">
+            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar min-w-0">
+            <div className="flex items-center gap-2 px-3 border-r border-gray-300 shrink-0">
               <div className="relative">
                 <button
                   onClick={() => {
@@ -1185,7 +1187,7 @@ const SlideshowPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="flex items-center gap-2 px-3">
+            <div className="flex items-center gap-2 px-3 shrink-0">
               <button
                 onClick={handleUpdateSlideShow}
                 disabled={loading}
@@ -1203,11 +1205,11 @@ const SlideshowPage: React.FC = () => {
               </button>
             </div>
 
-            <div className="flex-1" />
+            <div className="flex-1 shrink-0 min-w-[8px]" />
 
             {/* Transform & View Controls (Top Right) */}
             {currentSlides[currentSlide]?.fileType === 'image' && !currentSlides[currentSlide]?.templateId && (
-              <div className="flex items-center gap-1 px-3 border-l border-gray-300">
+              <div className="flex items-center gap-1 px-3 border-l border-gray-300 shrink-0">
                 <div className="flex items-center gap-0.5 mr-2">
                   <Tooltip title="Zoom Out">
                     <button
@@ -1308,7 +1310,7 @@ const SlideshowPage: React.FC = () => {
               </div>
             )}
 
-            <div className="flex items-center gap-1 px-3 border-l border-gray-300">
+            <div className="flex items-center gap-1 px-3 border-l border-gray-300 shrink-0">
               <Tooltip title="Toggle Fullscreen">
                 <button
                   onClick={toggleFullscreen}
@@ -1327,6 +1329,7 @@ const SlideshowPage: React.FC = () => {
                   <span className="text-[10px] mt-1 font-medium">{isMuted ? 'Unmute' : 'Volume'}</span>
                 </button>
               </Tooltip>
+            </div>
             </div>
           </div>
 
@@ -1416,9 +1419,78 @@ const SlideshowPage: React.FC = () => {
                     onUpdateGraphics={handleUpdateGraphics}
                     onUpdateImageSettings={handleUpdateImageSettings}
                     onUpdateElements={handleUpdateElements}
+                    isFullscreen={isFullscreen}
                   />
 
                 </div>
+
+                {/* Fullscreen Controls Overlay */}
+                {isFullscreen && currentSlides.length > 0 && (
+                  <div className="absolute bottom-0 left-0 right-0 z-[60] flex flex-col items-center pb-6 pointer-events-none">
+                    {/* Progress bar */}
+                    {isPlaying && (
+                      <div className="w-full max-w-2xl mb-3 px-8 pointer-events-none">
+                        <div className="h-1 bg-white/20 rounded-full overflow-hidden">
+                          <div
+                            className="h-full bg-white/80 rounded-full transition-all duration-100"
+                            style={{ width: `${slideProgress}%` }}
+                          />
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="pointer-events-auto flex items-center gap-3 bg-black/60 backdrop-blur-md rounded-full px-5 py-3 shadow-2xl border border-white/10">
+                      <button
+                        onClick={handlePrevSlide}
+                        className="p-2 rounded-full hover:bg-white/15 transition-colors text-white"
+                        title="Previous Slide"
+                      >
+                        <SkipBack className="w-5 h-5" />
+                      </button>
+
+                      <button
+                        onClick={togglePlayPause}
+                        className="p-3 rounded-full text-white transition-all hover:scale-105 active:scale-95"
+                        style={{ background: 'linear-gradient(135deg, #425586 0%, #4A90E2 100%)' }}
+                        title={isPlaying ? 'Pause' : 'Play'}
+                      >
+                        {isPlaying ? <Pause className="w-5 h-5 fill-current" /> : <Play className="w-5 h-5 fill-current" />}
+                      </button>
+
+                      <button
+                        onClick={handleNextSlide}
+                        className="p-2 rounded-full hover:bg-white/15 transition-colors text-white"
+                        title="Next Slide"
+                      >
+                        <SkipForward className="w-5 h-5" />
+                      </button>
+
+                      <div className="w-px h-6 bg-white/20 mx-1" />
+
+                      <span className="text-white/80 text-sm font-medium tabular-nums min-w-[60px] text-center">
+                        {currentSlide + 1} / {currentSlides.length}
+                      </span>
+
+                      <div className="w-px h-6 bg-white/20 mx-1" />
+
+                      <button
+                        onClick={() => setIsMuted(!isMuted)}
+                        className="p-2 rounded-full hover:bg-white/15 transition-colors text-white"
+                        title={isMuted ? 'Unmute' : 'Mute'}
+                      >
+                        {isMuted ? <VolumeX className="w-4 h-4 text-red-400" /> : <Volume2 className="w-4 h-4" />}
+                      </button>
+
+                      <button
+                        onClick={toggleFullscreen}
+                        className="p-2 rounded-full hover:bg-white/15 transition-colors text-white"
+                        title="Exit Fullscreen"
+                      >
+                        <Minimize2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
 
               {/* Presenter Notes / Status Bar Placeholder */}

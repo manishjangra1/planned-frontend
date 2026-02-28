@@ -1,15 +1,26 @@
 "use client"
-import { useState, useRef } from "react"
+import { useState, useRef, useEffect, useCallback } from "react"
 
 interface VideoPlayerProps {
   src: string;
   isMain?: boolean;
   onPlay?: () => void;
+  activeVideoId?: string | null;
+  videoId?: string;
 }
 
-const VideoPlayer = ({ src, isMain = false, onPlay }: VideoPlayerProps) => {
+const VideoPlayer = ({ src, isMain = false, onPlay, activeVideoId, videoId }: VideoPlayerProps) => {
   const videoRef = useRef<HTMLVideoElement>(null)
   const [isPlaying, setIsPlaying] = useState(false)
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (activeVideoId !== undefined && videoId && activeVideoId !== videoId && !video.paused) {
+      video.pause();
+      setIsPlaying(false);
+    }
+  }, [activeVideoId, videoId]);
 
   const handleTogglePlay = () => {
     const video = videoRef.current

@@ -45,6 +45,7 @@ interface SlideViewerProps {
   onUpdateElements?: (elements: SlideElement[]) => void;
   onTogglePlay?: () => void;
   fontFamily?: string;
+  isFullscreen?: boolean;
 }
 
 
@@ -63,6 +64,7 @@ interface ImageWithTextSlideProps {
   isDragging: boolean;
   backgroundColor?: string;
   fontFamily?: string;
+  isFullscreen?: boolean;
 }
 
 const ImageWithTextSlide = React.memo<ImageWithTextSlideProps & { textBackgroundColor?: string }>(({
@@ -81,6 +83,7 @@ const ImageWithTextSlide = React.memo<ImageWithTextSlideProps & { textBackground
   isDragging,
   backgroundColor,
   fontFamily,
+  isFullscreen = false,
 }) => {
   const framePercent = getFrameSizePercent(frameSize);
   const textRef = React.useRef<HTMLParagraphElement>(null);
@@ -135,11 +138,11 @@ const ImageWithTextSlide = React.memo<ImageWithTextSlideProps & { textBackground
           }}
           onMouseDown={onMouseDown}
         >
-          <img
+            <img
             ref={imageRef}
             src={getAccessibleImageUrl(imageUrl) || ''}
             alt={alt}
-            className={`transition duration-700 ease-out ${isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
+            className={`transition duration-700 ease-out ${isFullscreen ? 'cursor-default' : isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
             style={{
               position: 'absolute',
               top: '50%',
@@ -205,7 +208,8 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
   onUpdateImageSettings,
   onUpdateElements,
   onTogglePlay,
-  fontFamily
+  fontFamily,
+  isFullscreen = false
 }) => {
 
   const [zoom, setZoom] = useState(0.5);
@@ -325,8 +329,9 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
     }
   };
 
-  // Image Panning Handlers
+  // Image Panning Handlers (disabled in fullscreen to prevent accidental image movement)
   const handleMouseDown = (e: React.MouseEvent) => {
+    if (isFullscreen) return;
     if (!e.defaultPrevented) {
       setSelectedGraphicId(null);
     }
@@ -540,6 +545,7 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
                           onMouseDown={handleMouseDown}
                           isDragging={isDragging}
                           fontFamily={fontFamily}
+                          isFullscreen={isFullscreen}
                         />
                       ) : (
                         <div
@@ -566,7 +572,7 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
                               ref={imageRef}
                               src={getAccessibleImageUrl(slides[currentSlide]?.downloadUrl) || ''}
                               alt={slides[currentSlide]?.title || 'Slide'}
-                              className={`transition duration-700 ease-out ${isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
+                              className={`transition duration-700 ease-out ${isFullscreen ? 'cursor-default' : isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
                               style={{
                                 position: 'absolute',
                                 top: '50%',

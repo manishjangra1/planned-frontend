@@ -353,9 +353,9 @@ const VideoEditorInterface: React.FC<VideoEditorProps> = ({ videoUrl, mediaType 
                     ))}
                 </div>
 
-                {/* Play/Pause Overlay */}
+                {/* Play/Pause Overlay (Video only) */}
                 <AnimatePresence>
-                    {!isPlaying && (
+                    {mediaType === 'video' && !isPlaying && (
                         <motion.div
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}

@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, DragEndEvent } from '@dnd-kit/core';
 import { SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy, useSortable, arrayMove } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
@@ -161,9 +162,7 @@ const EditSlideshowModal: React.FC<EditSlideshowModalProps> = ({
         }
     }, [selectedBackground, setAllData]);
 
-    // Now it's safe to return early
     if (!isOpen) return null;
-
 
     const handleDragEnd = (event: DragEndEvent) => {
         const { active, over } = event;
@@ -215,10 +214,10 @@ const EditSlideshowModal: React.FC<EditSlideshowModalProps> = ({
 
 
 
-    return (
+    const modalContent = (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-md z-[500] flex items-center justify-center p-4 animate-in fade-in duration-300">
-            <div className="bg-white md:rounded-3xl rounded-[15px] shadow-2xl max-w-4xl w-full overflow-hidden flex flex-col">
-                <div className="md:p-6 p-4 border-b border-gray-200 flex items-center justify-between">
+            <div className="bg-white md:rounded-3xl rounded-[15px] shadow-2xl max-w-4xl w-full overflow-hidden flex flex-col max-h-[calc(100vh-32px)]">
+                <div className="md:p-6 p-4 border-b border-gray-200 flex items-center justify-between shrink-0">
                     <h3 className="text-2xl font-bold text-gray-800">Edit Slideshow</h3>
                     <button
                         onClick={onClose}
@@ -229,7 +228,7 @@ const EditSlideshowModal: React.FC<EditSlideshowModalProps> = ({
                     </button>
                 </div>
                 {/* main */}
-                <div className="flex-1 overflow-y-auto md:p-6 p-4 overflow-x-hidden md:max-h-[calc(100vh-250px)] max-h-[calc(100vh-350px)]">
+                <div className="flex-1 overflow-y-auto md:p-6 p-4 overflow-x-hidden">
                     <div className="grid grid-cols-1 gap-6">
                         {/* Basic Information */}
                         <div className="w-full">
@@ -497,7 +496,7 @@ const EditSlideshowModal: React.FC<EditSlideshowModalProps> = ({
                 </div>
 
                 {/* Footer */}
-                <div className="p-6 border-t border-gray-200 flex flex-wrap gap-4 items-center justify-between">
+                <div className="p-6 border-t border-gray-200 flex flex-wrap gap-4 items-center justify-between shrink-0">
                     <button
                         onClick={() => setShowDeleteDialog(true)}
                         className="text-red-600 font-medium hover:text-red-700 transition-colors"
@@ -535,6 +534,8 @@ const EditSlideshowModal: React.FC<EditSlideshowModalProps> = ({
             />
         </div>
     );
+
+    return typeof document !== 'undefined' ? createPortal(modalContent, document.body) : modalContent;
 };
 
 export default EditSlideshowModal;

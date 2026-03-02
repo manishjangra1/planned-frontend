@@ -479,7 +479,11 @@ const ManageTemplatesPage = () => {
 
         if (response?.status === 200) {
           const updatedGraphic = response.data?.data?.graphic;
-          setGlobalGraphics(prev => prev.map(g => (g._id === updatedGraphic._id || g.id === updatedGraphic.id) ? updatedGraphic : g));
+          const editingId = editingGraphic._id || (editingGraphic as any).id;
+          setGlobalGraphics(prev => prev.map(g => {
+            const gId = g._id || (g as any).id;
+            return gId === editingId ? { ...updatedGraphic, _id: gId, id: gId } : g;
+          }));
           toast.success('Graphic updated successfully');
           setIsGraphicModalOpen(false);
         } else {
@@ -948,12 +952,13 @@ const ManageTemplatesPage = () => {
               </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-6 gap-3">
-                {globalGraphics.map((g) => {
+                {globalGraphics.map((g, index) => {
                   const id = g._id || (g as any).id;
                   const url = g.url || (g as any).path;
+                  const uniqueKey = id ? `graphic-${id}-${index}` : `graphic-${index}`;
                   return (
                     <div
-                      key={id}
+                      key={uniqueKey}
                       className="bg-white rounded-2xl border-2 border-[#E2E8F0] overflow-hidden group hover:shadow-xl hover:shadow-[#425586]/5 hover:border-[#425586]/30 transition duration-300 flex flex-col h-full"
                     >
                       <div className="relative h-28 flex-shrink-0 bg-[#F1F5F9] flex items-center justify-center p-2">

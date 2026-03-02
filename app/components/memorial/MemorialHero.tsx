@@ -46,7 +46,7 @@ const MemorialHero = ({ profileData, galleryData, timelineData, loading }: Memor
         )}
 
         {/* Profile overlay — positioned at bottom */}
-        <div className="absolute bottom-0 left-0 right-0 px-4 sm:px-6 lg:px-8 pb-4 sm:pb-5">
+        <div className="absolute bottom-8 left-4 right-0 px-4 sm:px-6 lg:px-8 pb-4 sm:pb-5">
           <div className="max-w-[1400px] mx-auto flex items-end gap-4 sm:gap-5">
             {/* Profile Image — compact */}
             <div className="relative flex-shrink-0 mb-[-32px] sm:mb-[-40px] z-10">

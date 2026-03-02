@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useRouter } from "next/navigation";
 import { z } from "zod";
@@ -41,6 +41,7 @@ const ResetPasswordPage = () => {
   const token = searchParams.get("token");
   const router = useRouter();
   const [submitting, setSubmitting] = useState(false);
+  const submitInFlight = useRef(false);
 
   useEffect(() => {
     if (!token) {
@@ -82,9 +83,15 @@ const ResetPasswordPage = () => {
     if (!validateForm() || !token) {
       return;
     }
+    if (submitInFlight.current) {
+      return;
+    }
+
+    submitInFlight.current = true;
+    setSubmitting(true);
+    setErrors((prev) => ({ ...prev, api: "" }));
 
     try {
-      setSubmitting(true);
       const payload = {
         token: token,
         newPassword: formData.newPassword,
@@ -92,22 +99,37 @@ const ResetPasswordPage = () => {
       };
       const response = await AppServices.ResetPasswordField(payload);
 
-      if (response.status === 200) {
+      if (response?.status === 200) {
         toast.success("Password reset successfully");
         localStorage.removeItem("reset-email");
         router.push("/login");
-      } else {
-        setErrors((prev) => ({
-          ...prev,
-          api: response.data?.message || "Failed to reset password",
-        }));
-        toast.error(response.data?.message || "Failed to reset password");
+        return;
       }
+
+      const msg =
+        response?.data?.message || "Failed to reset password";
+      const isRateLimit = response?.status === 429;
+      const displayMsg = isRateLimit
+        ? "Too many attempts. Please try again in 15 minutes."
+        : msg;
+
+      setErrors((prev) => ({ ...prev, api: displayMsg }));
+      toast.error(displayMsg);
     } catch (error: any) {
-      const errorMessage = error.message || "Something went wrong";
-      setErrors((prev) => ({ ...prev, api: errorMessage }));
-      toast.error(errorMessage);
+      const response = error?.response;
+      const msg =
+        response?.data?.message ||
+        error?.message ||
+        "Something went wrong";
+      const isRateLimit = response?.status === 429;
+      const displayMsg = isRateLimit
+        ? "Too many attempts. Please try again in 15 minutes."
+        : msg;
+
+      setErrors((prev) => ({ ...prev, api: displayMsg }));
+      toast.error(displayMsg);
     } finally {
+      submitInFlight.current = false;
       setSubmitting(false);
     }
   };
@@ -190,6 +212,7 @@ const ResetPasswordPage = () => {
             type="submit"
             className="w-full mt-6"
             isLoading={submitting}
+            disabled={submitting}
           >
             Reset Password
           </Button>

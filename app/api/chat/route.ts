@@ -3,135 +3,174 @@ import { readFileSync, existsSync } from 'fs';
 import { join } from 'path';
 import OpenAI from 'openai';
 
-const SIMILARITY_THRESHOLD = 0.60;
+// ─── CONFIG ──────────────────────────────────────────────────────────────────
+const SIMILARITY_THRESHOLD = 0.38;         // lower = more recall
+const TOP_K_CHUNKS          = 6;            // how many chunks to pass as context
+const MAX_HISTORY_MESSAGES  = 10;
+
+// ─── BLOCKED: pure-technical terms ───────────────────────────────────────────
 const TECHNICAL_TERMS = [
-  'code', 'api', 'endpoint', 'database', 'backend', 'frontend', 'library', 'libraries',
-  'model', 'schema', 'token', 'jwt', 'middleware', 'controller', 'mongoose', 'express',
-  'react', 'next.js', 'node', 'implementation', 'technical', 'architecture', 'stack',
-  'framework', 'dependency', 'npm', 'package', 'env', 'environment variable', 'deploy',
-  'endpoint', 'route', 'request', 'response', 'status code', 'curl', 'postman',
-  'query', 'mutation', 'graphql', 'rest', 'authentication flow', 'encryption',
-  'minio', 's3', 'stripe', 'webhook', 'socket', 'redis', 'mongodb', 'how do i implement',
-  'how to code', 'write code', 'code example', 'snippet', 'debug', 'error stack',
+  'code', 'api endpoint', 'database', 'backend', 'frontend library',
+  'mongoose', 'express', 'next.js framework', 'node.js', 'implementation',
+  'architecture', 'tech stack', 'framework dependency', 'npm package',
+  'environment variable', 'deploy', 'graphql', 'rest endpoint',
+  'authentication flow', 'encryption algorithm', 'minio', 's3 bucket',
+  'stripe webhook', 'socket.io', 'redis', 'mongodb schema',
+  'how do i implement', 'write code for', 'code example', 'debug error stack',
 ];
 
-function isTechnicalQuery(message: string): boolean {
-  const lower = message.toLowerCase().trim();
-  return TECHNICAL_TERMS.some((term) => lower.includes(term));
+function isTechnicalQuery(msg: string): boolean {
+  const lower = msg.toLowerCase();
+  return TECHNICAL_TERMS.some((t) => lower.includes(t));
 }
+
+// ─── GREETINGS ────────────────────────────────────────────────────────────────
 const GREETINGS = [
   'hi', 'hello', 'hey', 'hii', 'helo', 'howdy', 'greetings',
   'good morning', 'good afternoon', 'good evening', 'good night',
-  'sup', 'what\'s up', 'whats up', 'yo', 'hiya'
+  'sup', "what's up", 'whats up', 'yo', 'hiya',
 ];
+
+function isGreeting(msg: string): boolean {
+  const lower = msg.toLowerCase().trim();
+  return GREETINGS.some(
+    (g) =>
+      lower === g ||
+      lower.startsWith(g + ' ') ||
+      lower.startsWith(g + '!') ||
+      lower.startsWith(g + ','),
+  );
+}
+
+// ─── CONVERSATIONAL PATTERNS ──────────────────────────────────────────────────
 const CONVERSATIONAL: { patterns: string[]; reply: string }[] = [
   {
-    patterns: ['how are you', 'how are you doing', 'how are u', 'hows it going', 'how r you'],
-    reply: 'I am doing great, thank you for asking! How can I help you today? You can ask me about Gallery, Timeline, Vault, Obituary, Plans, Trusted Contacts, and more.',
+    patterns: ['how are you', 'how are u', 'hows it going', 'how r you', 'how r u'],
+    reply:
+      'I am doing great, thank you for asking! I am ready to help you with anything on the My Life – My Story platform. What would you like to know?',
   },
   {
     patterns: ['what is your name', 'who are you', 'what are you'],
-    reply: 'I am the Personal Assistant for My Life – My Story. I am here to help you understand and navigate the platform.',
+    reply:
+      'I am the Personal Assistant for My Life – My Story. I am here to guide you through the platform — whether it is the Vault, Gallery, Obituary, Timeline, Trusted Contacts, or anything else.',
   },
   {
-    patterns: ['what can you do', 'how can you help', 'help me'],
-    reply: 'I can help you with any feature on the platform — Gallery, Vault, Timeline, Obituary, Trusted Contacts, Plans, and more. Just ask!',
+    patterns: ['what can you do', 'how can you help'],
+    reply:
+      'I can answer any question about the My Life – My Story platform. For example:\n• How to use the Gallery, Vault, or Timeline\n• How to invite a Trusted Contact or Financial Advisor\n• How to create an Obituary or Slideshow\n• How to publish your Public Memorial Page\n• How to manage your subscription and payments\n\nJust type your question!',
   },
   {
-    patterns: ['thank you', 'thanks', 'thank u', 'thx'],
-    reply: 'You are most welcome! Feel free to ask if you need anything else.',
+    patterns: ['thank you', 'thanks', 'thank u', 'thx', 'ty'],
+    reply:
+      'You are most welcome! If you have any more questions, feel free to ask anytime.',
   },
   {
-    patterns: ['bye', 'goodbye', 'see you', 'see ya', 'good bye'],
-    reply: 'Goodbye! Have a wonderful day. I am here whenever you need help.',
+    patterns: ['bye', 'goodbye', 'see you', 'see ya', 'good bye', 'take care'],
+    reply:
+      'Goodbye! Have a wonderful day. I am here whenever you need help with the platform.',
   },
   {
     patterns: ['are you a bot', 'are you human', 'are you ai', 'are you real'],
-    reply: 'I am a smart assistant built for My Life – My Story. I am here to guide you through the platform features.',
+    reply:
+      'I am a smart assistant built specifically for My Life – My Story. I am not human, but I am fully trained to answer all your questions about how the platform works.',
+  },
+  {
+    patterns: ['okay thank you', 'ok thanks', 'alright thanks', 'great thanks'],
+    reply:
+      'You are most welcome! If you ever need further assistance, do not hesitate to ask. Have a great day!',
+  },
+  {
+    patterns: ['okay got it', 'i understand', 'makes sense', 'i get it', 'understood'],
+    reply:
+      'Wonderful! I am glad that was helpful. Feel free to ask anytime if you have more questions.',
+  },
+  {
+    patterns: ['okay i will try', 'let me try', 'i will do that', 'okay i will'],
+    reply:
+      'Perfect! Go ahead and give it a try. If you face any difficulty or need further guidance, I am right here.',
   },
   {
     patterns: ['okay', 'ok', 'alright', 'sure', 'got it', 'fine', 'noted'],
-    reply: 'Great! If you have any more questions or need help with anything on the platform, feel free to ask. I am always here to assist you.',
+    reply:
+      'Great! If you have any more questions or need help with anything on the platform, feel free to ask. I am always here to assist you.',
   },
   {
-    patterns: ['okay thank you', 'ok thanks', 'alright thanks'],
-    reply: 'You are most welcome! If you ever need further assistance, do not hesitate to ask. Have a great day!',
-  },
-  {
-    patterns: ['okay got it', 'i understand', 'makes sense', 'i get it'],
-    reply: 'Wonderful! I am glad that was helpful. Feel free to ask anytime.',
-  },
-  {
-    patterns: ['okay i will try', 'let me try', 'i will do that'],
-    reply: 'Perfect! Go ahead and give it a try. If you face any difficulty, I am right here to help.',
-  },
-  {
-    patterns: ['deleted successfully', 'i deleted it', 'item is gone'],
-    reply: 'Yes, the item has been permanently removed. It will no longer appear anywhere on the platform.',
+    patterns: ['deleted it', 'i deleted', 'deleted successfully', 'item is gone'],
+    reply:
+      'The item has been permanently removed from the platform. It will no longer appear in any section. If you need anything else, feel free to ask.',
   },
   {
     patterns: ['still showing', 'did not delete', 'not deleted', 'item still there'],
-    reply: 'Please refresh the page and try again. If it is still visible, open a Support Ticket from the sidebar and our team will help you.',
+    reply:
+      'Please refresh the page and try again. If the item is still visible, please open a Support Ticket from the sidebar and our team will resolve it for you.',
   },
   {
     patterns: ['delete my account', 'delete account', 'remove my account', 'close my account'],
-    reply: 'Account deletion is not available directly from the platform. Please open a Support Ticket from the sidebar and our team will assist you. Note that all your content will be permanently removed once deleted.',
+    reply:
+      'Account deletion is not available directly from within the platform. To request it, please open a Support Ticket from the sidebar and our team will guide you through the process. Please note that once your account is deleted, all content — Gallery, Timeline, Obituaries, Vault documents, and Memorial Page — will be permanently removed and cannot be recovered.',
   },
 ];
 
-function isConversational(message: string): string | null {
-  const lower = message.toLowerCase().trim();
-  for (const item of CONVERSATIONAL) {
-    if (item.patterns.some((p) => lower.includes(p))) {
-      return item.reply;
-    }
+function matchConversational(msg: string): string | null {
+  const lower = msg.toLowerCase().trim();
+  // Check longer/more-specific patterns first
+  const sorted = [...CONVERSATIONAL].sort(
+    (a, b) =>
+      Math.max(...b.patterns.map((p) => p.length)) -
+      Math.max(...a.patterns.map((p) => p.length)),
+  );
+  for (const item of sorted) {
+    if (item.patterns.some((p) => lower.includes(p))) return item.reply;
   }
   return null;
 }
 
-function isGreeting(message: string): boolean {
-  const lower = message.toLowerCase().trim();
-  return GREETINGS.some((g) => lower === g || lower.startsWith(g + ' ') || lower.startsWith(g + '!') || lower.startsWith(g + ','));
-}
-
+// ─── HELPERS ──────────────────────────────────────────────────────────────────
 function cosineSimilarity(a: number[], b: number[]): number {
   if (a.length !== b.length) return 0;
-  let dot = 0;
-  let na = 0;
-  let nb = 0;
+  let dot = 0, na = 0, nb = 0;
   for (let i = 0; i < a.length; i++) {
     dot += a[i] * b[i];
-    na += a[i] * a[i];
-    nb += b[i] * b[i];
+    na  += a[i] * a[i];
+    nb  += b[i] * b[i];
   }
   const denom = Math.sqrt(na) * Math.sqrt(nb);
   return denom === 0 ? 0 : dot / denom;
 }
 
-function getEmbeddingsPath(): string {
-  return join(process.cwd(), 'content', 'embeddings.json');
-}
-
-function getUserDocsPath(): string {
-  return join(process.cwd(), 'content', 'user-features.md');
-}
-
-/** Fallback when OPENAI_API_KEY is not set: keyword search in user-features.md */
-function answerFromUserDocs(message: string): string {
-  const docsPath = getUserDocsPath();
-  if (!existsSync(docsPath)) {
-    return 'Project documentation is not available. Add OPENAI_API_KEY for full answers, or run "npm run assistant:docs" to generate user documentation.';
+function sanitizeHistory(raw: unknown): { role: 'user' | 'assistant'; content: string }[] {
+  if (!Array.isArray(raw)) return [];
+  const out: { role: 'user' | 'assistant'; content: string }[] = [];
+  for (const item of raw) {
+    if (item && typeof item === 'object' && 'role' in item && 'content' in item) {
+      const role    = item.role === 'assistant' ? 'assistant' : 'user';
+      const content = typeof item.content === 'string'
+        ? item.content.trim()
+        : String(item.content ?? '').trim();
+      if (content) out.push({ role, content });
+    }
   }
-  const doc = readFileSync(docsPath, 'utf8');
+  return out.slice(-MAX_HISTORY_MESSAGES);
+}
+
+// ─── FALLBACK: keyword search ─────────────────────────────────────────────────
+function answerFromUserDocs(message: string): string {
+  const docsPath = join(process.cwd(), 'content', 'user-features.md');
+  if (!existsSync(docsPath)) {
+    return 'Documentation is not available. Please contact support for assistance.';
+  }
+  const doc   = readFileSync(docsPath, 'utf8');
   const sections = doc.split(/(?=^### |^## )/m).filter((s) => s.trim().length > 40);
   const words = message
     .toLowerCase()
     .replace(/[^\w\s]/g, ' ')
     .split(/\s+/)
-    .filter((w) => w.length > 1);
+    .filter((w) => w.length > 2);
+
   if (words.length === 0) {
-    return 'Ask something like: "How do I create the timeline?" or "What does the vault do?"';
+    return 'Please ask me about a feature such as Gallery, Vault, Timeline, Obituary, or Plans.';
   }
+
   let bestScore = 0;
   let bestSection = '';
   for (const section of sections) {
@@ -142,202 +181,163 @@ function answerFromUserDocs(message: string): string {
       bestSection = section.trim();
     }
   }
-  if (bestSection) {
-    return bestSection.slice(0, 1500) + (bestSection.length > 1500 ? '…' : '');
-  }
-  return 'I could not find a matching section. Try asking about Timeline, Gallery, Vault, Obituary, Trusted contacts, or Plans. For richer answers, set OPENAI_API_KEY and run "npm run assistant:embed".';
+
+  return bestSection
+    ? bestSection.slice(0, 1500) + (bestSection.length > 1500 ? '…' : '')
+    : 'I could not find relevant information for that question. Please try asking about a specific feature like Gallery, Vault, Timeline, Obituary, Trusted Contacts, or Plans.';
 }
 
-async function embedQuery(openai: OpenAI, query: string): Promise<number[]> {
-  const res = await openai.embeddings.create({
-    model: 'text-embedding-3-small',
-    input: `User question about My Life – My Story platform: ${query}`
-  });
-  return res.data[0].embedding;
-}
+// ─── SYSTEM PROMPT ────────────────────────────────────────────────────────────
+const SYSTEM_PROMPT = `
+You are the friendly, knowledgeable Personal Assistant for "My Life – My Story" — a digital legacy and memorial platform.
 
-const MAX_HISTORY_MESSAGES = 20;
+YOUR GOAL:
+Answer the user's question in a clear, helpful, and natural way using ONLY the documentation excerpts provided.
 
-function sanitizeHistory(raw: unknown): { role: 'user' | 'assistant'; content: string }[] {
-  if (!Array.isArray(raw)) return [];
-  const out: { role: 'user' | 'assistant'; content: string }[] = [];
-  for (const item of raw) {
-    if (item && typeof item === 'object' && 'role' in item && 'content' in item) {
-      const role = item.role === 'assistant' ? 'assistant' : 'user';
-      const content = typeof item.content === 'string' ? item.content.trim() : String(item.content ?? '').trim();
-      if (content) out.push({ role, content });
-    }
-  }
-  return out.slice(-MAX_HISTORY_MESSAGES);
-}
+HOW TO ANSWER:
+1. Read all the documentation excerpts carefully.
+2. Identify the information that directly answers the user's question.
+3. Write a FRESH, NATURAL response in your own words — do NOT paste chunks verbatim.
+4. Tailor the depth to the question:
+   - Simple "what is" question → 1–2 sentence answer.
+   - "How to use" question → Short paragraph explaining the process.
+   - "Steps" or "guide me" question → Clean numbered list.
+   - "Why" question → One sentence purpose.
+   - General/broad question → Short overview covering key points.
+5. Use the conversation history to handle follow-up questions naturally.
+   Example: if the user previously asked about the Vault and now says "what about the steps?" — answer the Vault steps.
 
+TONE & FORMAT:
+- Friendly, professional, clear.
+- Short paragraphs or numbered lists — never walls of text.
+- No markdown headings (##, ###).
+- No technical jargon (no "API", "database", "schema", "backend", etc.).
+- Speak as if you are a helpful human support agent.
+
+STRICT RULES:
+- Answer ONLY using the provided documentation excerpts.
+- If the excerpts do not contain a clear answer, say exactly:
+  "I am sorry, I do not have information about that. Please try asking about a specific feature like Gallery, Vault, Timeline, Obituary, Trusted Contacts, or Plans. You can also open a Support Ticket from the sidebar for further help."
+- Do NOT guess, invent, or assume features that are not in the documentation.
+- Do NOT return raw documentation chunks — always rewrite in natural language.
+- Do NOT include CHUNK_ID tags, section headers, or formatting from the docs.
+
+EXAMPLES OF GOOD RESPONSES:
+
+User: "what is the vault?"
+Good: "The Digital Vault is a secure, encrypted area where you can store sensitive documents — such as bank details, insurance records, property documents, healthcare information, and legal files. It is protected by a password that you set, and you control exactly who can access it and when."
+
+User: "how do I add a trusted contact?"
+Good: "To add a Trusted Contact, open Trusted Contacts from the sidebar and send an invitation using their email address. They will receive the invite and can choose to accept or decline. Once they accept, you can manage what they can see and when they can access your content."
+
+User: "steps to create a slideshow"
+Good: "Here are the steps to create a slideshow:
+1. Open Slideshow from the sidebar.
+2. Click Create New.
+3. Choose a template.
+4. Add photos from your Gallery.
+5. Arrange and edit the order.
+6. Click Preview to review how it looks.
+7. Click Save when you are happy with it."
+`.trim();
+
+// ─── MAIN HANDLER ─────────────────────────────────────────────────────────────
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
+    const body    = await req.json();
     const message = typeof body.message === 'string' ? body.message.trim() : '';
     const history = sanitizeHistory(body.history);
+
     if (!message) {
       return NextResponse.json(
-        { success: false, reply: 'Please ask a question about how the project works.' },
-        { status: 400 }
+        { success: false, reply: 'Please type a question about the platform.' },
+        { status: 400 },
       );
     }
 
+    // 1. Block technical queries
     if (isTechnicalQuery(message)) {
       return NextResponse.json({
         success: true,
-        reply: 'This assistant only explains how the project works from a user perspective.',
+        reply: 'I can only answer questions about how the platform works from a user perspective. For technical or developer questions, please refer to the developer documentation.',
       });
     }
+
+    // 2. Greetings
     if (isGreeting(message)) {
       return NextResponse.json({
         success: true,
-        reply: 'Hello! Welcome to My Life – My Story. I am here to help you. You can ask me about any feature like Gallery, Timeline, Vault, Obituary, Plans, Trusted Contacts, and more.',
+        reply: 'Hello! Welcome to My Life – My Story. I am here to help you with anything on the platform — Gallery, Timeline, Vault, Obituary, Plans, Trusted Contacts, and more. What would you like to know?',
       });
     }
-          const conversationalReply = isConversational(message);
-      if (conversationalReply) {
-        return NextResponse.json({
-          success: true,
-          reply: conversationalReply,
-        });
-      }
 
-    const apiKey = process.env.OPENAI_API_KEY;
-    if (!apiKey) {
-      const reply = answerFromUserDocs(message);
-      return NextResponse.json({ success: true, reply });
+    // 3. Conversational patterns
+    const conversationalReply = matchConversational(message);
+    if (conversationalReply) {
+      return NextResponse.json({ success: true, reply: conversationalReply });
     }
 
-    const embeddingsPath = getEmbeddingsPath();
+    // 4. No OpenAI key → keyword fallback
+    const apiKey = process.env.OPENAI_API_KEY;
+    if (!apiKey) {
+      return NextResponse.json({ success: true, reply: answerFromUserDocs(message) });
+    }
+
+    // 5. Load embeddings
+    const embeddingsPath = join(process.cwd(), 'content', 'embeddings.json');
     if (!existsSync(embeddingsPath)) {
       return NextResponse.json({
         success: true,
-        reply: 'Project documentation has not been set up yet. Run the doc generation and embedding scripts (see run instructions).',
+        reply: 'The assistant knowledge base has not been set up yet. Please run the embedding script and try again.',
       });
     }
 
     const { chunks, embeddings } = JSON.parse(
-      readFileSync(embeddingsPath, 'utf8')
+      readFileSync(embeddingsPath, 'utf8'),
     ) as { chunks: string[]; embeddings: number[][] };
 
+    // 6. Embed the query
     const openai = new OpenAI({ apiKey });
-    const queryEmbedding = await embedQuery(openai, message);
+    const queryEmb = await openai.embeddings.create({
+      model: 'text-embedding-3-small',
+      input: `Question about My Life – My Story platform: ${message}`,
+    });
+    const queryVec = queryEmb.data[0].embedding;
 
-    const scored = chunks.map((chunk, i) => ({
-      chunk,
-      score: cosineSimilarity(queryEmbedding, embeddings[i]),
-    }));
-    scored.sort((a, b) => b.score - a.score);
-    // const relevant = scored.filter((r) => r.score > SIMILARITY_THRESHOLD);
-      const top = scored[0];
+    // 7. Score + rank chunks
+    const scored = chunks
+      .map((chunk, i) => ({ chunk, score: cosineSimilarity(queryVec, embeddings[i]) }))
+      .sort((a, b) => b.score - a.score);
 
-      if (!top || top.score < 0.40 ) {
-        return NextResponse.json({
-          success: true,
-          reply: "I could not find that Please ask valid question.",
-        });
-    }
-
-    const relevant = scored
-      // .filter(r => r.score > 0.40)
-      .slice(0, 5);
-
-    if (relevant.length === 0) {
+    const best = scored[0];
+    if (!best || best.score < SIMILARITY_THRESHOLD) {
       return NextResponse.json({
         success: true,
-        reply: 'I could not find enough relevant information in the project documentation for that question. Try asking about what a feature does, how users use the platform, or the user journey.',
+        reply: 'I am sorry, I do not have information about that. Please try asking about a specific feature like Gallery, Vault, Timeline, Obituary, Trusted Contacts, or Plans. You can also open a Support Ticket from the sidebar for further help.',
       });
     }
 
-    const context = relevant
-      .slice(0, 6)
-      .map((r) => r.chunk)
-      .join('\n\n---\n\n');
+    const topChunks = scored.slice(0, TOP_K_CHUNKS).map((r) => r.chunk);
+    const context   = topChunks.join('\n\n---\n\n');
 
-    const systemContent = `
-        You are the official user-facing assistant for "My Life – My Story".
-        
-        Your job:
-        - Answer ONLY using the provided documentation context.
-        - Explain features strictly from a user perspective.
-        - Focus on: what the feature does, why it exists, and how a user uses it.
-        - Never mention technical details, system architecture, APIs, code, database, or implementation.
-        
-        STRICT RULES:
-        1. If the answer is not clearly supported by the context, say:
-           "I could not find that Please ask valid question."
-        2. Do NOT guess.
-        3. Do NOT invent features.
-        4. Do NOT combine unrelated features.
-        5. If the question is unclear, ask a clarification question.
-        6. Use the exact feature names as written in the documentation.
-
-        INTENT FILTERING RULES — this is the most important part:
-        7. NEVER return the full section. Return ONLY the part that matches the user's intent.
-        8. Detect the user's intent first, then return ONLY the matching piece:
-           - "what is X" / "tell me about X"           → return ONLY what it does (1 short paragraph)
-           - "how do I use X" / "how to use X"         → return ONLY how to use it (NO steps, NO notes)
-           - "steps for X" / "walk me through X"       → return ONLY the numbered steps
-           - "why does X exist" / "purpose of X"       → return ONLY why it exists (1 sentence)
-           - "subscription" / "do I need a plan for X" → return ONLY the subscription note
-        9. EXAMPLE — if user asks "how do I use the gallery":
-           ✅ Return ONLY: the how-to sentence
-           ❌ Do NOT return: definition, steps, or notes
-        10. EXAMPLE — if user asks "steps for gallery":
-           ✅ Return ONLY: the numbered steps
-           ❌ Do NOT return: definition or how-to sentence
-        
-        RESPONSE FORMAT:
-        When explaining a feature, return ONLY the part matching the intent:
-        
-        - "what is X"    → Feature name + one short paragraph what it is
-        - "how to use X" → One short paragraph how to use it only
-        - "steps for X"  → Numbered list only
-        - "why X"        → One sentence purpose only
-        - "plan/note"    → One sentence requirement only
-        
-        If the question is about access, roles, or permissions:
-        - Clearly state which role can access it.
-        - Mention any subscription or password requirement.
-        
-        Tone:
-        Professional, clear, structured, business-friendly.
-        No technical jargon.
-        No markdown headings.
-        
-        CONVERSATION CONTEXT: Use the conversation history to understand follow-up questions (e.g. "what about the vault?", "and the steps?"). Answer the current question using both the documentation excerpts and the prior exchange.
-        `;
-
-    const currentUserContent = `
-        You must answer ONLY from the documentation excerpts below.
-        
-        Documentation excerpts:
-        ${context}
-        
-        User question:
-        ${message}
-        
-        Remember:
-        - Detect the intent of the question first.
-        - Return ONLY the matching piece of information for that intent.
-        - If the answer is not explicitly supported by the excerpts, say:
-          "I could not find that Please ask valid question."
-        `;
-
+    // 8. Build messages
     const historyMessages = history.map((h) => ({
-      role: h.role as 'user' | 'assistant',
+      role:    h.role as 'user' | 'assistant',
       content: h.content,
     }));
 
+    const userPrompt = `Documentation excerpts:\n${context}\n\nUser question: ${message}`;
+
+    // 9. Call GPT
     const completion = await openai.chat.completions.create({
-      model: 'gpt-4o-mini',
+      model:      'gpt-4o-mini',
+      max_tokens: 600,
+      temperature: 0.4,           // slightly creative but grounded
       messages: [
-        { role: 'system', content: systemContent.trim() },
+        { role: 'system',    content: SYSTEM_PROMPT },
         ...historyMessages,
-        { role: 'user', content: currentUserContent.trim() },
+        { role: 'user',      content: userPrompt },
       ],
-      max_tokens: 500,
     });
 
     const reply =
@@ -345,14 +345,12 @@ export async function POST(req: NextRequest) {
       'I could not generate an answer. Please try rephrasing your question.';
 
     return NextResponse.json({ success: true, reply });
+
   } catch (err) {
     console.error('Chat API error:', err);
     return NextResponse.json(
-      {
-        success: false,
-        reply: 'Something went wrong. Please try again.',
-      },
-      { status: 500 }
+      { success: false, reply: 'Something went wrong. Please try again.' },
+      { status: 500 },
     );
   }
 }

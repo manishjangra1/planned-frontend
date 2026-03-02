@@ -13,23 +13,12 @@ interface MediaPopupProps {
 
 const MediaPopup = ({ isOpen, onClose, mediaItems, initialIndex }: MediaPopupProps) => {
   const [currentIndex, setCurrentIndex] = useState(initialIndex)
-  const [isPlaying, setIsPlaying] = useState(true)
 
   useEffect(() => {
     setCurrentIndex(initialIndex);
-    setIsPlaying(true);
   }, [initialIndex, isOpen]);
 
-  useEffect(() => {
-    if (!isOpen || !isPlaying || mediaItems.length <= 1) return;
-    if (mediaItems[currentIndex]?.type !== "image") return;
-
-    const interval = setInterval(() => {
-      setCurrentIndex((prev) => (prev + 1) % mediaItems.length);
-    }, 4000);
-
-    return () => clearInterval(interval);
-  }, [isOpen, isPlaying, mediaItems.length, currentIndex]);
+  // No auto-slide: images advance only via prev/next buttons
 
   const handleNext = () => {
     setCurrentIndex((prev) => (prev + 1) % mediaItems.length)
@@ -62,9 +51,7 @@ const MediaPopup = ({ isOpen, onClose, mediaItems, initialIndex }: MediaPopupPro
               controls
               className="w-full h-full object-contain"
               onEnded={() => {
-                if (isPlaying) {
-                  setCurrentIndex((prev) => (prev + 1) % mediaItems.length);
-                }
+                setCurrentIndex((prev) => (prev + 1) % mediaItems.length);
               }}
             />
           ) : (

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState, useRef, useCallback, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Plus,
   Edit2,
@@ -108,6 +109,11 @@ const SlideshowPage: React.FC = () => {
   // Refs
   const currentSlideRef = useRef(0);
   const slideshowContainerRef = useRef<HTMLDivElement>(null);
+  const layoutButtonRef = useRef<HTMLButtonElement>(null);
+  const frameButtonRef = useRef<HTMLButtonElement>(null);
+  const backgroundButtonRef = useRef<HTMLButtonElement>(null);
+  const graphicsButtonRef = useRef<HTMLButtonElement>(null);
+  const [portalPosition, setPortalPosition] = useState({ top: 0, left: 0 });
   // Ref-based handler pattern to avoid stale closures (#7)
   const isMutedRef = useRef(isMuted);
   isMutedRef.current = isMuted;
@@ -745,6 +751,23 @@ const SlideshowPage: React.FC = () => {
     fetchGraphics();
   }, [showGraphicsDropdown]);
 
+  // Update portal position when any toolbar dropdown opens (for Layout, Frame, Background, Graphics)
+  useEffect(() => {
+    if (showTemplatePicker && layoutButtonRef.current) {
+      const r = layoutButtonRef.current.getBoundingClientRect();
+      setPortalPosition({ top: r.bottom + 8, left: r.left });
+    } else if (showFrameSelector && frameButtonRef.current) {
+      const r = frameButtonRef.current.getBoundingClientRect();
+      setPortalPosition({ top: r.bottom + 8, left: r.left });
+    } else if (showColorPicker && backgroundButtonRef.current) {
+      const r = backgroundButtonRef.current.getBoundingClientRect();
+      setPortalPosition({ top: r.bottom + 8, left: r.left });
+    } else if (showGraphicsDropdown && graphicsButtonRef.current) {
+      const r = graphicsButtonRef.current.getBoundingClientRect();
+      setPortalPosition({ top: r.bottom + 8, left: r.left });
+    }
+  }, [showTemplatePicker, showFrameSelector, showColorPicker, showGraphicsDropdown]);
+
   // Combined list: template graphics first, then static GRAPHIC_ASSETS (same shape { name, path })
   const allGraphicsForSlideshow = useMemo(() => {
     const fromApi = templateGraphics.map((g) => ({ name: g.name, path: g.path }));
@@ -860,7 +883,7 @@ const SlideshowPage: React.FC = () => {
           </div>
         </div>
       ) : (
-        <div className="flex flex-col h-[calc(100vh-140px)] max-w-[1600px] mx-auto overflow-hidden rounded-2xl border bg-white shadow-xl">
+       <div className="flex flex-col h-[calc(100vh-140px)] max-w-[1600px] mx-auto overflow-hidden rounded-2xl border bg-white shadow-xl">
           {/* PowerPoint Ribbon/Toolbar */}
           <div className="flex items-center p-2 border-b bg-[#F3F2F1] relative z-[100]">
             <div className="flex items-center gap-1.5 px-3 py-1 border-r border-gray-300 shrink-0">
@@ -889,10 +912,11 @@ const SlideshowPage: React.FC = () => {
               </button>
             </div>
 
-            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar min-w-0">
+            <div className="flex items-center gap-2 overflow-x-auto min-w-0">
             <div className="flex items-center gap-2 px-3 border-r border-gray-300 shrink-0">
               <div className="relative">
                 <button
+                  ref={layoutButtonRef}
                   onClick={() => {
                     setShowTemplatePicker(!showTemplatePicker);
                     setShowFrameSelector(false);
@@ -904,8 +928,8 @@ const SlideshowPage: React.FC = () => {
                   <Layout className="w-5 h-5 text-[#d83b01]" />
                   <span className="text-[10px] mt-1 font-medium text-gray-600">Layout</span>
                 </button>
-                {showTemplatePicker && (
-                  <div className="absolute top-[calc(100%+8px)] left-0 z-[200]">
+                {typeof document !== 'undefined' && showTemplatePicker && createPortal(
+                  <div className="fixed z-[9999]" style={{ top: portalPosition.top, left: portalPosition.left }}>
                     <SlideTemplatePicker
                       currentTemplateId={currentSlides[currentSlide]?.templateId}
                       onSelectTemplate={handleTemplateChange}
@@ -913,12 +937,14 @@ const SlideshowPage: React.FC = () => {
                       onApplyToAll={handleApplyTemplateToAll}
                       onClose={() => setShowTemplatePicker(false)}
                     />
-                  </div>
+                  </div>,
+                  document.body
                 )}
               </div>
 
               <div className="relative">
                 <button
+                  ref={frameButtonRef}
                   onClick={() => {
                     setShowFrameSelector(!showFrameSelector);
                     setShowTemplatePicker(false);
@@ -930,8 +956,8 @@ const SlideshowPage: React.FC = () => {
                   <Frame className="w-5 h-5 text-[#0078d4]" />
                   <span className="text-[10px] mt-1 font-medium text-gray-600">Frame</span>
                 </button>
-                {showFrameSelector && (
-                  <div className="absolute top-[calc(100%+8px)] left-0 mt-1 p-4 bg-white border border-gray-200 rounded-xl shadow-[0_12px_40px_rgba(0,0,0,0.18)] z-[200] w-[300px] animate-in fade-in zoom-in duration-200 origin-top-left">
+                {typeof document !== 'undefined' && showFrameSelector && createPortal(
+                  <div className="fixed z-[9999] mt-1 p-4 bg-white border border-gray-200 rounded-xl shadow-[0_12px_40px_rgba(0,0,0,0.18)] w-[300px] animate-in fade-in zoom-in duration-200 origin-top-left" style={{ top: portalPosition.top, left: portalPosition.left }}>
                     <div className="flex items-center justify-between mb-4 pb-2 border-b border-gray-100">
                       <div className="flex items-center gap-2">
                         <div className="w-1 h-4 bg-[#0078d4] rounded-full" />
@@ -990,12 +1016,14 @@ const SlideshowPage: React.FC = () => {
                         </div>
                       </div>
                     </div>
-                  </div>
+                  </div>,
+                  document.body
                 )}
               </div>
 
               <div className="relative">
                 <button
+                  ref={backgroundButtonRef}
                   onClick={() => {
                     setShowColorPicker(!showColorPicker);
                     setShowTemplatePicker(false);
@@ -1007,8 +1035,8 @@ const SlideshowPage: React.FC = () => {
                   <Palette className="w-5 h-5 text-[#0078d4]" />
                   <span className="text-[10px] mt-1 font-medium text-gray-600">Background</span>
                 </button>
-                {showColorPicker && (
-                  <div className="absolute top-[calc(100%+8px)] left-0 mt-1 p-4 bg-white border border-gray-200 rounded-xl shadow-[0_12px_40px_rgba(0,0,0,0.18)] z-[200] w-[280px] animate-in fade-in zoom-in duration-200 origin-top-left">
+                {typeof document !== 'undefined' && showColorPicker && createPortal(
+                  <div className="fixed z-[9999] mt-1 p-4 bg-white border border-gray-200 rounded-xl shadow-[0_12px_40px_rgba(0,0,0,0.18)] w-[280px] animate-in fade-in zoom-in duration-200 origin-top-left" style={{ top: portalPosition.top, left: portalPosition.left }}>
                     <div className="flex items-center justify-between mb-4 pb-2 border-b border-gray-100">
                       <div className="flex items-center gap-2">
                         <div className="w-1 h-4 bg-[#0078d4] rounded-full" />
@@ -1091,12 +1119,14 @@ const SlideshowPage: React.FC = () => {
                         </button>
                       </div>
                     </div>
-                  </div>
+                  </div>,
+                  document.body
                 )}
               </div>
 
               <div className="relative">
                 <button
+                  ref={graphicsButtonRef}
                   onClick={() => {
                     setShowGraphicsDropdown(!showGraphicsDropdown);
                     setShowTemplatePicker(false);
@@ -1108,8 +1138,8 @@ const SlideshowPage: React.FC = () => {
                   <Image className="w-5 h-5 text-[#107c10]" />
                   <span className="text-[10px] mt-1 font-medium text-gray-600">Graphics</span>
                 </button>
-                {showGraphicsDropdown && (
-                  <div className="absolute top-[calc(100%+8px)] left-0 mt-1 p-4 bg-white border border-gray-200 rounded-xl shadow-[0_12px_40px_rgba(0,0,0,0.18)] z-[200] w-[320px] animate-in fade-in zoom-in duration-200 origin-top-left">
+                {typeof document !== 'undefined' && showGraphicsDropdown && createPortal(
+                  <div className="fixed z-[9999] mt-1 p-4 bg-white border border-gray-200 rounded-xl shadow-[0_12px_40px_rgba(0,0,0,0.18)] w-[320px] animate-in fade-in zoom-in duration-200 origin-top-left" style={{ top: portalPosition.top, left: portalPosition.left }}>
                     <div className="flex items-center justify-between mb-4 pb-2 border-b border-gray-100">
                       <div className="flex items-center gap-2">
                         <div className="w-1 h-4 bg-[#107c10] rounded-full" />
@@ -1182,7 +1212,8 @@ const SlideshowPage: React.FC = () => {
                           </div>
                         )}
                     </div>
-                  </div>
+                  </div>,
+                  document.body
                 )}
               </div>
             </div>

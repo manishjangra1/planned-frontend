@@ -123,6 +123,43 @@ There are four types of obituaries on the platform: Trifold (a folded printed fo
 
 ---
 
+<!-- CHUNK_ID: OBITUARY_CUSTOMIZATION -->
+## Can I customize the look and feel of my obituary?
+
+Yes. When you are creating a **Trifold** or **Booklet** obituary, you have several customization options. You can select different themes that change the overall layout and aesthetic. Once a template is selected, you can also modify the background colors, add decorative borders, and choose from various floral or memorial-themed graphics to make the tribute truly personal.
+
+---
+
+<!-- CHUNK_ID: OBITUARY_TEXT_STYLING -->
+## How do I change the font style and text color in my obituary?
+
+Inside the obituary editor, you can click on any text block to open the formatting tools. You can change the font type (for example, switching between a classic serif or a modern sans-serif), adjust the font size, and pick a text color that matches your theme. This allows you to highlight important names or sections and ensure the tribute is easy to read.
+
+---
+
+<!-- CHUNK_ID: OBITUARY_MEDIA_ADDITION -->
+## How many photos can I add to a Booklet or Trifold?
+
+The number of photos depends on the template you choose. A **Trifold** usually has space for a main cover photo and 2-4 additional photos inside. A **Booklet** is much more flexible, allowing you to add multiple pages with several photos per page, perfect for a full "Life in Pictures" tribute. You can always swap photos directly from your Gallery while editing.
+
+---
+
+<!-- CHUNK_ID: OBITUARY_VOICE_VIDEO_DURATIONS -->
+## How long can my Voice or Video obituary be?
+
+The duration of your Voice or Video obituary depends on your subscription plan. Typically, a **Voice tribute** can be up to 10 minutes long, and a **Video obituary** can range from 1 to 5 minutes. These are designed to be concise yet meaningful summaries of a life story, perfect for sharing on social media or during a service.
+
+---
+
+<!-- CHUNK_ID: OBITUARY_PREVIEW_PRINT -->
+## How do I see a preview of my obituary before printing?
+
+Before you save or download your obituary, you should use the **Preview** button in the editor. This shows you exactly how the layout will appear, including the fold lines for the Trifold and the page transitions for the Booklet. We recommend checking the preview carefully to ensure all text is within the margins and your photos are correctly centered.
+
+---
+
+---
+
 <!-- CHUNK_ID: VAULT_ALL -->
 ## What is the Digital Vault and how do I use it?
 
@@ -326,5 +363,194 @@ As a Trusted Contact, your sidebar includes: Legacy Creators, Requests, Support,
 ## What menu items does an Admin see in the sidebar?
 
 As an Admin, your sidebar includes: Content Management, Compliance, Manage Templates, Gallery, All Legacy Creators, Manage Plans, Feature Management, All Transactions, Reports, Campaigns, Support, and Settings. Admins use these sections to manage users, content, plans, and platform compliance.
+
+---
+
+<!-- CHUNK_ID: IMAGE_EDITING_CROPPING -->
+## How do I crop or adjust my photos for a slideshow?
+
+When you are creating or editing a slideshow, you can use the built-in image cropping tool to ensure your photos fit perfectly within the layout. After adding a photo to your slideshow, click the **Crop** button on the image thumbnail. This opens a cropping dialog where you can select the specific area of the image you want to show. Once you are happy with the adjustment, click **Save Crop** to apply it. This lets you highlight important faces or details in every slide.
+
+---
+
+<!-- CHUNK_ID: QR_CODE_DETAILS -->
+## Where can I use my memorial page's QR code?
+
+The unique QR code for your Public Memorial Page is a powerful way to connect the physical world with your digital legacy. You can download the QR code and print it on memorial service programs, prayer cards, or even on a physical headstone or plaque. When someone scans it with their smartphone, they are instantly taken to your memorial page to view your story, see your gallery, and leave a tribute.
+
+---
+
+<!-- CHUNK_ID: MAX_UPLOAD_LIMITS -->
+## What is the maximum file size I can upload?
+
+To ensure the best experience for all users, there are limits on the size of individual files you can upload to your Gallery. Generally, images should be under 20MB, and video or audio files should be under 100MB. If you have a larger file, we recommend compressing it before uploading. Your total storage space across all media depends on the subscription plan you have chosen.
+
+---
+
+<!-- CHUNK_ID: DEVICE_COMPATIBILITY -->
+## Can I access My Life – My Story on my smartphone or tablet?
+
+Yes. The platform is designed to be fully responsive, meaning it works seamlessly across desktops, laptops, tablets, and smartphones. You can upload photos directly from your phone's camera roll, manage your vault on the go, or share your memorial link via message apps. Visitors viewing your Public Memorial Page will also have a beautiful experience on any device they use.
+
+---
+
+<!-- CHUNK_ID: OFFLINE_ACCESS_PRINTING -->
+## Can I download or print my obituaries and slideshows?
+
+Yes. The **Trifold** and **Booklet** obituary formats are specifically designed for printing. You can download them as high-quality PDF files to take to a professional printer or print them at home for memorial services. For slideshows and video obituaries, you can view them online at any time. We also provide an "Offline Presentation" option in some sections that allows you to download a packaged version of your tribute for use in locations without a stable internet connection.
+
+---
+
+<!-- CHUNK_ID: SUBSCRIPTION_CANCELLATION_POLICY -->
+## Can I cancel my subscription at any time?
+
+Yes, you have full control over your subscription. You can cancel your plan at any time through the **Plans** or **Settings** section. If you cancel, you will continue to have access to your premium features until the end of your current billing period. After that, your account will revert to the free tier, and some features like the Public Memorial Page and Gallery uploads may be restricted. Your data remains safely stored, and you can resubscribe at any time to reactivate all features.
+
+---
+
+<!-- CHUNK_ID: DATA_SECURITY_ENCRYPTION -->
+## How safe is my personal information?
+
+We take data security very seriously. All media and documents you upload are stored using secure cloud infrastructure with industry-standard encryption. The Digital Vault uses an additional layer of password protection, meaning that even if someone gained access to your account, they still could not see your sensitive vault documents without your unique vault password. We never share your private data with third parties.
+
+---
+
+<!-- CHUNK_ID: VAULT_PASSWORD_LOST_HELP -->
+## What if I forget my Digital Vault password?
+
+Your Digital Vault password is a critical security measure and is separate from your account login. For your security, the platform does not store this password in plain text. If you forget it, you can use the **Forgot Vault Password** link in the Vault unlock screen. This will guide you through a recovery process using your security questions or a recovery code. Please keep your vault password and recovery information in a safe place, as it is the only way to access your most sensitive documents.
+
+---
+
+<!-- CHUNK_ID: MEMORIAL_EDITING_AFTER_PUBLISH -->
+## Can I update my memorial page after it has been published?
+
+Definitely. Your legacy is an ongoing story, and you can update your memorial at any time. Any changes you make to your profile, timeline, gallery, or slideshows will be updated on your Public Memorial Page automatically (or after you click "Update Memorial" if manual updates are enabled). This allows you to add more memories, photos, and milestones as they happen.
+
+---
+
+<!-- CHUNK_ID: TRIBUTE_MODERATION_CONTROLS -->
+## Can I manage or delete tributes left by visitors?
+
+Yes. As the Legacy Creator, you have full control over the **Tributes and Condolences** section of your memorial page. If a visitor leaves a message that you find inappropriate or irrelevant, you can log in to your dashboard, navigate to the Tributes management section, and remove or hide individual messages. This ensures that your memorial remains a respectful and positive space for everyone.
+
+---
+
+<!-- CHUNK_ID: MULTIPLE_MEDIA_TYPES -->
+## What types of files can I add to my Gallery?
+
+The Gallery supports a wide variety of media formats so you can tell your story in many ways. You can upload images (JPG, PNG, WEBP), videos (MP4, MOV), and audio files (MP3, WAV). You can also store text documents and notes. Each type of media can be used in different parts of the platform — for example, using a video in your Timeline or an audio track as background music for your Slideshow.
+
+---
+
+<!-- CHUNK_ID: LEGACY_PLANNING_NOTIFICATION -->
+## How will my family know about my account and vault?
+
+When you invite someone as a **Trusted Contact**, they receive an email notification explaining their role. It is a good idea to talk to your chosen contacts beforehand so they understand what you are building. You can also include instructions in your physical will or with your legal documents. The "Death Certificate Notification" feature ensures that your family can officially inform the platform when the time comes, triggering the release of your vault according to your rules.
+
+---
+
+<!-- CHUNK_ID: UNPUBLISHING_MEMORIAL -->
+## Can I unpublish my memorial page after making it public?
+
+Yes. If you decide you no longer want your memorial page to be accessible via the public link or QR code, you can unpublish it at any time. Simply go to your **Profile Settings** or **Dashboard**, find the publication toggle, and switch it to "Unpublished." Once unpublished, the link and QR code will no longer work for visitors, and only you (and your trusted contacts, if permitted) will be able to see your content.
+
+---
+
+<!-- CHUNK_ID: PRIVACY_DEFAULT_GALLERY -->
+## Who can see the photos and videos I upload to my Gallery?
+
+By default, any media you upload to your Gallery is **private** and visible only to you. Media only becomes visible to others in two cases: first, if you add it to your Public Memorial Page and then publish that page; or second, if you have granted specific access permissions to a Trusted Contact. Your private Gallery files are stored securely and are never shared publicly without your explicit action.
+
+---
+
+<!-- CHUNK_ID: ACCOUNT_DELETION_PERMANENT -->
+## How do I permanently delete my account and all data?
+
+We respect your right to be forgotten. If you wish to permanently delete your account and all associated data — including your Gallery, Vault, Timeline, and Obituaries — you can do so through the **Settings** menu. Please note that account deletion is permanent and **cannot be undone**. Once confirmed, all your media and documents will be scrubbed from our servers to ensure your privacy.
+
+---
+
+<!-- CHUNK_ID: MULTIPLE_TRUSTED_CONTACTS_LIMIT -->
+## Can I invite more than one Trusted Contact?
+
+Yes, you can invite multiple Trusted Contacts. This is actually recommended so that your legacy is not dependent on a single person being available. You can assign different roles or access rules to each contact — for example, you might give one person access to your full memorial and another person access only to specific sections of your Digital Vault.
+
+---
+
+<!-- CHUNK_ID: VAULT_FILE_FORMATS_SUPPORTED -->
+## What types of files can I store in the Digital Vault?
+
+The Digital Vault is designed to hold both structured data and physical documents. You can type in sensitive text information (like account numbers or passwords) directly into the fields, or you can upload scans and photos of physical documents (like insurance policies, property deeds, or birth certificates) in **PDF, JPG, or PNG** formats. Each document is encrypted individually for maximum security.
+
+---
+
+<!-- CHUNK_ID: SUPPORT_TICKET_TIMEOUT -->
+## How long does it usually take to get a reply from Support?
+
+Our support team aim to review and respond to all tickets within **24 to 48 hours** during business days. You will receive a notification in the bell icon (and via email) as soon as a staff member replies to your ticket. You can track the status of your query at any time in the **Support** section.
+
+---
+
+<!-- CHUNK_ID: INVITATION_STATUS_EXPIRY -->
+## What happens if my Trusted Contact doesn't accept the invite?
+
+When you send an invitation, the contact’s status will show as "Pending" in your Trusted Contacts list. If they do not see the email, you can click **Resend Invite** from your dashboard. Invitations do not strictly expire, but we recommend following up with the person to ensure they received the email. If they decline the invite, their status will update to "Declined," and you can choose to invite someone else.
+
+---
+
+<!-- CHUNK_ID: SOCIAL_SHARING_OPTIONS -->
+## How can I share my memorial page on social media?
+
+You can easily share your Public Memorial Page on various social media platforms directly from your dashboard. Look for the **Share** button or icon, which will typically present options for Facebook, Twitter, LinkedIn, and other popular sites. Clicking these will open a new window allowing you to post a link to your memorial page, often with a preview image and title. This is a great way to let friends and family know about your digital legacy.
+
+---
+
+<!-- CHUNK_ID: PROFILE_BANNER_TIPS -->
+## What are the best practices for my profile banner image?
+
+Your profile banner image is one of the first things visitors see, so choose one that reflects your personality or a significant memory. We recommend using a high-resolution image with an aspect ratio of approximately 16:9 (e.g., 1920x1080 pixels) for optimal display across devices. Avoid images with important details at the very edges, as these might be cropped on smaller screens. A clear, meaningful photo will make a strong first impression.
+
+---
+
+<!-- CHUNK_ID: SLIDESHOW_MUSIC_OPTIONS -->
+## Can I add music to my slideshows?
+
+Yes, you can enhance your slideshows by adding background music. When you are creating or editing a slideshow, you will find an option to "Add Music" or "Select Audio Track." You can choose from a selection of pre-approved instrumental tracks provided by the platform, or in some cases, upload your own audio files (MP3, WAV) to personalize the experience even further. Ensure any uploaded music is royalty-free or that you have the necessary rights to use it.
+
+---
+
+<!-- CHUNK_ID: DRAFT_SAVING_AUTO -->
+## Does the platform automatically save my work as I go?
+
+Yes, the platform features an auto-save function for most content creation areas, such as your Timeline events, Obituary drafts, and Profile edits. As you type or make changes, your work is periodically saved to prevent data loss. For larger sections like slideshows or complex documents, you might also find a "Save Draft" button, which allows you to explicitly save your progress and return to it later without publishing it.
+
+---
+
+<!-- CHUNK_ID: BROWSER_COMPATIBILITY -->
+## Which web browsers are supported by the platform?
+
+For the best experience, we recommend using the latest versions of modern web browsers such as Google Chrome, Mozilla Firefox, Microsoft Edge, or Apple Safari. While the platform is designed to be broadly compatible, older browsers may not support all features or display content optimally. Keeping your browser updated ensures you have access to the latest security features and performance improvements.
+
+---
+
+<!-- CHUNK_ID: VAULT_CATEGORIES_CUSTOM -->
+## Can I create custom categories in my Digital Vault?
+
+The Digital Vault comes with pre-defined categories like Bank, Insurance, Property, Healthcare, and Legal to help you organize common sensitive documents. While you cannot create entirely new top-level categories, you can often create sub-folders or use tags within these existing categories to further customize your organization. This allows for a structured yet flexible way to manage your important information.
+
+---
+
+<!-- CHUNK_ID: GALLERY_ORGANIZATION_TIPS -->
+## How can I organize my Gallery effectively?
+
+To keep your Gallery tidy and easy to navigate, we recommend using albums and tags. Create separate albums for different events, time periods, or themes (e.g., "Family Vacations 2020," "Childhood Memories," "Wedding"). You can also add descriptive tags to individual photos and videos, making them searchable and easier to find later. A well-organized gallery enhances the viewing experience for both you and your trusted contacts.
+
+---
+
+<!-- CHUNK_ID: PLATFORM_LANGUAGE_OPTIONS -->
+## Is the platform available in languages other than English?
+
+Currently, the platform interface is primarily in **English**. However, you can write your story, obituary, and timeline events in any language you choose. The text you enter will be displayed exactly as you write it on your Public Memorial Page, ensuring that your story can be told in your native tongue for your family and friends.
 
 ---

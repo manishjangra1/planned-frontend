@@ -23,24 +23,26 @@ const VideosSection = ({ galleryData, onOpenPopup }: VideosSectionProps) => {
 
   return (
     <div className="w-full space-y-3">
-      <div onDoubleClick={() => onOpenPopup("video", 0)}>
+      <div>
         <VideoPlayer
           src={getAccessibleImageUrl(videos[0]?.downloadUrl) || ''}
           isMain
           videoId="video-0"
           activeVideoId={activeVideoId}
           onPlay={() => setActiveVideoId("video-0")}
+          onOpenModal={() => onOpenPopup("video", 0)}
         />
       </div>
       {videos.length > 1 && (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
           {videos.slice(1).map((src: any, index) => (
-            <div key={index} onDoubleClick={() => onOpenPopup("video", index + 1)}>
+            <div key={index}>
               <VideoPlayer
                 src={getAccessibleImageUrl(src.downloadUrl) || ''}
                 videoId={`video-${index + 1}`}
                 activeVideoId={activeVideoId}
                 onPlay={() => setActiveVideoId(`video-${index + 1}`)}
+                onOpenModal={() => onOpenPopup("video", index + 1)}
               />
             </div>
           ))}

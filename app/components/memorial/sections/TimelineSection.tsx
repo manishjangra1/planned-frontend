@@ -1,4 +1,5 @@
 "use client"
+import React from "react"
 import { motion } from "framer-motion"
 import { Star, Calendar } from "lucide-react"
 import PostCard from "../ui/PostCard"
@@ -17,10 +18,10 @@ const TimelineSection = ({ timelineData, galleryData, profileData, onPopupOpen }
   if (timelineData.length === 0) {
     return (
       <div className="text-center py-16">
-        <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-gray-50 flex items-center justify-center">
-          <Calendar className="w-7 h-7 text-gray-300" />
+        <div className="w-16 h-16 mx-auto mb-4 rounded-full flex items-center justify-center" style={{ backgroundColor: 'var(--color-bg-mist)' }}>
+          <Calendar className="w-7 h-7" style={{ color: 'var(--color-text-light)' }} />
         </div>
-        <p className="text-gray-400 text-sm font-medium">No timeline events yet.</p>
+        <p className="text-sm font-medium" style={{ color: 'var(--color-text-light)' }}>No timeline events yet.</p>
       </div>
     );
   }
@@ -28,119 +29,72 @@ const TimelineSection = ({ timelineData, galleryData, profileData, onPopupOpen }
   const sorted = [...timelineData].sort((a: any, b: any) => (a.year || 0) - (b.year || 0));
 
   return (
-    <div className="max-w-4xl mx-auto py-6 px-2 sm:px-4">
+    <div className="max-w-4xl mx-auto pt-10 sm:pt-12 pb-6 px-2 sm:px-4">
       <div className="relative">
-        {/* Timeline vertical line */}
-        <div className="absolute left-[18px] sm:left-[21px] top-6 bottom-6 w-[2px] rounded-full overflow-hidden">
-          <div className="h-full bg-gradient-to-b from-[#425586]/30 via-[#425586]/15 to-[#425586]/5" />
-        </div>
+        {/* Straight vertical path: center line from top to bottom (all viewports) */}
+        <div
+          className="absolute top-0 left-1/2 -translate-x-1/2 w-0.5 h-full z-0 pointer-events-none rounded-full"
+          style={{
+            background: 'linear-gradient(180deg, #425586, #7B68EE)',
+            boxShadow: '0 0 6px rgba(66, 85, 134, 0.35)',
+          }}
+          aria-hidden
+        />
 
-        <div className="space-y-5 sm:space-y-7">
-          {sorted.map((item: any, idx) => {
-            const isHighlight = item.isHighlight;
-            const timelineMedia = getMediaFromTimeline(item);
-            const isRight = idx % 2 !== 0;
+        {/* Rows: min height so cards are never cropped; each row stacks below previous */}
+        {sorted.map((item: any, idx) => {
+          const isHighlight = item.isHighlight
+          const timelineMedia = getMediaFromTimeline(item)
 
-            return (
-              <motion.div
-                key={item._id || idx}
-                initial={{ opacity: 0, y: 24 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-60px" }}
-                transition={{ delay: Math.min(idx * 0.06, 0.3), duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] }}
-                className="relative flex gap-4 sm:gap-5 group"
-              >
-                {/* Timeline node */}
-                <div className="relative z-10 flex-shrink-0 pt-5">
-                  {isHighlight ? (
-                    <div className="w-[38px] h-[38px] sm:w-[42px] sm:h-[42px] rounded-full bg-gradient-to-br from-amber-400 via-amber-500 to-orange-500 flex items-center justify-center shadow-lg shadow-amber-300/40 ring-[3px] ring-amber-100/70">
-                      <Star className="w-[16px] h-[16px] sm:w-[18px] sm:h-[18px] text-white fill-white drop-shadow-sm" />
-                    </div>
-                  ) : (
-                    <div className="w-[38px] h-[38px] sm:w-[42px] sm:h-[42px] rounded-full bg-white border-[2px] border-[#425586]/20 flex items-center justify-center shadow-sm ring-[3px] ring-white group-hover:border-[#425586]/40 transition-colors duration-300">
-                      <div className="w-[10px] h-[10px] sm:w-[11px] sm:h-[11px] rounded-full bg-[#425586]/30 group-hover:bg-[#425586]/50 transition-colors duration-300" />
-                    </div>
-                  )}
-                </div>
-
-                {/* Event card */}
-                <div className={`flex-1 min-w-0 rounded-2xl overflow-hidden transition-all duration-300 ${
-                  isHighlight
-                    ? "bg-gradient-to-br from-amber-50/90 via-orange-50/50 to-yellow-50/30 border border-amber-200/50 shadow-md shadow-amber-100/30 hover:shadow-lg hover:shadow-amber-200/40"
-                    : "bg-white border border-gray-100 shadow-sm hover:shadow-md hover:border-gray-200"
-                }`}>
-                  {/* Accent gradient bar for highlights */}
-                  {isHighlight && (
-                    <div className="h-[3px] bg-gradient-to-r from-amber-400 via-orange-400 to-amber-300" />
-                  )}
-
-                  <div className="p-4 sm:p-5">
-                    {/* Header: year badge + heading + highlight label */}
-                    <div className="flex items-center flex-wrap gap-2 mb-3">
-                      <span className={`text-[11px] sm:text-xs font-bold px-2.5 py-[3px] rounded-full tracking-wide ${
-                        isHighlight
-                          ? "bg-amber-100/80 text-amber-700 border border-amber-200/50"
-                          : "bg-[#425586]/[0.07] text-[#425586] border border-[#425586]/10"
-                      }`}>
-                        {item.year}
-                      </span>
-                      {item.heading && (
-                        <span className={`text-[10px] sm:text-[11px] font-semibold uppercase tracking-widest ${
-                          isHighlight ? "text-amber-600/70" : "text-gray-400"
-                        }`}>
-                          {item.heading}
-                        </span>
-                      )}
-                      {isHighlight && (
-                        <span className="inline-flex items-center gap-1 ml-auto bg-gradient-to-r from-amber-100/70 to-orange-100/50 text-amber-700 text-[10px] sm:text-[11px] font-bold px-2.5 py-[2px] rounded-full border border-amber-200/40">
-                          <Star className="w-3 h-3 fill-amber-500 text-amber-500" />
-                          Highlight
-                        </span>
-                      )}
-                    </div>
-
-                    {/* Title */}
-                    <h4 className={`text-[15px] sm:text-lg font-bold font-custom-playfair leading-snug mb-1.5 ${
-                      isHighlight ? "text-amber-900" : "text-gray-900"
-                    }`}>
-                      {item.title}
-                    </h4>
-
-                    {/* Description */}
-                    {item.description && (
-                      <p className={`text-[13px] sm:text-sm leading-relaxed ${
-                        isHighlight ? "text-amber-800/65" : "text-gray-500"
-                      }`}>
-                        {item.description}
-                      </p>
-                    )}
-
-                    {/* Media grid */}
-                    {timelineMedia.length > 0 && (
-                      <TimelineSlideshow
-                        items={timelineMedia}
-                        isRight={isRight}
-                        onMediaClick={(index) => {
-                          onPopupOpen({
-                            isOpen: true,
-                            mediaType: timelineMedia[index].type,
-                            mediaItems: timelineMedia,
-                            initialIndex: index,
-                          });
-                        }}
-                      />
-                    )}
+          return (
+            <motion.div
+              key={item._id || idx}
+              initial={{ opacity: 0, x: idx % 2 === 0 ? -16 : 16 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true, margin: "-40px" }}
+              transition={{ delay: Math.min(idx * 0.05, 0.25), duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] }}
+              className="grid grid-cols-1 sm:grid-cols-[1fr_56px_1fr] gap-0 items-start sm:gap-2 sm:min-h-[220px]"
+            >
+              {/* Left column: card when even */}
+              <div className="flex w-full sm:justify-end sm:pr-1 order-2 sm:order-1 min-w-0">
+                {idx % 2 === 0 ? (
+                  <div className="w-full sm:max-w-[calc(100%-2rem)]">
+                    <EventCard
+                      item={item}
+                      isHighlight={isHighlight}
+                      timelineMedia={timelineMedia}
+                      onPopupOpen={onPopupOpen}
+                    />
                   </div>
-                </div>
-              </motion.div>
-            );
-          })}
-        </div>
+                ) : <div className="hidden sm:block" aria-hidden />}
+              </div>
+
+              {/* Center: node centered on the path (same for all rows) */}
+              <div className="flex sm:self-stretch min-h-[220px] sm:min-h-0 items-center justify-center z-10 order-1 sm:order-2 shrink-0">
+                <Node isHighlight={isHighlight} />
+              </div>
+
+              {/* Right column: card when odd */}
+              <div className="flex w-full sm:justify-start sm:pl-1 order-3 min-w-0">
+                {idx % 2 === 1 ? (
+                  <div className="w-full sm:max-w-[calc(100%-2rem)]">
+                    <EventCard
+                      item={item}
+                      isHighlight={isHighlight}
+                      timelineMedia={timelineMedia}
+                      onPopupOpen={onPopupOpen}
+                    />
+                  </div>
+                ) : <div className="hidden sm:block" aria-hidden />}
+              </div>
+            </motion.div>
+          );
+        })}
 
         {/* End cap */}
-        <div className="flex justify-start pl-[11px] sm:pl-[14px] pt-3">
-          <div className="w-[16px] h-[16px] rounded-full bg-[#425586]/[0.07] border-[2px] border-[#425586]/10 flex items-center justify-center">
-            <div className="w-[4px] h-[4px] rounded-full bg-[#425586]/20" />
+        <div className="flex justify-center pt-4 pb-6">
+          <div className="w-6 h-6 rounded-full flex items-center justify-center border-2" style={{ backgroundColor: 'var(--color-bg-mist)', borderColor: '#425586' }}>
+            <div className="w-2 h-2 rounded-full" style={{ backgroundColor: '#425586' }} />
           </div>
         </div>
       </div>
@@ -148,7 +102,7 @@ const TimelineSection = ({ timelineData, galleryData, profileData, onPopupOpen }
       {/* Text posts (shared memories) */}
       {galleryData?.some((item: any) => item?.fileType === "text" || item?.textContent) && (
         <div className="mt-12">
-          <h3 className="text-xl font-custom-playfair font-bold text-[#425586] mb-5">Shared Memories</h3>
+          <h3 className="text-xl font-custom-playfair font-bold mb-5" style={{ color: 'var(--color-primary-lavender)' }}>Shared Memories</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {galleryData
               ?.filter((item: any) => item?.fileType === "text" || item?.textContent)
@@ -158,6 +112,115 @@ const TimelineSection = ({ timelineData, galleryData, profileData, onPopupOpen }
           </div>
         </div>
       )}
+    </div>
+  );
+};
+
+function Node({ isHighlight }: { isHighlight: boolean }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, scale: 0.8 }}
+      whileInView={{ opacity: 1, scale: 1 }}
+      viewport={{ once: true }}
+      className="shrink-0"
+    >
+      {isHighlight ? (
+        <div className="relative">
+          <div className="absolute -inset-1.5 rounded-full opacity-50" style={{ backgroundColor: '#425586' }} />
+          <div className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-white" style={{ backgroundColor: '#425586', boxShadow: 'var(--shadow-soft)' }}>
+            <Star className="w-4 h-4 sm:w-5 sm:h-5 fill-current" />
+          </div>
+        </div>
+      ) : (
+        <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center border-2" style={{ backgroundColor: 'var(--color-bg-soft-white)', borderColor: '#425586', boxShadow: 'var(--shadow-soft)' }}>
+          <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full" style={{ backgroundColor: '#425586' }} />
+        </div>
+      )}
+    </motion.div>
+  );
+}
+
+function EventCard({
+  item,
+  isHighlight,
+  timelineMedia,
+  onPopupOpen,
+}: {
+  item: any;
+  isHighlight: boolean;
+  timelineMedia: { url: string; type: "image" | "video" }[];
+  onPopupOpen: (state: Partial<PopupState>) => void;
+}) {
+  const [descriptionExpanded, setDescriptionExpanded] = React.useState(false)
+  const description = item.description ?? ''
+  // Show "Read more" when description likely exceeds two lines (~120 chars ≈ 2 lines at typical width)
+  const needsReadMore = description.length > 120
+
+  return (
+    <div
+      className="flex-1 min-w-0 rounded-2xl overflow-hidden transition-all duration-300 hover:shadow-lg"
+      style={{ backgroundColor: 'var(--color-bg-soft-white)', border: '1px solid var(--color-bg-mist)', boxShadow: 'var(--shadow-card)' }}
+    >
+      <div className="p-4 sm:p-5">
+        <div className="flex items-center flex-wrap gap-2 mb-3">
+          <span
+            className="text-[11px] sm:text-xs font-bold px-2.5 py-[3px] rounded-full tracking-wide border"
+            style={{ backgroundColor: 'rgba(66, 85, 134, 0.12)', color: '#425586', borderColor: '#425586' }}
+          >
+            {item.year}
+          </span>
+          {item.heading && (
+            <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-widest" style={{ color: 'var(--color-text-light)' }}>
+              {item.heading}
+            </span>
+          )}
+          {isHighlight && (
+            <span className="inline-flex items-center gap-1 ml-auto text-[10px] sm:text-[11px] font-bold px-2.5 py-[2px] rounded-full text-white" style={{ backgroundColor: '#425586' }}>
+              <Star className="w-3 h-3 fill-current" />
+              Highlight
+            </span>
+          )}
+        </div>
+
+        <h4 className="text-[15px] sm:text-lg font-bold font-custom-playfair leading-snug mb-1.5" style={{ color: 'var(--color-text-primary)' }}>
+          {item.title}
+        </h4>
+
+        {description && (
+          <div className="mb-2">
+            <p
+              className={`text-[13px] sm:text-sm leading-relaxed ${!descriptionExpanded ? 'line-clamp-2' : ''}`}
+              style={{ color: 'var(--color-text-secondary)' }}
+            >
+              {description}
+            </p>
+            {needsReadMore && (
+              <button
+                type="button"
+                onClick={() => setDescriptionExpanded((e) => !e)}
+                className="text-[13px] sm:text-sm font-medium mt-0.5 focus:outline-none focus:ring-2 focus:ring-offset-1 rounded"
+                style={{ color: '#425586' }}
+              >
+                {descriptionExpanded ? 'Read less' : 'Read more'}
+              </button>
+            )}
+          </div>
+        )}
+
+        {timelineMedia.length > 0 && (
+          <TimelineSlideshow
+            items={timelineMedia}
+            onMediaClick={(index) => {
+              onPopupOpen({
+                isOpen: true,
+                mediaType: timelineMedia[index].type,
+                mediaItems: timelineMedia,
+                initialIndex: index,
+              });
+            }}
+          />
+        )}
+      </div>
     </div>
   );
 }

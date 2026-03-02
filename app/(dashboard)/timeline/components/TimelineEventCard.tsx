@@ -15,6 +15,8 @@ interface TimelineEventCardProps {
   totalItems: number;
   category: CategoryConfig;
   currentSlideIndex: number;
+  align?: 'left' | 'right';
+  hideNode?: boolean;
   onEdit: () => void;
   onDelete: () => void;
   onAddMedia: () => void;
@@ -30,6 +32,8 @@ export default function TimelineEventCard({
   totalItems,
   category,
   currentSlideIndex,
+  align,
+  hideNode = false,
   onEdit,
   onDelete,
   onAddMedia,
@@ -41,45 +45,44 @@ export default function TimelineEventCard({
   const Icon = category.icon;
   const mediaItems = getMediaItemsFromTimelineItem(item);
   const isHighlight = item.isHighlight;
-  const borderColorClass = category.iconColor.replace('text-', 'border-');
   const hasMedia = mediaItems.length > 0;
 
   return (
     <motion.div
       data-year={item.year}
-      initial={{ opacity: 0, x: -10 }}
+      initial={{ opacity: 0, x: align === 'left' ? -12 : 12 }}
       whileInView={{ opacity: 1, x: 0 }}
       viewport={{ once: true, margin: '-30px' }}
       transition={{ delay: Math.min(index * 0.04, 0.25), duration: 0.3, ease: [0.25, 0.1, 0.25, 1] }}
-      className="relative pl-10 sm:pl-12 pb-1.5"
+      className={`relative pb-0.5 ${hideNode ? '' : 'pl-8 sm:pl-10 md:pl-12'}`}
     >
-      {/* ── Timeline Node ──────────────────────────────────────── */}
-      <div className="absolute left-0 top-4 z-10">
-        {isHighlight ? (
-          <div className="relative">
-            <div className="absolute -inset-1.5 rounded-full bg-[#7B68EE]/10" />
-            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-gradient-to-br from-[#425586] to-[#7B68EE] flex items-center justify-center shadow-md relative">
-              <Star className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-white fill-white" />
+      {/* ── Timeline Node (only when not alternating layout) ──────────────────────────────────────── */}
+      {!hideNode && (
+        <div className="absolute left-0 top-4 z-10">
+          {isHighlight ? (
+            <div className="relative">
+              <div className="absolute -inset-1.5 rounded-full opacity-60" style={{ backgroundColor: 'var(--color-primary-coral)' }} />
+              <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center relative" style={{ background: 'var(--gradient-sunset)', boxShadow: 'var(--shadow-soft)' }}>
+                <Star className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-white fill-white" />
+              </div>
             </div>
-          </div>
-        ) : (
-          <div className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white border-2 ${borderColorClass} flex items-center justify-center shadow-sm`}>
-            <Icon className={`w-3 h-3 sm:w-3.5 sm:h-3.5 ${category.iconColor}`} />
-          </div>
-        )}
-      </div>
+          ) : (
+            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center border-2" style={{ backgroundColor: 'var(--color-bg-soft-white)', borderColor: 'var(--color-primary-lavender)', boxShadow: 'var(--shadow-soft)' }}>
+              <Icon className={`w-3 h-3 sm:w-3.5 sm:h-3.5 ${category.iconColor}`} />
+            </div>
+          )}
+        </div>
+      )}
 
-      {/* ── Card ──────────────────────────────────────────────────── */}
-      <div className={`group rounded-xl overflow-hidden transition-all duration-200 mb-3
-        ${isHighlight
-          ? 'bg-gradient-to-r from-[#f8f6ff] to-white border border-[#7B68EE]/20 shadow-sm hover:shadow-lg'
-          : 'bg-white border border-gray-100 shadow-[0_1px_4px_rgba(0,0,0,0.06)] hover:shadow-lg hover:border-gray-200'
-        }`}>
-
+      {/* ── Card: same style for all; star on path + Highlight tag indicate highlight ── */}
+      <div
+        className="group rounded-xl overflow-hidden transition-all duration-200 mb-1.5 hover:shadow-lg"
+        style={{ backgroundColor: 'var(--color-bg-soft-white)', border: '1px solid var(--color-bg-mist)', boxShadow: 'var(--shadow-card)' }}
+      >
         {hasMedia ? (
-          /* ── With media: image left + text right ─────────────── */
-          <div className="flex">
-            <div className="w-[200px] sm:w-[220px] flex-shrink-0">
+          /* ── With media: image left, content right; padding matches no-media exactly ── */
+          <div className="flex flex-col sm:flex-row sm:items-center">
+            <div className="w-full sm:w-[200px] shrink-0 pl-2.5 pr-2.5 pt-1.5 pb-1.5 sm:pl-2.5 sm:pr-2.5 sm:pt-1.5 sm:pb-1.5">
               <MediaSlideshow
                 mediaItems={mediaItems}
                 currentSlideIndex={currentSlideIndex}
@@ -90,14 +93,14 @@ export default function TimelineEventCard({
                 onImageClick={onImageClick}
               />
             </div>
-            <div className="flex-1 p-3.5 sm:p-4 min-w-0 flex flex-col justify-between">
+            <div className="flex-1 p-2.5 sm:p-2.5 min-w-0 flex flex-col justify-between">
               <div>
                 <MetaRow item={item} category={category} isHighlight={isHighlight} />
-                <h3 className={`font-semibold text-gray-800 leading-snug mt-0.5 ${isHighlight ? 'text-[15px]' : 'text-sm'}`}>
+                <h3 className="text-sm sm:text-[15px] font-semibold leading-snug mt-0.5" style={{ color: 'var(--color-text-primary)' }}>
                   {item.heading || 'Life Event'}
                 </h3>
                 {(item.description || item.title) && (
-                  <p className="text-xs text-gray-500 leading-relaxed mt-1 line-clamp-2">
+                  <p className="text-xs leading-relaxed mt-1 line-clamp-2" style={{ color: 'var(--color-text-secondary)' }}>
                     {item.description || item.title}
                   </p>
                 )}
@@ -106,27 +109,31 @@ export default function TimelineEventCard({
             </div>
           </div>
         ) : (
-          /* ── No media: text card with year accent ────────────── */
-          <div className="p-3.5 sm:p-4 flex items-start justify-between gap-4">
+          /* ── No media: text card with year accent (same padding as with-media) ── */
+          <div className="p-2.5 sm:p-2.5 flex items-start justify-between gap-4">
             <div className="flex-1 min-w-0">
               <MetaRow item={item} category={category} isHighlight={isHighlight} />
-              <h3 className={`font-semibold text-gray-800 leading-snug mt-0.5 ${isHighlight ? 'text-[15px]' : 'text-sm'}`}>
+              <h3 className="text-sm sm:text-[15px] font-semibold leading-snug mt-0.5" style={{ color: 'var(--color-text-primary)' }}>
                 {item.heading || 'Life Event'}
               </h3>
               {(item.description || item.title) && (
-                <p className="text-xs text-gray-500 leading-relaxed mt-1 line-clamp-2">
+                <p className="text-xs leading-relaxed mt-1 line-clamp-2" style={{ color: 'var(--color-text-secondary)' }}>
                   {item.description || item.title}
                 </p>
               )}
               <div className="flex items-center gap-2.5 mt-2">
                 <ActionRow onEdit={onEdit} onDelete={onDelete} />
-                <button onClick={onAddMedia}
-                  className="text-[11px] text-gray-400 hover:text-[#425586] flex items-center gap-1 transition-colors">
+                <button
+                  type="button"
+                  onClick={onAddMedia}
+                  className="text-[11px] flex items-center gap-1 py-1.5 pr-1 transition-colors hover:opacity-80 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary-lavender)] focus-visible:ring-offset-1 rounded-md"
+                  style={{ color: 'var(--color-text-light)' }}
+                >
                   <ImagePlus className="w-3.5 h-3.5" /> Add photo
                 </button>
               </div>
             </div>
-            <span className="text-3xl sm:text-4xl font-bold text-gray-100/80 leading-none flex-shrink-0 tabular-nums select-none">
+            <span className="text-3xl sm:text-4xl font-bold leading-none flex-shrink-0 tabular-nums select-none opacity-60" style={{ color: 'var(--color-text-light)' }}>
               {String(item.year).slice(-2)}
             </span>
           </div>
@@ -136,17 +143,16 @@ export default function TimelineEventCard({
   );
 }
 
-/* ── Meta row: date + category + star ──────────────────────────────── */
-function MetaRow({ item, category, isHighlight }: { item: TimelineItem; category: CategoryConfig; isHighlight?: boolean }) {
+/* ── Meta row: date + category (Highlight tag hidden) ───────────────────────────── */
+function MetaRow({ item, category }: { item: TimelineItem; category: CategoryConfig; isHighlight?: boolean }) {
   return (
     <div className="flex items-center gap-2 flex-wrap mb-0.5">
-      <span className="text-xs font-semibold text-gray-600 tabular-nums">
+      <span className="text-xs font-semibold tabular-nums" style={{ color: 'var(--color-text-secondary)' }}>
         {item.month && `${item.month} `}{item.year}
       </span>
-      <span className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${category.bgColor} ${category.iconColor}`}>
+      <span className="text-[10px] px-2 py-0.5 rounded-full font-medium bg-[#425586]/10 text-[#425586]">
         {category.label}
       </span>
-      {isHighlight && <Star className="w-3 h-3 text-yellow-400 fill-yellow-400" />}
     </div>
   );
 }
@@ -156,11 +162,12 @@ function ActionRow({ onEdit, onDelete }: { onEdit: () => void; onDelete: () => v
   return (
     <div className="flex items-center gap-1 mt-1.5">
       <button onClick={onEdit}
-        className="text-[11px] text-gray-400 hover:text-[#425586] flex items-center gap-1 px-2 py-1 rounded-md hover:bg-blue-50 transition-colors">
+        className="text-[11px] flex items-center gap-1 px-2 py-1 rounded-md transition-colors hover:opacity-80"
+        style={{ color: 'var(--color-text-light)' }}>
         <Edit className="w-3.5 h-3.5" /> Edit
       </button>
       <button onClick={onDelete}
-        className="text-[11px] text-gray-400 hover:text-red-500 flex items-center gap-1 px-2 py-1 rounded-md hover:bg-red-50 transition-colors">
+        className="text-[11px] text-red-500 flex items-center gap-1 px-2 py-1 rounded-md hover:bg-red-50 transition-colors">
         <Trash className="w-3.5 h-3.5" /> Delete
       </button>
     </div>

@@ -33,6 +33,9 @@ import {
   Minimize,
   Check,
   Search,
+  Crop,
+  Lock,
+  Unlock,
 } from 'lucide-react';
 // import { GRAPHIC_ASSETS } from '@/app/components/obituary/assets/GraphicAssets';
 import appServiceInstance from '@/app/services/AppServices';
@@ -53,7 +56,9 @@ import {
   TRANSITION_OPTIONS,
   DEFAULT_SLIDESHOW_DATA,
   mapMediaWithText,
+  getCroppedImageStyles,
 } from '@/app/utils/slideshow.utils';
+import { getAccessibleImageUrl } from '@/app/utils/imageUtils';
 
 // Dynamic imports with loading fallbacks (#16)
 const SlideViewer = dynamic(() => import('@/app/components/slideshow/SlideViewer'), {
@@ -66,6 +71,7 @@ const PreviewSlideshowModal = dynamic(() => import('@/app/components/slideshow/P
 const GalleryDialog = dynamic(() => import('@/app/components/slideshow/GalleryDialog'), { ssr: false });
 const DeleteConfirmationDialog = dynamic(() => import('@/app/components/slideshow/DeleteConfirmationDialog'), { ssr: false });
 const SlideTemplatePicker = dynamic(() => import('@/app/components/slideshow/templates/SlideTemplatePicker'), { ssr: false });
+const ImageCropModal = dynamic(() => import('@/app/components/slideshow/ImageCropModal'), { ssr: false });
 
 const SlideshowPage: React.FC = () => {
   usePageAccess();
@@ -101,6 +107,7 @@ const SlideshowPage: React.FC = () => {
   const [showGraphicsDropdown, setShowGraphicsDropdown] = useState(false);
   const [showTemplatePicker, setShowTemplatePicker] = useState(false);
   const [showColorPicker, setShowColorPicker] = useState(false);
+  const [showCropModal, setShowCropModal] = useState(false);
   const [graphicsSearchQuery, setGraphicsSearchQuery] = useState('');
   // Global template graphics (from Manage Templates → Graphics Library)
   const [templateGraphics, setTemplateGraphics] = useState<{ name: string; path: string }[]>([]);
@@ -217,16 +224,73 @@ const SlideshowPage: React.FC = () => {
   );
 
   const handleUpdateImageSettings = useCallback(
-    (settings: { zoom: number; rotation: number; pan: { x: number; y: number } }) => {
+    (settings: { zoom?: number; rotation?: number; pan?: { x: number; y: number }; positionLocked?: boolean }) => {
       setCurrentSlides((prev) => {
         const newSlides = [...prev];
         if (newSlides[currentSlide]) {
-          newSlides[currentSlide] = { ...newSlides[currentSlide], imageSettings: settings };
+          const existing = newSlides[currentSlide].imageSettings ?? { zoom: 0.5, rotation: 0, pan: { x: 0, y: 0 } };
+          newSlides[currentSlide] = {
+            ...newSlides[currentSlide],
+            imageSettings: { ...existing, ...settings },
+          };
         }
         return newSlides;
       });
     },
     [currentSlide],
+  );
+
+  const handleUpdateCrop = useCallback(
+    async (result: { croppedImageBlob: Blob }) => {
+      const slide = currentSlides[currentSlide];
+      if (!slide || slide.fileType !== 'image') return;
+      setLoading(true);
+      setShowCropModal(false);
+      try {
+        const formData = new FormData();
+        const file = new File([result.croppedImageBlob], `cropped-${Date.now()}.jpg`, { type: 'image/jpeg' });
+        formData.append('title', slide.title || 'Cropped image');
+        formData.append('description', 'Cropped from slideshow');
+        formData.append('contentType', 'image');
+        formData.append('file', file);
+        const response = await appServiceInstance.addMedia(formData);
+        if (response?.status !== 200 && response?.status !== 201) {
+          toast.error(response?.data?.message || 'Failed to upload cropped image');
+          return;
+        }
+        const uploaded = response?.data?.data;
+        const downloadUrl = uploaded?.downloadUrl || uploaded?.url || uploaded?.file?.downloadUrl;
+        const newId = uploaded?._id;
+        if (!downloadUrl || !newId) {
+          toast.error('Upload succeeded but could not get image URL');
+          return;
+        }
+        const newSlide: SlideshowMediaItem = {
+          ...slide,
+          _id: newId,
+          downloadUrl,
+          title: uploaded?.title ?? slide.title,
+          fileType: 'image',
+          crop: undefined,
+        };
+        setCurrentSlides((prev) => {
+          const next = [...prev];
+          next[currentSlide] = newSlide;
+          return next;
+        });
+        setSlideshowData((prev) => ({
+          ...prev,
+          mediaIds: prev.mediaIds.map((m, i) => (i === currentSlide ? newSlide : m)),
+        }));
+        toast.success('Image cropped and replaced (like mobile gallery)');
+      } catch (err: unknown) {
+        console.error('Crop upload failed:', err);
+        toast.error('Failed to save cropped image');
+      } finally {
+        setLoading(false);
+      }
+    },
+    [currentSlide, currentSlides],
   );
 
   const handleTemplateChange = useCallback(
@@ -477,6 +541,7 @@ const SlideshowPage: React.FC = () => {
         frameSize: e.frameSize || undefined,
         graphics: e.graphics || undefined,
         imageSettings: e.imageSettings || undefined,
+        crop: e.crop || undefined,
         templateId: e.templateId || undefined,
         elements: e.elements || undefined,
         backgroundColor: e.backgroundColor || undefined,
@@ -491,6 +556,7 @@ const SlideshowPage: React.FC = () => {
           frameSize: e.frameSize,
           graphics: e.graphics,
           imageSettings: e.imageSettings,
+          crop: e.crop,
           templateId: e.templateId,
           elements: e.elements,
           backgroundColor: e.backgroundColor,
@@ -526,6 +592,7 @@ const SlideshowPage: React.FC = () => {
         frameSize: e.frameSize || undefined,
         graphics: e.graphics || undefined,
         imageSettings: e.imageSettings || undefined,
+        crop: e.crop || undefined,
         templateId: e.templateId || undefined,
         elements: e.elements || undefined,
         backgroundColor: e.backgroundColor || undefined,
@@ -540,6 +607,7 @@ const SlideshowPage: React.FC = () => {
           frameSize: e.frameSize,
           graphics: e.graphics,
           imageSettings: e.imageSettings,
+          crop: e.crop,
           templateId: e.templateId,
           elements: e.elements,
           backgroundColor: e.backgroundColor,
@@ -1295,6 +1363,34 @@ const SlideshowPage: React.FC = () => {
                     </button>
                   </Tooltip>
 
+                  <Tooltip title="Crop image">
+                    <button
+                      onClick={() => setShowCropModal(true)}
+                      className="flex flex-col items-center justify-center w-16 h-14 rounded hover:bg-white transition-all text-gray-600"
+                    >
+                      <Crop className="w-5 h-5" />
+                      <span className="text-[10px] mt-1 font-medium">Crop</span>
+                    </button>
+                  </Tooltip>
+
+                  <Tooltip title={currentSlides[currentSlide]?.imageSettings?.positionLocked ? 'Unlock image position' : 'Lock image position'}>
+                    <button
+                      onClick={() => {
+                        const current = currentSlides[currentSlide]?.imageSettings;
+                        handleUpdateImageSettings({ positionLocked: !current?.positionLocked });
+                        toast.success(current?.positionLocked ? 'Position unlocked' : 'Position locked');
+                      }}
+                      className={`flex flex-col items-center justify-center w-16 h-14 rounded transition-all ${currentSlides[currentSlide]?.imageSettings?.positionLocked ? 'bg-[#425586]/15 text-[#425586]' : 'hover:bg-white text-gray-600'}`}
+                    >
+                      {currentSlides[currentSlide]?.imageSettings?.positionLocked ? (
+                        <Lock className="w-5 h-5" />
+                      ) : (
+                        <Unlock className="w-5 h-5" />
+                      )}
+                      <span className="text-[10px] mt-1 font-medium">{currentSlides[currentSlide]?.imageSettings?.positionLocked ? 'Locked' : 'Lock'}</span>
+                    </button>
+                  </Tooltip>
+
                   <Tooltip title="Reset View">
                     <button
                       onClick={() => {
@@ -1390,7 +1486,20 @@ const SlideshowPage: React.FC = () => {
                           className="w-full h-full"
                           style={{ backgroundColor: slide.backgroundColor || 'white' }}
                         >
-                          <img src={slide.downloadUrl} className="w-full h-full object-contain" alt="" />
+                          {slide.crop && slide.crop.width > 0 && slide.crop.height > 0 ? (
+                            (() => {
+                              const { wrapperStyle, innerStyle } = getCroppedImageStyles(slide.crop);
+                              return (
+                                <div style={{ ...wrapperStyle, width: '100%', height: '100%' }}>
+                                  <div style={innerStyle}>
+                                    <img src={getAccessibleImageUrl(slide.downloadUrl) || ''} className="w-full h-full object-cover" alt="" />
+                                  </div>
+                                </div>
+                              );
+                            })()
+                          ) : (
+                            <img src={getAccessibleImageUrl(slide.downloadUrl) || ''} className="w-full h-full object-contain" alt="" />
+                          )}
                         </div>
                       )}
                       {slide.fileType === 'text' && (
@@ -1583,6 +1692,16 @@ const SlideshowPage: React.FC = () => {
       />
 
       <DeleteConfirmationDialog isOpen={showDeleteDialog} onClose={() => setShowDeleteDialog(false)} handleDelete={handleDeleteSlideshow} loading={loading} />
+
+      {currentSlides[currentSlide]?.fileType === 'image' && (
+        <ImageCropModal
+          isOpen={showCropModal}
+          onClose={() => setShowCropModal(false)}
+          imageUrl={currentSlides[currentSlide]?.downloadUrl || ''}
+          initialCrop={currentSlides[currentSlide]?.crop ?? null}
+          onApply={handleUpdateCrop}
+        />
+      )}
 
       <GalleryDialog isOpen={openGalleryDialog} onClose={() => setOpenGalleryDialog(false)} selectMedia={selectMedia} setSelectMedia={setSelectMedia} allMedia={allMedia} editSlides={editSlides} setEditSlides={setEditSlides} />
     </div>

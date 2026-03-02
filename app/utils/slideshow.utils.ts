@@ -94,11 +94,34 @@ export function mapMediaWithText(
       frameSize: mediaMeta?.frameSize ?? media.frameSize ?? 'medium',
       graphics: mediaMeta?.graphics || media.graphics,
       imageSettings: mediaMeta?.imageSettings || media.imageSettings,
+      crop: mediaMeta?.crop ?? media.crop,
       backgroundColor: mediaMeta?.backgroundColor || media.backgroundColor,
       templateId: mediaMeta?.templateId || media.templateId,
       elements: mediaMeta?.elements || media.elements,
     };
   });
+}
+
+/** Crop region in normalized 0-1 coordinates */
+export type CropRegion = { x: number; y: number; width: number; height: number };
+
+/**
+ * Returns CSS styles to display only the cropped portion of an image.
+ * Use wrapperStyle on the outer div (overflow hidden) and innerStyle on the div wrapping the img.
+ */
+export function getCroppedImageStyles(crop: CropRegion): { wrapperStyle: CSSProperties; innerStyle: CSSProperties } {
+  const scaleX = 100 / crop.width;
+  const scaleY = 100 / crop.height;
+  return {
+    wrapperStyle: { overflow: 'hidden', position: 'relative', width: '100%', height: '100%' },
+    innerStyle: {
+      position: 'absolute',
+      left: `${-crop.x * scaleX}%`,
+      top: `${-crop.y * scaleY}%`,
+      width: `${scaleX}%`,
+      height: `${scaleY}%`,
+    },
+  };
 }
 
 /** Animation variants for Framer Motion slide transitions */

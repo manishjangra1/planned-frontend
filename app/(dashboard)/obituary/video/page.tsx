@@ -165,6 +165,7 @@ const VideoPreview = ({ videoObituary, getThemeColors, getSegmentIcon, isMobile,
     const [isPlaying, setIsPlaying] = useState(false);
     const [currentGlobalTime, setCurrentGlobalTime] = useState(0);
     const audioRef = useRef<HTMLAudioElement | null>(null);
+    const segmentVideoRef = useRef<HTMLVideoElement | null>(null);
     const playLoopRef = useRef<number | null>(null);
     const progressRef = useRef<HTMLDivElement>(null);
 
@@ -195,6 +196,24 @@ const VideoPreview = ({ videoObituary, getThemeColors, getSegmentIcon, isMobile,
     const currentSegmentStartTime = segmentStartTimes[currentSegmentIndex] || 0;
     const currentLocalTime = Math.max(0, currentGlobalTime - currentSegmentStartTime);
     const progressPercent = totalDuration > 0 ? (currentGlobalTime / totalDuration) * 100 : 0;
+    const isVideoSegment = currentSegment?.type === 'video';
+
+    // Sync segment video element: play/pause and seek to currentLocalTime
+    useEffect(() => {
+        const vid = segmentVideoRef.current;
+        if (!vid || !currentSegment || currentSegment.type !== 'video') return;
+
+        const segDur = currentSegment.duration || 5;
+        if (Math.abs(vid.currentTime - currentLocalTime) > 0.3) {
+            vid.currentTime = currentLocalTime;
+        }
+
+        if (isPlaying) {
+            vid.play().catch(() => setIsPlaying(false));
+        } else {
+            vid.pause();
+        }
+    }, [isPlaying, currentSegment?.id, currentSegmentIndex, currentLocalTime, isVideoSegment]);
 
     useEffect(() => {
         if (isPlaying) {
@@ -206,6 +225,7 @@ const VideoPreview = ({ videoObituary, getThemeColors, getSegmentIcon, isMobile,
         }
     }, [isPlaying, videoObituary.backgroundMusic]);
 
+    // Playback loop: for video segments use the video element's time; for others use delta
     useEffect(() => {
         if (!isPlaying) {
             if (playLoopRef.current) cancelAnimationFrame(playLoopRef.current);
@@ -217,23 +237,43 @@ const VideoPreview = ({ videoObituary, getThemeColors, getSegmentIcon, isMobile,
             const delta = (time - lastTime) / 1000;
             lastTime = time;
 
-            setCurrentGlobalTime(prev => {
-                const next = prev + delta;
-                if (next >= totalDuration) {
-                    setIsPlaying(false);
-                    return 0;
-                }
-                return next;
-            });
+            const vid = segmentVideoRef.current;
+            const seg = videoObituary.segments?.[currentSegmentIndex];
+            const segStart = segmentStartTimes[currentSegmentIndex] ?? 0;
+            const segDur = (seg?.duration ?? 5);
 
-            if (isPlaying) playLoopRef.current = requestAnimationFrame(loop);
+            if (seg?.type === 'video' && vid) {
+                const newGlobalTime = segStart + vid.currentTime;
+                setCurrentGlobalTime(newGlobalTime);
+                if (vid.ended || vid.currentTime >= segDur - 0.05) {
+                    const nextTime = segStart + segDur + 0.01;
+                    if (nextTime >= totalDuration) {
+                        setIsPlaying(false);
+                        setCurrentGlobalTime(0);
+                        if (segmentVideoRef.current) segmentVideoRef.current.currentTime = 0;
+                    } else {
+                        setCurrentGlobalTime(nextTime);
+                    }
+                }
+            } else {
+                setCurrentGlobalTime(prev => {
+                    const next = prev + delta;
+                    if (next >= totalDuration) {
+                        setIsPlaying(false);
+                        return 0;
+                    }
+                    return next;
+                });
+            }
+
+            playLoopRef.current = requestAnimationFrame(loop);
         };
 
         playLoopRef.current = requestAnimationFrame(loop);
         return () => {
             if (playLoopRef.current) cancelAnimationFrame(playLoopRef.current);
         };
-    }, [isPlaying, totalDuration]);
+    }, [isPlaying, totalDuration, currentSegmentIndex, videoObituary.segments, segmentStartTimes]);
 
     const togglePlayPause = () => {
         if (!videoObituary.segments || videoObituary.segments.length === 0) return;
@@ -278,7 +318,7 @@ const VideoPreview = ({ videoObituary, getThemeColors, getSegmentIcon, isMobile,
         if (!currentSegment) return null;
 
         const bg = currentSegment.edits?.backgrounds?.find((b: any) => currentLocalTime >= b.startTime && currentLocalTime <= b.endTime);
-        const f = currentSegment.type === 'photo'
+        const f = (currentSegment.type === 'photo' || currentSegment.type === 'video')
             ? currentSegment.edits?.frames?.find((fr: any) => currentLocalTime >= fr.startTime && currentLocalTime <= fr.endTime)
             : null;
         const shapeClass = f && f.frameShape !== 'none' ? `frame-${f.frameShape} overflow-hidden` : '';
@@ -309,12 +349,19 @@ const VideoPreview = ({ videoObituary, getThemeColors, getSegmentIcon, isMobile,
                 )}
 
                 <div className={`absolute inset-0 z-10 flex items-center justify-center ${isMobile ? 'p-4' : 'p-8 lg:p-12'}`}>
-                    <div className={`relative w-full h-full flex items-center justify-center transition-all duration-500 ${shapeClass}`}>
+                    <div className={`relative flex items-center justify-center transition-all duration-500 ${shapeClass ? 'max-w-full max-h-full self-center overflow-hidden' : 'w-full h-full'} ${shapeClass}`}>
                         {currentSegment.type === 'photo' && currentSegment.mediaUrl ? (
                             <img src={currentSegment.mediaUrl} alt={currentSegment.title}
                                 className={`${f && f.frameShape !== 'none' ? 'w-full h-full object-cover' : 'max-w-full max-h-full object-contain'} relative z-10 transition-all duration-500`} />
                         ) : currentSegment.type === 'video' && currentSegment.mediaUrl ? (
-                            <video src={currentSegment.mediaUrl} autoPlay className="max-w-full max-h-full object-contain relative z-10" muted playsInline />
+                            <video
+                                ref={segmentVideoRef}
+                                src={currentSegment.mediaUrl}
+                                className={`${f && f.frameShape !== 'none' ? 'w-full h-full object-cover' : 'max-w-full max-h-full object-contain'} relative z-10`}
+                                style={f && f.frameShape !== 'none' ? { borderRadius: 'inherit' } : undefined}
+                                muted
+                                playsInline
+                            />
                         ) : (
                             <div className={`text-center text-white ${isMobile ? 'max-w-xs px-4' : 'max-w-3xl'} relative z-10`}>
                                 <div className={`${isMobile ? 'mb-2' : 'mb-4'}`}>{getSegmentIcon(currentSegment.type)}</div>
@@ -356,10 +403,10 @@ const VideoPreview = ({ videoObituary, getThemeColors, getSegmentIcon, isMobile,
     return (
         <div className="flex flex-col">
             <style jsx>{`
-                .frame-square { aspect-ratio: 1/1; height: 100%; width: auto; max-width: 100%; border-radius: 0; }
-                .frame-rectangle { aspect-ratio: 16/9; width: 100%; height: auto; max-height: 100%; border-radius: 12px; }
-                .frame-oval { aspect-ratio: 16/9; width: 100%; height: auto; max-height: 100%; border-radius: 100%; }
-                .frame-circle { aspect-ratio: 1/1; height: 100%; width: auto; max-width: 100%; border-radius: 50%; }
+                :global(.frame-square) { aspect-ratio: 1/1; height: 100%; width: auto; max-width: 100%; border-radius: 0; }
+                :global(.frame-rectangle) { aspect-ratio: 16/9; width: 100%; height: auto; max-height: 100%; border-radius: 12px; }
+                :global(.frame-oval) { aspect-ratio: 16/9; width: 100%; height: auto; max-height: 100%; border-radius: 100%; }
+                :global(.frame-circle) { aspect-ratio: 1/1; height: 100%; width: auto; max-width: 100%; border-radius: 50%; }
             `}</style>
             {isValidAudioUrl && (
                 <audio ref={audioRef} src={videoObituary.backgroundMusic} loop preload="none"

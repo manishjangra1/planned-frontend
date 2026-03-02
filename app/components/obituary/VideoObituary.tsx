@@ -85,6 +85,7 @@ export default function VideoObituary({ data, loading, userPlan, isPublic = fals
   const [isPausedSegments, setIsPausedSegments] = useState(false);
   const [currentGlobalTime, setCurrentGlobalTime] = useState(0);
   const playLoopRef = useRef<number | null>(null);
+  const segmentVideoRef = useRef<HTMLVideoElement | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const prevVolumeRef = useRef(1);
 
@@ -236,6 +237,7 @@ export default function VideoObituary({ data, loading, userPlan, isPublic = fals
   const activeSegment = segmentsList[currentSegmentIndex];
   const activeSegmentStartTime = segmentStartTimes[currentSegmentIndex] || 0;
   const currentLocalTime = Math.max(0, currentGlobalTime - activeSegmentStartTime);
+  const isVideoSegment = activeSegment?.type === 'video';
 
   useEffect(() => {
     if (!isPlayingSegments && audioRef.current) {
@@ -243,6 +245,21 @@ export default function VideoObituary({ data, loading, userPlan, isPublic = fals
       audioRef.current.currentTime = 0;
     }
   }, [isPlayingSegments]);
+
+  // Sync segment video: play/pause and seek to currentLocalTime
+  useEffect(() => {
+    const vid = segmentVideoRef.current;
+    if (!vid || !activeSegment || activeSegment.type !== 'video') return;
+    if (Math.abs(vid.currentTime - currentLocalTime) > 0.3) {
+      vid.currentTime = currentLocalTime;
+    }
+    const shouldPlay = isPlayingSegments && !isPausedSegments;
+    if (shouldPlay) {
+      vid.play().catch(() => { setIsPausedSegments(true); });
+    } else {
+      vid.pause();
+    }
+  }, [isPlayingSegments, isPausedSegments, activeSegment?.id, currentSegmentIndex, currentLocalTime, isVideoSegment]);
 
   useEffect(() => {
     if (!isPlayingSegments || isPausedSegments) {
@@ -253,16 +270,39 @@ export default function VideoObituary({ data, loading, userPlan, isPublic = fals
     const loop = (time: number) => {
       const delta = (time - lastTime) / 1000;
       lastTime = time;
-      setCurrentGlobalTime(prev => {
-        const next = prev + delta;
-        if (next >= totalDuration) { setIsPlayingSegments(false); setIsPausedSegments(false); return 0; }
-        return next;
-      });
+
+      const vid = segmentVideoRef.current;
+      const seg = segmentsList[currentSegmentIndex];
+      const segStart = segmentStartTimes[currentSegmentIndex] ?? 0;
+      const segDur = seg?.duration ?? 5;
+
+      if (seg?.type === 'video' && vid) {
+        const newGlobalTime = segStart + vid.currentTime;
+        setCurrentGlobalTime(newGlobalTime);
+        if (vid.ended || vid.currentTime >= segDur - 0.05) {
+          const nextTime = segStart + segDur + 0.01;
+          if (nextTime >= totalDuration) {
+            setIsPlayingSegments(false);
+            setIsPausedSegments(false);
+            setCurrentGlobalTime(0);
+            if (segmentVideoRef.current) segmentVideoRef.current.currentTime = 0;
+          } else {
+            setCurrentGlobalTime(nextTime);
+          }
+        }
+      } else {
+        setCurrentGlobalTime(prev => {
+          const next = prev + delta;
+          if (next >= totalDuration) { setIsPlayingSegments(false); setIsPausedSegments(false); return 0; }
+          return next;
+        });
+      }
+
       playLoopRef.current = requestAnimationFrame(loop);
     };
     playLoopRef.current = requestAnimationFrame(loop);
     return () => { if (playLoopRef.current) cancelAnimationFrame(playLoopRef.current); };
-  }, [isPlayingSegments, isPausedSegments, totalDuration]);
+  }, [isPlayingSegments, isPausedSegments, totalDuration, currentSegmentIndex, segmentsList, segmentStartTimes]);
 
   const handleStartSegments = () => {
     setCurrentGlobalTime(0);
@@ -411,6 +451,12 @@ export default function VideoObituary({ data, loading, userPlan, isPublic = fals
               {hasSegments ? (
                 /* ─── Segmented Player ─── */
                 <div className={`w-full h-full bg-gradient-to-br ${getThemeColors()} flex items-center justify-center relative`}>
+                  <style jsx>{`
+                    :global(.frame-square) { aspect-ratio: 1/1; height: 100%; width: auto; max-width: 100%; border-radius: 0; }
+                    :global(.frame-rectangle) { aspect-ratio: 16/9; width: 100%; height: auto; max-height: 100%; border-radius: 12px; }
+                    :global(.frame-oval) { aspect-ratio: 16/9; width: 100%; height: auto; max-height: 100%; border-radius: 100%; }
+                    :global(.frame-circle) { aspect-ratio: 1/1; height: 100%; width: auto; max-width: 100%; border-radius: 50%; }
+                  `}</style>
                   <AnimatePresence mode="wait">
                     {isPlayingSegments && activeSegment ? (
                       <motion.div
@@ -451,7 +497,7 @@ export default function VideoObituary({ data, loading, userPlan, isPublic = fals
                         {/* Media Content */}
                         <div className="flex-1 w-full h-full flex items-center justify-center overflow-hidden relative z-10 p-4 sm:p-6 lg:p-10">
                           {(() => {
-                            const f = activeSegment.type === 'photo'
+                            const f = (activeSegment.type === 'photo' || activeSegment.type === 'video')
                               ? activeSegment.edits?.frames?.find((fr: any) => currentLocalTime >= fr.startTime && currentLocalTime <= fr.endTime)
                               : null;
                             const shapeClass = f && f.frameShape !== 'none' ? `frame-${f.frameShape} overflow-hidden` : '';
@@ -459,10 +505,17 @@ export default function VideoObituary({ data, loading, userPlan, isPublic = fals
                             const hasText = !!(activeSegment.title || activeSegment.content);
 
                             return (
-                              <div className={`relative w-full h-full flex items-center justify-center transition-all duration-500 ${shapeClass}`}>
+                              <div className={`relative flex items-center justify-center transition-all duration-500 ${shapeClass ? 'max-w-full max-h-full self-center overflow-hidden' : 'w-full h-full'} ${shapeClass}`}>
                                 {hasMedia ? (
                                   activeSegment.type === 'video' ? (
-                                    <video src={activeSegment.mediaUrl} autoPlay className="max-w-full max-h-[85%] object-contain rounded-xl shadow-2xl" muted playsInline />
+                                    <video
+                                      ref={segmentVideoRef}
+                                      src={activeSegment.mediaUrl}
+                                      className={`${f && f.frameShape !== 'none' ? 'w-full h-full object-cover' : 'max-w-full max-h-[85%] object-contain'} rounded-xl shadow-2xl relative z-10`}
+                                      style={f && f.frameShape !== 'none' ? { borderRadius: 'inherit' } : undefined}
+                                      muted
+                                      playsInline
+                                    />
                                   ) : (
                                     <img src={activeSegment.mediaUrl} alt={activeSegment.title || ''}
                                       className={`${f && f.frameShape !== 'none' ? 'w-full h-full object-cover' : 'max-w-full max-h-full object-contain'} relative z-10 transition-all duration-500 drop-shadow-2xl rounded-xl`} />
@@ -525,9 +578,7 @@ export default function VideoObituary({ data, loading, userPlan, isPublic = fals
                         </p>
                         <button
                           onClick={handleStartSegments}
-                          className="relative z-10 group inline-flex items-center gap-3 px-8 py-4 bg-white text-[#2a3a5c] rounded-full font-semibold text-base
-                            hover:shadow-[0_0_30px_rgba(255,255,255,0.2)] hover:scale-[1.03] active:scale-[0.98]
-                            transition-all duration-200 shadow-xl"
+                          className="relative z-10 group inline-flex items-center gap-3 px-8 py-4 bg-white text-[#2a3a5c] rounded-full font-semibold text-base hover:shadow-[0_0_30px_rgba(255,255,255,0.2)] hover:scale-[1.03] active:scale-[0.98] transition-all duration-200 shadow-xl"
                         >
                           <Play className="w-5 h-5 fill-current" />
                           Watch Memorial

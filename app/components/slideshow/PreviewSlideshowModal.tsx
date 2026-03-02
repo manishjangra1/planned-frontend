@@ -7,7 +7,7 @@ import { ChevronLeft, ChevronRight, Pause, Play, X } from "lucide-react"
 import AudioPlayer from "./AudioPlayer"
 import { PanInfo } from "framer-motion";
 import type { SlideshowMediaItem as MediaItem, SlideshowData, SlideshowMetaData } from '@/app/types/slideshow.types';
-import { getFrameStyles, getFrameSizePercent, mapMediaWithText, getTransitionVariant } from '@/app/utils/slideshow.utils';
+import { getFrameStyles, getFrameSizePercent, mapMediaWithText, getTransitionVariant, getCroppedImageStyles } from '@/app/utils/slideshow.utils';
 import { getAccessibleImageUrl } from '@/app/utils/imageUtils';
 import SlideCanvas from "./canvas/SlideCanvas"
 
@@ -69,7 +69,7 @@ const ImageWithTextAutoSize: React.FC<{ slide: MediaItem; textBackgroundColor?: 
     }, [slide.slideText]);
 
     return (
-        <div className="relative w-full h-full flex min-h-0 rounded-2xl overflow-hidden" style={{ background: slide.backgroundColor || 'black' }}>
+        <div className="relative w-full h-full flex min-h-0 rounded-2xl overflow-hidden" style={{ background: slide.backgroundColor || 'white' }}>
 
             <div className="relative flex-[0_0_70%] h-full flex items-center justify-center p-4 overflow-hidden">
                 <div
@@ -81,27 +81,60 @@ const ImageWithTextAutoSize: React.FC<{ slide: MediaItem; textBackgroundColor?: 
                         aspectRatio: ['circle', 'square', 'halo'].includes(frameShape) ? '1/1' : 'auto',
                     }}
                 >
-                    <img
-                        src={getAccessibleImageUrl(slide.downloadUrl) || "/placeholder.svg"}
-                        alt={slide.title || "Slide"}
-                        className="transition"
-                        crossOrigin="anonymous"
-                        referrerPolicy="no-referrer"
-                        draggable={false}
-                        style={{
-                            position: 'absolute',
-                            top: '50%',
-                            left: '50%',
-                            minWidth: '100%',
-                            minHeight: '100%',
-                            width: 'auto',
-                            height: 'auto',
-                            maxWidth: 'none',
-                            maxHeight: 'none',
-                            transform: `translate(calc(-50% + ${settings.pan.x}px), calc(-50% + ${settings.pan.y}px)) scale(${settings.zoom}) rotate(${settings.rotation}deg)`,
-                            objectFit: 'contain'
-                        }}
-                    />
+                    {slide.crop && slide.crop.width > 0 && slide.crop.height > 0 ? (
+                        (() => {
+                            const { wrapperStyle, innerStyle } = getCroppedImageStyles(slide.crop);
+                            return (
+                                <div style={wrapperStyle}>
+                                    <div style={innerStyle}>
+                                        <img
+                                            src={getAccessibleImageUrl(slide.downloadUrl) || "/placeholder.svg"}
+                                            alt={slide.title || "Slide"}
+                                            className="transition"
+                                            crossOrigin="anonymous"
+                                            referrerPolicy="no-referrer"
+                                            draggable={false}
+                                            style={{
+                                                position: 'absolute',
+                                                top: '50%',
+                                                left: '50%',
+                                                minWidth: '100%',
+                                                minHeight: '100%',
+                                                width: 'auto',
+                                                height: 'auto',
+                                                maxWidth: 'none',
+                                                maxHeight: 'none',
+                                                transform: `translate(calc(-50% + ${settings.pan.x}px), calc(-50% + ${settings.pan.y}px)) scale(${settings.zoom}) rotate(${settings.rotation}deg)`,
+                                                objectFit: 'contain',
+                                            }}
+                                        />
+                                    </div>
+                                </div>
+                            );
+                        })()
+                    ) : (
+                        <img
+                            src={getAccessibleImageUrl(slide.downloadUrl) || "/placeholder.svg"}
+                            alt={slide.title || "Slide"}
+                            className="transition"
+                            crossOrigin="anonymous"
+                            referrerPolicy="no-referrer"
+                            draggable={false}
+                            style={{
+                                position: 'absolute',
+                                top: '50%',
+                                left: '50%',
+                                minWidth: '100%',
+                                minHeight: '100%',
+                                width: 'auto',
+                                height: 'auto',
+                                maxWidth: 'none',
+                                maxHeight: 'none',
+                                transform: `translate(calc(-50% + ${settings.pan.x}px), calc(-50% + ${settings.pan.y}px)) scale(${settings.zoom}) rotate(${settings.rotation}deg)`,
+                                objectFit: 'contain',
+                            }}
+                        />
+                    )}
                 </div>
                 <div className="absolute inset-0 bg-gradient-to-tr from-black/30 via-transparent to-black/25 pointer-events-none" />
             </div>
@@ -149,7 +182,7 @@ const ImageOnlySlide: React.FC<{ slide: MediaItem }> = ({ slide }) => {
     };
 
     return (
-        <div className="relative w-full h-full flex items-center justify-center rounded-2xl overflow-hidden" style={{ background: slide.backgroundColor || 'black' }}>
+        <div className="relative w-full h-full flex items-center justify-center rounded-2xl overflow-hidden" style={{ background: slide.backgroundColor || 'white' }}>
 
             <div
                 className="relative w-full h-full transition-all duration-300 flex items-center justify-center overflow-hidden"
@@ -160,27 +193,60 @@ const ImageOnlySlide: React.FC<{ slide: MediaItem }> = ({ slide }) => {
                     aspectRatio: ['circle', 'square', 'halo'].includes(frameShape) ? '1/1' : 'auto',
                 }}
             >
-                <img
-                    src={getAccessibleImageUrl(slide.downloadUrl) || "/placeholder.svg"}
-                    alt={slide.title || "Slide"}
-                    className=""
-                    crossOrigin="anonymous"
-                    referrerPolicy="no-referrer"
-                    draggable={false}
-                    style={{
-                        position: 'absolute',
-                        top: '50%',
-                        left: '50%',
-                        minWidth: '100%',
-                        minHeight: '100%',
-                        width: 'auto',
-                        height: 'auto',
-                        maxWidth: 'none',
-                        maxHeight: 'none',
-                        transform: `translate(calc(-50% + ${settings.pan.x}px), calc(-50% + ${settings.pan.y}px)) scale(${settings.zoom}) rotate(${settings.rotation}deg)`,
-                        objectFit: 'contain'
-                    }}
-                />
+                {slide.crop && slide.crop.width > 0 && slide.crop.height > 0 ? (
+                    (() => {
+                        const { wrapperStyle, innerStyle } = getCroppedImageStyles(slide.crop);
+                        return (
+                            <div style={wrapperStyle}>
+                                <div style={innerStyle}>
+                                    <img
+                                        src={getAccessibleImageUrl(slide.downloadUrl) || "/placeholder.svg"}
+                                        alt={slide.title || "Slide"}
+                                        className=""
+                                        crossOrigin="anonymous"
+                                        referrerPolicy="no-referrer"
+                                        draggable={false}
+                                        style={{
+                                            position: 'absolute',
+                                            top: '50%',
+                                            left: '50%',
+                                            minWidth: '100%',
+                                            minHeight: '100%',
+                                            width: 'auto',
+                                            height: 'auto',
+                                            maxWidth: 'none',
+                                            maxHeight: 'none',
+                                            transform: `translate(calc(-50% + ${settings.pan.x}px), calc(-50% + ${settings.pan.y}px)) scale(${settings.zoom}) rotate(${settings.rotation}deg)`,
+                                            objectFit: 'contain',
+                                        }}
+                                    />
+                                </div>
+                            </div>
+                        );
+                    })()
+                ) : (
+                    <img
+                        src={getAccessibleImageUrl(slide.downloadUrl) || "/placeholder.svg"}
+                        alt={slide.title || "Slide"}
+                        className=""
+                        crossOrigin="anonymous"
+                        referrerPolicy="no-referrer"
+                        draggable={false}
+                        style={{
+                            position: 'absolute',
+                            top: '50%',
+                            left: '50%',
+                            minWidth: '100%',
+                            minHeight: '100%',
+                            width: 'auto',
+                            height: 'auto',
+                            maxWidth: 'none',
+                            maxHeight: 'none',
+                            transform: `translate(calc(-50% + ${settings.pan.x}px), calc(-50% + ${settings.pan.y}px)) scale(${settings.zoom}) rotate(${settings.rotation}deg)`,
+                            objectFit: 'contain',
+                        }}
+                    />
+                )}
             </div>
             <div className="absolute inset-0 bg-gradient-to-tr from-black/20 via-transparent to-black/10 pointer-events-none" />
         </div>

@@ -67,6 +67,7 @@
     "react": "19.0.3",
     "react-apexcharts": "^1.9.0",
     "react-dom": "19.0.3",
+    "react-easy-crop": "^5.5.6",
     "react-hook-form": "^7.61.1",
     "react-media-recorder": "^1.7.1",
     "react-pageflip": "^2.0.3",

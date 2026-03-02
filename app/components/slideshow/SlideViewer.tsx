@@ -23,7 +23,7 @@ import AudioPlayer from './AudioPlayer';
 import { Tooltip } from '@mui/material';
 import SlideCanvas from './canvas/SlideCanvas';
 import type { SlideGraphic, ImageFrameType, SlideElement } from '@/app/types/slideshow.types';
-import { getFrameStyles, getFrameSizePercent } from '@/app/utils/slideshow.utils';
+import { getFrameStyles, getFrameSizePercent, getCroppedImageStyles } from '@/app/utils/slideshow.utils';
 import { getAccessibleImageUrl } from '@/app/utils/imageUtils';
 
 import DraggableGraphic from './canvas/DraggableGraphic';
@@ -65,6 +65,8 @@ interface ImageWithTextSlideProps {
   backgroundColor?: string;
   fontFamily?: string;
   isFullscreen?: boolean;
+  crop?: { x: number; y: number; width: number; height: number } | null;
+  positionLocked?: boolean;
 }
 
 const ImageWithTextSlide = React.memo<ImageWithTextSlideProps & { textBackgroundColor?: string }>(({
@@ -84,6 +86,8 @@ const ImageWithTextSlide = React.memo<ImageWithTextSlideProps & { textBackground
   backgroundColor,
   fontFamily,
   isFullscreen = false,
+  crop,
+  positionLocked = false,
 }) => {
   const framePercent = getFrameSizePercent(frameSize);
   const textRef = React.useRef<HTMLParagraphElement>(null);
@@ -122,7 +126,7 @@ const ImageWithTextSlide = React.memo<ImageWithTextSlideProps & { textBackground
   const displayZoom = zoom;
 
   return (
-    <div ref={rootContainerRef} className="relative w-full h-full flex min-h-0 rounded-2xl overflow-hidden" style={{ background: backgroundColor || 'black' }}>
+    <div ref={rootContainerRef} className="relative w-full h-full flex min-h-0 rounded-2xl overflow-hidden" style={{ background: backgroundColor || 'white' }}>
 
       <div
         ref={imageContainerRef}
@@ -138,30 +142,61 @@ const ImageWithTextSlide = React.memo<ImageWithTextSlideProps & { textBackground
           }}
           onMouseDown={onMouseDown}
         >
+          {crop && crop.width > 0 && crop.height > 0 ? (
+            (() => {
+              const { wrapperStyle, innerStyle } = getCroppedImageStyles(crop);
+              return (
+                <div style={{ ...wrapperStyle, width: '100%', height: '100%' }}>
+                  <div style={{ ...innerStyle, position: 'absolute' as const }}>
+                    <img
+                      ref={imageRef}
+                      src={getAccessibleImageUrl(imageUrl) || ''}
+                      alt={alt}
+                      className={`transition duration-700 ease-out ${positionLocked || isFullscreen ? 'cursor-default' : isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
+                      style={{
+                        position: 'absolute',
+                        inset: 0,
+                        width: '100%',
+                        height: '100%',
+                        objectFit: 'cover',
+                        transform: `translate(calc(${pan.x}px), calc(${pan.y}px)) scale(${zoom}) rotate(${rotation}deg)`,
+                      }}
+                      onLoad={onImageLoad}
+                      onError={onImageLoad}
+                      crossOrigin="anonymous"
+                      referrerPolicy="no-referrer"
+                      draggable={false}
+                    />
+                  </div>
+                </div>
+              );
+            })()
+          ) : (
             <img
-            ref={imageRef}
-            src={getAccessibleImageUrl(imageUrl) || ''}
-            alt={alt}
-            className={`transition duration-700 ease-out ${isFullscreen ? 'cursor-default' : isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
-            style={{
-              position: 'absolute',
-              top: '50%',
-              left: '50%',
-              minWidth: '100%',
-              minHeight: '100%',
-              maxWidth: 'none',
-              maxHeight: 'none',
-              width: 'auto',
-              height: 'auto',
-              transform: `translate(calc(-50% + ${pan.x}px), calc(-50% + ${pan.y}px)) scale(${zoom}) rotate(${rotation}deg)`,
-              objectFit: 'contain'
-            }}
-            onLoad={onImageLoad}
-            onError={onImageLoad}
-            crossOrigin="anonymous"
-            referrerPolicy="no-referrer"
-            draggable={false}
-          />
+              ref={imageRef}
+              src={getAccessibleImageUrl(imageUrl) || ''}
+              alt={alt}
+              className={`transition duration-700 ease-out ${positionLocked || isFullscreen ? 'cursor-default' : isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
+              style={{
+                position: 'absolute',
+                top: '50%',
+                left: '50%',
+                minWidth: '100%',
+                minHeight: '100%',
+                maxWidth: 'none',
+                maxHeight: 'none',
+                width: 'auto',
+                height: 'auto',
+                transform: `translate(calc(-50% + ${pan.x}px), calc(-50% + ${pan.y}px)) scale(${zoom}) rotate(${rotation}deg)`,
+                objectFit: 'contain',
+              }}
+              onLoad={onImageLoad}
+              onError={onImageLoad}
+              crossOrigin="anonymous"
+              referrerPolicy="no-referrer"
+              draggable={false}
+            />
+          )}
         </div>
 
         <div className="absolute inset-0 bg-gradient-to-tr from-black/35 via-transparent to-black/20 pointer-events-none" />
@@ -329,9 +364,11 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
     }
   };
 
-  // Image Panning Handlers (disabled in fullscreen to prevent accidental image movement)
+  const positionLocked = Boolean(slides[currentSlide]?.imageSettings?.positionLocked);
+
+  // Image Panning Handlers (disabled in fullscreen or when position is locked)
   const handleMouseDown = (e: React.MouseEvent) => {
-    if (isFullscreen) return;
+    if (isFullscreen || positionLocked) return;
     if (!e.defaultPrevented) {
       setSelectedGraphicId(null);
     }
@@ -491,7 +528,7 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
                   isFullscreen={isFullscreen}
                   slideImageUrl={getAccessibleImageUrl(slides[currentSlide]?.downloadUrl) || ''}
                   slideText={slides[currentSlide]?.slideText}
-                  backgroundColor={slides[currentSlide]?.backgroundColor || backgroundColor}
+                  backgroundColor={slides[currentSlide]?.backgroundColor || backgroundColor || 'white'}
                   isPlaying={isPlaying}
                   onUpdateElements={onUpdateElements}
                   graphics={slides[currentSlide]?.graphics}
@@ -547,16 +584,18 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
                           isDragging={isDragging}
                           fontFamily={fontFamily}
                           isFullscreen={isFullscreen}
+                          crop={slides[currentSlide]?.crop}
+                          positionLocked={positionLocked}
                         />
                       ) : (
                         <div
                           className="relative w-full h-full overflow-hidden flex items-center justify-center rounded-2xl"
-                          style={{ background: slides[currentSlide]?.backgroundColor || 'black' }}
+                          style={{ background: slides[currentSlide]?.backgroundColor || 'white' }}
                         >
 
-                          <div
-                            className="relative overflow-hidden transition duration-300 flex items-center justify-center"
-                            style={{
+                        <div
+                          className="relative overflow-hidden transition duration-300 flex items-center justify-center"
+                          style={{
                               ...getFrameStyles(slides[currentSlide]?.frameShape),
                               width: slides[currentSlide]?.frameShape && slides[currentSlide]?.frameShape !== 'none'
                                 ? getFrameSizePercent(slides[currentSlide]?.frameSize)
@@ -569,30 +608,62 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
                             }}
                             onMouseDown={handleMouseDown}
                           >
-                            <img
-                              ref={imageRef}
-                              src={getAccessibleImageUrl(slides[currentSlide]?.downloadUrl) || ''}
-                              alt={slides[currentSlide]?.title || 'Slide'}
-                              className={`transition duration-700 ease-out ${isFullscreen ? 'cursor-default' : isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
-                              style={{
-                                position: 'absolute',
-                                top: '50%',
-                                left: '50%',
-                                minWidth: '100%',
-                                minHeight: '100%',
-                                maxWidth: 'none',
-                                maxHeight: 'none',
-                                width: 'auto',
-                                height: 'auto',
-                                transform: `translate(calc(-50% + ${pan.x}px), calc(-50% + ${pan.y}px)) scale(${zoom}) rotate(${rotation}deg)`,
-                                transition: isDragging ? 'none' : 'transform 0.3s ease'
-                              }}
-                              onLoad={handleImageLoad}
-                              onError={handleImageLoad}
-                              crossOrigin="anonymous"
-                              referrerPolicy="no-referrer"
-                              draggable={false}
-                            />
+                            {slides[currentSlide]?.crop && slides[currentSlide].crop.width > 0 && slides[currentSlide].crop.height > 0 ? (
+                              (() => {
+                                const { wrapperStyle, innerStyle } = getCroppedImageStyles(slides[currentSlide].crop!);
+                                return (
+                                  <div style={{ ...wrapperStyle, width: '100%', height: '100%' }}>
+                                    <div style={{ ...innerStyle, position: 'absolute' as const }}>
+                                      <img
+                                        ref={imageRef}
+                                        src={getAccessibleImageUrl(slides[currentSlide]?.downloadUrl) || ''}
+                                        alt={slides[currentSlide]?.title || 'Slide'}
+                                        className={`transition duration-700 ease-out ${positionLocked || isFullscreen ? 'cursor-default' : isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
+                                        style={{
+                                          position: 'absolute',
+                                          inset: 0,
+                                          width: '100%',
+                                          height: '100%',
+                                          objectFit: 'cover',
+                                          transform: `translate(calc(${pan.x}px), calc(${pan.y}px)) scale(${zoom}) rotate(${rotation}deg)`,
+                                          transition: isDragging ? 'none' : 'transform 0.3s ease',
+                                        }}
+                                        onLoad={handleImageLoad}
+                                        onError={handleImageLoad}
+                                        crossOrigin="anonymous"
+                                        referrerPolicy="no-referrer"
+                                        draggable={false}
+                                      />
+                                    </div>
+                                  </div>
+                                );
+                              })()
+                            ) : (
+                              <img
+                                ref={imageRef}
+                                src={getAccessibleImageUrl(slides[currentSlide]?.downloadUrl) || ''}
+                                alt={slides[currentSlide]?.title || 'Slide'}
+                                className={`transition duration-700 ease-out ${positionLocked || isFullscreen ? 'cursor-default' : isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
+                                style={{
+                                  position: 'absolute',
+                                  top: '50%',
+                                  left: '50%',
+                                  minWidth: '100%',
+                                  minHeight: '100%',
+                                  maxWidth: 'none',
+                                  maxHeight: 'none',
+                                  width: 'auto',
+                                  height: 'auto',
+                                  transform: `translate(calc(-50% + ${pan.x}px), calc(-50% + ${pan.y}px)) scale(${zoom}) rotate(${rotation}deg)`,
+                                  transition: isDragging ? 'none' : 'transform 0.3s ease',
+                                }}
+                                onLoad={handleImageLoad}
+                                onError={handleImageLoad}
+                                crossOrigin="anonymous"
+                                referrerPolicy="no-referrer"
+                                draggable={false}
+                              />
+                            )}
                           </div>
                         </div>
                       )
@@ -666,13 +737,32 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
                     }`}
                 >
                   {slide.fileType === 'image' && (
-                    <img
-                      src={getAccessibleImageUrl(slide.downloadUrl) || ''}
-                      alt={slide.title || `Slide ${index + 1}`}
-                      className="w-full h-full object-cover"
-                      crossOrigin="anonymous"
-                      referrerPolicy="no-referrer"
-                    />
+                    slide.crop && slide.crop.width > 0 && slide.crop.height > 0 ? (
+                      (() => {
+                        const { wrapperStyle, innerStyle } = getCroppedImageStyles(slide.crop);
+                        return (
+                          <div style={{ ...wrapperStyle, width: '100%', height: '100%' }}>
+                            <div style={innerStyle}>
+                              <img
+                                src={getAccessibleImageUrl(slide.downloadUrl) || ''}
+                                alt={slide.title || `Slide ${index + 1}`}
+                                className="w-full h-full object-cover"
+                                crossOrigin="anonymous"
+                                referrerPolicy="no-referrer"
+                              />
+                            </div>
+                          </div>
+                        );
+                      })()
+                    ) : (
+                      <img
+                        src={getAccessibleImageUrl(slide.downloadUrl) || ''}
+                        alt={slide.title || `Slide ${index + 1}`}
+                        className="w-full h-full object-cover"
+                        crossOrigin="anonymous"
+                        referrerPolicy="no-referrer"
+                      />
+                    )
                   )}
                   {slide.fileType === 'video' && (
                     <video
@@ -718,13 +808,32 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
                     }`}
                 >
                   {slide.fileType === 'image' && (
-                    <img
-                      src={getAccessibleImageUrl(slide.downloadUrl) || ''}
-                      alt={slide.title || `Slide ${index + 1}`}
-                      className="w-full h-full object-cover"
-                      crossOrigin="anonymous"
-                      referrerPolicy="no-referrer"
-                    />
+                    slide.crop && slide.crop.width > 0 && slide.crop.height > 0 ? (
+                      (() => {
+                        const { wrapperStyle, innerStyle } = getCroppedImageStyles(slide.crop);
+                        return (
+                          <div style={{ ...wrapperStyle, width: '100%', height: '100%' }}>
+                            <div style={innerStyle}>
+                              <img
+                                src={getAccessibleImageUrl(slide.downloadUrl) || ''}
+                                alt={slide.title || `Slide ${index + 1}`}
+                                className="w-full h-full object-cover"
+                                crossOrigin="anonymous"
+                                referrerPolicy="no-referrer"
+                              />
+                            </div>
+                          </div>
+                        );
+                      })()
+                    ) : (
+                      <img
+                        src={getAccessibleImageUrl(slide.downloadUrl) || ''}
+                        alt={slide.title || `Slide ${index + 1}`}
+                        className="w-full h-full object-cover"
+                        crossOrigin="anonymous"
+                        referrerPolicy="no-referrer"
+                      />
+                    )
                   )}
                   {slide.fileType === 'video' && (
                     <div className="w-full h-full flex items-center justify-center bg-gray-200">

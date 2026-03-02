@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { Image, Play, FileText, Music, Check, ChevronLeft, ChevronRight } from 'lucide-react';
 import { formatFileSize } from '@/app/utils/helpers';
 import CustomTabs from './CustomTabs';
@@ -115,8 +116,8 @@ const GalleryDialog: React.FC<GalleryDialogProps> = ({
     setSlideText('');
   };
 
-  return (
-    <div className="fixed inset-0 flex items-center justify-center bg-black/60 z-[500] backdrop-blur-md animate-in fade-in duration-300">
+  const modalContent = (
+    <div className="fixed inset-0 flex items-center justify-center bg-black/60 z-[600] backdrop-blur-md animate-in fade-in duration-300" aria-modal="true" role="dialog">
       <div className="bg-white px-4 py-6 rounded-lg shadow-lg xl:max-w-[820px] max-w-[90%]">
         <div>
           <h4 className="text-lg font-semibold text-gray-700 mb-4 flex items-center">
@@ -224,7 +225,7 @@ const GalleryDialog: React.FC<GalleryDialogProps> = ({
 
       {/* Text Input Dialog for newly added images */}
       {showTextInput && selectedImageForText && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[600] flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[610] flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6">
             <h3 className="text-xl font-bold text-gray-800 mb-4">Add Text to Image (Optional)</h3>
             <div className="mb-4">
@@ -277,6 +278,8 @@ const GalleryDialog: React.FC<GalleryDialogProps> = ({
       )}
     </div>
   );
+
+  return typeof document !== 'undefined' ? createPortal(modalContent, document.body) : modalContent;
 };
 
 export default GalleryDialog;

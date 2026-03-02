@@ -667,8 +667,8 @@ const VideoTimelineEditor: React.FC<VideoTimelineEditorProps> = ({
                         {(() => {
                             if (!activeSegment) return <div className="text-gray-500 absolute inset-0 flex items-center justify-center">No media</div>;
 
-                            // Find active frame to determine shape/clip (Photos only)
-                            const f = activeSegment.type === 'photo'
+                            // Find active frame to determine shape/clip (Photos and Videos)
+                            const f = (activeSegment.type === 'photo' || activeSegment.type === 'video')
                                 ? activeSegment.edits?.frames?.find(f => currentLocalTime >= f.startTime && currentLocalTime <= f.endTime)
                                 : null;
                             // Apply clipping shapes to this container
@@ -705,13 +705,14 @@ const VideoTimelineEditor: React.FC<VideoTimelineEditorProps> = ({
                                     {/* 2. Media Layer (Clipped by Frame Shape) */}
                                     <div className={`absolute inset-0 z-10 flex items-center justify-center transition-all duration-700 ${isFullscreen ? 'p-4' : 'p-8 lg:p-16'}`}>
 
-                                        <div className={`relative w-full h-full flex items-center justify-center transition-all duration-500 ${shapeClass}`}>
+                                        <div className={`relative flex items-center justify-center transition-all duration-500 ${shapeClass ? 'max-w-full max-h-full self-center overflow-hidden' : 'w-full h-full'} ${shapeClass}`}>
                                             {activeSegment.mediaUrl ? (
                                                 activeSegment.type === 'video' ? (
                                                     <video
                                                         ref={videoRef}
                                                         src={activeSegment.mediaUrl}
-                                                        className="max-h-full max-w-full object-contain relative z-10"
+                                                        className={`${f && f.frameShape !== 'none' ? 'w-full h-full object-cover' : 'max-h-full max-w-full object-contain'} relative z-10 transition-all duration-500`}
+                                                        style={f && f.frameShape !== 'none' ? { borderRadius: 'inherit' } : undefined}
                                                         onClick={(e) => { e.stopPropagation(); setIsPlaying(!isPlaying); }}
                                                         playsInline
                                                         muted={false}
@@ -1222,10 +1223,10 @@ const VideoTimelineEditor: React.FC<VideoTimelineEditorProps> = ({
             </div>
 
             <style jsx>{`
-                .frame-square { aspect-ratio: 1/1; height: 100%; width: auto; max-width: 100%; border-radius: 0; }
-                .frame-rectangle { aspect-ratio: 16/9; width: 100%; height: auto; max-height: 100%; border-radius: 12px; }
-                .frame-oval { aspect-ratio: 16/9; width: 100%; height: auto; max-height: 100%; border-radius: 100%; }
-                .frame-circle { aspect-ratio: 1/1; height: 100%; width: auto; max-width: 100%; border-radius: 50%; }
+                :global(.frame-square) { aspect-ratio: 1/1; height: 100%; width: auto; max-width: 100%; border-radius: 0; }
+                :global(.frame-rectangle) { aspect-ratio: 16/9; width: 100%; height: auto; max-height: 100%; border-radius: 12px; }
+                :global(.frame-oval) { aspect-ratio: 16/9; width: 100%; height: auto; max-height: 100%; border-radius: 100%; }
+                :global(.frame-circle) { aspect-ratio: 1/1; height: 100%; width: auto; max-width: 100%; border-radius: 50%; }
             `}</style>
         </div>
     );

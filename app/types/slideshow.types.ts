@@ -36,7 +36,11 @@ export interface SlideshowMediaItem {
     zoom: number;
     rotation: number;
     pan: { x: number; y: number };
+    /** When true, pan/drag is disabled so the image position stays fixed. */
+    positionLocked?: boolean;
   };
+  /** Normalized crop region (0-1). When set, only this region is shown on the slide. */
+  crop?: { x: number; y: number; width: number; height: number };
   templateId?: SlideTemplateId;
   elements?: SlideElement[];
   animation?: string;
@@ -62,7 +66,9 @@ export interface SlideshowMetaData {
       zoom: number;
       rotation: number;
       pan: { x: number; y: number };
+      positionLocked?: boolean;
     };
+    crop?: { x: number; y: number; width: number; height: number };
     templateId?: SlideTemplateId;
     elements?: SlideElement[];
     backgroundColor?: string;

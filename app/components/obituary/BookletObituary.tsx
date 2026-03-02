@@ -1110,9 +1110,10 @@ const BookletObituary: React.FC<BookletProps> = ({ data, loading, isPublic = fal
 
     return (
         <div className="min-h-screen bg-gray-100">
+
             {/* Top spacer for fixed header - only for public pages when not scrolled */}
             {isPublic && !isScrolled && headerHeight > 0 && (
-                <div
+                <div 
                     style={{ height: `${headerHeight}px` }}
                     aria-hidden="true"
                 />

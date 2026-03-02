@@ -488,6 +488,7 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
                 <SlideCanvas
                   templateId={slides[currentSlide]?.templateId}
                   elements={slides[currentSlide]?.elements}
+                  isFullscreen={isFullscreen}
                   slideImageUrl={getAccessibleImageUrl(slides[currentSlide]?.downloadUrl) || ''}
                   slideText={slides[currentSlide]?.slideText}
                   backgroundColor={slides[currentSlide]?.backgroundColor || backgroundColor}

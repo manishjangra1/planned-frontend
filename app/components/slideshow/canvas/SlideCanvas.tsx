@@ -15,6 +15,7 @@ import DraggableGraphic from './DraggableGraphic';
 interface SlideCanvasProps {
   templateId?: SlideTemplateId;
   elements?: SlideElement[];
+  isFullscreen?: boolean;
   graphics?: SlideGraphic[];
   slideImageUrl?: string;
   slideText?: string;
@@ -101,6 +102,7 @@ function mergeElements(
 const SlideCanvas: React.FC<SlideCanvasProps> = ({
   templateId,
   elements,
+  isFullscreen = false,
   slideImageUrl,
   slideText,
   isPlaying = false,
@@ -209,8 +211,8 @@ const SlideCanvas: React.FC<SlideCanvasProps> = ({
         ref={containerRef}
         style={{
           position: 'relative',
-          width: '100%',
-          height: '100%',
+          width: isFullscreen ? '100%' : '100%',
+          height: isFullscreen ? '100%' : '100%',
           overflow: 'hidden',
           background: backgroundColor || 'transparent',
         }}
@@ -227,6 +229,7 @@ const SlideCanvas: React.FC<SlideCanvasProps> = ({
             isSelected={selectedGraphicId === g.id}
             onSelect={onSelectGraphic || (() => { })}
             parentRef={containerRef as React.RefObject<HTMLDivElement>}
+            disabled={isFullscreen}
           />
         ))}
       </div>
@@ -240,8 +243,8 @@ const SlideCanvas: React.FC<SlideCanvasProps> = ({
       onClick={handleBackgroundClick}
       style={{
         position: 'relative',
-        width: '100%',
-        height: '100%',
+        width: isFullscreen ? '100%' : '100%',
+        height: isFullscreen ? '100%' : '100%',
         overflow: 'hidden',
         ...backgroundStyle,
       }}
@@ -270,6 +273,7 @@ const SlideCanvas: React.FC<SlideCanvasProps> = ({
           isSelected={selectedGraphicId === g.id}
           onSelect={onSelectGraphic || (() => { })}
           parentRef={containerRef as React.RefObject<HTMLDivElement>}
+          disabled={isFullscreen}
         />
       ))}
     </div>

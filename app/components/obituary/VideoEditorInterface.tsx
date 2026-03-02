@@ -9,7 +9,7 @@ import {
 import { motion, AnimatePresence } from 'framer-motion';
 import { toast } from 'sonner';
 import appServiceInstance from '@/app/services/AppServices';
-import { GRAPHIC_ASSETS, GraphicAsset } from './assets/GraphicAssets';
+// import { GRAPHIC_ASSETS, GraphicAsset } from './assets/GraphicAssets';
 
 interface VideoEditorProps {
     videoUrl: string;
@@ -516,7 +516,7 @@ const VideoEditorInterface: React.FC<VideoEditorProps> = ({ videoUrl, mediaType 
                                         <span className="ml-2 text-sm text-gray-400">Loading graphics...</span>
                                     </div>
                                 ) : (
-                                    [...templateGraphics.map((g) => ({ name: g.name, path: g.path })), ...GRAPHIC_ASSETS.map((a) => ({ name: a.name, path: a.path }))].map((graphic) => (
+                                    [...templateGraphics.map((g) => ({ name: g.name, path: g.path }))].map((graphic) => (
                                         <button
                                             key={`${graphic.path}-${graphic.name}`}
                                             onClick={() => addGraphic(graphic.path)}

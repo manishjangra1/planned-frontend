@@ -11,6 +11,7 @@ interface DraggableGraphicProps {
     isSelected: boolean;
     onSelect: (id: string) => void;
     parentRef: React.RefObject<HTMLDivElement>;
+    disabled?: boolean;
 }
 
 const DraggableGraphic: React.FC<DraggableGraphicProps> = ({
@@ -20,6 +21,7 @@ const DraggableGraphic: React.FC<DraggableGraphicProps> = ({
     isSelected,
     onSelect,
     parentRef,
+    disabled = false,
 }) => {
     const [isDragging, setIsDragging] = useState(false);
     const [isResizing, setIsResizing] = useState(false);
@@ -28,6 +30,7 @@ const DraggableGraphic: React.FC<DraggableGraphicProps> = ({
     const resizeHandleRef = useRef<string | null>(null);
 
     const handleMouseDown = (e: React.MouseEvent) => {
+        if (disabled) return;
         e.stopPropagation();
         e.preventDefault();
         onSelect(graphic.id);
@@ -37,6 +40,7 @@ const DraggableGraphic: React.FC<DraggableGraphicProps> = ({
     };
 
     const handleResizeStart = (e: React.MouseEvent, handle: string) => {
+        if (disabled) return;
         e.stopPropagation();
         e.preventDefault();
         onSelect(graphic.id);
@@ -145,7 +149,7 @@ const DraggableGraphic: React.FC<DraggableGraphicProps> = ({
                 width: `${graphic.width}px`,
                 height: `${graphic.height}px`,
                 transform: `translate(-50%, -50%) rotate(${graphic.rotation || 0}deg)`,
-                cursor: isDragging ? 'grabbing' : 'grab',
+                cursor: disabled ? 'default' : isDragging ? 'grabbing' : 'grab',
                 zIndex: isSelected ? 30 : 20,
             }}
             onMouseDown={handleMouseDown}
@@ -159,11 +163,11 @@ const DraggableGraphic: React.FC<DraggableGraphicProps> = ({
                 draggable={false}
             />
 
-            {isSelected && (
+            {isSelected && !disabled && (
                 <div className="absolute inset-0 border-2 border-blue-500 rounded-sm pointer-events-none"></div>
             )}
 
-            {isSelected && (
+            {isSelected && !disabled && (
                 <>
                     <button
                         className="absolute -top-3 -right-3 w-6 h-6 bg-red-500 text-white rounded-full flex items-center justify-center shadow-md hover:bg-red-600 z-50 pointer-events-auto cursor-pointer"

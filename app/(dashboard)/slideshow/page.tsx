@@ -34,7 +34,7 @@ import {
   Check,
   Search,
 } from 'lucide-react';
-import { GRAPHIC_ASSETS } from '@/app/components/obituary/assets/GraphicAssets';
+// import { GRAPHIC_ASSETS } from '@/app/components/obituary/assets/GraphicAssets';
 import appServiceInstance from '@/app/services/AppServices';
 import { toast } from 'sonner';
 import dynamic from 'next/dynamic';
@@ -771,8 +771,8 @@ const SlideshowPage: React.FC = () => {
   // Combined list: template graphics first, then static GRAPHIC_ASSETS (same shape { name, path })
   const allGraphicsForSlideshow = useMemo(() => {
     const fromApi = templateGraphics.map((g) => ({ name: g.name, path: g.path }));
-    const fromStatic = GRAPHIC_ASSETS.map((g) => ({ name: g.name, path: g.path }));
-    return [...fromApi, ...fromStatic];
+    // const fromStatic = GRAPHIC_ASSETS.map((g) => ({ name: g.name, path: g.path }));
+    return [...fromApi];
   }, [templateGraphics]);
 
   // Background music playback

@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import appServiceInstance from '@/app/services/AppServices';
-import { GRAPHIC_ASSETS } from './assets/GraphicAssets';
+// import { GRAPHIC_ASSETS } from './assets/GraphicAssets';
 
 // --- Background Assets ---
 const BACKGROUND_IMAGES = [
@@ -591,7 +591,7 @@ const VideoTimelineEditor: React.FC<VideoTimelineEditorProps> = ({
                                         <span className="ml-2 text-xs text-gray-500">Loading graphics...</span>
                                     </div>
                                 ) : (
-                                    [...templateGraphics.map((g) => ({ name: g.name, path: g.path })), ...GRAPHIC_ASSETS.map((a) => ({ name: a.name, path: a.path }))].map((asset) => (
+                                    [...templateGraphics.map((g) => ({ name: g.name, path: g.path }))].map((asset) => (
                                         <button
                                             key={`${asset.path}-${asset.name}`}
                                             onClick={() => addItem('graphics', asset.path)}
@@ -936,8 +936,8 @@ const VideoTimelineEditor: React.FC<VideoTimelineEditorProps> = ({
                                     for (const seg of segments) {
                                         const g = seg.edits?.graphics?.find(x => x.id === selection.id);
                                         if (g) {
-                                            const asset = GRAPHIC_ASSETS.find(a => a.path === g.url);
-                                            return `Graphic: ${asset?.name || 'Sticker'}`;
+                                            // const asset = GRAPHIC_ASSETS.find(a => a.path === g.url);
+                                            return `Graphic: ${g.url || 'Sticker'}`;
                                         }
                                         const f = seg.edits?.frames?.find(x => x.id === selection.id);
                                         if (f) return `Frame: ${f.frameShape}`;
@@ -1079,13 +1079,13 @@ const VideoTimelineEditor: React.FC<VideoTimelineEditorProps> = ({
                                                 setSelection({ id: g.id, type: 'graphics', segmentId: g.segId });
                                                 dragRef.current = { mode: 'timeline-move', itemId: g.id, segmentId: g.segId, itemType: 'graphics', startX: e.clientX, startY: e.clientY, initialGlobalStartTime: (g.segStart || 0) + g.startTime, initialDuration: g.endTime - g.startTime };
                                             }}
-                                            title={`${GRAPHIC_ASSETS.find(a => a.path === g.url)?.name || 'Graphic'} sticker`}
+                                            title={`${g.url || 'Graphic'} sticker`}
                                         >
                                             <div className="w-full h-full flex flex-col justify-between px-2 py-0.5">
                                                 <div className="flex items-center overflow-hidden">
                                                     <ImageIcon className="w-3 h-3 text-blue-500 mr-1 opacity-70 flex-shrink-0" />
                                                     <span className="text-[9px] text-blue-800 font-medium truncate">
-                                                        {GRAPHIC_ASSETS.find(a => a.path === g.url)?.name || 'Graphic'}
+                                                        {g.url ?? 'Graphic'}
                                                     </span>
                                                 </div>
                                                 <div className="text-[10px] text-blue-600/90 font-mono font-bold self-end whitespace-nowrap">

@@ -246,6 +246,12 @@ export default function VideoObituary({ data, loading, userPlan, isPublic = fals
     }
   }, [isPlayingSegments]);
 
+  useEffect(() => {
+    if (isPausedSegments && audioRef.current) {
+      audioRef.current.pause();
+    }
+  }, [isPausedSegments]);
+
   // Sync segment video: play/pause and seek to currentLocalTime
   useEffect(() => {
     const vid = segmentVideoRef.current;
@@ -286,6 +292,10 @@ export default function VideoObituary({ data, loading, userPlan, isPublic = fals
             setIsPausedSegments(false);
             setCurrentGlobalTime(0);
             if (segmentVideoRef.current) segmentVideoRef.current.currentTime = 0;
+            if (audioRef.current) {
+              audioRef.current.pause();
+              audioRef.current.currentTime = 0;
+            }
           } else {
             setCurrentGlobalTime(nextTime);
           }
@@ -293,7 +303,15 @@ export default function VideoObituary({ data, loading, userPlan, isPublic = fals
       } else {
         setCurrentGlobalTime(prev => {
           const next = prev + delta;
-          if (next >= totalDuration) { setIsPlayingSegments(false); setIsPausedSegments(false); return 0; }
+          if (next >= totalDuration) {
+            setIsPlayingSegments(false);
+            setIsPausedSegments(false);
+            if (audioRef.current) {
+              audioRef.current.pause();
+              audioRef.current.currentTime = 0;
+            }
+            return 0;
+          }
           return next;
         });
       }

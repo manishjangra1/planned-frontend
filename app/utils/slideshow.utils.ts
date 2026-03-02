@@ -217,6 +217,14 @@ export const FONT_OPTIONS = [
   { value: 'var(--font-great-vibes), cursive', label: 'Calligraphy (Great Vibes)' },
 ] as const;
 
+/** Text style options for slideshow text (weight + style) */
+export const TEXT_STYLE_OPTIONS = [
+  { value: 'normal', label: 'Normal', fontWeight: 'normal' as const, fontStyle: 'normal' as const },
+  { value: 'bold', label: 'Bold', fontWeight: 'bold' as const, fontStyle: 'normal' as const },
+  { value: 'italic', label: 'Italic', fontWeight: 'normal' as const, fontStyle: 'italic' as const },
+  { value: 'boldItalic', label: 'Bold Italic', fontWeight: 'bold' as const, fontStyle: 'italic' as const },
+] as const;
+
 /** Default slideshow data state */
 export const DEFAULT_SLIDESHOW_DATA: SlideshowData = {
   title: '',
@@ -228,5 +236,8 @@ export const DEFAULT_SLIDESHOW_DATA: SlideshowData = {
     backgroundMusic: [],
     textBackgroundColor: '#0d1324',
     fontFamily: 'var(--font-playfair-display), serif',
+    textColor: '#ffffff',
+    fontWeight: 'normal',
+    fontStyle: 'normal',
   },
 };

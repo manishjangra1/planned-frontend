@@ -251,6 +251,10 @@ const VideoPreview = ({ videoObituary, getThemeColors, getSegmentIcon, isMobile,
                         setIsPlaying(false);
                         setCurrentGlobalTime(0);
                         if (segmentVideoRef.current) segmentVideoRef.current.currentTime = 0;
+                        if (audioRef.current) {
+                            audioRef.current.pause();
+                            audioRef.current.currentTime = 0;
+                        }
                     } else {
                         setCurrentGlobalTime(nextTime);
                     }
@@ -260,6 +264,10 @@ const VideoPreview = ({ videoObituary, getThemeColors, getSegmentIcon, isMobile,
                     const next = prev + delta;
                     if (next >= totalDuration) {
                         setIsPlaying(false);
+                        if (audioRef.current) {
+                            audioRef.current.pause();
+                            audioRef.current.currentTime = 0;
+                        }
                         return 0;
                     }
                     return next;
@@ -279,6 +287,9 @@ const VideoPreview = ({ videoObituary, getThemeColors, getSegmentIcon, isMobile,
         if (!videoObituary.segments || videoObituary.segments.length === 0) return;
         if (isPlaying) {
             setIsPlaying(false);
+            if (audioRef.current) {
+                audioRef.current.pause();
+            }
         } else {
             if (currentGlobalTime >= totalDuration) setCurrentGlobalTime(0);
             setIsPlaying(true);

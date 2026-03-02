@@ -47,12 +47,21 @@ export interface SlideshowMediaItem {
   backgroundColor?: string;
 }
 
+/** Font weight for slideshow text */
+export type SlideshowFontWeight = 'normal' | 'bold';
+/** Font style for slideshow text */
+export type SlideshowFontStyle = 'normal' | 'italic';
+
 export interface SlideshowMetaData {
   duration: string;
   transition: string;
   backgroundMusic: SlideshowMediaItem[];
   textBackgroundColor?: string;
   fontFamily?: string;
+  /** Color of the text overlay (hex) */
+  textColor?: string;
+  fontWeight?: SlideshowFontWeight;
+  fontStyle?: SlideshowFontStyle;
   media?: Array<{
     mediaId: string | { _id: string } | { $oid: string };
     order?: number;

@@ -45,6 +45,9 @@ interface SlideViewerProps {
   onUpdateElements?: (elements: SlideElement[]) => void;
   onTogglePlay?: () => void;
   fontFamily?: string;
+  textColor?: string;
+  fontWeight?: 'normal' | 'bold';
+  fontStyle?: 'normal' | 'italic';
   isFullscreen?: boolean;
 }
 
@@ -64,6 +67,9 @@ interface ImageWithTextSlideProps {
   isDragging: boolean;
   backgroundColor?: string;
   fontFamily?: string;
+  textColor?: string;
+  fontWeight?: 'normal' | 'bold';
+  fontStyle?: 'normal' | 'italic';
   isFullscreen?: boolean;
   crop?: { x: number; y: number; width: number; height: number } | null;
   positionLocked?: boolean;
@@ -85,6 +91,9 @@ const ImageWithTextSlide = React.memo<ImageWithTextSlideProps & { textBackground
   isDragging,
   backgroundColor,
   fontFamily,
+  textColor = '#ffffff',
+  fontWeight = 'normal',
+  fontStyle = 'normal',
   isFullscreen = false,
   crop,
   positionLocked = false,
@@ -210,8 +219,11 @@ const ImageWithTextSlide = React.memo<ImageWithTextSlideProps & { textBackground
         <div className="w-full h-full rounded-2xl p-4 sm:p-6 md:p-8 overflow-y-auto custom-scrollbar">
           <p
             ref={textRef}
-            className="text-white font-semibold leading-snug whitespace-pre-wrap break-words text-center tracking-wide drop-shadow-[0_6px_18px_rgba(0,0,0,0.55)]"
+            className="leading-snug whitespace-pre-wrap break-words text-center tracking-wide drop-shadow-[0_6px_18px_rgba(0,0,0,0.55)]"
             style={{
+              color: textColor,
+              fontWeight,
+              fontStyle,
               fontFamily: fontFamily || 'var(--font-custom-playfair), "Playfair Display", "Cormorant Garamond", serif',
               lineHeight: '1.3',
               wordBreak: 'break-word',
@@ -244,6 +256,9 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
   onUpdateElements,
   onTogglePlay,
   fontFamily,
+  textColor = '#ffffff',
+  fontWeight = 'normal',
+  fontStyle = 'normal',
   isFullscreen = false
 }) => {
 
@@ -552,13 +567,17 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
 
                   {slides[currentSlide]?.fileType === 'text' && (
                     <div
-                      className="w-[80%] max-w-4xl h-auto min-h-[300px] flex items-center justify-center bg-gradient-to-br from-white to-gray-100 text-gray-800 p-8 rounded-2xl shadow-2xl"
+                      className="w-[80%] max-w-4xl h-auto min-h-[300px] flex items-center justify-center bg-gradient-to-br from-white to-gray-100 p-8 rounded-2xl shadow-2xl"
                       style={{
                         transform: `scale(${zoom}) rotate(${rotation}deg)`,
-                        transition: 'transform 0.3s ease'
+                        transition: 'transform 0.3s ease',
+                        color: textColor || '#1f2937',
+                        fontFamily,
+                        fontWeight: fontWeight || 'normal',
+                        fontStyle: fontStyle || 'normal',
                       }}
                     >
-                      <p className="text-2xl md:text-3xl italic text-center leading-relaxed" style={{ fontFamily }}>
+                      <p className="text-2xl md:text-3xl text-center leading-relaxed">
                         "{slides[currentSlide]?.textContent}"
                       </p>
                     </div>
@@ -583,6 +602,9 @@ const SlideViewer: React.FC<SlideViewerProps> = ({
                           onMouseDown={handleMouseDown}
                           isDragging={isDragging}
                           fontFamily={fontFamily}
+                          textColor={textColor}
+                          fontWeight={fontWeight}
+                          fontStyle={fontStyle}
                           isFullscreen={isFullscreen}
                           crop={slides[currentSlide]?.crop}
                           positionLocked={positionLocked}

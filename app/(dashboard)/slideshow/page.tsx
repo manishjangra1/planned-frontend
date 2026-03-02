@@ -520,6 +520,9 @@ const SlideshowPage: React.FC = () => {
                 slideshow.slideshowMetaData?.textBackgroundColor ||
                 prev.slideShowMetaData?.textBackgroundColor ||
                 '#0d1324',
+              textColor: slideshow.slideshowMetaData?.textColor ?? prev.slideShowMetaData?.textColor ?? '#ffffff',
+              fontWeight: slideshow.slideshowMetaData?.fontWeight ?? prev.slideShowMetaData?.fontWeight ?? 'normal',
+              fontStyle: slideshow.slideshowMetaData?.fontStyle ?? prev.slideShowMetaData?.fontStyle ?? 'normal',
             },
           }));
         }
@@ -1555,6 +1558,10 @@ const SlideshowPage: React.FC = () => {
                     onTogglePlay={togglePlayPause}
                     transition={slideshowData.slideShowMetaData.transition}
                     textBackgroundColor={slideshowData.slideShowMetaData.textBackgroundColor}
+                    fontFamily={slideshowData.slideShowMetaData.fontFamily}
+                    textColor={slideshowData.slideShowMetaData.textColor}
+                    fontWeight={slideshowData.slideShowMetaData.fontWeight}
+                    fontStyle={slideshowData.slideShowMetaData.fontStyle}
                     className="w-full h-full"
                     onUpdateGraphics={handleUpdateGraphics}
                     onUpdateImageSettings={handleUpdateImageSettings}

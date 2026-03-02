@@ -11,6 +11,7 @@ const AllMediaDialog = dynamic(() => import('../obituary/AllMediaDialog'), { ssr
 import LazyImg from '@/app/components/shared/LazyImg';
 
 import type { SlideshowMediaItem as MediaItem, SlideshowData, SlideshowMetaData, TransitionOption } from '@/app/types/slideshow.types';
+import { FONT_OPTIONS, TEXT_STYLE_OPTIONS } from '@/app/utils/slideshow.utils';
 import { getAccessibleImageUrl } from '@/app/utils/imageUtils';
 
 interface CreateSlideshowModalProps {
@@ -237,6 +238,95 @@ const CreateSlideshowModal: React.FC<CreateSlideshowModalProps> = ({
                     className="w-full px-4 py-3 bg-blue-50/40 border border-gray-200 rounded-xl focus:outline-none transition"
                   />
                 </div>
+              </div>
+              <div className="mt-4">
+                <label className="text-sm font-medium text-gray-700 mb-2 flex items-center">
+                  <Type className="w-4 h-4 mr-1 text-gray-500" />
+                  Text Font
+                </label>
+                <select
+                  value={slideshowData.slideShowMetaData.fontFamily || FONT_OPTIONS[0].value}
+                  onChange={(e) =>
+                    setSlideshowData((prev) => ({
+                      ...prev,
+                      slideShowMetaData: { ...prev.slideShowMetaData, fontFamily: e.target.value },
+                    }))
+                  }
+                  className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+                >
+                  {FONT_OPTIONS.map((font) => (
+                    <option key={font.value} value={font.value} style={{ fontFamily: font.value }}>
+                      {font.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="mt-4">
+                <label className="text-sm font-medium text-gray-700 mb-2 flex items-center">
+                  <Palette className="w-4 h-4 mr-1 text-gray-500" />
+                  Text Color
+                </label>
+                <div className="flex items-center gap-3">
+                  <input
+                    type="color"
+                    value={slideshowData.slideShowMetaData.textColor || '#ffffff'}
+                    onChange={(e) =>
+                      setSlideshowData((prev) => ({
+                        ...prev,
+                        slideShowMetaData: { ...prev.slideShowMetaData, textColor: e.target.value },
+                      }))
+                    }
+                    className="w-16 h-12 rounded-lg border border-gray-300 cursor-pointer"
+                  />
+                  <input
+                    type="text"
+                    value={slideshowData.slideShowMetaData.textColor || '#ffffff'}
+                    onChange={(e) =>
+                      setSlideshowData((prev) => ({
+                        ...prev,
+                        slideShowMetaData: { ...prev.slideShowMetaData, textColor: e.target.value },
+                      }))
+                    }
+                    placeholder="#ffffff"
+                    className="flex-1 px-4 py-3 bg-blue-50/40 border border-gray-200 rounded-xl focus:outline-none transition"
+                  />
+                </div>
+                <p className="text-xs text-gray-500 mt-2">
+                  Color of the text displayed on slides.
+                </p>
+              </div>
+              <div className="mt-4">
+                <label className="text-sm font-medium text-gray-700 mb-2 flex items-center">
+                  <Type className="w-4 h-4 mr-1 text-gray-500" />
+                  Text Style
+                </label>
+                <select
+                  value={TEXT_STYLE_OPTIONS.find(
+                    (o) =>
+                      o.fontWeight === (slideshowData.slideShowMetaData.fontWeight || 'normal') &&
+                      o.fontStyle === (slideshowData.slideShowMetaData.fontStyle || 'normal')
+                  )?.value ?? 'normal'}
+                  onChange={(e) => {
+                    const opt = TEXT_STYLE_OPTIONS.find((o) => o.value === e.target.value);
+                    if (opt) {
+                      setSlideshowData((prev) => ({
+                        ...prev,
+                        slideShowMetaData: {
+                          ...prev.slideShowMetaData,
+                          fontWeight: opt.fontWeight,
+                          fontStyle: opt.fontStyle,
+                        },
+                      }));
+                    }
+                  }}
+                  className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+                >
+                  {TEXT_STYLE_OPTIONS.map((style) => (
+                    <option key={style.value} value={style.value}>
+                      {style.label}
+                    </option>
+                  ))}
+                </select>
               </div>
               <div className="mt-4">
                 <label className="text-sm font-medium text-gray-700 mb-2 flex items-center">

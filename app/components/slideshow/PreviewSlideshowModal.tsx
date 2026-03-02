@@ -19,7 +19,14 @@ interface PreviewSlideshowModalProps {
     backgroundMusic: MediaItem[]
 }
 
-const ImageWithTextAutoSize: React.FC<{ slide: MediaItem; textBackgroundColor?: string; fontFamily?: string }> = ({ slide, textBackgroundColor = '#0d1324', fontFamily }) => {
+const ImageWithTextAutoSize: React.FC<{
+    slide: MediaItem;
+    textBackgroundColor?: string;
+    fontFamily?: string;
+    textColor?: string;
+    fontWeight?: 'normal' | 'bold';
+    fontStyle?: 'normal' | 'italic';
+}> = ({ slide, textBackgroundColor = '#0d1324', fontFamily, textColor = '#ffffff', fontWeight = 'normal', fontStyle = 'normal' }) => {
     const textRef = useRef<HTMLParagraphElement>(null);
     const containerRef = useRef<HTMLDivElement>(null);
 
@@ -147,9 +154,11 @@ const ImageWithTextAutoSize: React.FC<{ slide: MediaItem; textBackgroundColor?: 
                 <div className="w-full h-full rounded-2xl p-4 sm:p-6 md:p-8 overflow-y-auto custom-scrollbar pb-24">
                     <p
                         ref={textRef}
-                        className="text-white font-semibold leading-snug whitespace-pre-wrap break-words text-center tracking-wide drop-shadow-[0_6px_18px_rgba(0,0,0,0.55)]"
+                        className="leading-snug whitespace-pre-wrap break-words text-center tracking-wide drop-shadow-[0_6px_18px_rgba(0,0,0,0.55)]"
                         style={{
-
+                            color: textColor,
+                            fontWeight,
+                            fontStyle,
                             lineHeight: '1.3',
                             wordBreak: 'break-word',
                             overflowWrap: 'break-word',
@@ -424,8 +433,15 @@ const PreviewSlideshowModal: React.FC<PreviewSlideshowModalProps> = ({
                     />
                 )}
                 {slide.fileType === "text" && (
-                    <div className="w-full h-full flex items-center justify-center text-white p-4" style={{ background: slide.backgroundColor || 'transparent' }}>
-                        <div className="w-[80%]" style={{ fontFamily: slideshowData.slideShowMetaData.fontFamily }}>
+                    <div className="w-full h-full flex items-center justify-center p-4" style={{ background: slide.backgroundColor || 'transparent', color: slideshowData.slideShowMetaData.textColor || '#ffffff' }}>
+                        <div
+                            className="w-[80%]"
+                            style={{
+                                fontFamily: slideshowData.slideShowMetaData.fontFamily,
+                                fontWeight: slideshowData.slideShowMetaData.fontWeight || 'normal',
+                                fontStyle: slideshowData.slideShowMetaData.fontStyle || 'normal',
+                            }}
+                        >
                             <h2 className="text-4xl mb-5 font-bold">{slide.title ? slide.title : "Title for this Text"}</h2>
                             <p className="text-xl line-clamp-6">{slide.textContent}</p>
                         </div>
@@ -442,6 +458,9 @@ const PreviewSlideshowModal: React.FC<PreviewSlideshowModalProps> = ({
                             slide={slide}
                             textBackgroundColor={slideshowData.slideShowMetaData.textBackgroundColor}
                             fontFamily={slideshowData.slideShowMetaData.fontFamily}
+                            textColor={slideshowData.slideShowMetaData.textColor}
+                            fontWeight={slideshowData.slideShowMetaData.fontWeight}
+                            fontStyle={slideshowData.slideShowMetaData.fontStyle}
                         />
                     ) : (
                         <ImageOnlySlide slide={slide} />

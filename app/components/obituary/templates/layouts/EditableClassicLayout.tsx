@@ -929,267 +929,166 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                     }, useDragDrop),
                   },
                   {
-                    field: 'date',
+                    field: 'name',
+                    render: (useDragDrop: boolean) => createFieldComponent('page1', 'section2', 'name', {
+                      value: content.page1.section3.name || '',
+                      onChange: (value) => onFieldChange('page1.section3.name', value),
+                      onFocus: () => onFieldFocus?.('page1.section3.name'),
+                      formatting: getFieldFormatting('page1.section3.name'),
+                      isEditing: activeField === 'page1.section3.name',
+                      style: {
+                        fontFamily: headingFont,
+                        fontSize: '32pt',
+                        color: (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender')
+                          ? config.colorScheme.text
+                          : 'white',
+                        marginBottom: '0.2in',
+                        fontWeight: '700',
+                        textAlign: 'center',
+                        textShadow: (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender')
+                          ? '0 1px 3px rgba(255,255,255,0.5)'
+                          : '1px 1px 2px rgba(0,0,0,0.1)',
+                        letterSpacing: '0.6px',
+                        display: 'block'
+                      },
+                      placeholder: "Name",
+                      readOnly: readOnly,
+                    }, useDragDrop),
+                  },
+                  {
+                    field: 'DOB',
                     render: (useDragDrop: boolean) => {
-                      const fieldId = createFieldId('page1', 'section2', 'date');
-                      // Inner fields for reordering within the box - ALWAYS include all of these
-                      // Calculate ordering once for both drag-drop and non-drag-drop modes
-                      const innerFields = ['date', 'visitation', 'service', 'location'];
-                      
-                      // Get the order from fieldOrder (if any inner fields are specified)
-                      const innerFieldOrder = getSectionFieldOrder(fieldOrder || {}, 'page1', 'section2')
-                        .filter(f => innerFields.includes(f));
-                      const uniqueInnerOrder = Array.from(new Set(innerFieldOrder));
-                      
-                      // Build orderedInnerFields: always include ALL inner fields
-                      // Use fieldOrder to determine the order, but ensure all fields are present
-                      const orderedInnerFields: string[] = [];
-                      
-                      if (uniqueInnerOrder.length > 0) {
-                        // We have some order from fieldOrder - use it as a guide
-                        // First, add fields in the order specified by fieldOrder
-                        uniqueInnerOrder.forEach(field => {
-                          if (innerFields.includes(field) && !orderedInnerFields.includes(field)) {
-                            orderedInnerFields.push(field);
-                          }
-                        });
-                        // Then, add any inner fields that weren't in fieldOrder (preserving their default order)
-                        innerFields.forEach(field => {
-                          if (!orderedInnerFields.includes(field)) {
-                            orderedInnerFields.push(field);
-                          }
-                        });
-                      } else {
-                        // No order in fieldOrder, use default order (all inner fields)
-                        orderedInnerFields.push(...innerFields);
-                      }
-                      
-                      // Final safety check: ensure we have exactly all inner fields
-                      innerFields.forEach(field => {
-                        if (!orderedInnerFields.includes(field)) {
-                          orderedInnerFields.push(field);
-                        }
-                      });
-                      
+                      const dobContent = (
+                        <div style={{
+                          fontSize: '14pt',
+                          marginBottom: '0.3in',
+                          fontFamily: headingFont,
+                          fontWeight: '600',
+                          borderTop: (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender')
+                            ? `1px solid ${config.colorScheme.primary}40`
+                            : '1px solid ' + elegantColors.brownAccent,
+                          borderBottom: (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender')
+                            ? `1px solid ${config.colorScheme.primary}40`
+                            : '1px solid ' + elegantColors.brownAccent,
+                          padding: '0.15in 0',
+                          textAlign: 'center'
+                        }}>
+                          <EditableField
+                            value={content.page1.section3.DOB || ''}
+                            onChange={(value) => onFieldChange('page1.section3.DOB', value)}
+                            onFocus={() => onFieldFocus?.('page1.section3.DOB')}
+                            formatting={getFieldFormatting('page1.section3.DOB')}
+                            isEditing={activeField === 'page1.section3.DOB'}
+                            style={{
+                              color: (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender')
+                                ? config.colorScheme.text
+                                : 'white',
+                              display: 'inline'
+                            }}
+                            placeholder="DOB"
+                            readOnly={readOnly}
+                          />
+                          <span style={{
+                            margin: '0 0.1in',
+                            color: (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender')
+                              ? config.colorScheme.text
+                              : 'white'
+                          }}> - </span>
+                          <EditableField
+                            value={content.page1.section3.DOD || ''}
+                            onChange={(value) => onFieldChange('page1.section3.DOD', value)}
+                            onFocus={() => onFieldFocus?.('page1.section3.DOD')}
+                            formatting={getFieldFormatting('page1.section3.DOD')}
+                            isEditing={activeField === 'page1.section3.DOD'}
+                            style={{
+                              color: (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender')
+                                ? config.colorScheme.text
+                                : 'white',
+                              display: 'inline'
+                            }}
+                            placeholder="DOD"
+                            readOnly={readOnly}
+                          />
+                        </div>
+                      );
+  
                       if (useDragDrop) {
+                        const fieldId = createFieldId('page1', 'section2', 'DOB');
                         return (
                           <DraggableField
                             id={fieldId}
                             value=""
-                            onChange={() => {}}
+                            onChange={() => { }}
                             readOnly={readOnly}
-                            style={{ marginBottom: '0.28in' }}
+                            style={{ marginBottom: '0.3in' }}
                           >
-                            <DndContext
-                              sensors={sensors}
-                              collisionDetection={closestCenter}
-                              onDragEnd={(e) => {
-                                const { active, over } = e;
-                                if (!over || !onFieldOrderChange) return;
-                                
-                                const activeId = active.id.toString();
-                                const overId = over.id.toString();
-                                
-                                if (!activeId.startsWith('inner.') || !overId.startsWith('inner.')) return;
-                                
-                                const activeField = activeId.replace('inner.', '');
-                                const overField = overId.replace('inner.', '');
-                                
-                                // Use the current orderedInnerFields as the source of truth (captured at render time)
-                                const currentOrder = [...orderedInnerFields];
-                                const oldIndex = currentOrder.indexOf(activeField);
-                                const newIndex = currentOrder.indexOf(overField);
-                                
-                                if (oldIndex !== -1 && newIndex !== -1 && oldIndex !== newIndex) {
-                                  // Create new order by reordering the inner fields
-                                  const newInnerOrder = [...currentOrder];
-                                  const [removed] = newInnerOrder.splice(oldIndex, 1);
-                                  newInnerOrder.splice(newIndex, 0, removed);
-                                  
-                                  // Get the current section order
-                                  const sectionOrder = getSectionFieldOrder(fieldOrder || {}, 'page1', 'section2');
-                                  
-                                  // Build the final order by replacing inner fields with the new order
-                                  const finalOrder: string[] = [];
-                                  let innerFieldsInserted = false;
-                                  
-                                  for (const field of sectionOrder) {
-                                    if (innerFields.includes(field)) {
-                                      // When we encounter the first inner field, insert all inner fields in their new order
-                                      if (!innerFieldsInserted) {
-                                        finalOrder.push(...newInnerOrder);
-                                        innerFieldsInserted = true;
-                                      }
-                                      // Skip other inner fields (they're already added)
-                                    } else {
-                                      // Add non-inner fields as-is
-                                      finalOrder.push(field);
-                                    }
-                                  }
-                                  
-                                  // If no inner fields were found in section order, add them after heading or at the start
-                                  if (!innerFieldsInserted) {
-                                    const headingIndex = finalOrder.indexOf('heading');
-                                    if (headingIndex >= 0) {
-                                      finalOrder.splice(headingIndex + 1, 0, ...newInnerOrder);
-                                    } else {
-                                      // If no heading, add inner fields at the start (after any existing fields)
-                                      finalOrder.unshift(...newInnerOrder);
-                                    }
-                                  }
-                                  
-                                  // Ensure all inner fields are present in the final order (in case some were missing)
-                                  for (const innerField of newInnerOrder) {
-                                    if (!finalOrder.includes(innerField)) {
-                                      // Find a good position to insert (after heading or date, or at the end)
-                                      const insertAfter = finalOrder.indexOf('heading') >= 0 ? 'heading' : 
-                                                         finalOrder.indexOf('date') >= 0 ? 'date' : null;
-                                      if (insertAfter) {
-                                        const insertIndex = finalOrder.indexOf(insertAfter) + 1;
-                                        finalOrder.splice(insertIndex, 0, innerField);
-                                      } else {
-                                        finalOrder.push(innerField);
-                                      }
-                                    }
-                                  }
-                                  
-                                  // Call the handler to update the field order
-                                  onFieldOrderChange('page1', 'section2', finalOrder);
-                                }
-                              }}
-                            >
-                              <SortableContext
-                                items={orderedInnerFields.map(f => `inner.${f}`)}
-                                strategy={verticalListSortingStrategy}
-                              >
-                                <div style={{ 
-                                  background: adaptiveColors.cardBg,
-                                  padding: '0.38in', 
-                                  borderRadius: '10px', 
-                                  border: `1px solid ${adaptiveColors.border}`,
-                                  boxShadow: adaptiveColors.shadow,
-                                }}>
-                                  {orderedInnerFields.map((fieldName, index) => {
-                                    const innerFieldId = `inner.${fieldName}`;
-                                    const isLast = fieldName === orderedInnerFields[orderedInnerFields.length - 1];
-                                    
-                                    return (
-                                      <DraggableField
-                                        key={innerFieldId}
-                                        id={innerFieldId}
-                                        value=""
-                                        onChange={() => {}}
-                                        readOnly={readOnly}
-                                        style={{ marginBottom: isLast ? '0' : '0.15in' }}
-                                      >
-                                        <div>
-                                          <span style={{ 
-                                            color: fieldName === 'date' ? adaptiveColors.text.label : '#6B7280', 
-                                            fontFamily: headingFont, 
-                                            fontWeight: '600' 
-                                          }}>
-                                            {fieldName === 'date' ? 'Date: ' : 
-                                             fieldName === 'visitation' ? 'Visitation: ' :
-                                             fieldName === 'service' ? 'Service: ' :
-                                             'Location: '}
-                                          </span>
-                                          <EditableField
-                                            value={content.page1.section2[fieldName as keyof typeof content.page1.section2] as string || ''}
-                                            onChange={(value) => onFieldChange(`page1.section2.${fieldName}`, value)}
-                                            onFocus={() => onFieldFocus?.(`page1.section2.${fieldName}`)}
-                                            formatting={getFieldFormatting(`page1.section2.${fieldName}`)}
-                                            isEditing={activeField === `page1.section2.${fieldName}`}
-                                            multiline={fieldName === 'location'}
-                                            style={{ 
-                                              fontFamily: bodyFont, 
-                                              fontSize: '10pt', 
-                                              color: fieldName === 'location' ? adaptiveColors.text.body : elegantColors.textDark, 
-                                              display: fieldName === 'location' ? 'block' : 'inline',
-                                              marginTop: fieldName === 'location' ? '0.05in' : '0'
-                                            }}
-                                            placeholder={fieldName === 'date' ? 'Date' : 
-                                                         fieldName === 'visitation' ? 'Time' :
-                                                         fieldName === 'service' ? 'Time' :
-                                                         'Location'}
-                                            readOnly={readOnly}
-                                          />
-                                        </div>
-                                      </DraggableField>
-                                    );
-                                  })}
-                                </div>
-                              </SortableContext>
-                            </DndContext>
+                            {dobContent}
                           </DraggableField>
                         );
                       }
-                      // Use the same ordering logic calculated above (orderedInnerFields is already computed)
-                      return (
-                        <div style={{ 
-                          background: adaptiveColors.cardBg,
-                          padding: '0.38in', 
-                          borderRadius: '10px', 
-                          border: `1px solid ${adaptiveColors.border}`,
-                          boxShadow: adaptiveColors.shadow,
-                          marginBottom: '0.28in' 
-                        }}>
-                          {orderedInnerFields.map((fieldName, index) => {
-                            const isLast = index === orderedInnerFields.length - 1;
-                            const fieldLabel = fieldName === 'date' ? 'Date' : 
-                                             fieldName === 'visitation' ? 'Visitation' :
-                                             fieldName === 'service' ? 'Service' :
-                                             'Location';
-                            const fieldValue = content.page1.section2[fieldName as keyof typeof content.page1.section2] as string || '';
-                            const fieldPath = `page1.section2.${fieldName}`;
-                            const isMultiline = fieldName === 'location';
-                            
-                            return (
-                              <div key={fieldName} style={{ marginBottom: isLast ? '0' : '0.15in' }}>
-                                <span style={{ 
-                                  color: fieldName === 'date' ? adaptiveColors.text.label : '#6B7280', 
-                                  fontFamily: headingFont, 
-                                  fontWeight: '600' 
-                                }}>
-                                  {fieldLabel}: 
-                                </span>
-                                <EditableField
-                                  value={fieldValue}
-                                  onChange={(value) => onFieldChange(fieldPath, value)}
-                                  onFocus={() => onFieldFocus?.(fieldPath)}
-                                  formatting={getFieldFormatting(fieldPath)}
-                                  isEditing={activeField === fieldPath}
-                                  multiline={isMultiline}
-                                  style={{ 
-                                    fontFamily: bodyFont, 
-                                    fontSize: '10pt', 
-                                    color: isMultiline ? adaptiveColors.text.body : elegantColors.textDark, 
-                                    display: isMultiline ? 'block' : 'inline',
-                                    marginTop: isMultiline ? '0.05in' : '0'
-                                  }}
-                                  placeholder={fieldName === 'date' ? 'Date' : 
-                                               fieldName === 'visitation' ? 'Time' :
-                                               fieldName === 'service' ? 'Time' :
-                                               'Location'}
-                                  readOnly={readOnly}
-                                />
-                              </div>
-                            );
-                          })}
-                        </div>
-                      );
+  
+                      return dobContent;
                     },
                   },
                   {
-                    field: 'visitation',
-                    render: (useDragDrop: boolean) => null, // Handled inside date box
-                  },
-                  {
-                    field: 'service',
-                    render: (useDragDrop: boolean) => null, // Handled inside date box
-                  },
-                  {
-                    field: 'location',
-                    render: (useDragDrop: boolean) => null, // Handled inside date box
+                    field: 'bibleVerse',
+                    render: (useDragDrop: boolean) => (
+                      content.page1.section3.bibleVerse ? (
+                        <div style={{
+                          marginTop: '0.3in',
+                          padding: '0.15in',
+                          backgroundColor: 'rgba(255,255,255,0.1)',
+                          borderRadius: '4px',
+                          border: (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender')
+                            ? `1px solid ${config.colorScheme.primary}60`
+                            : `1px solid ${elegantColors.creamOffWhite}40`
+                        }}>
+                          {createFieldComponent('page1', 'section2', 'bibleVerse', {
+                            value: content.page1.section3.bibleVerse || '',
+                            onChange: (value) => onFieldChange('page1.section3.bibleVerse', value),
+                            onFocus: () => onFieldFocus?.('page1.section3.bibleVerse'),
+                            formatting: getFieldFormatting('page1.section3.bibleVerse'),
+                            isEditing: activeField === 'page1.section3.bibleVerse',
+                            multiline: true,
+                            style: {
+                              fontSize: '10pt',
+                              fontStyle: 'italic',
+                              lineHeight: '1.6',
+                              textAlign: 'center',
+                              fontFamily: headingFont,
+                              marginBottom: '4pt',
+                              color: (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender')
+                                ? config.colorScheme.text
+                                : 'white',
+                              display: 'block'
+                            },
+                            placeholder: "Bible Verse",
+                            readOnly: readOnly,
+                          }, useDragDrop)}
+                          {content.page1.section3.bibleVerseReference && (
+                            <EditableField
+                              value={content.page1.section3.bibleVerseReference || ''}
+                              onChange={(value) => onFieldChange('page1.section3.bibleVerseReference', value)}
+                              onFocus={() => onFieldFocus?.('page1.section3.bibleVerseReference')}
+                              formatting={getFieldFormatting('page1.section3.bibleVerseReference')}
+                              isEditing={activeField === 'page1.section3.bibleVerseReference'}
+                              style={{
+                                fontSize: '9pt',
+                                textAlign: 'center',
+                                fontFamily: bodyFont,
+                                opacity: 0.9,
+                                color: (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender')
+                                  ? config.colorScheme.text
+                                  : 'white',
+                                display: 'block'
+                              }}
+                              placeholder="Reference"
+                              readOnly={readOnly}
+                            />
+                          )}
+                        </div>
+                      ) : null
+                    ),
                   },
                   {
                     field: 'eventList',
@@ -1524,166 +1423,267 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                   },
                 },
                 {
-                  field: 'name',
-                  render: (useDragDrop: boolean) => createFieldComponent('page1', 'section3', 'name', {
-                    value: content.page1.section3.name || '',
-                    onChange: (value) => onFieldChange('page1.section3.name', value),
-                    onFocus: () => onFieldFocus?.('page1.section3.name'),
-                    formatting: getFieldFormatting('page1.section3.name'),
-                    isEditing: activeField === 'page1.section3.name',
-                    style: {
-                      fontFamily: headingFont,
-                      fontSize: '32pt',
-                      color: (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender')
-                        ? config.colorScheme.text
-                        : 'white',
-                      marginBottom: '0.2in',
-                      fontWeight: '700',
-                      textAlign: 'center',
-                      textShadow: (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender')
-                        ? '0 1px 3px rgba(255,255,255,0.5)'
-                        : '1px 1px 2px rgba(0,0,0,0.1)',
-                      letterSpacing: '0.6px',
-                      display: 'block'
-                    },
-                    placeholder: "Name",
-                    readOnly: readOnly,
-                  }, useDragDrop),
-                },
-                {
-                  field: 'DOB',
+                  field: 'date',
                   render: (useDragDrop: boolean) => {
-                    const dobContent = (
-                      <div style={{
-                        fontSize: '14pt',
-                        marginBottom: '0.3in',
-                        fontFamily: headingFont,
-                        fontWeight: '600',
-                        borderTop: (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender')
-                          ? `1px solid ${config.colorScheme.primary}40`
-                          : '1px solid ' + elegantColors.brownAccent,
-                        borderBottom: (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender')
-                          ? `1px solid ${config.colorScheme.primary}40`
-                          : '1px solid ' + elegantColors.brownAccent,
-                        padding: '0.15in 0',
-                        textAlign: 'center'
-                      }}>
-                        <EditableField
-                          value={content.page1.section3.DOB || ''}
-                          onChange={(value) => onFieldChange('page1.section3.DOB', value)}
-                          onFocus={() => onFieldFocus?.('page1.section3.DOB')}
-                          formatting={getFieldFormatting('page1.section3.DOB')}
-                          isEditing={activeField === 'page1.section3.DOB'}
-                          style={{
-                            color: (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender')
-                              ? config.colorScheme.text
-                              : 'white',
-                            display: 'inline'
-                          }}
-                          placeholder="DOB"
-                          readOnly={readOnly}
-                        />
-                        <span style={{
-                          margin: '0 0.1in',
-                          color: (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender')
-                            ? config.colorScheme.text
-                            : 'white'
-                        }}> - </span>
-                        <EditableField
-                          value={content.page1.section3.DOD || ''}
-                          onChange={(value) => onFieldChange('page1.section3.DOD', value)}
-                          onFocus={() => onFieldFocus?.('page1.section3.DOD')}
-                          formatting={getFieldFormatting('page1.section3.DOD')}
-                          isEditing={activeField === 'page1.section3.DOD'}
-                          style={{
-                            color: (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender')
-                              ? config.colorScheme.text
-                              : 'white',
-                            display: 'inline'
-                          }}
-                          placeholder="DOD"
-                          readOnly={readOnly}
-                        />
-                      </div>
-                    );
-
+                    const fieldId = createFieldId('page1', 'section3', 'date');
+                    // Inner fields for reordering within the box - ALWAYS include all of these
+                    // Calculate ordering once for both drag-drop and non-drag-drop modes
+                    const innerFields = ['date', 'visitation', 'service', 'location'];
+                    
+                    // Get the order from fieldOrder (if any inner fields are specified)
+                    const innerFieldOrder = getSectionFieldOrder(fieldOrder || {}, 'page1', 'section3')
+                      .filter(f => innerFields.includes(f));
+                    const uniqueInnerOrder = Array.from(new Set(innerFieldOrder));
+                    
+                    // Build orderedInnerFields: always include ALL inner fields
+                    // Use fieldOrder to determine the order, but ensure all fields are present
+                    const orderedInnerFields: string[] = [];
+                    
+                    if (uniqueInnerOrder.length > 0) {
+                      // We have some order from fieldOrder - use it as a guide
+                      // First, add fields in the order specified by fieldOrder
+                      uniqueInnerOrder.forEach(field => {
+                        if (innerFields.includes(field) && !orderedInnerFields.includes(field)) {
+                          orderedInnerFields.push(field);
+                        }
+                      });
+                      // Then, add any inner fields that weren't in fieldOrder (preserving their default order)
+                      innerFields.forEach(field => {
+                        if (!orderedInnerFields.includes(field)) {
+                          orderedInnerFields.push(field);
+                        }
+                      });
+                    } else {
+                      // No order in fieldOrder, use default order (all inner fields)
+                      orderedInnerFields.push(...innerFields);
+                    }
+                    
+                    // Final safety check: ensure we have exactly all inner fields
+                    innerFields.forEach(field => {
+                      if (!orderedInnerFields.includes(field)) {
+                        orderedInnerFields.push(field);
+                      }
+                    });
+                    
                     if (useDragDrop) {
-                      const fieldId = createFieldId('page1', 'section3', 'DOB');
                       return (
                         <DraggableField
                           id={fieldId}
                           value=""
-                          onChange={() => { }}
+                          onChange={() => {}}
                           readOnly={readOnly}
-                          style={{ marginBottom: '0.3in' }}
+                          style={{ marginBottom: '0.28in' }}
                         >
-                          {dobContent}
+                          <DndContext
+                            sensors={sensors}
+                            collisionDetection={closestCenter}
+                            onDragEnd={(e) => {
+                              const { active, over } = e;
+                              if (!over || !onFieldOrderChange) return;
+                              
+                              const activeId = active.id.toString();
+                              const overId = over.id.toString();
+                              
+                              if (!activeId.startsWith('inner.') || !overId.startsWith('inner.')) return;
+                              
+                              const activeField = activeId.replace('inner.', '');
+                              const overField = overId.replace('inner.', '');
+                              
+                              // Use the current orderedInnerFields as the source of truth (captured at render time)
+                              const currentOrder = [...orderedInnerFields];
+                              const oldIndex = currentOrder.indexOf(activeField);
+                              const newIndex = currentOrder.indexOf(overField);
+                              
+                              if (oldIndex !== -1 && newIndex !== -1 && oldIndex !== newIndex) {
+                                // Create new order by reordering the inner fields
+                                const newInnerOrder = [...currentOrder];
+                                const [removed] = newInnerOrder.splice(oldIndex, 1);
+                                newInnerOrder.splice(newIndex, 0, removed);
+                                
+                                // Get the current section order
+                                const sectionOrder = getSectionFieldOrder(fieldOrder || {}, 'page1', 'section3');
+                                
+                                // Build the final order by replacing inner fields with the new order
+                                const finalOrder: string[] = [];
+                                let innerFieldsInserted = false;
+                                
+                                for (const field of sectionOrder) {
+                                  if (innerFields.includes(field)) {
+                                    // When we encounter the first inner field, insert all inner fields in their new order
+                                    if (!innerFieldsInserted) {
+                                      finalOrder.push(...newInnerOrder);
+                                      innerFieldsInserted = true;
+                                    }
+                                    // Skip other inner fields (they're already added)
+                                  } else {
+                                    // Add non-inner fields as-is
+                                    finalOrder.push(field);
+                                  }
+                                }
+                                
+                                // If no inner fields were found in section order, add them after heading or at the start
+                                if (!innerFieldsInserted) {
+                                  const headingIndex = finalOrder.indexOf('heading');
+                                  if (headingIndex >= 0) {
+                                    finalOrder.splice(headingIndex + 1, 0, ...newInnerOrder);
+                                  } else {
+                                    // If no heading, add inner fields at the start (after any existing fields)
+                                    finalOrder.unshift(...newInnerOrder);
+                                  }
+                                }
+                                
+                                // Ensure all inner fields are present in the final order (in case some were missing)
+                                for (const innerField of newInnerOrder) {
+                                  if (!finalOrder.includes(innerField)) {
+                                    // Find a good position to insert (after heading or date, or at the end)
+                                    const insertAfter = finalOrder.indexOf('heading') >= 0 ? 'heading' : 
+                                                       finalOrder.indexOf('date') >= 0 ? 'date' : null;
+                                    if (insertAfter) {
+                                      const insertIndex = finalOrder.indexOf(insertAfter) + 1;
+                                      finalOrder.splice(insertIndex, 0, innerField);
+                                    } else {
+                                      finalOrder.push(innerField);
+                                    }
+                                  }
+                                }
+                                
+                                // Call the handler to update the field order
+                                onFieldOrderChange('page1', 'section3', finalOrder);
+                              }
+                            }}
+                          >
+                            <SortableContext
+                              items={orderedInnerFields.map(f => `inner.${f}`)}
+                              strategy={verticalListSortingStrategy}
+                            >
+                              <div style={{ 
+                                background: adaptiveColors.cardBg,
+                                padding: '0.38in', 
+                                borderRadius: '10px', 
+                                border: `1px solid ${adaptiveColors.border}`,
+                                boxShadow: adaptiveColors.shadow,
+                              }}>
+                                {orderedInnerFields.map((fieldName, index) => {
+                                  const innerFieldId = `inner.${fieldName}`;
+                                  const isLast = fieldName === orderedInnerFields[orderedInnerFields.length - 1];
+                                  
+                                  return (
+                                    <DraggableField
+                                      key={innerFieldId}
+                                      id={innerFieldId}
+                                      value=""
+                                      onChange={() => {}}
+                                      readOnly={readOnly}
+                                      style={{ marginBottom: isLast ? '0' : '0.15in' }}
+                                    >
+                                      <div>
+                                        <span style={{ 
+                                          color: fieldName === 'date' ? adaptiveColors.text.label : '#6B7280', 
+                                          fontFamily: headingFont, 
+                                          fontWeight: '600' 
+                                        }}>
+                                          {fieldName === 'date' ? 'Date: ' : 
+                                           fieldName === 'visitation' ? 'Visitation: ' :
+                                           fieldName === 'service' ? 'Service: ' :
+                                           'Location: '}
+                                        </span>
+                                        <EditableField
+                                          value={content.page1.section2[fieldName as keyof typeof content.page1.section2] as string || ''}
+                                          onChange={(value) => onFieldChange(`page1.section2.${fieldName}`, value)}
+                                          onFocus={() => onFieldFocus?.(`page1.section2.${fieldName}`)}
+                                          formatting={getFieldFormatting(`page1.section2.${fieldName}`)}
+                                          isEditing={activeField === `page1.section2.${fieldName}`}
+                                          multiline={fieldName === 'location'}
+                                          style={{ 
+                                            fontFamily: bodyFont, 
+                                            fontSize: '10pt', 
+                                            color: fieldName === 'location' ? adaptiveColors.text.body : elegantColors.textDark, 
+                                            display: fieldName === 'location' ? 'block' : 'inline',
+                                            marginTop: fieldName === 'location' ? '0.05in' : '0'
+                                          }}
+                                          placeholder={fieldName === 'date' ? 'Date' : 
+                                                       fieldName === 'visitation' ? 'Time' :
+                                                       fieldName === 'service' ? 'Time' :
+                                                       'Location'}
+                                          readOnly={readOnly}
+                                        />
+                                      </div>
+                                    </DraggableField>
+                                  );
+                                })}
+                              </div>
+                            </SortableContext>
+                          </DndContext>
                         </DraggableField>
                       );
                     }
-
-                    return dobContent;
+                    // Use the same ordering logic calculated above (orderedInnerFields is already computed)
+                    return (
+                      <div style={{ 
+                        background: adaptiveColors.cardBg,
+                        padding: '0.38in', 
+                        borderRadius: '10px', 
+                        border: `1px solid ${adaptiveColors.border}`,
+                        boxShadow: adaptiveColors.shadow,
+                        marginBottom: '0.28in' 
+                      }}>
+                        {orderedInnerFields.map((fieldName, index) => {
+                          const isLast = index === orderedInnerFields.length - 1;
+                          const fieldLabel = fieldName === 'date' ? 'Date' : 
+                                           fieldName === 'visitation' ? 'Visitation' :
+                                           fieldName === 'service' ? 'Service' :
+                                           'Location';
+                          const fieldValue = content.page1.section2[fieldName as keyof typeof content.page1.section2] as string || '';
+                          const fieldPath = `page1.section2.${fieldName}`;
+                          const isMultiline = fieldName === 'location';
+                          
+                          return (
+                            <div key={fieldName} style={{ marginBottom: isLast ? '0' : '0.15in' }}>
+                              <span style={{ 
+                                color: fieldName === 'date' ? adaptiveColors.text.label : '#6B7280', 
+                                fontFamily: headingFont, 
+                                fontWeight: '600' 
+                              }}>
+                                {fieldLabel}: 
+                              </span>
+                              <EditableField
+                                value={fieldValue}
+                                onChange={(value) => onFieldChange(fieldPath, value)}
+                                onFocus={() => onFieldFocus?.(fieldPath)}
+                                formatting={getFieldFormatting(fieldPath)}
+                                isEditing={activeField === fieldPath}
+                                multiline={isMultiline}
+                                style={{ 
+                                  fontFamily: bodyFont, 
+                                  fontSize: '10pt', 
+                                  color: isMultiline ? adaptiveColors.text.body : elegantColors.textDark, 
+                                  display: isMultiline ? 'block' : 'inline',
+                                  marginTop: isMultiline ? '0.05in' : '0'
+                                }}
+                                placeholder={fieldName === 'date' ? 'Date' : 
+                                             fieldName === 'visitation' ? 'Time' :
+                                             fieldName === 'service' ? 'Time' :
+                                             'Location'}
+                                readOnly={readOnly}
+                              />
+                            </div>
+                          );
+                        })}
+                      </div>
+                    );
                   },
                 },
                 {
-                  field: 'bibleVerse',
-                  render: (useDragDrop: boolean) => (
-                    content.page1.section3.bibleVerse ? (
-                      <div style={{
-                        marginTop: '0.3in',
-                        padding: '0.15in',
-                        backgroundColor: 'rgba(255,255,255,0.1)',
-                        borderRadius: '4px',
-                        border: (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender')
-                          ? `1px solid ${config.colorScheme.primary}60`
-                          : `1px solid ${elegantColors.creamOffWhite}40`
-                      }}>
-                        {createFieldComponent('page1', 'section3', 'bibleVerse', {
-                          value: content.page1.section3.bibleVerse || '',
-                          onChange: (value) => onFieldChange('page1.section3.bibleVerse', value),
-                          onFocus: () => onFieldFocus?.('page1.section3.bibleVerse'),
-                          formatting: getFieldFormatting('page1.section3.bibleVerse'),
-                          isEditing: activeField === 'page1.section3.bibleVerse',
-                          multiline: true,
-                          style: {
-                            fontSize: '10pt',
-                            fontStyle: 'italic',
-                            lineHeight: '1.6',
-                            textAlign: 'center',
-                            fontFamily: headingFont,
-                            marginBottom: '4pt',
-                            color: (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender')
-                              ? config.colorScheme.text
-                              : 'white',
-                            display: 'block'
-                          },
-                          placeholder: "Bible Verse",
-                          readOnly: readOnly,
-                        }, useDragDrop)}
-                        {content.page1.section3.bibleVerseReference && (
-                          <EditableField
-                            value={content.page1.section3.bibleVerseReference || ''}
-                            onChange={(value) => onFieldChange('page1.section3.bibleVerseReference', value)}
-                            onFocus={() => onFieldFocus?.('page1.section3.bibleVerseReference')}
-                            formatting={getFieldFormatting('page1.section3.bibleVerseReference')}
-                            isEditing={activeField === 'page1.section3.bibleVerseReference'}
-                            style={{
-                              fontSize: '9pt',
-                              textAlign: 'center',
-                              fontFamily: bodyFont,
-                              opacity: 0.9,
-                              color: (config?.id === 'red' || config?.id === 'pink' || config?.id === 'lavender')
-                                ? config.colorScheme.text
-                                : 'white',
-                              display: 'block'
-                            }}
-                            placeholder="Reference"
-                            readOnly={readOnly}
-                          />
-                        )}
-                      </div>
-                    ) : null
-                  ),
+                  field: 'visitation',
+                  render: (useDragDrop: boolean) => null, // Handled inside date box
+                },
+                {
+                  field: 'service',
+                  render: (useDragDrop: boolean) => null, // Handled inside date box
+                },
+                {
+                  field: 'location',
+                  render: (useDragDrop: boolean) => null, // Handled inside date box
                 },
               ];
 

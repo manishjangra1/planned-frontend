@@ -14,6 +14,7 @@ import { urlService } from '@/app/utils/urlService';
 import { getFrameStyles as getSharedFrameStyles } from '@/app/utils/frameStyles';
 import { useResponsive } from '@/app/hooks/obituary/useResponsive';
 import { BookletPageFlip, type BookletPageFlipRef } from '@/app/components/obituary/BookletPageFlip';
+import { OrderOfServicePageContent } from '@/app/components/obituary/templates/booklet/OrderOfServiceEditor';
 
 interface BookletProps {
     bookletData: any;
@@ -913,67 +914,72 @@ const BookletView: React.FC<BookletProps> = ({ bookletData, obituaryId, publicSl
                             transformOrigin: 'top left',
                         }}
                     >
-                        {/* Render all elements on this page */}
-                        {page.elements
-                            .sort((a: any, b: any) => a.zIndex - b.zIndex)
-                            .map((element: any) => {
-                                const elementStyle: React.CSSProperties = {
-                                    position: 'absolute',
-                                    left: `${element.position.x}px`,
-                                    top: `${element.position.y}px`,
-                                    width: `${element.size.width}px`,
-                                    height: `${element.size.height}px`,
-                                    ...element.style,
-                                    // Remove background and border for images and graphics
-                                    ...(element.type === 'image' || element.type === 'graphic' ? {
-                                        backgroundColor: 'transparent',
-                                        border: 'none',
-                                    } : {}),
-                                };
+                        {page.type === 'order_of_service' && page.orderOfServiceData ? (
+                            <OrderOfServicePageContent
+                                osData={page.orderOfServiceData}
+                                pageWidth={actualPageSize.pixelWidth}
+                            />
+                        ) : (
+                            page.elements
+                                .sort((a: any, b: any) => a.zIndex - b.zIndex)
+                                .map((element: any) => {
+                                    const elementStyle: React.CSSProperties = {
+                                        position: 'absolute',
+                                        left: `${element.position.x}px`,
+                                        top: `${element.position.y}px`,
+                                        width: `${element.size.width}px`,
+                                        height: `${element.size.height}px`,
+                                        ...element.style,
+                                        ...(element.type === 'image' || element.type === 'graphic' ? {
+                                            backgroundColor: 'transparent',
+                                            border: 'none',
+                                        } : {}),
+                                    };
 
-                                return (
-                                    <div key={element.id} style={elementStyle}>
-                                        {(element.type === 'text' || element.type === 'heading' || element.type === 'name' || element.type === 'date') && (
-                                            <div style={{
-                                                width: '100%',
-                                                height: '100%',
-                                                overflow: 'auto',
-                                                wordWrap: 'break-word',
-                                            }}>
-                                                {element.content}
-                                            </div>
-                                        )}
-                                        {(element.type === 'image' || element.type === 'graphic') && (
-                                            <div
-                                                style={{
+                                    return (
+                                        <div key={element.id} style={elementStyle}>
+                                            {(element.type === 'text' || element.type === 'heading' || element.type === 'name' || element.type === 'date') && (
+                                                <div style={{
                                                     width: '100%',
                                                     height: '100%',
-                                                    overflow: 'hidden',
-                                                    ...(element.frameShape ? getFrameStyles(element.frameShape) : {}),
-                                                }}
-                                            >
-                                                <img
-                                                    src={element.content || '/img/placeholder.png'}
-                                                    alt="Element"
-                                                    style={{ width: '100%', height: '100%', objectFit: element.type === 'graphic' ? 'contain' : 'cover' }}
-                                                    onError={(e) => {
-                                                        (e.target as HTMLImageElement).src = '/img/placeholder.png';
+                                                    overflow: 'auto',
+                                                    wordWrap: 'break-word',
+                                                }}>
+                                                    {element.content}
+                                                </div>
+                                            )}
+                                            {(element.type === 'image' || element.type === 'graphic') && (
+                                                <div
+                                                    style={{
+                                                        width: '100%',
+                                                        height: '100%',
+                                                        overflow: 'hidden',
+                                                        ...(element.frameShape ? getFrameStyles(element.frameShape) : {}),
                                                     }}
-                                                />
-                                            </div>
-                                        )}
-                                        {element.type === 'qrcode' && (
-                                            <div className="flex items-center justify-center w-full h-full bg-white p-2">
-                                                <QRCode
-                                                    value={element.content || uniqueQrUrl}
-                                                    size={Math.min(element.size.width, element.size.height) - 20}
-                                                    fgColor="#425586"
-                                                />
-                                            </div>
-                                        )}
-                                    </div>
-                                );
-                            })}
+                                                >
+                                                    <img
+                                                        src={element.content || '/img/placeholder.png'}
+                                                        alt="Element"
+                                                        style={{ width: '100%', height: '100%', objectFit: element.type === 'graphic' ? 'contain' : 'cover' }}
+                                                        onError={(e) => {
+                                                            (e.target as HTMLImageElement).src = '/img/placeholder.png';
+                                                        }}
+                                                    />
+                                                </div>
+                                            )}
+                                            {element.type === 'qrcode' && (
+                                                <div className="flex items-center justify-center w-full h-full bg-white p-2">
+                                                    <QRCode
+                                                        value={element.content || uniqueQrUrl}
+                                                        size={Math.min(element.size.width, element.size.height) - 20}
+                                                        fgColor="#425586"
+                                                    />
+                                                </div>
+                                            )}
+                                        </div>
+                                    );
+                                })
+                        )}
                     </div>
                 </div>
             );

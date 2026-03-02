@@ -624,20 +624,26 @@ const ClassicTemplate: React.FC<{
                 {content.page1.section2.heading || 'Order of Service'}
               </h3>
 
-              <div style={{ backgroundColor: elegantColors.cream, padding: '0.25in', borderRadius: '4px', border: `1px solid ${elegantColors.brownAccent}40`, marginBottom: '0.2in' }}>
-                <p style={{ fontSize: '10pt', marginBottom: '6pt', fontFamily: bodyFont }}>
-                  <strong style={{ color: elegantColors.brownDark, fontFamily: headingFont }}>Date:</strong> {content.page1.section2.date}
-                </p>
-                <p style={{ fontSize: '10pt', marginBottom: '6pt', fontFamily: bodyFont }}>
-                  <strong style={{ color: elegantColors.brownDark, fontFamily: headingFont }}>Visitation:</strong> {content.page1.section2.visitation}
-                </p>
-                <p style={{ fontSize: '10pt', marginBottom: '6pt', fontFamily: bodyFont }}>
-                  <strong style={{ color: elegantColors.brownDark, fontFamily: headingFont }}>Service:</strong> {content.page1.section2.service}
-                </p>
-                <p style={{ fontSize: '10pt', fontFamily: bodyFont }}>
-                  <strong style={{ color: elegantColors.brownDark, fontFamily: headingFont }}>Location:</strong><br />{content.page1.section2.location}
-                </p>
+              <h1 style={{ fontFamily: headingFont, fontSize: '24pt', marginBottom: '0.1in', textAlign: 'center', fontWeight: '600', letterSpacing: '0.5px', color: elegantColors.brownDark }}>
+                {content.page1.section3.name}
+              </h1>
+              <div style={{ fontSize: '11pt', marginBottom: '0.15in', textAlign: 'center', letterSpacing: '1px', fontFamily: bodyFont }}>
+                <p style={{ margin: 0, color: elegantColors.textMedium }}>Sunrise: {content.page1.section3.DOB}</p>
+                <p style={{ margin: '4pt 0', fontSize: '16pt', color: elegantColors.brownAccent }}>✦</p>
+                <p style={{ margin: 0, color: elegantColors.textMedium }}>Sunset: {content.page1.section3.DOD}</p>
               </div>
+              {content.page1.section3.bibleVerse && (
+                <div style={{ marginTop: '0.15in', padding: '0.15in', backgroundColor: elegantColors.cream, borderRadius: '4px', border: `1px solid ${elegantColors.brownAccent}40` }}>
+                  <p style={{ fontSize: '10pt', fontStyle: 'italic', lineHeight: '1.6', textAlign: 'center', fontFamily: headingFont, marginBottom: '4pt', color: elegantColors.brownDark }}>
+                    &ldquo;{content.page1.section3.bibleVerse}&rdquo;
+                  </p>
+                  {content.page1.section3.bibleVerseReference && (
+                    <p style={{ fontSize: '9pt', textAlign: 'center', fontFamily: bodyFont, color: elegantColors.textMedium }}>
+                      — {content.page1.section3.bibleVerseReference}
+                    </p>
+                  )}
+                </div>
+              )}
 
               {content.page1.section2.eventList?.length > 0 && (
                 <div>
@@ -673,26 +679,20 @@ const ClassicTemplate: React.FC<{
             <div style={{ width: '2.5in', height: '2.5in', borderRadius: '4px', overflow: 'hidden', border: `3px solid ${elegantColors.creamOffWhite}80`, marginBottom: '0.15in', boxShadow: '0 10px 30px rgba(0,0,0,0.4)' }}>
               <Image src={content.page1.section3.bgImg || "https://placehold.co/250x250/png"} alt={content.page1.section3.name} width={250} height={250} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
             </div>
-            <h1 style={{ fontFamily: headingFont, fontSize: '24pt', marginBottom: '0.1in', textAlign: 'center', textShadow: '2px 2px 4px rgba(0,0,0,0.5)', fontWeight: '600', letterSpacing: '0.5px' }}>
-              {content.page1.section3.name}
-            </h1>
-            <div style={{ fontSize: '11pt', marginBottom: '0.15in', textAlign: 'center', letterSpacing: '1px', fontFamily: bodyFont }}>
-              <p style={{ margin: 0, opacity: 0.95 }}>Sunrise: {content.page1.section3.DOB}</p>
-              <p style={{ margin: '4pt 0', fontSize: '16pt', opacity: 0.9 }}>✦</p>
-              <p style={{ margin: 0, opacity: 0.95 }}>Sunset: {content.page1.section3.DOD}</p>
+            <div style={{ backgroundColor: 'rgba(255,255,255,0.1)', padding: '0.25in', borderRadius: '4px', border: `1px solid ${elegantColors.creamOffWhite}40`, marginBottom: '0.2in', width: '100%' }}>
+              <p style={{ fontSize: '10pt', marginBottom: '6pt', fontFamily: bodyFont, color: 'white' }}>
+                <strong style={{ fontFamily: headingFont, opacity: 0.9 }}>Service:</strong> {content.page1.section2.service}
+              </p>
+              <p style={{ fontSize: '10pt', marginBottom: '6pt', fontFamily: bodyFont, color: 'white' }}>
+                <strong style={{ fontFamily: headingFont, opacity: 0.9 }}>Location:</strong><br />{content.page1.section2.location}
+              </p>
+              <p style={{ fontSize: '10pt', marginBottom: '6pt', fontFamily: bodyFont, color: 'white' }}>
+                <strong style={{ fontFamily: headingFont, opacity: 0.9 }}>Visitation:</strong> {content.page1.section2.visitation}
+              </p>
+              <p style={{ fontSize: '10pt', fontFamily: bodyFont, color: 'white' }}>
+                <strong style={{ fontFamily: headingFont, opacity: 0.9 }}>Date:</strong> {content.page1.section2.date}
+              </p>
             </div>
-            {content.page1.section3.bibleVerse && (
-              <div style={{ marginTop: '0.15in', padding: '0.15in', backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: '4px', border: `1px solid ${elegantColors.creamOffWhite}40` }}>
-                <p style={{ fontSize: '10pt', fontStyle: 'italic', lineHeight: '1.6', textAlign: 'center', fontFamily: headingFont, marginBottom: '4pt' }}>
-                  "{content.page1.section3.bibleVerse}"
-                </p>
-                {content.page1.section3.bibleVerseReference && (
-                  <p style={{ fontSize: '9pt', textAlign: 'center', fontFamily: bodyFont, opacity: 0.9 }}>
-                    — {content.page1.section3.bibleVerseReference}
-                  </p>
-                )}
-              </div>
-            )}
           </div>
         </div>
       </div>

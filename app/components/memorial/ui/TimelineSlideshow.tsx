@@ -1,7 +1,7 @@
 "use client"
-import { useState, useEffect } from "react"
-import { Play, Star } from "lucide-react"
+import { Play, Images } from "lucide-react"
 import LazyImg from "@/app/components/shared/LazyImg"
+import { getAccessibleImageUrl } from "@/app/utils/imageUtils"
 
 interface TimelineSlideshowProps {
   items: { url: string; type: "image" | "video" }[];
@@ -9,89 +9,68 @@ interface TimelineSlideshowProps {
   isRight: boolean;
 }
 
-const TimelineSlideshow = ({ items, onMediaClick, isRight }: TimelineSlideshowProps) => {
-  const [currentIndex, setCurrentIndex] = useState(0);
-
-  useEffect(() => {
-    if (items.length <= 1) return;
-    if (items[currentIndex]?.type === "video") return;
-
-    const interval = setInterval(() => {
-      setCurrentIndex((prev) => (prev + 1) % items.length);
-    }, 4000);
-    return () => clearInterval(interval);
-  }, [items.length, currentIndex]);
-
+const TimelineSlideshow = ({ items, onMediaClick }: TimelineSlideshowProps) => {
   if (!items || items.length === 0) return null;
 
-  if (items.length === 1) {
-    return (
-      <div className={`flex ${isRight ? 'md:justify-start' : 'md:justify-end'}`}>
-        <div
-          className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-xl overflow-hidden border-2 border-white shadow-soft cursor-pointer transition-transform duration-300 hover:scale-110 flex-shrink-0"
-          onClick={() => onMediaClick(0)}
-        >
-          {items[0].type === "video" ? (
-            <div className="w-full h-full bg-black flex items-center justify-center relative">
-              <video src={items[0].url} className="w-full h-full object-cover" />
-              <div className="absolute inset-0 flex items-center justify-center bg-black/20">
-                <Play className="w-6 h-6 text-white fill-white" />
-              </div>
-            </div>
-          ) : (
-            <LazyImg src={items[0].url} alt="Timeline event" className="w-full h-full object-cover" />
-          )}
-          <div className="absolute inset-0 bg-black/0 hover:bg-black/10 transition-colors"></div>
-        </div>
-      </div>
-    );
-  }
+  const maxVisible = items.length === 1 ? 1 : items.length === 2 ? 2 : Math.min(items.length, 3);
+  const visibleItems = items.slice(0, maxVisible);
+  const remainingCount = items.length - maxVisible;
 
   return (
-    <div className={`flex ${isRight ? 'md:justify-start' : 'md:justify-end'}`}>
-      <div
-        className="relative w-32 h-32 sm:w-40 sm:h-40 rounded-2xl overflow-hidden border-4 border-white shadow-large cursor-pointer transition-all duration-500 hover:scale-[1.05] group"
-        onClick={() => onMediaClick(currentIndex)}
-      >
-        {items.map((item, idx) => (
-          <div
-            key={idx}
-            className={`absolute inset-0 transition-all duration-1000 ease-in-out ${idx === currentIndex ? 'opacity-100 scale-100' : 'opacity-0 scale-110'}`}
-          >
-            {item.type === "video" ? (
-              <div className="w-full h-full bg-black flex items-center justify-center relative">
-                <video
-                  src={item.url}
-                  className="w-full h-full object-cover"
-                  autoPlay={idx === currentIndex}
-                  muted
-                  playsInline
-                  onEnded={() => setCurrentIndex((prev) => (prev + 1) % items.length)}
-                />
-                <div className="absolute inset-0 flex items-center justify-center bg-black/20 pointer-events-none">
-                  <Play className="w-8 h-8 text-white fill-white" />
-                </div>
-              </div>
-            ) : (
-              <LazyImg src={item.url} alt={`Slide ${idx}`} className="w-full h-full object-cover" />
-            )}
-          </div>
-        ))}
+    <div className="mt-3 pt-3 border-t border-gray-100/60">
+      <div className="flex gap-2">
+        {visibleItems.map((item, idx) => {
+          const isLast = idx === visibleItems.length - 1;
+          const showOverlay = isLast && remainingCount > 0;
 
-        <div className="absolute bottom-3 left-0 right-0 flex justify-center gap-1.5 z-10">
-          {items.map((_, idx) => (
+          return (
             <div
               key={idx}
-              className={`h-1 rounded-full transition-all duration-500 ${idx === currentIndex ? 'w-4 bg-white shadow-sm' : 'w-1 bg-white/50'}`}
-            />
-          ))}
-        </div>
+              className={`relative rounded-xl overflow-hidden cursor-pointer group transition-all duration-300 hover:scale-[1.03] active:scale-[0.98] ${
+                items.length === 1
+                  ? "w-full max-w-[300px] aspect-[16/10]"
+                  : items.length === 2
+                    ? "w-1/2 aspect-[4/3]"
+                    : "w-1/3 aspect-square"
+              }`}
+              onClick={() => onMediaClick(idx)}
+            >
+              {item.type === "video" ? (
+                <div className="w-full h-full bg-gray-900 relative">
+                  <video
+                    src={getAccessibleImageUrl(item.url) || ""}
+                    className="w-full h-full object-cover"
+                    muted
+                    playsInline
+                  />
+                  <div className="absolute inset-0 flex items-center justify-center bg-black/30 group-hover:bg-black/40 transition-colors">
+                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center border border-white/25 group-hover:bg-white/30 transition-colors">
+                      <Play className="w-4 h-4 text-white fill-white ml-0.5" />
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <LazyImg
+                    src={getAccessibleImageUrl(item.url) || ""}
+                    alt="Timeline media"
+                    className="w-full h-full object-cover"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/5 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                </>
+              )}
 
-        <div className="absolute inset-0 bg-black/10 group-hover:bg-black/20 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-          <div className="w-10 h-10 rounded-full bg-white/30 backdrop-blur-sm border border-white/50 flex items-center justify-center">
-            <Star className="w-5 h-5 text-white fill-white" />
-          </div>
-        </div>
+              {showOverlay && (
+                <div className="absolute inset-0 bg-black/50 backdrop-blur-[2px] flex flex-col items-center justify-center gap-1 transition-colors group-hover:bg-black/55">
+                  <Images className="w-5 h-5 text-white/90" />
+                  <span className="text-white font-bold text-base sm:text-lg leading-none">
+                    +{remainingCount}
+                  </span>
+                </div>
+              )}
+            </div>
+          );
+        })}
       </div>
     </div>
   );

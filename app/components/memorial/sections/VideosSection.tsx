@@ -1,4 +1,5 @@
 "use client"
+import { useState } from "react"
 import VideoPlayer from "../ui/VideoPlayer"
 import { getAccessibleImageUrl } from "@/app/utils/imageUtils"
 import type { MemorialGalleryItem } from "../types"
@@ -10,6 +11,7 @@ interface VideosSectionProps {
 
 const VideosSection = ({ galleryData, onOpenPopup }: VideosSectionProps) => {
   const videos = galleryData.filter((item: any) => item?.fileType === "video");
+  const [activeVideoId, setActiveVideoId] = useState<string | null>(null);
 
   if (videos.length === 0) {
     return (
@@ -25,13 +27,21 @@ const VideosSection = ({ galleryData, onOpenPopup }: VideosSectionProps) => {
         <VideoPlayer
           src={getAccessibleImageUrl(videos[0]?.downloadUrl) || ''}
           isMain
+          videoId="video-0"
+          activeVideoId={activeVideoId}
+          onPlay={() => setActiveVideoId("video-0")}
         />
       </div>
       {videos.length > 1 && (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
           {videos.slice(1).map((src: any, index) => (
             <div key={index} onDoubleClick={() => onOpenPopup("video", index + 1)}>
-              <VideoPlayer src={getAccessibleImageUrl(src.downloadUrl) || ''} />
+              <VideoPlayer
+                src={getAccessibleImageUrl(src.downloadUrl) || ''}
+                videoId={`video-${index + 1}`}
+                activeVideoId={activeVideoId}
+                onPlay={() => setActiveVideoId(`video-${index + 1}`)}
+              />
             </div>
           ))}
         </div>

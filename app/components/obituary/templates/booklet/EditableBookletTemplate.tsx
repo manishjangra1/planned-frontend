@@ -64,14 +64,39 @@ export interface BookletElement {
   locked?: boolean;
 }
 
+export interface OrderOfServiceEvent {
+  id: string;
+  name: string;
+  time: string;
+  description?: string;
+}
+
+export interface OrderOfServicePallbearer {
+  id: string;
+  name: string;
+  role?: string;
+}
+
+export interface OrderOfServiceData {
+  name: string;
+  serviceName: string;
+  location: string;
+  serviceDate: string;
+  serviceTime: string;
+  visitation: string;
+  events: OrderOfServiceEvent[];
+  pallbearers: OrderOfServicePallbearer[];
+}
+
 export interface BookletPage {
   id: string;
-  type: 'cover' | 'content' | 'back' | 'service';
+  type: 'cover' | 'content' | 'back' | 'service' | 'order_of_service';
   elements: BookletElement[];
   backgroundColor?: string;
   backgroundImage?: string;
   pageNumber?: number;
-  includeInExport?: boolean; // Whether to include this page in preview/export
+  includeInExport?: boolean;
+  orderOfServiceData?: OrderOfServiceData;
 }
 
 export interface BookletTemplateData {

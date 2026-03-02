@@ -1,5 +1,5 @@
-import React, { useState, useCallback } from "react";
-import { FileText, Trash2, ChevronDown, ChevronUp } from "lucide-react";
+import React, { useCallback } from "react";
+import { FileText, Trash2 } from "lucide-react";
 import { formatDate } from "@/app/utils/helpers";
 import { MediaItem } from "@/app/types/media.types";
 
@@ -13,19 +13,10 @@ interface TextCardProps {
 }
 
 const TextCard: React.FC<TextCardProps> = ({ item, onClick, onDelete, selectionMode, isSelected, index = 0 }) => {
-  const [isExpanded, setIsExpanded] = useState(false);
-
   const handleDeleteClick = useCallback((e: React.MouseEvent) => {
     e.stopPropagation();
     onDelete();
   }, [onDelete]);
-
-  const handleToggleExpand = useCallback((e: React.MouseEvent) => {
-    e.stopPropagation();
-    setIsExpanded((v) => !v);
-  }, []);
-
-  const shouldShowReadMore = item.textContent && item.textContent.length > 120;
 
   return (
     <div
@@ -77,21 +68,9 @@ const TextCard: React.FC<TextCardProps> = ({ item, onClick, onDelete, selectionM
         </h3>
 
         <div className="flex-1">
-          <p className={`text-gray-500 text-xs leading-relaxed ${!isExpanded ? "line-clamp-3" : ""}`}>
+          <p className="text-gray-500 text-xs leading-relaxed line-clamp-3">
             {item.textContent}
           </p>
-          {shouldShowReadMore && (
-            <button
-              onClick={handleToggleExpand}
-              className="flex items-center gap-0.5 text-[var(--custom-primary-light)] text-[11px] font-medium mt-1 hover:underline"
-            >
-              {isExpanded ? (
-                <>Less <ChevronUp className="w-3 h-3" /></>
-              ) : (
-                <>More <ChevronDown className="w-3 h-3" /></>
-              )}
-            </button>
-          )}
         </div>
       </div>
     </div>

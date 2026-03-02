@@ -58,6 +58,8 @@ export function getFrameStyles(frameShape?: string): CSSProperties {
   }
 }
 
+import { getAccessibleImageUrl } from '@/app/utils/imageUtils';
+
 /**
  * Maps media items with metadata from slideshowMetaData.media array.
  * Used by PreviewSlideshowModal to merge per-slide properties.
@@ -67,7 +69,11 @@ export function mapMediaWithText(
   slideshowMetaData?: SlideshowMetaData,
 ): SlideshowMediaItem[] {
   if (!slideshowMetaData?.media || !Array.isArray(slideshowMetaData.media)) {
-    return mediaIds;
+    // Still transform URLs even if no metaData
+    return mediaIds.map(media => ({
+      ...media,
+      downloadUrl: getAccessibleImageUrl(media.downloadUrl) || media.downloadUrl
+    }));
   }
 
   return mediaIds.map((media) => {
@@ -82,6 +88,7 @@ export function mapMediaWithText(
 
     return {
       ...media,
+      downloadUrl: getAccessibleImageUrl(media.downloadUrl) || media.downloadUrl,
       slideText: mediaMeta?.text || media.slideText || '',
       frameShape: mediaMeta?.frameShape || media.frameShape,
       frameSize: mediaMeta?.frameSize ?? media.frameSize ?? 'medium',

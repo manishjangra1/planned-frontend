@@ -6,7 +6,7 @@ import {
   Type, Image as ImageIcon, Plus, Trash2, Copy, Layout,
   ZoomIn, ZoomOut, FileImage, Palette, Upload, X, Sparkles,
   Sticker, Save, Eye, ChevronLeft, ChevronRight, PanelLeftClose, PanelLeft,
-  QrCode
+  QrCode, ChevronDown
 } from 'lucide-react';
 import { BookletElement, BookletTemplateData, PAGE_SIZES, ImageFrameType } from './EditableBookletTemplate';
 import { toast } from 'sonner';
@@ -30,6 +30,22 @@ interface BookletFloatingToolbarProps {
   templateId?: string;
   templateType?: string;
 }
+
+const FONT_OPTIONS: { label: string; value: string; category: 'project' | 'serif' | 'sans-serif' | 'display' | 'mono' }[] = [
+  { label: 'Playfair Display', value: 'var(--font-playfair-display), Georgia, serif', category: 'project' },
+  { label: 'Cormorant Garamond', value: 'var(--font-cormorant-garamond), Garamond, serif', category: 'project' },
+  { label: 'Playpen Sans', value: 'var(--font-playpen-sans), cursive', category: 'project' },
+  { label: 'Arial', value: 'Arial, Helvetica, sans-serif', category: 'sans-serif' },
+  { label: 'Verdana', value: 'Verdana, Geneva, sans-serif', category: 'sans-serif' },
+  { label: 'Trebuchet MS', value: "'Trebuchet MS', sans-serif", category: 'sans-serif' },
+  { label: 'Georgia', value: 'Georgia, serif', category: 'serif' },
+  { label: 'Times New Roman', value: "'Times New Roman', Times, serif", category: 'serif' },
+  { label: 'Garamond', value: 'Garamond, serif', category: 'serif' },
+  { label: 'Palatino', value: "'Palatino Linotype', Palatino, serif", category: 'serif' },
+  { label: 'Courier New', value: "'Courier New', Courier, monospace", category: 'mono' },
+  { label: 'Brush Script', value: "'Brush Script MT', cursive", category: 'display' },
+  { label: 'Impact', value: 'Impact, sans-serif', category: 'display' },
+];
 
 const BOOKLET_SIDEBAR_TOOLS = [
   { id: 'elements', panel: 'elements' as const, icon: Plus, label: 'Elements' },
@@ -62,6 +78,7 @@ const BookletFloatingToolbar: React.FC<BookletFloatingToolbarProps> = ({
   const [showImageSelector, setShowImageSelector] = useState(false);
   const [showGraphicsDropdown, setShowGraphicsDropdown] = useState(false);
   const [showFrameSelector, setShowFrameSelector] = useState(false);
+  const [showFontSelector, setShowFontSelector] = useState(false);
 
   const currentPage = data.pages?.[currentPageIndex];
   const selectedElement = currentPage?.elements.find(el => el.id === selectedElementId);
@@ -222,6 +239,19 @@ const BookletFloatingToolbar: React.FC<BookletFloatingToolbarProps> = ({
     const currentSize = selectedElement?.style.fontSize || 16;
     const newSize = Math.max(8, Math.min(72, currentSize + delta));
     updateStyle({ fontSize: newSize });
+  };
+
+  // Change font family
+  const changeFontFamily = (fontFamily: string) => {
+    updateStyle({ fontFamily });
+    setShowFontSelector(false);
+  };
+
+  // Get display name for the current font
+  const getCurrentFontLabel = () => {
+    if (!selectedElement?.style?.fontFamily) return 'Default';
+    const match = FONT_OPTIONS.find(f => f.value === selectedElement.style?.fontFamily);
+    return match?.label || 'Custom';
   };
 
   // Change text color
@@ -484,13 +514,157 @@ const BookletFloatingToolbar: React.FC<BookletFloatingToolbarProps> = ({
               </button>
             </div>
 
+          {/* Font Family Selector */}
+          <div className="flex items-center gap-1 border-r pr-2">
+            <div className="relative">
+              <button
+                onClick={() => {
+                  setShowFontSelector(!showFontSelector);
+                  setShowColorPicker(false);
+                  setShowBgColorPicker(false);
+                }}
+                className={`flex items-center gap-1 px-2 py-1.5 rounded text-sm transition-colors min-w-[100px] max-w-[140px] ${
+                  showFontSelector ? 'bg-blue-50 border-blue-300' : 'hover:bg-gray-100 border-gray-200'
+                } border`}
+                title="Font Family"
+              >
+                <span className="truncate text-gray-700 font-medium" style={{ fontFamily: selectedElement?.style?.fontFamily || 'inherit' }}>
+                  {getCurrentFontLabel()}
+                </span>
+                <ChevronDown className={`w-3.5 h-3.5 text-gray-500 flex-shrink-0 transition-transform ${showFontSelector ? 'rotate-180' : ''}`} />
+              </button>
+
+              {showFontSelector && (
+                <div
+                  className="absolute top-full mt-2 left-0 bg-white rounded-lg shadow-xl p-2 z-50 border border-gray-200 w-64 max-h-80 overflow-y-auto"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <div className="flex items-center justify-between mb-2 px-1">
+                    <span className="text-xs font-bold text-gray-500 uppercase">Font Family</span>
+                    <button onClick={() => setShowFontSelector(false)} className="p-1 hover:bg-gray-100 rounded">
+                      <X className="w-3.5 h-3.5 text-gray-400" />
+                    </button>
+                  </div>
+
+                  {/* Default option */}
+                  <button
+                    onClick={() => changeFontFamily('')}
+                    className={`w-full text-left px-3 py-2 rounded-md text-sm transition-colors ${
+                      !selectedElement?.style?.fontFamily
+                        ? 'bg-blue-50 text-blue-700 font-medium'
+                        : 'hover:bg-gray-50 text-gray-700'
+                    }`}
+                  >
+                    Default
+                  </button>
+
+                  {/* Project Fonts */}
+                  <div className="mt-1 mb-1">
+                    <span className="text-[10px] font-semibold text-gray-400 uppercase px-3">Theme Fonts</span>
+                  </div>
+                  {FONT_OPTIONS.filter(f => f.category === 'project').map(font => (
+                    <button
+                      key={font.value}
+                      onClick={() => changeFontFamily(font.value)}
+                      className={`w-full text-left px-3 py-2 rounded-md text-sm transition-colors ${
+                        selectedElement?.style?.fontFamily === font.value
+                          ? 'bg-blue-50 text-blue-700 font-medium'
+                          : 'hover:bg-gray-50 text-gray-700'
+                      }`}
+                      style={{ fontFamily: font.value }}
+                    >
+                      {font.label}
+                    </button>
+                  ))}
+
+                  {/* Serif Fonts */}
+                  <div className="mt-2 mb-1">
+                    <span className="text-[10px] font-semibold text-gray-400 uppercase px-3">Serif</span>
+                  </div>
+                  {FONT_OPTIONS.filter(f => f.category === 'serif').map(font => (
+                    <button
+                      key={font.value}
+                      onClick={() => changeFontFamily(font.value)}
+                      className={`w-full text-left px-3 py-2 rounded-md text-sm transition-colors ${
+                        selectedElement?.style?.fontFamily === font.value
+                          ? 'bg-blue-50 text-blue-700 font-medium'
+                          : 'hover:bg-gray-50 text-gray-700'
+                      }`}
+                      style={{ fontFamily: font.value }}
+                    >
+                      {font.label}
+                    </button>
+                  ))}
+
+                  {/* Sans-Serif Fonts */}
+                  <div className="mt-2 mb-1">
+                    <span className="text-[10px] font-semibold text-gray-400 uppercase px-3">Sans-Serif</span>
+                  </div>
+                  {FONT_OPTIONS.filter(f => f.category === 'sans-serif').map(font => (
+                    <button
+                      key={font.value}
+                      onClick={() => changeFontFamily(font.value)}
+                      className={`w-full text-left px-3 py-2 rounded-md text-sm transition-colors ${
+                        selectedElement?.style?.fontFamily === font.value
+                          ? 'bg-blue-50 text-blue-700 font-medium'
+                          : 'hover:bg-gray-50 text-gray-700'
+                      }`}
+                      style={{ fontFamily: font.value }}
+                    >
+                      {font.label}
+                    </button>
+                  ))}
+
+                  {/* Display / Decorative */}
+                  <div className="mt-2 mb-1">
+                    <span className="text-[10px] font-semibold text-gray-400 uppercase px-3">Display</span>
+                  </div>
+                  {FONT_OPTIONS.filter(f => f.category === 'display').map(font => (
+                    <button
+                      key={font.value}
+                      onClick={() => changeFontFamily(font.value)}
+                      className={`w-full text-left px-3 py-2 rounded-md text-sm transition-colors ${
+                        selectedElement?.style?.fontFamily === font.value
+                          ? 'bg-blue-50 text-blue-700 font-medium'
+                          : 'hover:bg-gray-50 text-gray-700'
+                      }`}
+                      style={{ fontFamily: font.value }}
+                    >
+                      {font.label}
+                    </button>
+                  ))}
+
+                  {/* Monospace */}
+                  <div className="mt-2 mb-1">
+                    <span className="text-[10px] font-semibold text-gray-400 uppercase px-3">Monospace</span>
+                  </div>
+                  {FONT_OPTIONS.filter(f => f.category === 'mono').map(font => (
+                    <button
+                      key={font.value}
+                      onClick={() => changeFontFamily(font.value)}
+                      className={`w-full text-left px-3 py-2 rounded-md text-sm transition-colors ${
+                        selectedElement?.style?.fontFamily === font.value
+                          ? 'bg-blue-50 text-blue-700 font-medium'
+                          : 'hover:bg-gray-50 text-gray-700'
+                      }`}
+                      style={{ fontFamily: font.value }}
+                    >
+                      {font.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+
           <div className="flex items-center gap-1 border-r pr-2">
             {/* Text Color Picker */}
             <div className="relative">
               <button
                 onClick={() => {
                   setShowColorPicker(!showColorPicker);
-                  setShowBgColorPicker(false); // Close other picker
+                  setShowBgColorPicker(false);
+                  setShowFontSelector(false);
                 }}
                 className={`p-2 rounded transition-colors ${showColorPicker ? 'bg-blue-50' : 'hover:bg-gray-100'}`}
                 title="Text Color"
@@ -548,7 +722,8 @@ const BookletFloatingToolbar: React.FC<BookletFloatingToolbarProps> = ({
               <button
                 onClick={() => {
                   setShowBgColorPicker(!showBgColorPicker);
-                  setShowColorPicker(false); // Close other picker
+                  setShowColorPicker(false);
+                  setShowFontSelector(false);
                 }}
                 className={`p-2 rounded transition-colors ${showBgColorPicker ? 'bg-blue-50' : 'hover:bg-gray-100'}`}
                 title="Background Color"

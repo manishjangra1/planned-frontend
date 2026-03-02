@@ -496,160 +496,138 @@ const VaultPage = () => {
 
         {/* Main Content */}
         <div className="space-y-3 sm:space-y-4">
-          {/* Bank Details Section */}
-          <VaultSection
-            title="Bank Details"
-            subtitle="Manage bank accounts and financial institutions"
-            icon={Building2}
-            iconColor="from-blue-500 to-blue-600"
-            isLocked={lockedSections.bank}
-            isExpanded={expandedSections.bank}
-            onToggleExpand={() => toggleSection("bank")}
-            onAdd={() => handleAddItem("bank")}
-            onUnlock={() => {
-              setUnlockingSection("bank");
-              setShowUnlockDialog(true);
-            }}
-            addButtonText="Add Details"
-          >
-            <SectionContent
-              type="bank"
-              data={filterData(bankDetailsHook.data, "bank")}
-              loading={bankDetailsHook.loading}
-              isLocked={lockedSections.bank}
-              onEdit={(item) => handleEditItem(item, "bank")}
-              onDelete={(id, name) => handleDeleteItem(id, "bank", name)}
-              onAdd={() => handleAddItem("bank")}
-              emptyIcon={Building2}
-              emptyTitle="No bank accounts linked yet"
-              emptyDescription="Start by adding your first bank account to securely store your financial information."
-              addButtonText="Link Bank Account"
-            />
-          </VaultSection>
+          {(() => {
+            const isSearching = searchQuery.trim().length > 0;
+            const filteredBank = filterData(bankDetailsHook.data, "bank");
+            const filteredProperty = filterData(propertyDocumentsHook.data, "property");
+            const filteredInsurance = filterData(insurancePoliciesHook.data, "insurance");
+            const filteredHealthcare = filterData(healthcareDirectivesHook.data, "healthcare");
+            const filteredLegal = filterData(legalFinancialInfoHook.data, "legal");
 
-          {/* Property Documents Section */}
-          <VaultSection
-            title="Property Documents"
-            subtitle="Real estate deeds, titles and registrations"
-            icon={Home}
-            iconColor="from-green-500 to-green-600"
-            isLocked={lockedSections.property}
-            isExpanded={expandedSections.property}
-            onToggleExpand={() => toggleSection("property")}
-            onAdd={() => handleAddItem("property")}
-            onUnlock={() => {
-              setUnlockingSection("property");
-              setShowUnlockDialog(true);
-            }}
-            addButtonText="Upload File"
-          >
-            <SectionContent
-              type="property"
-              data={filterData(propertyDocumentsHook.data, "property")}
-              loading={propertyDocumentsHook.loading}
-              isLocked={lockedSections.property}
-              onEdit={(item) => handleEditItem(item, "property")}
-              onDelete={(id, name) => handleDeleteItem(id, "property", name)}
-              onAdd={() => handleAddItem("property")}
-              emptyIcon={Home}
-              emptyTitle="No property records found"
-              emptyDescription="Securely upload your property deeds, titles, and related documents for easy access."
-              addButtonText="Upload Property Deed"
-            />
-          </VaultSection>
+            const sections = [
+              {
+                key: "bank",
+                title: "Bank Details",
+                subtitle: "Manage bank accounts and financial institutions",
+                icon: Building2,
+                iconColor: "from-blue-500 to-blue-600",
+                data: filteredBank,
+                loading: bankDetailsHook.loading,
+                addButtonText: "Add Details",
+                emptyIcon: Building2,
+                emptyTitle: "No bank accounts linked yet",
+                emptyDescription: "Start by adding your first bank account to securely store your financial information.",
+                emptyAddText: "Link Bank Account",
+              },
+              {
+                key: "property",
+                title: "Property Documents",
+                subtitle: "Real estate deeds, titles and registrations",
+                icon: Home,
+                iconColor: "from-green-500 to-green-600",
+                data: filteredProperty,
+                loading: propertyDocumentsHook.loading,
+                addButtonText: "Upload File",
+                emptyIcon: Home,
+                emptyTitle: "No property records found",
+                emptyDescription: "Securely upload your property deeds, titles, and related documents for easy access.",
+                emptyAddText: "Upload Property Deed",
+              },
+              {
+                key: "insurance",
+                title: "Insurance Policies",
+                subtitle: "Life, Health, Vehicle and Asset insurance",
+                icon: Shield,
+                iconColor: "from-purple-500 to-purple-600",
+                data: filteredInsurance,
+                loading: insurancePoliciesHook.loading,
+                addButtonText: "Add Policy",
+                emptyIcon: Shield,
+                emptyTitle: "Secure your future",
+                emptyDescription: "Add your insurance policy details to keep all your coverage information in one secure place.",
+                emptyAddText: "Add Policy Document",
+              },
+              {
+                key: "healthcare",
+                title: "Healthcare Directives",
+                subtitle: "Living wills, healthcare proxies and medical directives",
+                icon: Bandage,
+                iconColor: "from-red-500 to-red-600",
+                data: filteredHealthcare,
+                loading: healthcareDirectivesHook.loading,
+                addButtonText: "Upload File",
+                emptyIcon: Bandage,
+                emptyTitle: "No healthcare directives",
+                emptyDescription: "Upload your living will, healthcare proxy, and medical directives to ensure your wishes are known.",
+                emptyAddText: "Upload Healthcare Document",
+              },
+              {
+                key: "legal",
+                title: "Legal/Financial Information",
+                subtitle: "Wills, trusts, power of attorney and financial documents",
+                icon: Gavel,
+                iconColor: "from-amber-500 to-amber-600",
+                data: filteredLegal,
+                loading: legalFinancialInfoHook.loading,
+                addButtonText: "Add Document",
+                emptyIcon: Gavel,
+                emptyTitle: "No legal documents",
+                emptyDescription: "Store your wills, trusts, power of attorney, and other important legal documents securely.",
+                emptyAddText: "Add Legal Document",
+              },
+            ];
 
-          {/* Insurance Policies Section */}
-          <VaultSection
-            title="Insurance Policies"
-            subtitle="Life, Health, Vehicle and Asset insurance"
-            icon={Shield}
-            iconColor="from-purple-500 to-purple-600"
-            isLocked={lockedSections.insurance}
-            isExpanded={expandedSections.insurance}
-            onToggleExpand={() => toggleSection("insurance")}
-            onAdd={() => handleAddItem("insurance")}
-            onUnlock={() => {
-              setUnlockingSection("insurance");
-              setShowUnlockDialog(true);
-            }}
-            addButtonText="Add Policy"
-          >
-            <SectionContent
-              type="insurance"
-              data={filterData(insurancePoliciesHook.data, "insurance")}
-              loading={insurancePoliciesHook.loading}
-              isLocked={lockedSections.insurance}
-              onEdit={(item) => handleEditItem(item, "insurance")}
-              onDelete={(id, name) => handleDeleteItem(id, "insurance", name)}
-              onAdd={() => handleAddItem("insurance")}
-              emptyIcon={Shield}
-              emptyTitle="Secure your future"
-              emptyDescription="Add your insurance policy details to keep all your coverage information in one secure place."
-              addButtonText="Add Policy Document"
-            />
-          </VaultSection>
+            const visibleSections = isSearching
+              ? sections.filter((s) => s.data.length > 0 || lockedSections[s.key as keyof typeof lockedSections])
+              : sections;
 
-          {/* Healthcare Directives Section */}
-          <VaultSection
-            title="Healthcare Directives"
-            subtitle="Living wills, healthcare proxies and medical directives"
-            icon={Bandage}
-            iconColor="from-red-500 to-red-600"
-            isLocked={lockedSections.healthcare}
-            isExpanded={expandedSections.healthcare}
-            onToggleExpand={() => toggleSection("healthcare")}
-            onAdd={() => handleAddItem("healthcare")}
-            onUnlock={() => {
-              setUnlockingSection("healthcare");
-              setShowUnlockDialog(true);
-            }}
-            addButtonText="Upload File"
-          >
-            <SectionContent
-              type="healthcare"
-              data={filterData(healthcareDirectivesHook.data, "healthcare")}
-              loading={healthcareDirectivesHook.loading}
-              isLocked={lockedSections.healthcare}
-              onEdit={(item) => handleEditItem(item, "healthcare")}
-              onDelete={(id, name) => handleDeleteItem(id, "healthcare", name)}
-              onAdd={() => handleAddItem("healthcare")}
-              emptyIcon={Bandage}
-              emptyTitle="No healthcare directives"
-              emptyDescription="Upload your living will, healthcare proxy, and medical directives to ensure your wishes are known."
-              addButtonText="Upload Healthcare Document"
-            />
-          </VaultSection>
+            if (isSearching && visibleSections.length === 0) {
+              return (
+                <div className="bg-white rounded-xl p-8 sm:p-12 shadow-sm border border-gray-200 text-center">
+                  <div className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center mx-auto mb-3">
+                    <Shield className="w-6 h-6 text-gray-400" />
+                  </div>
+                  <h3 className="text-base font-semibold text-gray-700 mb-1">No results found</h3>
+                  <p className="text-sm text-gray-500">
+                    No vault items match &ldquo;{searchQuery}&rdquo;. Try a different search term.
+                  </p>
+                </div>
+              );
+            }
 
-          {/* Legal/Financial Information Section */}
-          <VaultSection
-            title="Legal/Financial Information"
-            subtitle="Wills, trusts, power of attorney and financial documents"
-            icon={Gavel}
-            iconColor="from-amber-500 to-amber-600"
-            isLocked={lockedSections.legal}
-            isExpanded={expandedSections.legal}
-            onToggleExpand={() => toggleSection("legal")}
-            onAdd={() => handleAddItem("legal")}
-            onUnlock={() => {
-              setUnlockingSection("legal");
-              setShowUnlockDialog(true);
-            }}
-            addButtonText="Add Document"
-          >
-            <SectionContent
-              type="legal"
-              data={filterData(legalFinancialInfoHook.data, "legal")}
-              loading={legalFinancialInfoHook.loading}
-              isLocked={lockedSections.legal}
-              onEdit={(item) => handleEditItem(item, "legal")}
-              onDelete={(id, name) => handleDeleteItem(id, "legal", name)}
-              onAdd={() => handleAddItem("legal")}
-              emptyIcon={Gavel}
-              emptyTitle="No legal documents"
-              emptyDescription="Store your wills, trusts, power of attorney, and other important legal documents securely."
-              addButtonText="Add Legal Document"
-            />
-          </VaultSection>
+            return visibleSections.map((section) => (
+              <VaultSection
+                key={section.key}
+                title={section.title}
+                subtitle={section.subtitle}
+                icon={section.icon}
+                iconColor={section.iconColor}
+                isLocked={lockedSections[section.key as keyof typeof lockedSections]}
+                isExpanded={isSearching ? true : expandedSections[section.key]}
+                onToggleExpand={() => toggleSection(section.key)}
+                onAdd={() => handleAddItem(section.key)}
+                onUnlock={() => {
+                  setUnlockingSection(section.key);
+                  setShowUnlockDialog(true);
+                }}
+                addButtonText={section.addButtonText}
+              >
+                <SectionContent
+                  type={section.key as "property" | "bank" | "insurance" | "healthcare" | "legal"}
+                  data={section.data}
+                  loading={section.loading}
+                  isLocked={lockedSections[section.key as keyof typeof lockedSections]}
+                  onEdit={(item) => handleEditItem(item, section.key)}
+                  onDelete={(id, name) => handleDeleteItem(id, section.key, name)}
+                  onAdd={() => handleAddItem(section.key)}
+                  emptyIcon={section.emptyIcon}
+                  emptyTitle={section.emptyTitle}
+                  emptyDescription={section.emptyDescription}
+                  addButtonText={section.emptyAddText}
+                />
+              </VaultSection>
+            ));
+          })()}
         </div>
       </div>
 

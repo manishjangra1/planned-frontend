@@ -3,6 +3,7 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MediaItem } from '../timeline.types';
+import { getAccessibleImageUrl } from '@/app/utils/imageUtils';
 
 interface MediaSlideshowProps {
   mediaItems: MediaItem[];
@@ -42,7 +43,7 @@ export default function MediaSlideshow({
         >
           {mediaItems[safeIndex]?.type === 'image' ? (
             <img
-              src={mediaItems[safeIndex].url}
+              src={getAccessibleImageUrl(mediaItems[safeIndex].url) || ''}
               alt={`Media ${safeIndex + 1}`}
               className="w-full h-full min-h-[140px] max-h-[180px] object-cover cursor-pointer hover:opacity-95 transition-opacity"
               onClick={() => onImageClick(itemId, safeIndex)}
@@ -53,7 +54,7 @@ export default function MediaSlideshow({
             />
           ) : (
             <video
-              src={mediaItems[safeIndex].url}
+              src={getAccessibleImageUrl(mediaItems[safeIndex].url) || ''}
               controls
               className="w-full h-full min-h-[140px] max-h-[180px] object-contain bg-gray-900"
             />

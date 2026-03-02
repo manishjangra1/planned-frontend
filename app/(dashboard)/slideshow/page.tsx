@@ -885,7 +885,7 @@ const SlideshowPage: React.FC = () => {
       ) : (
        <div className="flex flex-col h-[calc(100vh-140px)] max-w-[1600px] mx-auto overflow-hidden rounded-2xl border bg-white shadow-xl">
           {/* PowerPoint Ribbon/Toolbar */}
-          <div className="flex items-center p-2 border-b bg-[#F3F2F1] relative z-[100]">
+          <div className="flex items-center p-2 border-b bg-[#F3F2F1] relative z-[0]">
             <div className="flex items-center gap-1.5 px-3 py-1 border-r border-gray-300 shrink-0">
               <button
                 onClick={handlePrevSlide}

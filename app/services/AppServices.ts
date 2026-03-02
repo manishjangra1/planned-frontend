@@ -1426,6 +1426,50 @@ class AppService {
     }
   }
 
+  async requestAdvisorVaultPasswordReset(legacyCreatorId: string) {
+    try {
+      const response = await instance.post(
+        `${ApiConfig.financialAdvisor}/vault/${legacyCreatorId}/password/reset-request`
+      );
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  async resetAdvisorVaultPassword(payload: {
+    token: string;
+    advisorId: string;
+    password: string;
+    confirmPassword: string;
+  }) {
+    try {
+      const response = await instance.post(
+        `${ApiConfig.financialAdvisor}/vault/password/reset`,
+        payload
+      );
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
+  /** Advisor resets their own vault password using token from their email. */
+  async resetAdvisorVaultPasswordByAdvisor(
+    legacyCreatorId: string,
+    payload: { token: string; password: string; confirmPassword: string }
+  ) {
+    try {
+      const response = await instance.post(
+        `${ApiConfig.financialAdvisor}/vault/${legacyCreatorId}/password/reset`,
+        payload
+      );
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
   // Mass Mail methods
   async getAllMassMails({ page, limit, status, search }: any) {
     try {

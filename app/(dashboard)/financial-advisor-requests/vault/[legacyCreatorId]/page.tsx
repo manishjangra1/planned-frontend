@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { ArrowLeft, Building2, Home, Shield, Bandage, Gavel, Loader2, AlertCircle, Eye, EyeOff, Lock, X } from "lucide-react";
 import appServiceInstance from "@/app/services/AppServices";
@@ -51,6 +51,14 @@ const AdvisorVaultViewPage = () => {
   const [passwordInput, setPasswordInput] = useState("");
   const [confirmPasswordInput, setConfirmPasswordInput] = useState("");
   const [submittingPassword, setSubmittingPassword] = useState(false);
+  const [resettingPassword, setResettingPassword] = useState(false);
+  // Reset with token from email (advisor opens link)
+  const searchParams = useSearchParams();
+  const resetTokenFromUrl = searchParams.get("resetAdvisorVaultPassword");
+  const [resetNewPassword, setResetNewPassword] = useState("");
+  const [resetConfirmPassword, setResetConfirmPassword] = useState("");
+  const [resetSubmitLoading, setResetSubmitLoading] = useState(false);
+  const [resetFormError, setResetFormError] = useState("");
 
   useEffect(() => {
     if (legacyCreatorId) {
@@ -163,6 +171,65 @@ const AdvisorVaultViewPage = () => {
     }
   };
 
+  const handleRequestReset = async () => {
+    setResettingPassword(true);
+    setPasswordError("");
+    try {
+      const response = await appServiceInstance.requestAdvisorVaultPasswordReset(legacyCreatorId);
+      if (response?.status === 200) {
+        toast.success(response?.data?.message || "Reset link sent to your email.");
+      } else {
+        toast.error(response?.data?.message || "Failed to send reset link.");
+      }
+    } catch {
+      toast.error("Failed to request vault password reset.");
+    } finally {
+      setResettingPassword(false);
+    }
+  };
+
+  const clearResetTokenFromUrl = () => {
+    if (typeof window === "undefined") return;
+    const url = new URL(window.location.href);
+    url.searchParams.delete("resetAdvisorVaultPassword");
+    window.history.replaceState({}, "", url.pathname + (url.search || ""));
+  };
+
+  const handleSubmitResetWithToken = async () => {
+    if (!resetTokenFromUrl) return;
+    setResetFormError("");
+    if (!resetNewPassword || resetNewPassword.length < 8) {
+      setResetFormError("Password must be at least 8 characters");
+      return;
+    }
+    if (resetNewPassword !== resetConfirmPassword) {
+      setResetFormError("Passwords do not match");
+      return;
+    }
+    setResetSubmitLoading(true);
+    try {
+      const response = await appServiceInstance.resetAdvisorVaultPasswordByAdvisor(legacyCreatorId, {
+        token: resetTokenFromUrl,
+        password: resetNewPassword,
+        confirmPassword: resetConfirmPassword,
+      });
+      if (response?.status === 200) {
+        toast.success(response?.data?.message || "Vault password reset successfully.");
+        clearResetTokenFromUrl();
+        setResetNewPassword("");
+        setResetConfirmPassword("");
+        setResetFormError("");
+        fetchVaultData(resetNewPassword);
+      } else {
+        setResetFormError(response?.data?.message || "Failed to reset password.");
+      }
+    } catch {
+      setResetFormError("Failed to reset vault password.");
+    } finally {
+      setResetSubmitLoading(false);
+    }
+  };
+
   const toggleSection = (section: string) => {
     setExpandedSections((prev) => ({
       ...prev,
@@ -179,6 +246,86 @@ const AdvisorVaultViewPage = () => {
       return searchableFields.includes(lowerSearch);
     });
   };
+
+  // Reset vault password with token from email (advisor opened link)
+  if (resetTokenFromUrl) {
+    return (
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+        <div className="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden">
+          <div className="p-6 pb-0 flex items-start justify-between">
+            <div className="flex gap-4">
+              <div className="w-12 h-12 bg-blue-600 rounded-xl flex items-center justify-center shrink-0 shadow-sm">
+                <Lock className="w-6 h-6 text-white" />
+              </div>
+              <div>
+                <h2 className="text-xl font-bold text-gray-900">Set New Vault Password</h2>
+                <p className="text-gray-500 text-sm mt-1">Use the link from your email to set a new password for this vault.</p>
+              </div>
+            </div>
+            <button
+              onClick={() => { clearResetTokenFromUrl(); router.push("/financial-advisor-requests"); }}
+              className="text-gray-400 hover:text-gray-600 transition-colors p-1"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+          <div className="p-6 space-y-4">
+            <div className="space-y-1.5">
+              <label className="block text-sm font-semibold text-gray-700">New Password</label>
+              <input
+                type="password"
+                value={resetNewPassword}
+                onChange={(e) => { setResetNewPassword(e.target.value); setResetFormError(""); }}
+                className="w-full pl-4 pr-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition placeholder:text-gray-400"
+                placeholder="At least 8 characters"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <label className="block text-sm font-semibold text-gray-700">Confirm Password</label>
+              <input
+                type="password"
+                value={resetConfirmPassword}
+                onChange={(e) => { setResetConfirmPassword(e.target.value); setResetFormError(""); }}
+                className="w-full pl-4 pr-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition placeholder:text-gray-400"
+                placeholder="Re-enter password"
+              />
+            </div>
+            {resetFormError && (
+              <div className="text-red-500 text-sm flex items-center gap-2 bg-red-50 px-3 py-2 rounded-lg border border-red-100">
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                {resetFormError}
+              </div>
+            )}
+          </div>
+          <div className="p-6 pt-0 flex items-center justify-end gap-3">
+            <button
+              onClick={() => { clearResetTokenFromUrl(); router.push("/financial-advisor-requests"); }}
+              className="px-5 py-2.5 text-gray-700 font-medium hover:bg-gray-50 rounded-xl transition-colors border border-gray-200"
+            >
+              Cancel
+            </button>
+            <button
+              onClick={handleSubmitResetWithToken}
+              disabled={resetSubmitLoading}
+              className="px-5 py-2.5 bg-blue-600 text-white font-medium rounded-xl hover:bg-blue-700 transition flex items-center gap-2 shadow-sm disabled:opacity-70 disabled:cursor-not-allowed"
+            >
+              {resetSubmitLoading ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  Resetting...
+                </>
+              ) : (
+                <>
+                  <Lock className="w-4 h-4" />
+                  Set New Password
+                </>
+              )}
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   if (loading) {
     return (
@@ -276,6 +423,27 @@ const AdvisorVaultViewPage = () => {
               <div className="text-red-500 text-sm flex items-center gap-2 bg-red-50 px-3 py-2 rounded-lg border border-red-100">
                 <AlertCircle className="w-4 h-4 shrink-0" />
                 {passwordError}
+              </div>
+            )}
+
+            {/* Reset vault password (when password is already set) */}
+            {isPasswordSet && (
+              <div className="pt-2">
+                <button
+                  type="button"
+                  onClick={handleRequestReset}
+                  disabled={resettingPassword}
+                  className="text-sm text-[#425586] hover:text-[#5165a6] hover:underline disabled:opacity-70 disabled:cursor-not-allowed flex items-center gap-1.5"
+                >
+                  {resettingPassword ? (
+                    <>
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      Sending...
+                    </>
+                  ) : (
+                    "Forgot password? Request reset (link sent to your email)"
+                  )}
+                </button>
               </div>
             )}
           </div>

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import dayjs from 'dayjs';
 import { z } from 'zod';
 import Button from '@/app/components/ui/Button';
@@ -8,7 +9,7 @@ import InputWithLabel from '@/app/components/ui/InputWithLabel';
 import { toast } from 'sonner';
 import appServiceInstance from '@/app/services/AppServices';
 import { Dialog } from '@mui/material';
-import { AlertCircle, Check, CheckCircle, Mail, MoreVertical, Plus, Search, Send, Shield, Trash2, User, Users, X, BadgeDollarSign } from 'lucide-react';
+import { AlertCircle, Check, CheckCircle, Lock, Loader2, Mail, MoreVertical, Plus, Search, Send, Shield, Trash2, User, Users, X, BadgeDollarSign } from 'lucide-react';
 import AlertDialog from '@/app/components/popups/AlertDialog';
 import { useAppSelector } from '@/app/store/hooks';
 import { getUserEmail } from '@/app/store/reducers/life.selector';
@@ -46,6 +47,14 @@ const InviteFinancialAdvisorPage = () => {
   const [selectedFilter, setSelectedFilter] = useState('all');
   const [selectedAdvisorName, setSelectedAdvisorName] = useState('');
   const [emailCheckLoading, setEmailCheckLoading] = useState<string | null>(null);
+  // Reset advisor vault password (from email link)
+  const [resetAdvisorVaultOpen, setResetAdvisorVaultOpen] = useState(false);
+  const [resetAdvisorToken, setResetAdvisorToken] = useState('');
+  const [resetAdvisorId, setResetAdvisorId] = useState('');
+  const [resetNewPassword, setResetNewPassword] = useState('');
+  const [resetConfirmPassword, setResetConfirmPassword] = useState('');
+  const [resetSubmitLoading, setResetSubmitLoading] = useState(false);
+  const [resetError, setResetError] = useState('');
 
   const handleEmailClick = async (email: string) => {
     if (emailCheckLoading) return;
@@ -356,6 +365,63 @@ const InviteFinancialAdvisorPage = () => {
     }
   }, [isMounted]);
 
+  const searchParams = useSearchParams();
+  useEffect(() => {
+    const token = searchParams.get('resetAdvisorVaultPassword');
+    const advisorId = searchParams.get('advisorId');
+    if (token && advisorId) {
+      setResetAdvisorToken(token);
+      setResetAdvisorId(advisorId);
+      setResetAdvisorVaultOpen(true);
+    }
+  }, [searchParams]);
+
+  const handleCloseResetAdvisorVault = () => {
+    setResetAdvisorVaultOpen(false);
+    setResetAdvisorToken('');
+    setResetAdvisorId('');
+    setResetNewPassword('');
+    setResetConfirmPassword('');
+    setResetError('');
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('resetAdvisorVaultPassword');
+      url.searchParams.delete('advisorId');
+      window.history.replaceState({}, '', url.pathname + url.search || url.pathname);
+    }
+  };
+
+  const handleSubmitResetAdvisorVault = async () => {
+    setResetError('');
+    if (!resetNewPassword || resetNewPassword.length < 8) {
+      setResetError('Password must be at least 8 characters');
+      return;
+    }
+    if (resetNewPassword !== resetConfirmPassword) {
+      setResetError('Passwords do not match');
+      return;
+    }
+    setResetSubmitLoading(true);
+    try {
+      const response = await appServiceInstance.resetAdvisorVaultPassword({
+        token: resetAdvisorToken,
+        advisorId: resetAdvisorId,
+        password: resetNewPassword,
+        confirmPassword: resetConfirmPassword,
+      });
+      if (response?.status === 200) {
+        toast.success(response?.data?.message || 'Financial advisor vault password reset successfully.');
+        handleCloseResetAdvisorVault();
+      } else {
+        setResetError(response?.data?.message || 'Failed to reset password.');
+      }
+    } catch {
+      setResetError('Failed to reset vault password.');
+    } finally {
+      setResetSubmitLoading(false);
+    }
+  };
+
   const filteredAdvisors = financialAdvisors.filter((advisor: any) => {
     const matchesSearch = advisor.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
       advisor.email?.toLowerCase().includes(searchQuery.toLowerCase());
@@ -640,6 +706,85 @@ const InviteFinancialAdvisorPage = () => {
         isLoading={loading}
         icon={<Trash2 className="w-8 h-8 text-red-600" />}
       />
+
+      {/* Reset Financial Advisor Vault Password (from email link) */}
+      <Dialog
+        open={resetAdvisorVaultOpen}
+        onClose={handleCloseResetAdvisorVault}
+        maxWidth="sm"
+        fullWidth
+        PaperProps={{
+          sx: {
+            borderRadius: '16px',
+            p: 0,
+            overflow: 'hidden',
+          },
+        }}
+      >
+        <div className="p-6 border-b border-gray-200">
+          <div className="flex items-center gap-3">
+            <div className="w-12 h-12 bg-[#425586] rounded-xl flex items-center justify-center">
+              <Lock className="w-6 h-6 text-white" />
+            </div>
+            <div>
+              <h2 className="text-xl font-bold text-gray-900">Reset Financial Advisor Vault Password</h2>
+              <p className="text-sm text-gray-500 mt-0.5">Set a new password for the advisor to access your vault.</p>
+            </div>
+          </div>
+        </div>
+        <div className="p-6 space-y-4">
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-1.5">New Password</label>
+            <input
+              type="password"
+              value={resetNewPassword}
+              onChange={(e) => { setResetNewPassword(e.target.value); setResetError(''); }}
+              className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#425586]/20 focus:border-[#425586] outline-none"
+              placeholder="At least 8 characters"
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-semibold text-gray-700 mb-1.5">Confirm Password</label>
+            <input
+              type="password"
+              value={resetConfirmPassword}
+              onChange={(e) => { setResetConfirmPassword(e.target.value); setResetError(''); }}
+              className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#425586]/20 focus:border-[#425586] outline-none"
+              placeholder="Re-enter password"
+            />
+          </div>
+          {resetError && (
+            <div className="flex items-center gap-2 text-red-600 text-sm bg-red-50 px-3 py-2 rounded-lg border border-red-100">
+              <AlertCircle className="w-4 h-4 shrink-0" />
+              {resetError}
+            </div>
+          )}
+        </div>
+        <div className="p-6 pt-0 flex items-center justify-end gap-3">
+          <button
+            type="button"
+            onClick={handleCloseResetAdvisorVault}
+            className="px-5 py-2.5 text-gray-700 font-medium hover:bg-gray-100 rounded-xl border border-gray-200 transition-colors"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            onClick={handleSubmitResetAdvisorVault}
+            disabled={resetSubmitLoading}
+            className="px-5 py-2.5 bg-[#425586] text-white font-medium rounded-xl hover:bg-[#5165a6] transition-colors flex items-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
+          >
+            {resetSubmitLoading ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                Resetting...
+              </>
+            ) : (
+              'Set New Password'
+            )}
+          </button>
+        </div>
+      </Dialog>
     </div>
   );
 };

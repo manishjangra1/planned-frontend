@@ -23,11 +23,11 @@ import FullscreenModal from './components/FullscreenModal';
 import GallerySelectionModal from './components/GallerySelectionModal';
 import MediaUploadGrid from './components/MediaUploadGrid';
 
-// ── Shared style tokens ───────────────────────────────────────────────────
+// ── Shared style tokens (project color pattern from globals.css) ─────────
 const inputClass =
-  'w-full px-3 py-2.5 rounded-lg border border-gray-200 bg-white focus:border-[#425586] focus:ring-2 focus:ring-[#425586]/20 focus:outline-none transition duration-200 text-sm placeholder:text-gray-400';
-const labelClass = 'block text-xs font-semibold text-gray-600 mb-1';
-const charCountClass = 'text-[10px] text-gray-400 mt-0.5 text-right';
+  'w-full px-3 py-2.5 rounded-lg border border-[var(--color-bg-mist)] bg-white focus:border-[var(--color-primary-lavender)] focus:ring-2 focus:ring-[var(--color-primary-lavender)]/20 focus:outline-none transition duration-200 text-sm placeholder:text-[var(--color-text-light)]';
+const labelClass = 'block text-xs font-semibold text-[var(--color-text-secondary)] mb-1';
+const charCountClass = 'text-[10px] text-[var(--color-text-light)] mt-0.5 text-right';
 
 const Page = () => {
   const tl = useTimeline();
@@ -72,7 +72,7 @@ const Page = () => {
   const hasActiveFilters = tl.searchTerm || tl.filterCategory !== 'all' || tl.filterYear !== 'all';
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50/30 to-purple-50/20 p-4 sm:p-6">
+    <div className="min-h-screen p-4 sm:p-6" style={{ backgroundColor: 'var(--color-bg-mist)' }}>
       <div className="max-w-5xl mx-auto">
 
         {/* ── Header + Stats ──────────────────────────────────────── */}
@@ -228,13 +228,13 @@ const Page = () => {
               exit={{ opacity: 0, height: 0 }}
               className="mb-4 overflow-hidden"
             >
-              <div className="bg-white rounded-2xl p-5 sm:p-6 border border-gray-100 shadow-lg">
+              <div className="rounded-2xl p-5 sm:p-6 border border-[var(--color-bg-mist)]" style={{ backgroundColor: 'var(--color-bg-soft-white)', boxShadow: 'var(--shadow-medium)' }}>
                 <div className="flex items-center justify-between mb-4">
-                  <h2 className="text-lg sm:text-xl font-bold bg-gradient-to-r from-[#425586] to-[#7B68EE] bg-clip-text text-transparent">
+                  <h2 className="text-lg sm:text-xl font-bold leading-tight bg-gradient-to-r from-[#425586] to-[#7B68EE] bg-clip-text text-transparent">
                     Add New Milestone
                   </h2>
-                  <button onClick={tl.closeCreateForm} className="p-1.5 hover:bg-gray-100 rounded-lg transition-colors">
-                    <X className="w-4 h-4 text-gray-400" />
+                  <button onClick={tl.closeCreateForm} className="p-1.5 rounded-lg transition-colors hover:opacity-80" style={{ color: 'var(--color-text-light)' }}>
+                    <X className="w-4 h-4" />
                   </button>
                 </div>
 
@@ -282,8 +282,10 @@ const Page = () => {
                       <label className="flex items-center gap-2 cursor-pointer group">
                         <input type="checkbox" checked={tl.formData.isHighlight}
                           onChange={(e) => tl.setFormData(prev => ({ ...prev, isHighlight: e.target.checked }))}
-                          className="w-4 h-4 rounded border-gray-300 text-[#425586] focus:ring-[#425586]" />
-                        <span className="text-sm font-medium text-gray-600 group-hover:text-[#425586] transition-colors">
+                          className="w-4 h-4 rounded border-[var(--color-bg-mist)] focus:ring-[#425586]/30"
+                          style={{ accentColor: '#425586' }}
+                        />
+                        <span className="text-sm font-medium transition-colors group-hover:opacity-80" style={{ color: 'var(--color-text-secondary)' }}>
                           Mark as highlight
                         </span>
                       </label>
@@ -300,12 +302,14 @@ const Page = () => {
                   <div className="flex gap-3 pt-1">
                     <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
                       type="submit" disabled={tl.loading}
-                      className="flex-1 py-2.5 px-5 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-xl font-semibold shadow-md hover:shadow-lg transition-all duration-300 flex items-center justify-center gap-2 disabled:opacity-50 text-sm">
+                      className="flex-1 py-2.5 px-5 text-white rounded-xl font-semibold transition-all duration-300 flex items-center justify-center gap-2 disabled:opacity-50 text-sm"
+                      style={{ backgroundColor: '#425586', boxShadow: 'var(--shadow-soft)' }}>
                       {tl.loading ? (<><div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />Adding...</>)
                         : (<><Plus className="w-4 h-4" />Add Milestone</>)}
                     </motion.button>
                     <button type="button" onClick={tl.closeCreateForm}
-                      className="py-2.5 px-5 border border-gray-300 rounded-xl font-semibold hover:bg-gray-50 transition text-sm">
+                      className="py-2.5 px-5 border rounded-xl font-semibold transition text-sm hover:opacity-90"
+                      style={{ borderColor: 'var(--color-bg-mist)', color: 'var(--color-text-secondary)' }}>
                       Cancel
                     </button>
                   </div>
@@ -318,8 +322,8 @@ const Page = () => {
         {/* ── Timeline Display ─────────────────────────────────────── */}
         {tl.initialLoading ? (
           <div className="flex flex-col items-center py-16 gap-3">
-            <div className="w-7 h-7 border-2 border-[#425586] border-t-transparent rounded-full animate-spin" />
-            <p className="text-xs text-gray-500">Loading your timeline...</p>
+            <div className="w-7 h-7 border-2 border-t-transparent rounded-full animate-spin" style={{ borderColor: '#425586', borderTopColor: 'transparent' }} />
+            <p className="text-xs" style={{ color: 'var(--color-text-light)' }}>Loading your timeline...</p>
           </div>
         ) : tl.filteredAndSortedData.length > 0 ? (
           <div className="flex gap-4 relative">
@@ -327,16 +331,15 @@ const Page = () => {
             {/* ── Year Navigation Sidebar ────────────────────────── */}
             {yearGroups.length > 1 && (
               <div className="hidden lg:flex flex-col items-center sticky top-20 self-start pt-3">
-                <div className="bg-white/90 backdrop-blur-sm rounded-xl border border-gray-100 shadow-sm py-2 px-1.5">
+                <div className="rounded-xl border py-2 px-1.5 backdrop-blur-sm border-[var(--color-bg-mist)]" style={{ backgroundColor: 'rgba(255, 248, 243, 0.9)', boxShadow: 'var(--shadow-soft)' }}>
                   {yearGroups.map(({ year }) => (
                     <button
                       key={year}
                       onClick={() => scrollToYear(year)}
                       className={`block w-full text-center py-1 px-2.5 rounded-lg text-[11px] font-semibold transition-all mb-0.5 ${
-                        activeYearJump === year
-                          ? 'bg-[#425586] text-white shadow-sm'
-                          : 'text-gray-400 hover:text-[#425586] hover:bg-blue-50'
+                        activeYearJump === year ? 'text-white' : 'hover:opacity-90'
                       }`}
+                      style={activeYearJump === year ? { backgroundColor: '#425586', boxShadow: 'var(--shadow-soft)' } : { color: 'var(--color-text-light)' }}
                     >
                       {year}
                     </button>
@@ -349,43 +352,85 @@ const Page = () => {
             <div className="flex-1 min-w-0">
               <motion.div variants={containerVariants} initial="hidden" animate="visible">
                 {/* Summary line */}
-                <div className="flex items-center gap-3 mb-4 pl-10 sm:pl-12">
-                  <div className="h-px flex-1 bg-gradient-to-r from-[#425586]/20 to-transparent" />
-                  <p className="text-[11px] text-gray-400 tracking-wide uppercase font-medium whitespace-nowrap">
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="h-px flex-1 opacity-60" style={{ background: 'linear-gradient(to right, transparent, #425586)' }} />
+                  <p className="text-[11px] tracking-wide uppercase font-medium whitespace-nowrap text-gray-500">
                     {tl.filteredAndSortedData.length} {tl.filteredAndSortedData.length === 1 ? 'moment' : 'moments'}
                     {tl.stats.yearSpan > 0 && ` across ${tl.stats.yearSpan} years`}
                   </p>
-                  <div className="h-px flex-1 bg-gradient-to-l from-[#425586]/20 to-transparent" />
+                  <div className="h-px flex-1 opacity-60" style={{ background: 'linear-gradient(to left, #425586, transparent)' }} />
                 </div>
 
-                {/* Timeline rail + events */}
+                {/* Timeline: straight center path + alternating left/right cards */}
                 <div className="relative">
-                  {/* Gradient rail */}
+                  {/* Straight vertical path: center line from top to bottom (all viewports) */}
                   <div
-                    className="absolute left-[13px] sm:left-[15px] top-0 bottom-8 w-[2px]"
-                    style={{ background: 'linear-gradient(180deg, #425586 0%, #7B68EE 50%, #425586 100%)', opacity: 0.2 }}
+                    className="absolute top-0 left-1/2 -translate-x-1/2 w-0.5 h-full z-0 pointer-events-none rounded-full"
+                    style={{
+                      background: 'linear-gradient(180deg, #425586, #7B68EE)',
+                      boxShadow: '0 0 6px rgba(66, 85, 134, 0.35)',
+                    }}
+                    aria-hidden
                   />
 
-                  {/* Event cards */}
+                  {/* Rows: alternating left | node | right */}
                   {tl.filteredAndSortedData.map((item, idx) => (
-                    <TimelineEventCard
+                    <div
                       key={item._id}
-                      item={item}
-                      index={idx}
-                      totalItems={tl.filteredAndSortedData.length}
-                      category={getCategoryDetails(item.category || 'other')}
-                      currentSlideIndex={Math.min(
-                        tl.slideshowIndices.get(item._id) || 0,
-                        Math.max(0, (item.images?.length || 0) + (item.media?.length || 0) + (item.video ? 1 : 0) - 1)
-                      )}
-                      onEdit={() => tl.openEditModal(item)}
-                      onDelete={() => tl.openDeleteConfirm(item._id)}
-                      onAddMedia={() => tl.openEditModal(item, true)}
-                      onPrevSlide={tl.handlePrevSlide}
-                      onNextSlide={tl.handleNextSlide}
-                      onSetSlideIndex={tl.setSlideIndex}
-                      onImageClick={tl.openFullscreenModal}
-                    />
+                      data-year={item.year}
+                      className="grid grid-cols-1 sm:grid-cols-[1fr_56px_1fr] gap-0 items-center sm:gap-1.5 sm:h-[180px]"
+                    >
+                      {/* Left column: card when even, empty when odd */}
+                      <div className="flex w-full sm:justify-end sm:pr-1 order-2 sm:order-1 min-w-0 min-h-0">
+                        {idx % 2 === 0 ? (
+                          <div className="w-full sm:max-w-[calc(100%-2rem)]">
+                            <TimelineEventCard
+                              item={item}
+                              index={idx}
+                              totalItems={tl.filteredAndSortedData.length}
+                              category={getCategoryDetails(item.category || 'other')}
+                              currentSlideIndex={0}
+                              align="left"
+                              hideNode
+                              onEdit={() => tl.openEditModal(item)}
+                              onDelete={() => tl.openDeleteConfirm(item._id)}
+                              onAddMedia={() => tl.openEditModal(item, true)}
+                              onPrevSlide={tl.handlePrevSlide}
+                              onNextSlide={tl.handleNextSlide}
+                              onSetSlideIndex={tl.setSlideIndex}
+                              onImageClick={tl.openFullscreenModal}
+                            />
+                          </div>
+                        ) : <div className="hidden sm:block" aria-hidden />}
+                      </div>
+                      {/* Center: node centered on the path */}
+                      <div className="flex items-center justify-center z-10 order-1 sm:order-2 shrink-0">
+                        <TimelineNode item={item} index={idx} category={getCategoryDetails(item.category || 'other')} />
+                      </div>
+                      {/* Right column: card when odd, empty when even */}
+                      <div className="flex w-full sm:justify-start sm:pl-1 order-3 min-w-0 min-h-0">
+                        {idx % 2 === 1 ? (
+                          <div className="w-full sm:max-w-[calc(100%-2rem)]">
+                            <TimelineEventCard
+                              item={item}
+                              index={idx}
+                              totalItems={tl.filteredAndSortedData.length}
+                              category={getCategoryDetails(item.category || 'other')}
+                              currentSlideIndex={0}
+                              align="right"
+                              hideNode
+                              onEdit={() => tl.openEditModal(item)}
+                              onDelete={() => tl.openDeleteConfirm(item._id)}
+                              onAddMedia={() => tl.openEditModal(item, true)}
+                              onPrevSlide={tl.handlePrevSlide}
+                              onNextSlide={tl.handleNextSlide}
+                              onSetSlideIndex={tl.setSlideIndex}
+                              onImageClick={tl.openFullscreenModal}
+                            />
+                          </div>
+                        ) : <div className="hidden sm:block" aria-hidden />}
+                      </div>
+                    </div>
                   ))}
 
                   {/* End node */}
@@ -393,12 +438,12 @@ const Page = () => {
                     initial={{ opacity: 0, scale: 0 }}
                     whileInView={{ opacity: 1, scale: 1 }}
                     viewport={{ once: true }}
-                    className="relative pl-10 sm:pl-12 pt-1 pb-3"
+                    className="flex justify-center pt-4 pb-6"
                   >
-                    <div className="absolute left-0 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-gradient-to-br from-green-400 to-emerald-500 flex items-center justify-center shadow-md">
-                      <Trophy className="w-3.5 h-3.5 text-white" />
+                    <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-white" style={{ backgroundColor: '#425586', boxShadow: 'var(--shadow-soft)' }}>
+                      <Trophy className="w-3.5 h-3.5" />
                     </div>
-                    <p className="text-xs text-gray-400 italic pt-1">The story continues...</p>
+                    <p className="text-xs italic pt-1 text-center" style={{ color: 'var(--color-text-light)' }}>The story continues...</p>
                   </motion.div>
                 </div>
               </motion.div>
@@ -440,16 +485,17 @@ const Page = () => {
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.95, opacity: 0, y: 12 }}
               transition={{ duration: 0.25 }}
-              className="bg-white rounded-2xl shadow-2xl w-full max-w-[95vw] sm:max-w-2xl md:max-w-3xl max-h-[90vh] flex flex-col"
+              className="rounded-2xl w-full max-w-[95vw] sm:max-w-2xl md:max-w-3xl max-h-[90vh] flex flex-col border border-[var(--color-bg-mist)]"
+              style={{ backgroundColor: 'var(--color-bg-soft-white)', boxShadow: 'var(--shadow-large)' }}
             >
               {/* Modal header */}
-              <div className="p-5 sm:p-6 border-b border-gray-200 bg-gradient-to-r from-gray-50 to-gray-100 flex-shrink-0 rounded-t-2xl">
+              <div className="p-5 sm:p-6 border-b flex-shrink-0 rounded-t-2xl border-[var(--color-bg-mist)]" style={{ background: 'var(--gradient-warm)' }}>
                 <div className="flex items-center justify-between">
-                  <h3 className="text-lg sm:text-xl font-bold bg-gradient-to-r from-[#425586] to-[#7B68EE] bg-clip-text text-transparent">
+                  <h3 className="text-lg sm:text-xl font-bold leading-tight bg-gradient-to-r from-[#425586] to-[#7B68EE] bg-clip-text text-transparent">
                     Update Milestone
                   </h3>
-                  <button onClick={tl.closeEditModal} className="p-1.5 hover:bg-white rounded-lg transition-colors">
-                    <X className="w-4 h-4 text-gray-500" />
+                  <button onClick={tl.closeEditModal} className="p-1.5 rounded-lg transition-colors hover:opacity-80" style={{ color: 'var(--color-text-secondary)' }}>
+                    <X className="w-4 h-4" />
                   </button>
                 </div>
               </div>
@@ -502,8 +548,10 @@ const Page = () => {
                       <label className="flex items-center gap-2 cursor-pointer group">
                         <input type="checkbox" checked={tl.editData.isHighlight || false}
                           onChange={(e) => tl.setEditData({ ...tl.editData, isHighlight: e.target.checked })}
-                          className="w-4 h-4 rounded border-gray-300 text-[#425586] focus:ring-[#425586]" />
-                        <span className="text-sm font-medium text-gray-600 group-hover:text-[#425586] transition-colors">
+                          className="w-4 h-4 rounded border-[var(--color-bg-mist)] focus:ring-[#425586]/30"
+                          style={{ accentColor: '#425586' }}
+                        />
+                        <span className="text-sm font-medium transition-colors group-hover:opacity-80" style={{ color: 'var(--color-text-secondary)' }}>
                           Mark as highlight
                         </span>
                       </label>
@@ -528,12 +576,14 @@ const Page = () => {
                   <div className="flex gap-3 pt-1">
                     <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
                       type="submit" disabled={tl.loading}
-                      className="flex-1 py-2.5 px-5 bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-xl font-semibold shadow-md hover:shadow-lg transition-all duration-300 flex items-center justify-center gap-2 disabled:opacity-50 text-sm">
+                      className="flex-1 py-2.5 px-5 text-white rounded-xl font-semibold transition-all duration-300 flex items-center justify-center gap-2 disabled:opacity-50 text-sm"
+                      style={{ backgroundColor: '#425586', boxShadow: 'var(--shadow-soft)' }}>
                       {tl.loading ? (<><div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />Updating...</>)
                         : (<><Save className="w-4 h-4" />Update Milestone</>)}
                     </motion.button>
                     <button type="button" onClick={tl.closeEditModal}
-                      className="py-2.5 px-5 border border-gray-300 rounded-xl font-semibold hover:bg-gray-50 transition text-sm">
+                      className="py-2.5 px-5 border rounded-xl font-semibold transition text-sm hover:opacity-90"
+                      style={{ borderColor: 'var(--color-bg-mist)', color: 'var(--color-text-secondary)' }}>
                       Cancel
                     </button>
                   </div>
@@ -570,26 +620,53 @@ const Page = () => {
   );
 };
 
+// ── Timeline node (on the bent path) ─────────────────────────────────────
+function TimelineNode({ item, index, category }: { item: { isHighlight?: boolean }; index: number; category: { icon: React.ComponentType<{ className?: string }>; iconColor: string } }) {
+  const Icon = category.icon;
+  const isHighlight = item.isHighlight;
+  return (
+    <motion.div
+      initial={{ opacity: 0, scale: 0.8 }}
+      whileInView={{ opacity: 1, scale: 1 }}
+      viewport={{ once: true }}
+      className="shrink-0"
+    >
+      {isHighlight ? (
+        <div className="relative">
+          <div className="absolute -inset-1.5 rounded-full opacity-50" style={{ backgroundColor: '#425586' }} />
+          <div className="relative w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-white" style={{ backgroundColor: '#425586', boxShadow: 'var(--shadow-soft)' }}>
+            <Star className="w-3 h-3 sm:w-3.5 sm:h-3.5 fill-current" />
+          </div>
+        </div>
+      ) : (
+        <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center border-2" style={{ backgroundColor: 'var(--color-bg-soft-white)', borderColor: '#425586', boxShadow: 'var(--shadow-soft)', color: '#425586' }}>
+          <Icon className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+        </div>
+      )}
+    </motion.div>
+  );
+}
+
 // ── Stats Row ───────────────────────────────────────────────────────────
 
 function CompactStats({ data, stats }: { data: any[]; stats: { yearSpan: number; highlights: number; categoryCount: number } }) {
   const items = [
-    { label: 'Milestones', value: data.length, icon: Calendar, color: 'text-[#425586]', bg: 'bg-blue-50' },
-    { label: 'Year Span', value: stats.yearSpan || 0, icon: TrendingUp, color: 'text-emerald-600', bg: 'bg-emerald-50' },
-    { label: 'Highlights', value: stats.highlights, icon: Star, color: 'text-yellow-500', bg: 'bg-yellow-50' },
-    { label: 'Categories', value: stats.categoryCount, icon: Sparkles, color: 'text-[#7B68EE]', bg: 'bg-purple-50' },
+    { label: 'Milestones', value: data.length, icon: Calendar, color: '#425586', bg: 'rgba(66, 85, 134, 0.12)' },
+    { label: 'Year Span', value: stats.yearSpan || 0, icon: TrendingUp, color: '#425586', bg: 'rgba(66, 85, 134, 0.12)' },
+    { label: 'Highlights', value: stats.highlights, icon: Star, color: '#425586', bg: 'rgba(66, 85, 134, 0.12)' },
+    { label: 'Categories', value: stats.categoryCount, icon: Sparkles, color: '#425586', bg: 'rgba(66, 85, 134, 0.12)' },
   ];
 
   return (
     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
       {items.map((stat) => (
-        <div key={stat.label} className="flex items-center gap-3 py-2.5 px-3 rounded-xl bg-gray-50/80">
-          <div className={`p-1.5 rounded-lg ${stat.bg} flex-shrink-0`}>
-            <stat.icon className={`w-4 h-4 ${stat.color}`} />
+        <div key={stat.label} className="flex items-center gap-3 py-2.5 px-3 rounded-xl" style={{ backgroundColor: 'var(--color-bg-mist)' }}>
+          <div className="p-1.5 rounded-lg flex-shrink-0" style={{ backgroundColor: stat.bg }}>
+            <stat.icon className="w-4 h-4" style={{ color: stat.color }} />
           </div>
           <div className="min-w-0">
-            <p className="text-lg font-bold text-gray-900 leading-none">{stat.value}</p>
-            <p className="text-[10px] text-gray-400 uppercase tracking-wider leading-none mt-1">{stat.label}</p>
+            <p className="text-lg font-bold leading-none" style={{ color: 'var(--color-text-primary)' }}>{stat.value}</p>
+            <p className="text-[10px] uppercase tracking-wider leading-none mt-1" style={{ color: 'var(--color-text-light)' }}>{stat.label}</p>
           </div>
         </div>
       ))}
@@ -602,23 +679,25 @@ function CompactStats({ data, stats }: { data: any[]; stats: { yearSpan: number;
 function EmptyState({ hasFilters, onClearFilters, onAddFirst }: { hasFilters: boolean; onClearFilters: () => void; onAddFirst: () => void }) {
   return (
     <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="text-center py-20">
-      <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gradient-to-br from-[#425586]/10 to-[#7B68EE]/10 border-2 border-dashed border-[#425586]/30 mb-4">
-        <Plus className="w-6 h-6 text-[#425586]" />
+      <div className="inline-flex items-center justify-center w-16 h-16 rounded-full border-2 border-dashed mb-4" style={{ backgroundColor: 'rgba(66, 85, 134, 0.12)', borderColor: '#425586' }}>
+        <Plus className="w-6 h-6" style={{ color: '#425586' }} />
       </div>
-      <h3 className="text-xl font-bold text-gray-800 mb-1.5">
+      <h3 className="text-xl font-bold mb-1.5" style={{ color: 'var(--color-text-primary)' }}>
         {hasFilters ? 'No Matches Found' : 'Start Your Timeline'}
       </h3>
-      <p className="text-sm text-gray-500 max-w-sm mx-auto mb-5">
+      <p className="text-sm max-w-sm mx-auto mb-5" style={{ color: 'var(--color-text-secondary)' }}>
         {hasFilters ? 'No milestones match your current filters' : 'Add your first milestone to begin documenting your journey'}
       </p>
       {hasFilters ? (
         <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} onClick={onClearFilters}
-          className="px-5 py-2.5 text-sm font-semibold bg-gray-100 text-gray-600 rounded-xl hover:bg-gray-200 transition">
+          className="px-5 py-2.5 text-sm font-semibold rounded-xl transition hover:opacity-90"
+          style={{ backgroundColor: 'var(--color-bg-mist)', color: 'var(--color-text-secondary)' }}>
           Clear Filters
         </motion.button>
       ) : (
         <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} onClick={onAddFirst}
-          className="px-5 py-2.5 text-sm font-semibold bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white rounded-xl shadow-md hover:shadow-lg transition">
+          className="px-5 py-2.5 text-sm font-semibold text-white rounded-xl transition"
+          style={{ backgroundColor: '#425586', boxShadow: 'var(--shadow-soft)' }}>
           Add Your First Milestone
         </motion.button>
       )}

@@ -1010,7 +1010,7 @@ const BookletView: React.FC<BookletProps> = ({ bookletData, obituaryId, publicSl
         return (
             <div className="min-h-screen bg-gray-100">
                 {/* Controls */}
-                <div className="bg-white shadow-lg sticky top-0 z-0 border-b">
+                <div className="bg-white shadow-lg sticky top-0 z-9999 border-b">
                     <div className="max-w-7xl mx-auto px-3 sm:px-4 py-2 sm:py-3">
                         <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-3 lg:gap-0">
                             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-4 w-full lg:w-auto">

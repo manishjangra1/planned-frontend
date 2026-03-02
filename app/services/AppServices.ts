@@ -1839,6 +1839,15 @@ class AppService {
     }
   }
 
+  async updateTemplateGraphic(id: string, payload: any) {
+    try {
+      const response = await instance.patch(`${ApiConfig.templateGraphics}/${id}`, payload);
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
   async deleteTemplateGraphic(id: string) {
     try {
       const response = await instance.delete(`${ApiConfig.templateGraphics}/${id}`);

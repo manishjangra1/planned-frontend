@@ -1,6 +1,6 @@
 import { configureStore, combineReducers } from "@reduxjs/toolkit";
 import { persistReducer, persistStore } from "redux-persist";
-import storage from "redux-persist/lib/storage";
+import storage from "./storage";
 import  lifeReducer  from "./reducers/life.reducer";
 import  lifeStateReducer  from "./reducers/lifeState.reducer";
 

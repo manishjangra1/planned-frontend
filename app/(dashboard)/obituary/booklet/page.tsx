@@ -25,7 +25,7 @@ const EditableBookletTemplate = dynamic(() => import('@/app/components/obituary/
 const BookletFloatingToolbar = dynamic(() => import('@/app/components/obituary/templates/booklet/BookletFloatingToolbar'), { ssr: false });
 const PageManager = dynamic(() => import('@/app/components/obituary/templates/booklet/PageManager'), { ssr: false });
 const GraphicsLibrary = dynamic(() => import('@/app/components/obituary/templates/booklet/GraphicsLibrary'), { ssr: false });
-const OrderOfServiceEditor = dynamic(() => import('@/app/components/obituary/templates/booklet/OrderOfServiceEditor'), { ssr: false });
+import OrderOfServiceEditor from '@/app/components/obituary/templates/booklet/OrderOfServiceEditor';
 import { migrateBookletData, isOldFormat, isTemplateFormat } from '@/app/utils/bookletMigration';
 import { urlService } from '@/app/utils/urlService';
 import { getDefaultBookletServicePage as getInitialServicePage } from '@/app/utils/bookletServicePageDefault';

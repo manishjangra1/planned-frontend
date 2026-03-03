@@ -2,9 +2,8 @@
 
 import React from 'react';
 import {
-  Save, Eye, Undo2, Redo2, Maximize2, Minimize2, HelpCircle,
+  Save, Eye, Undo2, Redo2, Maximize2, Minimize2, HelpCircle, Check, Loader2,
 } from 'lucide-react';
-import { SaveIndicator } from './SaveIndicator';
 import { EDITOR_CONFIGS, type ObituaryEditorType } from './editorConfig';
 
 interface EditorHeaderBarProps {
@@ -13,6 +12,8 @@ interface EditorHeaderBarProps {
   saveStatus: 'saved' | 'saving' | 'unsaved';
   onSave: () => void;
   onPreview: () => void;
+  /** When provided, overrides the preview button label (e.g. "Editor" when already on preview). Default: "Preview" */
+  previewButtonLabel?: string;
   canUndo?: boolean;
   canRedo?: boolean;
   onUndo?: () => void;
@@ -30,6 +31,7 @@ export const EditorHeaderBar: React.FC<EditorHeaderBarProps> = ({
   saveStatus,
   onSave,
   onPreview,
+  previewButtonLabel = 'Preview',
   canUndo,
   canRedo,
   onUndo,
@@ -114,33 +116,33 @@ export const EditorHeaderBar: React.FC<EditorHeaderBarProps> = ({
           {/* Type-specific header actions slot */}
           {headerActions}
 
-          {/* Save button + indicator */}
-          <div className="flex items-center gap-1">
-            <button
-              onClick={onSave}
-              disabled={isSaving}
-              aria-label={isSaving ? 'Saving...' : 'Save (Ctrl+S)'}
-              aria-busy={isSaving}
-              data-tour="save-button"
-              className={`relative flex items-center gap-1 px-3 py-1.5 bg-gradient-to-b ${accentColor.gradient} text-white rounded-md ${accentColor.hoverGradient} active:opacity-90 transition-all text-xs font-medium shadow-sm disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none`}
-            >
+          {/* Save button (state shown on button: Save | Saving... | Saved) */}
+          <button
+            onClick={onSave}
+            disabled={isSaving}
+            aria-label={isSaving ? 'Saving...' : saveStatus === 'saved' ? 'All changes saved' : 'Save (Ctrl+S)'}
+            aria-busy={isSaving}
+            data-tour="save-button"
+            className={`relative flex items-center gap-1 px-3 py-1.5 bg-gradient-to-b ${accentColor.gradient} text-white rounded-md ${accentColor.hoverGradient} active:opacity-90 transition-all text-xs font-medium shadow-sm disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none`}
+          >
+            {isSaving ? (
+              <Loader2 className="w-3 h-3 animate-spin" />
+            ) : saveStatus === 'saved' ? (
+              <Check className="w-3 h-3" />
+            ) : (
               <Save className="w-3 h-3" />
-              {isSaving ? 'Saving...' : 'Save'}
-              {saveStatus === 'unsaved' && !isSaving && (
-                <span className="absolute -top-1 -right-1 w-2 h-2 bg-red-500 rounded-full animate-pulse ring-2 ring-white" title="Unsaved changes" />
-              )}
-            </button>
-            <SaveIndicator status={saveStatus} />
-          </div>
+            )}
+            {isSaving ? 'Saving...' : saveStatus === 'saved' ? 'Saved' : 'Save'}
+          </button>
 
-          {/* Preview button */}
+          {/* Preview / Editor toggle button */}
           <button
             onClick={onPreview}
-            aria-label="Preview (Ctrl+P)"
+            aria-label={`${previewButtonLabel} (Ctrl+P)`}
             className="flex items-center gap-1 px-2 py-1.5 bg-stone-100 text-stone-600 rounded-md hover:bg-stone-200 hover:text-stone-800 transition-all text-xs font-medium border border-stone-200/80"
           >
             <Eye className="w-3 h-3" />
-            <span className="hidden sm:inline">Preview</span>
+            <span className="hidden sm:inline">{previewButtonLabel}</span>
           </button>
 
           {/* Help button */}

@@ -11,6 +11,8 @@ interface ObituaryEditorShellProps {
   saveStatus: 'saved' | 'saving' | 'unsaved';
   onSave: () => void;
   onPreview: () => void;
+  /** Override preview button label (e.g. "Editor" when on preview step). Default: "Preview" */
+  previewButtonLabel?: string;
 
   // Optional undo/redo
   canUndo?: boolean;
@@ -38,6 +40,7 @@ export const ObituaryEditorShell: React.FC<ObituaryEditorShellProps> = ({
   saveStatus,
   onSave,
   onPreview,
+  previewButtonLabel,
   canUndo,
   canRedo,
   onUndo,
@@ -71,6 +74,7 @@ export const ObituaryEditorShell: React.FC<ObituaryEditorShellProps> = ({
             saveStatus={saveStatus}
             onSave={onSave}
             onPreview={onPreview}
+            previewButtonLabel={previewButtonLabel}
             canUndo={canUndo}
             canRedo={canRedo}
             onUndo={onUndo}

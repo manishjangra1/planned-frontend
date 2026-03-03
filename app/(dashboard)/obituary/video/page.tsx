@@ -1793,6 +1793,7 @@ const VideoObituaryPage = () => {
                 saveStatus={saveStatus}
                 onSave={saveVideoObituary}
                 onPreview={() => setCurrentStep(currentStep === 4 ? 0 : 4)}
+                previewButtonLabel={currentStep === 4 ? 'Editor' : 'Preview'}
                 headerActions={
                     <div className="flex items-center gap-2">
                         <button onClick={generateDownloadableVideo}

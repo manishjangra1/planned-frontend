@@ -47,6 +47,7 @@ const Sidebar: React.FC<SidebarProps> = ({
           isCollapsed={state.sidebarCollapsed}
           activeSection={state.activeSection}
           activeSubSection={state.activeSubSection}
+          expandedSections={state.expandedSections}
           onItemClick={handleSectionClick}
           onSubItemClick={handleSubSectionClick}
           onLogoutClick={() => setShowLogoutDialog(true)}

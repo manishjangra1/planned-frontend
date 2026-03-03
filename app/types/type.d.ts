@@ -142,6 +142,7 @@ declare global {
     sidebarCollapsed: boolean;
     activeSection: string;
     activeSubSection: string;
+    expandedSections: string[];
     isHydrated: boolean;
   }
 

@@ -3,8 +3,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
     Play, Pause, SkipBack, SkipForward, Volume2, VolumeX,
-    Maximize2, Frame, Sparkles, Palette, Image as ImageIcon,
-    Layers, Settings, X, Check, Upload
+    Maximize2, Frame, Sparkles, Layers, X, Check
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { toast } from 'sonner';
@@ -22,6 +21,11 @@ interface VideoEdits {
     graphics: GraphicElement[];
     frameShape?: string;
     backgroundScreen?: string;
+    mediaTransform?: {
+        scale: number;
+        positionX: number;
+        positionY: number;
+    };
     filters?: {
         brightness: number;
         contrast: number;
@@ -57,16 +61,13 @@ const VideoEditorInterface: React.FC<VideoEditorProps> = ({ videoUrl, mediaType 
     const [selectedGraphic, setSelectedGraphic] = useState<string | null>(null);
     const [frameShape, setFrameShape] = useState<string>(initialEdits?.frameShape || 'none');
     const [backgroundScreen, setBackgroundScreen] = useState<string>(initialEdits?.backgroundScreen || 'none');
+    const [mediaTransform, setMediaTransform] = useState<{ scale: number; positionX: number; positionY: number }>(
+        initialEdits?.mediaTransform ?? { scale: 1, positionX: 50, positionY: 50 }
+    );
 
     // Drag & Interaction state
     const [dragging, setDragging] = useState<{ id: string; mode: 'move' | 'resize'; startX: number; startY: number; initialX: number; initialY: number; initialWidth: number; initialHeight: number } | null>(null);
     const dragRef = useRef<typeof dragging>(null);
-
-    // UI state
-    const [showGraphicsPanel, setShowGraphicsPanel] = useState(false);
-    const [showFramesPanel, setShowFramesPanel] = useState(false);
-    const [showBackgroundsPanel, setShowBackgroundsPanel] = useState(false);
-    const [showFiltersPanel, setShowFiltersPanel] = useState(false);
 
     // Global template graphics (from Manage Templates → Graphics Library)
     const [templateGraphics, setTemplateGraphics] = useState<{ name: string; path: string }[]>([]);
@@ -131,10 +132,8 @@ const VideoEditorInterface: React.FC<VideoEditorProps> = ({ videoUrl, mediaType 
         { value: '/backgroundImages/Office 1.jpg', label: 'Office View', preview: '/backgroundImages/Office 1.jpg' },
     ];
 
-    // Video controls
-    // Fetch global template graphics when Graphics panel is opened
+    // Fetch global template graphics on mount (sidebar is always visible)
     useEffect(() => {
-        if (!showGraphicsPanel) return;
         const fetchGraphics = async () => {
             setTemplateGraphicsLoading(true);
             try {
@@ -157,7 +156,7 @@ const VideoEditorInterface: React.FC<VideoEditorProps> = ({ videoUrl, mediaType 
             }
         };
         fetchGraphics();
-    }, [showGraphicsPanel]);
+    }, []);
 
     const togglePlayPause = () => {
         if (videoRef.current) {
@@ -244,6 +243,7 @@ const VideoEditorInterface: React.FC<VideoEditorProps> = ({ videoUrl, mediaType 
             graphics,
             frameShape,
             backgroundScreen,
+            mediaTransform,
         };
         onSave?.(edits);
         toast.success(`${mediaType === 'video' ? 'Video' : 'Photo'} edits saved!`);
@@ -256,394 +256,328 @@ const VideoEditorInterface: React.FC<VideoEditorProps> = ({ videoUrl, mediaType 
     };
 
     return (
-        <div className="bg-gray-900 rounded-xl overflow-hidden shadow-2xl">
-            {/* Video Preview Area */}
-            <div className="relative bg-black aspect-video" ref={containerRef}>
-                {/* Background Screen Layer */}
-                {backgroundScreen !== 'none' && backgroundScreen && (
-                    <div
-                        className="absolute inset-0 z-0"
-                        style={{
-                            backgroundImage: `url(${backgroundScreen})`,
-                            backgroundSize: 'cover',
-                            backgroundPosition: 'center',
-                            opacity: 0.3,
-                        }}
-                    />
-                )}
+        <div className="flex flex-col lg:flex-row h-full min-h-0 bg-gray-900">
+            {/* Left sidebar: Graphics, Frames, Backgrounds — three equal columns in same flex */}
+            <aside className="w-full lg:w-[480px] lg:shrink-0 bg-gray-800 border-b lg:border-b-0 lg:border-r border-gray-700 flex flex-row items-stretch">
+                {/* Graphics */}
+                <section className="flex-1 min-w-0 flex flex-col p-4 border-r border-gray-700 shrink-0">
+                    <h3 className="text-white font-semibold mb-3 flex items-center gap-2 shrink-0 text-sm truncate">
+                        <Sparkles className="w-5 h-5 text-indigo-400 shrink-0" />
+                        <span className="truncate">Graphics</span>
+                    </h3>
+                    <div className="grid grid-cols-2 gap-2 min-h-0 overflow-y-auto flex-1 content-start">
+                        {templateGraphicsLoading ? (
+                            <div className="col-span-full flex items-center justify-center py-4">
+                                <div className="w-6 h-6 border-2 border-blue-400 border-t-transparent rounded-full animate-spin" />
+                                <span className="ml-2 text-xs text-gray-400">Loading...</span>
+                            </div>
+                        ) : (
+                            [...templateGraphics.map((g) => ({ name: g.name, path: g.path }))].map((graphic) => (
+                                <button
+                                    key={`${graphic.path}-${graphic.name}`}
+                                    onClick={() => addGraphic(graphic.path)}
+                                    className="aspect-square bg-gray-700 rounded-lg p-1.5 hover:bg-gray-600 transition group"
+                                    title={graphic.name}
+                                >
+                                    <img
+                                        src={graphic.path}
+                                        alt={graphic.name}
+                                        className="w-full h-full object-contain group-hover:scale-110 transition"
+                                        referrerPolicy="no-referrer"
+                                        crossOrigin="anonymous"
+                                    />
+                                </button>
+                            ))
+                        )}
+                    </div>
+                </section>
+                {/* Frames */}
+                <section className="flex-1 min-w-0 flex flex-col p-4 border-r border-gray-700 shrink-0">
+                    <h3 className="text-white font-semibold mb-3 flex items-center gap-2 shrink-0 text-sm truncate">
+                        <Frame className="w-5 h-5 text-indigo-400 shrink-0" />
+                        <span className="truncate">Frames</span>
+                    </h3>
+                    <div className="grid grid-cols-2 gap-2 min-h-0 overflow-y-auto flex-1 content-start">
+                        {frameOptions.map((frame) => (
+                            <button
+                                key={frame.value}
+                                onClick={() => {
+                                    setFrameShape(frame.value);
+                                    toast.success(`Frame applied: ${frame.label}`);
+                                }}
+                                className={`p-3 rounded-lg border-2 transition ${frameShape === frame.value
+                                    ? 'border-blue-500 bg-blue-600/20'
+                                    : 'border-gray-600 bg-gray-700 hover:bg-gray-600'
+                                    }`}
+                            >
+                                <div className="text-2xl text-center mb-1 text-white">{frame.icon}</div>
+                                <div className="text-[10px] text-gray-300 text-center truncate">{frame.label}</div>
+                            </button>
+                        ))}
+                    </div>
+                </section>
+                {/* Backgrounds */}
+                <section className="flex-1 min-w-0 flex flex-col p-4 shrink-0">
+                    <h3 className="text-white font-semibold mb-3 flex items-center gap-2 shrink-0 text-sm truncate">
+                        <Layers className="w-5 h-5 text-indigo-400 shrink-0" />
+                        <span className="truncate">Backgrounds</span>
+                    </h3>
+                    <div className="grid grid-cols-2 gap-2 min-h-0 overflow-y-auto flex-1 content-start">
+                        {backgroundScreens.map((bg) => (
+                            <button
+                                key={bg.value}
+                                onClick={() => {
+                                    setBackgroundScreen(bg.value);
+                                    toast.success(`Background applied: ${bg.label}`);
+                                }}
+                                className={`relative aspect-video rounded-lg border-2 overflow-hidden transition ${backgroundScreen === bg.value
+                                    ? 'border-blue-500 ring-2 ring-blue-500'
+                                    : 'border-gray-600 hover:border-gray-500'
+                                    }`}
+                            >
+                                {bg.value !== 'none' ? (
+                                    <img
+                                        src={bg.preview}
+                                        alt={bg.label}
+                                        className="w-full h-full object-cover"
+                                    />
+                                ) : (
+                                    <div className="w-full h-full bg-gray-700 flex items-center justify-center">
+                                        <X className="w-6 h-6 text-gray-500" />
+                                    </div>
+                                )}
+                                <div className="absolute bottom-0 left-0 right-0 bg-black/70 text-white text-[10px] py-0.5 px-1 text-center truncate">
+                                    {bg.label}
+                                </div>
+                            </button>
+                        ))}
+                    </div>
+                </section>
+            </aside>
 
-                {/* Media Layer */}
-                {mediaType === 'video' ? (
-                    <video
-                        ref={videoRef}
-                        src={videoUrl}
-                        className={`w-full h-full object-contain relative z-10 ${frameShape !== 'none' ? `frame-${frameShape}` : ''
-                            }`}
-                        onTimeUpdate={handleTimeUpdate}
-                        onLoadedMetadata={handleLoadedMetadata}
-                        onClick={togglePlayPause}
-                    />
-                ) : (
-                    <img
-                        src={videoUrl}
-                        className={`w-full h-full object-contain relative z-10 ${frameShape !== 'none' ? `frame-${frameShape}` : ''
-                            }`}
-                        alt="Preview"
-                    />
-                )}
-
-                {/* Graphics Overlay Layer */}
-                <div className="absolute inset-0 z-20 pointer-events-none">
-                    {graphics.map((graphic) => (
-                        <div
-                            key={graphic.id}
-                            className={`absolute pointer-events-auto group/graphic ${selectedGraphic === graphic.id ? 'z-50' : 'z-20 hover:ring-1 hover:ring-white/30'}`}
-                            style={{
-                                left: `${graphic.x}%`,
-                                top: `${graphic.y}%`,
-                                width: `${graphic.width}px`,
-                                height: `${graphic.height}px`,
-                                transform: `translate(-50%, -50%) rotate(${graphic.rotation}deg) scale(${graphic.scale})`,
-                                transformOrigin: 'center',
-                                cursor: dragging?.id === graphic.id ? (dragging.mode === 'move' ? 'grabbing' : 'se-resize') : 'move'
-                            }}
-                            onMouseDown={(e) => {
-                                e.stopPropagation();
-                                setSelectedGraphic(graphic.id);
-                                const dragData = { mode: 'move' as const, id: graphic.id, startX: e.clientX, startY: e.clientY, initialX: graphic.x, initialY: graphic.y, initialWidth: graphic.width, initialHeight: graphic.height };
-                                setDragging(dragData);
-                                dragRef.current = dragData;
-                            }}
-                        >
-                            <img
-                                src={graphic.url}
-                                alt="Graphic"
-                                className={`w-full h-full object-contain pointer-events-none ${selectedGraphic === graphic.id ? 'ring-2 ring-blue-500 rounded-sm' : ''}`}
-                                draggable={false}
+            {/* Right: small 16:9 video + controls + Save */}
+            <div className="flex-1 min-w-0 flex flex-col items-center justify-start lg:justify-center p-4 overflow-y-auto">
+                <div className="w-full max-w-3xl flex flex-col items-center gap-4">
+                    {/* Video Preview — 16:9, small */}
+                    <div className="relative bg-black aspect-video w-full rounded-lg overflow-hidden shadow-xl" ref={containerRef}>
+                        {backgroundScreen !== 'none' && backgroundScreen && (
+                            <div
+                                className="absolute inset-0 z-0"
+                                style={{
+                                    backgroundImage: `url(${backgroundScreen})`,
+                                    backgroundSize: 'cover',
+                                    backgroundPosition: 'center',
+                                    opacity: 0.3,
+                                }}
                             />
-
-                            {/* Resize Handle */}
-                            {selectedGraphic === graphic.id && (
+                        )}
+                        {mediaType === 'video' ? (
+                            <div className="absolute inset-0 z-10 overflow-hidden">
+                                <video
+                                    ref={videoRef}
+                                    src={videoUrl}
+                                    className={`w-full h-full object-cover relative z-10 ${frameShape !== 'none' ? `frame-${frameShape}` : ''}`}
+                                    style={{ transform: `scale(${mediaTransform.scale})`, transformOrigin: `${mediaTransform.positionX}% ${mediaTransform.positionY}%` }}
+                                    onTimeUpdate={handleTimeUpdate}
+                                    onLoadedMetadata={handleLoadedMetadata}
+                                    onClick={togglePlayPause}
+                                />
+                            </div>
+                        ) : (
+                            <div className="absolute inset-0 z-10 overflow-hidden">
+                                <img
+                                    src={videoUrl}
+                                    className={`w-full h-full object-cover relative z-10 ${frameShape !== 'none' ? `frame-${frameShape}` : ''}`}
+                                    style={{ transform: `scale(${mediaTransform.scale})`, transformOrigin: `${mediaTransform.positionX}% ${mediaTransform.positionY}%` }}
+                                    alt="Preview"
+                                />
+                            </div>
+                        )}
+                        <div className="absolute inset-0 z-20 pointer-events-none">
+                            {graphics.map((graphic) => (
                                 <div
-                                    className="absolute -right-3 -bottom-3 w-6 h-6 bg-white border-2 border-blue-500 rounded-full cursor-se-resize flex items-center justify-center shadow-lg z-50 hover:scale-110 transition-transform"
+                                    key={graphic.id}
+                                    className={`absolute pointer-events-auto group/graphic ${selectedGraphic === graphic.id ? 'z-50' : 'z-20 hover:ring-1 hover:ring-white/30'}`}
+                                    style={{
+                                        left: `${graphic.x}%`,
+                                        top: `${graphic.y}%`,
+                                        width: `${graphic.width}px`,
+                                        height: `${graphic.height}px`,
+                                        transform: `translate(-50%, -50%) rotate(${graphic.rotation}deg) scale(${graphic.scale})`,
+                                        transformOrigin: 'center',
+                                        cursor: dragging?.id === graphic.id ? (dragging.mode === 'move' ? 'grabbing' : 'se-resize') : 'move'
+                                    }}
                                     onMouseDown={(e) => {
                                         e.stopPropagation();
-                                        const dragData = { mode: 'resize' as const, id: graphic.id, startX: e.clientX, startY: e.clientY, initialX: graphic.x, initialY: graphic.y, initialWidth: graphic.width, initialHeight: graphic.height };
+                                        setSelectedGraphic(graphic.id);
+                                        const dragData = { mode: 'move' as const, id: graphic.id, startX: e.clientX, startY: e.clientY, initialX: graphic.x, initialY: graphic.y, initialWidth: graphic.width, initialHeight: graphic.height };
                                         setDragging(dragData);
                                         dragRef.current = dragData;
                                     }}
                                 >
-                                    <Maximize2 className="w-3 h-3 text-blue-600" />
+                                    <img
+                                        src={graphic.url}
+                                        alt="Graphic"
+                                        className={`w-full h-full object-contain pointer-events-none ${selectedGraphic === graphic.id ? 'ring-2 ring-blue-500 rounded-sm' : ''}`}
+                                        draggable={false}
+                                    />
+                                    {selectedGraphic === graphic.id && (
+                                        <div
+                                            className="absolute -right-2 -bottom-2 w-5 h-5 bg-white border-2 border-blue-500 rounded-full cursor-se-resize flex items-center justify-center shadow z-50"
+                                            onMouseDown={(e) => {
+                                                e.stopPropagation();
+                                                const dragData = { mode: 'resize' as const, id: graphic.id, startX: e.clientX, startY: e.clientY, initialX: graphic.x, initialY: graphic.y, initialWidth: graphic.width, initialHeight: graphic.height };
+                                                setDragging(dragData);
+                                                dragRef.current = dragData;
+                                            }}
+                                        >
+                                            <Maximize2 className="w-2.5 h-2.5 text-blue-600" />
+                                        </div>
+                                    )}
+                                    {selectedGraphic === graphic.id && (
+                                        <button
+                                            onClick={(e) => { e.stopPropagation(); removeGraphic(graphic.id); }}
+                                            className="absolute -left-2 -top-2 w-5 h-5 bg-white border-2 border-red-500 rounded-full text-red-500 flex items-center justify-center shadow z-50 hover:bg-red-50"
+                                        >
+                                            <X className="w-3 h-3" />
+                                        </button>
+                                    )}
                                 </div>
-                            )}
-
-                            {/* Delete Handle */}
-                            {selectedGraphic === graphic.id && (
-                                <button
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        removeGraphic(graphic.id);
-                                    }}
-                                    className="absolute -left-3 -top-3 w-6 h-6 bg-white border-2 border-red-500 rounded-full text-red-500 flex items-center justify-center shadow-lg z-50 hover:bg-red-50 hover:scale-110 transition-all"
-                                >
-                                    <X className="w-4 h-4" />
-                                </button>
-                            )}
+                            ))}
                         </div>
-                    ))}
-                </div>
+                        <AnimatePresence>
+                            {mediaType === 'video' && !isPlaying && (
+                                <motion.div
+                                    initial={{ opacity: 0 }}
+                                    animate={{ opacity: 1 }}
+                                    exit={{ opacity: 0 }}
+                                    className="absolute inset-0 z-30 flex items-center justify-center pointer-events-none"
+                                >
+                                    <div className="w-16 h-16 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center">
+                                        <Play className="w-8 h-8 text-white ml-0.5" />
+                                    </div>
+                                </motion.div>
+                            )}
+                        </AnimatePresence>
+                    </div>
 
-                {/* Play/Pause Overlay (Video only) */}
-                <AnimatePresence>
-                    {mediaType === 'video' && !isPlaying && (
-                        <motion.div
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            exit={{ opacity: 0 }}
-                            className="absolute inset-0 z-30 flex items-center justify-center pointer-events-none"
-                        >
-                            <div className="w-20 h-20 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center">
-                                <Play className="w-10 h-10 text-white ml-1" />
+                    {/* Resize & crop */}
+                    <div className="w-full bg-gray-800 rounded-lg p-3 space-y-3">
+                        <h4 className="text-xs font-semibold text-gray-300 uppercase tracking-wider">Resize & crop</h4>
+                        <div className="space-y-2">
+                            <label className="flex items-center justify-between text-xs text-gray-400">
+                                <span>Zoom</span>
+                                <span className="font-mono tabular-nums">{Math.round(mediaTransform.scale * 100)}%</span>
+                            </label>
+                            <input
+                                type="range"
+                                min={0.5}
+                                max={2}
+                                step={0.05}
+                                value={mediaTransform.scale}
+                                onChange={(e) => setMediaTransform(prev => ({ ...prev, scale: parseFloat(e.target.value) }))}
+                                className="w-full h-1.5 bg-gray-600 rounded-lg appearance-none cursor-pointer accent-blue-500"
+                            />
+                        </div>
+                        <div className="grid grid-cols-2 gap-3">
+                            <div className="space-y-1">
+                                <label className="text-xs text-gray-400">Position X</label>
+                                <input
+                                    type="range"
+                                    min={0}
+                                    max={100}
+                                    value={mediaTransform.positionX}
+                                    onChange={(e) => setMediaTransform(prev => ({ ...prev, positionX: parseInt(e.target.value, 10) }))}
+                                    className="w-full h-1.5 bg-gray-600 rounded accent-blue-500"
+                                />
                             </div>
-                        </motion.div>
-                    )}
-                </AnimatePresence>
-            </div>
-
-            {/* Timeline Controls (Only for Video) */}
-            {mediaType === 'video' && (
-                <div className="bg-gray-800 p-4">
-                    {/* Seekbar */}
-                    <div className="mb-4">
-                        <input
-                            type="range"
-                            min="0"
-                            max={duration || 0}
-                            value={currentTime}
-                            onChange={handleSeek}
-                            className="w-full h-2 bg-gray-600 rounded-lg appearance-none cursor-pointer accent-blue-500"
-                        />
-                        <div className="flex justify-between text-xs text-gray-400 mt-1">
-                            <span>{formatTime(currentTime)}</span>
-                            <span>{formatTime(duration)}</span>
+                            <div className="space-y-1">
+                                <label className="text-xs text-gray-400">Position Y</label>
+                                <input
+                                    type="range"
+                                    min={0}
+                                    max={100}
+                                    value={mediaTransform.positionY}
+                                    onChange={(e) => setMediaTransform(prev => ({ ...prev, positionY: parseInt(e.target.value, 10) }))}
+                                    className="w-full h-1.5 bg-gray-600 rounded accent-blue-500"
+                                />
+                            </div>
+                        </div>
+                        <div className="flex flex-wrap gap-1.5">
+                            {[
+                                { label: 'Center', positionX: 50, positionY: 50 },
+                                { label: 'Top', positionX: 50, positionY: 0 },
+                                { label: 'Bottom', positionX: 50, positionY: 100 },
+                                { label: 'Left', positionX: 0, positionY: 50 },
+                                { label: 'Right', positionX: 100, positionY: 50 },
+                                { label: 'Top-left', positionX: 0, positionY: 0 },
+                                { label: 'Top-right', positionX: 100, positionY: 0 },
+                                { label: 'Bottom-left', positionX: 0, positionY: 100 },
+                                { label: 'Bottom-right', positionX: 100, positionY: 100 },
+                            ].map((preset) => (
+                                <button
+                                    key={preset.label}
+                                    type="button"
+                                    onClick={() => setMediaTransform(prev => ({ ...prev, positionX: preset.positionX, positionY: preset.positionY }))}
+                                    className="px-2 py-1 text-[10px] rounded bg-gray-700 text-gray-300 hover:bg-gray-600"
+                                >
+                                    {preset.label}
+                                </button>
+                            ))}
                         </div>
                     </div>
 
-                    {/* Playback Controls */}
-                    <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                            <button
-                                onClick={() => skip(-10)}
-                                className="p-2 bg-gray-700 text-white rounded-lg hover:bg-gray-600 transition"
-                            >
-                                <SkipBack className="w-5 h-5" />
-                            </button>
-                            <button
-                                onClick={togglePlayPause}
-                                className="p-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
-                            >
-                                {isPlaying ? <Pause className="w-6 h-6" /> : <Play className="w-6 h-6" />}
-                            </button>
-                            <button
-                                onClick={() => skip(10)}
-                                className="p-2 bg-gray-700 text-white rounded-lg hover:bg-gray-600 transition"
-                            >
-                                <SkipForward className="w-5 h-5" />
-                            </button>
-                        </div>
-
-                        <div className="flex items-center gap-2">
-                            <button
-                                onClick={toggleMute}
-                                className="p-2 bg-gray-700 text-white rounded-lg hover:bg-gray-600 transition"
-                            >
-                                {isMuted ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
-                            </button>
+                    {mediaType === 'video' && (
+                        <div className="w-full bg-gray-800 rounded-lg p-3 space-y-3">
                             <input
                                 type="range"
                                 min="0"
-                                max="1"
-                                step="0.1"
-                                value={volume}
-                                onChange={handleVolumeChange}
-                                className="w-20 h-1 bg-gray-600 rounded-lg appearance-none cursor-pointer accent-blue-500"
+                                max={duration || 0}
+                                value={currentTime}
+                                onChange={handleSeek}
+                                className="w-full h-1.5 bg-gray-600 rounded-lg appearance-none cursor-pointer accent-blue-500"
                             />
+                            <div className="flex justify-between text-xs text-gray-400">
+                                <span>{formatTime(currentTime)}</span>
+                                <span>{formatTime(duration)}</span>
+                            </div>
+                            <div className="flex items-center justify-between">
+                                <div className="flex items-center gap-1">
+                                    <button onClick={() => skip(-10)} className="p-2 bg-gray-700 text-white rounded-lg hover:bg-gray-600"><SkipBack className="w-4 h-4" /></button>
+                                    <button onClick={togglePlayPause} className="p-2.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+                                        {isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5 ml-0.5" />}
+                                    </button>
+                                    <button onClick={() => skip(10)} className="p-2 bg-gray-700 text-white rounded-lg hover:bg-gray-600"><SkipForward className="w-4 h-4" /></button>
+                                </div>
+                                <div className="flex items-center gap-1">
+                                    <button onClick={toggleMute} className="p-2 bg-gray-700 text-white rounded-lg hover:bg-gray-600">
+                                        {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+                                    </button>
+                                    <input type="range" min="0" max="1" step="0.1" value={volume} onChange={handleVolumeChange} className="w-16 h-1 bg-gray-600 rounded accent-blue-500" />
+                                </div>
+                            </div>
                         </div>
-                    </div>
-                </div>
-            )}
-
-            {/* Editor Toolbar */}
-            <div className="bg-gray-800 border-t border-gray-700 p-4">
-                <div className="flex items-center gap-2 flex-wrap">
-                    <button
-                        onClick={() => {
-                            setShowGraphicsPanel(!showGraphicsPanel);
-                            setShowFramesPanel(false);
-                            setShowBackgroundsPanel(false);
-                            setShowFiltersPanel(false);
-                        }}
-                        className={`flex items-center gap-2 px-4 py-2 rounded-lg transition ${showGraphicsPanel
-                            ? 'bg-blue-600 text-white'
-                            : 'bg-gray-700 text-gray-300 hover:bg-gray-600'
-                            }`}
-                    >
-                        <Sparkles className="w-4 h-4" />
-                        <span className="text-sm font-medium">Graphics</span>
-                    </button>
-
-                    <button
-                        onClick={() => {
-                            setShowFramesPanel(!showFramesPanel);
-                            setShowGraphicsPanel(false);
-                            setShowBackgroundsPanel(false);
-                            setShowFiltersPanel(false);
-                        }}
-                        className={`flex items-center gap-2 px-4 py-2 rounded-lg transition ${showFramesPanel
-                            ? 'bg-blue-600 text-white'
-                            : 'bg-gray-700 text-gray-300 hover:bg-gray-600'
-                            }`}
-                    >
-                        <Frame className="w-4 h-4" />
-                        <span className="text-sm font-medium">Frames</span>
-                    </button>
-
-                    <button
-                        onClick={() => {
-                            setShowBackgroundsPanel(!showBackgroundsPanel);
-                            setShowGraphicsPanel(false);
-                            setShowFramesPanel(false);
-                            setShowFiltersPanel(false);
-                        }}
-                        className={`flex items-center gap-2 px-4 py-2 rounded-lg transition ${showBackgroundsPanel
-                            ? 'bg-blue-600 text-white'
-                            : 'bg-gray-700 text-gray-300 hover:bg-gray-600'
-                            }`}
-                    >
-                        <Layers className="w-4 h-4" />
-                        <span className="text-sm font-medium">Backgrounds</span>
-                    </button>
+                    )}
 
                     <button
                         onClick={handleSave}
-                        className="ml-auto flex items-center gap-2 px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition"
+                        className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-2.5 bg-green-600 text-white rounded-lg hover:bg-green-700 transition font-medium text-sm"
                     >
                         <Check className="w-4 h-4" />
-                        <span className="text-sm font-medium">Save Edits</span>
+                        Save Edits
                     </button>
                 </div>
             </div>
 
-            {/* Editor Panels */}
-            <AnimatePresence>
-                {/* Graphics Panel */}
-                {showGraphicsPanel && (
-                    <motion.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: 'auto', opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        className="bg-gray-800 border-t border-gray-700 overflow-hidden"
-                    >
-                        <div className="p-4">
-                            <h3 className="text-white font-semibold mb-3 flex items-center gap-2">
-                                <Sparkles className="w-5 h-5" />
-                                Add Graphics & Stickers
-                            </h3>
-                            <div className="grid grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-3 max-h-64 overflow-y-auto">
-                                {templateGraphicsLoading ? (
-                                    <div className="col-span-full flex items-center justify-center py-6">
-                                        <div className="w-8 h-8 border-2 border-blue-400 border-t-transparent rounded-full animate-spin" />
-                                        <span className="ml-2 text-sm text-gray-400">Loading graphics...</span>
-                                    </div>
-                                ) : (
-                                    [...templateGraphics.map((g) => ({ name: g.name, path: g.path }))].map((graphic) => (
-                                        <button
-                                            key={`${graphic.path}-${graphic.name}`}
-                                            onClick={() => addGraphic(graphic.path)}
-                                            className="aspect-square bg-gray-700 rounded-lg p-2 hover:bg-gray-600 transition group"
-                                            title={graphic.name}
-                                        >
-                                            <img
-                                                src={graphic.path}
-                                                alt={graphic.name}
-                                                className="w-full h-full object-contain group-hover:scale-110 transition"
-                                                referrerPolicy="no-referrer"
-                                                crossOrigin="anonymous"
-                                            />
-                                        </button>
-                                    ))
-                                )}
-                            </div>
-                        </div>
-                    </motion.div>
-                )}
-
-                {/* Frames Panel */}
-                {showFramesPanel && (
-                    <motion.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: 'auto', opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        className="bg-gray-800 border-t border-gray-700 overflow-hidden"
-                    >
-                        <div className="p-4">
-                            <h3 className="text-white font-semibold mb-3 flex items-center gap-2">
-                                <Frame className="w-5 h-5" />
-                                Video Frames
-                            </h3>
-                            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
-                                {frameOptions.map((frame) => (
-                                    <button
-                                        key={frame.value}
-                                        onClick={() => {
-                                            setFrameShape(frame.value);
-                                            toast.success(`Frame applied: ${frame.label}`);
-                                        }}
-                                        className={`p-4 rounded-lg border-2 transition ${frameShape === frame.value
-                                            ? 'border-blue-500 bg-blue-600/20'
-                                            : 'border-gray-600 bg-gray-700 hover:bg-gray-600'
-                                            }`}
-                                    >
-                                        <div className="text-3xl text-center mb-2">{frame.icon}</div>
-                                        <div className="text-xs text-white text-center">{frame.label}</div>
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
-                    </motion.div>
-                )}
-
-                {/* Backgrounds Panel */}
-                {showBackgroundsPanel && (
-                    <motion.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: 'auto', opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        className="bg-gray-800 border-t border-gray-700 overflow-hidden"
-                    >
-                        <div className="p-4">
-                            <h3 className="text-white font-semibold mb-3 flex items-center gap-2">
-                                <Layers className="w-5 h-5" />
-                                Background Screens
-                            </h3>
-                            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
-                                {backgroundScreens.map((bg) => (
-                                    <button
-                                        key={bg.value}
-                                        onClick={() => {
-                                            setBackgroundScreen(bg.value);
-                                            toast.success(`Background applied: ${bg.label}`);
-                                        }}
-                                        className={`relative aspect-video rounded-lg border-2 overflow-hidden transition ${backgroundScreen === bg.value
-                                            ? 'border-blue-500 ring-2 ring-blue-500'
-                                            : 'border-gray-600 hover:border-gray-500'
-                                            }`}
-                                    >
-                                        {bg.value !== 'none' ? (
-                                            <img
-                                                src={bg.preview}
-                                                alt={bg.label}
-                                                className="w-full h-full object-cover"
-                                            />
-                                        ) : (
-                                            <div className="w-full h-full bg-gray-700 flex items-center justify-center">
-                                                <X className="w-8 h-8 text-gray-500" />
-                                            </div>
-                                        )}
-                                        <div className="absolute bottom-0 left-0 right-0 bg-black/70 text-white text-xs py-1 px-2 text-center">
-                                            {bg.label}
-                                        </div>
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
-                    </motion.div>
-                )}
-            </AnimatePresence>
-
-            {/* Frame Styles */}
             <style jsx>{`
-        .frame-rounded {
-          border-radius: 1rem;
-        }
-        .frame-circle {
-          border-radius: 50%;
-          object-fit: cover;
-        }
-        .frame-vignette {
-          box-shadow: inset 0 0 100px rgba(0, 0, 0, 0.5);
-        }
-        .frame-cross {
-          clip-path: polygon(
-            40% 0%, 60% 0%, 60% 40%, 100% 40%, 100% 60%, 60% 60%,
-            60% 100%, 40% 100%, 40% 60%, 0% 60%, 0% 40%, 40% 40%
-          );
-        }
-        .frame-halo {
-          border-radius: 50%;
-          box-shadow: 0 0 30px 10px rgba(255, 255, 255, 0.5);
-        }
-      `}</style>
+                .frame-rounded { border-radius: 1rem; }
+                .frame-circle { border-radius: 50%; object-fit: cover; }
+                .frame-vignette { box-shadow: inset 0 0 100px rgba(0, 0, 0, 0.5); }
+                .frame-cross {
+                    clip-path: polygon(40% 0%, 60% 0%, 60% 40%, 100% 40%, 100% 60%, 60% 60%, 60% 100%, 40% 100%, 40% 60%, 0% 60%, 0% 40%, 40% 40%);
+                }
+                .frame-halo { border-radius: 50%; box-shadow: 0 0 30px 10px rgba(255, 255, 255, 0.5); }
+            `}</style>
         </div>
     );
 };

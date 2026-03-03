@@ -13,6 +13,7 @@ interface SidebarItemProps {
   item: SidebarItem;
   isCollapsed: boolean;
   isActive: boolean;
+  isExpanded: boolean;
   activeSubSection: string;
   onItemClick: (item: SidebarItem) => void;
   onSubItemClick: (subItem: SidebarItem) => void;
@@ -22,6 +23,7 @@ const SidebarItem: React.FC<SidebarItemProps> = ({
   item,
   isCollapsed,
   isActive,
+  isExpanded,
   activeSubSection,
   onItemClick,
   onSubItemClick,
@@ -68,7 +70,7 @@ const SidebarItem: React.FC<SidebarItemProps> = ({
         <span className="font-medium">{item.label}</span>
       )}
       {!isCollapsed && item.subItems && (
-        <ChevronRight className={`w-5 h-5 ml-auto transition-transform duration-300 ${isActive ? 'rotate-90' : ''}`} aria-hidden="true" />
+        <ChevronRight className={`w-5 h-5 ml-auto transition-transform duration-250 ease-in-out ${isExpanded ? 'rotate-90' : ''}`} aria-hidden="true" />
       )}
       {!isCollapsed && isItemLocked && (
         <Lock className="w-4 h-4 ml-auto text-white" />
@@ -105,10 +107,18 @@ const SidebarItem: React.FC<SidebarItemProps> = ({
         )}
       </Tooltip>
 
-      {/* Sub-items accordion */}
-      {!isCollapsed && item.subItems && isActive && (
-        <div className="ml-4 mt-1 space-y-1">
-          {item.subItems.map((subItem: any) => {
+      {/* Sub-items accordion with open/collapse animation */}
+      {!isCollapsed && item.subItems && (
+        <div
+          className="grid transition-[grid-template-rows] duration-250 ease-in-out"
+          style={{ gridTemplateRows: isExpanded ? "1fr" : "0fr" }}
+          aria-hidden={!isExpanded}
+        >
+          <div className="min-h-0 overflow-hidden">
+            <div
+              className={`ml-4 mt-1 space-y-1 transition-opacity duration-200 ease-out ${isExpanded ? "opacity-100" : "opacity-0"}`}
+            >
+              {item.subItems.map((subItem: any) => {
             const isSubItemLocked =
               subItem?.isLocked || (subItem?.requiredFeature && !canUse(subItem.requiredFeature));
             const shouldRenderSubAsLink = !isSubItemLocked && subItem.url;
@@ -163,6 +173,8 @@ const SidebarItem: React.FC<SidebarItemProps> = ({
               </Tooltip>
             );
           })}
+            </div>
+          </div>
         </div>
       )}
 

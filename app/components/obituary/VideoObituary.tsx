@@ -521,22 +521,28 @@ export default function VideoObituary({ data, loading, userPlan, isPublic = fals
                             const shapeClass = f && f.frameShape !== 'none' ? `frame-${f.frameShape} overflow-hidden` : '';
                             const hasMedia = !!activeSegment.mediaUrl;
                             const hasText = !!(activeSegment.title || activeSegment.content);
+                            const mt = activeSegment.edits?.mediaTransform ?? { scale: 1, positionX: 50, positionY: 50 };
 
                             return (
                               <div className={`relative flex items-center justify-center transition-all duration-500 ${shapeClass ? 'max-w-full max-h-full self-center overflow-hidden' : 'w-full h-full'} ${shapeClass}`}>
                                 {hasMedia ? (
                                   activeSegment.type === 'video' ? (
-                                    <video
-                                      ref={segmentVideoRef}
-                                      src={activeSegment.mediaUrl}
-                                      className={`${f && f.frameShape !== 'none' ? 'w-full h-full object-cover' : 'max-w-full max-h-[85%] object-contain'} rounded-xl shadow-2xl relative z-10`}
-                                      style={f && f.frameShape !== 'none' ? { borderRadius: 'inherit' } : undefined}
-                                      muted
-                                      playsInline
-                                    />
+                                    <div className="w-full h-full overflow-hidden relative z-10">
+                                      <video
+                                        ref={segmentVideoRef}
+                                        src={activeSegment.mediaUrl}
+                                        className={`w-full h-full object-cover rounded-xl shadow-2xl relative z-10 ${f && f.frameShape !== 'none' ? 'rounded-[inherit]' : ''}`}
+                                        style={{ transform: `scale(${mt.scale})`, transformOrigin: `${mt.positionX}% ${mt.positionY}%`, ...(f && f.frameShape !== 'none' ? { borderRadius: 'inherit' } : {}) }}
+                                        muted
+                                        playsInline
+                                      />
+                                    </div>
                                   ) : (
-                                    <img src={activeSegment.mediaUrl} alt={activeSegment.title || ''}
-                                      className={`${f && f.frameShape !== 'none' ? 'w-full h-full object-cover' : 'max-w-full max-h-full object-contain'} relative z-10 transition-all duration-500 drop-shadow-2xl rounded-xl`} />
+                                    <div className="w-full h-full overflow-hidden relative z-10">
+                                      <img src={activeSegment.mediaUrl} alt={activeSegment.title || ''}
+                                        className="w-full h-full object-cover relative z-10 transition-all duration-500 drop-shadow-2xl rounded-xl"
+                                        style={{ transform: `scale(${mt.scale})`, transformOrigin: `${mt.positionX}% ${mt.positionY}%` }} />
+                                    </div>
                                   )
                                 ) : (
                                   <div className="text-center text-white max-w-2xl px-4 relative z-10">

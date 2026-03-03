@@ -23,8 +23,9 @@ export const useSidebar = (setShowLogoutDialog: (show: boolean) => void) => {
   const [state, setState] = useState<SidebarState>({
     isLoggingOut: false,
     sidebarCollapsed: false,
-    activeSection: "profile",
-    activeSubSection: "contacts",
+    activeSection: "dashboard",
+    activeSubSection: "",
+    expandedSections: [],
     isHydrated: false,
   });
 
@@ -40,7 +41,7 @@ export const useSidebar = (setShowLogoutDialog: (show: boolean) => void) => {
     // Map pathnames to sidebar sections
     const pathToSection: Record<string, { section: string; subSection?: string }> = {
       '/dashboard': { section: 'dashboard' },
-      '/profile-settings': { section: 'profile' },
+      '/profile-settings': { section: 'settings', subSection: 'profile' },
       '/gallery': { section: 'gallery' },
       '/slideshow': { section: 'slideshow' },
       '/timeline': { section: 'timeline' },
@@ -75,6 +76,7 @@ export const useSidebar = (setShowLogoutDialog: (show: boolean) => void) => {
         ...prev,
         activeSection: mapping.section,
         activeSubSection: mapping.subSection || '',
+        expandedSections: mapping.subSection ? [mapping.section] : [],
       }));
     }
   }, [pathname, state.isHydrated]);
@@ -262,13 +264,23 @@ export const useSidebar = (setShowLogoutDialog: (show: boolean) => void) => {
     return () => window.removeEventListener("resize", handleResize);
   }, [state.sidebarCollapsed, updateState]);
 
-  // Handle section click — state update only; navigation handled by Link components
+  // Handle section click — toggle expand for items with subItems; only one dropdown open at a time (accordion)
   const handleSectionClick = useCallback((item: any) => {
-    updateState({ activeSection: item.id });
-    if (item.id === "settings") {
-      updateState({ activeSubSection: "" });
-    }
-  }, [updateState]);
+    setState(prev => {
+      const hasSubItems = item?.subItems?.length;
+      const isExpanded = prev.expandedSections.includes(item.id);
+      return {
+        ...prev,
+        activeSection: item.id,
+        activeSubSection: item.id === "settings" && !hasSubItems ? "" : prev.activeSubSection,
+        expandedSections: hasSubItems
+          ? isExpanded
+            ? prev.expandedSections.filter((id: string) => id !== item.id)
+            : [item.id]
+          : prev.expandedSections,
+      };
+    });
+  }, []);
 
   return {
     state,

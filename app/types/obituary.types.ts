@@ -135,6 +135,11 @@ export interface VideoSegment {
       startTime: number;
       endTime: number;
     }>;
+    mediaTransform?: {
+      scale: number;
+      positionX: number;
+      positionY: number;
+    };
   };
 }
 

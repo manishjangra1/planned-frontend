@@ -12,6 +12,7 @@ interface SidebarNavigationProps {
   isCollapsed: boolean;
   activeSection: string;
   activeSubSection: string;
+  expandedSections: string[];
   onItemClick: (item: SidebarItem) => void;
   onSubItemClick: (subItem: SidebarItem) => void;
   onLogoutClick: () => void;
@@ -22,6 +23,7 @@ const SidebarNavigation: React.FC<SidebarNavigationProps> = ({
   isCollapsed,
   activeSection,
   activeSubSection,
+  expandedSections,
   onItemClick,
   onSubItemClick,
   onLogoutClick,
@@ -67,6 +69,7 @@ const SidebarNavigation: React.FC<SidebarNavigationProps> = ({
               item={item}
               isCollapsed={isCollapsed}
               isActive={activeSection === item.id}
+              isExpanded={expandedSections.includes(item.id)}
               activeSubSection={activeSubSection}
               onItemClick={onItemClick}
               onSubItemClick={onSubItemClick}

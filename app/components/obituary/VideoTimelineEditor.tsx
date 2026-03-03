@@ -69,6 +69,11 @@ export interface VideoSegment {
         graphics?: TimelineGraphic[];
         frames?: TimelineFrame[];
         backgrounds?: TimelineBackground[];
+        mediaTransform?: {
+            scale: number;
+            positionX: number;
+            positionY: number;
+        };
     };
 }
 
@@ -703,32 +708,41 @@ const VideoTimelineEditor: React.FC<VideoTimelineEditorProps> = ({
                                     )}
 
                                     {/* 2. Media Layer (Clipped by Frame Shape) */}
-                                    <div className={`absolute inset-0 z-10 flex items-center justify-center transition-all duration-700 ${isFullscreen ? 'p-4' : 'p-8 lg:p-16'}`}>
+                                    <div className="absolute inset-0 z-10 flex items-center justify-center transition-all duration-700">
 
                                         <div className={`relative flex items-center justify-center transition-all duration-500 ${shapeClass ? 'max-w-full max-h-full self-center overflow-hidden' : 'w-full h-full'} ${shapeClass}`}>
                                             {activeSegment.mediaUrl ? (
-                                                activeSegment.type === 'video' ? (
-                                                    <video
-                                                        ref={videoRef}
-                                                        src={activeSegment.mediaUrl}
-                                                        className={`${f && f.frameShape !== 'none' ? 'w-full h-full object-cover' : 'max-h-full max-w-full object-contain'} relative z-10 transition-all duration-500`}
-                                                        style={f && f.frameShape !== 'none' ? { borderRadius: 'inherit' } : undefined}
-                                                        onClick={(e) => { e.stopPropagation(); setIsPlaying(!isPlaying); }}
-                                                        playsInline
-                                                        muted={false}
-                                                    />
-                                                ) : (
-                                                    <img
-                                                        src={activeSegment.mediaUrl}
-                                                        className={`${f && f.frameShape !== 'none' ? 'w-full h-full object-cover' : 'max-h-full max-w-full object-contain'} relative z-10 transition-all duration-500`}
-                                                        alt="Segment Media"
-                                                    />
-                                                )
+                                                (() => {
+                                                    const mt = activeSegment.edits?.mediaTransform ?? { scale: 1, positionX: 50, positionY: 50 };
+                                                    return activeSegment.type === 'video' ? (
+                                                        <div className="w-full h-full overflow-hidden relative z-10">
+                                                            <video
+                                                                ref={videoRef}
+                                                                src={activeSegment.mediaUrl}
+                                                                className={`w-full h-full object-cover relative z-10 transition-all duration-500 ${f && f.frameShape !== 'none' ? 'rounded-[inherit]' : ''}`}
+                                                                style={{ transform: `scale(${mt.scale})`, transformOrigin: `${mt.positionX}% ${mt.positionY}%`, ...(f && f.frameShape !== 'none' ? { borderRadius: 'inherit' } : {}) }}
+                                                                onClick={(e) => { e.stopPropagation(); setIsPlaying(!isPlaying); }}
+                                                                playsInline
+                                                                muted={false}
+                                                            />
+                                                        </div>
+                                                    ) : (
+                                                        <div className="w-full h-full overflow-hidden relative z-10">
+                                                            <img
+                                                                src={activeSegment.mediaUrl}
+                                                                className={`w-full h-full object-cover relative z-10 transition-all duration-500 ${f && f.frameShape !== 'none' ? 'rounded-[inherit]' : ''}`}
+                                                                style={{ transform: `scale(${mt.scale})`, transformOrigin: `${mt.positionX}% ${mt.positionY}%` }}
+                                                                alt="Segment Media"
+                                                            />
+                                                        </div>
+                                                    );
+                                                })()
                                             ) : (
                                                 /* Fallback for segments without media */
                                                 activeSegment.type === 'intro' || activeSegment.type === 'message' || activeSegment.type === 'outro' ? (
-                                                    /* Text-based segments: show title & content like the viewer does */
+                                                    /* Text-based segments: show content (stars and heading commented out for now) */
                                                     <div className="z-10 flex flex-col items-center justify-center text-center px-8 max-w-xl">
+                                                        {/* Stars/icon — hidden for now
                                                         <div className="mb-4 p-3 rounded-full bg-white/10 backdrop-blur-sm">
                                                             {activeSegment.type === 'intro' ? (
                                                                 <Sparkles className="w-10 h-10 text-amber-400" />
@@ -738,6 +752,8 @@ const VideoTimelineEditor: React.FC<VideoTimelineEditorProps> = ({
                                                                 <Sparkles className="w-10 h-10 text-blue-400" />
                                                             )}
                                                         </div>
+                                                        */}
+                                                        {/* Heading — hidden for now
                                                         {activeSegment.title ? (
                                                             <h3 className="text-xl md:text-2xl font-bold text-white mb-2 drop-shadow-lg">
                                                                 {activeSegment.title}
@@ -747,6 +763,7 @@ const VideoTimelineEditor: React.FC<VideoTimelineEditorProps> = ({
                                                                 No title set
                                                             </h3>
                                                         )}
+                                                        */}
                                                         {activeSegment.content ? (
                                                             <p className="text-sm md:text-base text-white/80 leading-relaxed line-clamp-4">
                                                                 {activeSegment.content}

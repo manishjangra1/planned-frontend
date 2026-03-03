@@ -3,6 +3,7 @@
 import React, { useEffect, useState, useRef } from 'react';
 import Image from 'next/image';
 import { CustomTemplateData, TemplateElement } from '@/app/components/admin/TemplateBuilder/types';
+import { GRAPHIC_ASSETS } from '@/app/components/obituary/assets/GraphicAssets';
 
 interface TrifoldContent {
   page1: {
@@ -203,6 +204,39 @@ const mapElementToContent = (element: TemplateElement, content: TrifoldContent, 
 };
 
 /**
+ * Resolves a graphic key or name to a full asset URL.
+ * When user adds a graphic, content may be stored as a key (e.g. "flower-bg") or name (e.g. "Flower")
+ * instead of full URL; preview must resolve these so graphics display.
+ */
+const resolveGraphicUrl = (content: string | undefined): string | null => {
+  if (!content || typeof content !== 'string' || !content.trim()) return null;
+  const trimmed = content.trim();
+  // Already a URL
+  if (trimmed.startsWith('/') || trimmed.startsWith('http') || trimmed.startsWith('data:')) {
+    return trimmed;
+  }
+  // Match by path (e.g. "flower-bg" -> "/img/flower-bg.png")
+  const byPath = GRAPHIC_ASSETS.find(
+    (a) => a.path === trimmed || a.path.endsWith(trimmed) || a.path.includes(trimmed)
+  );
+  if (byPath) return byPath.path;
+  // Match by name (case-insensitive)
+  const key = trimmed.toLowerCase();
+  const byName = GRAPHIC_ASSETS.find(
+    (a) => a.name.toLowerCase() === key || a.name.toLowerCase().replace(/\s+/g, '-') === key
+  );
+  if (byName) return byName.path;
+  // Try filename without extension (e.g. "flower-bg" matches path "/img/flower-bg.png")
+  const withoutExt = trimmed.replace(/\.(png|svg|jpg|jpeg|gif|webp)$/i, '');
+  const byBasename = GRAPHIC_ASSETS.find((a) => {
+    const base = a.path.replace(/^.*\//, '').replace(/\.(png|svg|jpg|jpeg|gif|webp)$/i, '');
+    return base === withoutExt || base === trimmed;
+  });
+  if (byBasename) return byBasename.path;
+  return null;
+};
+
+/**
  * Maps element to image path
  */
 const mapElementToImagePath = (element: TemplateElement, panelKey: string): string | null => {
@@ -245,7 +279,7 @@ const mapElementToImagePath = (element: TemplateElement, panelKey: string): stri
  * Maps element to image URL from content
  */
 const mapElementToImageUrl = (element: TemplateElement, content: TrifoldContent, panelKey: string): string | null => {
-  // If element.content is a URL, it's a static graphic
+  // If element.content is a URL, it's a static graphic or user image URL
   if (element.content && (element.content.startsWith('/') || element.content.startsWith('http') || element.content.startsWith('data:'))) {
     return element.content;
   }
@@ -257,6 +291,12 @@ const mapElementToImageUrl = (element: TemplateElement, content: TrifoldContent,
     if (value && typeof value === 'string' && value.trim()) {
       return value;
     }
+  }
+
+  // User-added graphics may store content as a key (e.g. "flower-bg") or name (e.g. "Flower") from the library
+  if (element.content && (element.type === 'graphic' || element.type === 'image')) {
+    const resolved = resolveGraphicUrl(element.content);
+    if (resolved) return resolved;
   }
 
   return null;

@@ -92,41 +92,30 @@ export default function EnhancedTrifold({ data, loading }: any) {
                                     const apiPanel = merged.panels[panelKey];
                                     const userPanel = userSnapshot.panels[panelKey];
 
-                                    if (userPanel && userPanel.elements && apiPanel.elements) {
-                                        // Only keep elements that exist in user snapshot (respects deletions)
+                                    if (!apiPanel) return;
+                                    apiPanel.elements = apiPanel.elements || [];
+
+                                    if (userPanel && userPanel.elements) {
+                                        // Only keep API elements that exist in user snapshot (respects deletions)
                                         // AND filter out elements marked as deleted
-                                        apiPanel.elements = apiPanel.elements
+                                        const mergedFromApi = apiPanel.elements
                                             .filter((apiEl: any) => {
-                                                // Check if this element exists in user's snapshot
                                                 const userEl = userPanel.elements.find((e: any) => e.id === apiEl.id);
-
-                                                // If element doesn't exist in user snapshot, it was deleted (old style)
-                                                if (!userEl) {
-                                                    return false;
-                                                }
-
-                                                // If element is marked as deleted (new style)
-                                                if (userEl._deleted) {
-                                                    return false;
-                                                }
-
+                                                if (!userEl) return false;
+                                                if (userEl._deleted) return false;
                                                 return true;
                                             })
                                             .map((apiEl: any) => {
                                                 const userEl = userPanel.elements.find((e: any) => e.id === apiEl.id);
-
-                                                // Preserve user customizations
                                                 if (userEl && userEl.position) {
                                                     const hasMoved = userEl._userMoved;
                                                     const hasResized = userEl._userResized;
-
                                                     return {
                                                         ...apiEl,
                                                         _userMoved: hasMoved,
                                                         _userResized: hasResized,
                                                         position: {
                                                             ...apiEl.position,
-                                                            // Override with user values if applicable
                                                             x: hasMoved ? userEl.position.x : apiEl.position.x,
                                                             y: hasMoved ? userEl.position.y : apiEl.position.y,
                                                             width: hasResized ? userEl.position.width : apiEl.position.width,
@@ -136,6 +125,14 @@ export default function EnhancedTrifold({ data, loading }: any) {
                                                 }
                                                 return apiEl;
                                             });
+
+                                        // Include user-added elements (e.g. graphics) that are not in the API template
+                                        const apiIds = new Set(mergedFromApi.map((e: any) => e.id));
+                                        const userAdded = userPanel.elements.filter(
+                                            (e: any) => !e._deleted && !apiIds.has(e.id)
+                                        );
+
+                                        apiPanel.elements = [...mergedFromApi, ...userAdded];
                                     }
                                 });
                                 setCustomTemplateData(merged);

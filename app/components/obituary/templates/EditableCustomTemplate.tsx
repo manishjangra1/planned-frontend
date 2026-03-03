@@ -10,6 +10,7 @@ import { restrictToParentElement } from '@dnd-kit/modifiers';
 import { Trash2 } from 'lucide-react';
 import { CSS } from '@dnd-kit/utilities';
 import { TrifoldGlobalStyles } from './TrifoldTemplateRenderer';
+import { GRAPHIC_ASSETS } from '@/app/components/obituary/assets/GraphicAssets';
 
 interface TrifoldContent {
   page1: {
@@ -258,6 +259,26 @@ const getElementContent = (element: TemplateElement, content: TrifoldContent, pa
 };
 
 /**
+ * Resolves a graphic key or name to full asset URL (same logic as CustomTemplateRenderer)
+ */
+const resolveGraphicUrl = (content: string | undefined): string | null => {
+  if (!content || typeof content !== 'string' || !content.trim()) return null;
+  const trimmed = content.trim();
+  if (trimmed.startsWith('/') || trimmed.startsWith('http') || trimmed.startsWith('data:')) return trimmed;
+  const byPath = GRAPHIC_ASSETS.find((a) => a.path === trimmed || a.path.endsWith(trimmed) || a.path.includes(trimmed));
+  if (byPath) return byPath.path;
+  const key = trimmed.toLowerCase();
+  const byName = GRAPHIC_ASSETS.find((a) => a.name.toLowerCase() === key || a.name.toLowerCase().replace(/\s+/g, '-') === key);
+  if (byName) return byName.path;
+  const withoutExt = trimmed.replace(/\.(png|svg|jpg|jpeg|gif|webp)$/i, '');
+  const byBasename = GRAPHIC_ASSETS.find((a) => {
+    const base = a.path.replace(/^.*\//, '').replace(/\.(png|svg|jpg|jpeg|gif|webp)$/i, '');
+    return base === withoutExt || base === trimmed;
+  });
+  return byBasename ? byBasename.path : null;
+};
+
+/**
  * Gets image URL for element
  */
 const getElementImageUrl = (element: TemplateElement, content: TrifoldContent, panelKey: string): string | null => {
@@ -277,6 +298,12 @@ const getElementImageUrl = (element: TemplateElement, content: TrifoldContent, p
   // 2. If no saved data, check if element has fixed content (like a graphic)
   if (element.content && (element.content.startsWith('/') || element.content.startsWith('http') || element.content.startsWith('data:'))) {
     return element.content;
+  }
+
+  // 3. User-added graphics may store content as key (e.g. "flower-bg") or name (e.g. "Flower")
+  if (element.content && (element.type === 'graphic' || element.type === 'image')) {
+    const resolved = resolveGraphicUrl(element.content);
+    if (resolved) return resolved;
   }
 
   return null;

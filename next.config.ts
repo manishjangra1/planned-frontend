@@ -1,5 +1,112 @@
 import type { NextConfig } from "next";
 
+// Security: build CSP connect-src and img-src from env and known hosts
+const getSecurityHeaders = async (): Promise<{ key: string; value: string }[]> => {
+  const isProd = process.env.NODE_ENV === "production";
+  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "";
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL || baseUrl;
+  const domain = process.env.NEXT_PUBLIC_DOMAIN || "";
+  const mediaHost = process.env.NEXT_PUBLIC_MEDIA_HOSTNAME || "localhost";
+  const mediaPort = process.env.NEXT_PUBLIC_MEDIA_PORT || "8070";
+
+  const connectSrcParts = [
+    "'self'",
+    "https:",
+    "wss:",
+    "blob:",
+    ...(apiUrl ? [apiUrl.replace(/\/$/, "")] : []),
+    ...(baseUrl && baseUrl !== apiUrl ? [baseUrl.replace(/\/$/, "")] : []),
+    ...(domain ? [`https://${domain.replace(/^https?:\/\//, "")}`] : []),
+    "https://images.pexels.com",
+    "https://picsum.photos",
+    "https://placehold.co",
+    "https://images.unsplash.com",
+    "https://*.s3.amazonaws.com",
+    "https://*.s3.*.amazonaws.com",
+    "https://amitoj-my-life-my-story.s3.us-east-1.amazonaws.com",
+    "https://mlmh.dupleit.com",
+    "https://mylifemystoryobituaryservices.com",
+    "https://minio.mylifemystoryobituaryservices.com",
+    "http://localhost:3000",
+    "http://localhost:8070",
+    "http://localhost:8080",
+    `http://${mediaHost}:${mediaPort}`,
+    "http://127.0.0.1:9000",
+  ].filter(Boolean);
+
+  const imgSrcParts = [
+    "'self'",
+    "data:",
+    "blob:",
+    "https:",
+    "http:",
+    ...(baseUrl ? [baseUrl.replace(/\/$/, "")] : []),
+    ...(domain ? [`https://${domain.replace(/^https?:\/\//, "")}`] : []),
+    "https://images.pexels.com",
+    "https://picsum.photos",
+    "https://placehold.co",
+    "https://images.unsplash.com",
+    "https://*.s3.amazonaws.com",
+    "https://*.s3.*.amazonaws.com",
+    "https://amitoj-my-life-my-story.s3.us-east-1.amazonaws.com",
+    "https://mlmh.dupleit.com",
+    "https://mylifemystoryobituaryservices.com",
+    "https://minio.mylifemystoryobituaryservices.com",
+    "http://localhost:3000",
+    "http://localhost:8070",
+    "http://localhost:8080",
+    `http://${mediaHost}:${mediaPort}`,
+    "http://127.0.0.1:9000",
+  ].filter(Boolean);
+
+  const csp = [
+    "default-src 'self'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'self'",
+    "object-src 'none'",
+    "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "script-src-attr 'none'",
+    `style-src 'self' 'unsafe-inline' https:`,
+    `img-src ${imgSrcParts.join(" ")}`,
+    `connect-src ${connectSrcParts.join(" ")}`,
+    "font-src 'self' data: https://fonts.gstatic.com",
+    "media-src 'self' data: blob: https: http:",
+    "worker-src 'self' blob:",
+    "child-src 'self' blob:",
+  ].join("; ");
+
+  const permissionsPolicy = [
+    "camera=()",
+    "microphone=()",
+    "geolocation=()",
+    "interest-cohort=()",
+    "payment=()",
+    "usb=()",
+    "magnetometer=()",
+    "gyroscope=()",
+    "accelerometer=()",
+  ].join(", ");
+
+  const headers: { key: string; value: string }[] = [
+    { key: "Content-Security-Policy", value: csp },
+    { key: "X-Content-Type-Options", value: "nosniff" },
+    { key: "X-Frame-Options", value: "SAMEORIGIN" },
+    { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+    { key: "Permissions-Policy", value: permissionsPolicy },
+    { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+  ];
+
+  if (isProd) {
+    headers.push({
+      key: "Strict-Transport-Security",
+      value: "max-age=31536000; includeSubDomains; preload",
+    });
+  }
+
+  return headers;
+};
+
 const nextConfig: NextConfig = {
   devIndicators: false,
   eslint: {
@@ -7,6 +114,15 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     optimizePackageImports: ['lucide-react', '@mui/material', '@mui/icons-material'],
+  },
+  async headers() {
+    const securityHeaders = await getSecurityHeaders();
+    return [
+      {
+        source: "/((?!_next/static|_next/image|favicon.ico|api/|img/).*)",
+        headers: securityHeaders,
+      },
+    ];
   },
   images: {
     remotePatterns: [

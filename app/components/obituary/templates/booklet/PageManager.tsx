@@ -1,22 +1,15 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
-import { Plus, Trash2, Copy, FileText, BookOpen, FileCheck, Eye, EyeOff, Sparkles, ChevronDown, ClipboardList } from 'lucide-react';
+import { Plus, Trash2, Copy, FileText, BookOpen, FileCheck, Eye, EyeOff, ChevronDown, ClipboardList, RotateCcw } from 'lucide-react';
 import { BookletPage, BookletTemplateData } from './EditableBookletTemplate';
 import { toast } from 'sonner';
-import { getDefaultBookletServicePage } from '@/app/utils/bookletServicePageDefault';
 
 interface PageManagerProps {
   data: BookletTemplateData;
   onChange: (data: BookletTemplateData) => void;
   currentPageIndex: number;
   onPageChange: (index: number) => void;
-  /** When true (admin template editor), allow deleting the Premium Service page from the template */
-  allowServicePageDelete?: boolean;
-  /** When false (user booklet), hide "Add Premium Service page" from the Add Page menu */
-  showAddServicePageOption?: boolean;
-  /** When true (user booklet), service page cannot be hidden or deleted; hide include/exclude toggle for it */
-  lockServicePageForUser?: boolean;
 }
 
 const PageManager: React.FC<PageManagerProps> = ({
@@ -24,11 +17,9 @@ const PageManager: React.FC<PageManagerProps> = ({
   onChange,
   currentPageIndex,
   onPageChange,
-  allowServicePageDelete = false,
-  showAddServicePageOption = true,
-  lockServicePageForUser = false,
 }) => {
   const [addMenuOpen, setAddMenuOpen] = useState(false);
+  const [resetConfirmIndex, setResetConfirmIndex] = useState<number | null>(null);
   const addMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -38,6 +29,10 @@ const PageManager: React.FC<PageManagerProps> = ({
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
+
+  useEffect(() => {
+    setResetConfirmIndex(null);
+  }, [currentPageIndex]);
 
   // Add new content page
   const addPage = () => {
@@ -49,12 +44,8 @@ const PageManager: React.FC<PageManagerProps> = ({
       pageNumber: data.pages.length,
     };
 
-    // Insert before the service page if it exists, otherwise before the back page
     const backPageIndex = data.pages.findIndex(p => p.type === 'back');
-    const servicePageIndex = data.pages.findIndex(p => p.type === 'service');
-
-    // Target index is service page if found, otherwise back page
-    const targetIndex = servicePageIndex !== -1 ? servicePageIndex : backPageIndex;
+    const targetIndex = backPageIndex !== -1 ? backPageIndex : data.pages.length;
 
     const updatedPages = [
       ...data.pages.slice(0, targetIndex),
@@ -65,28 +56,6 @@ const PageManager: React.FC<PageManagerProps> = ({
     onChange({ ...data, pages: updatedPages });
     onPageChange(targetIndex); // Select the new page
     toast.success('Page added');
-    setAddMenuOpen(false);
-  };
-
-  // Add Premium Service page (admin template editor)
-  const addServicePage = () => {
-    const hasService = data.pages.some(p => p.type === 'service');
-    if (hasService) {
-      toast.error('This template already has a Premium Service page');
-      setAddMenuOpen(false);
-      return;
-    }
-    const servicePage = getDefaultBookletServicePage(data.pageSize || 'A4');
-    const backPageIndex = data.pages.findIndex(p => p.type === 'back');
-    const insertIndex = backPageIndex !== -1 ? backPageIndex : data.pages.length;
-    const updatedPages = [
-      ...data.pages.slice(0, insertIndex),
-      servicePage,
-      ...data.pages.slice(insertIndex),
-    ];
-    onChange({ ...data, pages: updatedPages });
-    onPageChange(insertIndex);
-    toast.success('Premium Service page added – edit content on the canvas');
     setAddMenuOpen(false);
   };
 
@@ -115,8 +84,7 @@ const PageManager: React.FC<PageManagerProps> = ({
       },
     };
     const backPageIndex = data.pages.findIndex(p => p.type === 'back');
-    const servicePageIndex = data.pages.findIndex(p => p.type === 'service');
-    const targetIndex = servicePageIndex !== -1 ? servicePageIndex : (backPageIndex !== -1 ? backPageIndex : data.pages.length);
+    const targetIndex = backPageIndex !== -1 ? backPageIndex : data.pages.length;
     const updatedPages = [
       ...data.pages.slice(0, targetIndex),
       orderPage,
@@ -128,16 +96,11 @@ const PageManager: React.FC<PageManagerProps> = ({
     setAddMenuOpen(false);
   };
 
-  // Delete page (content pages; service only when allowServicePageDelete)
   const deletePage = (index: number) => {
     const page = data.pages[index];
 
-    if (page.type === 'content' || page.type === 'order_of_service') {
-      // allow delete
-    } else if (page.type === 'service' && allowServicePageDelete) {
-      // allow delete in admin template editor
-    } else {
-      toast.error(`Cannot delete ${page.type === 'service' ? 'Premium Service' : 'cover or back'} page`);
+    if (page.type !== 'content' && page.type !== 'order_of_service') {
+      toast.error('Cannot delete cover or back page');
       return;
     }
 
@@ -164,7 +127,7 @@ const PageManager: React.FC<PageManagerProps> = ({
     const page = data.pages[index];
 
     if (page.type !== 'content') {
-      toast.error(`Cannot duplicate ${page.type === 'service' ? 'service' : 'cover or back'} page`);
+      toast.error('Cannot duplicate cover or back page');
       return;
     }
 
@@ -189,6 +152,36 @@ const PageManager: React.FC<PageManagerProps> = ({
     toast.success('Page duplicated');
   };
 
+  const resetPage = (index: number) => {
+    const page = data.pages[index];
+    const resetPageData: BookletPage = {
+      id: page.id,
+      type: page.type,
+      elements: [],
+      backgroundColor: '#FFFFFF',
+      backgroundImage: undefined,
+      pageNumber: page.pageNumber,
+      includeInExport: page.includeInExport,
+      ...(page.type === 'order_of_service' ? {
+        orderOfServiceData: {
+          name: '',
+          serviceName: '',
+          location: '',
+          serviceDate: '',
+          serviceTime: '',
+          visitation: '',
+          events: [],
+          pallbearers: [],
+        },
+      } : {}),
+    };
+
+    const updatedPages = data.pages.map((p, idx) => (idx === index ? resetPageData : p));
+    onChange({ ...data, pages: updatedPages });
+    setResetConfirmIndex(null);
+    toast.success(`${getPageLabel(page, index)} has been reset`);
+  };
+
   // Get page icon
   const getPageIcon = (type: BookletPage['type']) => {
     switch (type) {
@@ -196,8 +189,6 @@ const PageManager: React.FC<PageManagerProps> = ({
         return <BookOpen className="w-4 h-4" />;
       case 'back':
         return <FileCheck className="w-4 h-4" />;
-      case 'service':
-        return <Sparkles className="w-4 h-4" />;
       case 'order_of_service':
         return <ClipboardList className="w-4 h-4" />;
       default:
@@ -212,8 +203,6 @@ const PageManager: React.FC<PageManagerProps> = ({
         return 'Cover';
       case 'back':
         return 'Back';
-      case 'service':
-        return 'Premium Service';
       case 'order_of_service':
         return 'Order of Service';
       default:
@@ -221,11 +210,7 @@ const PageManager: React.FC<PageManagerProps> = ({
     }
   };
 
-  // Toggle include in export (user cannot hide service page when lockServicePageForUser)
   const toggleIncludeInExport = (index: number) => {
-    const page = data.pages[index];
-    if (lockServicePageForUser && page?.type === 'service') return;
-
     const updatedPages = data.pages.map((p, idx) => {
       if (idx === index) {
         return {
@@ -278,16 +263,6 @@ const PageManager: React.FC<PageManagerProps> = ({
                 <ClipboardList className="w-4 h-4" />
                 Order of Service page
               </button>
-              {showAddServicePageOption && (
-                <button
-                  type="button"
-                  onClick={addServicePage}
-                  className="w-full flex items-center gap-2 px-4 py-2 text-left text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700"
-                >
-                  <Sparkles className="w-4 h-4" />
-                  Premium Service page
-                </button>
-              )}
             </div>
           )}
         </div>
@@ -298,7 +273,7 @@ const PageManager: React.FC<PageManagerProps> = ({
         <div className="grid grid-cols-2 gap-2">
           {data.pages.map((page, index) => {
             const isActive = index === currentPageIndex;
-            const isDeletable = page.type === 'content' || page.type === 'order_of_service' || (page.type === 'service' && allowServicePageDelete);
+            const isDeletable = page.type === 'content' || page.type === 'order_of_service';
 
             return (
               <div
@@ -342,8 +317,7 @@ const PageManager: React.FC<PageManagerProps> = ({
                       </div>
                     </div>
 
-                    {/* Include/Exclude Toggle - content, order_of_service, and service (service only when not locked for user) */}
-                    {(page.type === 'content' || page.type === 'order_of_service' || (page.type === 'service' && !lockServicePageForUser)) && (
+                    {(page.type === 'content' || page.type === 'order_of_service') && (
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
@@ -397,35 +371,68 @@ const PageManager: React.FC<PageManagerProps> = ({
                     </div>
                   )}
 
-                  {/* Quick Actions - duplicate for content only; delete when isDeletable */}
-                  {(page.type === 'content' || page.type === 'service' || page.type === 'order_of_service' || isDeletable) && (
-                    <div className="flex gap-1 justify-end mt-1 pt-1 border-t border-gray-100">
-                      {page.type === 'content' && (
+                  {/* Reset Confirmation Overlay */}
+                  {resetConfirmIndex === index && (
+                    <div
+                      className="absolute inset-0 z-10 bg-white/95 backdrop-blur-sm rounded-lg flex flex-col items-center justify-center gap-2 p-2"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <RotateCcw className="w-4 h-4 text-amber-500" />
+                      <p className="text-[10px] font-semibold text-gray-700 text-center leading-tight">Reset this page?</p>
+                      <p className="text-[9px] text-gray-400 text-center leading-tight">All content will be cleared</p>
+                      <div className="flex gap-1.5 mt-1">
                         <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            duplicatePage(index);
-                          }}
-                          className="p-1 hover:bg-blue-100 text-blue-600 rounded-md transition-colors"
-                          title="Duplicate page"
+                          onClick={(e) => { e.stopPropagation(); setResetConfirmIndex(null); }}
+                          className="px-2.5 py-1 text-[10px] font-medium bg-gray-100 hover:bg-gray-200 text-gray-600 rounded-md transition"
                         >
-                          <Copy className="w-3.5 h-3.5" />
+                          Cancel
                         </button>
-                      )}
-                      {isDeletable && (
                         <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            deletePage(index);
-                          }}
-                          className="p-1 hover:bg-red-100 text-red-600 rounded-md transition-colors"
-                          title="Delete page"
+                          onClick={(e) => { e.stopPropagation(); resetPage(index); }}
+                          className="px-2.5 py-1 text-[10px] font-medium bg-amber-500 hover:bg-amber-600 text-white rounded-md transition"
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
+                          Reset
                         </button>
-                      )}
+                      </div>
                     </div>
                   )}
+
+                  <div className="flex gap-1 justify-end mt-1 pt-1 border-t border-gray-100">
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setResetConfirmIndex(index);
+                      }}
+                      className="p-1 hover:bg-amber-100 text-amber-600 rounded-md transition-colors"
+                      title="Reset page"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" />
+                    </button>
+                    {page.type === 'content' && (
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          duplicatePage(index);
+                        }}
+                        className="p-1 hover:bg-blue-100 text-blue-600 rounded-md transition-colors"
+                        title="Duplicate page"
+                      >
+                        <Copy className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                    {isDeletable && (
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          deletePage(index);
+                        }}
+                        className="p-1 hover:bg-red-100 text-red-600 rounded-md transition-colors"
+                        title="Delete page"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
             );

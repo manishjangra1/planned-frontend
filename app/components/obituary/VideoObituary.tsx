@@ -89,6 +89,11 @@ export default function VideoObituary({ data, loading, userPlan, isPublic = fals
   const segmentVideoRef = useRef<HTMLVideoElement | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const prevVolumeRef = useRef(1);
+  const seekingRef = useRef(false);
+  const currentTimeRef = useRef(0);
+  const segProgressFillRef = useRef<HTMLDivElement>(null);
+  const segSeekKnobRef = useRef<HTMLDivElement>(null);
+  const segTimeDisplayRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -179,7 +184,16 @@ export default function VideoObituary({ data, loading, userPlan, isPublic = fals
     if (!bar || totalDuration <= 0) return;
     const rect = bar.getBoundingClientRect();
     const pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-    setCurrentGlobalTime(pct * totalDuration);
+    const newTime = pct * totalDuration;
+    seekingRef.current = true;
+    currentTimeRef.current = newTime;
+    setCurrentGlobalTime(newTime);
+    updateSegmentProgressDOM(newTime);
+    const idx = segmentStartTimes.findIndex((start: number, i: number) => {
+      const end = start + (segmentsList[i].duration || 5);
+      return newTime >= start && newTime < end;
+    });
+    if (idx !== -1) setCurrentSegmentIndex(idx);
   };
 
   const toggleMute = useCallback(() => {
@@ -204,12 +218,25 @@ export default function VideoObituary({ data, loading, userPlan, isPublic = fals
     if (audioRef.current) audioRef.current.volume = v;
   };
 
-  const formatTime = (time: number) => {
+  const formatTime = useCallback((time: number) => {
     if (isNaN(time)) return "0:00";
     const m = Math.floor(time / 60);
     const s = Math.floor(time % 60);
     return `${m}:${s.toString().padStart(2, '0')}`;
-  };
+  }, []);
+
+  const updateSegmentProgressDOM = useCallback((time: number) => {
+    const pct = totalDuration > 0 ? (time / totalDuration) * 100 : 0;
+    if (segProgressFillRef.current) {
+      segProgressFillRef.current.style.width = `${pct}%`;
+    }
+    if (segSeekKnobRef.current) {
+      segSeekKnobRef.current.style.left = `calc(${pct}% - 6px)`;
+    }
+    if (segTimeDisplayRef.current) {
+      segTimeDisplayRef.current.textContent = `${formatTime(time)} / ${formatTime(totalDuration)}`;
+    }
+  }, [totalDuration, formatTime]);
 
   const handleShare = () => {
     navigator.clipboard.writeText(window.location.href);
@@ -264,12 +291,19 @@ export default function VideoObituary({ data, loading, userPlan, isPublic = fals
     }
   }, [isPausedSegments]);
 
-  // Sync segment video: play/pause and seek to currentLocalTime
   useEffect(() => {
     const vid = segmentVideoRef.current;
-    if (!vid || !activeSegment || activeSegment.type !== 'video') return;
-    if (Math.abs(vid.currentTime - currentLocalTime) > 0.3) {
+    if (!vid || !activeSegment || activeSegment.type !== 'video') {
+      seekingRef.current = false;
+      return;
+    }
+    if (seekingRef.current || Math.abs(vid.currentTime - currentLocalTime) > 0.3) {
       vid.currentTime = currentLocalTime;
+      if (seekingRef.current) {
+        const onSeeked = () => { seekingRef.current = false; };
+        vid.addEventListener('seeked', onSeeked, { once: true });
+        setTimeout(() => { seekingRef.current = false; }, 500);
+      }
     }
     const shouldPlay = isPlayingSegments && !isPausedSegments;
     if (shouldPlay) {
@@ -295,11 +329,13 @@ export default function VideoObituary({ data, loading, userPlan, isPublic = fals
       const segDur = seg?.duration ?? 5;
 
       if (seg?.type === 'video' && vid) {
-        const newGlobalTime = segStart + vid.currentTime;
-        setCurrentGlobalTime(newGlobalTime);
-        if (vid.ended || vid.currentTime >= segDur - 0.05) {
+        if (!seekingRef.current && !vid.seeking) {
+          currentTimeRef.current = segStart + vid.currentTime;
+        }
+        if (!vid.seeking && (vid.ended || vid.currentTime >= segDur - 0.05)) {
           const nextTime = segStart + segDur + 0.01;
           if (nextTime >= totalDuration) {
+            currentTimeRef.current = 0;
             setIsPlayingSegments(false);
             setIsPausedSegments(false);
             setCurrentGlobalTime(0);
@@ -309,35 +345,41 @@ export default function VideoObituary({ data, loading, userPlan, isPublic = fals
               audioRef.current.currentTime = 0;
             }
           } else {
+            currentTimeRef.current = nextTime;
             setCurrentGlobalTime(nextTime);
           }
+        } else {
+          setCurrentGlobalTime(currentTimeRef.current);
         }
       } else {
-        setCurrentGlobalTime(prev => {
-          const next = prev + delta;
-          if (next >= totalDuration) {
-            setIsPlayingSegments(false);
-            setIsPausedSegments(false);
-            if (audioRef.current) {
-              audioRef.current.pause();
-              audioRef.current.currentTime = 0;
-            }
-            return 0;
+        currentTimeRef.current += delta;
+        if (currentTimeRef.current >= totalDuration) {
+          currentTimeRef.current = 0;
+          setIsPlayingSegments(false);
+          setIsPausedSegments(false);
+          setCurrentGlobalTime(0);
+          if (audioRef.current) {
+            audioRef.current.pause();
+            audioRef.current.currentTime = 0;
           }
-          return next;
-        });
+        } else {
+          setCurrentGlobalTime(currentTimeRef.current);
+        }
       }
 
+      updateSegmentProgressDOM(currentTimeRef.current);
       playLoopRef.current = requestAnimationFrame(loop);
     };
     playLoopRef.current = requestAnimationFrame(loop);
     return () => { if (playLoopRef.current) cancelAnimationFrame(playLoopRef.current); };
-  }, [isPlayingSegments, isPausedSegments, totalDuration, currentSegmentIndex, segmentsList, segmentStartTimes]);
+  }, [isPlayingSegments, isPausedSegments, totalDuration, currentSegmentIndex, segmentsList, segmentStartTimes, updateSegmentProgressDOM]);
 
   const handleStartSegments = () => {
+    currentTimeRef.current = 0;
     setCurrentGlobalTime(0);
     setIsPlayingSegments(true);
     setIsPausedSegments(false);
+    updateSegmentProgressDOM(0);
     if (audioRef.current) audioRef.current.play().catch(console.error);
   };
 
@@ -354,13 +396,19 @@ export default function VideoObituary({ data, loading, userPlan, isPublic = fals
   const handleStopSegments = () => {
     setIsPlayingSegments(false);
     setIsPausedSegments(false);
+    currentTimeRef.current = 0;
     setCurrentGlobalTime(0);
+    updateSegmentProgressDOM(0);
     if (audioRef.current) audioRef.current.pause();
   };
 
   const playSegment = (index: number) => {
     if (index < 0 || index >= segmentsList.length) { handleStopSegments(); return; }
+    seekingRef.current = true;
+    currentTimeRef.current = segmentStartTimes[index];
+    setCurrentSegmentIndex(index);
     setCurrentGlobalTime(segmentStartTimes[index]);
+    updateSegmentProgressDOM(segmentStartTimes[index]);
   };
 
   const getSegmentIcon = (type: string) => {
@@ -690,10 +738,10 @@ export default function VideoObituary({ data, loading, userPlan, isPublic = fals
                               onMouseLeave={() => setIsHoveringProgress(false)}
                             >
                               <div className="absolute inset-0 rounded-full overflow-hidden">
-                                <div className="h-full bg-white rounded-full transition-[width] duration-100 ease-linear"
+                                <div ref={segProgressFillRef} className="h-full bg-white rounded-full"
                                   style={{ width: `${segmentProgressPct}%` }} />
                               </div>
-                              <div className={`absolute top-1/2 -translate-y-1/2 w-3 h-3 bg-white rounded-full shadow-lg transition-opacity duration-150 ${isHoveringProgress ? 'opacity-100' : 'opacity-0'}`}
+                              <div ref={segSeekKnobRef} className={`absolute top-1/2 -translate-y-1/2 w-3 h-3 bg-white rounded-full shadow-lg transition-opacity duration-150 ${isHoveringProgress ? 'opacity-100' : 'opacity-0'}`}
                                 style={{ left: `calc(${segmentProgressPct}% - 6px)` }} />
                             </div>
 
@@ -739,7 +787,7 @@ export default function VideoObituary({ data, loading, userPlan, isPublic = fals
                               </div>
 
                               <div className="flex items-center gap-2">
-                                <span className="text-xs text-white/50 font-mono tabular-nums mr-1">
+                                <span ref={segTimeDisplayRef} className="text-xs text-white/50 font-mono tabular-nums mr-1">
                                   {formatTime(currentGlobalTime)} / {formatTime(totalDuration)}
                                 </span>
                                 <button onClick={handleFullscreen} className="p-2 rounded-lg hover:bg-white/10 transition-colors">

@@ -171,6 +171,10 @@ const VideoPreview = ({ videoObituary, getThemeColors, getSegmentIcon, isMobile,
     const segmentVideoRef = useRef<HTMLVideoElement | null>(null);
     const playLoopRef = useRef<number | null>(null);
     const progressRef = useRef<HTMLDivElement>(null);
+    const seekingRef = useRef(false);
+    const currentTimeRef = useRef(0);
+    const progressFillRef = useRef<HTMLDivElement>(null);
+    const timeDisplayRef = useRef<HTMLSpanElement>(null);
 
     const segmentStartTimes = useMemo(() => {
         let t = 0;
@@ -201,14 +205,36 @@ const VideoPreview = ({ videoObituary, getThemeColors, getSegmentIcon, isMobile,
     const progressPercent = totalDuration > 0 ? (currentGlobalTime / totalDuration) * 100 : 0;
     const isVideoSegment = currentSegment?.type === 'video';
 
-    // Sync segment video element: play/pause and seek to currentLocalTime
+    const formatTime = useCallback((time: number) => {
+        const mins = Math.floor(time / 60);
+        const secs = Math.floor(time % 60);
+        return `${mins}:${secs.toString().padStart(2, '0')}`;
+    }, []);
+
+    const updateProgressDOM = useCallback((time: number) => {
+        const pct = totalDuration > 0 ? (time / totalDuration) * 100 : 0;
+        if (progressFillRef.current) {
+            progressFillRef.current.style.width = `${pct}%`;
+        }
+        if (timeDisplayRef.current) {
+            timeDisplayRef.current.textContent = `${formatTime(time)} / ${formatTime(totalDuration)}`;
+        }
+    }, [totalDuration, formatTime]);
+
     useEffect(() => {
         const vid = segmentVideoRef.current;
-        if (!vid || !currentSegment || currentSegment.type !== 'video') return;
+        if (!vid || !currentSegment || currentSegment.type !== 'video') {
+            seekingRef.current = false;
+            return;
+        }
 
-        const segDur = currentSegment.duration || 5;
-        if (Math.abs(vid.currentTime - currentLocalTime) > 0.3) {
+        if (seekingRef.current || Math.abs(vid.currentTime - currentLocalTime) > 0.3) {
             vid.currentTime = currentLocalTime;
+            if (seekingRef.current) {
+                const onSeeked = () => { seekingRef.current = false; };
+                vid.addEventListener('seeked', onSeeked, { once: true });
+                setTimeout(() => { seekingRef.current = false; }, 500);
+            }
         }
 
         if (isPlaying) {
@@ -228,7 +254,6 @@ const VideoPreview = ({ videoObituary, getThemeColors, getSegmentIcon, isMobile,
         }
     }, [isPlaying, videoObituary.backgroundMusic]);
 
-    // Playback loop: for video segments use the video element's time; for others use delta
     useEffect(() => {
         if (!isPlaying) {
             if (playLoopRef.current) cancelAnimationFrame(playLoopRef.current);
@@ -246,11 +271,13 @@ const VideoPreview = ({ videoObituary, getThemeColors, getSegmentIcon, isMobile,
             const segDur = (seg?.duration ?? 5);
 
             if (seg?.type === 'video' && vid) {
-                const newGlobalTime = segStart + vid.currentTime;
-                setCurrentGlobalTime(newGlobalTime);
-                if (vid.ended || vid.currentTime >= segDur - 0.05) {
+                if (!seekingRef.current && !vid.seeking) {
+                    currentTimeRef.current = segStart + vid.currentTime;
+                }
+                if (!vid.seeking && (vid.ended || vid.currentTime >= segDur - 0.05)) {
                     const nextTime = segStart + segDur + 0.01;
                     if (nextTime >= totalDuration) {
+                        currentTimeRef.current = 0;
                         setIsPlaying(false);
                         setCurrentGlobalTime(0);
                         if (segmentVideoRef.current) segmentVideoRef.current.currentTime = 0;
@@ -259,24 +286,28 @@ const VideoPreview = ({ videoObituary, getThemeColors, getSegmentIcon, isMobile,
                             audioRef.current.currentTime = 0;
                         }
                     } else {
+                        currentTimeRef.current = nextTime;
                         setCurrentGlobalTime(nextTime);
                     }
+                } else {
+                    setCurrentGlobalTime(currentTimeRef.current);
                 }
             } else {
-                setCurrentGlobalTime(prev => {
-                    const next = prev + delta;
-                    if (next >= totalDuration) {
-                        setIsPlaying(false);
-                        if (audioRef.current) {
-                            audioRef.current.pause();
-                            audioRef.current.currentTime = 0;
-                        }
-                        return 0;
+                currentTimeRef.current += delta;
+                if (currentTimeRef.current >= totalDuration) {
+                    currentTimeRef.current = 0;
+                    setIsPlaying(false);
+                    setCurrentGlobalTime(0);
+                    if (audioRef.current) {
+                        audioRef.current.pause();
+                        audioRef.current.currentTime = 0;
                     }
-                    return next;
-                });
+                } else {
+                    setCurrentGlobalTime(currentTimeRef.current);
+                }
             }
 
+            updateProgressDOM(currentTimeRef.current);
             playLoopRef.current = requestAnimationFrame(loop);
         };
 
@@ -284,7 +315,7 @@ const VideoPreview = ({ videoObituary, getThemeColors, getSegmentIcon, isMobile,
         return () => {
             if (playLoopRef.current) cancelAnimationFrame(playLoopRef.current);
         };
-    }, [isPlaying, totalDuration, currentSegmentIndex, videoObituary.segments, segmentStartTimes]);
+    }, [isPlaying, totalDuration, currentSegmentIndex, videoObituary.segments, segmentStartTimes, updateProgressDOM]);
 
     const togglePlayPause = () => {
         if (!videoObituary.segments || videoObituary.segments.length === 0) return;
@@ -294,7 +325,10 @@ const VideoPreview = ({ videoObituary, getThemeColors, getSegmentIcon, isMobile,
                 audioRef.current.pause();
             }
         } else {
-            if (currentGlobalTime >= totalDuration) setCurrentGlobalTime(0);
+            if (currentGlobalTime >= totalDuration) {
+                currentTimeRef.current = 0;
+                setCurrentGlobalTime(0);
+            }
             setIsPlaying(true);
         }
     };
@@ -304,19 +338,20 @@ const VideoPreview = ({ videoObituary, getThemeColors, getSegmentIcon, isMobile,
         const rect = progressRef.current.getBoundingClientRect();
         const clickX = e.clientX - rect.left;
         const fraction = Math.max(0, Math.min(1, clickX / rect.width));
-        setCurrentGlobalTime(fraction * totalDuration);
+        const newTime = fraction * totalDuration;
+        seekingRef.current = true;
+        currentTimeRef.current = newTime;
+        setCurrentGlobalTime(newTime);
+        updateProgressDOM(newTime);
     };
 
     const jumpToSegment = (index: number) => {
         if (index < 0 || index >= (videoObituary.segments?.length || 0)) return;
+        seekingRef.current = true;
+        currentTimeRef.current = segmentStartTimes[index];
         setCurrentGlobalTime(segmentStartTimes[index]);
+        updateProgressDOM(segmentStartTimes[index]);
         if (!isPlaying) setIsPlaying(true);
-    };
-
-    const formatTime = (time: number) => {
-        const mins = Math.floor(time / 60);
-        const secs = Math.floor(time % 60);
-        return `${mins}:${secs.toString().padStart(2, '0')}`;
     };
 
     const isValidAudioUrl = videoObituary.backgroundMusic && (
@@ -482,7 +517,8 @@ const VideoPreview = ({ videoObituary, getThemeColors, getSegmentIcon, isMobile,
                     onClick={handleProgressClick}
                 >
                     <div
-                        className="h-full bg-gradient-to-r from-indigo-500 to-indigo-400 rounded-full relative transition-all duration-150"
+                        ref={progressFillRef}
+                        className="h-full bg-gradient-to-r from-indigo-500 to-indigo-400 rounded-full relative"
                         style={{ width: `${progressPercent}%` }}
                     >
                         <div className="absolute right-0 top-1/2 -translate-y-1/2 w-3 h-3 bg-white rounded-full shadow-md opacity-0 group-hover/progress:opacity-100 transition-opacity" />
@@ -535,7 +571,7 @@ const VideoPreview = ({ videoObituary, getThemeColors, getSegmentIcon, isMobile,
                         </button>
 
                         {/* Time Display */}
-                        <span className={`${isMobile ? 'text-[10px]' : 'text-xs'} text-white/50 font-mono ml-1.5 tabular-nums`}>
+                        <span ref={timeDisplayRef} className={`${isMobile ? 'text-[10px]' : 'text-xs'} text-white/50 font-mono ml-1.5 tabular-nums`}>
                             {formatTime(currentGlobalTime)} / {formatTime(totalDuration)}
                         </span>
                     </div>
@@ -579,12 +615,16 @@ const VideoPreview = ({ videoObituary, getThemeColors, getSegmentIcon, isMobile,
                                         : 'opacity-50 hover:opacity-80'
                                         }`}
                                 >
-                                    {seg.mediaUrl && (seg.type === 'photo' || seg.type === 'video') ? (
-                                        <img src={seg.mediaUrl} className="w-full h-full object-cover" alt={seg.title} />
-                                    ) : (
-                                        <div className={`w-full h-full bg-gradient-to-br ${getThemeColors()} flex items-center justify-center`}>
-                                            {getSegmentIcon(seg.type)}
-                                        </div>
+                                    <div className={`absolute inset-0 bg-gradient-to-br ${getThemeColors()} flex items-center justify-center`}>
+                                        {getSegmentIcon(seg.type)}
+                                    </div>
+                                    {seg.mediaUrl && (seg.type === 'photo' || seg.type === 'video') && (
+                                        <img
+                                            src={seg.mediaUrl}
+                                            className="absolute inset-0 w-full h-full object-cover z-[1]"
+                                            alt=""
+                                            onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
+                                        />
                                     )}
                                     <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-black/30">
                                         <div className="h-full bg-indigo-400 transition-all duration-150" style={{ width: `${segProgress}%` }} />

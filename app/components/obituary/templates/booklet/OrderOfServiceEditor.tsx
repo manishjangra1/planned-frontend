@@ -2,17 +2,45 @@
 
 import React, { useState } from 'react';
 import {
-  Plus, Trash2, MapPin, Clock, Calendar, User, Users,
-  ChevronDown, ChevronUp, GripVertical
+  Plus, Trash2, Clock, Calendar, User, Users,
+  ChevronDown, ChevronUp, GripVertical, Type, Palette
 } from 'lucide-react';
 import type {
   OrderOfServiceData,
   OrderOfServiceEvent,
   OrderOfServicePallbearer,
+  OrderOfServiceTextStyle,
   BookletPage,
   BookletTemplateData,
 } from './EditableBookletTemplate';
 import { PAGE_SIZES } from './EditableBookletTemplate';
+
+const OS_FONT_OPTIONS: { label: string; value: string }[] = [
+  { label: 'Playfair Display', value: 'var(--font-playfair-display), Georgia, serif' },
+  { label: 'Cormorant Garamond', value: 'var(--font-cormorant-garamond), Garamond, serif' },
+  { label: 'Playpen Sans', value: 'var(--font-playpen-sans), cursive' },
+  { label: 'Arial', value: 'Arial, Helvetica, sans-serif' },
+  { label: 'Verdana', value: 'Verdana, Geneva, sans-serif' },
+  { label: 'Trebuchet MS', value: "'Trebuchet MS', sans-serif" },
+  { label: 'Georgia', value: 'Georgia, serif' },
+  { label: 'Times New Roman', value: "'Times New Roman', Times, serif" },
+  { label: 'Garamond', value: 'Garamond, serif' },
+  { label: 'Palatino', value: "'Palatino Linotype', Palatino, serif" },
+  { label: 'Courier New', value: "'Courier New', Courier, monospace" },
+  { label: 'Brush Script', value: "'Brush Script MT', cursive" },
+  { label: 'Impact', value: 'Impact, sans-serif' },
+];
+
+const OS_FONT_SIZES = [8, 9, 10, 11, 12, 13, 14, 16, 18, 20, 22, 24, 28, 32, 36, 40, 48];
+
+const OS_PRESET_COLORS = [
+  '#000000', '#333333', '#555555', '#777777', '#999999',
+  '#1a1a2e', '#16213e', '#0f3460', '#533483', '#2c3e50',
+  '#8B0000', '#B22222', '#DC143C', '#C71585', '#8B008B',
+  '#006400', '#228B22', '#2E8B57', '#20B2AA', '#008080',
+  '#FF8C00', '#DAA520', '#B8860B', '#CD853F', '#D2691E',
+  '#4169E1', '#1E90FF', '#4682B4', '#5F9EA0', '#6495ED',
+];
 
 interface OrderOfServiceEditorProps {
   page: BookletPage;
@@ -94,6 +122,12 @@ const OrderOfServiceEditor: React.FC<OrderOfServiceEditorProps> = ({
     updateOSData({ pallbearers: osData.pallbearers.filter((p) => p.id !== pbId) });
   };
 
+  const updateTextStyle = (updates: Partial<OrderOfServiceTextStyle>) => {
+    updateOSData({
+      textStyle: { ...osData.textStyle, ...updates },
+    });
+  };
+
   const toggleSection = (section: string) => {
     setExpandedSection(expandedSection === section ? null : section);
   };
@@ -141,26 +175,6 @@ const OrderOfServiceEditor: React.FC<OrderOfServiceEditorProps> = ({
                     min={new Date().toISOString().split('T')[0]}
                     value={osData.serviceName}
                     onChange={(e) => updateOSData({ serviceName: e.target.value })}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-gray-600 mb-1">Location</label>
-                  <input
-                    type="text"
-                    value={osData.location}
-                    onChange={(e) => updateOSData({ location: e.target.value })}
-                    placeholder="Church, funeral home, or venue"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-gray-600 mb-1">Visitation</label>
-                  <input
-                    type="text"
-                    value={osData.visitation}
-                    onChange={(e) => updateOSData({ visitation: e.target.value })}
-                    placeholder="e.g. Friday, 6:00 PM - 8:00 PM at Grace Chapel"
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
                   />
                 </div>
@@ -219,13 +233,6 @@ const OrderOfServiceEditor: React.FC<OrderOfServiceEditorProps> = ({
                           value={event.name}
                           onChange={(e) => updateEvent(event.id, { name: e.target.value })}
                           placeholder="Event name (e.g. Opening Prayer)"
-                          className="w-full px-3 py-1.5 border border-gray-200 rounded-md text-sm focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none transition bg-white"
-                        />
-                        <input
-                          type="date"
-                          min={new Date().toISOString().split('T')[0]}
-                          value={event.time}
-                          onChange={(e) => updateEvent(event.id, { time: e.target.value })}
                           className="w-full px-3 py-1.5 border border-gray-200 rounded-md text-sm focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none transition bg-white"
                         />
                         <input
@@ -326,6 +333,169 @@ const OrderOfServiceEditor: React.FC<OrderOfServiceEditorProps> = ({
               </div>
             )}
           </div>
+
+          {/* Text Formatting Section */}
+          <div className="mb-3 rounded-xl border border-gray-200 overflow-hidden">
+            <button
+              onClick={() => toggleSection('formatting')}
+              className="w-full flex items-center justify-between px-4 py-3 bg-gradient-to-r from-teal-50 to-cyan-50 hover:from-teal-100 hover:to-cyan-100 transition"
+            >
+              <div className="flex items-center gap-2">
+                <Type className="w-4 h-4 text-teal-600" />
+                <span className="font-semibold text-sm text-gray-800">Text Formatting</span>
+              </div>
+              {expandedSection === 'formatting' ? (
+                <ChevronUp className="w-4 h-4 text-gray-500" />
+              ) : (
+                <ChevronDown className="w-4 h-4 text-gray-500" />
+              )}
+            </button>
+            {expandedSection === 'formatting' && (
+              <div className="p-4 space-y-4">
+                {/* Heading Text Styles */}
+                <div>
+                  <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Heading Style</p>
+                  <div className="space-y-2">
+                    <div>
+                      <label className="block text-xs font-medium text-gray-600 mb-1">Font Family</label>
+                      <select
+                        value={osData.textStyle?.headingFontFamily || ''}
+                        onChange={(e) => updateTextStyle({ headingFontFamily: e.target.value || undefined })}
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none transition bg-white"
+                      >
+                        <option value="">Default (Serif)</option>
+                        {OS_FONT_OPTIONS.map((f) => (
+                          <option key={f.value} value={f.value} style={{ fontFamily: f.value }}>
+                            {f.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="flex gap-2">
+                      <div className="flex-1">
+                        <label className="block text-xs font-medium text-gray-600 mb-1">Font Size</label>
+                        <select
+                          value={osData.textStyle?.headingFontSize || ''}
+                          onChange={(e) => updateTextStyle({ headingFontSize: e.target.value ? Number(e.target.value) : undefined })}
+                          className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none transition bg-white"
+                        >
+                          <option value="">Default</option>
+                          {OS_FONT_SIZES.map((s) => (
+                            <option key={s} value={s}>{s}px</option>
+                          ))}
+                        </select>
+                      </div>
+                      <div className="flex-1">
+                        <label className="block text-xs font-medium text-gray-600 mb-1">Color</label>
+                        <div className="flex items-center gap-2">
+                          <input
+                            type="color"
+                            value={osData.textStyle?.headingColor || '#1f2937'}
+                            onChange={(e) => updateTextStyle({ headingColor: e.target.value })}
+                            className="w-8 h-8 rounded border border-gray-300 cursor-pointer p-0"
+                          />
+                          <input
+                            type="text"
+                            value={osData.textStyle?.headingColor || ''}
+                            onChange={(e) => updateTextStyle({ headingColor: e.target.value || undefined })}
+                            placeholder="#1f2937"
+                            className="flex-1 px-2 py-1.5 border border-gray-300 rounded-lg text-xs focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none transition bg-white font-mono"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap gap-1 mt-1">
+                      {OS_PRESET_COLORS.slice(0, 15).map((c) => (
+                        <button
+                          key={`h-${c}`}
+                          onClick={() => updateTextStyle({ headingColor: c })}
+                          className={`w-5 h-5 rounded-full border-2 transition hover:scale-110 ${osData.textStyle?.headingColor === c ? 'border-teal-500 ring-2 ring-teal-200' : 'border-gray-200'}`}
+                          style={{ backgroundColor: c }}
+                          title={c}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="h-px bg-gray-200" />
+
+                {/* Body Text Styles */}
+                <div>
+                  <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Body Text Style</p>
+                  <div className="space-y-2">
+                    <div>
+                      <label className="block text-xs font-medium text-gray-600 mb-1">Font Family</label>
+                      <select
+                        value={osData.textStyle?.fontFamily || ''}
+                        onChange={(e) => updateTextStyle({ fontFamily: e.target.value || undefined })}
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none transition bg-white"
+                      >
+                        <option value="">Default (Sans-serif)</option>
+                        {OS_FONT_OPTIONS.map((f) => (
+                          <option key={f.value} value={f.value} style={{ fontFamily: f.value }}>
+                            {f.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="flex gap-2">
+                      <div className="flex-1">
+                        <label className="block text-xs font-medium text-gray-600 mb-1">Font Size</label>
+                        <select
+                          value={osData.textStyle?.fontSize || ''}
+                          onChange={(e) => updateTextStyle({ fontSize: e.target.value ? Number(e.target.value) : undefined })}
+                          className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none transition bg-white"
+                        >
+                          <option value="">Default</option>
+                          {OS_FONT_SIZES.map((s) => (
+                            <option key={s} value={s}>{s}px</option>
+                          ))}
+                        </select>
+                      </div>
+                      <div className="flex-1">
+                        <label className="block text-xs font-medium text-gray-600 mb-1">Color</label>
+                        <div className="flex items-center gap-2">
+                          <input
+                            type="color"
+                            value={osData.textStyle?.color || '#374151'}
+                            onChange={(e) => updateTextStyle({ color: e.target.value })}
+                            className="w-8 h-8 rounded border border-gray-300 cursor-pointer p-0"
+                          />
+                          <input
+                            type="text"
+                            value={osData.textStyle?.color || ''}
+                            onChange={(e) => updateTextStyle({ color: e.target.value || undefined })}
+                            placeholder="#374151"
+                            className="flex-1 px-2 py-1.5 border border-gray-300 rounded-lg text-xs focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none transition bg-white font-mono"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap gap-1 mt-1">
+                      {OS_PRESET_COLORS.slice(0, 15).map((c) => (
+                        <button
+                          key={`b-${c}`}
+                          onClick={() => updateTextStyle({ color: c })}
+                          className={`w-5 h-5 rounded-full border-2 transition hover:scale-110 ${osData.textStyle?.color === c ? 'border-teal-500 ring-2 ring-teal-200' : 'border-gray-200'}`}
+                          style={{ backgroundColor: c }}
+                          title={c}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Reset Button */}
+                <button
+                  onClick={() => updateOSData({ textStyle: undefined })}
+                  className="w-full mt-2 px-3 py-2 text-xs text-gray-500 border border-gray-200 rounded-lg hover:bg-gray-50 transition"
+                >
+                  Reset to Default Styles
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
@@ -360,7 +530,15 @@ export const OrderOfServicePageContent: React.FC<{
   scale?: number;
 }> = ({ osData, pageWidth, scale = 1 }) => {
   const isCompact = pageWidth < 600;
-  const baseFontSize = isCompact ? 12 : 14;
+  const ts = osData.textStyle;
+
+  const bodyFontSize = ts?.fontSize || (isCompact ? 14 : 14);
+  const bodyFontFamily = ts?.fontFamily || undefined;
+  const bodyColor = ts?.color || undefined;
+
+  const headingFontFamily = ts?.headingFontFamily || bodyFontFamily || undefined;
+  const headingColor = ts?.headingColor || bodyColor || undefined;
+  const headingFontSize = ts?.headingFontSize || undefined;
 
   const formatDate = (dateStr: string) => {
     if (!dateStr) return '';
@@ -392,7 +570,12 @@ export const OrderOfServicePageContent: React.FC<{
   return (
     <div
       className="relative z-10 h-full flex flex-col"
-      style={{ padding: isCompact ? '32px 28px' : '48px 56px', fontSize: `${baseFontSize * scale}px` }}
+      style={{
+        padding: isCompact ? '32px 28px' : '48px 56px',
+        fontSize: `${bodyFontSize * scale}px`,
+        fontFamily: bodyFontFamily,
+        color: bodyColor,
+      }}
     >
       {/* Decorative top border */}
       <div className="flex items-center gap-3 mb-6">
@@ -404,23 +587,36 @@ export const OrderOfServicePageContent: React.FC<{
       {/* Title */}
       <div className="text-center mb-6">
         <h2
-          className="font-serif tracking-wider text-gray-400 uppercase"
-          style={{ fontSize: `${(isCompact ? 10 : 12) * scale}px`, letterSpacing: '0.2em' }}
+          className="tracking-wider uppercase"
+          style={{
+            fontSize: `${(headingFontSize ? headingFontSize * 0.4 : (isCompact ? 10 : 12)) * scale}px`,
+            letterSpacing: '0.2em',
+            fontFamily: headingFontFamily,
+            color: headingColor || '#9ca3af',
+          }}
         >
           Order of Service
         </h2>
         {osData.name && (
           <h1
-            className="font-serif text-gray-800 mt-2 leading-tight"
-            style={{ fontSize: `${(isCompact ? 26 : 32) * scale}px` }}
+            className="mt-2 leading-tight"
+            style={{
+              fontSize: `${(headingFontSize || (isCompact ? 26 : 32)) * scale}px`,
+              fontFamily: headingFontFamily,
+              color: headingColor || '#1f2937',
+            }}
           >
             {osData.name}
           </h1>
         )}
         {osData.serviceName && (
           <p
-            className="text-gray-500 mt-1 italic"
-            style={{ fontSize: `${(isCompact ? 13 : 15) * scale}px` }}
+            className="mt-1 italic"
+            style={{
+              fontSize: `${(bodyFontSize * 1.07) * scale}px`,
+              fontFamily: bodyFontFamily,
+              color: bodyColor || '#6b7280',
+            }}
           >
             {formatDate(osData.serviceName)}
           </p>
@@ -436,40 +632,16 @@ export const OrderOfServicePageContent: React.FC<{
         <div className="flex-1 h-px bg-gray-200" />
       </div>
 
-      {/* Service info cards */}
-      {(osData.location || osData.visitation) && (
-        <div className="grid grid-cols-2 gap-3 mb-6">
-          {osData.location && (
-            <div className="flex items-start gap-2.5 bg-gray-50 rounded-lg p-3">
-              <MapPin className="w-4 h-4 text-rose-500 mt-0.5 flex-shrink-0" style={{ width: `${16 * scale}px`, height: `${16 * scale}px` }} />
-              <div>
-                <p className="text-gray-400 uppercase tracking-wide" style={{ fontSize: `${9 * scale}px` }}>Location</p>
-                <p className="text-gray-700 font-medium" style={{ fontSize: `${(isCompact ? 11 : 12) * scale}px` }}>
-                  {osData.location}
-                </p>
-              </div>
-            </div>
-          )}
-          {osData.visitation && (
-            <div className="flex items-start gap-2.5 bg-gray-50 rounded-lg p-3 col-span-2">
-              <Clock className="w-4 h-4 text-amber-500 mt-0.5 flex-shrink-0" style={{ width: `${16 * scale}px`, height: `${16 * scale}px` }} />
-              <div>
-                <p className="text-gray-400 uppercase tracking-wide" style={{ fontSize: `${9 * scale}px` }}>Visitation</p>
-                <p className="text-gray-700 font-medium" style={{ fontSize: `${(isCompact ? 11 : 12) * scale}px` }}>
-                  {osData.visitation}
-                </p>
-              </div>
-            </div>
-          )}
-        </div>
-      )}
-
       {/* Events */}
       {osData.events.length > 0 && (
         <div className="mb-6">
           <h3
-            className="font-serif text-gray-700 mb-3 flex items-center gap-2"
-            style={{ fontSize: `${(isCompact ? 15 : 18) * scale}px` }}
+            className="mb-3 flex items-center gap-2"
+            style={{
+              fontSize: `${(headingFontSize ? headingFontSize * 0.6 : (isCompact ? 15 : 18)) * scale}px`,
+              fontFamily: headingFontFamily,
+              color: headingColor || '#374151',
+            }}
           >
             <span className="w-8 h-px bg-gray-300" />
             Program
@@ -488,17 +660,26 @@ export const OrderOfServicePageContent: React.FC<{
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-baseline justify-between gap-2">
-                    <p className="text-gray-800 font-medium truncate" style={{ fontSize: `${(isCompact ? 12 : 13) * scale}px` }}>
+                    <p
+                      className="font-medium truncate"
+                      style={{
+                        fontSize: `${(bodyFontSize * 0.93) * scale}px`,
+                        fontFamily: bodyFontFamily,
+                        color: bodyColor || '#1f2937',
+                      }}
+                    >
                       {event.name || <span className="text-gray-300 italic">Untitled Event</span>}
                     </p>
-                    {event.time && (
-                      <span className="text-gray-400 flex-shrink-0" style={{ fontSize: `${(isCompact ? 10 : 11) * scale}px` }}>
-                        {formatDate(event.time)}
-                      </span>
-                    )}
                   </div>
                   {event.description && (
-                    <p className="text-gray-500 mt-0.5" style={{ fontSize: `${(isCompact ? 10 : 11) * scale}px` }}>
+                    <p
+                      className="mt-0.5"
+                      style={{
+                        fontSize: `${(bodyFontSize * 0.79) * scale}px`,
+                        fontFamily: bodyFontFamily,
+                        color: bodyColor ? `${bodyColor}99` : '#6b7280',
+                      }}
+                    >
                       {event.description}
                     </p>
                   )}
@@ -515,8 +696,12 @@ export const OrderOfServicePageContent: React.FC<{
           <div className="flex items-center gap-2 mb-3">
             <div className="flex-1 h-px bg-gray-200" />
             <h3
-              className="font-serif text-gray-700 flex-shrink-0"
-              style={{ fontSize: `${(isCompact ? 15 : 18) * scale}px` }}
+              className="flex-shrink-0"
+              style={{
+                fontSize: `${(headingFontSize ? headingFontSize * 0.6 : (isCompact ? 15 : 18)) * scale}px`,
+                fontFamily: headingFontFamily,
+                color: headingColor || '#374151',
+              }}
             >
               Pallbearers
             </h3>
@@ -537,12 +722,26 @@ export const OrderOfServicePageContent: React.FC<{
               >
                 <div className="flex items-center justify-center gap-1.5 mb-0.5">
                   <User className="w-3 h-3 text-purple-400" style={{ width: `${12 * scale}px`, height: `${12 * scale}px` }} />
-                  <p className="text-gray-800 font-medium truncate" style={{ fontSize: `${(isCompact ? 11 : 12) * scale}px` }}>
+                  <p
+                    className="font-medium truncate"
+                    style={{
+                      fontSize: `${(bodyFontSize * 0.86) * scale}px`,
+                      fontFamily: bodyFontFamily,
+                      color: bodyColor || '#1f2937',
+                    }}
+                  >
                     {pb.name || <span className="text-gray-300 italic">Name</span>}
                   </p>
                 </div>
                 {pb.role && (
-                  <p className="text-gray-400 truncate" style={{ fontSize: `${(isCompact ? 9 : 10) * scale}px` }}>
+                  <p
+                    className="truncate"
+                    style={{
+                      fontSize: `${(bodyFontSize * 0.71) * scale}px`,
+                      fontFamily: bodyFontFamily,
+                      color: bodyColor ? `${bodyColor}88` : '#9ca3af',
+                    }}
+                  >
                     {pb.role}
                   </p>
                 )}

@@ -244,9 +244,9 @@ export default function LoginSignupLayout({ children }: { children: React.ReactN
     });
 
     useEffect(() => {
-        // Load Facebook SDK dynamically
-        if (typeof window !== 'undefined' && window.FB) return;
-        if (typeof window === 'undefined') return;
+        // Load Facebook SDK only when Facebook login is configured (avoids CSP error and "Failed to load Facebook SDK" when not used)
+        const facebookAppId = process.env.NEXT_PUBLIC_FACEBOOK_APP_ID;
+        if (!facebookAppId || typeof window === 'undefined' || (typeof window !== 'undefined' && window.FB)) return;
 
         const script = document.createElement("script");
         script.src = "https://connect.facebook.net/en_US/sdk.js";
@@ -255,7 +255,7 @@ export default function LoginSignupLayout({ children }: { children: React.ReactN
         script.crossOrigin = "anonymous";
         script.onload = () => {
             window.FB.init({
-                appId: process.env.NEXT_PUBLIC_FACEBOOK_APP_ID,
+                appId: facebookAppId,
                 cookie: true,
                 xfbml: false,
                 version: "v19.0",
@@ -267,7 +267,6 @@ export default function LoginSignupLayout({ children }: { children: React.ReactN
 
         document.body.appendChild(script);
 
-        // ✅ Return cleanup function properly
         return () => {
             if (document.body.contains(script)) {
                 document.body.removeChild(script);

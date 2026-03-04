@@ -770,7 +770,7 @@ const BookletObituary: React.FC<BookletProps> = ({ data, loading, isPublic = fal
         setIsExporting(true);
         try {
             const [{ default: html2canvas }, { default: jsPDF }] = await Promise.all([
-                import('html2canvas'),
+                import('html2canvas-pro'),
                 import('jspdf')
             ]);
 

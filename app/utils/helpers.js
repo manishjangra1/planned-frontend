@@ -136,20 +136,33 @@ export const getAccurateVideoDuration = (source) => {
   });
 };
 
-// ✅ Token setter
+// ✅ Token setter (used after login / Google sign-in)
 export const setToken = (data) => {
-  // Detect production environment
   const isProduction = process.env.NODE_ENV === "production";
 
-  // Set cookies with proper options that match what middleware expects
+  // Domain: use hostname only (no protocol/path) so cookies work on same-origin and subdomains
+  let domain = process.env.NEXT_PUBLIC_DOMAIN || undefined;
+  if (domain) {
+    try {
+      const url = domain.startsWith("http") ? domain : `https://${domain}`;
+      domain = new URL(url).hostname || undefined;
+    } catch {
+      domain = undefined;
+    }
+  }
+
   const cookieOptions = {
     path: "/",
     sameSite: isProduction ? "lax" : "strict",
     secure: isProduction,
-    domain: process.env.NEXT_PUBLIC_DOMAIN || undefined
+    domain,
   };
 
-  Cookies.set("token", data?.accessToken || "", cookieOptions);
-  Cookies.set("expiryTime", data?.expiresIn?.toString() || "", cookieOptions);
-  Cookies.set("role", data?.user?.role || "", cookieOptions);
+  // Role may be object { name: "legacy_creator" } from API – normalize to string for cookie
+  const role = data?.user?.role;
+  const roleStr = typeof role === "string" ? role : (role?.name ?? "");
+
+  Cookies.set("token", data?.accessToken ?? "", cookieOptions);
+  Cookies.set("expiryTime", (data?.expiresIn != null ? String(data.expiresIn) : ""), cookieOptions);
+  Cookies.set("role", roleStr, cookieOptions);
 };

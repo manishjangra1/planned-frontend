@@ -391,7 +391,6 @@ export default function EditBookletTemplatePage() {
             onChange={setBookletData}
             currentPageIndex={activePageIndex}
             onPageChange={setActivePageIndex}
-            allowServicePageDelete={true}
           />
         </div>
 
@@ -406,7 +405,6 @@ export default function EditBookletTemplatePage() {
               currentPageIndex={activePageIndex}
               onPageChange={setActivePageIndex}
               zoom={zoom}
-              allowEditServicePage={true}
             />
           </div>
 

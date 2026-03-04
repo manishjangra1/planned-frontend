@@ -75,6 +75,7 @@ const BookletFloatingToolbar: React.FC<BookletFloatingToolbarProps> = ({
 }) => {
   const [showColorPicker, setShowColorPicker] = useState(false);
   const [showBgColorPicker, setShowBgColorPicker] = useState(false);
+  const [showPageBgColorPicker, setShowPageBgColorPicker] = useState(false);
   const [showImageSelector, setShowImageSelector] = useState(false);
   const [showGraphicsDropdown, setShowGraphicsDropdown] = useState(false);
   const [showFrameSelector, setShowFrameSelector] = useState(false);
@@ -266,6 +267,17 @@ const BookletFloatingToolbar: React.FC<BookletFloatingToolbarProps> = ({
     setShowBgColorPicker(false);
   };
 
+  // Change page background color
+  const changePageBackgroundColor = (color: string) => {
+    const updatedPages = data.pages.map((page, idx) => {
+      if (idx === currentPageIndex) {
+        return { ...page, backgroundColor: color };
+      }
+      return page;
+    });
+    onChange({ ...data, pages: updatedPages });
+  };
+
   // Handle image selection from gallery
   const handleImageSelect = (imageUrl: string) => {
     if (selectedElement && selectedElement.type === 'image') {
@@ -313,6 +325,145 @@ const BookletFloatingToolbar: React.FC<BookletFloatingToolbarProps> = ({
           >
             A5
           </button>
+        </div>
+
+        {/* Page Background Color */}
+        <div className="flex items-center gap-1 border-r pr-2">
+          <div className="relative">
+            <button
+              onClick={() => {
+                setShowPageBgColorPicker(!showPageBgColorPicker);
+                setShowColorPicker(false);
+                setShowBgColorPicker(false);
+                setShowFontSelector(false);
+                setShowGraphicsDropdown(false);
+              }}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${
+                showPageBgColorPicker
+                  ? 'bg-indigo-100 border-indigo-400 text-indigo-700 shadow-sm'
+                  : 'bg-gradient-to-r from-purple-50 to-blue-50 hover:from-purple-100 hover:to-blue-100 border-purple-200 text-purple-700'
+              } border`}
+              title="Page Background Color"
+            >
+              <Palette className="w-4 h-4" />
+              <div
+                className="w-5 h-5 rounded-sm border-2 border-purple-300 shadow-sm"
+                style={{ backgroundColor: currentPage?.backgroundColor || '#FFFFFF' }}
+              />
+              <span className="text-xs font-semibold">Page BG</span>
+            </button>
+
+            {showPageBgColorPicker && (
+              <div
+                className="absolute top-full mt-2 left-0 bg-white rounded-xl shadow-2xl p-4 z-50 border border-gray-200 min-w-[260px]"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="flex items-center justify-between mb-3">
+                  <div>
+                    <span className="text-sm font-bold text-gray-800 block">Page Background Color</span>
+                    <span className="text-xs text-gray-400">
+                      Page {currentPageIndex + 1} of {data.pages.length} &mdash; {currentPage?.type || 'content'}
+                    </span>
+                  </div>
+                  <button
+                    onClick={() => setShowPageBgColorPicker(false)}
+                    className="p-1 hover:bg-gray-100 rounded-lg transition-colors"
+                  >
+                    <X className="w-4 h-4 text-gray-400" />
+                  </button>
+                </div>
+
+                {/* Current color preview */}
+                <div className="flex items-center gap-3 mb-3 p-2 bg-gray-50 rounded-lg">
+                  <div
+                    className="w-10 h-10 rounded-lg border-2 border-gray-200 shadow-inner flex-shrink-0"
+                    style={{ backgroundColor: currentPage?.backgroundColor || '#FFFFFF' }}
+                  />
+                  <div>
+                    <span className="text-xs font-semibold text-gray-600 block">Current</span>
+                    <span className="text-xs text-gray-400 uppercase">{currentPage?.backgroundColor || '#FFFFFF'}</span>
+                  </div>
+                </div>
+
+                {/* Preset colors */}
+                <div className="mb-1">
+                  <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Light Tones</span>
+                </div>
+                <div className="grid grid-cols-5 gap-2 mb-3">
+                  {[
+                    '#FFFFFF', '#F9FAFB', '#F3F4F6', '#FFF7ED', '#FFFBEB',
+                    '#F0FDF4', '#EFF6FF', '#FDF2F8', '#FAF5FF', '#FEF2F2',
+                  ].map(color => (
+                    <button
+                      key={color}
+                      onClick={() => changePageBackgroundColor(color)}
+                      className={`w-9 h-9 rounded-lg border-2 transition-all ${
+                        (currentPage?.backgroundColor || '#FFFFFF') === color
+                          ? 'border-blue-500 scale-110 ring-2 ring-blue-200 shadow-md'
+                          : 'border-gray-200 hover:border-blue-400 hover:scale-105'
+                      }`}
+                      style={{ backgroundColor: color }}
+                      title={color}
+                    />
+                  ))}
+                </div>
+
+                <div className="mb-1">
+                  <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Dark Tones</span>
+                </div>
+                <div className="grid grid-cols-5 gap-2 mb-3">
+                  {[
+                    '#000000', '#1F2937', '#374151', '#4B5563', '#6B7280',
+                    '#92400E', '#B45309', '#1E3A5F', '#312E81', '#4C1D95',
+                  ].map(color => (
+                    <button
+                      key={color}
+                      onClick={() => changePageBackgroundColor(color)}
+                      className={`w-9 h-9 rounded-lg border-2 transition-all ${
+                        (currentPage?.backgroundColor || '#FFFFFF') === color
+                          ? 'border-blue-500 scale-110 ring-2 ring-blue-200 shadow-md'
+                          : 'border-gray-200 hover:border-blue-400 hover:scale-105'
+                      }`}
+                      style={{ backgroundColor: color }}
+                      title={color}
+                    />
+                  ))}
+                </div>
+
+                <div className="mb-1">
+                  <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Warm & Pastels</span>
+                </div>
+                <div className="grid grid-cols-5 gap-2 mb-3">
+                  {[
+                    '#FEF3C7', '#FDE68A', '#FECACA', '#FED7AA', '#D1FAE5',
+                    '#DBEAFE', '#E0E7FF', '#EDE9FE', '#FCE7F3', '#CFFAFE',
+                  ].map(color => (
+                    <button
+                      key={color}
+                      onClick={() => changePageBackgroundColor(color)}
+                      className={`w-9 h-9 rounded-lg border-2 transition-all ${
+                        (currentPage?.backgroundColor || '#FFFFFF') === color
+                          ? 'border-blue-500 scale-110 ring-2 ring-blue-200 shadow-md'
+                          : 'border-gray-200 hover:border-blue-400 hover:scale-105'
+                      }`}
+                      style={{ backgroundColor: color }}
+                      title={color}
+                    />
+                  ))}
+                </div>
+
+                <div className="border-t pt-3">
+                  <label className="text-xs font-semibold text-gray-500 mb-1.5 block">Custom Color</label>
+                  <input
+                    type="color"
+                    value={currentPage?.backgroundColor || '#FFFFFF'}
+                    onChange={(e) => changePageBackgroundColor(e.target.value)}
+                    className="w-full h-10 rounded-lg cursor-pointer border border-gray-300 shadow-sm"
+                  />
+                </div>
+              </div>
+            )}
+          </div>
         </div>
 
       {/* Add Elements */}
@@ -522,6 +673,7 @@ const BookletFloatingToolbar: React.FC<BookletFloatingToolbarProps> = ({
                   setShowFontSelector(!showFontSelector);
                   setShowColorPicker(false);
                   setShowBgColorPicker(false);
+                  setShowPageBgColorPicker(false);
                 }}
                 className={`flex items-center gap-1 px-2 py-1.5 rounded text-sm transition-colors min-w-[100px] max-w-[140px] ${
                   showFontSelector ? 'bg-blue-50 border-blue-300' : 'hover:bg-gray-100 border-gray-200'
@@ -665,6 +817,7 @@ const BookletFloatingToolbar: React.FC<BookletFloatingToolbarProps> = ({
                   setShowColorPicker(!showColorPicker);
                   setShowBgColorPicker(false);
                   setShowFontSelector(false);
+                  setShowPageBgColorPicker(false);
                 }}
                 className={`p-2 rounded transition-colors ${showColorPicker ? 'bg-blue-50' : 'hover:bg-gray-100'}`}
                 title="Text Color"
@@ -724,6 +877,7 @@ const BookletFloatingToolbar: React.FC<BookletFloatingToolbarProps> = ({
                   setShowBgColorPicker(!showBgColorPicker);
                   setShowColorPicker(false);
                   setShowFontSelector(false);
+                  setShowPageBgColorPicker(false);
                 }}
                 className={`p-2 rounded transition-colors ${showBgColorPicker ? 'bg-blue-50' : 'hover:bg-gray-100'}`}
                 title="Background Color"

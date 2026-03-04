@@ -28,7 +28,6 @@ const GraphicsLibrary = dynamic(() => import('@/app/components/obituary/template
 import OrderOfServiceEditor from '@/app/components/obituary/templates/booklet/OrderOfServiceEditor';
 import { migrateBookletData, isOldFormat, isTemplateFormat } from '@/app/utils/bookletMigration';
 import { urlService } from '@/app/utils/urlService';
-import { getDefaultBookletServicePage as getInitialServicePage } from '@/app/utils/bookletServicePageDefault';
 
 // Dynamically import BookletView to avoid SSR issues
 const BookletView = dynamic(() => import('@/app/components/obituary/BookletView'), {
@@ -60,17 +59,12 @@ const BookletObituaryPage = () => {
   const [showTemplateModal, setShowTemplateModal] = useState(false);
   const [templates, setTemplates] = useState<any[]>([]);
   const [adminTemplates, setAdminTemplates] = useState<any[]>([]);
-  const [adminServicePage, setAdminServicePage] = useState<BookletPage | null>(null); // Admin-defined service page (used in all booklets)
   const [templateTab, setTemplateTab] = useState<'admin' | 'local'>('admin');
   const [showHelpPanel, setShowHelpPanel] = useState(false);
   const [currentTemplateId, setCurrentTemplateId] = useState<string | null>(null); // Track applied template
   const [saveStatus, setSaveStatus] = useState<'saved' | 'saving' | 'unsaved'>('saved');
   const [lastSavedTime, setLastSavedTime] = useState<Date | null>(null);
   const savedSnapshotRef = useRef<string | null>(null);
-
-  const getServicePageToUse = useCallback((pageSize: 'A4' | 'A5') => {
-    return adminServicePage ?? getInitialServicePage(pageSize);
-  }, [adminServicePage]);
 
   // Tips bridge ref (to trigger tip events from outside the provider)
   const tipsRef = useRef<{ triggerEvent: (e: any) => void } | null>(null);
@@ -93,8 +87,6 @@ const BookletObituaryPage = () => {
         backgroundColor: '#FFFFFF',
         pageNumber: 2,
       },
-      // Fixed Service Page
-      getInitialServicePage('A4'),
       // Back page
       {
         id: 'page-back',
@@ -158,11 +150,6 @@ const BookletObituaryPage = () => {
     onPreview: () => setShowPreview(true),
     onHelp: () => setShowHelpPanel(prev => !prev),
     onDelete: selectedElementId ? () => {
-      const currentPage = bookletData.pages[currentPageIndex];
-      if (currentPage.type === 'service') {
-        toast.error('Cannot modify service page content');
-        return;
-      }
       const updatedPages = bookletData.pages.map((page, idx) => {
         if (idx === currentPageIndex) {
           return { ...page, elements: page.elements.filter(el => el.id !== selectedElementId) };
@@ -175,8 +162,7 @@ const BookletObituaryPage = () => {
     enabled: !showHelpPanel,
   });
 
-  // Fetch existing booklet data (adminServicePageArg = admin-defined service page from API, used when injecting service page)
-  const fetchData = async (adminServicePageArg?: BookletPage | null) => {
+  const fetchData = async () => {
     try {
       setIsLoading(true);
 
@@ -225,24 +211,8 @@ const BookletObituaryPage = () => {
               };
             }
 
-            // Ensure service page exists and use admin-defined content (or default); same for all templates
-            const servicePageToInject = adminServicePageArg ?? getInitialServicePage(resolvedData.pageSize || 'A4');
-            const hasServicePage = resolvedData.pages.some(p => p.type === 'service');
-            if (!hasServicePage) {
-              const newPages = [...resolvedData.pages];
-              const backPageIndex = newPages.findIndex(p => p.type === 'back');
-              if (backPageIndex !== -1) {
-                newPages.splice(backPageIndex, 0, servicePageToInject);
-              } else {
-                newPages.push(servicePageToInject);
-              }
-              resolvedData.pages = newPages;
-            } else {
-              // Replace existing service page with admin-defined content (user cannot edit)
-              resolvedData.pages = resolvedData.pages.map((p) =>
-                p.type === 'service' ? servicePageToInject : p
-              );
-            }
+            // Filter out any legacy service pages
+            resolvedData.pages = resolvedData.pages.filter(p => p.type !== 'service');
 
             setBookletData(resolvedData);
 
@@ -287,39 +257,15 @@ const BookletObituaryPage = () => {
     }
   };
 
-  // Fetch admin-defined booklet service page (used in all booklets; users cannot edit it)
-  const fetchBookletServicePage = useCallback(async (): Promise<BookletPage | null> => {
-    try {
-      const response = await appServiceInstance.getBookletServicePage();
-      const data = response?.data?.data ?? response?.data;
-      if (response?.status === 200 && data?.bookletServicePage) return data.bookletServicePage as BookletPage;
-      return null;
-    } catch {
-      return null;
-    }
-  }, []);
-
   useEffect(() => {
     let cancelled = false;
     const loadAll = async () => {
-      const servicePage = await fetchBookletServicePage();
-      setAdminServicePage(servicePage);
-      await fetchData(servicePage);
+      await fetchData();
       if (!cancelled) await fetchAdminTemplates();
     };
     loadAll();
     return () => { cancelled = true; };
-  }, [fetchBookletServicePage]);
-
-  // When admin service page loads and user has no saved booklet, replace initial default service page with admin content
-  useEffect(() => {
-    if (!adminServicePage || !bookletData?.pages?.some(p => p.type === 'service')) return;
-    setBookletData((prev) => ({
-      ...prev,
-      pages: prev.pages.map((p) => (p.type === 'service' ? adminServicePage : p)),
-    }));
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [adminServicePage]);
+  }, []);
 
   // Load local templates from localStorage
   useEffect(() => {
@@ -333,29 +279,14 @@ const BookletObituaryPage = () => {
     }
   }, []);
 
-  // Ensure pages array has the admin-defined service page (before back page); users cannot edit it
-  const injectServicePage = useCallback((data: BookletTemplateData): BookletTemplateData => {
-    const servicePage = getServicePageToUse(data.pageSize || 'A4');
-    const hasService = data.pages.some(p => p.type === 'service');
-    let pages = data.pages;
-    if (!hasService) {
-      const backIdx = pages.findIndex(p => p.type === 'back');
-      if (backIdx !== -1) pages = [...pages.slice(0, backIdx), servicePage, ...pages.slice(backIdx)];
-      else pages = [...pages, servicePage];
-    } else {
-      pages = pages.map(p => (p.type === 'service' ? servicePage : p));
-    }
-    return { ...data, pages };
-  }, [getServicePageToUse]);
-
   // Apply a template (admin or local)
   const applyTemplate = (template: any, isLocal: boolean = false) => {
     try {
       if (isLocal) {
-        const localData = injectServicePage(JSON.parse(JSON.stringify(template.data)));
+        const localData = JSON.parse(JSON.stringify(template.data)) as BookletTemplateData;
+        localData.pages = localData.pages.filter(p => p.type !== 'service');
         setBookletData(localData);
 
-        // Restore the source template ID if it was originally from an admin template
         if (localData.sourceTemplateId) {
           setCurrentTemplateId(localData.sourceTemplateId);
         } else {
@@ -382,11 +313,12 @@ const BookletObituaryPage = () => {
 
       if (extractedData) {
         const templateId = template._id || template.id || null;
-        const dataWithServicePage = injectServicePage({
+        const cleanedData = {
           ...extractedData,
           sourceTemplateId: templateId,
-        });
-        setBookletData(dataWithServicePage);
+          pages: extractedData.pages.filter(p => p.type !== 'service'),
+        };
+        setBookletData(cleanedData);
         setCurrentTemplateId(templateId);
         setShowTemplateModal(false);
         toast.success(`Professional template "${template.name}" applied!`);
@@ -429,7 +361,6 @@ const BookletObituaryPage = () => {
     }
   };
 
-  // Save booklet (ensure service page is always included in export for user booklets)
   const saveBooklet = async (silent: boolean = false) => {
     try {
       if (!silent) {
@@ -437,17 +368,11 @@ const BookletObituaryPage = () => {
       }
       setSaveStatus('saving');
 
-      const dataToSave = {
-        ...bookletData,
-        pages: bookletData.pages.map((p) =>
-          p.type === 'service' ? { ...p, includeInExport: true } : p
-        ),
-      };
-      const result = await mutation.save(dataToSave);
+      const result = await mutation.save(bookletData);
 
       if (result) {
         setSaveStatus('saved');
-        savedSnapshotRef.current = JSON.stringify(dataToSave);
+        savedSnapshotRef.current = JSON.stringify(bookletData);
         setLastSavedTime(new Date());
 
         if (!silent) {
@@ -482,11 +407,6 @@ const BookletObituaryPage = () => {
   const addElement = (type: BookletElement['type']) => {
     const pageSize = PAGE_SIZES[bookletData.pageSize];
     const currentPage = bookletData.pages[currentPageIndex];
-
-    if (currentPage.type === 'service') {
-      toast.error('Cannot add elements to service page');
-      return;
-    }
 
     if (currentPage.type === 'order_of_service') {
       toast.error('Use the Order of Service form to edit this page');
@@ -596,11 +516,6 @@ const BookletObituaryPage = () => {
   const handleSelectGraphic = (url: string) => {
     const pageSize = PAGE_SIZES[bookletData.pageSize];
     const currentPage = bookletData.pages[currentPageIndex];
-
-    if (currentPage.type === 'service') {
-      toast.error('Cannot add graphics to service page');
-      return;
-    }
 
     if (currentPage.type === 'order_of_service') {
       toast.error('Use the Order of Service form to edit this page');
@@ -752,8 +667,6 @@ const BookletObituaryPage = () => {
             onChange={setBookletData}
             currentPageIndex={currentPageIndex}
             onPageChange={setCurrentPageIndex}
-            showAddServicePageOption={false}
-            lockServicePageForUser={true}
           />
 
           {/* Canvas Area */}

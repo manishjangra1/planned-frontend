@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import {
-  Plus, Trash2, Clock, Calendar, User, Users,
+  Plus, Minus, Trash2, Clock, Calendar, User, Users,
   ChevronDown, ChevronUp, GripVertical, Type, Palette
 } from 'lucide-react';
 import type {
@@ -374,16 +374,34 @@ const OrderOfServiceEditor: React.FC<OrderOfServiceEditorProps> = ({
                     <div className="flex gap-2">
                       <div className="flex-1">
                         <label className="block text-xs font-medium text-gray-600 mb-1">Font Size</label>
-                        <select
-                          value={osData.textStyle?.headingFontSize || ''}
-                          onChange={(e) => updateTextStyle({ headingFontSize: e.target.value ? Number(e.target.value) : undefined })}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none transition bg-white"
-                        >
-                          <option value="">Default</option>
-                          {OS_FONT_SIZES.map((s) => (
-                            <option key={s} value={s}>{s}px</option>
-                          ))}
-                        </select>
+                        <div className="flex items-center gap-1">
+                          <button
+                            onClick={() => updateTextStyle({ headingFontSize: Math.max(8, (osData.textStyle?.headingFontSize || 32) - 1) })}
+                            disabled={(osData.textStyle?.headingFontSize || 32) <= 8}
+                            className="w-8 h-[38px] flex items-center justify-center rounded-l-lg border border-gray-300 bg-gray-50 text-gray-600 hover:bg-teal-50 hover:text-teal-700 hover:border-teal-400 disabled:opacity-40 disabled:cursor-not-allowed transition"
+                            title="Decrease heading size"
+                          >
+                            <Minus className="w-3.5 h-3.5" />
+                          </button>
+                          <select
+                            value={osData.textStyle?.headingFontSize || ''}
+                            onChange={(e) => updateTextStyle({ headingFontSize: e.target.value ? Number(e.target.value) : undefined })}
+                            className="flex-1 min-w-0 px-1 py-2 border-y border-gray-300 text-sm text-center focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none transition bg-white"
+                          >
+                            <option value="">Default</option>
+                            {OS_FONT_SIZES.map((s) => (
+                              <option key={s} value={s}>{s}px</option>
+                            ))}
+                          </select>
+                          <button
+                            onClick={() => updateTextStyle({ headingFontSize: Math.min(48, (osData.textStyle?.headingFontSize || 32) + 1) })}
+                            disabled={(osData.textStyle?.headingFontSize || 32) >= 48}
+                            className="w-8 h-[38px] flex items-center justify-center rounded-r-lg border border-gray-300 bg-gray-50 text-gray-600 hover:bg-teal-50 hover:text-teal-700 hover:border-teal-400 disabled:opacity-40 disabled:cursor-not-allowed transition"
+                            title="Increase heading size"
+                          >
+                            <Plus className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
                       </div>
                       <div className="flex-1">
                         <label className="block text-xs font-medium text-gray-600 mb-1">Color</label>
@@ -442,16 +460,34 @@ const OrderOfServiceEditor: React.FC<OrderOfServiceEditorProps> = ({
                     <div className="flex gap-2">
                       <div className="flex-1">
                         <label className="block text-xs font-medium text-gray-600 mb-1">Font Size</label>
-                        <select
-                          value={osData.textStyle?.fontSize || ''}
-                          onChange={(e) => updateTextStyle({ fontSize: e.target.value ? Number(e.target.value) : undefined })}
-                          className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none transition bg-white"
-                        >
-                          <option value="">Default</option>
-                          {OS_FONT_SIZES.map((s) => (
-                            <option key={s} value={s}>{s}px</option>
-                          ))}
-                        </select>
+                        <div className="flex items-center gap-1">
+                          <button
+                            onClick={() => updateTextStyle({ fontSize: Math.max(8, (osData.textStyle?.fontSize || 14) - 1) })}
+                            disabled={(osData.textStyle?.fontSize || 14) <= 8}
+                            className="w-8 h-[38px] flex items-center justify-center rounded-l-lg border border-gray-300 bg-gray-50 text-gray-600 hover:bg-teal-50 hover:text-teal-700 hover:border-teal-400 disabled:opacity-40 disabled:cursor-not-allowed transition"
+                            title="Decrease body text size"
+                          >
+                            <Minus className="w-3.5 h-3.5" />
+                          </button>
+                          <select
+                            value={osData.textStyle?.fontSize || ''}
+                            onChange={(e) => updateTextStyle({ fontSize: e.target.value ? Number(e.target.value) : undefined })}
+                            className="flex-1 min-w-0 px-1 py-2 border-y border-gray-300 text-sm text-center focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none transition bg-white"
+                          >
+                            <option value="">Default</option>
+                            {OS_FONT_SIZES.map((s) => (
+                              <option key={s} value={s}>{s}px</option>
+                            ))}
+                          </select>
+                          <button
+                            onClick={() => updateTextStyle({ fontSize: Math.min(48, (osData.textStyle?.fontSize || 14) + 1) })}
+                            disabled={(osData.textStyle?.fontSize || 14) >= 48}
+                            className="w-8 h-[38px] flex items-center justify-center rounded-r-lg border border-gray-300 bg-gray-50 text-gray-600 hover:bg-teal-50 hover:text-teal-700 hover:border-teal-400 disabled:opacity-40 disabled:cursor-not-allowed transition"
+                            title="Increase body text size"
+                          >
+                            <Plus className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
                       </div>
                       <div className="flex-1">
                         <label className="block text-xs font-medium text-gray-600 mb-1">Color</label>

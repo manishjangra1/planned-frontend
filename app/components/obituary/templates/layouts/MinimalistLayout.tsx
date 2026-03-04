@@ -80,9 +80,8 @@ const MinimalistLayout: React.FC<TrifoldLayoutProps> = ({ content, config, memor
                 {content.page1.section2.eventList && content.page1.section2.eventList.length > 0 && content.page1.section2.eventList[0].label && (
                   <div style={{ marginTop: '0.2in', paddingTop: '0.2in', borderTop: `1px solid ${colors.textMedium}20` }}>
                     {content.page1.section2.eventList.map((event: any, idx: number) => (
-                      <div key={idx} style={{ marginBottom: '0.2in' }}>
-                        <p style={{ fontSize: '9pt', fontFamily: bodyFont, color: colors.textMedium, marginBottom: '0.1in', fontWeight: '300' }}>{event.label}</p>
-                        <p style={{ fontSize: '10pt', fontFamily: bodyFont, color: colors.textDark, fontWeight: '300' }}>{event.description}</p>
+                      <div key={idx} style={{ marginBottom: '1pt', padding: '1pt 4pt' }}>
+                        <p style={{ fontSize: '8pt', fontFamily: bodyFont, color: colors.textDark, margin: 0, fontWeight: '300', lineHeight: 1.2 }}>{event.label}</p>
                       </div>
                     ))}
                   </div>
@@ -154,9 +153,8 @@ const MinimalistLayout: React.FC<TrifoldLayoutProps> = ({ content, config, memor
                 <div>
                   <p style={{ fontSize: '9pt', fontFamily: bodyFont, color: colors.textMedium, marginBottom: '0.15in', fontWeight: '300' }}>Events</p>
                   {content.page1.section2.eventList.map((event: any, idx: number) => (
-                    <div key={idx} style={{ marginBottom: '0.2in' }}>
-                      <p style={{ fontSize: '9pt', fontFamily: bodyFont, color: colors.textMedium, marginBottom: '0.1in', fontWeight: '300' }}>{event.label}</p>
-                      <p style={{ fontSize: '9pt', fontFamily: bodyFont, color: colors.textDark, fontWeight: '300' }}>{event.description}</p>
+                    <div key={idx} style={{ marginBottom: '1pt', padding: '1pt 4pt' }}>
+                      <p style={{ fontSize: '8pt', fontFamily: bodyFont, color: colors.textDark, margin: 0, fontWeight: '300', lineHeight: 1.2 }}>{event.label}</p>
                     </div>
                   ))}
                 </div>

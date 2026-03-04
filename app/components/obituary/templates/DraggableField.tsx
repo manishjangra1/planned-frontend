@@ -151,6 +151,7 @@ const DraggableField: React.FC<DraggableFieldProps> = memo(({
     position: 'relative',
     display: 'flex',
     alignItems: 'flex-start',
+    ...style,
     marginBottom: style.marginBottom || '0',
     userSelect: readOnly || isFieldFocused ? 'auto' : 'none', // Allow text selection when field is focused
     backgroundColor: !readOnly && (isHovered || isDragging) && !isFieldFocused ? 'rgba(59, 130, 246, 0.05)' : 'transparent',

@@ -647,17 +647,16 @@ const ClassicTemplate: React.FC<{
 
               {content.page1.section2.eventList?.length > 0 && (
                 <div>
-                  <h4 style={{ fontSize: '14pt', color: elegantColors.brownDark, marginBottom: '0.125in', textAlign: 'center', fontFamily: headingFont, fontWeight: '600' }}>Program</h4>
+                  <h4 style={{ fontSize: '14pt', color: elegantColors.brownDark, marginBottom: '0.06in', textAlign: 'center', fontFamily: headingFont, fontWeight: '600' }}>Program</h4>
                   {content.page1.section2.eventList.map((item: any, index: number) => (
                     <div key={index} style={{
-                      marginBottom: '0.125in',
-                      padding: '8pt',
+marginBottom: '1pt',
+                        padding: '1pt 4pt',
                       backgroundColor: index % 2 === 0 ? elegantColors.cream : elegantColors.creamOffWhite,
                       borderRadius: '4px',
                       borderLeft: `3px solid ${elegantColors.brownAccent}60`
                     }}>
-                      <p style={{ fontSize: '11pt', fontWeight: '600', color: elegantColors.brownDark, marginBottom: '2pt', fontFamily: headingFont }}>{item.label}</p>
-                      <p style={{ fontSize: '9pt', color: elegantColors.textMedium, paddingLeft: '0.125in', fontFamily: bodyFont, lineHeight: '1.4' }}>{item.description}</p>
+                      <p style={{ fontSize: '8pt', fontWeight: '600', color: elegantColors.brownDark, margin: 0, fontFamily: headingFont, lineHeight: 1.2 }}>{item.label || ' '}</p>
                     </div>
                   ))}
                 </div>
@@ -915,11 +914,10 @@ const ElegantTemplate: React.FC<{
               </div>
               {content.page1.section2.eventList?.length > 0 && (
                 <div>
-                  <h4 style={{ fontSize: '14pt', color: config.colorScheme.primary, marginBottom: '0.15in', textAlign: 'center', fontFamily: headingFont, fontWeight: '300', letterSpacing: '1px' }}>Program</h4>
+                  <h4 style={{ fontSize: '14pt', color: config.colorScheme.primary, marginBottom: '0.06in', textAlign: 'center', fontFamily: headingFont, fontWeight: '300', letterSpacing: '1px' }}>Program</h4>
                   {content.page1.section2.eventList.map((item: any, index: number) => (
-                    <div key={index} style={{ marginBottom: '0.125in', padding: '8pt', backgroundColor: index % 2 === 0 ? 'white' : config.colorScheme.background, borderRadius: '0', borderLeft: `3px solid ${config.colorScheme.accent}` }}>
-                      <p style={{ fontSize: '11pt', fontWeight: '300', color: config.colorScheme.primary, marginBottom: '4pt', fontFamily: headingFont }}>{item.label}</p>
-                      <p style={{ fontSize: '9pt', color: config.colorScheme.text, paddingLeft: '0.125in', fontFamily: bodyFont, lineHeight: '1.4' }}>{item.description}</p>
+                    <div key={index} style={{ marginBottom: '1pt', padding: '1pt 4pt', backgroundColor: index % 2 === 0 ? 'white' : config.colorScheme.background, borderRadius: '0', borderLeft: `3px solid ${config.colorScheme.accent}` }}>
+                      <p style={{ fontSize: '8pt', fontWeight: '300', color: config.colorScheme.primary, margin: 0, fontFamily: headingFont, lineHeight: 1.2 }}>{item.label || ' '}</p>
                     </div>
                   ))}
                 </div>
@@ -1191,11 +1189,10 @@ const PatternTemplate: React.FC<{
                 </div>
                 {content.page1.section2.eventList?.length > 0 && (
                   <div>
-                    <h4 style={{ fontSize: '14pt', color: elegantColors.brownDark, marginBottom: '0.125in', textAlign: 'center', fontFamily: headingFont, fontWeight: '600' }}>Program</h4>
+                    <h4 style={{ fontSize: '14pt', color: elegantColors.brownDark, marginBottom: '0.06in', textAlign: 'center', fontFamily: headingFont, fontWeight: '600' }}>Program</h4>
                     {content.page1.section2.eventList.map((event, idx) => (
-                      <div key={idx} style={{ marginBottom: '0.125in', padding: '8pt', backgroundColor: idx % 2 === 0 ? elegantColors.cream : elegantColors.creamLight, borderRadius: '4px', borderLeft: `3px solid ${elegantColors.brownAccent}50` }}>
-                        <p style={{ fontSize: '11pt', fontWeight: '600', color: elegantColors.brownDark, marginBottom: '2pt', fontFamily: headingFont }}>{event.label}</p>
-                        <p style={{ fontSize: '9pt', color: elegantColors.textMedium, paddingLeft: '0.125in', fontFamily: bodyFont, lineHeight: '1.4' }}>{event.description}</p>
+                      <div key={idx} style={{ marginBottom: '1pt', padding: '1pt 4pt', backgroundColor: idx % 2 === 0 ? elegantColors.cream : elegantColors.creamLight, borderRadius: '4px', borderLeft: `3px solid ${elegantColors.brownAccent}50` }}>
+                        <p style={{ fontSize: '8pt', fontWeight: '600', color: elegantColors.brownDark, margin: 0, fontFamily: headingFont, lineHeight: 1.2 }}>{event.label || ' '}</p>
                       </div>
                     ))}
                   </div>

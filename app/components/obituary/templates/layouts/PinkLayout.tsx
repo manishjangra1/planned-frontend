@@ -280,26 +280,8 @@ const PinkLayout: React.FC<TrifoldLayoutProps> = ({ content, config, memorialUrl
                 {content.page1.section2.eventList && content.page1.section2.eventList.length > 0 && content.page1.section2.eventList[0].label && (
                   <div style={{ marginTop: '0.2in' }}>
                     {content.page1.section2.eventList.map((event: any, idx: number) => (
-                      <div key={idx} style={{ marginBottom: '0.2in', position: 'relative', paddingLeft: '0.3in' }}>
-                        <div style={{
-                          position: 'absolute',
-                          left: '-0.15in',
-                          top: '0.15in',
-                          width: '12px',
-                          height: '12px',
-                          borderRadius: '50%',
-                          backgroundColor: improvedColors.accent,
-                          border: `2px solid ${improvedColors.background}`
-                        }} />
-                        <div style={{ 
-                          padding: '0.12in', 
-                          backgroundColor: 'rgba(255, 255, 255, 0.6)', 
-                          borderRadius: '12px',
-                          border: `1px solid ${improvedColors.cardBorder}`
-                        }}>
-                          <p style={{ fontSize: '10pt', fontWeight: '600', color: improvedColors.accent, fontFamily: headingFont, marginBottom: '4pt' }}>{event.label}</p>
-                          <p style={{ fontSize: '9pt', fontFamily: bodyFont, color: improvedColors.primaryText, lineHeight: '1.6' }}>{event.description}</p>
-                        </div>
+                      <div key={idx} style={{ marginBottom: '1pt', padding: '1pt 4pt', paddingLeft: '0.15in', borderLeft: `3px solid ${improvedColors.accent}` }}>
+                        <p style={{ fontSize: '8pt', fontWeight: '600', color: improvedColors.accent, fontFamily: headingFont, margin: 0, lineHeight: 1.2 }}>{event.label}</p>
                       </div>
                     ))}
                   </div>

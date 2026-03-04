@@ -120,11 +120,11 @@ const mapElementToContent = (element: TemplateElement, content: TrifoldContent, 
     const value = getContentFromPath(contentPath, content);
 
     if (value !== null && value !== undefined && value !== '') {
-      // Handle arrays (like eventList)
+      // Handle arrays (like eventList) - show only event name (label) for trifold Order of Service consistency
       if (Array.isArray(value)) {
         const result = value.map((item: any) => {
-          if (typeof item === 'object' && item.label && item.description) {
-            return `${item.label}: ${item.description}`;
+          if (typeof item === 'object' && item.label != null) {
+            return String(item.label);
           }
           return String(item);
         }).join('\n');

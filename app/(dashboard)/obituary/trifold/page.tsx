@@ -106,6 +106,57 @@ interface TrifoldData {
     }>;
 }
 
+// Default empty content for all trifold fields (used for initial state and Reset)
+const getDefaultTrifoldContent = (): Pick<TrifoldData, 'page1' | 'page2'> => ({
+    page1: {
+        section1: {
+            intermentTitle: 'Final Resting Place',
+            intermentLocationName: '',
+            intermentAddress: '',
+            receptionDetails: '',
+            finalMessage: ''
+        },
+        section2: {
+            heading: 'Order of Service',
+            date: '',
+            visitation: '',
+            service: '',
+            location: '',
+            eventList: [{ label: '', description: '' }],
+            pallbearers: [],
+            survivedBy: '',
+            precededBy: '',
+            acknowledgement: ''
+        },
+        section3: {
+            name: '',
+            bibleVerse: '',
+            bibleVerseReference: '',
+            bgImg: '',
+            DOB: '',
+            DOD: ''
+        },
+    },
+    page2: {
+        section1: {
+            heading: 'Obituary',
+            description: '',
+            bgImg1: '',
+            bgImg2: ''
+        },
+        section2: {
+            heading: 'Acknowledgments',
+            description: '',
+            bgImg: ''
+        },
+        section3: {
+            title: 'A Life Well Lived',
+            content: '',
+            author: ''
+        },
+    },
+});
+
 // Define maximum character limits
 const MAX_HEADING_LENGTH = 50;
 const MAX_DESCRIPTION_LENGTH = 800;
@@ -155,55 +206,7 @@ const TrifoldObituaryPage = () => {
     const [trifoldData, setTrifoldData] = useState<TrifoldData>({
         template: DEFAULT_TEMPLATE,
         backgroundColor: undefined, // No background override by default
-        page1: {
-            section1: {
-                intermentTitle: 'Final Resting Place',
-                intermentLocationName: '',
-                intermentAddress: '',
-                receptionDetails: '',
-                finalMessage: ''
-            },
-            section2: {
-                heading: 'Order of Service',
-                date: '',
-                visitation: '',
-                service: '',
-                location: '',
-                eventList: [
-                    { label: '', description: '' }
-                ],
-                pallbearers: [],
-                survivedBy: '',
-                precededBy: '',
-                acknowledgement: ''
-            },
-            section3: {
-                name: '',
-                bibleVerse: '',
-                bibleVerseReference: '',
-                bgImg: '',
-                DOB: '',
-                DOD: ''
-            },
-        },
-        page2: {
-            section1: {
-                heading: 'Obituary',
-                description: '',
-                bgImg1: '',
-                bgImg2: ''
-            },
-            section2: {
-                heading: 'Acknowledgments',
-                description: '',
-                bgImg: ''
-            },
-            section3: {
-                title: 'A Life Well Lived',
-                content: '',
-                author: ''
-            },
-        },
+        ...getDefaultTrifoldContent(),
     });
     const [isLoading, setIsLoading] = useState(false);
     const [isTemplateSaving, setIsTemplateSaving] = useState(false);
@@ -1309,16 +1312,21 @@ const TrifoldObituaryPage = () => {
     };
 
     const addEventListItem = () => {
-        setTrifoldData((prevData) => ({
-            ...prevData,
-            page1: {
-                ...prevData.page1,
-                section2: {
-                    ...prevData.page1.section2,
-                    eventList: [...prevData.page1.section2.eventList, { label: '', description: '' }],
+        const maxEvents = 15;
+        setTrifoldData((prevData) => {
+            const currentList = prevData.page1?.section2?.eventList ?? [];
+            if (currentList.length >= maxEvents) return prevData;
+            return {
+                ...prevData,
+                page1: {
+                    ...prevData.page1,
+                    section2: {
+                        ...prevData.page1.section2,
+                        eventList: [...currentList, { label: '', description: '' }],
+                    },
                 },
-            },
-        }));
+            };
+        });
     };
 
     const removeEventListItem = (index: number) => {
@@ -1515,7 +1523,7 @@ const TrifoldObituaryPage = () => {
         setOpenGalleryDialog(true);
     };
 
-    // Reset to default functionality
+    // Reset to default functionality — clears all fields, settings, and graphics
     const handleResetToDefault = () => {
         // Reset field order to default
         const template = selectedTemplate || DEFAULT_TEMPLATE;
@@ -1528,16 +1536,19 @@ const TrifoldObituaryPage = () => {
         // Reset formatting
         setFormatting({});
 
-        // Reset background color
+        // Clear all content fields, images, and graphics; reset background
+        const defaultContent = getDefaultTrifoldContent();
         setTrifoldData(prev => ({
             ...prev,
-            backgroundColor: undefined
+            ...defaultContent,
+            backgroundColor: undefined,
+            graphics: [],
         }));
 
         // Clear active field
         setActiveField(null);
 
-        toast.success('Reset to default settings successfully!');
+        toast.success('All fields have been cleared.');
         setShowResetConfirm(false);
     };
 
@@ -1580,7 +1591,7 @@ const TrifoldObituaryPage = () => {
                         <button
                             onClick={() => setShowResetConfirm(true)}
                             className="flex items-center gap-1 px-2 py-1 text-stone-500 hover:text-orange-600 hover:bg-orange-50 rounded-md transition-all text-xs font-medium"
-                            title="Reset field order, formatting, and background color to default"
+                            title="Clear all fields and reset to default"
                         >
                             <RotateCcw className="w-3 h-3" />
                             <span className="hidden sm:inline">Reset</span>
@@ -1867,15 +1878,16 @@ const TrifoldObituaryPage = () => {
                                             Reset to Default?
                                         </h3>
                                         <p className="text-sm text-stone-500">
-                                            This will reset the following to their default values:
+                                            This will clear everything and reset to defaults:
                                         </p>
                                         <ul className="text-sm text-stone-500 mt-2 ml-4 list-disc space-y-1">
-                                            <li>Field order (drag & drop positions)</li>
-                                            <li>All text formatting (fonts, colors, sizes)</li>
-                                            <li>Background color</li>
+                                            <li>All text fields and content</li>
+                                            <li>All uploaded images</li>
+                                            <li>Field order, formatting, and background color</li>
+                                            <li>Added graphics and overlays</li>
                                         </ul>
                                         <p className="text-sm text-stone-600 mt-3 font-medium">
-                                            Your content and images will not be affected.
+                                            This cannot be undone. Save first if you want to keep a copy.
                                         </p>
                                     </div>
                                 </div>

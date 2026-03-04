@@ -94,9 +94,8 @@ const FloralLayout: React.FC<TrifoldLayoutProps> = ({ content, config, memorialU
               {content.page1.section2.eventList && content.page1.section2.eventList.length > 0 && content.page1.section2.eventList[0].label && (
                 <div style={{ marginTop: '0.2in', padding: '0.15in', backgroundColor: colors.background, borderRadius: '12px', border: `2px dashed ${colors.brownAccent}` }}>
                   {content.page1.section2.eventList.map((event: any, idx: number) => (
-                    <div key={idx} style={{ marginBottom: '0.1in' }}>
-                      <p style={{ fontSize: '10pt', fontWeight: '600', color: colors.primary, fontFamily: headingFont, marginBottom: '4pt' }}>{event.label}</p>
-                      <p style={{ fontSize: '9pt', fontFamily: bodyFont, color: colors.textDark }}>{event.description}</p>
+                    <div key={idx} style={{ marginBottom: '1pt', padding: '1pt 4pt' }}>
+                      <p style={{ fontSize: '8pt', fontWeight: '600', color: colors.primary, fontFamily: headingFont, margin: 0, lineHeight: 1.2 }}>{event.label}</p>
                     </div>
                   ))}
                 </div>
@@ -171,9 +170,8 @@ const FloralLayout: React.FC<TrifoldLayoutProps> = ({ content, config, memorialU
                 <div style={{ padding: '0.15in', backgroundColor: colors.background, borderRadius: '12px', border: `2px dashed ${colors.brownAccent}` }}>
                   <p style={{ fontSize: '10pt', fontWeight: '600', color: colors.primary, marginBottom: '6pt', fontFamily: headingFont }}>Events</p>
                   {content.page1.section2.eventList.map((event: any, idx: number) => (
-                    <div key={idx} style={{ marginBottom: '0.1in' }}>
-                      <p style={{ fontSize: '9pt', fontWeight: '600', color: colors.primary, fontFamily: headingFont, marginBottom: '4pt' }}>{event.label}</p>
-                      <p style={{ fontSize: '9pt', fontFamily: bodyFont, color: colors.textDark }}>{event.description}</p>
+                    <div key={idx} style={{ marginBottom: '1pt', padding: '1pt 4pt' }}>
+                      <p style={{ fontSize: '8pt', fontWeight: '600', color: colors.primary, fontFamily: headingFont, margin: 0, lineHeight: 1.2 }}>{event.label}</p>
                     </div>
                   ))}
                 </div>

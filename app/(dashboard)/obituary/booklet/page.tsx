@@ -211,8 +211,8 @@ const BookletObituaryPage = () => {
               };
             }
 
-            // Filter out any legacy service pages
-            resolvedData.pages = resolvedData.pages.filter(p => p.type !== 'service');
+            // Filter out any legacy service pages (type was renamed to order_of_service)
+            resolvedData.pages = resolvedData.pages.filter(p => (p.type as string) !== 'service');
 
             setBookletData(resolvedData);
 
@@ -284,7 +284,7 @@ const BookletObituaryPage = () => {
     try {
       if (isLocal) {
         const localData = JSON.parse(JSON.stringify(template.data)) as BookletTemplateData;
-        localData.pages = localData.pages.filter(p => p.type !== 'service');
+        localData.pages = localData.pages.filter(p => (p.type as string) !== 'service');
         setBookletData(localData);
 
         if (localData.sourceTemplateId) {
@@ -316,7 +316,7 @@ const BookletObituaryPage = () => {
         const cleanedData = {
           ...extractedData,
           sourceTemplateId: templateId,
-          pages: extractedData.pages.filter(p => p.type !== 'service'),
+          pages: extractedData.pages.filter(p => (p.type as string) !== 'service'),
         };
         setBookletData(cleanedData);
         setCurrentTemplateId(templateId);

@@ -225,6 +225,10 @@ export default function VideoObituary({ data, loading, userPlan, isPublic = fals
     return `${m}:${s.toString().padStart(2, '0')}`;
   }, []);
 
+  const segmentsList = useMemo(() => data?.content?.segments || [], [data?.content?.segments]);
+  const totalDuration = useMemo(() =>
+    segmentsList.reduce((acc: number, s: any) => acc + (s.duration || 5), 0), [segmentsList]);
+
   const updateSegmentProgressDOM = useCallback((time: number) => {
     const pct = totalDuration > 0 ? (time / totalDuration) * 100 : 0;
     if (segProgressFillRef.current) {
@@ -252,16 +256,12 @@ export default function VideoObituary({ data, loading, userPlan, isPublic = fals
     }, 3000);
   };
 
-  const segmentsList = useMemo(() => data?.content?.segments || [], [data?.content?.segments]);
   const hasSegmentsList = useMemo(() => segmentsList.length > 0, [segmentsList]);
 
   const segmentStartTimes = useMemo(() => {
     let t = 0;
     return segmentsList.map((s: any) => { const start = t; t += (s.duration || 5); return start; });
   }, [segmentsList]);
-
-  const totalDuration = useMemo(() =>
-    segmentsList.reduce((acc: number, s: any) => acc + (s.duration || 5), 0), [segmentsList]);
 
   useEffect(() => {
     if (isPlayingSegments) {

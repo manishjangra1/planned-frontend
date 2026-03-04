@@ -156,9 +156,18 @@ const DraggableField: React.FC<DraggableFieldProps> = memo(({
     userSelect: readOnly || isFieldFocused ? 'auto' : 'none', // Allow text selection when field is focused
     backgroundColor: !readOnly && (isHovered || isDragging) && !isFieldFocused ? 'rgba(59, 130, 246, 0.05)' : 'transparent',
     borderRadius: !readOnly && (isHovered || isDragging) && !isFieldFocused ? '4px' : '0',
-    // Add border box on hover for better drag-and-drop UX
-    border: !readOnly && (isHovered || isDragging) && !isFieldFocused 
-      ? '2px dashed rgba(59, 130, 246, 0.6)' 
+    // Add border box on hover for better drag-and-drop UX (use longhand to avoid mixing with shorthand from style prop)
+    borderTop: !readOnly && (isHovered || isDragging) && !isFieldFocused
+      ? '2px dashed rgba(59, 130, 246, 0.6)'
+      : '2px solid transparent',
+    borderRight: !readOnly && (isHovered || isDragging) && !isFieldFocused
+      ? '2px dashed rgba(59, 130, 246, 0.6)'
+      : '2px solid transparent',
+    borderBottom: !readOnly && (isHovered || isDragging) && !isFieldFocused
+      ? '2px dashed rgba(59, 130, 246, 0.6)'
+      : '2px solid transparent',
+    borderLeft: !readOnly && (isHovered || isDragging) && !isFieldFocused
+      ? '2px dashed rgba(59, 130, 246, 0.6)'
       : '2px solid transparent',
     boxSizing: 'border-box', // Ensure border doesn't shift content
     // Add padding when hovered (but not during drag) and has children to separate outer border from inner borders
@@ -226,9 +235,12 @@ const DraggableField: React.FC<DraggableFieldProps> = memo(({
         <div style={{ 
           flex: 1, 
           minWidth: 0, 
+          minHeight: 0,
           width: '100%',
+          display: 'flex',
+          flexDirection: 'column',
           // Prevent content from shrinking during drag
-          minHeight: isDragging ? 'auto' : undefined,
+          ...(isDragging ? { minHeight: 'auto' } : {}),
           // Ensure images maintain their aspect ratio and size
           position: 'relative',
         }}>

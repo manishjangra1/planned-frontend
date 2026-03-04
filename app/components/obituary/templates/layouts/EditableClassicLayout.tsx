@@ -1318,7 +1318,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                         </DndContext>
                       ) : null;
                       const eventListContent = (
-                        <div style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0, marginTop: '0.15in' }}>
+                        <div style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0, marginTop: '0.08in' }}>
                           {isEventListEditing ? (
                             <div
                               style={{
@@ -1365,7 +1365,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                           value=""
                           onChange={() => { }}
                           readOnly={readOnly}
-                          style={{ marginTop: '0.15in', marginBottom: '0.2in', flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}
+                          style={{ marginTop: '0.08in', marginBottom: '0.2in', flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}
                         >
                           {eventListContent}
                         </DraggableField>

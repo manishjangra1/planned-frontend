@@ -64,12 +64,13 @@ const getSecurityHeaders = async (): Promise<{ key: string; value: string }[]> =
     "base-uri 'self'",
     "form-action 'self'",
     "frame-ancestors 'self'",
+    "frame-src 'self' https://accounts.google.com",
     "object-src 'none'",
-    "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+    "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://accounts.google.com",
     "script-src-attr 'none'",
     `style-src 'self' 'unsafe-inline' https:`,
     `img-src ${imgSrcParts.join(" ")}`,
-    `connect-src ${connectSrcParts.join(" ")}`,
+    `connect-src ${connectSrcParts.join(" ")} https://accounts.google.com https://www.googleapis.com`,
     "font-src 'self' data: https://fonts.gstatic.com",
     "media-src 'self' data: blob: https: http:",
     "worker-src 'self' blob:",
@@ -77,8 +78,8 @@ const getSecurityHeaders = async (): Promise<{ key: string; value: string }[]> =
   ].join("; ");
 
   const permissionsPolicy = [
-    "camera=()",
-    "microphone=()",
+    "camera=(self)",
+    "microphone=(self)",
     "geolocation=()",
     "interest-cohort=()",
     "payment=()",

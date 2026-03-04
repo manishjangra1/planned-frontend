@@ -8,6 +8,7 @@ import {
 import { motion, AnimatePresence } from 'framer-motion';
 import { toast } from 'sonner';
 import appServiceInstance from '@/app/services/AppServices';
+import { getAccurateVideoDuration } from '@/app/utils/helpers';
 // import { GRAPHIC_ASSETS, GraphicAsset } from './assets/GraphicAssets';
 
 interface VideoEditorProps {
@@ -176,8 +177,10 @@ const VideoEditorInterface: React.FC<VideoEditorProps> = ({ videoUrl, mediaType 
     };
 
     const handleLoadedMetadata = () => {
-        if (videoRef.current) {
-            setDuration(videoRef.current.duration);
+        if (videoRef.current && videoRef.current.src) {
+            getAccurateVideoDuration(videoRef.current.src).then((d) => {
+                if (d > 0) setDuration(d);
+            });
         }
     };
 

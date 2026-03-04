@@ -7,6 +7,7 @@ import { ContentDataType, MediaItem } from "../types/media.types";
 import { contentDataSchema } from "../services/constant";
 import { useAppSelector } from "../store/hooks";
 import { getUserPlanName, getRole } from "../store/reducers/life.selector";
+import { getAccurateVideoDuration } from "../utils/helpers";
 
 interface LoadingState {
   uploadLoading: boolean;
@@ -191,21 +192,48 @@ export const useMediaManagement = () => {
   };
 
   // Helper function to check video duration
+  // Uses a seek trick to resolve the real duration for recorded WebM blobs
+  // where the browser initially reports Infinity.
   const checkVideoDuration = (file: File): Promise<number> => {
     return new Promise((resolve, reject) => {
       const video = document.createElement('video');
       video.preload = 'metadata';
 
+      const objectUrl = URL.createObjectURL(file);
+
+      const cleanup = () => {
+        URL.revokeObjectURL(objectUrl);
+      };
+
       video.onloadedmetadata = () => {
-        window.URL.revokeObjectURL(video.src);
-        resolve(video.duration);
+        if (video.duration !== Infinity && !isNaN(video.duration) && video.duration > 0) {
+          cleanup();
+          resolve(video.duration);
+          return;
+        }
+
+        // Seek trick: force the browser to calculate actual duration for
+        // MediaRecorder-produced WebM blobs that report Infinity.
+        video.currentTime = Number.MAX_SAFE_INTEGER;
+        video.ontimeupdate = () => {
+          video.ontimeupdate = null;
+          const realDuration = video.duration;
+          cleanup();
+          if (!isNaN(realDuration) && realDuration !== Infinity && realDuration > 0) {
+            resolve(realDuration);
+          } else {
+            // Cannot determine duration — allow the upload
+            resolve(0);
+          }
+        };
       };
 
       video.onerror = () => {
+        cleanup();
         reject(new Error('Failed to load video metadata'));
       };
 
-      video.src = URL.createObjectURL(file);
+      video.src = objectUrl;
     });
   };
 
@@ -343,10 +371,13 @@ export const useMediaManagement = () => {
     }
 
     // Additional validation for video duration (10 minutes max)
+    // Also capture the accurate duration to send to the backend.
+    let clientDuration: number | null = null;
     if (selectedContentType === "video" && filesToUpload.length > 0) {
       for (const file of filesToUpload) {
         try {
-          const duration = await checkVideoDuration(file as File);
+          const duration = await getAccurateVideoDuration(file as File);
+          if (duration > 0) clientDuration = duration;
           const maxDurationMinutes = 10;
           const maxDurationSeconds = maxDurationMinutes * 60;
 
@@ -360,9 +391,16 @@ export const useMediaManagement = () => {
           }
         } catch (error) {
           console.error('Error checking video duration:', error);
-          // Continue with upload if duration check fails (don't block upload)
         }
       }
+    }
+
+    // Also resolve duration for audio files
+    if (selectedContentType === "audio" && filesToUpload.length > 0) {
+      try {
+        const dur = await getAccurateVideoDuration(filesToUpload[0] as File);
+        if (dur > 0) clientDuration = dur;
+      } catch { /* non-blocking */ }
     }
 
     // Only set loading state after all validations pass
@@ -408,6 +446,9 @@ export const useMediaManagement = () => {
         formData.append("title", contentData?.title ?? "");
         formData.append("description", contentData.description ?? "");
         formData.append("contentType", selectedContentType);
+        if (clientDuration && clientDuration > 0) {
+          formData.append("clientDuration", String(clientDuration));
+        }
 
         // Append all files to the FormData
         filesToUpload.forEach((file) => {
@@ -447,6 +488,9 @@ export const useMediaManagement = () => {
         formData.append("description", contentData.description ?? "");
         formData.append("contentType", selectedContentType);
         formData.append("file", filesToUpload[0]);
+        if (clientDuration && clientDuration > 0) {
+          formData.append("clientDuration", String(clientDuration));
+        }
 
         const response = await appServiceInstance.addMedia(formData);
 

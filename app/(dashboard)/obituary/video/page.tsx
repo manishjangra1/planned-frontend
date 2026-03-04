@@ -28,6 +28,7 @@ import VideoTimelineEditor from '@/app/components/obituary/VideoTimelineEditor';
 import { useResponsive } from '@/app/hooks/obituary/useResponsive';
 import { useMediaRecorder } from '@/app/hooks/obituary/useMediaRecorder';
 import { useVirtualBackground, VIRTUAL_BACKGROUNDS } from '@/app/hooks/obituary/useVirtualBackground';
+import { getAccurateVideoDuration } from '@/app/utils/helpers';
 
 function escapeHtml(str: string): string {
     if (!str) return '';
@@ -809,11 +810,20 @@ const VideoObituaryPage = () => {
         try {
             const loadingToast = toast.loading('Uploading recorded video to gallery...');
             const file = new File([recordedVideoBlob], `memorial-message-${Date.now()}.webm`, { type: 'video/webm' });
+
+            // Get accurate duration via seek trick (WebM blobs report wrong metadata)
+            let accurateDuration = recordingTime || 30;
+            try {
+                const realDur = await getAccurateVideoDuration(file);
+                if (realDur > 0) accurateDuration = Math.ceil(realDur);
+            } catch { /* fall back to timer value */ }
+
             const formData = new FormData();
             formData.append("title", "Personal Memorial Message");
             formData.append("description", "Recorded via Video Memorial Creator");
             formData.append("contentType", "video");
             formData.append("file", file);
+            formData.append("clientDuration", String(accurateDuration));
             const uploadResponse = await appServiceInstance.addMedia(formData);
             if (uploadResponse?.status === 201 || uploadResponse?.status === 200) {
                 const uploadedMedia = uploadResponse.data.data;
@@ -821,7 +831,7 @@ const VideoObituaryPage = () => {
                 if (!mediaUrl) console.warn('Could not retrieve downloadUrl from response', uploadResponse);
                 const newSegment: VideoSegment = {
                     id: Date.now().toString(), type: 'video', title: 'Personal Message',
-                    content: 'Recorded personal message', duration: recordingTime || 30, mediaUrl: mediaUrl || recordedVideoUrl, transition: 'fade'
+                    content: 'Recorded personal message', duration: accurateDuration, mediaUrl: mediaUrl || recordedVideoUrl, transition: 'fade'
                 };
                 setVideoObituary(prev => ({ ...prev, segments: [...prev.segments, newSegment] }));
                 toast.dismiss(loadingToast);
@@ -1412,6 +1422,30 @@ const VideoObituaryPage = () => {
                                 </>
                             )}
 
+                            {/* Recording duration badge (during recording) */}
+                            {isRecording && (
+                                <div className="absolute top-4 left-4 z-20 flex items-center gap-2">
+                                    <span className="flex items-center gap-1.5 px-3 py-1.5 bg-red-600 text-white rounded-full text-xs font-black uppercase shadow-lg animate-pulse">
+                                        <span className="w-2 h-2 bg-white rounded-full" /> REC
+                                    </span>
+                                    <span className="px-3 py-1.5 bg-black/70 backdrop-blur-sm text-white rounded-full text-sm font-mono font-bold shadow-lg">
+                                        {formatRecordingTime(recordingTime)}
+                                    </span>
+                                </div>
+                            )}
+
+                            {/* Recording duration badge (after recording) */}
+                            {recordedVideoUrl && recordingTime > 0 && (
+                                <div className="absolute top-4 left-4 z-20 flex items-center gap-2">
+                                    <span className="flex items-center gap-1.5 px-3 py-1.5 bg-green-600 text-white rounded-full text-xs font-bold shadow-lg">
+                                        <Clock className="w-3 h-3" /> Recorded
+                                    </span>
+                                    <span className="px-3 py-1.5 bg-black/70 backdrop-blur-sm text-white rounded-full text-sm font-mono font-bold shadow-lg">
+                                        {formatRecordingTime(recordingTime)}
+                                    </span>
+                                </div>
+                            )}
+
                             {/* Model loading overlay */}
                             {isVBModelLoading && selectedRecordingBg !== 'none' && !recordedVideoUrl && (
                                 <div className="absolute inset-0 flex items-center justify-center bg-black/60 backdrop-blur-sm z-10">
@@ -1431,6 +1465,21 @@ const VideoObituaryPage = () => {
                                 </div>
                             )}
                         </div>
+
+                        {/* Recording info bar (after recording) */}
+                        {recordedVideoUrl && recordingTime > 0 && (
+                            <div className="bg-green-50 border border-green-200 rounded-xl px-4 py-3 flex items-center justify-between">
+                                <div className="flex items-center gap-2">
+                                    <div className="w-8 h-8 rounded-lg bg-green-100 flex items-center justify-center">
+                                        <Check className="w-4 h-4 text-green-600" />
+                                    </div>
+                                    <div>
+                                        <p className="text-sm font-bold text-green-800">Recording Complete</p>
+                                        <p className="text-xs text-green-600">Duration: <span className="font-mono font-bold">{formatRecordingTime(recordingTime)}</span> ({recordingTime}s)</p>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
 
                         <div className="flex justify-center items-center gap-4">
                             {!isRecording ? (
@@ -1926,17 +1975,13 @@ const VideoObituaryPage = () => {
                             if (currentSegmentIndex !== null) {
                                 const updates: Partial<VideoSegment> = { mediaUrl: media?.downloadUrl || '' };
                                 if (videoObituary.segments[currentSegmentIndex].type === 'video' && media?.downloadUrl) {
+                                    updateSegment(videoObituary.segments[currentSegmentIndex].id, updates);
                                     try {
-                                        const video = document.createElement('video');
-                                        video.src = media.downloadUrl;
-                                        video.onloadedmetadata = () => {
-                                            const duration = Math.ceil(video.duration);
-                                            if (duration > 0) updateSegment(videoObituary.segments[currentSegmentIndex!].id, { ...updates, duration });
-                                        };
-                                        updateSegment(videoObituary.segments[currentSegmentIndex].id, updates);
+                                        const realDuration = await getAccurateVideoDuration(media.downloadUrl);
+                                        const duration = Math.ceil(realDuration);
+                                        if (duration > 0) updateSegment(videoObituary.segments[currentSegmentIndex!].id, { ...updates, duration });
                                     } catch (err) {
                                         console.warn('Failed to get video duration:', err);
-                                        updateSegment(videoObituary.segments[currentSegmentIndex].id, updates);
                                     }
                                 } else {
                                     updateSegment(videoObituary.segments[currentSegmentIndex].id, updates);

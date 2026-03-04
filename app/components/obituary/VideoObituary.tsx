@@ -34,6 +34,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import QRCode from "react-qr-code";
 import { toast } from "sonner";
 import { urlService } from "@/app/utils/urlService";
+import { getAccurateVideoDuration } from "@/app/utils/helpers";
 import TributeSection from "./TributeSection";
 import { getUserInfoData } from "@/app/store/reducers/life.selector";
 import { useSelector } from "react-redux";
@@ -94,10 +95,21 @@ export default function VideoObituary({ data, loading, userPlan, isPublic = fals
     if (!video) return;
 
     const handleTimeUpdate = () => {
-      setCurrentTime(video.currentTime);
-      setProgress((video.currentTime / video.duration) * 100);
+      if (duration > 0) {
+        setCurrentTime(video.currentTime);
+        setProgress((video.currentTime / duration) * 100);
+      }
     };
-    const handleLoadedMetadata = () => setDuration(video.duration);
+    const handleLoadedMetadata = () => {
+      // Use seek trick for WebM blobs that report wrong duration
+      if (video.src) {
+        getAccurateVideoDuration(video.src).then((d) => {
+          if (d > 0) setDuration(d);
+        });
+      } else if (Number.isFinite(video.duration) && video.duration > 0) {
+        setDuration(video.duration);
+      }
+    };
     const handleEnded = () => setIsPlaying(false);
     const handleFullscreenChange = () => setIsFullscreen(!!document.fullscreenElement);
 
@@ -114,7 +126,7 @@ export default function VideoObituary({ data, loading, userPlan, isPublic = fals
       if (playLoopRef.current) cancelAnimationFrame(playLoopRef.current);
       if (audioRef.current) audioRef.current.pause();
     };
-  }, []);
+  }, [duration]);
 
   const handlePlayPause = () => {
     const video = videoRef.current;
@@ -159,7 +171,7 @@ export default function VideoObituary({ data, loading, userPlan, isPublic = fals
     if (!video || !bar) return;
     const rect = bar.getBoundingClientRect();
     const pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-    video.currentTime = pct * (video.duration || 0);
+    video.currentTime = pct * (duration || 0);
   };
 
   const handleSegmentSeek = (e: React.MouseEvent<HTMLDivElement>) => {

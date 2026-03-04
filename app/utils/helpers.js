@@ -64,6 +64,77 @@ export const formatTime = (seconds) => {
   return `${mins}:${secs.toString().padStart(2, "0")}`;
 };
 
+/**
+ * Resolves the real duration of a video, working around the browser bug where
+ * WebM blobs from MediaRecorder report Infinity or an incorrect short duration.
+ * Uses a seek-to-end trick to force the browser to compute the actual length.
+ *
+ * @param {string | File} source - A URL string or File/Blob to inspect.
+ * @returns {Promise<number>} Duration in seconds (0 when undetermined).
+ */
+export const getAccurateVideoDuration = (source) => {
+  return new Promise((resolve) => {
+    const video = document.createElement("video");
+    video.preload = "metadata";
+
+    const isFile = source instanceof Blob;
+    const objectUrl = isFile ? URL.createObjectURL(source) : null;
+    const src = objectUrl || source;
+
+    const cleanup = () => {
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      video.removeAttribute("src");
+      video.load();
+    };
+
+    const resolveWithSeekTrick = () => {
+      // Always seek to a huge time so the browser resolves the real end.
+      // WebM containers from MediaRecorder can report a finite but WRONG
+      // duration in the header, so we can't trust the initial value.
+      video.currentTime = Number.MAX_SAFE_INTEGER;
+      video.ontimeupdate = () => {
+        video.ontimeupdate = null;
+        const real = video.duration;
+        cleanup();
+        resolve(
+          Number.isFinite(real) && !isNaN(real) && real > 0 ? real : 0
+        );
+      };
+    };
+
+    video.onloadedmetadata = () => {
+      // If the initial duration is obviously invalid, go straight to the
+      // seek trick.  Otherwise still apply it — the header value may be
+      // subtly wrong for browser-recorded WebM blobs.
+      if (
+        !Number.isFinite(video.duration) ||
+        isNaN(video.duration) ||
+        video.duration <= 0
+      ) {
+        resolveWithSeekTrick();
+        return;
+      }
+
+      // For Blob/File sources (likely recorded) always verify via seek.
+      // For remote URLs with a seemingly valid duration, trust the header
+      // to avoid unnecessary network seeks.
+      if (isFile) {
+        resolveWithSeekTrick();
+      } else {
+        const dur = video.duration;
+        cleanup();
+        resolve(dur);
+      }
+    };
+
+    video.onerror = () => {
+      cleanup();
+      resolve(0);
+    };
+
+    video.src = src;
+  });
+};
 
 // ✅ Token setter
 export const setToken = (data) => {

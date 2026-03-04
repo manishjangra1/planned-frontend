@@ -126,21 +126,48 @@ const SelectContentDialogEnhanced = ({
     };
 
     // Helper function to check video duration
+    // Uses a seek trick to resolve the real duration for recorded WebM blobs
+    // where the browser initially reports Infinity.
     const checkVideoDuration = (file: File): Promise<number> => {
         return new Promise((resolve, reject) => {
             const video = document.createElement('video');
             video.preload = 'metadata';
-            
-            video.onloadedmetadata = () => {
-                window.URL.revokeObjectURL(video.src);
-                resolve(video.duration);
+
+            const objectUrl = URL.createObjectURL(file);
+
+            const cleanup = () => {
+                URL.revokeObjectURL(objectUrl);
             };
-            
+
+            video.onloadedmetadata = () => {
+                if (video.duration !== Infinity && !isNaN(video.duration) && video.duration > 0) {
+                    cleanup();
+                    resolve(video.duration);
+                    return;
+                }
+
+                // Seek trick: force the browser to calculate actual duration for
+                // MediaRecorder-produced WebM blobs that report Infinity.
+                video.currentTime = Number.MAX_SAFE_INTEGER;
+                video.ontimeupdate = () => {
+                    video.ontimeupdate = null;
+                    const realDuration = video.duration;
+                    cleanup();
+                    if (!isNaN(realDuration) && realDuration !== Infinity && realDuration > 0) {
+                        resolve(realDuration);
+                    } else {
+                        // Cannot determine duration — allow the upload
+                        resolve(0);
+                    }
+                };
+            };
+
             video.onerror = () => {
+                cleanup();
                 reject(new Error('Failed to load video metadata'));
             };
-            
-            video.src = URL.createObjectURL(file);
+
+            video.src = objectUrl;
         });
     };
 

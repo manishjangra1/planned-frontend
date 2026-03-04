@@ -1,13 +1,17 @@
 import React, { useState, useRef, useCallback, useEffect } from 'react';
-import { Video, Square, Play, Pause, RotateCcw, Check, X, Camera, Loader2 } from 'lucide-react';
+import { Video, Square, RotateCcw, Check, X, Camera, Loader2, Eye, ImageIcon } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useVirtualBackground, VIRTUAL_BACKGROUNDS } from '@/app/hooks/obituary/useVirtualBackground';
 
 interface VideoCaptureProps {
     setOpenCaptureType: (value: string) => void;
     setCapturedFile: (file: File | Blob | null) => void;
+    maxDuration?: number;
 }
 
-const VideoCaptureEnhanced: React.FC<VideoCaptureProps> = ({ setOpenCaptureType, setCapturedFile }) => {
+const MAX_RECORDING_DURATION = 10 * 60; // 10 minutes in seconds
+
+const VideoCaptureEnhanced: React.FC<VideoCaptureProps> = ({ setOpenCaptureType, setCapturedFile, maxDuration = MAX_RECORDING_DURATION }) => {
     const [isRecording, setIsRecording] = useState(false);
     const [recordedVideo, setRecordedVideo] = useState<string | null>(null);
     const [recordedBlob, setRecordedBlob] = useState<Blob | null>(null);
@@ -16,6 +20,8 @@ const VideoCaptureEnhanced: React.FC<VideoCaptureProps> = ({ setOpenCaptureType,
     const [duration, setDuration] = useState(0);
     const [isLoading, setIsLoading] = useState(true);
     const [countdown, setCountdown] = useState<number | null>(null);
+    const [selectedBackground, setSelectedBackground] = useState<string>('none');
+    const [showBgSelector, setShowBgSelector] = useState(false);
     
     const videoRef = useRef<HTMLVideoElement>(null);
     const mediaRecorderRef = useRef<MediaRecorder | null>(null);
@@ -23,6 +29,30 @@ const VideoCaptureEnhanced: React.FC<VideoCaptureProps> = ({ setOpenCaptureType,
     const timerRef = useRef<NodeJS.Timeout | null>(null);
     const countdownRef = useRef<NodeJS.Timeout | null>(null);
     const streamRef = useRef<MediaStream | null>(null);
+
+    const hasVirtualBg = selectedBackground !== 'none';
+
+    // Only provide the stream to the VB hook when a background is actually
+    // selected. The hook's main effect keys on `stream` — passing null when
+    // background is 'none' means no processing runs. Switching to a real
+    // background passes the actual stream, triggering segmentation init with
+    // the correct backgroundPath already set.
+    const {
+        canvasRef: vbCanvasRef,
+        outputStream: vbOutputStream,
+        isModelLoading: isVBModelLoading,
+        error: vbError,
+    } = useVirtualBackground({
+        stream: hasVirtualBg ? stream : null,
+        backgroundPath: selectedBackground,
+    });
+
+    // Keep refs in sync so startActualRecording (called from stale countdown
+    // closure) always reads the latest virtual-background state.
+    const vbOutputStreamRef = useRef<MediaStream | null>(null);
+    const selectedBgRef = useRef<string>(selectedBackground);
+    useEffect(() => { vbOutputStreamRef.current = vbOutputStream; }, [vbOutputStream]);
+    useEffect(() => { selectedBgRef.current = selectedBackground; }, [selectedBackground]);
 
     // Function to detect browser codec support
     const detectCodecSupport = useCallback(() => {
@@ -41,11 +71,25 @@ const VideoCaptureEnhanced: React.FC<VideoCaptureProps> = ({ setOpenCaptureType,
         return supported;
     }, []);
 
-    // Timer for recording duration
+    // Timer for recording duration with auto-stop at maxDuration
     useEffect(() => {
         if (isRecording) {
             timerRef.current = setInterval(() => {
-                setDuration(prev => prev + 1);
+                setDuration(prev => {
+                    const next = prev + 1;
+                    if (next >= maxDuration) {
+                        if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
+                            mediaRecorderRef.current.stop();
+                        }
+                        setIsRecording(false);
+                        if (stream) {
+                            stream.getTracks().forEach(track => track.stop());
+                            setStream(null);
+                        }
+                        if (timerRef.current) clearInterval(timerRef.current);
+                    }
+                    return next;
+                });
             }, 1000);
         } else {
             if (timerRef.current) {
@@ -55,7 +99,7 @@ const VideoCaptureEnhanced: React.FC<VideoCaptureProps> = ({ setOpenCaptureType,
         return () => {
             if (timerRef.current) clearInterval(timerRef.current);
         };
-    }, [isRecording]);
+    }, [isRecording, maxDuration, stream]);
 
     const startCapture = useCallback(async () => {
         try {
@@ -157,24 +201,25 @@ const VideoCaptureEnhanced: React.FC<VideoCaptureProps> = ({ setOpenCaptureType,
     }, [isRecording, stream]);
 
     const startActualRecording = useCallback(() => {
-        const activeStream = streamRef.current; // 🔑 always latest
+        // Read from refs to always get the latest virtual-background state,
+        // even when called from the stale startCountdown interval closure.
+        const currentBg = selectedBgRef.current;
+        const currentVbStream = vbOutputStreamRef.current;
+        const useVB = currentBg !== 'none' && !!currentVbStream;
+
+        const activeStream = useVB ? currentVbStream : streamRef.current;
         if (!activeStream) return;
 
-        // Safari detection
         const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
-
         if (isSafari) {
             setError("Safari does not support in-browser video recording. Please use Chrome or Firefox.");
             return;
         }
 
-        // Check if stream has audio tracks
         const hasAudio = activeStream.getAudioTracks().length > 0;
         const hasVideo = activeStream.getVideoTracks().length > 0;
 
         let options: MediaRecorderOptions = {};
-        
-        // Get supported codecs
         const supportedCodecs = detectCodecSupport();
         
         if (supportedCodecs.length === 0) {
@@ -182,21 +227,16 @@ const VideoCaptureEnhanced: React.FC<VideoCaptureProps> = ({ setOpenCaptureType,
             return;
         }
 
-        // Select appropriate codec based on stream content
         let selectedCodec: string;
-        
         if (hasAudio && hasVideo) {
-            // Prefer codecs that support both video and audio
             selectedCodec = supportedCodecs.find(codec => 
                 codec.includes('opus') || codec.includes('aac')
             ) || supportedCodecs[0];
         } else if (hasVideo && !hasAudio) {
-            // Video only - prefer video codecs without audio
             selectedCodec = supportedCodecs.find(codec => 
                 !codec.includes('opus') && !codec.includes('aac')
             ) || supportedCodecs[0];
         } else {
-            // Fallback to first supported codec
             selectedCodec = supportedCodecs[0];
         }
 
@@ -234,7 +274,7 @@ const VideoCaptureEnhanced: React.FC<VideoCaptureProps> = ({ setOpenCaptureType,
                 setError(`Recording error: ${event.error.name} - ${event.error.message}`);
             };
 
-            mediaRecorder.start(100); // capture chunks every 100ms
+            mediaRecorder.start(100);
             setIsRecording(true);
         } catch (err) {
             console.error("Failed to start MediaRecorder:", err);
@@ -329,25 +369,50 @@ const VideoCaptureEnhanced: React.FC<VideoCaptureProps> = ({ setOpenCaptureType,
                         />
                     ) : (
                         <>
+                            {/* Canvas for virtual background composited preview */}
+                            <canvas
+                                ref={vbCanvasRef}
+                                className={`absolute inset-0 w-full h-full object-cover ${hasVirtualBg ? 'block' : 'hidden'}`}
+                                style={{ zIndex: 1 }}
+                            />
+                            {/* Raw video when no virtual background */}
                             <video
                                 ref={videoRef}
                                 autoPlay
                                 muted
                                 playsInline
-                                className="w-full h-full object-cover mirror"
-                                style={{ transform: 'scaleX(-1)' }}
+                                className={`absolute inset-0 w-full h-full object-cover ${hasVirtualBg ? 'hidden' : 'block'}`}
+                                style={{ transform: 'scaleX(-1)', zIndex: 1 }}
                             />
+
+                            {/* VB model loading overlay */}
+                            {hasVirtualBg && isVBModelLoading && (
+                                <div className="absolute inset-0 bg-black/60 flex items-center justify-center" style={{ zIndex: 2 }}>
+                                    <div className="text-center">
+                                        <Loader2 className="w-10 h-10 text-white animate-spin mx-auto mb-2" />
+                                        <p className="text-white text-sm">Loading background model...</p>
+                                    </div>
+                                </div>
+                            )}
                             
                             {/* Recording Indicator */}
                             {isRecording && (
-                                <div className="absolute top-4 left-4 flex items-center gap-2 bg-red-500 text-white px-3 py-2 rounded-lg">
-                                    <motion.div
-                                        className="w-3 h-3 bg-white rounded-full"
-                                        animate={{ opacity: [1, 0, 1] }}
-                                        transition={{ duration: 1, repeat: Infinity }}
-                                    />
-                                    <span className="font-semibold">REC</span>
-                                    <span className="font-mono">{formatTime(duration)}</span>
+                                <div className="absolute top-4 left-4 right-4 flex items-center justify-between" style={{ zIndex: 3 }}>
+                                    <div className="flex items-center gap-2 bg-red-500 text-white px-3 py-2 rounded-lg">
+                                        <motion.div
+                                            className="w-3 h-3 bg-white rounded-full"
+                                            animate={{ opacity: [1, 0, 1] }}
+                                            transition={{ duration: 1, repeat: Infinity }}
+                                        />
+                                        <span className="font-semibold">REC</span>
+                                        <span className="font-mono">{formatTime(duration)}</span>
+                                        <span className="text-white/70 font-mono">/ {formatTime(maxDuration)}</span>
+                                    </div>
+                                    {maxDuration - duration <= 60 && (
+                                        <div className="bg-yellow-500 text-white px-3 py-2 rounded-lg text-sm font-semibold">
+                                            {formatTime(maxDuration - duration)} left
+                                        </div>
+                                    )}
                                 </div>
                             )}
 
@@ -359,6 +424,7 @@ const VideoCaptureEnhanced: React.FC<VideoCaptureProps> = ({ setOpenCaptureType,
                                         animate={{ scale: [1, 1.2, 1] }}
                                         exit={{ scale: 0 }}
                                         className="absolute inset-0 flex items-center justify-center bg-black/50"
+                                        style={{ zIndex: 3 }}
                                     >
                                         <div className="text-white text-8xl font-bold">
                                             {countdown}
@@ -368,7 +434,7 @@ const VideoCaptureEnhanced: React.FC<VideoCaptureProps> = ({ setOpenCaptureType,
                             </AnimatePresence>
 
                             {/* Frame Overlay */}
-                            <div className="absolute inset-4 border-2 border-white/20 rounded-lg pointer-events-none" />
+                            <div className="absolute inset-4 border-2 border-white/20 rounded-lg pointer-events-none" style={{ zIndex: 2 }} />
                         </>
                     )}
                 </div>
@@ -379,15 +445,124 @@ const VideoCaptureEnhanced: React.FC<VideoCaptureProps> = ({ setOpenCaptureType,
                         <div className="flex justify-between items-center">
                             <div>
                                 <p className="text-sm text-gray-500">Duration</p>
-                                <p className="text-2xl font-bold text-gray-800">{formatTime(duration)}</p>
+                                <p className="text-2xl font-bold text-gray-800">
+                                    {formatTime(duration)}
+                                    <span className="text-base font-normal text-gray-400"> / {formatTime(maxDuration)}</span>
+                                </p>
                             </div>
                             {recordedVideo && (
                                 <div className="text-right">
                                     <p className="text-sm text-gray-500">Status</p>
-                                    <p className="text-lg font-semibold text-green-600">Recording Complete</p>
+                                    <p className="text-lg font-semibold text-green-600">
+                                        {duration >= maxDuration ? 'Max duration reached' : 'Recording Complete'}
+                                    </p>
                                 </div>
                             )}
                         </div>
+                        {isRecording && (
+                            <div className="mt-3">
+                                <div className="w-full bg-gray-200 rounded-full h-1.5">
+                                    <div
+                                        className={`h-1.5 rounded-full transition-all duration-1000 ${
+                                            duration / maxDuration > 0.9 ? 'bg-red-500' : duration / maxDuration > 0.75 ? 'bg-yellow-500' : 'bg-green-500'
+                                        }`}
+                                        style={{ width: `${Math.min((duration / maxDuration) * 100, 100)}%` }}
+                                    />
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                )}
+
+                {/* Virtual Background Selector */}
+                {stream && !recordedVideo && (
+                    <div className="mb-6">
+                        <button
+                            onClick={() => setShowBgSelector(!showBgSelector)}
+                            className={`w-full flex items-center justify-between px-4 py-3 rounded-xl font-medium text-sm transition-all duration-200 ${
+                                showBgSelector
+                                    ? 'bg-indigo-50 border-2 border-indigo-300 text-indigo-700'
+                                    : 'bg-white border-2 border-gray-200 text-gray-700 hover:border-indigo-300'
+                            }`}
+                        >
+                            <div className="flex items-center gap-2">
+                                <ImageIcon className="w-4 h-4" />
+                                <span>Virtual Background</span>
+                                {hasVirtualBg && (
+                                    <span className="px-2 py-0.5 bg-indigo-100 text-indigo-700 rounded-full text-xs font-semibold">
+                                        {VIRTUAL_BACKGROUNDS.find(bg => bg.path === selectedBackground)?.name || 'Active'}
+                                    </span>
+                                )}
+                            </div>
+                            <motion.span
+                                animate={{ rotate: showBgSelector ? 180 : 0 }}
+                                transition={{ duration: 0.2 }}
+                                className="text-gray-400"
+                            >
+                                ▼
+                            </motion.span>
+                        </button>
+
+                        <AnimatePresence>
+                            {showBgSelector && (
+                                <motion.div
+                                    initial={{ height: 0, opacity: 0 }}
+                                    animate={{ height: 'auto', opacity: 1 }}
+                                    exit={{ height: 0, opacity: 0 }}
+                                    transition={{ duration: 0.2 }}
+                                    className="overflow-hidden"
+                                >
+                                    <div className="bg-white rounded-xl border border-gray-200 p-4 mt-2">
+                                        {vbError && (
+                                            <p className="text-amber-600 text-xs mb-3 bg-amber-50 p-2 rounded-lg">
+                                                {vbError}
+                                            </p>
+                                        )}
+                                        <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-7 gap-2">
+                                            {VIRTUAL_BACKGROUNDS.map((bg) => (
+                                                <button
+                                                    key={bg.path}
+                                                    onClick={() => setSelectedBackground(bg.path)}
+                                                    disabled={isRecording}
+                                                    className={`relative rounded-xl overflow-hidden border-2 transition-all duration-200 group ${
+                                                        selectedBackground === bg.path
+                                                            ? 'border-indigo-500 ring-2 ring-indigo-300 scale-105 shadow-lg'
+                                                            : 'border-gray-200 hover:border-indigo-300 hover:shadow-md'
+                                                    } ${isRecording ? 'opacity-50 cursor-not-allowed' : ''}`}
+                                                >
+                                                    {bg.path === 'none' ? (
+                                                        <div className="aspect-video bg-gray-200 flex items-center justify-center">
+                                                            <X className="w-4 h-4 text-gray-400" />
+                                                        </div>
+                                                    ) : bg.path === '__blur__' ? (
+                                                        <div className="aspect-video bg-gradient-to-br from-gray-300 to-gray-400 flex items-center justify-center">
+                                                            <Eye className="w-4 h-4 text-white" />
+                                                        </div>
+                                                    ) : (
+                                                        <img
+                                                            src={bg.preview}
+                                                            alt={bg.name}
+                                                            className="w-full aspect-video object-cover group-hover:scale-110 transition-transform duration-300"
+                                                        />
+                                                    )}
+                                                    {selectedBackground === bg.path && (
+                                                        <div className="absolute inset-0 bg-indigo-500/20 flex items-center justify-center">
+                                                            <Check className="w-4 h-4 text-white drop-shadow-lg" />
+                                                        </div>
+                                                    )}
+                                                    <p className="text-[10px] text-center text-gray-600 py-0.5 truncate px-1">{bg.name}</p>
+                                                </button>
+                                            ))}
+                                        </div>
+                                        {isRecording && (
+                                            <p className="text-xs text-gray-400 mt-2 text-center">
+                                                Background cannot be changed while recording
+                                            </p>
+                                        )}
+                                    </div>
+                                </motion.div>
+                            )}
+                        </AnimatePresence>
                     </div>
                 )}
 
@@ -410,11 +585,22 @@ const VideoCaptureEnhanced: React.FC<VideoCaptureProps> = ({ setOpenCaptureType,
                             whileHover={{ scale: 1.05 }}
                             whileTap={{ scale: 0.95 }}
                             onClick={startCountdown}
-                            disabled={countdown !== null}
-                            className="px-8 py-4 bg-gradient-to-r from-red-500 to-pink-500 text-white rounded-xl font-semibold shadow-lg hover:shadow-xl transition-shadow flex items-center gap-3"
+                            disabled={countdown !== null || (hasVirtualBg && isVBModelLoading)}
+                            className={`px-8 py-4 bg-gradient-to-r from-red-500 to-pink-500 text-white rounded-xl font-semibold shadow-lg hover:shadow-xl transition-shadow flex items-center gap-3 ${
+                                (hasVirtualBg && isVBModelLoading) ? 'opacity-50 cursor-not-allowed' : ''
+                            }`}
                         >
-                            <Video className="w-6 h-6" />
-                            Start Recording
+                            {hasVirtualBg && isVBModelLoading ? (
+                                <>
+                                    <Loader2 className="w-6 h-6 animate-spin" />
+                                    Loading Background...
+                                </>
+                            ) : (
+                                <>
+                                    <Video className="w-6 h-6" />
+                                    Start Recording
+                                </>
+                            )}
                         </motion.button>
                     )}
 
@@ -472,7 +658,7 @@ const VideoCaptureEnhanced: React.FC<VideoCaptureProps> = ({ setOpenCaptureType,
                          countdown !== null ? "Get ready! Recording will start soon..." :
                          isRecording ? "Recording in progress. Click stop when you're finished." :
                          recordedVideo ? "Review your video and click 'Use This Video' to save it." :
-                         stream ? "Position yourself in the frame and click 'Start Recording' when ready." :
+                         stream ? `Position yourself in the frame and click 'Start Recording' when ready. Max ${Math.floor(maxDuration / 60)} min.` :
                          "Click 'Enable Camera' to begin. Make sure your camera and microphone are enabled."}
                     </p>
                 </div>

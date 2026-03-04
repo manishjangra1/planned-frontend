@@ -615,12 +615,16 @@ const VideoPreview = ({ videoObituary, getThemeColors, getSegmentIcon, isMobile,
                                         : 'opacity-50 hover:opacity-80'
                                         }`}
                                 >
-                                    {seg.mediaUrl && (seg.type === 'photo' || seg.type === 'video') ? (
-                                        <img src={seg.mediaUrl} className="w-full h-full object-cover" alt={seg.title} />
-                                    ) : (
-                                        <div className={`w-full h-full bg-gradient-to-br ${getThemeColors()} flex items-center justify-center`}>
-                                            {getSegmentIcon(seg.type)}
-                                        </div>
+                                    <div className={`absolute inset-0 bg-gradient-to-br ${getThemeColors()} flex items-center justify-center`}>
+                                        {getSegmentIcon(seg.type)}
+                                    </div>
+                                    {seg.mediaUrl && (seg.type === 'photo' || seg.type === 'video') && (
+                                        <img
+                                            src={seg.mediaUrl}
+                                            className="absolute inset-0 w-full h-full object-cover z-[1]"
+                                            alt=""
+                                            onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
+                                        />
                                     )}
                                     <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-black/30">
                                         <div className="h-full bg-indigo-400 transition-all duration-150" style={{ width: `${segProgress}%` }} />

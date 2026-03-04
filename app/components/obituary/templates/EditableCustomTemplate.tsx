@@ -915,6 +915,12 @@ const renderEditablePanel = (
     panelStyle.backgroundColor = props.backgroundColor || template.colorScheme.background || '#ffffff';
   }
 
+  // Paper Background Color: when user sets a custom color, apply it to page 1 section 3 (frontCover) and page 2 section 1 (obituary) so template panel styles do not override
+  if (props.backgroundColor && (panelKey === 'frontCover' || panelKey === 'obituary')) {
+    panelStyle.background = props.backgroundColor;
+    panelStyle.backgroundColor = props.backgroundColor;
+  }
+
   return (
     <div
       key={panelKey}

@@ -100,7 +100,7 @@ const getSecurityHeaders = async (): Promise<{ key: string; value: string }[]> =
     { key: "X-Frame-Options", value: "SAMEORIGIN" },
     { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
     { key: "Permissions-Policy", value: permissionsPolicy },
-    { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+    { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
   ];
 
   if (isProd) {

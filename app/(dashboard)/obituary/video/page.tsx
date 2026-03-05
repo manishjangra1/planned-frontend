@@ -701,6 +701,8 @@ const VideoObituaryPage = () => {
         formatTime: formatRecordingTime,
         stream: recordingStream,
         startRecording: startMediaRecording,
+        getStreamOnly,
+        startRecordingWithStream,
         stopRecording,
         deleteRecording,
         swapRecordStream,
@@ -718,20 +720,24 @@ const VideoObituaryPage = () => {
     const {
         canvasRef: vbCanvasRef,
         outputStream: vbOutputStream,
+        outputStreamRef: vbOutputStreamRef,
         isModelLoading: isVBModelLoading,
+        isGraphicsReady: isVBGraphicsReady,
         error: vbError,
+        waitUntilReady: vbWaitUntilReady,
     } = useVirtualBackground({
         stream: recordingStream,
         backgroundPath: selectedRecordingBg,
     });
 
-    // When the composited stream becomes available during recording with virtual background,
-    // swap the MediaRecorder to record from the canvas stream instead of the raw camera.
+    const startedWithVBStreamRef = useRef(false);
+    // Fallback: only swap if we started with raw stream (e.g. graphics timed out) and VB stream appears later.
     useEffect(() => {
-        if (isRecording && vbOutputStream && selectedRecordingBg !== 'none') {
+        if (isRecording && vbOutputStream && selectedRecordingBg !== 'none' && !startedWithVBStreamRef.current) {
             swapRecordStream(vbOutputStream);
+            startedWithVBStreamRef.current = true;
         }
-    }, [isRecording, vbOutputStream, selectedRecordingBg]);
+    }, [isRecording, vbOutputStream, selectedRecordingBg, swapRecordStream]);
 
     // Reset preview error retry when a new recording is shown
     useEffect(() => {
@@ -748,6 +754,7 @@ const VideoObituaryPage = () => {
     const [musicDialogOpen, setMusicDialogOpen] = useState(false);
     const [musicViewMode, setMusicViewMode] = useState<'list' | 'cards'>('list');
     const [isRecordingExpanded, setIsRecordingExpanded] = useState(false);
+    const [isPreparingGraphics, setIsPreparingGraphics] = useState(false);
     const musicFileRef = useRef<HTMLInputElement>(null);
 
     const { isMobile, isTablet, isDesktop } = useResponsive();
@@ -897,8 +904,34 @@ const VideoObituaryPage = () => {
     };
 
     const startRecording = async () => {
-        try { setIsRecordingExpanded(true); await startMediaRecording(); toast.success('Recording started'); }
-        catch { /* Error handled by onError callback */ }
+        try {
+            setIsRecordingExpanded(true);
+            const stream = await getStreamOnly();
+            if (selectedRecordingBg === 'none') {
+                startedWithVBStreamRef.current = false;
+                startRecordingWithStream(stream);
+                toast.success('Recording started');
+                return;
+            }
+            setIsPreparingGraphics(true);
+            const loadingToast = toast.loading('Preparing graphics…');
+            await vbWaitUntilReady(15000);
+            toast.dismiss(loadingToast);
+            setIsPreparingGraphics(false);
+            const compositeStream = vbOutputStreamRef.current;
+            if (compositeStream) {
+                startedWithVBStreamRef.current = true;
+                startRecordingWithStream(compositeStream);
+                toast.success('Recording started');
+            } else {
+                startedWithVBStreamRef.current = false;
+                startRecordingWithStream(stream);
+                toast.warning('Graphics not ready in time. Recording with camera only.');
+            }
+        } catch {
+            setIsPreparingGraphics(false);
+            /* Error handled by onError callback */
+        }
     };
 
     const handleSaveRecordedVideo = async () => {
@@ -1625,7 +1658,7 @@ const VideoObituaryPage = () => {
                         <div className="flex justify-center items-center gap-4">
                             {!isRecording ? (
                                 <button onClick={startRecording}
-                                    disabled={isVBModelLoading && selectedRecordingBg !== 'none'}
+                                    disabled={(isVBModelLoading && selectedRecordingBg !== 'none') || isPreparingGraphics}
                                     className="px-8 py-3.5 bg-red-600 text-white rounded-2xl font-bold hover:bg-red-700 shadow-lg hover:shadow-red-600/20 transition-all flex items-center gap-2 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed">
                                     <div className="w-3 h-3 bg-white rounded-full animate-pulse" /> Start Recording
                                 </button>

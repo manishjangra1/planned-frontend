@@ -84,20 +84,22 @@ export function useMediaRecorder({
     };
   }, []);
 
-  const startRecording = useCallback(async () => {
-    try {
-      if (!navigator.mediaDevices?.getUserMedia) {
-        throw new Error('Media recording is not supported in this browser');
-      }
-      if (typeof MediaRecorder === 'undefined') {
-        throw new Error('MediaRecorder is not supported in this browser');
-      }
+  /** Get camera/mic stream only (no recording). Use when you need the stream ready before starting (e.g. wait for virtual background). */
+  const getStreamOnly = useCallback(async (): Promise<MediaStream> => {
+    if (!navigator.mediaDevices?.getUserMedia) {
+      throw new Error('Media recording is not supported in this browser');
+    }
+    if (streamRef.current && streamRef.current.active) {
+      return streamRef.current;
+    }
+    const mediaStream = await navigator.mediaDevices.getUserMedia(constraints);
+    streamRef.current = mediaStream;
+    setStream(mediaStream);
+    return mediaStream;
+  }, [constraints]);
 
-      const mediaStream = await navigator.mediaDevices.getUserMedia(constraints);
-      streamRef.current = mediaStream;
-      setStream(mediaStream);
-
-      // Determine best supported MIME type
+  const buildRecorderAndStart = useCallback(
+    (mediaStream: MediaStream) => {
       let selectedMimeType = resolvedMimeTypes[0];
       for (const type of resolvedMimeTypes) {
         if (MediaRecorder.isTypeSupported(type)) {
@@ -105,56 +107,42 @@ export function useMediaRecorder({
           break;
         }
       }
-
       const recorderOptions: MediaRecorderOptions = { mimeType: selectedMimeType };
       if (videoBitsPerSecond && isVideo) {
         recorderOptions.videoBitsPerSecond = videoBitsPerSecond;
       }
-
       const recorder = new MediaRecorder(mediaStream, recorderOptions);
       mediaRecorderRef.current = recorder;
       chunksRef.current = [];
 
       recorder.ondataavailable = (event) => {
-        if (event.data.size > 0) {
-          chunksRef.current.push(event.data);
-        }
+        if (event.data.size > 0) chunksRef.current.push(event.data);
       };
-
       recorder.onstop = () => {
         const blob = new Blob(chunksRef.current, { type: selectedMimeType });
-
-        // Revoke previous URL
-        if (recordedUrlRef.current) {
-          URL.revokeObjectURL(recordedUrlRef.current);
-        }
-
+        if (recordedUrlRef.current) URL.revokeObjectURL(recordedUrlRef.current);
         const url = URL.createObjectURL(blob);
         recordedUrlRef.current = url;
-
         setRecordedBlob(blob);
         setRecordedUrl(url);
-
-        // Clean up stream tracks
-        mediaStream.getTracks().forEach((track) => track.stop());
-        streamRef.current = null;
-        setStream(null);
-
+        mediaStream.getTracks().forEach((t) => t.stop());
+        if (streamRef.current === mediaStream) {
+          streamRef.current = null;
+          setStream(null);
+        }
         onRecordingComplete?.(blob, url);
       };
-
       recorder.start(isVideo ? RECORD_TIMESLICE_MS : undefined);
       setIsRecording(true);
       setRecordingTime(0);
-
-      // Timer
       if (enableTimer) {
         timerRef.current = setInterval(() => {
           setRecordingTime((prev) => {
             const next = prev + 1;
             if (maxDuration && next >= maxDuration) {
-              // Auto-stop
-              recorder.stop();
+              try {
+                recorder.stop();
+              } catch { /* noop */ }
               setIsRecording(false);
               if (timerRef.current) clearInterval(timerRef.current);
             }
@@ -162,31 +150,45 @@ export function useMediaRecorder({
           });
         }, 1000);
       }
+    },
+    [resolvedMimeTypes, videoBitsPerSecond, isVideo, enableTimer, maxDuration, onRecordingComplete]
+  );
+
+  const startRecording = useCallback(async () => {
+    try {
+      if (typeof MediaRecorder === 'undefined') {
+        throw new Error('MediaRecorder is not supported in this browser');
+      }
+      const mediaStream = await getStreamOnly();
+      buildRecorderAndStart(mediaStream);
     } catch (err: any) {
-      // Clean up on failure
       if (streamRef.current) {
         streamRef.current.getTracks().forEach((track) => track.stop());
         streamRef.current = null;
         setStream(null);
       }
-
-      const error =
-        err instanceof Error
-          ? err
-          : new Error(err?.message || 'Failed to start recording');
+      const error = err instanceof Error ? err : new Error(err?.message || 'Failed to start recording');
       onError?.(error);
       throw error;
     }
-  }, [
-    constraints,
-    resolvedMimeTypes,
-    videoBitsPerSecond,
-    isVideo,
-    enableTimer,
-    maxDuration,
-    onRecordingComplete,
-    onError,
-  ]);
+  }, [getStreamOnly, buildRecorderAndStart, onError]);
+
+  /** Start recording using an existing stream (e.g. composited virtual-background stream). Call after graphics are ready. */
+  const startRecordingWithStream = useCallback(
+    (streamToRecord: MediaStream) => {
+      if (typeof MediaRecorder === 'undefined') {
+        onError?.(new Error('MediaRecorder is not supported in this browser'));
+        return;
+      }
+      try {
+        buildRecorderAndStart(streamToRecord);
+      } catch (err: any) {
+        const error = err instanceof Error ? err : new Error(err?.message || 'Failed to start recording');
+        onError?.(error);
+      }
+    },
+    [buildRecorderAndStart, onError]
+  );
 
   const stopRecording = useCallback(() => {
     if (mediaRecorderRef.current && isRecording) {
@@ -222,6 +224,8 @@ export function useMediaRecorder({
     recordingTime,
     stream,
     startRecording,
+    getStreamOnly,
+    startRecordingWithStream,
     stopRecording,
     deleteRecording,
     formatTime,

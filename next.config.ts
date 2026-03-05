@@ -64,6 +64,16 @@ const getSecurityHeaders = async (): Promise<{ key: string; value: string }[]> =
     "http://127.0.0.1:9000",
   ].filter(Boolean);
 
+  // In production omit 'unsafe-eval' to improve CSP grade (Next.js prod build does not require it). 'unsafe-inline' still required for Next/MUI unless nonces are used.
+  const scriptSrc = [
+    "'self'",
+    "'unsafe-inline'",
+    ...(isProd ? [] : ["'unsafe-eval'"]),
+    "https://accounts.google.com",
+    "https://cdn.jsdelivr.net",
+    "https://js.stripe.com",
+  ].join(" ");
+
   const csp = [
     "default-src 'self'",
     "base-uri 'self'",
@@ -71,7 +81,7 @@ const getSecurityHeaders = async (): Promise<{ key: string; value: string }[]> =
     "frame-ancestors 'self'",
     "frame-src 'self' https://accounts.google.com https://js.stripe.com https://hooks.stripe.com",
     "object-src 'none'",
-    "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://accounts.google.com https://cdn.jsdelivr.net https://js.stripe.com",
+    `script-src ${scriptSrc}`,
     "script-src-attr 'none'",
     `style-src 'self' 'unsafe-inline' https:`,
     `img-src ${imgSrcParts.join(" ")}`,

@@ -38,7 +38,7 @@ export const PDFGenerator = ({
             toast('Preparing your PDF...', { duration: 2000 });
 
             const [{ default: html2canvas }, { default: jsPDF }] = await Promise.all([
-                import('html2canvas'),
+                import('html2canvas-pro'),
                 import('jspdf')
             ]);
 

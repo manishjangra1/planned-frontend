@@ -45,7 +45,9 @@ export default function TrackedPDFDownload({ data, type }: TrackedPDFDownloadPro
                 setDownloadCount(currentCount);
                 setDownloadLimit(limit);
                 setRemainingDownloads(downloadsRemaining);
-                setCanDownload(downloadsRemaining > 0 && subscriptionAccess.canDownload);
+                setCanDownload(
+                    (downloadsRemaining == null || downloadsRemaining > 0) && subscriptionAccess.canDownload
+                );
             }
         } catch (error) {
             console.error("Error checking download status:", error);
@@ -178,7 +180,7 @@ export default function TrackedPDFDownload({ data, type }: TrackedPDFDownloadPro
         // Use html2canvas + jsPDF to capture the trifold panels onto a large
         // A1 landscape sheet so printed text is physically bigger.
         const [html2canvasModule, jsPDFModule] = await Promise.all([
-            import('html2canvas'),
+            import('html2canvas-pro'),
             import('jspdf')
         ]);
 
@@ -242,32 +244,6 @@ export default function TrackedPDFDownload({ data, type }: TrackedPDFDownloadPro
                 const images = clonedDoc.querySelectorAll('img');
                 images.forEach((img) => {
                     (img as HTMLImageElement).style.display = 'block';
-                });
-                
-                // Convert all colors to computed RGB values for PDF compatibility
-                // This fixes the "oklch" unsupported color function error
-                const clonedElements = Array.from(clonedDoc.querySelectorAll('*'));
-                const originalElements = Array.from(document.querySelectorAll('*'));
-                
-                clonedElements.forEach((clonedEl, index) => {
-                    if (index < originalElements.length) {
-                        const originalEl = originalElements[index];
-                        const computedStyle = window.getComputedStyle(originalEl);
-                        const clonedElement = clonedEl as HTMLElement;
-                        
-                        // Force computed colors (converts oklch to rgb)
-                        if (computedStyle.backgroundColor && computedStyle.backgroundColor !== 'rgba(0, 0, 0, 0)') {
-                            clonedElement.style.backgroundColor = computedStyle.backgroundColor;
-                        }
-                        
-                        if (computedStyle.color) {
-                            clonedElement.style.color = computedStyle.color;
-                        }
-                        
-                        if (computedStyle.borderColor && computedStyle.borderColor !== 'rgb(0, 0, 0)') {
-                            clonedElement.style.borderColor = computedStyle.borderColor;
-                        }
-                    }
                 });
             },
         } as const;
@@ -384,12 +360,20 @@ export default function TrackedPDFDownload({ data, type }: TrackedPDFDownloadPro
                 )}
             </div> */}
             <div
-                className={`px-3 py-1 rounded-full text-sm font-medium ${remainingDownloads && remainingDownloads > 0
+                className={`px-3 py-1 rounded-full text-sm font-medium ${
+                    remainingDownloads == null
+                        ? "bg-blue-100 text-blue-700"
+                        : remainingDownloads > 0
                         ? "bg-green-100 text-green-700"
                         : "bg-red-100 text-red-700"
-                    }`}
+                }`}
             >
-                {remainingDownloads && remainingDownloads > 0 ? (
+                {remainingDownloads == null ? (
+                    <span className="flex items-center gap-1">
+                        <Check className="w-4 h-4" />
+                        Unlimited downloads
+                    </span>
+                ) : remainingDownloads > 0 ? (
                     <span className="flex items-center gap-1">
                         <Check className="w-4 h-4" />
                         {remainingDownloads} downloads left

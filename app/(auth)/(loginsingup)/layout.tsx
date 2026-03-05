@@ -244,7 +244,11 @@ export default function LoginSignupLayout({ children }: { children: React.ReactN
     });
 
     useEffect(() => {
+<<<<<<< HEAD
         // Load Facebook SDK only when Facebook login is configured (avoids CSP violation when not used)
+=======
+        // Load Facebook SDK only when Facebook login is configured (avoids CSP error and "Failed to load Facebook SDK" when not used)
+>>>>>>> f5c85088845bb79a86b104c2fc1a776f42c4e8b0
         const facebookAppId = process.env.NEXT_PUBLIC_FACEBOOK_APP_ID;
         if (!facebookAppId || typeof window === 'undefined' || (typeof window !== 'undefined' && window.FB)) return;
 

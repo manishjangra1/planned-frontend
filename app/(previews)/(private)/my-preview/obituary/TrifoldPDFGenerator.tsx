@@ -19,7 +19,7 @@ export default function TrifoldPDFGenerator({ contentRef, data }: TrifoldPDFGene
         try {
             // Dynamically import the libraries only when needed
             const [html2canvasModule, jsPDFModule] = await Promise.all([
-                import('html2canvas'),
+                import('html2canvas-pro'),
                 import('jspdf')
             ]);
             

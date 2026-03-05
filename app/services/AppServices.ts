@@ -812,6 +812,21 @@ class AppService {
     }
   }
 
+  async updateUserDownloadSettings(
+    userId: string,
+    body: { downloadLimitOverride?: number | null; downloadCount?: number }
+  ) {
+    try {
+      const response = await instance.patch(
+        `${ApiConfig.getLegacyProfileAdmin}/${userId}/subscription/downloads`,
+        body
+      );
+      return response;
+    } catch (error: any) {
+      return error.response;
+    }
+  }
+
   // legacycreator remove trustee by Admin
   async removeTrustee(creatorId: string, contactId: any) {
     try {

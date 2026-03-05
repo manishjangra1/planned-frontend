@@ -1,5 +1,5 @@
 'use client';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import {
     Table,
     TableBody,
@@ -25,7 +25,7 @@ import {
     InputAdornment
 } from '@mui/material';
 import appServiceInstance from '@/app/services/AppServices';
-import { ExternalLink, LoaderCircle, RefreshCcw, Eye, Check, X, ChevronDown, Users, UserCheck, Calendar, Mail, Phone, CreditCard, AlertCircle, CheckCircle, Package, TrendingUp, Filter, Search, Shield, Hash } from 'lucide-react';
+import { ExternalLink, LoaderCircle, RefreshCcw, Eye, Check, X, ChevronDown, Users, UserCheck, Calendar, Mail, Phone, CreditCard, AlertCircle, CheckCircle, Package, TrendingUp, Filter, Search, Shield, Hash, Download } from 'lucide-react';
 import { toast } from 'sonner';
 import ProfileListing from '@/app/components/admin/ProfileListing';
 import AlertDialog from '@/app/components/popups/AlertDialog'; // Assuming this path is correct for AlertDialog
@@ -41,6 +41,12 @@ interface TrustedContact {
     scheduledDateTime: string | null;
     isEmailVerified: boolean;
     invitationExpires: string | null;
+}
+
+interface SubscriptionSummary {
+    downloadCount: number;
+    effectiveLimit: number;
+    downloadsRemaining: number | null;
 }
 
 interface User {
@@ -64,12 +70,24 @@ interface User {
     trustedContacts: TrustedContact[];
     publicProfileUrl: string | null;
     createdAt: string;
+    subscriptionSummary?: SubscriptionSummary | null;
 }
 
 const UserManagementPage = () => {
     // State for ProfileListing dialog
     const [openProfileListing, setOpenProfileListing] = useState(false);
     const [selectedUserForProfile, setSelectedUserForProfile] = useState<User | null>(null);
+    const [profileDetail, setProfileDetail] = useState<{
+        profile?: any;
+        subscription?: {
+            downloadCount: number;
+            packageDownloadLimit: number;
+            downloadLimitOverride: number | null;
+            downloadsRemaining: number | null;
+            packageName: string;
+        } | null;
+    } | null>(null);
+    const [profileDetailLoading, setProfileDetailLoading] = useState(false);
 
     // State for user table data and loading
     const [users, setUsers] = useState<User[]>([]);
@@ -115,6 +133,24 @@ const UserManagementPage = () => {
         window.open(`/admin-preview/obituary?userId=${userId}&type=${type}`, '_blank');
         handleClose();
     };
+
+    const fetchProfileDetail = useCallback(async (userId: string) => {
+        setProfileDetailLoading(true);
+        setProfileDetail(null);
+        try {
+            const response = await appServiceInstance.getLegacyProfileAdmin(userId);
+            if (response?.status === 200 && response.data?.data) {
+                setProfileDetail({
+                    profile: response.data.data.profile,
+                    subscription: response.data.data.subscription ?? null,
+                });
+            }
+        } catch {
+            setProfileDetail(null);
+        } finally {
+            setProfileDetailLoading(false);
+        }
+    }, []);
 
     // --- Fetch Users Function ---
     const fetchUsers = async () => {
@@ -464,19 +500,20 @@ const UserManagementPage = () => {
                                 <TableCell className="!font-medium !text-gray-600 !text-xs !uppercase !tracking-wider !py-3">Plan</TableCell>
                                 <TableCell className="!font-medium !text-gray-600 !text-xs !uppercase !tracking-wider !py-3 !text-center">Profile</TableCell>
                                 <TableCell className="!font-medium !text-gray-600 !text-xs !uppercase !tracking-wider !py-3 !text-center">Status</TableCell>
+                                <TableCell className="!font-medium !text-gray-600 !text-xs !uppercase !tracking-wider !py-3 !text-center">Downloads</TableCell>
                                 <TableCell className="!font-medium !text-gray-600 !text-xs !uppercase !tracking-wider !py-3 !text-center">Actions</TableCell>
                             </TableRow>
                         </TableHead>
                         <TableBody>
                             {loading ? (
                                 <TableRow>
-                                    <TableCell colSpan={5} align="center">
+                                    <TableCell colSpan={7} align="center">
                                         <CircularProgress />
                                     </TableCell>
                                 </TableRow>
                             ) : users?.length === 0 ? (
                                 <TableRow>
-                                    <TableCell colSpan={5} align="center">
+                                    <TableCell colSpan={7} align="center">
                                         No users found
                                     </TableCell>
                                 </TableRow>
@@ -501,7 +538,7 @@ const UserManagementPage = () => {
                                                     <div className="text-xs text-gray-500">{user.email}</div>
                                                     <div className="flex items-center gap-3 mt-1">
                                                         <button
-                                                            onClick={() => { setOpenProfileListing(true); setSelectedUserForProfile(user); }}
+                                                            onClick={() => { setSelectedUserForProfile(user); setOpenProfileListing(true); fetchProfileDetail(user.id); }}
                                                             className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#5B4C9C]/10 text-[#5B4C9C] rounded-md text-xs font-semibold hover:bg-[#5B4C9C] hover:text-white transition duration-200"
                                                         >
                                                             <Shield className="w-3 h-3" />
@@ -591,10 +628,32 @@ const UserManagementPage = () => {
                                                 </div>
                                             </div>
                                         </TableCell>
-
-
-
-
+                                        <TableCell className="!py-4 !text-center">
+                                            {user?.subscriptionSummary != null ? (
+                                                <div className="flex flex-col items-center gap-1">
+                                                    <span className="text-xs font-medium text-gray-700">
+                                                        {user.subscriptionSummary.downloadsRemaining === null
+                                                            ? 'Unlimited'
+                                                            : `${user.subscriptionSummary.downloadCount} / ${user.subscriptionSummary.effectiveLimit === -1 ? '∞' : user.subscriptionSummary.effectiveLimit}`}
+                                                    </span>
+                                                    {user.subscriptionSummary.downloadsRemaining !== null && (
+                                                        <span className="text-xs text-gray-500">
+                                                            {user.subscriptionSummary.downloadsRemaining} left
+                                                        </span>
+                                                    )}
+                                                    <button
+                                                        onClick={() => { setSelectedUserForProfile(user); setOpenProfileListing(true); fetchProfileDetail(user.id); }}
+                                                        className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-[#5B4C9C] hover:bg-[#5B4C9C]/10 rounded transition"
+                                                        title="Edit download settings"
+                                                    >
+                                                        <Download className="w-3 h-3" />
+                                                        Edit
+                                                    </button>
+                                                </div>
+                                            ) : (
+                                                <span className="text-xs text-gray-400">—</span>
+                                            )}
+                                        </TableCell>
                                         <TableCell className='min-w-[200px] !text-center'>
                                             <div className='flex gap-2 justify-center items-center'>
 
@@ -720,12 +779,14 @@ const UserManagementPage = () => {
             {selectedUserForProfile && (
                 <ProfileListing
                     open={openProfileListing}
-                    onClose={() => { setOpenProfileListing(false); setSelectedUserForProfile(null); }}
+                    onClose={() => { setOpenProfileListing(false); setSelectedUserForProfile(null); setProfileDetail(null); }}
                     data={selectedUserForProfile}
+                    profileDetail={profileDetail}
+                    profileDetailLoading={profileDetailLoading}
+                    onSaveDownloadSettings={fetchProfileDetail}
                     onOpenAlertDialog={handleOpenRemoveTrusteeDialog}
                     isRemovingTrustee={isRemovingTrustee}
                     list={selectedUserForProfile?.trustedContacts || []}
-
                 />
             )}
 

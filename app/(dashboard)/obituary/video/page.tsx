@@ -280,7 +280,6 @@ const VideoPreview = ({ videoObituary, getThemeColors, getSegmentIcon, isMobile,
                         currentTimeRef.current = 0;
                         setIsPlaying(false);
                         setCurrentGlobalTime(0);
-                        if (segmentVideoRef.current) segmentVideoRef.current.currentTime = 0;
                         if (audioRef.current) {
                             audioRef.current.pause();
                             audioRef.current.currentTime = 0;
@@ -354,6 +353,30 @@ const VideoPreview = ({ videoObituary, getThemeColors, getSegmentIcon, isMobile,
         if (!isPlaying) setIsPlaying(true);
     };
 
+    /** When the current segment's video ends, advance to next segment (or stop at end). */
+    const handleSegmentVideoEnded = useCallback(() => {
+        const segs = videoObituary.segments;
+        if (!segs?.length) return;
+        const segStart = segmentStartTimes[currentSegmentIndex] ?? 0;
+        const segDur = (segs[currentSegmentIndex]?.duration ?? 5);
+        const nextTime = segStart + segDur + 0.01;
+        if (nextTime >= totalDuration) {
+            currentTimeRef.current = 0;
+            setCurrentGlobalTime(0);
+            setIsPlaying(false);
+            if (audioRef.current) {
+                audioRef.current.pause();
+                audioRef.current.currentTime = 0;
+            }
+            updateProgressDOM(0);
+        } else {
+            seekingRef.current = true;
+            currentTimeRef.current = nextTime;
+            setCurrentGlobalTime(nextTime);
+            updateProgressDOM(nextTime);
+        }
+    }, [currentSegmentIndex, videoObituary.segments, segmentStartTimes, totalDuration]);
+
     const isValidAudioUrl = videoObituary.backgroundMusic && (
         videoObituary.backgroundMusic.startsWith('http') ||
         videoObituary.backgroundMusic.startsWith('/') ||
@@ -416,12 +439,14 @@ const VideoPreview = ({ videoObituary, getThemeColors, getSegmentIcon, isMobile,
                                 return (
                                     <div className="w-full h-full overflow-hidden relative z-10">
                                         <video
+                                            key={`segment-video-${currentSegment.id}-${currentSegmentIndex}`}
                                             ref={segmentVideoRef}
                                             src={currentSegment.mediaUrl}
                                             className={`w-full h-full object-cover relative z-10 ${f && f.frameShape !== 'none' ? 'rounded-[inherit]' : ''}`}
                                             style={{ transform: `scale(${mt.scale})`, transformOrigin: `${mt.positionX}% ${mt.positionY}%`, ...(f && f.frameShape !== 'none' ? { borderRadius: 'inherit' } : {}) }}
                                             muted
                                             playsInline
+                                            onEnded={handleSegmentVideoEnded}
                                         />
                                     </div>
                                 );
@@ -653,6 +678,8 @@ const VideoObituaryPage = () => {
     const mutation = useObituaryMutation({ type: 'video', silentToasts: true });
     const { obituaryId, editingUserId, isSaving } = mutation;
     const videoRef = useRef<HTMLVideoElement>(null);
+    const recordedPreviewVideoRef = useRef<HTMLVideoElement>(null);
+    const previewErrorRetryRef = useRef(0);
 
     // ─── Virtual background for recording ─────────────────────────────
     const [selectedRecordingBg, setSelectedRecordingBg] = useState<string>('none');
@@ -696,6 +723,11 @@ const VideoObituaryPage = () => {
             swapRecordStream(vbOutputStream);
         }
     }, [isRecording, vbOutputStream, selectedRecordingBg]);
+
+    // Reset preview error retry when a new recording is shown
+    useEffect(() => {
+        previewErrorRetryRef.current = 0;
+    }, [recordedVideoUrl]);
 
     const [isLoading, setIsLoading] = useState(false);
     const [currentStep, setCurrentStep] = useState(0);
@@ -806,6 +838,14 @@ const VideoObituaryPage = () => {
     ];
 
     useEffect(() => { if (videoRef.current) videoRef.current.srcObject = recordingStream; }, [recordingStream]);
+
+    // When showing recorded video, clear live preview so it doesn't hold a dead stream (avoids stuck state on quick start/stop).
+    useEffect(() => {
+        if (recordedVideoUrl && videoRef.current) {
+            videoRef.current.srcObject = null;
+        }
+    }, [recordedVideoUrl]);
+
     useEffect(() => { fetchVideoObituaryData(); }, []);
 
     const fetchVideoObituaryData = async () => {
@@ -849,7 +889,9 @@ const VideoObituaryPage = () => {
         if (!recordedVideoBlob) return;
         try {
             const loadingToast = toast.loading('Uploading recorded video to gallery...');
-            const file = new File([recordedVideoBlob], `memorial-message-${Date.now()}.webm`, { type: 'video/webm' });
+            const mimeType = recordedVideoBlob.type || 'video/webm';
+            const ext = mimeType.includes('mp4') ? 'mp4' : 'webm';
+            const file = new File([recordedVideoBlob], `memorial-message-${Date.now()}.${ext}`, { type: mimeType });
 
             // Get accurate duration via seek trick (WebM blobs report wrong metadata)
             let accurateDuration = recordingTime || 30;
@@ -1444,8 +1486,51 @@ const VideoObituaryPage = () => {
                         {/* Camera Preview */}
                         <div className="aspect-video bg-stone-900 rounded-3xl overflow-hidden shadow-2xl ring-8 ring-stone-900/5 relative">
                             {recordedVideoUrl ? (
-                                <video src={recordedVideoUrl} controls playsInline className="w-full h-full object-contain"
-                                    onError={() => { toast.error('Video format not supported. Try recording again.'); }} />
+                                <video
+                                    key={recordedVideoUrl}
+                                    ref={recordedPreviewVideoRef}
+                                    controls
+                                    playsInline
+                                    className="w-full h-full object-contain"
+                                    onError={() => {
+                                        if (previewErrorRetryRef.current === 0) {
+                                            previewErrorRetryRef.current = 1;
+                                            const el = recordedPreviewVideoRef.current;
+                                            if (el) {
+                                                el.load();
+                                                el.play().catch(() => {});
+                                            }
+                                        } else {
+                                            toast.error('Preview may not be available in this browser. You can still use this recording.');
+                                        }
+                                    }}
+                                    onStalled={() => {
+                                        const el = recordedPreviewVideoRef.current;
+                                        if (el) {
+                                            el.load();
+                                            el.play().catch(() => {});
+                                        }
+                                    }}
+                                    onSuspend={() => {
+                                        const el = recordedPreviewVideoRef.current;
+                                        if (el && el.paused && el.readyState < 3) {
+                                            el.load();
+                                            el.play().catch(() => {});
+                                        }
+                                    }}
+                                    onPlay={() => {
+                                        const el = recordedPreviewVideoRef.current;
+                                        if (!el) return;
+                                        window.setTimeout(() => {
+                                            if (el.paused && document.hasFocus()) {
+                                                el.load();
+                                                el.play().catch(() => {});
+                                            }
+                                        }, 400);
+                                    }}
+                                >
+                                    <source src={recordedVideoUrl} type={recordedVideoBlob?.type || 'video/webm'} />
+                                </video>
                             ) : (
                                 <>
                                     {/* Canvas for virtual background composited preview */}

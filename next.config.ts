@@ -26,7 +26,10 @@ const getSecurityHeaders = async (): Promise<{ key: string; value: string }[]> =
     "https://placehold.co",
     "https://images.unsplash.com",
     "https://*.s3.amazonaws.com",
-    "https://*.s3.*.amazonaws.com",
+    "https://*.s3.us-east-1.amazonaws.com",
+    "https://*.s3.us-east-2.amazonaws.com",
+    "https://*.s3.us-west-1.amazonaws.com",
+    "https://*.s3.us-west-2.amazonaws.com",
     "https://amitoj-my-life-my-story.s3.us-east-1.amazonaws.com",
     "https://mlmh.dupleit.com",
     "https://mylifemystoryobituaryservices.com",
@@ -51,7 +54,10 @@ const getSecurityHeaders = async (): Promise<{ key: string; value: string }[]> =
     "https://placehold.co",
     "https://images.unsplash.com",
     "https://*.s3.amazonaws.com",
-    "https://*.s3.*.amazonaws.com",
+    "https://*.s3.us-east-1.amazonaws.com",
+    "https://*.s3.us-east-2.amazonaws.com",
+    "https://*.s3.us-west-1.amazonaws.com",
+    "https://*.s3.us-west-2.amazonaws.com",
     "https://amitoj-my-life-my-story.s3.us-east-1.amazonaws.com",
     "https://mlmh.dupleit.com",
     "https://mylifemystoryobituaryservices.com",
@@ -64,11 +70,12 @@ const getSecurityHeaders = async (): Promise<{ key: string; value: string }[]> =
     "http://127.0.0.1:9000",
   ].filter(Boolean);
 
-  // In production omit 'unsafe-eval' to improve CSP grade (Next.js prod build does not require it). 'unsafe-inline' still required for Next/MUI unless nonces are used.
+  // Production: use 'wasm-unsafe-eval' so MediaPipe/WebAssembly (virtual background) can run; omit full 'unsafe-eval'. Dev: allow 'unsafe-eval' for tooling.
+  // 'unsafe-inline' is required for Next.js/MUI unless CSP nonces are implemented (securityheaders.com may still warn).
   const scriptSrc = [
     "'self'",
     "'unsafe-inline'",
-    ...(isProd ? [] : ["'unsafe-eval'"]),
+    ...(isProd ? ["'wasm-unsafe-eval'"] : ["'unsafe-eval'"]),
     "https://accounts.google.com",
     "https://cdn.jsdelivr.net",
     "https://js.stripe.com",
@@ -191,7 +198,19 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: "https",
-        hostname: "*.s3.*.amazonaws.com",
+        hostname: "*.s3.us-east-1.amazonaws.com",
+      },
+      {
+        protocol: "https",
+        hostname: "*.s3.us-east-2.amazonaws.com",
+      },
+      {
+        protocol: "https",
+        hostname: "*.s3.us-west-1.amazonaws.com",
+      },
+      {
+        protocol: "https",
+        hostname: "*.s3.us-west-2.amazonaws.com",
       },
       {
         protocol: "https",

@@ -253,6 +253,7 @@ export default function LoginSignupLayout({ children }: { children: React.ReactN
         script.async = true;
         script.defer = true;
         script.crossOrigin = "anonymous";
+        // SRI not used: Facebook does not provide a versioned URL or integrity hash for the SDK
         script.onload = () => {
             window.FB.init({
                 appId: facebookAppId,

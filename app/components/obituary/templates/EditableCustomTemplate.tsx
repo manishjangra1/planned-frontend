@@ -93,13 +93,28 @@ interface EditableCustomTemplateProps {
   /** Global frame shape for photos only (graphics/static elements are not affected) */
   imageFrame?: 'square' | 'rectangle' | 'oval' | 'circle';
   onContentChange?: (path: string, value: string | any) => void;
-  onFormattingChange?: (path: string, formatting: { fontFamily?: string; fontSize?: string; fontColor?: string; lineHeight?: string; letterSpacing?: string }) => void;
+  onFormattingChange?: (path: string, formatting: {
+    fontFamily?: string;
+    fontSize?: string;
+    fontColor?: string;
+    backgroundColor?: string;
+    borderRadius?: string;
+    border?: string;
+    padding?: string;
+    opacity?: number;
+    lineHeight?: string;
+    letterSpacing?: string
+  }) => void;
   formatting?: {
     [fieldPath: string]: {
       fontFamily?: string;
       fontSize?: string;
       fontColor?: string;
       backgroundColor?: string;
+      borderRadius?: string;
+      border?: string;
+      padding?: string;
+      opacity?: number;
       lineHeight?: string;
       letterSpacing?: string;
     };
@@ -539,10 +554,11 @@ const EditableImageElement = ({
     lineHeight: fieldFormatting.lineHeight || elementStyles.lineHeight || '1.5',
     color: fieldFormatting.fontColor || elementStyles.color || template.colorScheme.text || '#000000',
     textAlign: elementStyles.textAlign || 'left',
-    padding: elementStyles.padding || '0',
+    padding: fieldFormatting.padding || elementStyles.padding || '0',
     backgroundColor: fieldFormatting.backgroundColor || elementStyles.backgroundColor || 'transparent',
-    borderRadius: elementStyles.borderRadius || '0',
-    border: elementStyles.border || 'none',
+    borderRadius: fieldFormatting.borderRadius || elementStyles.borderRadius || '0',
+    border: fieldFormatting.border || elementStyles.border || 'none',
+    opacity: fieldFormatting.opacity ?? elementStyles.opacity ?? 1,
     boxShadow: elementStyles.boxShadow || 'none',
     width: '100%',
     height: '100%',
@@ -698,8 +714,10 @@ const EditableImageElement = ({
           <div
             className={`w-full h-full border-2 border-dashed rounded flex flex-col items-center justify-center transition ${isDragging ? 'border-blue-500 bg-blue-50' : 'border-gray-300 bg-gray-50 hover:border-blue-400 hover:bg-white'}`}
             style={{
-              border: elementStyles.border || (isGraphic ? 'none' : '2px dashed #D1D5DB'),
-              backgroundColor: elementStyles.backgroundColor || (isGraphic ? 'transparent' : '#F3F4F6'),
+              border: fieldFormatting.border || elementStyles.border || (isGraphic ? 'none' : '2px dashed #D1D5DB'),
+              backgroundColor: fieldFormatting.backgroundColor || elementStyles.backgroundColor || (isGraphic ? 'transparent' : '#F3F4F6'),
+              opacity: fieldFormatting.opacity ?? elementStyles.opacity ?? 1,
+              padding: fieldFormatting.padding || elementStyles.padding || '0',
               maskImage: elementStyles.maskImage,
               WebkitMaskImage: elementStyles.WebkitMaskImage,
               maskSize: elementStyles.maskSize,
@@ -708,8 +726,11 @@ const EditableImageElement = ({
               WebkitMaskRepeat: elementStyles.WebkitMaskRepeat,
               // Apply frame styles for photos, or element styles for graphics
               ...(isGraphic ? {
-                borderRadius: elementStyles.borderRadius,
-              } : frameStyle),
+                borderRadius: fieldFormatting.borderRadius || elementStyles.borderRadius,
+              } : {
+                ...frameStyle,
+                borderRadius: fieldFormatting.borderRadius || frameStyle.borderRadius || '0px'
+              }),
             }}
           >
             {!isGraphic && (
@@ -759,9 +780,11 @@ const EditableImageElement = ({
         <div
           style={{
             ...elementStyle,
-            backgroundColor: elementStyles.backgroundColor,
-            borderRadius: elementStyles.borderRadius,
-            border: elementStyles.border,
+            backgroundColor: fieldFormatting.backgroundColor || elementStyles.backgroundColor,
+            borderRadius: fieldFormatting.borderRadius || elementStyles.borderRadius,
+            border: fieldFormatting.border || elementStyles.border,
+            opacity: fieldFormatting.opacity ?? elementStyles.opacity ?? 1,
+            padding: fieldFormatting.padding || elementStyles.padding,
             clipPath: elementStyles.clipPath,
             boxShadow: elementStyles.boxShadow,
             maskImage: elementStyles.maskImage,
@@ -803,7 +826,9 @@ const EditableImageElement = ({
           style={{
             ...elementStyle,
             height: '2px',
-            backgroundColor: elementStyles.backgroundColor || template.colorScheme.accent || '#E5E7EB',
+            backgroundColor: fieldFormatting.backgroundColor || elementStyles.backgroundColor || template.colorScheme.accent || '#E5E7EB',
+            borderRadius: fieldFormatting.borderRadius || elementStyles.borderRadius,
+            opacity: fieldFormatting.opacity ?? elementStyles.opacity ?? 1,
           }}
           className={`w-full transition ${isFocused ? 'ring-2 ring-blue-500' : 'hover:ring-1 hover:ring-blue-300'}`}
         />

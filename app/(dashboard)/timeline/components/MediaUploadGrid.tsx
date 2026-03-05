@@ -68,15 +68,29 @@ export default function MediaUploadGrid({
             key={`gallery-${item._id}`}
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="relative group aspect-square rounded-xl overflow-hidden border border-gray-200 bg-gray-50"
+            className={`relative group aspect-square rounded-xl overflow-hidden border border-gray-200 ${item.fileType === 'video' ? 'bg-gray-900' : 'bg-gray-50'}`}
           >
-            <img
-              src={item.downloadUrl || item.url}
-              alt={item.title || 'Gallery Image'}
-              className="w-full h-full object-cover"
-            />
-            <div className="absolute top-2 left-2 px-2 py-0.5 bg-[#425586]/80 text-white text-[10px] rounded-full backdrop-blur-sm">
-              Gallery
+            {item.fileType === 'video' ? (
+              <>
+                <video
+                  src={item.downloadUrl || item.url}
+                  className="w-full h-full object-cover opacity-80"
+                  muted
+                  preload="metadata"
+                />
+                <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                  <Video className="w-8 h-8 text-white opacity-80" />
+                </div>
+              </>
+            ) : (
+              <img
+                src={item.downloadUrl || item.url}
+                alt={item.title || 'Gallery Image'}
+                className="w-full h-full object-cover"
+              />
+            )}
+            <div className={`absolute top-2 left-2 px-2 py-0.5 text-white text-[10px] rounded-full backdrop-blur-sm ${item.fileType === 'video' ? 'bg-blue-500/80' : 'bg-[#425586]/80'}`}>
+              {item.fileType === 'video' ? 'Video' : 'Gallery'}
             </div>
             <button
               type="button"

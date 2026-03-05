@@ -28,6 +28,7 @@ import {
   PanelLeftClose,
   PanelLeft,
   Shapes,
+  Settings,
 } from 'lucide-react';
 import { GraphicAsset } from '../assets/GraphicAssets';
 import { TrifoldTemplateType, TRIFOLD_TEMPLATES } from './trifoldTemplates';
@@ -60,6 +61,10 @@ interface FloatingToolbarProps {
     fontSize?: string;
     fontColor?: string;
     backgroundColor?: string;
+    borderRadius?: string;
+    border?: string;
+    padding?: string;
+    opacity?: number;
     lineHeight?: string;
     letterSpacing?: string;
   };
@@ -69,6 +74,10 @@ interface FloatingToolbarProps {
   onLineHeightChange?: (lineHeight: string) => void;
   onLetterSpacingChange?: (letterSpacing: string) => void;
   onElementBackgroundColorChange?: (color: string) => void;
+  onBorderRadiusChange?: (radius: string) => void;
+  onBorderChange?: (border: string) => void;
+  onPaddingChange?: (padding: string) => void;
+  onOpacityChange?: (opacity: number) => void;
   onCloseField?: () => void;
   selectedBackgroundColor?: string;
   onBackgroundColorChange?: (color: string) => void;
@@ -174,6 +183,10 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
   isFullScreen,
   onToggleFullScreen,
   onElementBackgroundColorChange,
+  onBorderRadiusChange,
+  onBorderChange,
+  onPaddingChange,
+  onOpacityChange,
   selectedImageFrame = 'rectangle',
   onImageFrameChange,
   onAddGraphic,
@@ -811,79 +824,85 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
         </div>
       </div>
 
-      {/* Element Background Color - Only for custom templates where boxes are more common */}
-      {activeField && isCustomTemplate(selectedTemplate) && (
-        <div className="relative formatting-dropdown">
-          <label className="text-xs text-gray-600 mb-2 block">Box Background</label>
-          <button
-            onClick={() => {
-              setShowElementBgColorPicker(!showElementBgColorPicker);
-              setShowColorPicker(false);
-              setShowFontFamily(false);
-              setShowFontSize(false);
-            }}
-            className="w-full flex items-center gap-2 px-3 py-2 bg-gray-50 hover:bg-gray-100 rounded-lg border border-gray-300 transition-colors"
-          >
-            <Palette className="w-4 h-4 shrink-0" />
-            <div
-              className="w-6 h-6 rounded border-2 border-gray-300 shrink-0"
-              style={{ backgroundColor: currentFormatting.backgroundColor || 'transparent' }}
-            />
-            <span className="flex-1 text-sm text-left">
-              {currentFormatting.backgroundColor || 'Transparent'}
-            </span>
-          </button>
-          {showElementBgColorPicker && (
-            <div className="absolute bottom-full left-0 right-0 mb-2 bg-white border border-gray-300 rounded-lg shadow-lg z-[11000] p-4">
-              <div className="grid grid-cols-5 gap-2 mb-3">
-                <button
-                  onClick={() => {
-                    onElementBackgroundColorChange?.('transparent');
-                    setShowElementBgColorPicker(false);
-                  }}
-                  className="w-10 h-10 rounded border-2 border-gray-300 hover:border-blue-500 transition-colors bg-white flex items-center justify-center"
-                  title="Transparent"
-                >
-                  <X className="w-4 h-4 text-gray-400" />
-                </button>
-                {COLORS.map((color) => (
+      {/* Appearance Section - Integrated into Text panel for custom templates */}
+      {isCustom && (
+        <div className="pt-4 border-t border-stone-100 space-y-4">
+          <div className="flex items-center gap-2 mb-1">
+            <Settings className="w-3.5 h-3.5 text-stone-400" />
+            <h4 className="text-[10px] font-bold text-stone-400 uppercase tracking-wider">Appearance</h4>
+          </div>
+
+          {/* Background Color */}
+          <div className="relative formatting-dropdown">
+            <label className="text-xs text-stone-600 mb-2 block font-medium">Box Background</label>
+            <button
+              onClick={() => {
+                setShowElementBgColorPicker(!showElementBgColorPicker);
+                setShowColorPicker(false);
+                setShowFontFamily(false);
+                setShowFontSize(false);
+              }}
+              className="w-full flex items-center gap-2 px-3 py-2 bg-stone-50 hover:bg-stone-100 rounded-lg border border-stone-200 transition-colors"
+            >
+              <Palette className="w-4 h-4 shrink-0 text-stone-400" />
+              <div
+                className="w-6 h-6 rounded shadow-sm border border-stone-300 shrink-0"
+                style={{ backgroundColor: currentFormatting.backgroundColor || 'transparent' }}
+              />
+              <span className="flex-1 text-sm text-left truncate text-stone-700">
+                {currentFormatting.backgroundColor || 'Transparent'}
+              </span>
+            </button>
+            {showElementBgColorPicker && (
+              <div className="absolute top-full left-0 right-0 mt-2 bg-white border border-stone-200 rounded-lg shadow-xl z-[11000] p-4">
+                <div className="grid grid-cols-5 gap-2 mb-3">
                   <button
-                    key={color}
                     onClick={() => {
-                      onElementBackgroundColorChange?.(color);
+                      onElementBackgroundColorChange?.('transparent');
                       setShowElementBgColorPicker(false);
                     }}
-                    className="w-10 h-10 rounded border-2 border-gray-300 hover:border-blue-500 transition-colors"
-                    style={{ backgroundColor: color }}
-                    title={color}
+                    className="w-10 h-10 rounded border border-stone-300 hover:border-amber-500 transition-colors bg-white flex items-center justify-center"
+                    title="Transparent"
+                  >
+                    <X className="w-4 h-4 text-stone-400" />
+                  </button>
+                  {COLORS.map((color) => (
+                    <button
+                      key={color}
+                      onClick={() => {
+                        onElementBackgroundColorChange?.(color);
+                        setShowElementBgColorPicker(false);
+                      }}
+                      className="w-10 h-10 rounded border border-stone-300 hover:border-amber-500 transition-colors shadow-sm"
+                      style={{ backgroundColor: color }}
+                      title={color}
+                    />
+                  ))}
+                </div>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="color"
+                    value={currentFormatting.backgroundColor && isValidColor(currentFormatting.backgroundColor) ? colorToHex(currentFormatting.backgroundColor) : '#FFFFFF'}
+                    onChange={(e) => onElementBackgroundColorChange?.(e.target.value)}
+                    className="w-12 h-10 rounded border border-stone-300 cursor-pointer"
                   />
-                ))}
+                  <input
+                    type="text"
+                    value={currentFormatting.backgroundColor || ''}
+                    onChange={(e) => onElementBackgroundColorChange?.(e.target.value)}
+                    placeholder="#ffffff"
+                    className="flex-1 px-3 py-2 border border-stone-200 rounded-lg text-sm"
+                  />
+                </div>
               </div>
-              <div className="flex items-center gap-2">
-                <input
-                  type="color"
-                  value={currentFormatting.backgroundColor && isValidColor(currentFormatting.backgroundColor) ? colorToHex(currentFormatting.backgroundColor) : '#FFFFFF'}
-                  onChange={(e) => {
-                    onElementBackgroundColorChange?.(e.target.value);
-                  }}
-                  className="w-12 h-10 rounded border border-gray-300 cursor-pointer"
-                />
-                <input
-                  type="text"
-                  value={currentFormatting.backgroundColor || ''}
-                  onChange={(e) => {
-                    onElementBackgroundColorChange?.(e.target.value);
-                  }}
-                  placeholder="transparent or #ffffff"
-                  className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm"
-                />
-              </div>
-            </div>
-          )}
+            )}
+          </div>
         </div>
       )}
     </div>
   );
+
+
 
   // Frame options for images only (not graphics)
   const FRAME_OPTIONS: { id: ImageFrameType; label: string; icon: React.ElementType }[] = [
@@ -913,11 +932,10 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
                 e.stopPropagation();
                 setLocalImageFrame(id);
               }}
-              className={`flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition duration-200 ${
-                isSelected
-                  ? 'border-indigo-600 bg-indigo-50 shadow-md'
-                  : 'border-gray-200 hover:border-indigo-300 hover:bg-gray-50'
-              }`}
+              className={`flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition duration-200 ${isSelected
+                ? 'border-indigo-600 bg-indigo-50 shadow-md'
+                : 'border-gray-200 hover:border-indigo-300 hover:bg-gray-50'
+                }`}
               title={label}
             >
               <div
@@ -950,9 +968,9 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
             </h3>
           </div>
           <p className="text-[11px] text-gray-500 leading-tight">
-            Select a specific section below to upload or change its primary photo. 
+            Select a specific section below to upload or change its primary photo.
           </p>
-          
+
           <div className="space-y-2 mt-4">
             {PREDEFINED_TEMPLATE_IMAGES.map((img) => (
               <button
@@ -978,15 +996,15 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
           </div>
 
           <div className="mt-8 pt-4 border-t border-gray-100">
-             <div className="p-4 bg-purple-50 rounded-xl border border-purple-100 flex gap-4">
-                <Sparkles className="w-5 h-5 text-purple-500 shrink-0 mt-0.5" />
-                <div className="space-y-1">
-                   <p className="text-[10px] font-bold text-purple-900">Add Doves, Crosses & More</p>
-                   <p className="text-[10px] text-purple-800 leading-relaxed">
-                     Decorative graphics require a <strong>Custom Template</strong>. Click the "Custom" tool at the end of the toolbar to switch designs and unlock graphic placement!
-                   </p>
-                </div>
-             </div>
+            <div className="p-4 bg-purple-50 rounded-xl border border-purple-100 flex gap-4">
+              <Sparkles className="w-5 h-5 text-purple-500 shrink-0 mt-0.5" />
+              <div className="space-y-1">
+                <p className="text-[10px] font-bold text-purple-900">Add Doves, Crosses & More</p>
+                <p className="text-[10px] text-purple-800 leading-relaxed">
+                  Decorative graphics require a <strong>Custom Template</strong>. Click the "Custom" tool at the end of the toolbar to switch designs and unlock graphic placement!
+                </p>
+              </div>
+            </div>
           </div>
         </div>
       );
@@ -1010,31 +1028,31 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
         {isLoadingGraphics ? (
           <div className="text-sm text-gray-500 py-4">Loading graphics...</div>
         ) : (
-        <div className="grid grid-cols-3 gap-3">
-          {graphicsList.map((graphic) => (
-            <div
-              key={graphic.path}
-              draggable
-              onDragStart={(e) => {
-                e.dataTransfer.setData('application/json', JSON.stringify({
+          <div className="grid grid-cols-3 gap-3">
+            {graphicsList.map((graphic) => (
+              <div
+                key={graphic.path}
+                draggable
+                onDragStart={(e) => {
+                  e.dataTransfer.setData('application/json', JSON.stringify({
                     type: 'graphic',
                     graphic: graphic
-                }));
-                e.dataTransfer.effectAllowed = 'copy';
-              }}
-              className="flex flex-col items-center p-2 bg-white border border-gray-200 rounded-lg hover:border-purple-500 hover:shadow-md hover:scale-105 transition group relative aspect-square justify-center cursor-grab active:cursor-grabbing"
-              title={`Drag to place ${graphic.name}`}
-            >
-              <div className="w-full h-full flex items-center justify-center bg-gray-50 rounded-md group-hover:bg-purple-50 transition-colors p-2 pointer-events-none">
-                <img 
-                  src={graphic.path} 
-                  alt={graphic.name}
-                  className="max-w-full max-h-full object-contain"
-                />
+                  }));
+                  e.dataTransfer.effectAllowed = 'copy';
+                }}
+                className="flex flex-col items-center p-2 bg-white border border-gray-200 rounded-lg hover:border-purple-500 hover:shadow-md hover:scale-105 transition group relative aspect-square justify-center cursor-grab active:cursor-grabbing"
+                title={`Drag to place ${graphic.name}`}
+              >
+                <div className="w-full h-full flex items-center justify-center bg-gray-50 rounded-md group-hover:bg-purple-50 transition-colors p-2 pointer-events-none">
+                  <img
+                    src={graphic.path}
+                    alt={graphic.name}
+                    className="max-w-full max-h-full object-contain"
+                  />
+                </div>
               </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
         )}
       </div>
     );
@@ -1141,11 +1159,10 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
                 <button
                   key={bgColor.id}
                   onClick={() => onBackgroundColorChange(normalizedColor)}
-                  className={`relative p-2.5 rounded-lg border-2 transition duration-200 hover:shadow-md ${
-                    isSelected
-                      ? 'border-purple-600 shadow-lg ring-2 ring-purple-200'
-                      : 'border-gray-200 hover:border-purple-300'
-                  }`}
+                  className={`relative p-2.5 rounded-lg border-2 transition duration-200 hover:shadow-md ${isSelected
+                    ? 'border-purple-600 shadow-lg ring-2 ring-purple-200'
+                    : 'border-gray-200 hover:border-purple-300'
+                    }`}
                   style={{
                     backgroundColor: bgColor.color,
                     color: bgColor.textColor
@@ -1231,11 +1248,10 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
                     onTemplateChange(templateId);
                   }
                 }}
-                className={`relative p-3 rounded-lg border-2 transition duration-200 text-left bg-white hover:shadow-md ${
-                  isSelected
-                    ? 'border-purple-600 shadow-lg ring-2 ring-purple-200'
-                    : 'border-gray-200 hover:border-purple-300'
-                }`}
+                className={`relative p-3 rounded-lg border-2 transition duration-200 text-left bg-white hover:shadow-md ${isSelected
+                  ? 'border-purple-600 shadow-lg ring-2 ring-purple-200'
+                  : 'border-gray-200 hover:border-purple-300'
+                  }`}
               >
                 {/* Mini Trifold Preview */}
                 <div className="flex gap-1 mb-3 rounded-lg overflow-hidden shadow-lg border-2 border-gray-200 bg-white">
@@ -1407,11 +1423,10 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
                   <button
                     key={key}
                     onClick={() => onTemplateChange?.(key)}
-                    className={`relative p-3 rounded-lg border-2 transition duration-200 text-left bg-white hover:shadow-md ${
-                      isSelected
-                        ? 'border-purple-600 shadow-lg ring-2 ring-purple-200'
-                        : 'border-gray-200 hover:border-purple-300'
-                    }`}
+                    className={`relative p-3 rounded-lg border-2 transition duration-200 text-left bg-white hover:shadow-md ${isSelected
+                      ? 'border-purple-600 shadow-lg ring-2 ring-purple-200'
+                      : 'border-gray-200 hover:border-purple-300'
+                      }`}
                   >
                     {/* Mini Trifold Preview */}
                     <div className="flex gap-1 mb-3 rounded-lg overflow-hidden shadow-lg border-2 border-gray-200 bg-white">
@@ -1764,11 +1779,10 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
         {/* Text Button */}
         <button
           onClick={() => handleToolClick('text')}
-          className={`p-2.5 rounded-lg transition duration-200 ${
-            activePanel === 'text'
-              ? 'bg-gray-800 text-white'
-              : 'text-gray-300 hover:text-white hover:bg-gray-800'
-          }`}
+          className={`p-2.5 rounded-lg transition duration-200 ${activePanel === 'text'
+            ? 'bg-gray-800 text-white'
+            : 'text-gray-300 hover:text-white hover:bg-gray-800'
+            }`}
           title="Text Formatting"
         >
           <Type className="w-5 h-5" />
@@ -1777,11 +1791,10 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
         {/* Images/Graphics Button */}
         <button
           onClick={() => handleToolClick('images')}
-          className={`p-2.5 rounded-lg transition duration-200 ${
-            activePanel === 'images'
-              ? 'bg-gray-800 text-white'
-              : 'text-gray-300 hover:text-white hover:bg-gray-800'
-          }`}
+          className={`p-2.5 rounded-lg transition duration-200 ${activePanel === 'images'
+            ? 'bg-gray-800 text-white'
+            : 'text-gray-300 hover:text-white hover:bg-gray-800'
+            }`}
           title={isCustom ? "Graphics" : "Images"}
         >
           {isCustom ? <Shapes className="w-5 h-5" /> : <ImageIcon className="w-5 h-5" />}
@@ -1790,24 +1803,24 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
         {/* Frames Button */}
         <button
           onClick={() => handleToolClick('frames')}
-          className={`p-2.5 rounded-lg transition duration-200 ${
-            activePanel === 'frames'
-              ? 'bg-gray-800 text-white'
-              : 'text-gray-300 hover:text-white hover:bg-gray-800'
-          }`}
+          className={`p-2.5 rounded-lg transition duration-200 ${activePanel === 'frames'
+            ? 'bg-gray-800 text-white'
+            : 'text-gray-300 hover:text-white hover:bg-gray-800'
+            }`}
           title="Image Frames"
         >
           <Square className="w-5 h-5" />
         </button>
 
+
+
         {/* Colors Button */}
         <button
           onClick={() => handleToolClick('colors')}
-          className={`p-2.5 rounded-lg transition duration-200 ${
-            activePanel === 'colors'
-              ? 'bg-gray-800 text-white'
-              : 'text-gray-300 hover:text-white hover:bg-gray-800'
-          }`}
+          className={`p-2.5 rounded-lg transition duration-200 ${activePanel === 'colors'
+            ? 'bg-gray-800 text-white'
+            : 'text-gray-300 hover:text-white hover:bg-gray-800'
+            }`}
           title="Background Colors"
         >
           <Palette className="w-5 h-5" />
@@ -1816,11 +1829,10 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
         {/* Templates Button */}
         <button
           onClick={() => handleToolClick('templates')}
-          className={`p-2.5 rounded-lg transition duration-200 ${
-            activePanel === 'templates'
-              ? 'bg-gray-800 text-white'
-              : 'text-gray-300 hover:text-white hover:bg-gray-800'
-          }`}
+          className={`p-2.5 rounded-lg transition duration-200 ${activePanel === 'templates'
+            ? 'bg-gray-800 text-white'
+            : 'text-gray-300 hover:text-white hover:bg-gray-800'
+            }`}
           title="Templates"
         >
           <Grid3x3 className="w-5 h-5" />
@@ -1829,11 +1841,10 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
         {/* Custom Templates Button */}
         <button
           onClick={() => handleToolClick('customTemplates')}
-          className={`p-2.5 rounded-lg transition duration-200 ${
-            activePanel === 'customTemplates'
-              ? 'bg-gray-800 text-white'
-              : 'text-gray-300 hover:text-white hover:bg-gray-800'
-          }`}
+          className={`p-2.5 rounded-lg transition duration-200 ${activePanel === 'customTemplates'
+            ? 'bg-gray-800 text-white'
+            : 'text-gray-300 hover:text-white hover:bg-gray-800'
+            }`}
           title="Custom Templates"
         >
           <Sparkles className="w-5 h-5" />
@@ -1846,11 +1857,10 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
         <button
           onClick={onUndo}
           disabled={!canUndo}
-          className={`p-2.5 rounded-lg transition duration-200 ${
-            !canUndo
-              ? 'text-gray-600 cursor-not-allowed'
-              : 'text-gray-300 hover:text-white hover:bg-gray-800'
-          }`}
+          className={`p-2.5 rounded-lg transition duration-200 ${!canUndo
+            ? 'text-gray-600 cursor-not-allowed'
+            : 'text-gray-300 hover:text-white hover:bg-gray-800'
+            }`}
           title="Undo"
         >
           <Undo2 className="w-5 h-5" />
@@ -1860,11 +1870,10 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
         <button
           onClick={onRedo}
           disabled={!canRedo}
-          className={`p-2.5 rounded-lg transition duration-200 ${
-            !canRedo
-              ? 'text-gray-600 cursor-not-allowed'
-              : 'text-gray-300 hover:text-white hover:bg-gray-800'
-          }`}
+          className={`p-2.5 rounded-lg transition duration-200 ${!canRedo
+            ? 'text-gray-600 cursor-not-allowed'
+            : 'text-gray-300 hover:text-white hover:bg-gray-800'
+            }`}
           title="Redo"
         >
           <Redo2 className="w-5 h-5" />
@@ -1886,11 +1895,10 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
         <button
           onClick={handleSaveClick}
           disabled={isSaving}
-          className={`p-2.5 rounded-lg transition duration-200 ${
-            isSaving
-              ? 'text-gray-500 cursor-not-allowed'
-              : 'text-gray-300 hover:text-white hover:bg-gray-800'
-          }`}
+          className={`p-2.5 rounded-lg transition duration-200 ${isSaving
+            ? 'text-gray-500 cursor-not-allowed'
+            : 'text-gray-300 hover:text-white hover:bg-gray-800'
+            }`}
           title="Save"
         >
           <Save className="w-5 h-5" />

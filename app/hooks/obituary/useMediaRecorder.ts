@@ -12,12 +12,13 @@ interface UseMediaRecorderOptions {
   onError?: (error: Error) => void;
 }
 
+// Prefer MP4 first for best playback support (Safari, iOS); fall back to WebM (Chrome, Firefox).
 const DEFAULT_VIDEO_MIME_TYPES = [
+  'video/mp4',
+  'video/webm;codecs=h264,opus',
   'video/webm;codecs=vp9,opus',
   'video/webm;codecs=vp8,opus',
-  'video/webm;codecs=h264,opus',
   'video/webm',
-  'video/mp4',
 ];
 
 const DEFAULT_AUDIO_MIME_TYPES = [
@@ -26,6 +27,9 @@ const DEFAULT_AUDIO_MIME_TYPES = [
   'audio/ogg;codecs=opus',
   'audio/mp4',
 ];
+
+/** Request data every N ms so the final blob has full duration (fixes canvas/short recordings). */
+const RECORD_TIMESLICE_MS = 1000;
 
 /**
  * Shared hook for audio/video recording.
@@ -139,7 +143,7 @@ export function useMediaRecorder({
         onRecordingComplete?.(blob, url);
       };
 
-      recorder.start();
+      recorder.start(isVideo ? RECORD_TIMESLICE_MS : undefined);
       setIsRecording(true);
       setRecordingTime(0);
 
@@ -260,7 +264,7 @@ export function useMediaRecorder({
         };
         // Restore the original onstop handler
         newRecorder.onstop = originalOnStop;
-        newRecorder.start();
+        newRecorder.start(isVideo ? RECORD_TIMESLICE_MS : undefined);
       } catch (err) {
         console.error('Failed to swap recording stream:', err);
       }

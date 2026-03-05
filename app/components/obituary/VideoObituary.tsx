@@ -229,6 +229,12 @@ export default function VideoObituary({ data, loading, userPlan, isPublic = fals
   const totalDuration = useMemo(() =>
     segmentsList.reduce((acc: number, s: any) => acc + (s.duration || 5), 0), [segmentsList]);
 
+  const audioMode = data?.content?.audioMode ?? 'music';
+  const playMusic = audioMode === 'music' || audioMode === 'both';
+  const playVideoSound = audioMode === 'video' || audioMode === 'both';
+  const musicVol = Math.max(0, Math.min(1, data?.content?.musicVolume ?? 0.7));
+  const videoVol = Math.max(0, Math.min(1, data?.content?.videoVolume ?? 1));
+
   const updateSegmentProgressDOM = useCallback((time: number) => {
     const pct = totalDuration > 0 ? (time / totalDuration) * 100 : 0;
     if (segProgressFillRef.current) {
@@ -292,6 +298,13 @@ export default function VideoObituary({ data, loading, userPlan, isPublic = fals
   }, [isPausedSegments]);
 
   useEffect(() => {
+    if (playMusic && isPlayingSegments && !isPausedSegments && audioRef.current) {
+      audioRef.current.volume = musicVol;
+      audioRef.current.play().catch(console.error);
+    }
+  }, [playMusic, musicVol, isPlayingSegments, isPausedSegments]);
+
+  useEffect(() => {
     const vid = segmentVideoRef.current;
     if (!vid || !activeSegment || activeSegment.type !== 'video') {
       seekingRef.current = false;
@@ -305,13 +318,14 @@ export default function VideoObituary({ data, loading, userPlan, isPublic = fals
         setTimeout(() => { seekingRef.current = false; }, 500);
       }
     }
+    if (playVideoSound) vid.volume = videoVol;
     const shouldPlay = isPlayingSegments && !isPausedSegments;
     if (shouldPlay) {
       vid.play().catch(() => { setIsPausedSegments(true); });
     } else {
       vid.pause();
     }
-  }, [isPlayingSegments, isPausedSegments, activeSegment?.id, currentSegmentIndex, currentLocalTime, isVideoSegment]);
+  }, [isPlayingSegments, isPausedSegments, activeSegment?.id, currentSegmentIndex, currentLocalTime, isVideoSegment, playVideoSound, videoVol]);
 
   useEffect(() => {
     if (!isPlayingSegments || isPausedSegments) {
@@ -380,13 +394,19 @@ export default function VideoObituary({ data, loading, userPlan, isPublic = fals
     setIsPlayingSegments(true);
     setIsPausedSegments(false);
     updateSegmentProgressDOM(0);
-    if (audioRef.current) audioRef.current.play().catch(console.error);
+    if (playMusic && audioRef.current) {
+      audioRef.current.volume = musicVol;
+      audioRef.current.play().catch(console.error);
+    }
   };
 
   const handleToggleSegments = () => {
     if (isPausedSegments) {
       setIsPausedSegments(false);
-      if (audioRef.current) audioRef.current.play().catch(console.error);
+      if (playMusic && audioRef.current) {
+        audioRef.current.volume = musicVol;
+        audioRef.current.play().catch(console.error);
+      }
     } else {
       setIsPausedSegments(true);
       if (audioRef.current) audioRef.current.pause();
@@ -523,7 +543,7 @@ export default function VideoObituary({ data, loading, userPlan, isPublic = fals
           >
             <div className="relative aspect-video bg-black rounded-2xl overflow-hidden shadow-2xl shadow-black/60 ring-1 ring-white/[0.08]">
               {data?.content?.backgroundMusic && (
-                <audio ref={audioRef} src={data.content.backgroundMusic} loop />
+                <audio ref={audioRef} src={data.content.backgroundMusic} loop preload="none" />
               )}
 
               {hasSegments ? (
@@ -593,7 +613,7 @@ export default function VideoObituary({ data, loading, userPlan, isPublic = fals
                                         src={activeSegment.mediaUrl}
                                         className={`w-full h-full object-cover rounded-xl shadow-2xl relative z-10 ${f && f.frameShape !== 'none' ? 'rounded-[inherit]' : ''}`}
                                         style={{ transform: `scale(${mt.scale})`, transformOrigin: `${mt.positionX}% ${mt.positionY}%`, ...(f && f.frameShape !== 'none' ? { borderRadius: 'inherit' } : {}) }}
-                                        muted
+                                        muted={!playVideoSound}
                                         playsInline
                                       />
                                     </div>

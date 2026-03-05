@@ -242,17 +242,26 @@ const VideoPreview = ({ videoObituary, getThemeColors, getSegmentIcon, isMobile,
         } else {
             vid.pause();
         }
-    }, [isPlaying, currentSegment?.id, currentSegmentIndex, currentLocalTime, isVideoSegment]);
+        const playVideoSound = videoObituary.audioMode === 'video' || videoObituary.audioMode === 'both';
+        if (playVideoSound) vid.volume = Math.max(0, Math.min(1, videoObituary.videoVolume ?? 1));
+    }, [isPlaying, currentSegment?.id, currentSegmentIndex, currentLocalTime, isVideoSegment, videoObituary.audioMode, videoObituary.videoVolume]);
+
+    const audioMode = videoObituary.audioMode ?? 'music';
+    const playMusic = audioMode === 'music' || audioMode === 'both';
+    const playVideoSound = audioMode === 'video' || audioMode === 'both';
+    const musicVol = Math.max(0, Math.min(1, videoObituary.musicVolume ?? 0.7));
+    const videoVol = Math.max(0, Math.min(1, videoObituary.videoVolume ?? 1));
 
     useEffect(() => {
-        if (isPlaying) {
-            if (audioRef.current && audioRef.current.paused) {
-                audioRef.current.play().catch(() => { });
+        if (isPlaying && playMusic) {
+            if (audioRef.current) {
+                audioRef.current.volume = musicVol;
+                if (audioRef.current.paused) audioRef.current.play().catch(() => { });
             }
         } else {
             if (audioRef.current) audioRef.current.pause();
         }
-    }, [isPlaying, videoObituary.backgroundMusic]);
+    }, [isPlaying, videoObituary.backgroundMusic, playMusic, musicVol]);
 
     useEffect(() => {
         if (!isPlaying) {
@@ -444,7 +453,7 @@ const VideoPreview = ({ videoObituary, getThemeColors, getSegmentIcon, isMobile,
                                             src={currentSegment.mediaUrl}
                                             className={`w-full h-full object-cover relative z-10 ${f && f.frameShape !== 'none' ? 'rounded-[inherit]' : ''}`}
                                             style={{ transform: `scale(${mt.scale})`, transformOrigin: `${mt.positionX}% ${mt.positionY}%`, ...(f && f.frameShape !== 'none' ? { borderRadius: 'inherit' } : {}) }}
-                                            muted
+                                            muted={!playVideoSound}
                                             playsInline
                                             onEnded={handleSegmentVideoEnded}
                                         />
@@ -762,6 +771,9 @@ const VideoObituaryPage = () => {
         subtitle: 'A Life Well Lived',
         segments: [{ id: '1', type: 'intro', title: 'Opening', content: 'A beautiful life remembered', duration: 5, transition: 'fade' }],
         backgroundMusic: '',
+        audioMode: 'both',
+        musicVolume: 0.7,
+        videoVolume: 1,
         createdBy: '',
         theme: 'classic'
     });
@@ -859,6 +871,9 @@ const VideoObituaryPage = () => {
                     loadedData = {
                         title: content.title || 'In Loving Memory', subtitle: content.subtitle || 'A Life Well Lived',
                         segments: content.segments, backgroundMusic: content.backgroundMusic || '',
+                        audioMode: content.audioMode ?? 'music',
+                        musicVolume: content.musicVolume ?? 0.7,
+                        videoVolume: content.videoVolume ?? 1,
                         createdBy: content.createdBy || '', theme: content.theme || 'classic',
                         publicSlug: record.publicSlug || '', type: record.type || 'video'
                     };
@@ -869,7 +884,8 @@ const VideoObituaryPage = () => {
                     };
                     loadedData = {
                         title: 'In Loving Memory', subtitle: 'A Life Well Lived', segments: [defaultSegment],
-                        backgroundMusic: '', createdBy: '', theme: 'classic',
+                        backgroundMusic: '', audioMode: 'both', musicVolume: 0.7, videoVolume: 1,
+                        createdBy: '', theme: 'classic',
                         publicSlug: record.publicSlug || '', type: record.type || 'video'
                     };
                 }
@@ -1078,7 +1094,7 @@ const VideoObituaryPage = () => {
         ${processedSegments.map((segment) => `
         <div class="segment" data-duration="${Number(segment.duration) || 5}">
             ${segment.type === 'photo' && isSafeMediaUrl(segment.mediaUrl) ? `<img src="${escapeHtml(segment.mediaUrl!)}" alt="${escapeHtml(segment.title)}">` :
-                    segment.type === 'video' && isSafeMediaUrl(segment.mediaUrl) ? `<video controls autoplay playsinline muted><source src="${escapeHtml(segment.mediaUrl!)}" type="${segment.mediaUrl!.startsWith('data:video/webm') ? 'video/webm' : 'video/mp4'}"></video>` : ''}
+                    segment.type === 'video' && isSafeMediaUrl(segment.mediaUrl) ? `<video controls autoplay playsinline ${(videoObituary.audioMode === 'music') ? 'muted' : ''}><source src="${escapeHtml(segment.mediaUrl!)}" type="${segment.mediaUrl!.startsWith('data:video/webm') ? 'video/webm' : 'video/mp4'}"></video>` : ''}
             <h2>${escapeHtml(segment.title)}</h2>
             <p>${escapeHtml(segment.content)}</p>
         </div>`).join('')}
@@ -1092,14 +1108,14 @@ const VideoObituaryPage = () => {
             <button onclick="toggleFullscreen()">⛶ Fullscreen</button>
         </div>
     </div>
-    ${videoObituary.backgroundMusic && isSafeMediaUrl(videoObituary.backgroundMusic) ? `<audio id="bgMusic" loop><source src="${escapeHtml(videoObituary.backgroundMusic)}" type="audio/mpeg"></audio>` : ''}
+    ${(videoObituary.audioMode === 'music' || videoObituary.audioMode === 'both') && videoObituary.backgroundMusic && isSafeMediaUrl(videoObituary.backgroundMusic) ? `<audio id="bgMusic" loop><source src="${escapeHtml(videoObituary.backgroundMusic)}" type="audio/mpeg"></audio>` : ''}
     <script>
         let currentSegment=0,isPlaying=false,timer=null;
         const segments=document.querySelectorAll('.segment'),progressFill=document.querySelector('.progress-fill'),playBtn=document.getElementById('playBtn'),bgMusic=document.getElementById('bgMusic');
         function showSegment(i){segments.forEach(s=>s.classList.remove('active'));if(segments[i]){segments[i].classList.add('active');currentSegment=i;progressFill.style.width=((i+1)/segments.length*100)+'%';}}
         function nextSegment(){if(currentSegment<segments.length-1)showSegment(currentSegment+1);else stopPlay();}
         function previousSegment(){if(currentSegment>0)showSegment(currentSegment-1);}
-        function play(){isPlaying=true;playBtn.textContent='⏸ Pause';if(bgMusic)bgMusic.play().catch(e=>console.error('Audio play failed:',e));const d=segments[currentSegment].dataset.duration*1000;timer=setTimeout(()=>{if(isPlaying){nextSegment();if(currentSegment<segments.length-1&&isPlaying)play();}},d);}
+        function play(){isPlaying=true;playBtn.textContent='⏸ Pause';if(bgMusic){bgMusic.volume=${Math.max(0,Math.min(1,videoObituary.musicVolume??0.7))};bgMusic.play().catch(e=>console.error('Audio play failed:',e));}const d=segments[currentSegment].dataset.duration*1000;timer=setTimeout(()=>{if(isPlaying){nextSegment();if(currentSegment<segments.length-1&&isPlaying)play();}},d);}
         function pause(){isPlaying=false;playBtn.textContent='▶ Play';if(bgMusic)bgMusic.pause();if(timer)clearTimeout(timer);}
         function togglePlay(){isPlaying?pause():play();}
         function stopPlay(){pause();showSegment(segments.length-1);}
@@ -1769,6 +1785,53 @@ const VideoObituaryPage = () => {
                         {videoObituary.backgroundMusic ? 'Music selected' : 'No music'}
                     </span>
                 </div>
+            </div>
+
+            {/* Audio mix: video sound vs music — saved with obituary, applies everywhere */}
+            <div className="rounded-2xl border border-stone-200 bg-stone-50/60 p-5 space-y-4">
+                <div className="flex items-center gap-2">
+                    <Layers className="w-5 h-5 text-indigo-600" />
+                    <h3 className="text-sm font-bold text-stone-800">Sound in final video</h3>
+                </div>
+                <p className="text-xs text-stone-500">Choose whether to hear recorded video sound, background music, or both. This setting is saved and used on the memorial page too.</p>
+                <div className="flex flex-wrap gap-2">
+                    {[
+                        { id: 'video' as const, label: 'Video sound only', icon: Video },
+                        { id: 'music' as const, label: 'Music only', icon: Music },
+                        { id: 'both' as const, label: 'Video + Music', icon: Volume2 },
+                    ].map(({ id, label, icon: Icon }) => {
+                        const active = (videoObituary.audioMode ?? 'music') === id;
+                        return (
+                            <button
+                                key={id}
+                                type="button"
+                                onClick={() => setVideoObituary(prev => ({ ...prev, audioMode: id }))}
+                                className={`flex items-center gap-2 px-4 py-2.5 rounded-xl border-2 text-sm font-medium transition-all ${active ? 'border-indigo-500 bg-indigo-50 text-indigo-700' : 'border-stone-200 bg-white text-stone-600 hover:border-indigo-200'}`}
+                            >
+                                <Icon className="w-4 h-4" />
+                                {label}
+                            </button>
+                        );
+                    })}
+                </div>
+                {(videoObituary.audioMode === 'both' || videoObituary.audioMode === 'music') && videoObituary.backgroundMusic && (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                        {videoObituary.audioMode === 'both' && (
+                            <div>
+                                <label className="text-[10px] font-bold text-stone-500 uppercase tracking-wider block mb-1">Video volume</label>
+                                <input type="range" min={0} max={100} value={Math.round((videoObituary.videoVolume ?? 1) * 100)}
+                                    onChange={e => setVideoObituary(prev => ({ ...prev, videoVolume: Number(e.target.value) / 100 }))}
+                                    className="w-full h-2 rounded-full appearance-none bg-stone-200 accent-indigo-600" />
+                            </div>
+                        )}
+                        <div>
+                            <label className="text-[10px] font-bold text-stone-500 uppercase tracking-wider block mb-1">Music volume</label>
+                            <input type="range" min={0} max={100} value={Math.round((videoObituary.musicVolume ?? 0.7) * 100)}
+                                onChange={e => setVideoObituary(prev => ({ ...prev, musicVolume: Number(e.target.value) / 100 }))}
+                                className="w-full h-2 rounded-full appearance-none bg-stone-200 accent-indigo-600" />
+                        </div>
+                    </div>
+                )}
             </div>
 
             <div className="flex flex-col lg:flex-row gap-8 items-stretch lg:items-start">

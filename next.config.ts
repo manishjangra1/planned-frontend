@@ -1,10 +1,6 @@
 import type { NextConfig } from "next";
 
-<<<<<<< HEAD
-// Security: build CSP connect-src and img-src from env and known hosts
-=======
 // Security headers: CSP, HSTS (prod only), Permissions-Policy (camera/mic allowed for self for recording), Google Sign-In allowed
->>>>>>> f5c85088845bb79a86b104c2fc1a776f42c4e8b0
 const getSecurityHeaders = async (): Promise<{ key: string; value: string }[]> => {
   const isProd = process.env.NODE_ENV === "production";
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "";
@@ -18,13 +14,10 @@ const getSecurityHeaders = async (): Promise<{ key: string; value: string }[]> =
     "https:",
     "wss:",
     "blob:",
-<<<<<<< HEAD
-=======
     "https://accounts.google.com",
     "https://www.googleapis.com",
     "https://cdn.jsdelivr.net",
     "https://api.stripe.com",
->>>>>>> f5c85088845bb79a86b104c2fc1a776f42c4e8b0
     ...(apiUrl ? [apiUrl.replace(/\/$/, "")] : []),
     ...(baseUrl && baseUrl !== apiUrl ? [baseUrl.replace(/\/$/, "")] : []),
     ...(domain ? [`https://${domain.replace(/^https?:\/\//, "")}`] : []),
@@ -63,10 +56,7 @@ const getSecurityHeaders = async (): Promise<{ key: string; value: string }[]> =
     "https://mlmh.dupleit.com",
     "https://mylifemystoryobituaryservices.com",
     "https://minio.mylifemystoryobituaryservices.com",
-<<<<<<< HEAD
-=======
     "https://lh3.googleusercontent.com",
->>>>>>> f5c85088845bb79a86b104c2fc1a776f42c4e8b0
     "http://localhost:3000",
     "http://localhost:8070",
     "http://localhost:8080",
@@ -79,15 +69,6 @@ const getSecurityHeaders = async (): Promise<{ key: string; value: string }[]> =
     "base-uri 'self'",
     "form-action 'self'",
     "frame-ancestors 'self'",
-<<<<<<< HEAD
-    "frame-src 'self' https://accounts.google.com",
-    "object-src 'none'",
-    "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://accounts.google.com",
-    "script-src-attr 'none'",
-    `style-src 'self' 'unsafe-inline' https:`,
-    `img-src ${imgSrcParts.join(" ")}`,
-    `connect-src ${connectSrcParts.join(" ")} https://accounts.google.com https://www.googleapis.com`,
-=======
     "frame-src 'self' https://accounts.google.com https://js.stripe.com https://hooks.stripe.com",
     "object-src 'none'",
     "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://accounts.google.com https://cdn.jsdelivr.net https://js.stripe.com",
@@ -95,17 +76,13 @@ const getSecurityHeaders = async (): Promise<{ key: string; value: string }[]> =
     `style-src 'self' 'unsafe-inline' https:`,
     `img-src ${imgSrcParts.join(" ")}`,
     `connect-src ${connectSrcParts.join(" ")}`,
->>>>>>> f5c85088845bb79a86b104c2fc1a776f42c4e8b0
     "font-src 'self' data: https://fonts.gstatic.com",
     "media-src 'self' data: blob: https: http:",
     "worker-src 'self' blob:",
     "child-src 'self' blob:",
   ].join("; ");
 
-<<<<<<< HEAD
-=======
   // camera=(self) and microphone=(self) required for in-app video/voice recording (MediaRecorder, getUserMedia)
->>>>>>> f5c85088845bb79a86b104c2fc1a776f42c4e8b0
   const permissionsPolicy = [
     "camera=(self)",
     "microphone=(self)",
@@ -124,11 +101,7 @@ const getSecurityHeaders = async (): Promise<{ key: string; value: string }[]> =
     { key: "X-Frame-Options", value: "SAMEORIGIN" },
     { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
     { key: "Permissions-Policy", value: permissionsPolicy },
-<<<<<<< HEAD
-    { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
-=======
     { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
->>>>>>> f5c85088845bb79a86b104c2fc1a776f42c4e8b0
   ];
 
   if (isProd) {

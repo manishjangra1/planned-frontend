@@ -25,7 +25,7 @@ import MediaUploadGrid from './components/MediaUploadGrid';
 
 // ── Shared style tokens (project color pattern from globals.css) ─────────
 const inputClass =
-  'w-full px-3 py-2.5 rounded-lg border border-[var(--color-bg-mist)] bg-white focus:border-[var(--color-primary-lavender)] focus:ring-2 focus:ring-[var(--color-primary-lavender)]/20 focus:outline-none transition duration-200 text-sm placeholder:text-[var(--color-text-light)]';
+  'w-full px-3 py-2.5 rounded-lg border border-gray-300 bg-white focus:border-[var(--color-primary-lavender)] focus:ring-2 focus:ring-[var(--color-primary-lavender)]/20 focus:outline-none transition duration-200 text-sm placeholder:text-[var(--color-text-light)]';
 const labelClass = 'block text-xs font-semibold text-[var(--color-text-secondary)] mb-1';
 const charCountClass = 'text-[10px] text-[var(--color-text-light)] mt-0.5 text-right';
 
@@ -130,11 +130,10 @@ const Page = () => {
             <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
               <button
                 onClick={() => tl.setFilterCategory('all')}
-                className={`px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all ${
-                  tl.filterCategory === 'all'
-                    ? 'bg-[#425586] text-white shadow-sm'
-                    : 'bg-gray-100 text-gray-500 hover:bg-gray-200'
-                }`}
+                className={`px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all ${tl.filterCategory === 'all'
+                  ? 'bg-[#425586] text-white shadow-sm'
+                  : 'bg-gray-100 text-gray-500 hover:bg-gray-200'
+                  }`}
               >
                 All
               </button>
@@ -142,20 +141,18 @@ const Page = () => {
                 <button
                   key={cat.value}
                   onClick={() => tl.setFilterCategory(tl.filterCategory === cat.value ? 'all' : cat.value)}
-                  className={`px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all ${
-                    tl.filterCategory === cat.value
-                      ? 'bg-[#425586] text-white shadow-sm'
-                      : 'bg-gray-100 text-gray-500 hover:bg-gray-200'
-                  }`}
+                  className={`px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all ${tl.filterCategory === cat.value
+                    ? 'bg-[#425586] text-white shadow-sm'
+                    : 'bg-gray-100 text-gray-500 hover:bg-gray-200'
+                    }`}
                 >
                   {cat.label}
                 </button>
               ))}
               <button
                 onClick={() => setShowMoreFilters(!showMoreFilters)}
-                className={`px-2.5 py-1.5 rounded-full text-xs font-medium transition-all flex items-center gap-1 ${
-                  showMoreFilters ? 'bg-[#425586] text-white' : 'bg-gray-100 text-gray-500 hover:bg-gray-200'
-                }`}
+                className={`px-2.5 py-1.5 rounded-full text-xs font-medium transition-all flex items-center gap-1 ${showMoreFilters ? 'bg-[#425586] text-white' : 'bg-gray-100 text-gray-500 hover:bg-gray-200'
+                  }`}
               >
                 <Filter className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">More</span>
@@ -186,11 +183,10 @@ const Page = () => {
                     <button
                       key={cat.value}
                       onClick={() => tl.setFilterCategory(tl.filterCategory === cat.value ? 'all' : cat.value)}
-                      className={`px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all ${
-                        tl.filterCategory === cat.value
-                          ? 'bg-[#425586] text-white shadow-sm'
-                          : 'bg-gray-100 text-gray-500 hover:bg-gray-200'
-                      }`}
+                      className={`px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-all ${tl.filterCategory === cat.value
+                        ? 'bg-[#425586] text-white shadow-sm'
+                        : 'bg-gray-100 text-gray-500 hover:bg-gray-200'
+                        }`}
                     >
                       {cat.label}
                     </button>
@@ -336,9 +332,8 @@ const Page = () => {
                     <button
                       key={year}
                       onClick={() => scrollToYear(year)}
-                      className={`block w-full text-center py-1 px-2.5 rounded-lg text-[11px] font-semibold transition-all mb-0.5 ${
-                        activeYearJump === year ? 'text-white' : 'hover:opacity-90'
-                      }`}
+                      className={`block w-full text-center py-1 px-2.5 rounded-lg text-[11px] font-semibold transition-all mb-0.5 ${activeYearJump === year ? 'text-white' : 'hover:opacity-90'
+                        }`}
                       style={activeYearJump === year ? { backgroundColor: '#425586', boxShadow: 'var(--shadow-soft)' } : { color: 'var(--color-text-light)' }}
                     >
                       {year}

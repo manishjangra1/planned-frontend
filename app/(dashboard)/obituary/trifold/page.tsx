@@ -1660,6 +1660,38 @@ const TrifoldObituaryPage = () => {
                                     }));
                                 }
                             }}
+                            onBorderRadiusChange={(borderRadius) => {
+                                if (activeField) {
+                                    setFormatting(prev => ({
+                                        ...prev,
+                                        [activeField]: { ...prev[activeField], borderRadius },
+                                    }));
+                                }
+                            }}
+                            onBorderChange={(border) => {
+                                if (activeField) {
+                                    setFormatting(prev => ({
+                                        ...prev,
+                                        [activeField]: { ...prev[activeField], border },
+                                    }));
+                                }
+                            }}
+                            onPaddingChange={(padding) => {
+                                if (activeField) {
+                                    setFormatting(prev => ({
+                                        ...prev,
+                                        [activeField]: { ...prev[activeField], padding },
+                                    }));
+                                }
+                            }}
+                            onOpacityChange={(opacity) => {
+                                if (activeField) {
+                                    setFormatting(prev => ({
+                                        ...prev,
+                                        [activeField]: { ...prev[activeField], opacity },
+                                    }));
+                                }
+                            }}
                             onCloseField={() => setActiveField(null)}
                             selectedBackgroundColor={trifoldData.backgroundColor}
                             onBackgroundColorChange={(color) => {

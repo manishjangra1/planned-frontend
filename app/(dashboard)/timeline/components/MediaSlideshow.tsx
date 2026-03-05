@@ -58,7 +58,7 @@ export default function MediaSlideshow({
           type="button"
           aria-label={`${extraCount} more image${extraCount === 1 ? '' : 's'}`}
           onClick={(e) => { e.stopPropagation(); onImageClick(itemId, 0); }}
-          className="absolute bottom-2 right-2 min-w-[32px] h-7 px-2 flex items-center justify-center rounded-md bg-black/60 hover:bg-black/70 text-white text-sm font-semibold z-10 transition-colors"
+          className="absolute bottom-2 right-2 min-w-[32px] h-7 px-2 flex items-center justify-center rounded-md bg-black/60 hover:bg-black/70 text-white text-sm font-semibold transition-colors"
         >
           +{extraCount}
         </button>

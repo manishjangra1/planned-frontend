@@ -23,6 +23,21 @@ interface CustomTemplateRendererProps {
   content: TrifoldContent;
   showPage?: 'outside' | 'inside' | 'both';
   backgroundColor?: string;
+  imageFrame?: 'square' | 'rectangle' | 'oval' | 'circle';
+  formatting?: {
+    [fieldPath: string]: {
+      fontFamily?: string;
+      fontSize?: string;
+      fontColor?: string;
+      backgroundColor?: string;
+      borderRadius?: string;
+      border?: string;
+      padding?: string;
+      opacity?: number;
+      lineHeight?: string;
+      letterSpacing?: string;
+    };
+  };
   readOnly?: boolean;
 }
 
@@ -309,8 +324,14 @@ const renderElement = (
   element: TemplateElement,
   content: TrifoldContent,
   panelKey: string,
-  template: CustomTemplateData
+  template: CustomTemplateData,
+  formatting?: any,
+  imageFrame?: string
 ): React.ReactNode => {
+  // Get field path for formatting lookup
+  const fieldPath = mapElementToContentPath(element, panelKey) || `custom.${panelKey}.${element.id}`;
+  const fieldFormatting = formatting?.[fieldPath] || {};
+
   // Safety check for element.styles
   const elementStyles = element.styles || {};
 
@@ -320,7 +341,7 @@ const renderElement = (
     top: `${element.position.y}px`,
     width: `${element.position.width}px`,
     height: `${element.position.height}px`,
-    opacity: elementStyles.opacity ?? 1,
+    opacity: fieldFormatting.opacity ?? elementStyles.opacity ?? 1,
     transform: elementStyles.transform,
     zIndex: elementStyles.transform ? 20 : 10,
   };
@@ -344,14 +365,14 @@ const renderElement = (
             fontFamily: elementStyles.fontFamily || template.fonts.body,
             fontWeight: elementStyles.fontWeight,
             fontStyle: elementStyles.fontStyle,
-            letterSpacing: elementStyles.letterSpacing,
-            lineHeight: elementStyles.lineHeight,
-            color: elementStyles.color || template.colorScheme.text,
+            letterSpacing: fieldFormatting.letterSpacing || elementStyles.letterSpacing,
+            lineHeight: fieldFormatting.lineHeight || elementStyles.lineHeight,
+            color: fieldFormatting.fontColor || elementStyles.color || template.colorScheme.text,
             textAlign: elementStyles.textAlign,
-            padding: elementStyles.padding,
-            backgroundColor: elementStyles.backgroundColor,
-            borderRadius: elementStyles.borderRadius,
-            border: elementStyles.border,
+            padding: fieldFormatting.padding || elementStyles.padding,
+            backgroundColor: fieldFormatting.backgroundColor || elementStyles.backgroundColor,
+            borderRadius: fieldFormatting.borderRadius || elementStyles.borderRadius,
+            border: fieldFormatting.border || elementStyles.border,
             boxShadow: elementStyles.boxShadow,
             width: '100%',
             height: '100%',
@@ -379,9 +400,11 @@ const renderElement = (
           <div
             className="w-full h-full relative"
             style={{
-              borderRadius: elementStyles.borderRadius,
-              border: elementStyles.border,
-              backgroundColor: elementStyles.backgroundColor,
+              borderRadius: fieldFormatting.borderRadius || elementStyles.borderRadius,
+              border: fieldFormatting.border || elementStyles.border,
+              backgroundColor: fieldFormatting.backgroundColor || elementStyles.backgroundColor,
+              opacity: fieldFormatting.opacity ?? elementStyles.opacity ?? 1,
+              padding: fieldFormatting.padding || elementStyles.padding,
               overflow: 'hidden',
             }}
           >
@@ -406,9 +429,11 @@ const renderElement = (
           <div
             className="w-full h-full bg-gray-100 border-2 border-dashed border-gray-300 rounded flex items-center justify-center"
             style={{
-              borderRadius: elementStyles.borderRadius,
-              border: elementStyles.border || '2px dashed #D1D5DB',
-              backgroundColor: elementStyles.backgroundColor || '#F3F4F6',
+              borderRadius: fieldFormatting.borderRadius || elementStyles.borderRadius,
+              border: fieldFormatting.border || elementStyles.border || '2px dashed #D1D5DB',
+              backgroundColor: fieldFormatting.backgroundColor || elementStyles.backgroundColor || '#F3F4F6',
+              opacity: fieldFormatting.opacity ?? elementStyles.opacity ?? 1,
+              padding: fieldFormatting.padding || elementStyles.padding,
               maskImage: elementStyles.maskImage,
               WebkitMaskImage: elementStyles.WebkitMaskImage,
               maskSize: elementStyles.maskSize,
@@ -437,9 +462,11 @@ const renderElement = (
           <div
             className="w-full h-full relative"
             style={{
-              borderRadius: elementStyles.borderRadius,
-              border: elementStyles.border,
-              backgroundColor: 'transparent',
+              borderRadius: fieldFormatting.borderRadius || elementStyles.borderRadius,
+              border: fieldFormatting.border || elementStyles.border,
+              backgroundColor: fieldFormatting.backgroundColor || elementStyles.backgroundColor || 'transparent',
+              opacity: fieldFormatting.opacity ?? elementStyles.opacity ?? 1,
+              padding: fieldFormatting.padding || elementStyles.padding,
               overflow: 'hidden',
             }}
           >
@@ -461,9 +488,11 @@ const renderElement = (
         key={element.id}
         style={{
           ...elementStyle,
-          backgroundColor: elementStyles.backgroundColor,
-          borderRadius: elementStyles.borderRadius,
-          border: elementStyles.border,
+          backgroundColor: fieldFormatting.backgroundColor || elementStyles.backgroundColor,
+          borderRadius: fieldFormatting.borderRadius || elementStyles.borderRadius,
+          border: fieldFormatting.border || elementStyles.border,
+          opacity: fieldFormatting.opacity ?? elementStyles.opacity ?? 1,
+          padding: fieldFormatting.padding || elementStyles.padding,
           clipPath: elementStyles.clipPath,
           boxShadow: elementStyles.boxShadow,
           maskImage: elementStyles.maskImage,
@@ -486,7 +515,10 @@ const renderElement = (
         style={{
           ...elementStyle,
           height: '2px',
-          backgroundColor: elementStyles.backgroundColor || template.colorScheme.accent || '#E5E7EB',
+          backgroundColor: fieldFormatting.backgroundColor || elementStyles.backgroundColor || template.colorScheme.accent || '#E5E7EB',
+          borderRadius: fieldFormatting.borderRadius || elementStyles.borderRadius,
+          opacity: fieldFormatting.opacity ?? elementStyles.opacity ?? 1,
+          padding: fieldFormatting.padding || elementStyles.padding,
         }}
       />
     );
@@ -503,7 +535,9 @@ const renderPanel = (
   panelData: CustomTemplateData['panels'][typeof panelKey],
   template: CustomTemplateData,
   content: TrifoldContent,
-  panelTitle: string
+  panelTitle: string,
+  formatting?: any,
+  imageFrame?: string
 ): React.ReactNode => {
   // Normalize panel data structure - handle different possible structures
   const normalizedPanel = (panelData || {}) as any;
@@ -544,7 +578,7 @@ const renderPanel = (
               console.warn('⚠️ [RENDERER] Invalid element in panel:', panelKey, element);
               return null;
             }
-            return renderElement(element, content, panelKey, template);
+            return renderElement(element, content, panelKey, template, formatting, imageFrame);
           })
         ) : null}
       </div>
@@ -561,6 +595,8 @@ const CustomTemplateRenderer: React.FC<CustomTemplateRendererProps> = ({
   content,
   showPage = 'both',
   backgroundColor,
+  imageFrame,
+  formatting,
 }) => {
   // Apply background color override if provided
   const finalColorScheme = backgroundColor
@@ -610,9 +646,9 @@ const CustomTemplateRenderer: React.FC<CustomTemplateRendererProps> = ({
             transformOrigin: 'top left',
             display: 'flex'
           }}>
-            {renderPanel('backCover', template.panels.backCover, { ...template, colorScheme: finalColorScheme }, content, 'Back Cover')}
-            {renderPanel('orderOfService', template.panels.orderOfService, { ...template, colorScheme: finalColorScheme }, content, 'Order of Service')}
-            {renderPanel('frontCover', template.panels.frontCover, { ...template, colorScheme: finalColorScheme }, content, 'Front Cover')}
+            {renderPanel('backCover', template.panels.backCover, { ...template, colorScheme: finalColorScheme }, content, 'Back Cover', formatting, imageFrame)}
+            {renderPanel('orderOfService', template.panels.orderOfService, { ...template, colorScheme: finalColorScheme }, content, 'Order of Service', formatting, imageFrame)}
+            {renderPanel('frontCover', template.panels.frontCover, { ...template, colorScheme: finalColorScheme }, content, 'Front Cover', formatting, imageFrame)}
           </div>
         )}
 
@@ -625,9 +661,9 @@ const CustomTemplateRenderer: React.FC<CustomTemplateRendererProps> = ({
             transformOrigin: 'top left',
             display: 'flex'
           }}>
-            {renderPanel('obituary', template.panels.obituary, { ...template, colorScheme: finalColorScheme }, content, 'Obituary')}
-            {renderPanel('familyAcknowledgments', template.panels.familyAcknowledgments, { ...template, colorScheme: finalColorScheme }, content, 'Family Acknowledgments')}
-            {renderPanel('poemScripture', template.panels.poemScripture, { ...template, colorScheme: finalColorScheme }, content, 'Poem/Scripture')}
+            {renderPanel('obituary', template.panels.obituary, { ...template, colorScheme: finalColorScheme }, content, 'Obituary', formatting, imageFrame)}
+            {renderPanel('familyAcknowledgments', template.panels.familyAcknowledgments, { ...template, colorScheme: finalColorScheme }, content, 'Family Acknowledgments', formatting, imageFrame)}
+            {renderPanel('poemScripture', template.panels.poemScripture, { ...template, colorScheme: finalColorScheme }, content, 'Poem/Scripture', formatting, imageFrame)}
           </div>
         )}
       </div>

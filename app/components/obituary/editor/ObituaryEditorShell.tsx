@@ -57,11 +57,10 @@ export const ObituaryEditorShell: React.FC<ObituaryEditorShellProps> = ({
 
   return (
     <div
-      className={`${
-        isFullScreen
-          ? 'fixed inset-0 z-[50] w-screen h-[100dvh]'
-          : 'relative'
-      } bg-gray-50 transition duration-300`}
+      className={`${isFullScreen
+        ? 'fixed inset-0 z-[50] w-screen h-[100dvh]'
+        : 'relative h-screen'
+        } bg-gray-50 transition duration-300`}
       role={isFullScreen ? 'dialog' : undefined}
       aria-modal={isFullScreen || undefined}
     >
@@ -100,7 +99,7 @@ export const ObituaryEditorShell: React.FC<ObituaryEditorShellProps> = ({
           )}
 
           {/* Canvas / main content area */}
-          <div className={`flex-1 ${config.toolbarPosition === 'none' ? 'overflow-auto' : 'overflow-hidden'}`}>
+          <div className="flex-1 overflow-auto">
             {children}
           </div>
         </div>

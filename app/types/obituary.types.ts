@@ -143,11 +143,20 @@ export interface VideoSegment {
   };
 }
 
+/** Which audio to play: recorded video sound, background music, or both. Saved with obituary so it applies everywhere (editor, preview, public). */
+export type VideoObituaryAudioMode = 'video' | 'music' | 'both';
+
 export interface VideoObituary {
   title: string;
   subtitle: string;
   segments: VideoSegment[];
   backgroundMusic?: string;
+  /** When to play video segment sound vs background music. Default 'music' for backward compatibility. */
+  audioMode?: VideoObituaryAudioMode;
+  /** 0–1, used when audioMode is 'both'. Default 0.7. */
+  musicVolume?: number;
+  /** 0–1, used when audioMode is 'video' or 'both'. Default 1. */
+  videoVolume?: number;
   totalDuration?: number;
   createdBy?: string;
   theme?: 'classic' | 'modern' | 'warm' | 'celebration' | 'serene' | 'twilight' | 'midnight' | 'rose' | 'ocean' | 'emerald' | 'royal' | 'ethereal';

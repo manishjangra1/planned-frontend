@@ -35,10 +35,16 @@ interface UseVirtualBackgroundReturn {
     canvasRef: React.RefObject<HTMLCanvasElement>;
     /** The composited MediaStream (from canvas.captureStream) to use for recording */
     outputStream: MediaStream | null;
+    /** Ref mirroring outputStream so callers can read it after awaiting waitUntilReady */
+    outputStreamRef: React.MutableRefObject<MediaStream | null>;
     /** Whether the segmentation model is still loading */
     isModelLoading: boolean;
+    /** True when output stream is available and any background image is loaded */
+    isGraphicsReady: boolean;
     /** Any error from model initialization */
     error: string | null;
+    /** Resolves when graphics are ready, or after timeoutMs. Use before starting recording. */
+    waitUntilReady: (timeoutMs?: number) => Promise<void>;
 }
 
 /**
@@ -70,6 +76,14 @@ export function useVirtualBackground({
     const [outputStream, setOutputStream] = useState<MediaStream | null>(null);
     const [isModelLoading, setIsModelLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [bgImageLoaded, setBgImageLoaded] = useState(false);
+
+    const outputStreamRef = useRef<MediaStream | null>(null);
+    const pendingReadyResolveRef = useRef<(() => void) | null>(null);
+
+    useEffect(() => {
+        outputStreamRef.current = outputStream;
+    }, [outputStream]);
 
     // Keep bgPathRef in sync
     useEffect(() => {
@@ -80,17 +94,20 @@ export function useVirtualBackground({
     useEffect(() => {
         if (!backgroundPath || backgroundPath === 'none' || backgroundPath === '__blur__') {
             bgImageRef.current = null;
+            setBgImageLoaded(true);
             return;
         }
-
+        setBgImageLoaded(false);
         const img = new Image();
         img.crossOrigin = 'anonymous';
         img.onload = () => {
             bgImageRef.current = img;
+            setBgImageLoaded(true);
         };
         img.onerror = () => {
             console.warn('Failed to load background image:', backgroundPath);
             bgImageRef.current = null;
+            setBgImageLoaded(true);
         };
         img.src = backgroundPath;
     }, [backgroundPath]);
@@ -382,11 +399,43 @@ export function useVirtualBackground({
     // The stream dependency above handles full restarts. For switching backgrounds
     // mid-recording, the bgPathRef is already checked in the processing loop.
 
+    const isGraphicsReady =
+        !!outputStream &&
+        !isModelLoading &&
+        (backgroundPath === 'none' || backgroundPath === '__blur__' || bgImageLoaded);
+
+    useEffect(() => {
+        if (isGraphicsReady && pendingReadyResolveRef.current) {
+            pendingReadyResolveRef.current();
+            pendingReadyResolveRef.current = null;
+        }
+    }, [isGraphicsReady]);
+
+    /** Resolves when the composited stream and any background image are ready, or after timeoutMs. Use before starting recording so graphics are in the first frame. */
+    const waitUntilReady = useCallback((timeoutMs = 15000): Promise<void> => {
+        if (isGraphicsReady) return Promise.resolve();
+        return new Promise((resolve) => {
+            const timeoutId = setTimeout(() => {
+                if (pendingReadyResolveRef.current === resolve) {
+                    pendingReadyResolveRef.current = null;
+                }
+                resolve();
+            }, timeoutMs);
+            pendingReadyResolveRef.current = () => {
+                clearTimeout(timeoutId);
+                resolve();
+            };
+        });
+    }, [isGraphicsReady]);
+
     return {
         canvasRef: canvasRef as React.RefObject<HTMLCanvasElement>,
         outputStream,
+        outputStreamRef,
         isModelLoading,
+        isGraphicsReady,
         error,
+        waitUntilReady,
     };
 }
 

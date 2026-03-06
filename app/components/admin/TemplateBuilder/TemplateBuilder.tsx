@@ -539,7 +539,6 @@ const TemplateBuilderContent: React.FC = () => {
   const menuItems = [
     { id: 'general', label: 'General Settings', icon: Settings },
     { id: 'colors', label: 'Color Scheme', icon: Palette },
-    { id: 'fonts', label: 'Typography', icon: Type },
     { id: 'sectionBackgrounds', label: 'Section Backgrounds', icon: Columns },
     { id: 'predefinedFields', label: 'Predefined Fields', icon: Layers },
     { id: 'elements', label: 'Add Elements', icon: Plus },
@@ -701,9 +700,6 @@ const TemplateBuilderContent: React.FC = () => {
               {activeSection === 'colors' && (
                 <div className="space-y-4">
                   {[
-                    { key: 'primary', label: 'Primary Color' },
-                    { key: 'secondary', label: 'Secondary Color' },
-                    { key: 'accent', label: 'Accent Color' },
                     { key: 'background', label: 'Background Color' },
                     { key: 'text', label: 'Text Color' },
                   ].map(({ key, label }) => (
@@ -714,37 +710,6 @@ const TemplateBuilderContent: React.FC = () => {
                       onChange={(color) => actions.setColorScheme({ [key]: color })}
                     />
                   ))}
-                </div>
-              )}
-
-              {activeSection === 'fonts' && (
-                <div className="space-y-4">
-                  <div>
-                    <label className="block text-xs font-semibold text-[#374151] mb-2">Heading Font</label>
-                    <select
-                      value={state.template.fonts.heading}
-                      onChange={(e) => actions.setFonts({ heading: e.target.value })}
-                      className="w-full px-3 py-2 border border-[#D1D5DB] rounded-lg text-sm focus:ring-2 focus:ring-[#4F46E5] focus:border-transparent"
-                    >
-                      <option value="'Playfair Display', serif">Playfair Display</option>
-                      <option value="'Cormorant Garamond', serif">Cormorant Garamond</option>
-                      <option value="'Lora', serif">Lora</option>
-                      <option value="'Montserrat', sans-serif">Montserrat</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-[#374151] mb-2">Body Font</label>
-                    <select
-                      value={state.template.fonts.body}
-                      onChange={(e) => actions.setFonts({ body: e.target.value })}
-                      className="w-full px-3 py-2 border border-[#D1D5DB] rounded-lg text-sm focus:ring-2 focus:ring-[#4F46E5] focus:border-transparent"
-                    >
-                      <option value="'Lato', sans-serif">Lato</option>
-                      <option value="'Inter', sans-serif">Inter</option>
-                      <option value="'Open Sans', sans-serif">Open Sans</option>
-                      <option value="'Lora', serif">Lora</option>
-                    </select>
-                  </div>
                 </div>
               )}
 

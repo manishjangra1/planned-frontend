@@ -1550,6 +1550,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                         width={250}
                         height={250}
                         onClick={() => onImageClick?.('page1.section3.bgImg')}
+                        imageTransform={content.page1.section3.bgImgTransform || content.page1.section3.mediaTransform}
                         style={{
                           width: '2.5in',
                           height: '2.5in',
@@ -1558,7 +1559,6 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
                             : '2px solid rgba(255, 255, 255, 0.3)',
                           marginBottom: '0.15in',
                           boxShadow: '0 4px 12px rgba(0,0,0,0.25)',
-                          transition: 'transform 0.3s ease',
                           ...getFrameStyleForImage({ width: '2.5in', height: '2.5in' }),
                         }}
                         placeholder="Click to upload front cover image"

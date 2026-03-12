@@ -720,7 +720,7 @@ const VideoTimelineEditor: React.FC<VideoTimelineEditorProps> = ({
                                                                 ref={videoRef}
                                                                 src={activeSegment.mediaUrl}
                                                                 className={`w-full h-full object-cover relative z-10 transition-all duration-500 ${f && f.frameShape !== 'none' ? 'rounded-[inherit]' : ''}`}
-                                                                style={{ transform: `scale(${mt.scale})`, transformOrigin: `${mt.positionX}% ${mt.positionY}%`, ...(f && f.frameShape !== 'none' ? { borderRadius: 'inherit' } : {}) }}
+                                                                style={{ transform: `scale(${mt.scale})`, transformOrigin: `${mt.positionX}% ${mt.positionY}%`, objectPosition: `${mt.positionX}% ${mt.positionY}%`, ...(f && f.frameShape !== 'none' ? { borderRadius: 'inherit' } : {}) }}
                                                                 onClick={(e) => { e.stopPropagation(); setIsPlaying(!isPlaying); }}
                                                                 playsInline
                                                                 muted={false}
@@ -731,7 +731,7 @@ const VideoTimelineEditor: React.FC<VideoTimelineEditorProps> = ({
                                                             <img
                                                                 src={activeSegment.mediaUrl}
                                                                 className={`w-full h-full object-cover relative z-10 transition-all duration-500 ${f && f.frameShape !== 'none' ? 'rounded-[inherit]' : ''}`}
-                                                                style={{ transform: `scale(${mt.scale})`, transformOrigin: `${mt.positionX}% ${mt.positionY}%` }}
+                                                                style={{ transform: `scale(${mt.scale})`, transformOrigin: `${mt.positionX}% ${mt.positionY}%`, objectPosition: `${mt.positionX}% ${mt.positionY}%` }}
                                                                 alt="Segment Media"
                                                             />
                                                         </div>

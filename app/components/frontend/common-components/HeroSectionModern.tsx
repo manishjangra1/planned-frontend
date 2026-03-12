@@ -864,7 +864,7 @@ const HeroSectionModern: React.FC<HeroSectionProps> = ({ data, useModernDesign =
           </div>
         </div>
 
-        <button
+        {/* <button
           onClick={togglePlay}
           className={`absolute bottom-10 right-10 z-10 text-white w-[60px] h-[60px] flex justify-center items-center rounded-full transition ${
             useModernDesign ? "play-btn-premium" : "bg-[#919396]/80"
@@ -891,7 +891,7 @@ const HeroSectionModern: React.FC<HeroSectionProps> = ({ data, useModernDesign =
               <path d="M5 3v18l15-9L5 3z" />
             </svg>
           )}
-        </button>
+        </button> */}
 
         {/* Premium scroll indicator */}
         {useModernDesign && (

@@ -185,8 +185,9 @@ export default function EnhancedTrifold({ data, loading }: any) {
         ? validateFieldOrder(savedFieldOrder, defaultFieldOrder)
         : defaultFieldOrder;
 
-    // Extract backgroundColor from saved data
+    // Extract backgroundColor and imageFrame from saved data
     const backgroundColor = data?.content?.backgroundColor;
+    const imageFrame = data?.content?.imageFrame || data?.imageFrame || 'rectangle';
 
     // Use actual data without demo fallbacks for new users
     const defaultContent = {
@@ -310,6 +311,7 @@ export default function EnhancedTrifold({ data, loading }: any) {
                         formatting={formatting}
                         fieldOrder={fieldOrder}
                         backgroundColor={backgroundColor}
+                        imageFrame={imageFrame as any}
                         showPage={(isMobile || isTablet) ? (currentPage === 0 ? 'outside' : 'inside') : 'both'}
                         readOnly={true}
                     />
@@ -320,6 +322,7 @@ export default function EnhancedTrifold({ data, loading }: any) {
                         formatting={formatting}
                         fieldOrder={fieldOrder}
                         backgroundColor={backgroundColor}
+                        imageFrame={imageFrame as any}
                         publicSlug={data?.publicSlug}
                         type={data?.type || 'trifold'}
                         showPage={(isMobile || isTablet) ? (currentPage === 0 ? 'outside' : 'inside') : 'both'}

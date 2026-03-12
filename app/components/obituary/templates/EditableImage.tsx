@@ -14,6 +14,7 @@ interface EditableImageProps {
   onClick?: () => void;
   placeholder?: string;
   readOnly?: boolean;
+  imageTransform?: { scale: number; positionX: number; positionY: number };
 }
 
 const EditableImage: React.FC<EditableImageProps> = ({
@@ -26,6 +27,7 @@ const EditableImage: React.FC<EditableImageProps> = ({
   onClick,
   placeholder = 'Click to upload image',
   readOnly = false,
+  imageTransform,
 }) => {
   const [isHovered, setIsHovered] = useState(false);
 
@@ -126,7 +128,12 @@ const EditableImage: React.FC<EditableImageProps> = ({
           src={src}
           alt={alt}
           fill
-          style={{ objectFit: 'cover' }}
+          style={{ 
+            objectFit: 'cover',
+            objectPosition: imageTransform ? `${imageTransform.positionX}% ${imageTransform.positionY}%` : '50% 50%',
+            transform: imageTransform ? `scale(${imageTransform.scale})` : 'none',
+            transformOrigin: imageTransform ? `${imageTransform.positionX}% ${imageTransform.positionY}%` : '50% 50%'
+          }}
         />
       </div>
       

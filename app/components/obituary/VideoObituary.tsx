@@ -550,10 +550,11 @@ export default function VideoObituary({ data, loading, userPlan, isPublic = fals
                 /* ─── Segmented Player ─── */
                 <div className={`w-full h-full bg-gradient-to-br ${getThemeColors()} flex items-center justify-center relative`}>
                   <style jsx>{`
-                    :global(.frame-square) { aspect-ratio: 1/1; height: 100%; width: auto; max-width: 100%; border-radius: 0; }
-                    :global(.frame-rectangle) { aspect-ratio: 16/9; width: 100%; height: auto; max-height: 100%; border-radius: 12px; }
-                    :global(.frame-oval) { aspect-ratio: 16/9; width: 100%; height: auto; max-height: 100%; border-radius: 100%; }
-                    :global(.frame-circle) { aspect-ratio: 1/1; height: 100%; width: auto; max-width: 100%; border-radius: 50%; }
+                    :global(.frame-rounded) { border-radius: 1rem; }
+                    :global(.frame-circle) { border-radius: 50%; aspect-ratio: 1/1; height: 100%; width: auto; max-width: 100%; }
+                    :global(.frame-vignette::after) { content: ''; position: absolute; inset: 0; box-shadow: inset 0 0 80px rgba(0,0,0,0.8); pointer-events: none; z-index: 50; }
+                    :global(.frame-cross) { clip-path: polygon(40% 0%, 60% 0%, 60% 40%, 100% 40%, 100% 60%, 60% 60%, 60% 100%, 40% 100%, 40% 60%, 0% 60%, 0% 40%, 40% 40%); aspect-ratio: 1/1; height: 100%; width: auto; max-width: 100%; }
+                    :global(.frame-halo) { border-radius: 50%; box-shadow: 0 0 30px 10px rgba(255,255,255,0.5); aspect-ratio: 1/1; height: 100%; width: auto; max-width: 100%; }
                   `}</style>
                   <AnimatePresence mode="wait">
                     {isPlayingSegments && activeSegment ? (
@@ -611,8 +612,8 @@ export default function VideoObituary({ data, loading, userPlan, isPublic = fals
                                       <video
                                         ref={segmentVideoRef}
                                         src={activeSegment.mediaUrl}
-                                        className={`w-full h-full object-cover rounded-xl shadow-2xl relative z-10 ${f && f.frameShape !== 'none' ? 'rounded-[inherit]' : ''}`}
-                                        style={{ transform: `scale(${mt.scale})`, transformOrigin: `${mt.positionX}% ${mt.positionY}%`, ...(f && f.frameShape !== 'none' ? { borderRadius: 'inherit' } : {}) }}
+                                        className={`w-full h-full object-cover shadow-2xl relative z-10 transition-all duration-500 ${f && f.frameShape !== 'none' ? 'rounded-[inherit]' : 'rounded-xl'}`}
+                                        style={{ transform: `scale(${mt.scale})`, transformOrigin: `${mt.positionX}% ${mt.positionY}%`, objectPosition: `${mt.positionX}% ${mt.positionY}%`, ...(f && f.frameShape !== 'none' ? { borderRadius: 'inherit' } : {}) }}
                                         muted={!playVideoSound}
                                         playsInline
                                       />
@@ -620,8 +621,8 @@ export default function VideoObituary({ data, loading, userPlan, isPublic = fals
                                   ) : (
                                     <div className="w-full h-full overflow-hidden relative z-10">
                                       <img src={activeSegment.mediaUrl} alt={activeSegment.title || ''}
-                                        className="w-full h-full object-cover relative z-10 transition-all duration-500 drop-shadow-2xl rounded-xl"
-                                        style={{ transform: `scale(${mt.scale})`, transformOrigin: `${mt.positionX}% ${mt.positionY}%` }} />
+                                        className={`w-full h-full object-cover relative z-10 transition-all duration-500 drop-shadow-2xl ${f && f.frameShape !== 'none' ? 'rounded-[inherit]' : 'rounded-xl'}`}
+                                        style={{ transform: `scale(${mt.scale})`, transformOrigin: `${mt.positionX}% ${mt.positionY}%`, objectPosition: `${mt.positionX}% ${mt.positionY}%`, ...(f && f.frameShape !== 'none' ? { borderRadius: 'inherit' } : {}) }} />
                                     </div>
                                   )
                                 ) : (

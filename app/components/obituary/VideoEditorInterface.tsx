@@ -375,25 +375,29 @@ const VideoEditorInterface: React.FC<VideoEditorProps> = ({ videoUrl, mediaType 
                             />
                         )}
                         {mediaType === 'video' ? (
-                            <div className="absolute inset-0 z-10 overflow-hidden">
-                                <video
-                                    ref={videoRef}
-                                    src={videoUrl}
-                                    className={`w-full h-full object-cover relative z-10 ${frameShape !== 'none' ? `frame-${frameShape}` : ''}`}
-                                    style={{ transform: `scale(${mediaTransform.scale})`, transformOrigin: `${mediaTransform.positionX}% ${mediaTransform.positionY}%` }}
-                                    onTimeUpdate={handleTimeUpdate}
-                                    onLoadedMetadata={handleLoadedMetadata}
-                                    onClick={togglePlayPause}
-                                />
+                            <div className="absolute inset-0 z-10 flex items-center justify-center overflow-hidden">
+                                <div className={`relative flex items-center justify-center transition-all duration-500 ${frameShape !== 'none' ? `frame-${frameShape} max-w-full max-h-full self-center overflow-hidden` : 'w-full h-full overflow-hidden'}`}>
+                                    <video
+                                        ref={videoRef}
+                                        src={videoUrl}
+                                        className={`w-full h-full object-cover relative z-10 ${frameShape !== 'none' ? 'rounded-[inherit]' : ''}`}
+                                        style={{ transform: `scale(${mediaTransform.scale})`, transformOrigin: `${mediaTransform.positionX}% ${mediaTransform.positionY}%`, objectPosition: `${mediaTransform.positionX}% ${mediaTransform.positionY}%` }}
+                                        onTimeUpdate={handleTimeUpdate}
+                                        onLoadedMetadata={handleLoadedMetadata}
+                                        onClick={togglePlayPause}
+                                    />
+                                </div>
                             </div>
                         ) : (
-                            <div className="absolute inset-0 z-10 overflow-hidden">
-                                <img
-                                    src={videoUrl}
-                                    className={`w-full h-full object-cover relative z-10 ${frameShape !== 'none' ? `frame-${frameShape}` : ''}`}
-                                    style={{ transform: `scale(${mediaTransform.scale})`, transformOrigin: `${mediaTransform.positionX}% ${mediaTransform.positionY}%` }}
-                                    alt="Preview"
-                                />
+                            <div className="absolute inset-0 z-10 flex items-center justify-center overflow-hidden">
+                                <div className={`relative flex items-center justify-center transition-all duration-500 ${frameShape !== 'none' ? `frame-${frameShape} max-w-full max-h-full self-center overflow-hidden` : 'w-full h-full overflow-hidden'}`}>
+                                    <img
+                                        src={videoUrl}
+                                        className={`w-full h-full object-cover relative z-10 ${frameShape !== 'none' ? 'rounded-[inherit]' : ''}`}
+                                        style={{ transform: `scale(${mediaTransform.scale})`, transformOrigin: `${mediaTransform.positionX}% ${mediaTransform.positionY}%`, objectPosition: `${mediaTransform.positionX}% ${mediaTransform.positionY}%` }}
+                                        alt="Preview"
+                                    />
+                                </div>
                             </div>
                         )}
                         <div className="absolute inset-0 z-20 pointer-events-none">
@@ -574,12 +578,10 @@ const VideoEditorInterface: React.FC<VideoEditorProps> = ({ videoUrl, mediaType 
 
             <style jsx>{`
                 .frame-rounded { border-radius: 1rem; }
-                .frame-circle { border-radius: 50%; object-fit: cover; }
-                .frame-vignette { box-shadow: inset 0 0 100px rgba(0, 0, 0, 0.5); }
-                .frame-cross {
-                    clip-path: polygon(40% 0%, 60% 0%, 60% 40%, 100% 40%, 100% 60%, 60% 60%, 60% 100%, 40% 100%, 40% 60%, 0% 60%, 0% 40%, 40% 40%);
-                }
-                .frame-halo { border-radius: 50%; box-shadow: 0 0 30px 10px rgba(255, 255, 255, 0.5); }
+                .frame-circle { border-radius: 50%; aspect-ratio: 1/1; height: 100%; width: auto; max-width: 100%; }
+                .frame-vignette::after { content: ''; position: absolute; inset: 0; box-shadow: inset 0 0 80px rgba(0,0,0,0.8); pointer-events: none; z-index: 50; }
+                .frame-cross { clip-path: polygon(40% 0%, 60% 0%, 60% 40%, 100% 40%, 100% 60%, 60% 60%, 60% 100%, 40% 100%, 40% 60%, 0% 60%, 0% 40%, 40% 40%); aspect-ratio: 1/1; height: 100%; width: auto; max-width: 100%; }
+                .frame-halo { border-radius: 50%; box-shadow: 0 0 30px 10px rgba(255,255,255,0.5); aspect-ratio: 1/1; height: 100%; width: auto; max-width: 100%; }
             `}</style>
         </div>
     );

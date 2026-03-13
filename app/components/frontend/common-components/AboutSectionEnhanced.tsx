@@ -248,13 +248,6 @@ const AboutSectionEnhanced = ({ data, section4 }: any) => {
                 alt="Memorial Tree"
                 className="rounded-2xl object-cover w-full h-full group-hover:scale-105 transition-transform duration-700"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-              <div className="absolute bottom-8 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition duration-500 translate-y-4 group-hover:translate-y-0">
-                <button className="flex items-center gap-2 px-6 py-3 bg-white/95 backdrop-blur rounded-full font-semibold text-[#425586] hover:bg-white transition-colors duration-300">
-                  <Play className="w-5 h-5" />
-                  Watch Our Story
-                </button>
-              </div>
             </div>
           </div>
 

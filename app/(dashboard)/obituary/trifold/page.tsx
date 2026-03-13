@@ -2007,6 +2007,8 @@ const TrifoldObituaryPage = () => {
                                             content={previewContent}
                                             showPage={previewView}
                                             backgroundColor={trifoldData.backgroundColor || undefined}
+                                            imageFrame={imageFrame}
+                                            formatting={formatting}
                                         />
                                     ) : (
                                         // Use TrifoldTemplateRenderer for predefined templates

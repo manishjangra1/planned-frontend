@@ -26,6 +26,9 @@ type TrifoldRendererProps = React.ComponentProps<typeof OriginalTrifoldRenderer>
 // Define the exact structure of your trifoldData matching the template
 interface TrifoldData {
     template?: TrifoldTemplateType; // Template selection
+    imageFrames?: {
+        [templateId: string]: 'square' | 'rectangle' | 'oval' | 'circle';
+    }; // Store frame selection per template
     page1: {
         section1: {
             // Back Cover (Outside Left Panel) - Final Resting Place & Reception Details
@@ -119,6 +122,7 @@ const TrifoldObituaryPage = () => {
     // Initialize with empty data for new users instead of demo data
     const [trifoldData, setTrifoldData] = useState<TrifoldData>({
         template: DEFAULT_TEMPLATE,
+        imageFrames: {}, // Per-template frame storage
         page1: {
             section1: { 
                 intermentTitle: 'Final Resting Place',
@@ -184,13 +188,29 @@ const TrifoldObituaryPage = () => {
     }>({});
     const [activeField, setActiveField] = useState<string | null>(null);
     const [activeTool, setActiveTool] = useState<string>('text');
-    const [imageFrame, setImageFrame] = useState<ImageFrameType>('rectangle');
     // Initialize fieldOrder with default value immediately to avoid timing issues
     const [fieldOrder, setFieldOrder] = useState<FieldOrder>(() => getDefaultFieldOrder(selectedTemplate || DEFAULT_TEMPLATE));
 
     const previewTemplate = useMemo<TrifoldTemplateType>(() => {
         return selectedTemplate || trifoldData.template || DEFAULT_TEMPLATE;
     }, [selectedTemplate, trifoldData.template]);
+
+    // Compute the current frame for the active template
+    // Default to 'square' if no saved frame exists for this template
+    const imageFrame: ImageFrameType = useMemo(() => {
+        return trifoldData.imageFrames?.[previewTemplate] || 'square';
+    }, [previewTemplate, trifoldData.imageFrames]);
+    
+    // Update frame for current template
+    const setImageFrame = useCallback((frame: ImageFrameType) => {
+        setTrifoldData(prev => ({
+            ...prev,
+            imageFrames: {
+                ...prev.imageFrames,
+                [previewTemplate]: frame,
+            },
+        }));
+    }, [previewTemplate]);
 
     const previewContent = useMemo<TrifoldRendererProps['content']>(() => ({
         page1: {
@@ -568,10 +588,8 @@ const TrifoldObituaryPage = () => {
                         const defaultOrder = getDefaultFieldOrder(loadedData.template || DEFAULT_TEMPLATE);
                         setFieldOrder(defaultOrder);
                     }
-                    // Load imageFrame if it exists
-                    if (loadedData.imageFrame) {
-                        setImageFrame(loadedData.imageFrame);
-                    }
+                    // Load imageFrames (per-template) from loaded data 
+                    // imageFrames will be automatically included when loadedData is set below
                     setTrifoldData(loadedData);
                     setObituaryId(trifold[0]._id); // Set the obituary ID for updates
                 } else {

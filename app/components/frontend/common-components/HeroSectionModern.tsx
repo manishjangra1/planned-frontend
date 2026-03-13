@@ -660,7 +660,7 @@ const HeroSectionModern: React.FC<HeroSectionProps> = ({ data, useModernDesign =
         }
       `}</style>
 
-      <div className="relative w-full md:h-screen h-screen overflow-hidden mx-auto bg-gradient-to-br from-gray-900 via-[#0a1628] to-[#061333]">
+      <div className="relative w-full lg:h-screen min-h-[600px] md:min-h-[700px] h-[100dvh] overflow-hidden mx-auto bg-gradient-to-br from-gray-900 via-[#0a1628] to-[#061333]">
         {/* Add padding div to push content below nav */}
         <div className="absolute top-0 left-0 right-0 h-[100px] md:h-[120px] z-20 pointer-events-none" />
 
@@ -675,7 +675,7 @@ const HeroSectionModern: React.FC<HeroSectionProps> = ({ data, useModernDesign =
           preload="auto" // better than metadata for hero videos
           onError={handleVideoError}
           onLoadedData={() => setVideoReady(true)}
-          className={`w-full h-full object-cover transition-opacity duration-500 ease-out ${
+          className={`w-full h-full object-cover object-center transition-opacity duration-500 ease-out ${
             videoReady ? "opacity-100" : "opacity-0"
           }`}
         />
@@ -724,9 +724,9 @@ const HeroSectionModern: React.FC<HeroSectionProps> = ({ data, useModernDesign =
         <ParticleSystem />
 
         {/* Hero Content Container with safe area for navigation */}
-        <div className="absolute inset-0 flex items-center justify-center z-10 pt-[120px] md:pt-[140px]">
+        <div className="absolute inset-0 flex items-center justify-center z-10 pt-[100px] md:pt-[120px] lg:pt-[140px]">
           <div
-            className={`w-full max-w-[625px] px-[20px] md:px-[30px] font-custom-sans text-center text-white ${
+            className={`w-full max-w-[625px] md:max-w-3xl lg:max-w-5xl xl:max-w-6xl 2xl:max-w-[1400px] px-[20px] md:px-[30px] font-custom-sans text-center text-white ${
               useModernDesign && textVisible ? "animate-slide-up" : ""
             }`}
           >
@@ -760,7 +760,7 @@ const HeroSectionModern: React.FC<HeroSectionProps> = ({ data, useModernDesign =
             )}
 
             <h4
-              className={`font-bold text-[18px] mb-3 ${
+              className={`font-bold text-[14px] sm:text-[16px] md:text-[18px] mb-3 ${
                 useModernDesign
                   ? "text-white uppercase tracking-[0.3em] animate-slide-up text-subtitle"
                   : ""
@@ -780,7 +780,7 @@ const HeroSectionModern: React.FC<HeroSectionProps> = ({ data, useModernDesign =
             </h4>
 
             <h1
-              className={`font-[700] font-custom-playfair text-[40px] md:text-[87px] md:leading-[89px] md:mb-10 mb-6 ${
+              className={`font-[700] font-custom-playfair text-[32px] sm:text-[42px] md:text-[60px] lg:text-[87px] leading-tight md:leading-[1.1] md:mb-10 mb-6 ${
                 useModernDesign
                   ? "text-gradient-animate animate-slide-up relative"
                   : ""
@@ -807,9 +807,9 @@ const HeroSectionModern: React.FC<HeroSectionProps> = ({ data, useModernDesign =
             </h1>
 
             <p
-              className={`font-semibold md:text-[20px] text-[18px] mb-8 leading-relaxed ${
+              className={`font-semibold text-[16px] sm:text-[18px] md:text-[20px] mb-8 leading-relaxed ${
                 useModernDesign
-                  ? "text-white animate-slide-up text-subtitle max-w-[600px] mx-auto"
+                  ? "text-white animate-slide-up text-subtitle max-w-[600px] lg:max-w-[800px] mx-auto"
                   : ""
               }`}
               style={

@@ -328,6 +328,11 @@ const renderElement = (
   formatting?: any,
   imageFrame?: string
 ): React.ReactNode => {
+  // Filter out deleted elements
+  if ((element as any)._deleted === true) {
+    return null;
+  }
+
   // Get field path for formatting lookup
   const fieldPath = mapElementToContentPath(element, panelKey) || `custom.${panelKey}.${element.id}`;
   const fieldFormatting = formatting?.[fieldPath] || {};
@@ -573,13 +578,15 @@ const renderPanel = (
     >
       <div className="absolute inset-0" style={{ padding: normalizedPanel.styles?.padding || '24px', overflow: 'visible' }}>
         {elements && elements.length > 0 ? (
-          elements.map((element) => {
-            if (!element || !element.id) {
-              console.warn('⚠️ [RENDERER] Invalid element in panel:', panelKey, element);
-              return null;
-            }
-            return renderElement(element, content, panelKey, template, formatting, imageFrame);
-          })
+          elements
+            .filter((element) => !(element as any)._deleted) // Filter out deleted elements
+            .map((element) => {
+              if (!element || !element.id) {
+                console.warn('⚠️ [RENDERER] Invalid element in panel:', panelKey, element);
+                return null;
+              }
+              return renderElement(element, content, panelKey, template, formatting, imageFrame);
+            })
         ) : null}
       </div>
     </div>

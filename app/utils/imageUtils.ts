@@ -1,52 +1,89 @@
 // Utility functions for handling image URLs and media display
 
+// Session-level cache buster - changes on page load to force image refresh
+let SESSION_CACHE_BUSTER = Date.now();
+
+// Reset cache buster when page/navigation changes
+if (typeof window !== 'undefined') {
+  window.addEventListener('pageshow', () => {
+    SESSION_CACHE_BUSTER = Date.now();
+    console.log('[imageUtils] Session cache buster reset:', SESSION_CACHE_BUSTER);
+  });
+}
+
+export const resetImageCache = () => {
+  SESSION_CACHE_BUSTER = Date.now();
+  console.log('[imageUtils] Manual cache buster reset:', SESSION_CACHE_BUSTER);
+};
+
 /**
  * Transforms media URLs to ensure they are accessible
  * Handles the case where backend returns /api/storage URLs that aren't publicly accessible
+ * Adds cache-busting timestamp to ensure fresh image loads
  */
 export const getAccessibleImageUrl = (downloadUrl: string | null): string | null => {
-  if (!downloadUrl) return null;
+  if (!downloadUrl) {
+    console.warn('[imageUtils] downloadUrl is null or empty');
+    return null;
+  }
+
+  let processedUrl: string | null = null;
 
   // Handle the backend's API proxy URL format
   if (downloadUrl.includes('/api/v1/media/file/')) {
     const segments = downloadUrl.split('/api/v1/media/file/');
     if (segments.length > 1) {
       const mediaId = segments[1].split('?')[0]; // Remove any query params
-      return `/api/media/file/${mediaId}`;
+      processedUrl = `/api/media/file/${mediaId}`;
+      console.log('[imageUtils] Processing /api/v1/media/file/ URL:', processedUrl);
     }
   }
-
   // If the URL is already a full URL (http/https), use it as is
   // This supports direct external URLs
-  if (downloadUrl.startsWith('http://') || downloadUrl.startsWith('https://')) {
-    return downloadUrl;
+  else if (downloadUrl.startsWith('http://') || downloadUrl.startsWith('https://')) {
+    processedUrl = downloadUrl;
+    console.log('[imageUtils] Using full external URL:', processedUrl);
   }
-
   // If it's already a relative proxy URL, return as-is
-  if (downloadUrl.startsWith('/api/media/')) {
-    return downloadUrl;
+  else if (downloadUrl.startsWith('/api/media/')) {
+    processedUrl = downloadUrl;
+    console.log('[imageUtils] Using existing /api/media/ URL:', processedUrl);
   }
-
   // Handle relative paths starting with /api/storage
-  if (downloadUrl.startsWith('/api/storage/')) {
+  else if (downloadUrl.startsWith('/api/storage/')) {
     const mediaPath = downloadUrl.replace('/api/storage/', '');
-    return `/api/media/${mediaPath}`;
+    processedUrl = `/api/media/${mediaPath}`;
+    console.log('[imageUtils] Converting /api/storage/ to /api/media/:', processedUrl);
   }
-
   // Handle other relative storage paths
-  if (downloadUrl.includes('/storage/')) {
+  else if (downloadUrl.includes('/storage/')) {
     const segments = downloadUrl.split('/storage/');
-    return `/api/media/${segments[segments.length - 1]}`;
+    processedUrl = `/api/media/${segments[segments.length - 1]}`;
+    console.log('[imageUtils] Converting storage path to /api/media/:', processedUrl);
   }
-
   // Handle other relative paths
-  if (downloadUrl.startsWith('/')) {
-    return downloadUrl;
+  else if (downloadUrl.startsWith('/')) {
+    processedUrl = downloadUrl;
+    console.log('[imageUtils] Using relative path:', processedUrl);
+  }
+  // Fallback: append base URL if it's a relative path without leading slash
+  else {
+    const baseUrl = process.env.NEXT_PUBLIC_API_URL || '';
+    processedUrl = `${baseUrl}/${downloadUrl}`;
+    console.log('[imageUtils] Using fallback with base URL:', processedUrl);
   }
 
-  // Fallback: append base URL if it's a relative path without leading slash
-  const baseUrl = process.env.NEXT_PUBLIC_API_URL || '';
-  return `${baseUrl}/${downloadUrl}`;
+  // Add cache-busting parameters: session timestamp + request timestamp
+  if (processedUrl) {
+    const separator = processedUrl.includes('?') ? '&' : '?';
+    const timestamp = Date.now();
+    const finalUrl = `${processedUrl}${separator}s=${SESSION_CACHE_BUSTER}&t=${timestamp}`;
+    console.log('[imageUtils] Added cache-busting timestamps:', finalUrl);
+    return finalUrl;
+  }
+
+  console.warn('[imageUtils] Failed to process URL:', downloadUrl);
+  return null;
 };
 
 /**

@@ -60,11 +60,14 @@ export default function FooterEnhanced({ useEnhancedDesign = true }: any) {
 
   const fetchData = async () => {
     try {
+      console.log('[FooterEnhanced] Fetching footer content...');
       const response = await appServiceInstance.getContentDataBySlug('footer');
       if (response?.status === 200 && response?.data?.data?.page?.content) {
+        console.log('[FooterEnhanced] Footer content loaded successfully');
         setData(response.data.data.page.content);
       } else {
-        // Use default footer data as fallback
+        // Use default footer data as fallback (404 is expected if footer page not created)
+        console.log('[FooterEnhanced] No custom footer content found, using default data');
         setData({
           title: 'My Life, My Story',
           description: 'Preserving memories for generations to come.',
@@ -73,15 +76,12 @@ export default function FooterEnhanced({ useEnhancedDesign = true }: any) {
       }
     } catch (err: any) {
       // Use default footer data on error
+      console.warn('[FooterEnhanced] Error loading footer, using default data:', err.message || err);
       setData({
         title: 'My Life, My Story',
         description: 'Preserving memories for generations to come.',
         copyright: `© ${new Date().getFullYear()} My Life, My Story. All rights reserved.`
       });
-      // Only log error in development
-      if (process.env.NODE_ENV === 'development') {
-        console.warn('Footer data fetch failed, using defaults:', err.message || "Something went wrong");
-      }
     } finally {
       setLoading(false);
     }

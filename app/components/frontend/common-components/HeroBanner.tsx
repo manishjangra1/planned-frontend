@@ -17,6 +17,7 @@ const HeroBanner: React.FC<HeroBannerProps> = ({
   backgroundSrc,
 }) => {
   const [isLoaded, setIsLoaded] = React.useState(false);
+  const imgRef = React.useRef<HTMLImageElement>(null);
   
   const currentBg = backgroundSrc || "";
   
@@ -47,6 +48,13 @@ const HeroBanner: React.FC<HeroBannerProps> = ({
     currentBg?.endsWith(".mov") ||
     currentBg?.endsWith(".ogg");
 
+  // Handle case where image is already loaded from cache or SSR before hydration
+  React.useEffect(() => {
+    if (imgRef.current && imgRef.current.complete) {
+      setIsLoaded(true);
+    }
+  }, [currentBg]);
+
   return (
     <div className="relative w-full md:h-[500px] h-[calc(100vh-300px)] overflow-hidden mx-auto bg-gray-900">
       {currentBg ? (
@@ -72,6 +80,7 @@ const HeroBanner: React.FC<HeroBannerProps> = ({
             />
           ) : (
             <img
+              ref={imgRef}
               src={currentBg}
               alt="Hero background"
               className={`w-full h-full object-cover transition-opacity duration-700 ${isLoaded ? 'opacity-100' : 'opacity-0'}`}

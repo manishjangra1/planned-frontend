@@ -688,12 +688,7 @@ export const OrderOfServicePageContent: React.FC<{
                 key={event.id}
                 className="flex items-start gap-3 py-2 px-3 rounded-md hover:bg-gray-50/50 transition group"
               >
-                <div
-                  className="w-6 h-6 rounded-full bg-blue-50 border border-blue-200 flex items-center justify-center flex-shrink-0 mt-0.5"
-                  style={{ width: `${24 * scale}px`, height: `${24 * scale}px` }}
-                >
-                  <span className="text-blue-600 font-bold" style={{ fontSize: `${10 * scale}px` }}>{idx + 1}</span>
-                </div>
+
                 <div className="flex-1 min-w-0">
                   <div className="flex items-baseline justify-between gap-2">
                     <p
@@ -757,7 +752,7 @@ export const OrderOfServicePageContent: React.FC<{
                 className="text-center bg-purple-50/50 rounded-lg py-2.5 px-2 border border-purple-100"
               >
                 <div className="flex items-center justify-center gap-1.5 mb-0.5">
-                  <User className="w-3 h-3 text-purple-400" style={{ width: `${12 * scale}px`, height: `${12 * scale}px` }} />
+
                   <p
                     className="font-medium truncate"
                     style={{

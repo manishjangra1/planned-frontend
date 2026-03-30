@@ -504,62 +504,118 @@ const BookletView: React.FC<BookletProps> = ({ bookletData, obituaryId, publicSl
 
                 for (let i = 0; i < filteredTemplatePages.length; i++) {
                     const page = filteredTemplatePages[i];
+                    const designPageSize = (bookletData.pageSize || 'A4') as 'A4' | 'A5';
+                    const PAGE_SIZES = {
+                        A4: { pixelWidth: 794, pixelHeight: 1123 },
+                        A5: { pixelWidth: 559, pixelHeight: 794 }
+                    };
+                    const designWidth = PAGE_SIZES[designPageSize].pixelWidth;
+                    const designHeight = PAGE_SIZES[designPageSize].pixelHeight;
 
                     // Create a temporary container for this page
                     const tempContainer = document.createElement('div');
                     tempContainer.style.position = 'absolute';
                     tempContainer.style.left = '-9999px';
                     tempContainer.style.top = '0';
-                    tempContainer.style.width = `${pageWidthMM}mm`;
-                    tempContainer.style.height = `${pageHeightMM}mm`;
+                    tempContainer.style.width = `${designWidth}px`;
+                    tempContainer.style.height = `${designHeight}px`;
                     tempContainer.style.backgroundColor = page.backgroundColor || '#FFFFFF';
+                    tempContainer.style.overflow = 'hidden';
                     document.body.appendChild(tempContainer);
 
-                    // Render all elements on this page
-                    const elementHTML = page.elements
-                        .sort((a: any, b: any) => a.zIndex - b.zIndex)
-                        .map((element: any) => {
-                            const frameStyles = element.frameShape ? getFrameStyles(element.frameShape) : {};
-                            const elementStyle = `
-                                position: absolute;
-                                left: ${element.position.x}px;
-                                top: ${element.position.y}px;
-                                width: ${element.size.width}px;
-                                height: ${element.size.height}px;
-                                ${element.style?.fontSize ? `font-size: ${element.style.fontSize}px;` : ''}
-                                ${element.style?.fontFamily ? `font-family: ${element.style.fontFamily};` : ''}
-                                ${element.style?.fontWeight ? `font-weight: ${element.style.fontWeight};` : ''}
-                                ${element.style?.color ? `color: ${element.style.color};` : ''}
-                                ${element.style?.textAlign ? `text-align: ${element.style.textAlign};` : ''}
-                                ${element.style?.backgroundColor ? `background-color: ${element.style.backgroundColor};` : ''}
-                                ${element.style?.padding ? `padding: ${element.style.padding};` : ''}
-                            `;
+                    // Use createRoot to render the page content exactly like the preview
+                    const root = createRoot(tempContainer);
+                    
+                    root.render(
+                        <div style={{ position: 'relative', width: '100%', height: '100%' }}>
+                            {/* Background Image */}
+                            {page.backgroundImage && (
+                                <img
+                                    src={page.backgroundImage}
+                                    alt="Background"
+                                    style={{
+                                        position: 'absolute',
+                                        inset: 0,
+                                        width: '100%',
+                                        height: '100%',
+                                        objectFit: 'cover',
+                                        zIndex: 0,
+                                    }}
+                                />
+                            )}
+                            
+                            {/* Content container */}
+                            <div style={{ position: 'relative', width: '100%', height: '100%', zIndex: 1 }}>
+                                {page.type === 'order_of_service' && page.orderOfServiceData ? (
+                                    <OrderOfServicePageContent
+                                        osData={page.orderOfServiceData}
+                                        pageWidth={designWidth}
+                                    />
+                                ) : (
+                                    /* Render all elements on this page */
+                                    page.elements
+                                        .sort((a: any, b: any) => a.zIndex - b.zIndex)
+                                        .map((element: any) => {
+                                            const elementStyle: React.CSSProperties = {
+                                                position: 'absolute',
+                                                left: `${element.position.x}px`,
+                                                top: `${element.position.y}px`,
+                                                width: `${element.size.width}px`,
+                                                height: `${element.size.height}px`,
+                                                ...element.style,
+                                                ...(element.type === 'image' || element.type === 'graphic' ? {
+                                                    backgroundColor: 'transparent',
+                                                    border: 'none',
+                                                } : {}),
+                                            };
 
-                            if (element.type === 'text' || element.type === 'heading' || element.type === 'name' || element.type === 'date') {
-                                return `<div style="${elementStyle}">${element.content || ''}</div>`;
-                            } else if (element.type === 'image' || element.type === 'graphic') {
-                                const frameStyle = Object.entries(frameStyles).map(([key, value]) => {
-                                    const cssKey = key.replace(/([A-Z])/g, '-$1').toLowerCase();
-                                    return `${cssKey}: ${value}`;
-                                }).join('; ');
+                                            return (
+                                                <div key={element.id} style={elementStyle}>
+                                                    {(element.type === 'text' || element.type === 'heading' || element.type === 'name' || element.type === 'date') && (
+                                                        <div style={{
+                                                            width: '100%',
+                                                            height: '100%',
+                                                            overflow: 'hidden',
+                                                            wordWrap: 'break-word',
+                                                        }}>
+                                                            {element.content}
+                                                        </div>
+                                                    )}
+                                                    {(element.type === 'image' || element.type === 'graphic') && (
+                                                        <div
+                                                            style={{
+                                                                width: '100%',
+                                                                height: '100%',
+                                                                overflow: 'hidden',
+                                                                ...(element.frameShape ? getFrameStyles(element.frameShape) : {}),
+                                                            }}
+                                                        >
+                                                            <img
+                                                                src={element.content || '/img/placeholder.png'}
+                                                                alt="Element"
+                                                                style={{ width: '100%', height: '100%', objectFit: element.type === 'graphic' ? 'contain' : 'cover' }}
+                                                            />
+                                                        </div>
+                                                    )}
+                                                    {element.type === 'qrcode' && (
+                                                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', height: '100%', backgroundColor: 'white', padding: '10px' }}>
+                                                            <QRCode
+                                                                value={element.content || uniqueQrUrl}
+                                                                size={Math.min(element.size.width, element.size.height) - 20}
+                                                                fgColor="#425586"
+                                                            />
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            );
+                                        })
+                                )}
+                            </div>
+                        </div>
+                    );
 
-                                return `
-                                    <div style="${elementStyle}">
-                                        <div style="width: 100%; height: 100%; overflow: hidden; ${frameStyle}">
-                                            <img src="${element.content}" style="width: 100%; height: 100%; object-fit: ${element.type === 'graphic' ? 'contain' : 'cover'};" />
-                                        </div>
-                                    </div>
-                                `;
-                            } else if (element.type === 'qrcode') {
-                                return `<div style="${elementStyle}; display: flex; align-items: center; justify-content: center;">QR Code</div>`;
-                            }
-                            return '';
-                        }).join('');
-
-                    tempContainer.innerHTML = elementHTML;
-
-                    // Wait for images to load
-                    await new Promise(resolve => setTimeout(resolve, 500));
+                    // Wait for render and images to load
+                    await new Promise(resolve => setTimeout(resolve, 800));
 
                     // Capture the page
                     const canvas = await html2canvas(tempContainer, {
@@ -567,8 +623,8 @@ const BookletView: React.FC<BookletProps> = ({ bookletData, obituaryId, publicSl
                         useCORS: true,
                         allowTaint: true,
                         logging: false,
-                        width: pageWidthMM * 3.7795, // Convert mm to pixels (96 DPI)
-                        height: pageHeightMM * 3.7795,
+                        width: designWidth,
+                        height: designHeight,
                         backgroundColor: page.backgroundColor || '#FFFFFF'
                     });
 
@@ -580,7 +636,8 @@ const BookletView: React.FC<BookletProps> = ({ bookletData, obituaryId, publicSl
 
                     pdf.addImage(imgData, 'PNG', 0, 0, pageWidthMM, pageHeightMM, undefined, 'FAST');
 
-                    // Clean up
+                    // Clean up - unmount React root
+                    root.unmount();
                     document.body.removeChild(tempContainer);
                 }
 

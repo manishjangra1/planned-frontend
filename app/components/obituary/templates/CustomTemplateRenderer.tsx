@@ -4,6 +4,7 @@ import React, { useEffect, useState, useRef } from 'react';
 import Image from 'next/image';
 import { CustomTemplateData, TemplateElement } from '@/app/components/admin/TemplateBuilder/types';
 import { GRAPHIC_ASSETS } from '@/app/components/obituary/assets/GraphicAssets';
+import { BrandingWatermark } from '@/app/components/shared/Watermark';
 
 interface TrifoldContent {
   page1: {
@@ -656,6 +657,7 @@ const CustomTemplateRenderer: React.FC<CustomTemplateRendererProps> = ({
             {renderPanel('backCover', template.panels.backCover, { ...template, colorScheme: finalColorScheme }, content, 'Back Cover', formatting, imageFrame)}
             {renderPanel('orderOfService', template.panels.orderOfService, { ...template, colorScheme: finalColorScheme }, content, 'Order of Service', formatting, imageFrame)}
             {renderPanel('frontCover', template.panels.frontCover, { ...template, colorScheme: finalColorScheme }, content, 'Front Cover', formatting, imageFrame)}
+            <BrandingWatermark className="absolute bottom-6 right-6 z-[100]" />
           </div>
         )}
 
@@ -671,6 +673,7 @@ const CustomTemplateRenderer: React.FC<CustomTemplateRendererProps> = ({
             {renderPanel('obituary', template.panels.obituary, { ...template, colorScheme: finalColorScheme }, content, 'Obituary', formatting, imageFrame)}
             {renderPanel('familyAcknowledgments', template.panels.familyAcknowledgments, { ...template, colorScheme: finalColorScheme }, content, 'Family Acknowledgments', formatting, imageFrame)}
             {renderPanel('poemScripture', template.panels.poemScripture, { ...template, colorScheme: finalColorScheme }, content, 'Poem/Scripture', formatting, imageFrame)}
+            <BrandingWatermark className="absolute bottom-6 right-6 z-[100]" />
           </div>
         )}
       </div>

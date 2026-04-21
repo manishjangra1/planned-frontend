@@ -10,6 +10,7 @@ import Image from 'next/image';
 import QRCode from '@/app/components/shared/LazyQRCode';
 import { TrifoldLayoutProps } from './types';
 import { createThemedColors } from './utils';
+import { BrandingWatermark } from '../../../shared/Watermark';
 
 const FloralLayout: React.FC<TrifoldLayoutProps> = ({ content, config, memorialUrl, showPage = 'both' }) => {
   const showOutside = showPage === 'both' || showPage === 'outside';
@@ -73,10 +74,6 @@ const FloralLayout: React.FC<TrifoldLayoutProps> = ({ content, config, memorialU
                 <QRCode value={memorialUrl} size={70} style={{ height: "auto", maxWidth: "100%", width: "100%" }} viewBox={`0 0 256 256`} fgColor={colors.primary} bgColor="#FFFFFF" />
                 <p style={{ fontSize: '6pt', color: colors.textMedium, marginTop: '0.05in', fontFamily: bodyFont }}>Scan to view</p>
               </div>
-              <div style={{ position: 'absolute', bottom: '0.05in', left: '0.2in', right: '0.2in', textAlign: 'center', paddingTop: '0.1in', borderTop: `1px dashed ${colors.brownAccent}40` }}>
-                <Image src="/img/logo-new.png" alt="My Life, My Story" width={40} height={20} style={{ objectFit: 'contain', margin: '0 auto' }} />
-                <p style={{ fontSize: '6pt', color: colors.textMedium, marginTop: '2pt', fontFamily: bodyFont }}>Created with My Life, My Story</p>
-              </div>
             </div>
 
             <div className="trifold-panel" style={{ padding: '0.5in', backgroundColor: colors.creamOffWhite, borderRight: floralBorder, textAlign: 'center' }}>
@@ -130,6 +127,7 @@ const FloralLayout: React.FC<TrifoldLayoutProps> = ({ content, config, memorialU
                   </div>
                 )}
               </div>
+              <BrandingWatermark className="absolute bottom-6 right-6 z-[100]" />
             </div>
           </div>
         </div>
@@ -217,7 +215,8 @@ const FloralLayout: React.FC<TrifoldLayoutProps> = ({ content, config, memorialU
                   <p style={{ fontSize: '10pt', fontFamily: bodyFont, color: colors.textDark, lineHeight: '1.8' }}>{content.page2.section2.description}</p>
                 </div>
               )}
-            </div>
+              <BrandingWatermark className="absolute bottom-6 right-6 z-[100]" />
+        </div>
           </div>
         </div>
       )}

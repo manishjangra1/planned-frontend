@@ -14,6 +14,7 @@ const VideoObituary = dynamic(() => import('@/app/components/obituary/VideoObitu
 const VoiceObituary = dynamic(() => import('@/app/components/obituary/VoiceObituary'), { ssr: false });
 const BookletObituary = dynamic(() => import('@/app/components/obituary/BookletObituary'), { ssr: false });
 const BookletView = dynamic(() => import('@/app/components/obituary/BookletView'), { ssr: false });
+const DeathNoticeTemplateRenderer = dynamic(() => import('@/app/components/obituary/templates/DeathNoticeTemplateRenderer'), { ssr: false });
 
 const Page = () => {
   const router = useRouter();
@@ -82,6 +83,17 @@ const Page = () => {
             publicSlug={obituary.publicSlug}
             type={obituary.type}
           />
+        )}
+        {obituary?.type === 'death-notice' && (
+          <div className="flex justify-center items-center py-10 px-4">
+            <div className="max-w-full overflow-auto shadow-2xl rounded-lg">
+              <DeathNoticeTemplateRenderer 
+                elements={obituary.content?.elements || []} 
+                background={obituary.content?.background}
+                scale={1.0}
+              />
+            </div>
+          </div>
         )}
         {!obituary && !loading && (
           <div className="text-center text-gray-700 font-medium py-12 mb-10">

@@ -3,7 +3,8 @@
 import React, { useState } from 'react';
 import {
   Plus, Minus, Trash2, Clock, Calendar, User, Users,
-  ChevronDown, ChevronUp, GripVertical, Type, Palette
+  ChevronDown, ChevronUp, GripVertical, Type, Palette,
+  AlignLeft, AlignCenter, AlignRight
 } from 'lucide-react';
 import type {
   OrderOfServiceData,
@@ -12,7 +13,9 @@ import type {
   OrderOfServiceTextStyle,
   BookletPage,
   BookletTemplateData,
+  BookletElement,
 } from './EditableBookletTemplate';
+import EditableBookletTemplate from './EditableBookletTemplate';
 import { PAGE_SIZES } from './EditableBookletTemplate';
 
 const OS_FONT_OPTIONS: { label: string; value: string }[] = [
@@ -47,6 +50,8 @@ interface OrderOfServiceEditorProps {
   data: BookletTemplateData;
   onChange: (data: BookletTemplateData) => void;
   currentPageIndex: number;
+  selectedElementId: string | null;
+  onSelectElement: (id: string | null) => void;
 }
 
 const defaultOrderOfServiceData: OrderOfServiceData = {
@@ -65,6 +70,8 @@ const OrderOfServiceEditor: React.FC<OrderOfServiceEditorProps> = ({
   data,
   onChange,
   currentPageIndex,
+  selectedElementId,
+  onSelectElement,
 }) => {
   const [expandedSection, setExpandedSection] = useState<string | null>('details');
   const osData = page.orderOfServiceData || defaultOrderOfServiceData;
@@ -177,6 +184,32 @@ const OrderOfServiceEditor: React.FC<OrderOfServiceEditorProps> = ({
                     onChange={(e) => updateOSData({ serviceName: e.target.value })}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition"
                   />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-gray-600 mb-1.5">Alignment</label>
+                  <div className="flex bg-gray-100 p-1 rounded-lg w-fit">
+                    <button
+                      onClick={() => updateOSData({ detailsAlignment: 'left' })}
+                      className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition ${osData.detailsAlignment === 'left' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
+                    >
+                      <AlignLeft className="w-3.5 h-3.5" />
+                      Left
+                    </button>
+                    <button
+                      onClick={() => updateOSData({ detailsAlignment: 'center' })}
+                      className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition ${(!osData.detailsAlignment || osData.detailsAlignment === 'center') ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
+                    >
+                      <AlignCenter className="w-3.5 h-3.5" />
+                      Center
+                    </button>
+                    <button
+                      onClick={() => updateOSData({ detailsAlignment: 'right' })}
+                      className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition ${osData.detailsAlignment === 'right' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
+                    >
+                      <AlignRight className="w-3.5 h-3.5" />
+                      Right
+                    </button>
+                  </div>
                 </div>
               </div>
             )}
@@ -536,25 +569,19 @@ const OrderOfServiceEditor: React.FC<OrderOfServiceEditorProps> = ({
       </div>
 
       {/* Right: Live Preview */}
-      <div className="flex-1 overflow-auto bg-gradient-to-br from-gray-50 to-gray-100 p-8 flex items-start justify-center">
-        <div
-          className="bg-white shadow-2xl rounded-sm relative"
-          style={{
-            width: `${pageSize.pixelWidth}px`,
-            height: `${pageSize.pixelHeight}px`,
-            backgroundColor: page.backgroundColor || '#FFFFFF',
-          }}
+      <div className="flex-1 h-full overflow-hidden">
+        <EditableBookletTemplate
+          data={data}
+          onChange={onChange}
+          selectedElementId={selectedElementId}
+          onSelectElement={onSelectElement}
+          currentPageIndex={currentPageIndex}
+          onPageChange={() => { }} // Switched by parent
         >
-          {page.backgroundImage && (
-            <img
-              src={page.backgroundImage}
-              alt="Background"
-              className="absolute inset-0 w-full h-full object-cover pointer-events-none"
-              style={{ zIndex: 0 }}
-            />
-          )}
-          <OrderOfServicePageContent osData={osData} pageWidth={pageSize.pixelWidth} />
-        </div>
+          <div className="pointer-events-none h-full w-full">
+            <OrderOfServicePageContent osData={osData} pageWidth={pageSize.pixelWidth} />
+          </div>
+        </EditableBookletTemplate>
       </div>
     </div>
   );
@@ -621,7 +648,7 @@ export const OrderOfServicePageContent: React.FC<{
       </div>
 
       {/* Title */}
-      <div className="text-center mb-6">
+      <div className="mb-6" style={{ textAlign: osData.detailsAlignment || 'center' }}>
         <h2
           className="tracking-wider uppercase"
           style={{

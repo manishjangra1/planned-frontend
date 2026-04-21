@@ -36,6 +36,9 @@ import {
   Crop,
   Lock,
   Unlock,
+  Share2,
+  Copy,
+  ExternalLink,
 } from 'lucide-react';
 // import { GRAPHIC_ASSETS } from '@/app/components/obituary/assets/GraphicAssets';
 import appServiceInstance from '@/app/services/AppServices';
@@ -109,6 +112,10 @@ const SlideshowPage: React.FC = () => {
   const [showColorPicker, setShowColorPicker] = useState(false);
   const [showCropModal, setShowCropModal] = useState(false);
   const [graphicsSearchQuery, setGraphicsSearchQuery] = useState('');
+  // Share state
+  const [publicProfileSlug, setPublicProfileSlug] = useState<string | null>(null);
+  const [showShareBar, setShowShareBar] = useState(false);
+  const [shareLinkCopied, setShareLinkCopied] = useState(false);
   // Global template graphics (from Manage Templates → Graphics Library)
   const [templateGraphics, setTemplateGraphics] = useState<{ name: string; path: string }[]>([]);
   const [templateGraphicsLoading, setTemplateGraphicsLoading] = useState(false);
@@ -658,6 +665,20 @@ const SlideshowPage: React.FC = () => {
 
   // ── Effects ──
 
+  // Fetch public profile slug for sharing
+  useEffect(() => {
+    const fetchSlug = async () => {
+      try {
+        const res = await appServiceInstance.getUserInfo();
+        if (res?.status === 200) {
+          const slug = res?.data?.data?.publicProfileSlug || res?.data?.publicProfileSlug;
+          if (slug) setPublicProfileSlug(slug);
+        }
+      } catch { /* ignore */ }
+    };
+    fetchSlug();
+  }, []);
+
   // (#3) Parallel fetches on mount with Promise.all
   useEffect(() => {
     Promise.all([getAllMedia(), handleGetSlideShow()]).finally(() => setIsMounted(true));
@@ -925,6 +946,64 @@ const SlideshowPage: React.FC = () => {
           <div className="flex items-center gap-1 flex-shrink-0">
             <button onClick={handleEditSlideshow} className="p-1.5 rounded-lg hover:bg-gray-50 transition" style={{ border: '1px solid rgba(66, 85, 134, 0.12)' }} aria-label="Edit slideshow"><Edit2 className="w-3.5 h-3.5" style={{ color: '#425586' }} /></button>
             {/* <button onClick={handleViewSlideshow} className="p-1.5 rounded-lg hover:bg-gray-50 transition" style={{ border: '1px solid rgba(66, 85, 134, 0.12)' }} aria-label="View slideshow"><Eye className="w-3.5 h-3.5" style={{ color: '#7B68EE' }} /></button> */}
+            {publicProfileSlug && (
+              <div className="relative">
+                <button
+                  onClick={() => { setShowShareBar(!showShareBar); setShareLinkCopied(false); }}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all hover:shadow-md"
+                  style={{ background: 'linear-gradient(135deg, #425586 0%, #4A90E2 100%)', color: '#fff' }}
+                  aria-label="Share Memories"
+                >
+                  <Share2 className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Share Memories</span>
+                </button>
+                {showShareBar && (
+                  <div className="absolute right-0 top-full mt-2 z-50 bg-white border border-gray-200 rounded-xl shadow-[0_8px_30px_rgba(0,0,0,0.12)] p-4 w-[340px] animate-in fade-in slide-in-from-top-2 duration-200">
+                    <div className="flex items-center justify-between mb-3">
+                      <div className="flex items-center gap-2">
+                        <div className="w-1 h-4 rounded-full" style={{ background: 'linear-gradient(135deg, #425586, #4A90E2)' }} />
+                        <span className="text-[11px] font-bold text-gray-800 tracking-wider uppercase">Share Memories</span>
+                      </div>
+                      <button
+                        onClick={() => setShowShareBar(false)}
+                        className="p-1 hover:bg-gray-100 rounded-full transition-colors"
+                      >
+                        <X className="w-3.5 h-3.5 text-gray-400" />
+                      </button>
+                    </div>
+                    <p className="text-[11px] text-gray-500 mb-3">Share this slideshow with anyone using the link below.</p>
+                    <div className="flex items-center gap-2">
+                      <div className="flex-1 bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 text-xs text-gray-600 truncate font-mono">
+                        {`${typeof window !== 'undefined' ? window.location.origin : ''}/public/slideshow/${publicProfileSlug}`}
+                      </div>
+                      <button
+                        onClick={() => {
+                          const url = `${window.location.origin}/public/slideshow/${publicProfileSlug}`;
+                          navigator.clipboard.writeText(url);
+                          setShareLinkCopied(true);
+                          toast.success('Link copied to clipboard!');
+                          setTimeout(() => setShareLinkCopied(false), 2000);
+                        }}
+                        className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium text-white transition-all hover:opacity-90 active:scale-95 flex-shrink-0"
+                        style={{ background: shareLinkCopied ? '#10B981' : 'linear-gradient(135deg, #425586 0%, #4A90E2 100%)' }}
+                      >
+                        {shareLinkCopied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                        {shareLinkCopied ? 'Copied!' : 'Copy'}
+                      </button>
+                    </div>
+                    <a
+                      href={`/public/slideshow/${publicProfileSlug}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center justify-center gap-1.5 mt-3 w-full px-3 py-2 bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded-lg text-xs font-medium text-gray-600 transition-all"
+                    >
+                      <ExternalLink className="w-3 h-3" />
+                      Preview in new tab
+                    </a>
+                  </div>
+                )}
+              </div>
+            )}
             <button onClick={() => setShowDeleteDialog(true)} className="p-1.5 rounded-lg hover:bg-gray-50 transition" style={{ border: '1px solid rgba(66, 85, 134, 0.12)' }} aria-label="Delete slideshow"><Trash2 className="w-3.5 h-3.5" style={{ color: '#ef4444' }} /></button>
           </div>
         )}

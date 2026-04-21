@@ -10,6 +10,7 @@ import type { SlideshowMediaItem as MediaItem, SlideshowData, SlideshowMetaData 
 import { getFrameStyles, getFrameSizePercent, mapMediaWithText, getTransitionVariant, getCroppedImageStyles } from '@/app/utils/slideshow.utils';
 import { getAccessibleImageUrl } from '@/app/utils/imageUtils';
 import SlideCanvas from "./canvas/SlideCanvas"
+import { BrandingWatermark } from "../shared/Watermark"
 
 interface PreviewSlideshowModalProps {
     isOpen: boolean
@@ -643,6 +644,7 @@ const PreviewSlideshowModal: React.FC<PreviewSlideshowModalProps> = ({
                         </div>
                     </div>
                 </motion.div>
+                <BrandingWatermark className="absolute bottom-6 right-6 z-[600]" showMusicBlurb={true} />
             </div>
         </div>
     )

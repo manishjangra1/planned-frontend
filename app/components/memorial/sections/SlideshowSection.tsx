@@ -9,6 +9,7 @@ import { getFrameStyles, mapMediaWithText, getTransitionVariant } from '@/app/ut
 import { getAccessibleImageUrl } from '@/app/utils/imageUtils'
 import type { SlideshowMediaItem as MediaItem } from '@/app/types/slideshow.types'
 import SlideCanvas from '@/app/components/slideshow/canvas/SlideCanvas'
+import { BrandingWatermark } from '@/app/components/shared/Watermark'
 
 interface SlideshowSectionProps {
   slideshowData: MemorialSlideshowData | null;
@@ -539,6 +540,8 @@ const SlideshowSection = ({ slideshowData }: SlideshowSectionProps) => {
           transition={{ duration: 0.4, ease: "easeOut" }}
         />
       </div>
+
+      <BrandingWatermark className="absolute bottom-6 right-6 z-[100]" showMusicBlurb={true} />
     </div>
   );
 };

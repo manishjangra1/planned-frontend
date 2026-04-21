@@ -15,6 +15,7 @@ import { urlService } from '@/app/utils/urlService';
 import { safeRemoveElementById, triggerDownload } from '@/app/utils/domUtils';
 import { BookletPageFlip, type BookletPageFlipRef } from '@/app/components/obituary/BookletPageFlip';
 import { OrderOfServicePageContent } from '@/app/components/obituary/templates/booklet/OrderOfServiceEditor';
+import { BrandingWatermark } from '../shared/Watermark';
 
 interface BookletProps {
     data: any;
@@ -359,6 +360,7 @@ const BookletObituary: React.FC<BookletProps> = ({ data, loading, isPublic = fal
                     <div className={`${pageSize === 'A5' ? 'text-[7px] sm:text-[9px]' : 'text-[8px] sm:text-[10px]'} text-gray-500`}>© 2025 MLMS Services</div>
                     <div className={`${pageSize === 'A5' ? 'text-[9px] sm:text-[10px]' : 'text-[10px] sm:text-xs'} font-medium text-gray-600`}>Page {pageNum} of {totalPages}</div>
                 </div>
+                <BrandingWatermark className="absolute bottom-6 right-6 z-[50]" />
             </div>
         );
     };
@@ -697,6 +699,7 @@ const BookletObituary: React.FC<BookletProps> = ({ data, loading, isPublic = fal
                                 {pageIdx + 1}
                             </div>
                         )}
+                        <BrandingWatermark className="absolute bottom-6 right-6 z-[100]" />
                     </div>
                 );
             });
@@ -1023,6 +1026,11 @@ const BookletObituary: React.FC<BookletProps> = ({ data, loading, isPublic = fal
                         <!-- Content -->
                         <div style="flex: 1; overflow: hidden; display: flex; flex-direction: column; justify-content: center;">
                             ${pageContentHtml}
+                        </div>
+                        
+                        <!-- Watermark -->
+                        <div style="position: absolute; bottom: 20px; right: 20px; z-index: 100; pointer-events: none;">
+                            <img src="/favicon.ico" alt="Logo" style="width: 32px; height: 32px; object-fit: contain; opacity: 0.8;" />
                         </div>
                         
                         <!-- Footer -->

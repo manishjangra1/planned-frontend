@@ -9,6 +9,7 @@ import Dialog from "@mui/material/Dialog";
 import DialogContent from "@mui/material/DialogContent";
 import IconButton from "@mui/material/IconButton";
 import { X } from "lucide-react";
+import { BrandingWatermark } from "../shared/Watermark";
 
 interface MediaGalleryProps {
   allMedia: MediaItem[];
@@ -195,6 +196,10 @@ const MediaGallery: React.FC<MediaGalleryProps> = ({
                     <p className="mt-4 text-sm text-gray-600">{selectedItem.description}</p>
                   )}
                 </div>
+              )}
+
+              {(selectedItem.fileType === "video" || selectedItem.fileType === "audio") && (
+                <BrandingWatermark className="absolute bottom-4 right-4 z-[100]" showMusicBlurb={true} />
               )}
             </div>
           )}

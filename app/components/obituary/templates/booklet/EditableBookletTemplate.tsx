@@ -6,6 +6,7 @@ import QRCode from '@/app/components/shared/LazyQRCode';
 import { toast } from 'sonner';
 import { getFrameStyles as getSharedFrameStyles } from '@/app/utils/frameStyles';
 import { urlService } from '@/app/utils/urlService';
+import { BrandingWatermark } from '../../../shared/Watermark';
 
 // Page size configurations
 export const PAGE_SIZES = {
@@ -96,6 +97,7 @@ export interface OrderOfServiceData {
   events: OrderOfServiceEvent[];
   pallbearers: OrderOfServicePallbearer[];
   textStyle?: OrderOfServiceTextStyle;
+  detailsAlignment?: 'left' | 'center' | 'right';
 }
 
 export interface BookletPage {
@@ -127,6 +129,7 @@ interface EditableBookletTemplateProps {
   currentPageIndex: number;
   onPageChange: (index: number) => void;
   zoom?: number;
+  children?: React.ReactNode;
 }
 
 const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
@@ -137,6 +140,7 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
   currentPageIndex,
   onPageChange,
   zoom = 1,
+  children,
 }) => {
   const [isDragging, setIsDragging] = useState(false);
   const [isResizing, setIsResizing] = useState(false);
@@ -149,6 +153,7 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
   const [dragHasMoved, setDragHasMoved] = useState(false);
   const [dragInitialMouse, setDragInitialMouse] = useState({ x: 0, y: 0 });
   const [showGrid, setShowGrid] = useState(false);
+  const [guides, setGuides] = useState<{ x: number | null; y: number | null }>({ x: null, y: null });
 
   const currentPage = data.pages?.[currentPageIndex] || data.pages?.[0];
   const pageSize = PAGE_SIZES[data.pageSize || 'A4'];
@@ -229,13 +234,70 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
       newX = Math.max(0, Math.min(newX, maxX));
       newY = Math.max(0, Math.min(newY, maxY));
 
+      const SNAP_THRESHOLD = 8;
+      const elementWidth = selectedElement.size.width;
+      const elementHeight = selectedElement.size.height;
+
+      let guideX: number | null = null;
+      let guideY: number | null = null;
+
+      // Smart snapping to canvas center
+      const centerX = pageSize.pixelWidth / 2;
+      const centerY = pageSize.pixelHeight / 2;
+
+      if (Math.abs((newX + elementWidth / 2) - centerX) < SNAP_THRESHOLD) {
+        newX = centerX - elementWidth / 2;
+        guideX = centerX;
+      }
+
+      if (Math.abs((newY + elementHeight / 2) - centerY) < SNAP_THRESHOLD) {
+        newY = centerY - elementHeight / 2;
+        guideY = centerY;
+      }
+
+      // Check alignment with other elements
+      const otherElements = currentPage?.elements.filter(el => el.id !== selectedElement.id) || [];
+      for (const el of otherElements) {
+        // Vertical snapping
+        const elLeft = el.position.x;
+        const elRight = el.position.x + el.size.width;
+        const elCenterX = elLeft + el.size.width / 2;
+
+        if (guideX === null) {
+          if (Math.abs(newX - elLeft) < SNAP_THRESHOLD) { newX = elLeft; guideX = elLeft; }
+          else if (Math.abs(newX - elRight) < SNAP_THRESHOLD) { newX = elRight; guideX = elRight; }
+          else if (Math.abs((newX + elementWidth) - elLeft) < SNAP_THRESHOLD) { newX = elLeft - elementWidth; guideX = elLeft; }
+          else if (Math.abs((newX + elementWidth) - elRight) < SNAP_THRESHOLD) { newX = elRight - elementWidth; guideX = elRight; }
+          else if (Math.abs((newX + elementWidth / 2) - elCenterX) < SNAP_THRESHOLD) { newX = elCenterX - elementWidth / 2; guideX = elCenterX; }
+        }
+
+        // Horizontal snapping
+        const elTop = el.position.y;
+        const elBottom = el.position.y + el.size.height;
+        const elCenterY = elTop + el.size.height / 2;
+
+        if (guideY === null) {
+          if (Math.abs(newY - elTop) < SNAP_THRESHOLD) { newY = elTop; guideY = elTop; }
+          else if (Math.abs(newY - elBottom) < SNAP_THRESHOLD) { newY = elBottom; guideY = elBottom; }
+          else if (Math.abs((newY + elementHeight) - elTop) < SNAP_THRESHOLD) { newY = elTop - elementHeight; guideY = elTop; }
+          else if (Math.abs((newY + elementHeight) - elBottom) < SNAP_THRESHOLD) { newY = elBottom - elementHeight; guideY = elBottom; }
+          else if (Math.abs((newY + elementHeight / 2) - elCenterY) < SNAP_THRESHOLD) { newY = elCenterY - elementHeight / 2; guideY = elCenterY; }
+        }
+      }
+
+      setGuides({ x: guideX, y: guideY });
+
       updateElement(selectedElement.id, {
         position: { x: newX, y: newY },
       });
     } else if (isResizing && resizeHandle) {
       handleResize(e);
     }
-  }, [isDragging, isResizing, selectedElement, dragStart, resizeHandle, showGrid]);
+  }, [
+    isDragging, isResizing, selectedElement, dragStart, resizeHandle,
+    showGrid, dragInitialMouse, dragHasMoved, pageSize.pixelWidth,
+    pageSize.pixelHeight, currentPage?.elements
+  ]);
 
   // Handle mouse up
   const handleMouseUp = useCallback(() => {
@@ -243,6 +305,7 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
     setIsResizing(false);
     setDragHasMoved(false);
     setResizeHandle(null);
+    setGuides({ x: null, y: null });
     document.body.style.cursor = '';
   }, []);
 
@@ -733,6 +796,13 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
           />
         )}
 
+        {/* Custom background content (e.g. Order of Service program) */}
+        {children && (
+          <div className="absolute inset-0 z-0 pointer-events-none">
+            {children}
+          </div>
+        )}
+
         {(
           <div className="absolute top-4 right-4 bg-gradient-to-r from-blue-600 to-blue-700 text-white px-4 py-2 rounded-lg shadow-lg text-sm font-medium flex items-center gap-2">
             <span>Page {currentPageIndex + 1} of {data.pages.length}</span>
@@ -781,12 +851,41 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
           <ChevronRight className="w-6 h-6" />
         </button>
 
+        {/* Alignment Guides */}
+        {guides.x !== null && (
+          <div
+            className="absolute bg-blue-500 z-50 pointer-events-none"
+            style={{
+              left: `${guides.x * zoom}px`,
+              top: 0,
+              bottom: 0,
+              width: '1px',
+              borderLeft: '1px dashed #3b82f6',
+              opacity: 0.7,
+            }}
+          />
+        )}
+        {guides.y !== null && (
+          <div
+            className="absolute bg-blue-500 z-50 pointer-events-none"
+            style={{
+              top: `${guides.y * zoom}px`,
+              left: 0,
+              right: 0,
+              height: '1px',
+              borderTop: '1px dashed #3b82f6',
+              opacity: 0.7,
+            }}
+          />
+        )}
+
         {/* Elements */}
         <div style={{ transform: `scale(${zoom})`, transformOrigin: 'top left', width: pageSize.pixelWidth, height: pageSize.pixelHeight }}>
           {[...(currentPage?.elements || [])]
             .sort((a, b) => a.zIndex - b.zIndex)
             .map(element => renderElement(element))}
         </div>
+        <BrandingWatermark className="absolute bottom-6 right-6 z-[100]" />
       </div>
     </div>
   );

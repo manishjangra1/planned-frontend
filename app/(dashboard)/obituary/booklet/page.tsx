@@ -408,10 +408,6 @@ const BookletObituaryPage = () => {
     const pageSize = PAGE_SIZES[bookletData.pageSize];
     const currentPage = bookletData.pages[currentPageIndex];
 
-    if (currentPage.type === 'order_of_service') {
-      toast.error('Use the Order of Service form to edit this page');
-      return;
-    }
 
     let newElement: BookletElement;
     const elementId = `element-${Date.now()}-${Math.random()}`;
@@ -517,10 +513,6 @@ const BookletObituaryPage = () => {
     const pageSize = PAGE_SIZES[bookletData.pageSize];
     const currentPage = bookletData.pages[currentPageIndex];
 
-    if (currentPage.type === 'order_of_service') {
-      toast.error('Use the Order of Service form to edit this page');
-      return;
-    }
 
     const maxZIndex = currentPage.elements.reduce((max, el) => Math.max(max, el.zIndex ?? 0), 0);
 
@@ -677,6 +669,8 @@ const BookletObituaryPage = () => {
                 data={bookletData}
                 onChange={setBookletData}
                 currentPageIndex={currentPageIndex}
+                selectedElementId={selectedElementId}
+                onSelectElement={setSelectedElementId}
               />
             ) : (
               <EditableBookletTemplate

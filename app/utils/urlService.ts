@@ -87,6 +87,18 @@ export class URLService {
   }
 
   /**
+   * Generate slideshow public URL
+   * @param userSlug - The user's public profile slug
+   * @returns Complete slideshow URL pointing to /my-preview?option=slideshow
+   */
+  public getSlideshowUrl(userSlug: string): string {
+    if (!userSlug) {
+      throw new Error('User slug is required for slideshow URL');
+    }
+    return `${this.baseUrl}/public/slideshow/${userSlug}`;
+  }
+
+  /**
    * Copy URL to clipboard
    * @param url - The URL to copy
    * @returns Promise that resolves when copy is complete

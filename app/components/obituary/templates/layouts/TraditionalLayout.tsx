@@ -10,6 +10,7 @@ import Image from 'next/image';
 import QRCode from '@/app/components/shared/LazyQRCode';
 import { TrifoldLayoutProps } from './types';
 import { createThemedColors } from './utils';
+import { BrandingWatermark } from '../../../shared/Watermark';
 
 const TraditionalLayout: React.FC<TrifoldLayoutProps> = ({ content, config, memorialUrl, showPage = 'both' }) => {
   const showOutside = showPage === 'both' || showPage === 'outside';
@@ -55,10 +56,6 @@ const TraditionalLayout: React.FC<TrifoldLayoutProps> = ({ content, config, memo
                 <p style={{ fontSize: '8pt', fontWeight: '600', color: colors.brownDark, marginBottom: '0.08in', fontFamily: headingFont }}>View Online Memorial</p>
                 <QRCode value={memorialUrl} size={75} style={{ height: "auto", maxWidth: "100%", width: "100%" }} viewBox={`0 0 256 256`} fgColor={colors.brownDark} bgColor="#FFFFFF" />
                 <p style={{ fontSize: '6pt', color: colors.textMedium, marginTop: '0.05in', fontFamily: bodyFont }}>Scan to view</p>
-              </div>
-              <div style={{ position: 'absolute', bottom: '0.05in', left: '0.2in', right: '0.2in', textAlign: 'center', paddingTop: '0.1in', borderTop: `1px solid ${colors.brownAccent}40` }}>
-                <Image src="/img/logo-new.png" alt="My Life, My Story" width={40} height={20} style={{ objectFit: 'contain', margin: '0 auto' }} />
-                <p style={{ fontSize: '6pt', color: colors.textMedium, marginTop: '2pt', fontFamily: bodyFont }}>Created with My Life, My Story</p>
               </div>
             </div>
 
@@ -109,6 +106,7 @@ const TraditionalLayout: React.FC<TrifoldLayoutProps> = ({ content, config, memo
                   </div>
                 )}
               </div>
+              <BrandingWatermark className="absolute bottom-6 right-6 z-[100]" />
             </div>
           </div>
         </div>
@@ -197,7 +195,8 @@ const TraditionalLayout: React.FC<TrifoldLayoutProps> = ({ content, config, memo
                 </div>
               )}
             </div>
-          </div>
+            <BrandingWatermark className="absolute bottom-6 right-6 z-[100]" />
+        </div>
         </div>
       )}
 

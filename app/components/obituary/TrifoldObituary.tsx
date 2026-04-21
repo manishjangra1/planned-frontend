@@ -2,7 +2,7 @@
 import Image from "next/image";
 import GenerateQr from '@/app/components/shared/GenerateQr';
 import FeatureGate from '../packages/FeatureGate';
-import { PDFWatermark, ContentDisclaimer } from '../shared/Watermark';
+import { PDFWatermark, ContentDisclaimer, BrandingWatermark } from '../shared/Watermark';
 import { useEffect, useState } from 'react';
 import packageServiceInstance, { SubscriptionAccess } from '@/app/services/packageService';
 import { urlService } from '@/app/utils/urlService';
@@ -146,6 +146,7 @@ export default function TriFoldObituary({ data, loading, isPublic = false }: any
             showPage="both"
             customTemplateData={customTemplateData}
           />
+          <BrandingWatermark className="fixed bottom-6 right-6" />
         </div>
 
         {/* Legacy rendering - can be removed after testing */}

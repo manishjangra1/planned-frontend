@@ -10,6 +10,7 @@ import Image from 'next/image';
 import QRCode from '@/app/components/shared/LazyQRCode';
 import { TrifoldLayoutProps } from './types';
 import { createThemedColors } from './utils';
+import { BrandingWatermark } from '../../../shared/Watermark';
 
 const ClassicLayout: React.FC<TrifoldLayoutProps> = ({ content, config, memorialUrl, showPage = 'both', backgroundColor }) => {
   const showOutside = showPage === 'both' || showPage === 'outside';
@@ -132,10 +133,6 @@ const ClassicLayout: React.FC<TrifoldLayoutProps> = ({ content, config, memorial
                   <QRCode value={memorialUrl} size={96} style={{ height: "auto", maxWidth: "100%", width: "100%" }} viewBox={`0 0 256 256`} fgColor={elegantColors.brownDark} bgColor="#FFFFFF" />
                 </div>
                 <p style={{ fontSize: '7pt', color: elegantColors.textMedium, marginTop: '0.05in', fontFamily: bodyFont }}>Scan to view online</p>
-              </div>
-              <div style={{ textAlign: 'center', paddingTop: '0.15in', marginTop: '0.2in', borderTop: `1px solid ${elegantColors.brownAccent}` }}>
-                <Image src="/img/logo-new.png" alt="My Life, My Story" width={50} height={25} style={{ objectFit: 'contain', margin: '0 auto' }} />
-                <p style={{ fontSize: '6pt', color: elegantColors.textMedium, marginTop: '2pt', fontFamily: bodyFont }}>Created with My Life, My Story</p>
               </div>
             </div>
 
@@ -292,6 +289,7 @@ const ClassicLayout: React.FC<TrifoldLayoutProps> = ({ content, config, memorial
                   </div>
                 )}
               </div>
+              <BrandingWatermark className="absolute bottom-6 right-6 z-[100]" />
             </div>
           </div>
         </div>
@@ -476,6 +474,7 @@ const ClassicLayout: React.FC<TrifoldLayoutProps> = ({ content, config, memorial
               </div>
             </div>
           </div>
+          <BrandingWatermark className="absolute bottom-6 right-6 z-[100]" />
         </div>
       )}
 

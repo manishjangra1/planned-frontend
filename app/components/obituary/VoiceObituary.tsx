@@ -23,6 +23,7 @@ import FeatureGate from "../packages/FeatureGate";
 import packageServiceInstance from "@/app/services/packageService";
 import { urlService } from "@/app/utils/urlService";
 import { triggerDownload } from "@/app/utils/domUtils";
+import { BrandingWatermark } from "../shared/Watermark";
 
 const VoiceObituary = ({ data, loading, isPublic = false }: any) => {
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -216,7 +217,7 @@ const VoiceObituary = ({ data, loading, isPublic = false }: any) => {
           </div>
 
           {/* Main Content Card */}
-          <div className="bg-white rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden">
+          <div className="bg-white rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden relative">
             {/* Profile Section */}
             <div className="bg-gradient-to-br from-[#425586] to-[#7B68EE] p-4 sm:p-6 md:p-8 lg:p-12">
               <div className="max-w-4xl mx-auto">
@@ -471,6 +472,7 @@ const VoiceObituary = ({ data, loading, isPublic = false }: any) => {
                 <p className="text-xs sm:text-sm text-gray-600 mt-3 sm:mt-4">Scan to visit this memorial page</p>
               </div>
             </div>
+            <BrandingWatermark className="absolute bottom-6 right-6 z-[50]" showMusicBlurb={true} />
           </div>
         </div>
       </div>

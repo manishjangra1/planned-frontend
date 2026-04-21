@@ -29,6 +29,7 @@ import { useResponsive } from '@/app/hooks/obituary/useResponsive';
 import { useMediaRecorder } from '@/app/hooks/obituary/useMediaRecorder';
 import { useVirtualBackground, VIRTUAL_BACKGROUNDS } from '@/app/hooks/obituary/useVirtualBackground';
 import { getAccurateVideoDuration } from '@/app/utils/helpers';
+import { BrandingWatermark } from '@/app/components/shared/Watermark';
 
 function escapeHtml(str: string): string {
     if (!str) return '';
@@ -541,6 +542,7 @@ const VideoPreview = ({ videoObituary, getThemeColors, getSegmentIcon, isMobile,
                         </motion.div>
                     )}
                 </AnimatePresence>
+                <BrandingWatermark className="absolute bottom-4 right-4 z-[100]" showMusicBlurb={true} />
             </div>
 
             {/* Player Controls Bar */}

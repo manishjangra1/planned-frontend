@@ -7,6 +7,7 @@ import EditableClassicLayout from './layouts/EditableClassicLayout';
 import { TrifoldLayoutProps } from './layouts/types';
 import { urlService } from '@/app/utils/urlService';
 import { FieldOrder } from '@/app/utils/trifoldFieldOrder';
+import { BrandingWatermark } from '../../shared/Watermark';
 
 interface EditableTrifoldTemplateProps {
   template: string; // Can be TrifoldTemplateType or custom template ID
@@ -205,6 +206,7 @@ const EditableTrifoldTemplate: React.FC<EditableTrifoldTemplateProps> = ({
       <div className="editable-template-container">
         {editableLayout}
       </div>
+      <BrandingWatermark className="fixed bottom-6 right-6" />
     </div>
   );
 };

@@ -14,6 +14,7 @@ import {
 import { toast } from 'sonner';
 import packageServiceInstance from '@/app/services/packageService';
 import appServiceInstance from '@/app/services/AppServices';
+import { BrandingWatermark } from '../shared/Watermark';
 
 interface DeathNotificationProps {
   userId: string;
@@ -406,6 +407,7 @@ export default function DeathNotification({
           {renderStep()}
         </AnimatePresence>
       </div>
+      <BrandingWatermark className="mt-8 opacity-60" />
     </div>
   );
 }

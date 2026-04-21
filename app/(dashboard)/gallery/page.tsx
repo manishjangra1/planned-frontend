@@ -10,6 +10,7 @@ import SearchAndFilter from "@/app/components/gallery/SearchAndFilter";
 import MediaGallery from "@/app/components/gallery/MediaGallery";
 import Pagination from "@/app/components/gallery/Pagination";
 import { Plus, Image, Video, Mic, FileText, Folder, LayoutGrid, Upload } from "lucide-react";
+import { BrandingWatermark } from "@/app/components/shared/Watermark";
 
 const ITEMS_PER_PAGE = 20;
 
@@ -309,6 +310,7 @@ const Page = () => {
         title="Delete Media"
         description="Are you sure you want to delete this media?"
       />
+      <BrandingWatermark className="fixed bottom-6 right-6" showMusicBlurb={true} />
     </div>
   );
 };

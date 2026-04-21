@@ -5,7 +5,7 @@
 
 // ─── Enums & Literal Types ───────────────────────────────────────────────────
 
-export type ObituaryType = 'trifold' | 'booklet' | 'video' | 'audio';
+export type ObituaryType = 'trifold' | 'booklet' | 'video' | 'audio' | 'death-notice';
 
 export type ContentStatus = 'draft' | 'pending' | 'published' | 'rejected';
 

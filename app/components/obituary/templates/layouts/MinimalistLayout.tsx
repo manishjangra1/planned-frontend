@@ -10,6 +10,7 @@ import Image from 'next/image';
 import QRCode from '@/app/components/shared/LazyQRCode';
 import { TrifoldLayoutProps } from './types';
 import { createThemedColors } from './utils';
+import { BrandingWatermark } from '../../../shared/Watermark';
 
 const MinimalistLayout: React.FC<TrifoldLayoutProps> = ({ content, config, memorialUrl, showPage = 'both' }) => {
   const showOutside = showPage === 'both' || showPage === 'outside';
@@ -47,10 +48,6 @@ const MinimalistLayout: React.FC<TrifoldLayoutProps> = ({ content, config, memor
               <div style={{ marginTop: 'auto', paddingTop: '0.3in', borderTop: `1px solid ${colors.textMedium}20` }}>
                 <QRCode value={memorialUrl} size={60} style={{ height: "auto", maxWidth: "100%", width: "100%" }} viewBox={`0 0 256 256`} fgColor={colors.textDark} bgColor="#FFFFFF" />
                 <p style={{ fontSize: '7pt', color: colors.textMedium, marginTop: '0.1in', fontFamily: bodyFont, fontWeight: '300' }}>View Online</p>
-              </div>
-              <div style={{ textAlign: 'center', paddingTop: '0.2in', marginTop: '0.2in', borderTop: `1px solid ${colors.textMedium}20` }}>
-                <Image src="/img/logo-new.png" alt="My Life, My Story" width={35} height={18} style={{ objectFit: 'contain', margin: '0 auto' }} />
-                <p style={{ fontSize: '6pt', color: colors.textMedium, marginTop: '2pt', fontFamily: bodyFont, fontWeight: '300' }}>Created with My Life, My Story</p>
               </div>
             </div>
 
@@ -113,6 +110,7 @@ const MinimalistLayout: React.FC<TrifoldLayoutProps> = ({ content, config, memor
                   </div>
                 )}
               </div>
+              <BrandingWatermark className="absolute bottom-6 right-6 z-[100]" />
             </div>
           </div>
         </div>
@@ -198,6 +196,7 @@ const MinimalistLayout: React.FC<TrifoldLayoutProps> = ({ content, config, memor
               )}
             </div>
           </div>
+          <BrandingWatermark className="absolute bottom-6 right-6 z-[100]" />
         </div>
       )}
 

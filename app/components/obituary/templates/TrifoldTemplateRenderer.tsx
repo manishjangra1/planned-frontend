@@ -12,6 +12,7 @@ import Image from 'next/image';
 import QRCode from '@/app/components/shared/LazyQRCode';
 import { TrifoldTemplateType, TRIFOLD_TEMPLATES, TrifoldTemplateConfig } from './trifoldTemplates';
 import { urlService } from '@/app/utils/urlService';
+import { BrandingWatermark } from '@/app/components/shared/Watermark';
 import ClassicLayout from './layouts/ClassicLayout';
 import ElegantLayout from './layouts/ElegantLayout';
 import ModernLayout from './layouts/ModernLayout';
@@ -544,8 +545,9 @@ const TrifoldTemplateRenderer: React.FC<TrifoldTemplateRendererProps> = ({
   return (
     <>
       <TrifoldGlobalStyles />
-      <div style={containerStyle}>
+      <div style={containerStyle} className="relative">
         {templateComponent}
+        <BrandingWatermark className="absolute bottom-6 right-6 z-[100]" />
       </div>
     </>
   );

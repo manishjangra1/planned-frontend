@@ -9,6 +9,7 @@ import { getAccessibleImageUrl } from '@/app/utils/imageUtils';
 import { getFrameStyles, getTransitionVariant, mapMediaWithText } from '@/app/utils/slideshow.utils';
 import type { SlideshowMediaItem as MediaItem, SlideshowMetaData, SlideshowData, SlideGraphic } from '@/app/types/slideshow.types';
 import SlideCanvas from '@/app/components/slideshow/canvas/SlideCanvas';
+import { BrandingWatermark } from '@/app/components/shared/Watermark';
 
 interface SimpleSlideshowProps {
   slideshowData: any; // Using any to avoid strict type issues with slightly different interfaces
@@ -449,6 +450,8 @@ const SlideShowPreview: React.FC<SimpleSlideshowProps> = ({
           </div>
         </div>
       </div>
+
+      <BrandingWatermark className="absolute bottom-6 right-6 z-[100]" showMusicBlurb={true} />
     </div>
   );
 };

@@ -116,3 +116,37 @@ export function QRCodeWatermark({
     </div>
   );
 }
+
+export function BrandingWatermark({ 
+  className = '', 
+  showMusicBlurb = false,
+  style = {}
+}: { 
+  className?: string;
+  showMusicBlurb?: boolean;
+  style?: React.CSSProperties;
+}) {
+  return (
+    <div 
+      className={`pointer-events-none select-none z-[9999] ${className}`}
+      style={style}
+    >
+      <div className="flex flex-col items-end gap-1.5">
+        {/* <div className="flex items-center gap-2.5 bg-white/80 backdrop-blur-md px-3 py-2 rounded-xl shadow-lg border border-white/50"> */}
+          <img src="/favicon.ico" alt="Logo" className="w-8 h-8 object-contain" aria-hidden="true" />
+          {/* <div className="flex flex-col items-start leading-none">
+            <span className="text-[10px] font-black tracking-[0.2em] text-[#425586] uppercase whitespace-nowrap">My Life My Story</span>
+            <span className="text-[8px] font-medium text-[#425586] opacity-60 uppercase mt-0.5">Legacy Preserved</span>
+          </div> */}
+        {/* </div> */}
+        {showMusicBlurb && (
+          <div className="bg-black/30 backdrop-blur-[2px] px-2.5 py-1 rounded-md max-w-[180px] text-right">
+            <p className="text-[7px] leading-[1.2] text-white/80 font-medium italic">
+              "We do not own the rights to the music used in the video display. All rights belong to the creating artist."
+            </p>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

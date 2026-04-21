@@ -35,6 +35,7 @@ import QRCode from "react-qr-code";
 import { toast } from "sonner";
 import { urlService } from "@/app/utils/urlService";
 import { getAccurateVideoDuration } from "@/app/utils/helpers";
+import { BrandingWatermark } from "../shared/Watermark";
 import TributeSection from "./TributeSection";
 import { getUserInfoData } from "@/app/store/reducers/life.selector";
 import { useSelector } from "react-redux";
@@ -939,6 +940,7 @@ export default function VideoObituary({ data, loading, userPlan, isPublic = fals
                   </div>
                 </div>
               )}
+              <BrandingWatermark className="absolute bottom-4 right-4 z-[100]" showMusicBlurb={true} />
             </div>
           </motion.div>
         </div>

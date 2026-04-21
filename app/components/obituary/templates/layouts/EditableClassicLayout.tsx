@@ -8,6 +8,7 @@
 import React, { useMemo } from 'react';
 import Image from 'next/image';
 import QRCode from '@/app/components/shared/LazyQRCode';
+import { BrandingWatermark } from '../../../shared/Watermark';
 import { X, Plus } from 'lucide-react';
 import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, DragEndEvent, DragStartEvent, DragOverlay } from '@dnd-kit/core';
 import { SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from '@dnd-kit/sortable';
@@ -897,10 +898,6 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
               </div>
               <p style={{ fontSize: '7pt', color: elegantColors.textMedium, marginTop: '0.05in', fontFamily: bodyFont }}>Scan to view online</p>
             </div>
-            <div style={{ textAlign: 'center', paddingTop: '0.15in', marginTop: '0.28in', borderTop: '1px solid rgba(214, 180, 106, 0.5)' }}>
-              <Image src="/img/logo-new.png" alt="My Life, My Story" width={50} height={25} style={{ objectFit: 'contain', margin: '0 auto' }} />
-              <p style={{ fontSize: '6pt', color: elegantColors.textMedium, marginTop: '2pt', fontFamily: bodyFont }}>Created with My Life, My Story</p>
-            </div>
           </div>
 
             {/* Panel 2 - Center (Order of Service) */}
@@ -1704,6 +1701,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
 
               return renderDraggableSection('page1', 'section3', section3Fields);
             })()}
+            <BrandingWatermark className="absolute bottom-6 right-6 z-[100]" />
           </div>
           {graphics?.filter(g => g.page === 'page1').map(g => (
             <FreeDragGraphic
@@ -2244,6 +2242,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
               </div>
             )}
           </div>
+          <BrandingWatermark className="absolute bottom-6 right-6 z-[100]" />
         </div>
         {graphics?.filter(g => g.page === 'page2').map(g => (
           <FreeDragGraphic

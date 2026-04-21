@@ -35,6 +35,7 @@ import { useMediaRecorder } from '@/app/hooks/obituary/useMediaRecorder';
 import { useObituaryMutation } from '@/app/hooks/obituary/useObituaryMutation';
 import { ObituaryEditorShell } from '@/app/components/obituary/editor';
 import { useObituaryKeyboardShortcuts } from '@/app/hooks/obituary/useObituaryKeyboardShortcuts';
+import { BrandingWatermark } from '@/app/components/shared/Watermark';
 
 const VoiceObituaryPage = () => {
   usePageAccess(); // This will handle the access check and redirect
@@ -668,6 +669,9 @@ const VoiceObituaryPage = () => {
                 </button>
               </div>
             )}
+            <div className="mt-6 flex justify-center">
+              <BrandingWatermark showMusicBlurb={true} />
+            </div>
           </div>
         </div>
       </div>

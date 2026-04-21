@@ -10,6 +10,7 @@ import Image from 'next/image';
 import QRCode from '@/app/components/shared/LazyQRCode';
 import { TrifoldLayoutProps } from './types';
 import { createThemedColors } from './utils';
+import { BrandingWatermark } from '../../../shared/Watermark';
 
 const ModernLayout: React.FC<TrifoldLayoutProps> = ({ content, config, memorialUrl, showPage = 'both' }) => {
   const showOutside = showPage === 'both' || showPage === 'outside';
@@ -59,10 +60,6 @@ const ModernLayout: React.FC<TrifoldLayoutProps> = ({ content, config, memorialU
                 <p style={{ fontSize: '8pt', fontWeight: '700', color: colors.primary, marginBottom: '0.08in', fontFamily: headingFont, textTransform: 'uppercase' }}>View Online</p>
                 <QRCode value={memorialUrl} size={70} style={{ height: "auto", maxWidth: "100%", width: "100%" }} viewBox={`0 0 256 256`} fgColor={colors.primary} bgColor="#FFFFFF" />
                 <p style={{ fontSize: '6pt', color: colors.textMedium, marginTop: '0.05in', fontFamily: bodyFont }}>Scan to view</p>
-              </div>
-              <div style={{ textAlign: 'center', paddingTop: '0.1in', marginTop: '0.1in', borderTop: `1px solid ${colors.textMedium}20` }}>
-                <Image src="/img/logo-new.png" alt="My Life, My Story" width={40} height={20} style={{ objectFit: 'contain', margin: '0 auto' }} />
-                <p style={{ fontSize: '6pt', color: colors.textMedium, marginTop: '2pt', fontFamily: bodyFont }}>Created with My Life, My Story</p>
               </div>
             </div>
 
@@ -127,6 +124,7 @@ const ModernLayout: React.FC<TrifoldLayoutProps> = ({ content, config, memorialU
                   </div>
                 )}
               </div>
+              <BrandingWatermark className="absolute bottom-6 right-6 z-[100]" />
             </div>
           </div>
         </div>
@@ -214,7 +212,8 @@ const ModernLayout: React.FC<TrifoldLayoutProps> = ({ content, config, memorialU
                 <p style={{ fontSize: '9pt', fontFamily: bodyFont, color: colors.textDark, lineHeight: '1.8' }}>{content.page2.section2.description}</p>
               )}
             </div>
-          </div>
+            <BrandingWatermark className="absolute bottom-6 right-6 z-[100]" />
+        </div>
         </div>
       )}
 

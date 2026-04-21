@@ -11,6 +11,7 @@ import { Trash2 } from 'lucide-react';
 import { CSS } from '@dnd-kit/utilities';
 import { TrifoldGlobalStyles } from './TrifoldTemplateRenderer';
 import { GRAPHIC_ASSETS } from '@/app/components/obituary/assets/GraphicAssets';
+import { BrandingWatermark } from '@/app/components/shared/Watermark';
 
 interface TrifoldContent {
   page1: {
@@ -1177,6 +1178,7 @@ const EditableCustomTemplate: React.FC<EditableCustomTemplateProps> = ({
                 {renderEditablePanel('orderOfService', template.panels.orderOfService, template, content, sharedProps)}
                 {renderEditablePanel('frontCover', template.panels.frontCover, template, content, sharedProps)}
               </div>
+              <BrandingWatermark className="absolute bottom-6 right-6 z-[100]" />
             </div>
           </div>
         </div>
@@ -1197,6 +1199,7 @@ const EditableCustomTemplate: React.FC<EditableCustomTemplateProps> = ({
                 {renderEditablePanel('familyAcknowledgments', template.panels.familyAcknowledgments, template, content, sharedProps)}
                 {renderEditablePanel('poemScripture', template.panels.poemScripture, template, content, sharedProps)}
               </div>
+              <BrandingWatermark className="absolute bottom-6 right-6 z-[100]" />
             </div>
           </div>
         </div>

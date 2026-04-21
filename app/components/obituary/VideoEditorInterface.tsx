@@ -5,6 +5,7 @@ import {
     Play, Pause, SkipBack, SkipForward, Volume2, VolumeX,
     Maximize2, Frame, Sparkles, Layers, X, Check
 } from 'lucide-react';
+import { BrandingWatermark } from '../shared/Watermark';
 import { motion, AnimatePresence } from 'framer-motion';
 import { toast } from 'sonner';
 import appServiceInstance from '@/app/services/AppServices';
@@ -466,6 +467,7 @@ const VideoEditorInterface: React.FC<VideoEditorProps> = ({ videoUrl, mediaType 
                                 </motion.div>
                             )}
                         </AnimatePresence>
+                        <BrandingWatermark className="absolute top-4 right-4 z-[100]" showMusicBlurb={true} />
                     </div>
 
                     {/* Resize & crop */}

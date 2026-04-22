@@ -81,6 +81,7 @@ const PageManager: React.FC<PageManagerProps> = ({
         visitation: '',
         events: [],
         pallbearers: [],
+        image: '',
       },
     };
     const backPageIndex = data.pages.findIndex(p => p.type === 'back');
@@ -172,6 +173,7 @@ const PageManager: React.FC<PageManagerProps> = ({
           visitation: '',
           events: [],
           pallbearers: [],
+          image: '',
         },
       } : {}),
     };

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Stage, Layer, Rect, Image as KonvaImage } from 'react-konva';
 import { DeathNoticeElement } from './DeathNoticeElement';
+import { AlignmentGuides } from '../../shared/AlignmentGuides';
 import { 
   DeathNoticeElement as ElementType, 
   DeathNoticeBackground, 
@@ -17,6 +18,8 @@ interface DeathNoticeCanvasProps {
   scale?: number;
 }
 
+const SNAP_THRESHOLD = 5;
+
 export const DeathNoticeCanvas = React.forwardRef<any, DeathNoticeCanvasProps>(({
   elements,
   background,
@@ -26,6 +29,7 @@ export const DeathNoticeCanvas = React.forwardRef<any, DeathNoticeCanvasProps>((
   scale = 1,
 }, ref) => {
   const [logoImg, setLogoImg] = useState<HTMLImageElement | null>(null);
+  const [guides, setGuides] = useState<{ vertical: number[], horizontal: number[] }>({ vertical: [], horizontal: [] });
 
   useEffect(() => {
     const img = new window.Image();
@@ -38,6 +42,141 @@ export const DeathNoticeCanvas = React.forwardRef<any, DeathNoticeCanvasProps>((
     const clickedOnEmpty = e.target === e.target.getStage() || e.target.name() === 'background';
     if (clickedOnEmpty) {
       onSelect(null);
+    }
+  };
+
+  const getElementSnappingPoints = (el: ElementType) => {
+    const width = el.width || 0;
+    const height = el.height || 0;
+    
+    // Note: DeathNoticeElement uses offsetX/Y for centering in some cases
+    // For images, x/y is the center. For text with align=center, x is center.
+    let left = el.x;
+    let top = el.y;
+    let centerX = el.x;
+    let centerY = el.y;
+
+    const isCenteredX = el.type === 'image' || el.type === 'graphic' || (el.type === 'text' && el.align === 'center');
+    const isCenteredY = el.type === 'image' || el.type === 'graphic';
+
+    if (isCenteredX) {
+      left = el.x - width / 2;
+    } else {
+      centerX = el.x + width / 2;
+    }
+
+    if (isCenteredY) {
+      top = el.y - height / 2;
+    } else {
+      centerY = el.y + height / 2;
+    }
+
+    const right = left + width;
+    const bottom = top + height;
+
+    return {
+      vertical: [left, centerX, right],
+      horizontal: [top, centerY, bottom]
+    };
+  };
+
+  const handleDragMove = (e: any) => {
+    const target = e.target;
+    const targetId = target.attrs.id;
+    const draggingElement = elements.find(el => el.id === targetId);
+    if (!draggingElement) return;
+
+    const width = draggingElement.width || 0;
+    const height = draggingElement.height || 0;
+    
+    const isCenteredX = draggingElement.type === 'image' || draggingElement.type === 'graphic' || (draggingElement.type === 'text' && draggingElement.align === 'center');
+    const isCenteredY = draggingElement.type === 'image' || draggingElement.type === 'graphic';
+
+    // Calculate current bounds of the dragging element
+    let curX = target.x();
+    let curY = target.y();
+    
+    let curLeft = isCenteredX ? curX - width / 2 : curX;
+    let curCenterX = isCenteredX ? curX : curX + width / 2;
+    let curRight = curLeft + width;
+
+    let curTop = isCenteredY ? curY - height / 2 : curY;
+    let curCenterY = isCenteredY ? curY : curY + height / 2;
+    let curBottom = curTop + height;
+
+    const newGuides: { vertical: number[], horizontal: number[] } = { vertical: [], horizontal: [] };
+    let snappedX: number | null = null;
+    let snappedY: number | null = null;
+
+    // 1. Check against Canvas bounds and center
+    const canvasPoints = {
+      vertical: [0, CANVAS_WIDTH / 2, CANVAS_WIDTH],
+      horizontal: [0, CANVAS_HEIGHT / 2, CANVAS_HEIGHT]
+    };
+
+    // 2. Check against other elements
+    const otherElementsPoints = elements
+      .filter(el => el.id !== targetId)
+      .map(getElementSnappingPoints);
+
+    const allVerticalPoints = [...canvasPoints.vertical, ...otherElementsPoints.flatMap(p => p.vertical)];
+    const allHorizontalPoints = [...canvasPoints.horizontal, ...otherElementsPoints.flatMap(p => p.horizontal)];
+
+    // Check vertical snapping
+    for (const x of allVerticalPoints) {
+      if (Math.abs(curLeft - x) < SNAP_THRESHOLD) {
+        snappedX = isCenteredX ? x + width / 2 : x;
+        newGuides.vertical.push(x);
+        break;
+      }
+      if (Math.abs(curCenterX - x) < SNAP_THRESHOLD) {
+        snappedX = isCenteredX ? x : x - width / 2;
+        newGuides.vertical.push(x);
+        break;
+      }
+      if (Math.abs(curRight - x) < SNAP_THRESHOLD) {
+        snappedX = isCenteredX ? x - width / 2 : x - width;
+        newGuides.vertical.push(x);
+        break;
+      }
+    }
+
+    // Check horizontal snapping
+    for (const y of allHorizontalPoints) {
+      if (Math.abs(curTop - y) < SNAP_THRESHOLD) {
+        snappedY = isCenteredY ? y + height / 2 : y;
+        newGuides.horizontal.push(y);
+        break;
+      }
+      if (Math.abs(curCenterY - y) < SNAP_THRESHOLD) {
+        snappedY = isCenteredY ? y : y - height / 2;
+        newGuides.horizontal.push(y);
+        break;
+      }
+      if (Math.abs(curBottom - y) < SNAP_THRESHOLD) {
+        snappedY = isCenteredY ? y - height / 2 : y - height;
+        newGuides.horizontal.push(y);
+        break;
+      }
+    }
+
+    if (snappedX !== null) target.x(snappedX);
+    if (snappedY !== null) target.y(snappedY);
+
+    setGuides(newGuides);
+  };
+
+  const handleDragEnd = (e: any) => {
+    setGuides({ vertical: [], horizontal: [] });
+    const target = e.target;
+    const targetId = target.attrs.id;
+    const element = elements.find(el => el.id === targetId);
+    if (element) {
+      onElementChange({
+        ...element,
+        x: target.x(),
+        y: target.y(),
+      });
     }
   };
 
@@ -86,6 +225,8 @@ export const DeathNoticeCanvas = React.forwardRef<any, DeathNoticeCanvasProps>((
               isSelected={el.id === selectedId}
               onSelect={onSelect}
               onChange={onElementChange}
+              onDragMove={handleDragMove}
+              onDragEnd={handleDragEnd}
             />
           ))}
           {logoImg && (
@@ -99,6 +240,12 @@ export const DeathNoticeCanvas = React.forwardRef<any, DeathNoticeCanvasProps>((
               listening={false} // Ensure it doesn't interfere with clicks
             />
           )}
+          <AlignmentGuides
+            verticalGuides={guides.vertical}
+            horizontalGuides={guides.horizontal}
+            stageWidth={CANVAS_WIDTH}
+            stageHeight={CANVAS_HEIGHT}
+          />
         </Layer>
       </Stage>
     </div>

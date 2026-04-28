@@ -27,12 +27,12 @@ const HeroSectionModern: React.FC<HeroSectionProps> = ({ data, useModernDesign =
   // Handle API data loading - only run once when data changes
   useEffect(() => {
     const currentDataKey = JSON.stringify(data?.bgImg || '');
-    
+
     if (data && Object.keys(data).length > 0 && currentDataKey !== processedDataRef.current) {
       processedDataRef.current = currentDataKey;
-      
+
       const newVideoSrc = getMediaSrc(data?.bgImg, 'video');
-      
+
       if (newVideoSrc !== videoSrc) {
         setVideoSrc(newVideoSrc);
         setVideoReady(false);
@@ -64,7 +64,7 @@ const HeroSectionModern: React.FC<HeroSectionProps> = ({ data, useModernDesign =
       };
 
       video.addEventListener('canplaythrough', handleCanPlay);
-      
+
       return () => {
         video.removeEventListener('canplaythrough', handleCanPlay);
       };
@@ -73,7 +73,7 @@ const HeroSectionModern: React.FC<HeroSectionProps> = ({ data, useModernDesign =
 
   useEffect(() => {
     if (!useModernDesign) return;
-    
+
     const handleMouseMove = (e: MouseEvent) => {
       setMousePosition({
         x: (e.clientX / window.innerWidth) * 100,
@@ -104,7 +104,7 @@ const HeroSectionModern: React.FC<HeroSectionProps> = ({ data, useModernDesign =
   // Premium floating orbs with gradient meshes
   const FloatingOrbs = () => {
     const [mounted, setMounted] = useState(false);
-    const [orbPositions, setOrbPositions] = useState<Array<{left: number, top: number}>>([]);
+    const [orbPositions, setOrbPositions] = useState<Array<{ left: number, top: number }>>([]);
 
     useEffect(() => {
       setMounted(true);
@@ -118,7 +118,7 @@ const HeroSectionModern: React.FC<HeroSectionProps> = ({ data, useModernDesign =
     }, []);
 
     if (!useModernDesign) return null;
-    
+
     return (
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         {/* Large gradient mesh orb */}
@@ -130,7 +130,7 @@ const HeroSectionModern: React.FC<HeroSectionProps> = ({ data, useModernDesign =
             animationDuration: '25s'
           }}
         >
-          <div 
+          <div
             className="relative"
             style={{
               width: '300px',
@@ -151,7 +151,7 @@ const HeroSectionModern: React.FC<HeroSectionProps> = ({ data, useModernDesign =
             animationDuration: '20s'
           }}
         >
-          <div 
+          <div
             className="bg-gradient-to-br from-[#00D4FF]/15 via-[#6B7AA1]/10 to-transparent rounded-full blur-2xl"
             style={{
               width: '200px',
@@ -172,7 +172,7 @@ const HeroSectionModern: React.FC<HeroSectionProps> = ({ data, useModernDesign =
               animationDuration: `${15 + i * 3}s`
             }}
           >
-            <div 
+            <div
               className="bg-gradient-to-br from-[#E0E5FF]/20 to-[#425586]/10 rounded-full blur-xl"
               style={{
                 width: `${60 + i * 20}px`,
@@ -199,34 +199,34 @@ const HeroSectionModern: React.FC<HeroSectionProps> = ({ data, useModernDesign =
               <stop offset="100%" stopColor="#7B68EE" stopOpacity="0.1" />
             </linearGradient>
             <filter id="glow">
-              <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+              <feGaussianBlur stdDeviation="3" result="coloredBlur" />
               <feMerge>
-                <feMergeNode in="coloredBlur"/>
-                <feMergeNode in="SourceGraphic"/>
+                <feMergeNode in="coloredBlur" />
+                <feMergeNode in="SourceGraphic" />
               </feMerge>
             </filter>
           </defs>
-          
+
           {/* Animated grid lines */}
           {[...Array(5)].map((_, i) => (
             <g key={i}>
-              <line 
-                x1={`${20 * i}%`} 
-                y1="0" 
-                x2={`${20 * i + 10}%`} 
-                y2="100%" 
-                stroke="url(#grid-gradient)" 
+              <line
+                x1={`${20 * i}%`}
+                y1="0"
+                x2={`${20 * i + 10}%`}
+                y2="100%"
+                stroke="url(#grid-gradient)"
                 strokeWidth="0.5"
                 className="animate-pulse-slow"
                 style={{ animationDelay: `${i * 0.5}s` }}
                 filter="url(#glow)"
               />
-              <line 
-                x1="0" 
-                y1={`${20 * i}%`} 
-                x2="100%" 
-                y2={`${20 * i + 10}%`} 
-                stroke="url(#grid-gradient)" 
+              <line
+                x1="0"
+                y1={`${20 * i}%`}
+                x2="100%"
+                y2={`${20 * i + 10}%`}
+                stroke="url(#grid-gradient)"
                 strokeWidth="0.5"
                 className="animate-pulse-slow"
                 style={{ animationDelay: `${i * 0.5 + 0.25}s` }}
@@ -294,7 +294,7 @@ const HeroSectionModern: React.FC<HeroSectionProps> = ({ data, useModernDesign =
               animationDuration: `${particle.duration}s`
             }}
           >
-            <div 
+            <div
               className="bg-gradient-to-t from-[#4A90E2]/30 to-transparent rounded-full"
               style={{
                 width: `${particle.width}px`,
@@ -308,11 +308,11 @@ const HeroSectionModern: React.FC<HeroSectionProps> = ({ data, useModernDesign =
     );
   };
 
-  // Original gradient overlay
-  const originalOverlay = "bg-gradient-to-b from-[#061333B2] to-[#08102680]";
-  
-  // Lighter gradient overlay for better text visibility
-  const modernOverlay = "bg-gradient-to-br from-[#06133366] via-[#425586/30] via-[#4A90E2/10] to-[#08102640]";
+  // Original gradient overlay (Neutral dark overlay)
+  const originalOverlay = "bg-gradient-to-b from-black/60 to-black/30";
+
+  // Lighter gradient overlay for better text visibility (Neutral dark overlay)
+  const modernOverlay = "bg-gradient-to-br from-black/50 via-black/30 to-black/40";
 
   return (
     <>
@@ -660,9 +660,17 @@ const HeroSectionModern: React.FC<HeroSectionProps> = ({ data, useModernDesign =
         }
       `}</style>
 
-      <div className="relative w-full md:h-screen h-screen overflow-hidden mx-auto bg-gradient-to-br from-gray-900 via-[#0a1628] to-[#061333]">
+      <div className="relative w-full md:h-screen h-screen overflow-hidden mx-auto bg-gray-900">
         {/* Add padding div to push content below nav */}
         <div className="absolute top-0 left-0 right-0 h-[100px] md:h-[120px] z-20 pointer-events-none" />
+
+        {/* Fallback Background Image (visible while video loads or if video fails) */}
+        <img
+          src={data?.fallbackImg || '/img/fall-background.png'}
+          alt="Hero Background"
+          className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ${videoReady ? "opacity-0" : "opacity-100"
+            }`}
+        />
 
         <video
           ref={videoRef}
@@ -675,9 +683,8 @@ const HeroSectionModern: React.FC<HeroSectionProps> = ({ data, useModernDesign =
           preload="auto" // better than metadata for hero videos
           onError={handleVideoError}
           onLoadedData={() => setVideoReady(true)}
-          className={`w-full h-full object-cover transition-opacity duration-500 ease-out ${
-            videoReady ? "opacity-100" : "opacity-0"
-          }`}
+          className={`w-full h-full object-cover transition-opacity duration-500 ease-out ${videoReady ? "opacity-100" : "opacity-0"
+            }`}
         />
 
         {/* Multi-layer gradient overlays */}
@@ -685,50 +692,14 @@ const HeroSectionModern: React.FC<HeroSectionProps> = ({ data, useModernDesign =
           className={`absolute inset-0 z-0 ${useModernDesign ? modernOverlay : originalOverlay}`}
         />
 
-        {/* Premium gradient layers - lighter for better text visibility */}
-        {useModernDesign && (
-          <>
-            {/* Radial gradient from center - much lighter */}
-            <div
-              className="absolute inset-0 z-0 bg-radial-gradient"
-              style={{
-                background:
-                  "radial-gradient(circle at 50% 50%, transparent 0%, rgba(6, 19, 51, 0.15) 100%)",
-              }}
-            />
+        {/* Premium gradient layers and animated elements removed to allow thumbnail to be clearly visible */}
 
-            {/* Dark vignette for text contrast - focused on center */}
-            <div
-              className="absolute inset-0 z-0"
-              style={{
-                background:
-                  "radial-gradient(ellipse at center, rgba(0, 0, 0, 0.3) 0%, transparent 60%)",
-              }}
-            />
-
-            {/* Top shimmer - very subtle */}
-            <div className="absolute top-0 left-0 right-0 h-64 bg-gradient-to-b from-[#4A90E2]/5 via-transparent to-transparent z-0" />
-
-            {/* Bottom fog - lighter */}
-            <div className="absolute bottom-0 left-0 right-0 h-48 bg-gradient-to-t from-[#061333]/30 via-[#425586]/10 to-transparent z-0" />
-
-            {/* Side glows - more subtle */}
-            <div className="absolute top-1/2 -translate-y-1/2 -left-32 w-64 h-64 bg-[#4A90E2]/10 rounded-full blur-3xl" />
-            <div className="absolute top-1/2 -translate-y-1/2 -right-32 w-64 h-64 bg-[#7B68EE]/10 rounded-full blur-3xl" />
-          </>
-        )}
-
-        {/* Animated background elements */}
-        <FloatingOrbs />
-        <GeometricGrid />
-        <ParticleSystem />
 
         {/* Hero Content Container with safe area for navigation */}
         <div className="absolute inset-0 flex items-center justify-center z-10 pt-[120px] md:pt-[140px]">
           <div
-            className={`w-full max-w-[625px] px-[20px] md:px-[30px] font-custom-sans text-center text-white ${
-              useModernDesign && textVisible ? "animate-slide-up" : ""
-            }`}
+            className={`w-full max-w-[625px] px-[20px] md:px-[30px] font-custom-sans text-center text-white ${useModernDesign && textVisible ? "animate-slide-up" : ""
+              }`}
           >
             {/* Premium border frame */}
             {useModernDesign && (
@@ -760,11 +731,10 @@ const HeroSectionModern: React.FC<HeroSectionProps> = ({ data, useModernDesign =
             )}
 
             <h4
-              className={`font-bold text-[18px] mb-3 ${
-                useModernDesign
+              className={`font-bold text-[18px] mb-3 ${useModernDesign
                   ? "text-white uppercase tracking-[0.3em] animate-slide-up text-subtitle"
                   : ""
-              }`}
+                }`}
               style={
                 useModernDesign
                   ? { animationDelay: "0.2s", animationFillMode: "both" }
@@ -780,11 +750,10 @@ const HeroSectionModern: React.FC<HeroSectionProps> = ({ data, useModernDesign =
             </h4>
 
             <h1
-              className={`font-[700] font-custom-playfair text-[40px] md:text-[87px] md:leading-[89px] md:mb-10 mb-6 ${
-                useModernDesign
+              className={`font-[700] font-custom-playfair text-[40px] md:text-[87px] md:leading-[89px] md:mb-10 mb-6 ${useModernDesign
                   ? "text-gradient-animate animate-slide-up relative"
                   : ""
-              }`}
+                }`}
               style={
                 useModernDesign
                   ? { animationDelay: "0.4s", animationFillMode: "both" }
@@ -807,11 +776,10 @@ const HeroSectionModern: React.FC<HeroSectionProps> = ({ data, useModernDesign =
             </h1>
 
             <p
-              className={`font-semibold md:text-[20px] text-[18px] mb-8 leading-relaxed ${
-                useModernDesign
+              className={`font-semibold md:text-[20px] text-[18px] mb-8 leading-relaxed ${useModernDesign
                   ? "text-white animate-slide-up text-subtitle max-w-[600px] mx-auto"
                   : ""
-              }`}
+                }`}
               style={
                 useModernDesign
                   ? { animationDelay: "0.6s", animationFillMode: "both" }

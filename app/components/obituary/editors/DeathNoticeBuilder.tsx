@@ -273,6 +273,7 @@ export const DeathNoticeBuilder: React.FC = () => {
              <button 
               onClick={handleSave} 
               disabled={isSaving}
+              title="Save"
               className={`p-2 rounded-lg transition-all ${isSaving ? 'text-blue-400 animate-pulse' : 'text-gray-600 hover:bg-gray-100'}`}
              >
                {isSaving ? <Loader2 className="w-5 h-5 animate-spin" /> : <Save className="w-5 h-5" />}

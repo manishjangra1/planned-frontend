@@ -248,11 +248,15 @@ export function useVirtualBackground({
 
         let selfieSegmentation: any = null;
 
-        const MP_CDN = 'https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation';
+        // Pin version for SRI; must match package.json @mediapipe/selfie_segmentation
+        const MP_VERSION = '0.1.1675465747';
+        const MP_CDN = `https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation@${MP_VERSION}`;
+        // SRI (Subresource Integrity) SHA-384 for selfie_segmentation.js. To regenerate after upgrading the package:
+        // curl -sL "https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation@<VERSION>/selfie_segmentation.js" | openssl dgst -sha384 -binary | openssl base64 -A
+        const MP_SCRIPT_SRI = 'sha384-J/3LshwuX+2viPOY3En4QiZvdvlffDhZYH5MsMuLGdwcoGcYSA7EV1jXFsys0gIb';
 
-        const loadScript = (src: string): Promise<void> => {
+        const loadScript = (src: string, integrity?: string): Promise<void> => {
             return new Promise((resolve, reject) => {
-                // Don't load if already present
                 if (document.querySelector(`script[src="${src}"]`)) {
                     resolve();
                     return;
@@ -260,6 +264,7 @@ export function useVirtualBackground({
                 const script = document.createElement('script');
                 script.src = src;
                 script.crossOrigin = 'anonymous';
+                if (integrity) script.integrity = integrity;
                 script.onload = () => resolve();
                 script.onerror = () => reject(new Error(`Failed to load script: ${src}`));
                 document.head.appendChild(script);
@@ -268,7 +273,7 @@ export function useVirtualBackground({
 
         const initSegmentation = async () => {
             try {
-                await loadScript(`${MP_CDN}/selfie_segmentation.js`);
+                await loadScript(`${MP_CDN}/selfie_segmentation.js`, MP_SCRIPT_SRI);
 
                 // After script loads, SelfieSegmentation is on window
                 const SelfieSegmentation = (window as any).SelfieSegmentation;

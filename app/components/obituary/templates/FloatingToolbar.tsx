@@ -260,13 +260,24 @@ const FloatingToolbar: React.FC<FloatingToolbarProps> = ({
   }, [currentFormatting.fontColor]);
 
   // Keep local frame selection in sync with parent (e.g. when loading saved data)
+  // Use ref to track if we just synced from parent to avoid echo-back
+  const isSyncingFromParent = useRef(false);
   useEffect(() => {
-    setLocalImageFrame(selectedImageFrame);
+    // Only sync from parent to local when parent value changes
+    if (selectedImageFrame !== localImageFrame) {
+      isSyncingFromParent.current = true;
+      setLocalImageFrame(selectedImageFrame);
+    }
   }, [selectedImageFrame]);
 
   // When user changes frame locally, sync to parent so canvas images update
   useEffect(() => {
-    // Always notify parent when local frame changes (parent will handle deduplication if needed)
+    // Skip if we just synced from parent to avoid echo-back to parent
+    if (isSyncingFromParent.current) {
+      isSyncingFromParent.current = false;
+      return;
+    }
+    // Only notify parent if local frame value exists
     if (onImageFrameChange) {
       onImageFrameChange(localImageFrame);
     }

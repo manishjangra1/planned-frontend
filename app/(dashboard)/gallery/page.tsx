@@ -136,10 +136,11 @@ const Page = () => {
   useEffect(() => {
     setIsMounted(true);
     if (!allLoading.uploadLoading) {
+      // Only fetch when search or dates change. Tab switching is client-side now.
       getAllMedia(filters);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filters.searchTerm, filters.startDate, filters.endDate, activeTab]);
+  }, [filters.searchTerm, filters.startDate, filters.endDate]); // Removed activeTab from here
 
   useEffect(() => {
     if (!isSelectContentDialogOpen) {

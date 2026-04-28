@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
 import appServiceInstance from "@/app/services/AppServices";
@@ -111,6 +111,17 @@ export const useMediaManagement = () => {
     totalSize: 0,
     byFileType: [],
   });
+
+  // Client-side filtering effect
+  // Updates filteredMedia whenever allMedia or activeTab changes
+  // This allows tab switching to be instantaneous without network requests
+  useEffect(() => {
+    let data = [...allMedia];
+    if (activeTab) {
+      data = data.filter((m) => m.fileType === activeTab);
+    }
+    setFilteredMedia(data);
+  }, [allMedia, activeTab]);
 
   // Helper function to convert bytes to MB
   const bytesToMB = (bytes: number) => bytes / (1024 * 1024);
@@ -250,31 +261,12 @@ export const useMediaManagement = () => {
         search: dates?.searchTerm || null
       };
 
-      // Only add fileType if activeTab is not empty
-      // if (activeTab) {
-      //   params.fileType = activeTab;
-      // }
-
       const response = await appServiceInstance.getAllMedia(params);
       if (response?.status === 200) {
         const files = response?.data?.data?.files || []
         setAllMedia(files);
-        // apply tab + filters client-side
-        let data = [...files];
-        if (activeTab) {
-          data = data.filter(m => m.fileType === activeTab);
-        }
-        if (dates?.searchTerm) {
-          data = data.filter(m => m.title?.toLowerCase().includes(dates.searchTerm.toLowerCase()));
-        }
-        if (dates?.startDate) {
-          data = data.filter(m => new Date(m.createdAt) >= new Date(dates.startDate!));
-        }
-        if (dates?.endDate) {
-          data = data.filter(m => new Date(m.createdAt) <= new Date(dates.endDate!));
-        }
-
-        setFilteredMedia(data);
+        // We no longer manually update filteredMedia here as the useEffect above handles it
+        // However, we should still return the status
         getMediaStats();
       } else if (response?.status !== 401 && response?.status !== 403) {
         // Only show error if it's not an authentication issue

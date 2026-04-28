@@ -39,6 +39,9 @@ type TrifoldRendererProps = React.ComponentProps<typeof OriginalTrifoldRenderer>
 interface TrifoldData {
     template?: string; // Template selection (can be TrifoldTemplateType or custom template ID)
     backgroundColor?: string; // Optional background color override
+    imageFrames?: {
+        [templateId: string]: 'square' | 'rectangle' | 'oval' | 'circle';
+    }; // Store frame selection per template
     page1: {
         section1: {
             // Back Cover (Outside Left Panel) - Final Resting Place & Reception Details
@@ -206,6 +209,7 @@ const TrifoldObituaryPage = () => {
     const [trifoldData, setTrifoldData] = useState<TrifoldData>({
         template: DEFAULT_TEMPLATE,
         backgroundColor: undefined, // No background override by default
+        imageFrames: {}, // Per-template frame storage
         ...getDefaultTrifoldContent(),
     });
     const [isLoading, setIsLoading] = useState(false);
@@ -234,7 +238,6 @@ const TrifoldObituaryPage = () => {
     }>({});
     const [activeField, setActiveField] = useState<string | null>(null);
     const [activeTool, setActiveTool] = useState<string>('');
-    const [imageFrame, setImageFrame] = useState<ImageFrameType>('rectangle');
     // Initialize fieldOrder with default value immediately to avoid timing issues
     const [fieldOrder, setFieldOrder] = useState<FieldOrder>(() => {
         const template = selectedTemplate || DEFAULT_TEMPLATE;
@@ -313,18 +316,23 @@ const TrifoldObituaryPage = () => {
         }
     }, [trifoldData, customTemplateData, formatting, fieldOrder, recordHistory]);
 
+    // Memoize stringified state to avoid object reference changes triggering effects
+    const currentStateSnapshot = useMemo(() => 
+        JSON.stringify({ trifoldData, customTemplateData, formatting }),
+        [trifoldData, customTemplateData, formatting]
+    );
+
     // Mark unsaved when data changes after initial load
     useEffect(() => {
-        const current = JSON.stringify({ trifoldData, customTemplateData, formatting });
         if (savedSnapshotRef.current === null) {
             // First render — capture initial state as baseline
-            savedSnapshotRef.current = current;
+            savedSnapshotRef.current = currentStateSnapshot;
             return;
         }
-        if (current !== savedSnapshotRef.current) {
+        if (currentStateSnapshot !== savedSnapshotRef.current) {
             setHasUnsavedFieldOrder(true);
         }
-    }, [trifoldData, customTemplateData, formatting]);
+    }, [currentStateSnapshot]);
 
     // Keyboard shortcuts (Ctrl+Z, Ctrl+S, etc.)
     const { isMac } = useTrifoldKeyboardShortcuts({
@@ -355,6 +363,23 @@ const TrifoldObituaryPage = () => {
     const previewTemplate = useMemo<string>(() => {
         return selectedTemplate || trifoldData.template || DEFAULT_TEMPLATE;
     }, [selectedTemplate, trifoldData.template]);
+
+    // Compute the current frame for the active template
+    // Default to 'square' if no saved frame exists for this template
+    const imageFrame: ImageFrameType = useMemo(() => {
+        return trifoldData.imageFrames?.[previewTemplate] || 'square';
+    }, [previewTemplate, trifoldData.imageFrames]);
+    
+    // Update frame for current template
+    const setImageFrame = useCallback((frame: ImageFrameType) => {
+        setTrifoldData(prev => ({
+            ...prev,
+            imageFrames: {
+                ...prev.imageFrames,
+                [previewTemplate]: frame,
+            },
+        }));
+    }, [previewTemplate]);
 
     // Sync customTemplateData to cache whenever it changes to preserve user edits across template switches
     useEffect(() => {
@@ -922,11 +947,8 @@ const TrifoldObituaryPage = () => {
                     }
                 }
 
-                // Load imageFrame if it exists
-                if (loadedData.imageFrame) {
-
-                    setImageFrame(loadedData.imageFrame);
-                }
+                // Load imageFrames (per-template) from loaded data - automatically included when loadedData is set
+                // If no imageFrames saved, loadedData will have empty object which is fine
                 // Load backgroundColor if it exists
                 if (loadedData.backgroundColor) {
 
@@ -1985,6 +2007,8 @@ const TrifoldObituaryPage = () => {
                                             content={previewContent}
                                             showPage={previewView}
                                             backgroundColor={trifoldData.backgroundColor || undefined}
+                                            imageFrame={imageFrame}
+                                            formatting={formatting}
                                         />
                                     ) : (
                                         // Use TrifoldTemplateRenderer for predefined templates

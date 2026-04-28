@@ -63,6 +63,15 @@ const ImageCard: React.FC<ImageCardProps> = ({ item, onClick, onDelete, selectio
   const hasValidUrl = item?.downloadUrl && typeof item.downloadUrl === "string" && item.downloadUrl.trim() !== "";
   const shouldRenderImage = hasValidUrl && !imageError && isInView;
 
+  const imgRef = useRef<HTMLImageElement>(null);
+
+  // Handle case where image is already loaded from cache or SSR before hydration
+  useEffect(() => {
+    if (imgRef.current && imgRef.current.complete) {
+      setImageLoaded(true);
+    }
+  }, [item?.downloadUrl, isInView]);
+
   return (
     <div
       ref={cardRef}
@@ -101,6 +110,7 @@ const ImageCard: React.FC<ImageCardProps> = ({ item, onClick, onDelete, selectio
 
         {shouldRenderImage && (
           <img
+            ref={imgRef}
             src={item.downloadUrl}
             alt={item.title || "Image"}
             className={`w-full h-full object-cover transition-opacity duration-500 ${imageLoaded ? "opacity-100" : "opacity-0"}`}

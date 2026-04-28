@@ -696,7 +696,7 @@ const HeroSectionModern: React.FC<HeroSectionProps> = ({ data, useModernDesign =
 
 
         {/* Hero Content Container with safe area for navigation */}
-        <div className="absolute inset-0 flex items-center justify-center z-10 pt-[120px] md:pt-[140px]">
+        <div className="absolute inset-0 flex items-center justify-center z-10 pt-[100px] md:pt-[120px] lg:pt-[140px]">
           <div
             className={`w-full max-w-[625px] px-[20px] md:px-[30px] font-custom-sans text-center text-white ${useModernDesign && textVisible ? "animate-slide-up" : ""
               }`}

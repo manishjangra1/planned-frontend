@@ -732,11 +732,19 @@ class AppService {
 
   async getContentDataBySlug(slug: string) {
     try {
+      console.log(`[AppService] Fetching content for slug: ${slug}`);
       const response = await instance.get(
         `${ApiConfig.publishContent}/public/${slug}`
       );
+      console.log(`[AppService] Content fetched successfully for slug: ${slug}`);
       return response;
     } catch (error: any) {
+      // Suppress 404 errors for optional content pages (footer, etc.) - they'll use fallback data
+      if (error.response?.status === 404) {
+        console.log(`[AppService] Content not found for slug '${slug}' (404) - using fallback data`);
+      } else {
+        console.warn(`[AppService] Error fetching content for slug '${slug}':`, error.message);
+      }
       return error.response;
     }
   }

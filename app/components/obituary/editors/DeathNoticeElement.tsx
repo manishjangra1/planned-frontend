@@ -9,6 +9,8 @@ interface DeathNoticeElementProps {
   isSelected: boolean;
   onSelect: (id: string) => void;
   onChange: (element: ElementType) => void;
+  onDragMove?: (e: any) => void;
+  onDragEnd?: (e: any) => void;
 }
 
 export const DeathNoticeElement: React.FC<DeathNoticeElementProps> = ({
@@ -16,6 +18,8 @@ export const DeathNoticeElement: React.FC<DeathNoticeElementProps> = ({
   isSelected,
   onSelect,
   onChange,
+  onDragMove,
+  onDragEnd,
 }) => {
   const shapeRef = useRef<any>(null);
   const trRef = useRef<any>(null);
@@ -43,11 +47,15 @@ export const DeathNoticeElement: React.FC<DeathNoticeElementProps> = ({
   }, [isSelected]);
 
   const handleDragEnd = (e: any) => {
-    onChange({
-      ...element,
-      x: e.target.x(),
-      y: e.target.y(),
-    });
+    if (onDragEnd) {
+      onDragEnd(e);
+    } else {
+      onChange({
+        ...element,
+        x: e.target.x(),
+        y: e.target.y(),
+      });
+    }
   };
 
   const handleTransformEnd = (e: any) => {
@@ -75,10 +83,13 @@ export const DeathNoticeElement: React.FC<DeathNoticeElementProps> = ({
         <Text
           ref={shapeRef}
           {...element}
+          id={element.id}
+          name={element.type}
           width={element.width}
           draggable
           onClick={() => onSelect(element.id)}
           onTap={() => onSelect(element.id)}
+          onDragMove={onDragMove}
           onDragEnd={handleDragEnd}
           onTransformEnd={handleTransformEnd}
           // If align is center, we need to offset by half the width (explicit or calculated)
@@ -110,10 +121,13 @@ export const DeathNoticeElement: React.FC<DeathNoticeElementProps> = ({
         <KonvaImage
           ref={shapeRef}
           {...element}
+          id={element.id}
+          name={element.type}
           image={image || undefined}
           draggable
           onClick={() => onSelect(element.id)}
           onTap={() => onSelect(element.id)}
+          onDragMove={onDragMove}
           onDragEnd={handleDragEnd}
           onTransformEnd={handleTransformEnd}
           offsetX={element.width ? element.width / 2 : 0}

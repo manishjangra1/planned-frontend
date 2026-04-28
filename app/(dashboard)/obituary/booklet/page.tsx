@@ -28,6 +28,7 @@ const GraphicsLibrary = dynamic(() => import('@/app/components/obituary/template
 import OrderOfServiceEditor from '@/app/components/obituary/templates/booklet/OrderOfServiceEditor';
 import { migrateBookletData, isOldFormat, isTemplateFormat } from '@/app/utils/bookletMigration';
 import { urlService } from '@/app/utils/urlService';
+import SimpleImageSelector from '@/app/components/obituary/SimpleImageSelector';
 
 // Dynamically import BookletView to avoid SSR issues
 const BookletView = dynamic(() => import('@/app/components/obituary/BookletView'), {
@@ -52,7 +53,7 @@ const BookletObituaryPage = () => {
   const { obituaryId, editingUserId } = mutation;
 
   const [showPreview, setShowPreview] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [selectedElementId, setSelectedElementId] = useState<string | null>(null);
   const [currentPageIndex, setCurrentPageIndex] = useState(0);
@@ -64,6 +65,7 @@ const BookletObituaryPage = () => {
   const [currentTemplateId, setCurrentTemplateId] = useState<string | null>(null); // Track applied template
   const [saveStatus, setSaveStatus] = useState<'saved' | 'saving' | 'unsaved'>('saved');
   const [lastSavedTime, setLastSavedTime] = useState<Date | null>(null);
+  const [showImageSelector, setShowImageSelector] = useState(false);
   const savedSnapshotRef = useRef<string | null>(null);
 
   // Tips bridge ref (to trigger tip events from outside the provider)
@@ -76,7 +78,21 @@ const BookletObituaryPage = () => {
       {
         id: 'page-cover',
         type: 'cover',
-        elements: [],
+        elements: [
+          {
+            id: 'cover-image-placeholder',
+            type: 'image',
+            content: '',
+            position: { x: 197, y: 200 }, // Scaled/centered on A4
+            size: { width: 400, height: 400 },
+            pageIndex: 0,
+            zIndex: 1,
+            style: {
+              border: 'none',
+            },
+            frameShape: 'none',
+          }
+        ],
         backgroundColor: '#FFFFFF',
       },
       // First content page
@@ -542,6 +558,27 @@ const BookletObituaryPage = () => {
     toast.success('Graphic added');
   };
 
+  // Handle image selection for currently selected image element
+  const handleImageSelect = (url: string) => {
+    if (!selectedElementId) return;
+
+    const updatedPages = bookletData.pages.map((page, idx) => {
+      if (idx === currentPageIndex) {
+        return {
+          ...page,
+          elements: page.elements.map(el =>
+            el.id === selectedElementId ? { ...el, content: url } : el
+          ),
+        };
+      }
+      return page;
+    });
+
+    setBookletData({ ...bookletData, pages: updatedPages });
+    setShowImageSelector(false);
+    toast.success('Image updated');
+  };
+
   // Handle page size change with content scaling
   const handlePageSizeChange = (size: 'A4' | 'A5') => {
     if (size === bookletData.pageSize) return;
@@ -680,10 +717,23 @@ const BookletObituaryPage = () => {
                 onSelectElement={setSelectedElementId}
                 currentPageIndex={currentPageIndex}
                 onPageChange={setCurrentPageIndex}
+                onOpenImageSelector={(id) => {
+                  setSelectedElementId(id);
+                  setShowImageSelector(true);
+                }}
               />
             )}
           </div>
         </div>
+
+        {/* Image Selector Overlay */}
+        {showImageSelector && (
+          <SimpleImageSelector
+            open={showImageSelector}
+            onImageSelect={handleImageSelect}
+            onClose={() => setShowImageSelector(false)}
+          />
+        )}
 
         {/* Graphics Library Modal Removed */}
 

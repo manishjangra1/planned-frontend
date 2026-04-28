@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import {
   Plus, Minus, Trash2, Clock, Calendar, User, Users,
   ChevronDown, ChevronUp, GripVertical, Type, Palette,
-  AlignLeft, AlignCenter, AlignRight
+  AlignLeft, AlignCenter, AlignRight, Image as ImageIcon
 } from 'lucide-react';
 import type {
   OrderOfServiceData,
@@ -17,6 +17,7 @@ import type {
 } from './EditableBookletTemplate';
 import EditableBookletTemplate from './EditableBookletTemplate';
 import { PAGE_SIZES } from './EditableBookletTemplate';
+import SimpleImageSelector from '@/app/components/obituary/SimpleImageSelector';
 
 const OS_FONT_OPTIONS: { label: string; value: string }[] = [
   { label: 'Playfair Display', value: 'var(--font-playfair-display), Georgia, serif' },
@@ -63,6 +64,7 @@ const defaultOrderOfServiceData: OrderOfServiceData = {
   visitation: '',
   events: [],
   pallbearers: [],
+  image: '',
 };
 
 const OrderOfServiceEditor: React.FC<OrderOfServiceEditorProps> = ({
@@ -73,7 +75,8 @@ const OrderOfServiceEditor: React.FC<OrderOfServiceEditorProps> = ({
   selectedElementId,
   onSelectElement,
 }) => {
-  const [expandedSection, setExpandedSection] = useState<string | null>('details');
+  const [expandedSection, setExpandedSection] = useState<string | null>('image');
+  const [showImageSelector, setShowImageSelector] = useState(false);
   const osData = page.orderOfServiceData || defaultOrderOfServiceData;
   const pageSize = PAGE_SIZES[data.pageSize || 'A4'];
 
@@ -577,12 +580,28 @@ const OrderOfServiceEditor: React.FC<OrderOfServiceEditorProps> = ({
           onSelectElement={onSelectElement}
           currentPageIndex={currentPageIndex}
           onPageChange={() => { }} // Switched by parent
+          onOpenImageSelector={() => setShowImageSelector(true)}
         >
           <div className="pointer-events-none h-full w-full">
-            <OrderOfServicePageContent osData={osData} pageWidth={pageSize.pixelWidth} />
+            <OrderOfServicePageContent 
+              osData={osData} 
+              pageWidth={pageSize.pixelWidth} 
+              onPlaceholderClick={() => setShowImageSelector(true)}
+            />
           </div>
         </EditableBookletTemplate>
       </div>
+
+      {showImageSelector && (
+        <SimpleImageSelector
+          open={showImageSelector}
+          onImageSelect={(url) => {
+            updateOSData({ image: url });
+            setShowImageSelector(false);
+          }}
+          onClose={() => setShowImageSelector(false)}
+        />
+      )}
     </div>
   );
 };
@@ -591,7 +610,8 @@ export const OrderOfServicePageContent: React.FC<{
   osData: OrderOfServiceData;
   pageWidth: number;
   scale?: number;
-}> = ({ osData, pageWidth, scale = 1 }) => {
+  onPlaceholderClick?: () => void;
+}> = ({ osData, pageWidth, scale = 1, onPlaceholderClick }) => {
   const isCompact = pageWidth < 600;
   const ts = osData.textStyle;
 
@@ -685,6 +705,7 @@ export const OrderOfServicePageContent: React.FC<{
           </p>
         )}
       </div>
+
 
       {/* Decorative divider */}
       <div className="flex items-center gap-2 mb-5">

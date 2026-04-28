@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { Trash2, Copy, MoveVertical, Image as ImageIcon, Type, Lock, Unlock, AlignHorizontalDistributeCenter, AlignVerticalDistributeCenter, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Trash2, Copy, MoveVertical, Image as ImageIcon, Type, Lock, Unlock, AlignHorizontalDistributeCenter, AlignVerticalDistributeCenter, ChevronLeft, ChevronRight, Plus } from 'lucide-react';
 import QRCode from '@/app/components/shared/LazyQRCode';
 import { toast } from 'sonner';
 import { getFrameStyles as getSharedFrameStyles } from '@/app/utils/frameStyles';
@@ -98,6 +98,7 @@ export interface OrderOfServiceData {
   pallbearers: OrderOfServicePallbearer[];
   textStyle?: OrderOfServiceTextStyle;
   detailsAlignment?: 'left' | 'center' | 'right';
+  image?: string;
 }
 
 export interface BookletPage {
@@ -129,6 +130,7 @@ interface EditableBookletTemplateProps {
   currentPageIndex: number;
   onPageChange: (index: number) => void;
   zoom?: number;
+  onOpenImageSelector?: (elementId: string) => void;
   children?: React.ReactNode;
 }
 
@@ -140,6 +142,7 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
   currentPageIndex,
   onPageChange,
   zoom = 1,
+  onOpenImageSelector,
   children,
 }) => {
   const [isDragging, setIsDragging] = useState(false);
@@ -154,6 +157,8 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
   const [dragInitialMouse, setDragInitialMouse] = useState({ x: 0, y: 0 });
   const [showGrid, setShowGrid] = useState(false);
   const [guides, setGuides] = useState<{ x: number | null; y: number | null }>({ x: null, y: null });
+  const [localDragPosition, setLocalDragPosition] = useState<{ x: number; y: number } | null>(null);
+  const [localResizeSize, setLocalResizeSize] = useState<{ width: number; height: number; x: number; y: number } | null>(null);
 
   const currentPage = data.pages?.[currentPageIndex] || data.pages?.[0];
   const pageSize = PAGE_SIZES[data.pageSize || 'A4'];
@@ -241,18 +246,34 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
       let guideX: number | null = null;
       let guideY: number | null = null;
 
-      // Smart snapping to canvas center
+      // Smart snapping to canvas center and quarters
       const centerX = pageSize.pixelWidth / 2;
       const centerY = pageSize.pixelHeight / 2;
+      const quarterX1 = pageSize.pixelWidth / 4;
+      const quarterX2 = (pageSize.pixelWidth / 4) * 3;
+      const quarterY1 = pageSize.pixelHeight / 4;
+      const quarterY2 = (pageSize.pixelHeight / 4) * 3;
 
       if (Math.abs((newX + elementWidth / 2) - centerX) < SNAP_THRESHOLD) {
         newX = centerX - elementWidth / 2;
         guideX = centerX;
+      } else if (Math.abs((newX + elementWidth / 2) - quarterX1) < SNAP_THRESHOLD) {
+        newX = quarterX1 - elementWidth / 2;
+        guideX = quarterX1;
+      } else if (Math.abs((newX + elementWidth / 2) - quarterX2) < SNAP_THRESHOLD) {
+        newX = quarterX2 - elementWidth / 2;
+        guideX = quarterX2;
       }
 
       if (Math.abs((newY + elementHeight / 2) - centerY) < SNAP_THRESHOLD) {
         newY = centerY - elementHeight / 2;
         guideY = centerY;
+      } else if (Math.abs((newY + elementHeight / 2) - quarterY1) < SNAP_THRESHOLD) {
+        newY = quarterY1 - elementHeight / 2;
+        guideY = quarterY1;
+      } else if (Math.abs((newY + elementHeight / 2) - quarterY2) < SNAP_THRESHOLD) {
+        newY = quarterY2 - elementHeight / 2;
+        guideY = quarterY2;
       }
 
       // Check alignment with other elements
@@ -286,10 +307,7 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
       }
 
       setGuides({ x: guideX, y: guideY });
-
-      updateElement(selectedElement.id, {
-        position: { x: newX, y: newY },
-      });
+      setLocalDragPosition({ x: newX, y: newY });
     } else if (isResizing && resizeHandle) {
       handleResize(e);
     }
@@ -301,13 +319,28 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
 
   // Handle mouse up
   const handleMouseUp = useCallback(() => {
+    if (isDragging && selectedElement && localDragPosition) {
+      updateElement(selectedElement.id, {
+        position: localDragPosition,
+      });
+    }
+
+    if (isResizing && selectedElement && localResizeSize) {
+      updateElement(selectedElement.id, {
+        position: { x: localResizeSize.x, y: localResizeSize.y },
+        size: { width: localResizeSize.width, height: localResizeSize.height },
+      });
+    }
+
     setIsDragging(false);
     setIsResizing(false);
     setDragHasMoved(false);
     setResizeHandle(null);
     setGuides({ x: null, y: null });
+    setLocalDragPosition(null);
+    setLocalResizeSize(null);
     document.body.style.cursor = '';
-  }, []);
+  }, [isDragging, isResizing, selectedElement, localDragPosition, localResizeSize]);
 
   // Add mouse event listeners
   useEffect(() => {
@@ -419,9 +452,11 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
       newHeight = pageSize.pixelHeight - newY;
     }
 
-    updateElement(selectedElement.id, {
-      position: { x: newX, y: newY },
-      size: { width: newWidth, height: newHeight },
+    setLocalResizeSize({
+      width: newWidth,
+      height: newHeight,
+      x: newX,
+      y: newY
     });
   };
 
@@ -514,12 +549,20 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
     const isSelected = element.id === selectedElementId;
     const isHovered = element.id === hoveredElementId;
 
+    const isDraggingThis = isDragging && element.id === selectedElementId && localDragPosition;
+    const isResizingThis = isResizing && element.id === selectedElementId && localResizeSize;
+
+    const posX = isDraggingThis ? localDragPosition!.x : (isResizingThis ? localResizeSize!.x : element.position.x);
+    const posY = isDraggingThis ? localDragPosition!.y : (isResizingThis ? localResizeSize!.y : element.position.y);
+    const width = isResizingThis ? localResizeSize!.width : element.size.width;
+    const height = isResizingThis ? localResizeSize!.height : element.size.height;
+
     const elementStyle: React.CSSProperties = {
       position: 'absolute',
-      left: `${element.position.x}px`,
-      top: `${element.position.y}px`,
-      width: `${element.size.width}px`,
-      height: `${element.size.height}px`,
+      left: `${posX}px`,
+      top: `${posY}px`,
+      width: `${width}px`,
+      height: `${height}px`,
       zIndex: element.zIndex,
       cursor: element.locked ? 'not-allowed' : (isDragging ? 'grabbing' : 'move'),
       transition: isDragging || isResizing ? 'none' : 'box-shadow 0.2s ease, transform 0.1s ease',
@@ -614,22 +657,38 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
               overflow: 'hidden',
               ...getFrameStyles(element.frameShape),
             }}
+            onDoubleClick={(e) => {
+              if (element.type === 'image') {
+                e.stopPropagation();
+                onOpenImageSelector?.(element.id);
+              }
+            }}
           >
-            <img
-              src={element.content || 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="400" height="300"%3E%3Crect width="400" height="300" fill="%23f3f4f6"/%3E%3Ctext x="50%25" y="50%25" dominant-baseline="middle" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" fill="%239ca3af"%3ENo Image%3C/text%3E%3C/svg%3E'}
-              alt="Element"
-              style={{
-                width: '100%',
-                height: '100%',
-                objectFit: element.type === 'graphic' ? 'contain' : 'cover', // Contain for graphics to preserve transparency
-                pointerEvents: 'none',
-                userSelect: 'none',
-              }}
-              onError={(e) => {
-                (e.target as HTMLImageElement).src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="400" height="300"%3E%3Crect width="400" height="300" fill="%23f3f4f6"/%3E%3Ctext x="50%25" y="50%25" dominant-baseline="middle" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" fill="%239ca3af"%3ENo Image%3C/text%3E%3C/svg%3E';
-              }}
-              draggable={false}
-            />
+            {element.type === 'image' && (!element.content || element.content === '/img/placeholder.png') ? (
+              <div 
+                className="w-full h-full bg-green-50 border-2 border-dashed border-green-200 flex flex-col items-center justify-center gap-2 group-hover:bg-green-100 transition-colors"
+                title="Click to upload image"
+              >
+                <Plus className="w-8 h-8 text-green-500" />
+                <span className="text-[10px] font-bold text-green-600 uppercase tracking-tight"> DOUBLE CLICK TO Add Photo</span>
+              </div>
+            ) : (
+              <img
+                src={element.content || 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="400" height="300"%3E%3Crect width="400" height="300" fill="%23f3f4f6"/%3E%3Ctext x="50%25" y="50%25" dominant-baseline="middle" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" fill="%239ca3af"%3ENo Image%3C/text%3E%3C/svg%3E'}
+                alt="Element"
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  objectFit: element.type === 'graphic' ? 'contain' : 'cover', // Contain for graphics to preserve transparency
+                  pointerEvents: 'none',
+                  userSelect: 'none',
+                }}
+                onError={(e) => {
+                  (e.target as HTMLImageElement).src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="400" height="300"%3E%3Crect width="400" height="300" fill="%23f3f4f6"/%3E%3Ctext x="50%25" y="50%25" dominant-baseline="middle" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" fill="%239ca3af"%3ENo Image%3C/text%3E%3C/svg%3E';
+                }}
+                draggable={false}
+              />
+            )}
           </div>
         ) : element.type === 'qrcode' ? (
           <div className="flex flex-col items-center justify-center w-full h-full bg-white p-1 overflow-hidden">
@@ -854,27 +913,27 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
         {/* Alignment Guides */}
         {guides.x !== null && (
           <div
-            className="absolute bg-blue-500 z-50 pointer-events-none"
+            className="absolute z-50 pointer-events-none"
             style={{
               left: `${guides.x * zoom}px`,
               top: 0,
               bottom: 0,
               width: '1px',
-              borderLeft: '1px dashed #3b82f6',
-              opacity: 0.7,
+              borderLeft: '1.5px dotted #3b82f6',
+              filter: 'drop-shadow(0 0 1px rgba(59, 130, 246, 0.5))',
             }}
           />
         )}
         {guides.y !== null && (
           <div
-            className="absolute bg-blue-500 z-50 pointer-events-none"
+            className="absolute z-50 pointer-events-none"
             style={{
               top: `${guides.y * zoom}px`,
               left: 0,
               right: 0,
               height: '1px',
-              borderTop: '1px dashed #3b82f6',
-              opacity: 0.7,
+              borderTop: '1.5px dotted #3b82f6',
+              filter: 'drop-shadow(0 0 1px rgba(59, 130, 246, 0.5))',
             }}
           />
         )}

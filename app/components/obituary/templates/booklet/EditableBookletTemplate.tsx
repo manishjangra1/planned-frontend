@@ -98,6 +98,7 @@ export interface OrderOfServiceData {
   pallbearers: OrderOfServicePallbearer[];
   textStyle?: OrderOfServiceTextStyle;
   detailsAlignment?: 'left' | 'center' | 'right';
+  eventsAlignment?: 'left' | 'center' | 'right';
   image?: string;
 }
 
@@ -944,7 +945,9 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
             .sort((a, b) => a.zIndex - b.zIndex)
             .map(element => renderElement(element))}
         </div>
-        <BrandingWatermark className="absolute bottom-6 right-6 z-[100]" />
+        {currentPage?.type === 'back' && (
+          <BrandingWatermark className="absolute bottom-6 right-6 z-[100]" />
+        )}
       </div>
     </div>
   );

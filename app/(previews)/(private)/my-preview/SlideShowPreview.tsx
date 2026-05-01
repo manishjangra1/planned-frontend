@@ -191,7 +191,7 @@ const SlideShowPreview: React.FC<SimpleSlideshowProps> = ({
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const videoRefs = useRef<Map<number, HTMLVideoElement>>(new Map());
   const isFirstSlide = currentSlide === 0;
-  const isLastSlide = currentSlide === slidesWithText?.length - 1;
+  const isLastSlide = currentSlide === slidesWithText?.length;
 
   const togglePlayPause = () => {
     setIsPlaying((prev) => !prev);
@@ -451,7 +451,9 @@ const SlideShowPreview: React.FC<SimpleSlideshowProps> = ({
         </div>
       </div>
 
-      <BrandingWatermark className="absolute bottom-6 right-6 z-[100]" showMusicBlurb={true} />
+      {currentSlide >= slidesWithText.length && (
+        <BrandingWatermark className="absolute bottom-6 right-6 z-[100]" showMusicBlurb={true} />
+      )}
     </div>
   );
 };

@@ -152,6 +152,7 @@ const FeatureManagementPage = () => {
       states['qr_code'] = pkg.features.qrCode === true;
       states['memorial_page'] = pkg.features.memorialPageYears > 0;
       states['timeline'] = pkg.features.timeline === true;
+      states['death_notice'] = pkg.features.deathNotice === true;
 
       // Additional features that might be enabled by default
       states['gallery'] = true; // Media gallery is available to all
@@ -238,6 +239,7 @@ const FeatureManagementPage = () => {
         qrCode: featureStates['qr_code'] || false,
         memorialPageYears: featureStates['memorial_page'] ? 2 : 0, // 5 years if enabled
         timeline: featureStates['timeline'] || false,
+        deathNotice: featureStates['death_notice'] || false,
       };
 
       // Update package with new features

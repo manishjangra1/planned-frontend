@@ -197,7 +197,7 @@ const BookletView: React.FC<BookletProps> = ({ bookletData, obituaryId, publicSl
                     <div className={`text-gray-500 ${pageSize === 'A5' ? 'text-[7px] sm:text-[9px]' : 'text-[10px]'}`}>© 2025 MLMS Services</div>
                     <div className={`font-medium text-gray-600 ${pageSize === 'A5' ? 'text-[8px] sm:text-[9px]' : 'text-xs'}`}>Page {pageNum} of {totalPages}</div>
                 </div>
-                <BrandingWatermark className="absolute bottom-6 right-6 z-[50]" />
+                {pageNum === totalPages && <BrandingWatermark className="absolute bottom-6 right-6 z-[50]" />}
             </div>
         );
     };
@@ -615,7 +615,7 @@ const BookletView: React.FC<BookletProps> = ({ bookletData, obituaryId, publicSl
                             </div>
 
                             {/* Branding Watermark for PDF */}
-                            <BrandingWatermark className="absolute bottom-6 right-6 z-[100]" />
+                            {i === filteredTemplatePages.length - 1 && <BrandingWatermark className="absolute bottom-6 right-6 z-[100]" />}
                         </div>
                     );
 
@@ -1061,7 +1061,7 @@ const BookletView: React.FC<BookletProps> = ({ bookletData, obituaryId, publicSl
                                 );
                             })}
                     </div>
-                    <BrandingWatermark className="absolute bottom-6 right-6 z-[100]" />
+                    {pageIndex === filteredTemplatePages.length - 1 && <BrandingWatermark className="absolute bottom-6 right-6 z-[100]" />}
                 </div>
             );
         });

@@ -22,7 +22,7 @@ const PlatformBranding: React.FC<PlatformBrandingProps> = ({
     large: { width: 180, height: 90 }
   };
 
-  const disclaimerText = `All clients are encouraged to focus on themselves and provide positive information about their own lives and life journeys. Any unfavorable information shared was done so solely by the client and My Life, My Story Obituary Services LLC. won't and can't be held responsible for anything shared or spoken by the client in any of the written, spoken, or videoed materials. My Life, My Story Obituary services do not own the rights to any music or image utilized in any of the created materials.`;
+  const disclaimerText = `We do not own the rights to the music used in the video display. All rights belong to the creating artist.`;
 
   if (variant === 'overlay') {
     // Overlay variant for photos/videos

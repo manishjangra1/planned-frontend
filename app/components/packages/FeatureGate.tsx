@@ -9,7 +9,7 @@ import { toast } from 'sonner';
 
 interface FeatureGateProps {
   feature: 'voiceRecording' | 'videoRecording' | 'trifoldObituary' | 'bookletObituary' |
-  'photoSlideshow' | 'qrCode' | 'memorialPage' | 'download' | 'edit';
+  'photoSlideshow' | 'qrCode' | 'memorialPage' | 'download' | 'edit' | 'deathNotice';
   children: React.ReactNode;
   showUpgradePrompt?: boolean;
   fallback?: React.ReactNode;
@@ -87,6 +87,9 @@ export default function FeatureGate({
           case 'edit':
             access = sub.canEdit;
             break;
+          case 'deathNotice':
+            access = (sub.subscription.package.features as any).deathNotice;
+            break;
         }
       }
 
@@ -113,7 +116,8 @@ export default function FeatureGate({
       qrCode: 'QR Code Generation',
       memorialPage: 'Memorial Page',
       download: 'Downloads',
-      edit: 'Editing'
+      edit: 'Editing',
+      deathNotice: 'Death Notice'
     };
 
     const requiredPackages = {
@@ -125,7 +129,8 @@ export default function FeatureGate({
       qrCode: 'Packages with QR Code enabled',
       memorialPage: 'Packages with Memorial Page enabled',
       download: 'Active subscription with downloads remaining',
-      edit: 'Active subscription within edit period'
+      edit: 'Active subscription within edit period',
+      deathNotice: 'Packages with Death Notice enabled'
     };
 
     return {

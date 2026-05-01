@@ -660,7 +660,7 @@ const HeroSectionModern: React.FC<HeroSectionProps> = ({ data, useModernDesign =
         }
       `}</style>
 
-      <div className="relative w-full md:h-screen h-screen overflow-hidden mx-auto bg-gray-900">
+      <div className="relative w-full min-h-screen flex flex-col mx-auto bg-gray-900 overflow-hidden md:overflow-visible">
         {/* Add padding div to push content below nav */}
         <div className="absolute top-0 left-0 right-0 h-[100px] md:h-[120px] z-20 pointer-events-none" />
 
@@ -674,16 +674,16 @@ const HeroSectionModern: React.FC<HeroSectionProps> = ({ data, useModernDesign =
 
         <video
           ref={videoRef}
-          key={videoSrc} // important: forces reload when src changes
+          key={videoSrc}
           src={videoSrc}
-          autoPlay // ✅ REQUIRED for production autoplay
-          muted // ✅ required by browser policy
+          autoPlay
+          muted
           loop
           playsInline
-          preload="auto" // better than metadata for hero videos
+          preload="auto"
           onError={handleVideoError}
           onLoadedData={() => setVideoReady(true)}
-          className={`w-full h-full object-cover transition-opacity duration-500 ease-out ${videoReady ? "opacity-100" : "opacity-0"
+          className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-500 ease-out ${videoReady ? "opacity-100" : "opacity-0"
             }`}
         />
 
@@ -696,7 +696,7 @@ const HeroSectionModern: React.FC<HeroSectionProps> = ({ data, useModernDesign =
 
 
         {/* Hero Content Container with safe area for navigation */}
-        <div className="absolute inset-0 flex items-center justify-center z-10 pt-[100px] md:pt-[120px] lg:pt-[140px]">
+        <div className="relative flex-1 flex items-center justify-center z-10 pt-[60px] md:pt-[80px] lg:pt-[100px] pb-12">
           <div
             className={`w-full max-w-[625px] px-[20px] md:px-[30px] font-custom-sans text-center text-white ${useModernDesign && textVisible ? "animate-slide-up" : ""
               }`}
@@ -750,7 +750,7 @@ const HeroSectionModern: React.FC<HeroSectionProps> = ({ data, useModernDesign =
             </h4>
 
             <h1
-              className={`font-[700] font-custom-playfair text-[40px] md:text-[87px] md:leading-[89px] md:mb-10 mb-6 ${useModernDesign
+              className={`font-[700] font-custom-playfair text-[32px] md:text-[min(8vw,87px)] lg:text-[min(6vw,87px)] leading-tight md:leading-[1.1] md:mb-6 mb-4 ${useModernDesign
                   ? "text-gradient-animate animate-slide-up relative"
                   : ""
                 }`}
@@ -776,7 +776,7 @@ const HeroSectionModern: React.FC<HeroSectionProps> = ({ data, useModernDesign =
             </h1>
 
             <p
-              className={`font-semibold md:text-[20px] text-[18px] mb-8 leading-relaxed ${useModernDesign
+              className={`font-semibold md:text-[18px] text-[16px] mb-6 leading-relaxed ${useModernDesign
                   ? "text-white animate-slide-up text-subtitle max-w-[600px] mx-auto"
                   : ""
                 }`}
@@ -812,7 +812,7 @@ const HeroSectionModern: React.FC<HeroSectionProps> = ({ data, useModernDesign =
             {/* Additional CTA elements */}
             {useModernDesign && (
               <div
-                className="mt-8 flex items-center justify-center gap-6 md:gap-8 animate-slide-up flex-wrap"
+                className="mt-6 flex items-center justify-center gap-4 md:gap-6 animate-slide-up flex-wrap"
                 style={{ animationDelay: "1s", animationFillMode: "both" }}
               >
                 <div className="flex items-center gap-2 text-white text-sm font-medium bg-black/20 backdrop-blur-sm px-3 py-1 rounded-full">
@@ -863,12 +863,12 @@ const HeroSectionModern: React.FC<HeroSectionProps> = ({ data, useModernDesign =
 
         {/* Premium scroll indicator */}
         {useModernDesign && (
-          <div className="absolute bottom-10 left-1/2 -translate-x-1/2 z-10 scroll-indicator">
+          <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 scroll-indicator hidden sm:block">
             <div className="relative">
-              <div className="w-6 h-10 border-2 border-[#4A90E2]/50 rounded-full flex justify-center backdrop-blur-sm bg-white/5">
-                <div className="w-1 h-3 bg-gradient-to-b from-[#4A90E2] to-[#7B68EE] rounded-full mt-2 animate-pulse" />
+              <div className="w-5 h-8 border-2 border-[#4A90E2]/50 rounded-full flex justify-center backdrop-blur-sm bg-white/5">
+                <div className="w-1 h-2 bg-gradient-to-b from-[#4A90E2] to-[#7B68EE] rounded-full mt-1 animate-pulse" />
               </div>
-              <div className="absolute -bottom-6 left-1/2 -translate-x-1/2 text-[#B8C4DB] text-xs uppercase tracking-wider">
+              <div className="absolute -bottom-5 left-1/2 -translate-x-1/2 text-[#B8C4DB] text-[10px] uppercase tracking-wider">
                 Scroll
               </div>
             </div>

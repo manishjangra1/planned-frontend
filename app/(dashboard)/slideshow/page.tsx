@@ -61,6 +61,7 @@ import {
   mapMediaWithText,
   getCroppedImageStyles,
 } from '@/app/utils/slideshow.utils';
+import { BrandingWatermark } from '@/app/components/shared/Watermark';
 import { getAccessibleImageUrl } from '@/app/utils/imageUtils';
 
 // Dynamic imports with loading fallbacks (#16)
@@ -1647,6 +1648,9 @@ const SlideshowPage: React.FC = () => {
                     onUpdateElements={handleUpdateElements}
                     isFullscreen={isFullscreen}
                   />
+                  {currentSlide === currentSlides.length - 1 && (
+                    <BrandingWatermark className="absolute bottom-6 right-6 z-[100]" showMusicBlurb={true} />
+                  )}
 
                 </div>
 

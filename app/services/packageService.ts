@@ -12,6 +12,7 @@ export interface PackageFeatures {
   memorialPageYears: number;
   downloadLimit: number;
   gracePeriodDays: number;
+  deathNotice: boolean;
 }
 
 export interface PackageRestrictions {

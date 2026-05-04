@@ -285,13 +285,23 @@ const PreviewSlideshowModal: React.FC<PreviewSlideshowModalProps> = ({
     }, [currentSlides, slideshowData.slideShowMetaData, (slideshowData as any).slideshowMetaData])
 
     // Add slides without hardcoded animations - use API transition
-    const enhancedSlides = useMemo(() => slidesWithText.map((slide) => {
+    const enhancedSlides = useMemo(() => {
         const metaData = slideshowData.slideShowMetaData || (slideshowData as any).slideshowMetaData;
-        return {
+        const baseSlides = slidesWithText.map((slide) => ({
             ...slide,
             animation: metaData?.transition || 'fade',
-        }
-    }), [slidesWithText, slideshowData.slideShowMetaData, (slideshowData as any).slideshowMetaData])
+        }));
+        
+        // Add Disclaimer slide
+        return [
+            ...baseSlides,
+            { 
+                _id: 'disclaimer_slide', 
+                fileType: 'disclaimer', 
+                animation: metaData?.transition || 'fade' 
+            } as any
+        ];
+    }, [slidesWithText, slideshowData.slideShowMetaData, (slideshowData as any).slideshowMetaData])
 
     const isFirstSlide = currentSlide === 0
     const isLastSlide = currentSlide === enhancedSlides.length - 1
@@ -451,6 +461,13 @@ const PreviewSlideshowModal: React.FC<PreviewSlideshowModalProps> = ({
                 {slide.fileType === "audio" && (
                     <div className="w-full h-full flex items-center justify-center">
                         <AudioPlayer item={slide} onEdit={() => { }} onDelete={() => { }} isPlaying={isPlaying} onEnded={nextSlide} />
+                    </div>
+                )}
+                {slide.fileType === "disclaimer" && (
+                    <div className="w-full h-full bg-white flex items-center justify-center">
+                         <div className="w-full h-full overflow-hidden">
+                            <PlatformBranding variant="page" showDisclaimer={true} />
+                        </div>
                     </div>
                 )}
                 {slide.fileType === "image" && !slide.templateId && (
@@ -644,7 +661,9 @@ const PreviewSlideshowModal: React.FC<PreviewSlideshowModalProps> = ({
                         </div>
                     </div>
                 </motion.div>
-                <BrandingWatermark className="absolute bottom-6 right-6 z-[600]" showMusicBlurb={true} />
+                {currentSlide >= slidesWithText.length && (
+                    <BrandingWatermark className="absolute bottom-6 right-6 z-[600]" showMusicBlurb={true} />
+                )}
             </div>
         </div>
     )

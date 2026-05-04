@@ -11,7 +11,7 @@ interface WatermarkProps {
   children?: React.ReactNode;
 }
 
-export default function Watermark({ 
+export default function Watermark({
   packageName = 'Basic',
   showOnPrint = true,
   position = 'bottom-right',
@@ -41,10 +41,10 @@ export default function Watermark({
   );
 }
 
-export function ContentDisclaimer({ 
+export function ContentDisclaimer({
   type = 'default',
   className = ''
-}: { 
+}: {
   type?: 'default' | 'slideshow' | 'memorial' | 'obituary';
   className?: string;
 }) {
@@ -63,11 +63,11 @@ export function ContentDisclaimer({
   );
 }
 
-export function PDFWatermark({ 
+export function PDFWatermark({
   packageName = 'Basic',
   pageNumber,
   totalPages
-}: { 
+}: {
   packageName?: string;
   pageNumber?: number;
   totalPages?: number;
@@ -89,10 +89,10 @@ export function PDFWatermark({
   );
 }
 
-export function VideoWatermark({ 
+export function VideoWatermark({
   packageName = 'Basic',
   duration
-}: { 
+}: {
   packageName?: string;
   duration?: string;
 }) {
@@ -104,9 +104,9 @@ export function VideoWatermark({
   );
 }
 
-export function QRCodeWatermark({ 
+export function QRCodeWatermark({
   url
-}: { 
+}: {
   url: string;
 }) {
   return (
@@ -117,24 +117,24 @@ export function QRCodeWatermark({
   );
 }
 
-export function BrandingWatermark({ 
-  className = '', 
+export function BrandingWatermark({
+  className = '',
   showMusicBlurb = false,
   style = {}
-}: { 
+}: {
   className?: string;
   showMusicBlurb?: boolean;
   style?: React.CSSProperties;
 }) {
   return (
-    <div 
+    <div
       className={`pointer-events-none select-none z-[9999] ${className}`}
       style={style}
     >
       <div className="flex flex-col items-end gap-1.5">
         {/* <div className="flex items-center gap-2.5 bg-white/80 backdrop-blur-md px-3 py-2 rounded-xl shadow-lg border border-white/50"> */}
-          <img src="/favicon.ico" alt="Logo" className="w-8 h-8 object-contain" aria-hidden="true" />
-          {/* <div className="flex flex-col items-start leading-none">
+        <img src="/img/logo1.png" alt="Logo" className="w-10 h-10 object-contain" aria-hidden="true" />
+        {/* <div className="flex flex-col items-start leading-none">
             <span className="text-[10px] font-black tracking-[0.2em] text-[#425586] uppercase whitespace-nowrap">My Life My Story</span>
             <span className="text-[8px] font-medium text-[#425586] opacity-60 uppercase mt-0.5">Legacy Preserved</span>
           </div> */}

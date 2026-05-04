@@ -151,14 +151,16 @@ export const legacyCreatorItems: SidebarItem[] = [
         url: "/obituary/video",
         requiredFeature: "video_obituary",
       },
-      {
-        id: "death-notice",
-        label: "Death Notice",
-        icon: Map,
-        url: "/obituary/death-notice",
-      },
     ],
+    
   },
+    {
+    id: "death-notice",
+    label: "Death Notice",
+    icon: Map,
+    url: "/obituary/death-notice",
+    requiredFeature: "death_notice",
+      },
   {
     id: "financial-advisors",
     label: "Financial Advisors",

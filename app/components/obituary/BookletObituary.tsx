@@ -360,7 +360,7 @@ const BookletObituary: React.FC<BookletProps> = ({ data, loading, isPublic = fal
                     <div className={`${pageSize === 'A5' ? 'text-[7px] sm:text-[9px]' : 'text-[8px] sm:text-[10px]'} text-gray-500`}>© 2025 MLMS Services</div>
                     <div className={`${pageSize === 'A5' ? 'text-[9px] sm:text-[10px]' : 'text-[10px] sm:text-xs'} font-medium text-gray-600`}>Page {pageNum} of {totalPages}</div>
                 </div>
-                <BrandingWatermark className="absolute bottom-6 right-6 z-[50]" />
+                {pageNum === totalPages && <BrandingWatermark className="absolute bottom-6 right-6 z-[50]" />}
             </div>
         );
     };
@@ -555,9 +555,10 @@ const BookletObituary: React.FC<BookletProps> = ({ data, loading, isPublic = fal
             ? (typeof window !== 'undefined' ? (window.innerWidth - 32) / actualPageSize.pixelWidth : 0.4)
             : (viewMode === 'spread' ? 0.5 : 0.7);
 
-        data.content.pages
-            .filter((p: any) => p.includeInExport !== false || (p.type !== 'content' && p.type !== 'order_of_service'))
-            .forEach((page: any, pageIdx: number) => {
+        const filteredPages = data.content.pages
+            .filter((p: any) => p.includeInExport !== false || (p.type !== 'content' && p.type !== 'order_of_service'));
+            
+        filteredPages.forEach((page: any, pageIdx: number) => {
                 allPages.push(
                     <div
                         key={`template-page-${pageIdx}`}
@@ -699,7 +700,7 @@ const BookletObituary: React.FC<BookletProps> = ({ data, loading, isPublic = fal
                                 {pageIdx + 1}
                             </div>
                         )}
-                        <BrandingWatermark className="absolute bottom-6 right-6 z-[100]" />
+                        {pageIdx === filteredPages.length - 1 && <BrandingWatermark className="absolute bottom-6 right-6 z-[100]" />}
                     </div>
                 );
             });

@@ -17,7 +17,9 @@ const featureMapping: FeatureMapping = {
   'video_obituary': 'videoRecording',
   'photo_slideshow': 'photoSlideshow',
   'qr_code': 'qrCode',
-  'memorial_page': 'memorialPageYears'
+  'memorial_page': 'memorialPageYears',
+  'death_notice': 'deathNotice',
+  'timeline': 'timeline'
 };
 
 // Cache keyed by userId to prevent cross-contamination between different users' data

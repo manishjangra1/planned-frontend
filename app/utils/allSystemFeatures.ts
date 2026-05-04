@@ -35,6 +35,12 @@ export const ALL_SYSTEM_FEATURES: SystemFeature[] = [
     description: 'Create video memorial tributes',
     category: 'obituary',
   },
+  {
+    id: 'death_notice',
+    name: 'Death Notice',
+    description: 'Create and publish professional death notices',
+    category: 'obituary',
+  },
   
   // Media Features
   {

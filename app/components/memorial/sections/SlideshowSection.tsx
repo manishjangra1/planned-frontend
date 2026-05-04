@@ -10,6 +10,7 @@ import { getAccessibleImageUrl } from '@/app/utils/imageUtils'
 import type { SlideshowMediaItem as MediaItem } from '@/app/types/slideshow.types'
 import SlideCanvas from '@/app/components/slideshow/canvas/SlideCanvas'
 import { BrandingWatermark } from '@/app/components/shared/Watermark'
+import PlatformBranding from '@/app/components/common/PlatformBranding'
 
 interface SlideshowSectionProps {
   slideshowData: MemorialSlideshowData | null;
@@ -174,7 +175,13 @@ const SlideshowSection = ({ slideshowData }: SlideshowSectionProps) => {
   const slidesWithText = useMemo(() => {
     if (!slideshowData) return [];
     const metaData = slideshowData.slideShowMetaData || (slideshowData as any).slideshowMetaData;
-    return mapMediaWithText(slideshowData.mediaIds || [], metaData as any);
+    const baseSlides = mapMediaWithText(slideshowData.mediaIds || [], metaData as any);
+    
+    // Add Disclaimer slide
+    return [
+      ...baseSlides,
+      { _id: 'disclaimer_slide', fileType: 'disclaimer' } as any
+    ];
   }, [slideshowData]);
 
   const backgroundMusic = slideshowData?.slideShowMetaData?.backgroundMusic || (slideshowData as any)?.slideshowMetaData?.backgroundMusic || [];
@@ -323,6 +330,12 @@ const SlideshowSection = ({ slideshowData }: SlideshowSectionProps) => {
               );
             case "audio":
               return <div className="text-white text-center">Audio Slide: {slide.title}</div>;
+            case "disclaimer":
+              return (
+                <div className="w-full h-full bg-white flex items-center justify-center overflow-hidden">
+                  <PlatformBranding variant="page" showDisclaimer={true} />
+                </div>
+              );
             default:
               return null;
           }
@@ -541,7 +554,9 @@ const SlideshowSection = ({ slideshowData }: SlideshowSectionProps) => {
         />
       </div>
 
-      <BrandingWatermark className="absolute bottom-6 right-6 z-[100]" showMusicBlurb={true} />
+      {currentSlide >= slidesWithText.length - 1 && (
+        <BrandingWatermark className="absolute bottom-6 right-6 z-[100]" showMusicBlurb={true} />
+      )}
     </div>
   );
 };

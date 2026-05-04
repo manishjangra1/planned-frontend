@@ -17,6 +17,7 @@ import appServiceInstance from '@/app/services/AppServices';
 import { toast } from 'sonner';
 import { useObituaryMutation } from '@/app/hooks/obituary/useObituaryMutation';
 import { Loader2 } from 'lucide-react';
+import { BrandingWatermark } from '../../shared/Watermark';
 
 export const DeathNoticeBuilder: React.FC = () => {
   const [elements, setElements] = useState<DeathNoticeElement[]>([]);
@@ -292,6 +293,8 @@ export const DeathNoticeBuilder: React.FC = () => {
               onElementChange={(updated) => handleUpdateElement(updated.id, updated)}
               scale={scale}
             />
+
+            <BrandingWatermark className="absolute bottom-6 right-6 z-[100]" />
 
             {!isStarted && (
               <div className="absolute inset-0 bg-white/60 backdrop-blur-[2px] flex items-center justify-center z-20">

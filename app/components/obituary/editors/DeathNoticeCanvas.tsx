@@ -33,7 +33,7 @@ export const DeathNoticeCanvas = React.forwardRef<any, DeathNoticeCanvasProps>((
 
   useEffect(() => {
     const img = new window.Image();
-    img.src = '/favicon.ico';
+    img.src = '/img/logo1.png';
     img.onload = () => setLogoImg(img);
   }, []);
 

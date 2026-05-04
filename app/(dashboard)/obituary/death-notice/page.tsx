@@ -1,4 +1,5 @@
 import { DeathNoticeBuilder } from '@/app/components/obituary/editors/DeathNoticeBuilder';
+import FeatureGate from '@/app/components/packages/FeatureGate';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
@@ -9,7 +10,9 @@ export const metadata: Metadata = {
 export default function DeathNoticePage() {
   return (
     <div className="h-screen w-full flex flex-col overflow-hidden">
+      <FeatureGate feature="deathNotice">
         <DeathNoticeBuilder />
+      </FeatureGate>
     </div>
   );
 }

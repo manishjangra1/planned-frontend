@@ -239,6 +239,33 @@ const OrderOfServiceEditor: React.FC<OrderOfServiceEditorProps> = ({
             </button>
             {expandedSection === 'events' && (
               <div className="p-4">
+                <div className="mb-4">
+                  <label className="block text-xs font-medium text-gray-600 mb-1.5">Section Alignment</label>
+                  <div className="flex bg-gray-100 p-1 rounded-lg w-fit">
+                    <button
+                      onClick={() => updateOSData({ eventsAlignment: 'left' })}
+                      className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition ${(!osData.eventsAlignment || osData.eventsAlignment === 'left') ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
+                    >
+                      <AlignLeft className="w-3.5 h-3.5" />
+                      Left
+                    </button>
+                    <button
+                      onClick={() => updateOSData({ eventsAlignment: 'center' })}
+                      className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition ${osData.eventsAlignment === 'center' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
+                    >
+                      <AlignCenter className="w-3.5 h-3.5" />
+                      Center
+                    </button>
+                    <button
+                      onClick={() => updateOSData({ eventsAlignment: 'right' })}
+                      className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition ${osData.eventsAlignment === 'right' ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
+                    >
+                      <AlignRight className="w-3.5 h-3.5" />
+                      Right
+                    </button>
+                  </div>
+                </div>
+
                 {osData.events.length === 0 && (
                   <p className="text-sm text-gray-400 text-center py-3 italic">
                     No events added yet
@@ -720,15 +747,30 @@ export const OrderOfServicePageContent: React.FC<{
       {osData.events.length > 0 && (
         <div className="mb-6">
           <h3
-            className="mb-3 flex items-center gap-2"
+            className={`mb-3 flex items-center gap-2 ${osData.eventsAlignment === 'center' ? 'justify-center' : osData.eventsAlignment === 'right' ? 'justify-end' : 'justify-start'}`}
             style={{
               fontSize: `${(headingFontSize ? headingFontSize * 0.6 : (isCompact ? 15 : 18)) * scale}px`,
               fontFamily: headingFontFamily,
               color: headingColor || '#374151',
             }}
           >
-            <span className="w-8 h-px bg-gray-300" />
-            Program
+            {osData.eventsAlignment === 'right' ? (
+              <>
+                Program
+                <span className="w-8 h-px bg-gray-300" />
+              </>
+            ) : osData.eventsAlignment === 'center' ? (
+              <>
+                <span className="w-8 h-px bg-gray-300" />
+                Program
+                <span className="w-8 h-px bg-gray-300" />
+              </>
+            ) : (
+              <>
+                <span className="w-8 h-px bg-gray-300" />
+                Program
+              </>
+            )}
           </h3>
           <div className="space-y-1">
             {osData.events.map((event, idx) => (
@@ -737,8 +779,11 @@ export const OrderOfServicePageContent: React.FC<{
                 className="flex items-start gap-3 py-2 px-3 rounded-md hover:bg-gray-50/50 transition group"
               >
 
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-baseline justify-between gap-2">
+                <div 
+                  className="flex-1 min-w-0"
+                  style={{ textAlign: osData.eventsAlignment || 'left' }}
+                >
+                  <div className={`flex items-baseline gap-2 ${osData.eventsAlignment === 'center' ? 'justify-center' : osData.eventsAlignment === 'right' ? 'justify-end' : 'justify-between'}`}>
                     <p
                       className="font-medium truncate"
                       style={{

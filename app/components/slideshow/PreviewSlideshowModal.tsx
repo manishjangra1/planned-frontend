@@ -11,6 +11,7 @@ import { getFrameStyles, getFrameSizePercent, mapMediaWithText, getTransitionVar
 import { getAccessibleImageUrl } from '@/app/utils/imageUtils';
 import SlideCanvas from "./canvas/SlideCanvas"
 import { BrandingWatermark } from "../shared/Watermark"
+import PlatformBranding from '@/app/components/common/PlatformBranding'
 
 interface PreviewSlideshowModalProps {
     isOpen: boolean

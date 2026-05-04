@@ -4,7 +4,7 @@ interface MediaItem {
   _id: string;
   downloadUrl: string;
   title: string;
-  fileType: 'image' | 'audio' | 'video' | 'text';
+  fileType: 'image' | 'audio' | 'video' | 'text' | 'disclaimer';
   fileSize?: number;
   fileName?: string;
 }

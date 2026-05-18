@@ -308,16 +308,14 @@ export default function VideoObituary({ data, loading, userPlan, isPublic = fals
   useEffect(() => {
     const vid = segmentVideoRef.current;
     if (!vid || !activeSegment || activeSegment.type !== 'video') {
-      seekingRef.current = false;
       return;
     }
-    if (seekingRef.current || Math.abs(vid.currentTime - currentLocalTime) > 0.3) {
+    // Only programmatically seek the video when the user is actively scrubbing
+    if (seekingRef.current) {
       vid.currentTime = currentLocalTime;
-      if (seekingRef.current) {
-        const onSeeked = () => { seekingRef.current = false; };
-        vid.addEventListener('seeked', onSeeked, { once: true });
-        setTimeout(() => { seekingRef.current = false; }, 500);
-      }
+      const onSeeked = () => { seekingRef.current = false; };
+      vid.addEventListener('seeked', onSeeked, { once: true });
+      setTimeout(() => { seekingRef.current = false; }, 500);
     }
     if (playVideoSound) vid.volume = videoVol;
     const shouldPlay = isPlayingSegments && !isPausedSegments;

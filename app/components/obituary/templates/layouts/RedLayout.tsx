@@ -10,6 +10,7 @@ import Image from 'next/image';
 import QRCode from '@/app/components/shared/LazyQRCode';
 import { TrifoldLayoutProps } from './types';
 import { createThemedColors } from './utils';
+import { BrandingWatermark } from '../../../shared/Watermark';
 
 const RedLayout: React.FC<TrifoldLayoutProps> = ({ content, config, memorialUrl, showPage = 'both' }) => {
   const showOutside = showPage === 'both' || showPage === 'outside';
@@ -117,6 +118,7 @@ const RedLayout: React.FC<TrifoldLayoutProps> = ({ content, config, memorialUrl,
                 <QRCode value={memorialUrl} size={75} style={{ height: "auto", maxWidth: "100%", width: "100%" }} viewBox={`0 0 256 256`} fgColor={colors.brownDark} bgColor="#FFFFFF" />
                 <p style={{ fontSize: '6pt', color: colors.textMedium, marginTop: '0.05in', fontFamily: bodyFont }}>Scan to view</p>
               </div>
+              <BrandingWatermark className="absolute bottom-6 right-6 z-[100]" />
             </div>
 
             {/* Panel 2 - Center: Right-aligned with bold styling */}

@@ -722,7 +722,8 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
               alignItems: 'center',
               textAlign: 'center',
               height: '100%',
-              overflow: 'hidden'
+              overflow: 'hidden',
+              position: 'relative'
             }}
           >
             <div style={{ width: '100%', maxWidth: '90%' }}>
@@ -898,6 +899,7 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
               </div>
               <p style={{ fontSize: '7pt', color: elegantColors.textMedium, marginTop: '0.05in', fontFamily: bodyFont }}>Scan to view online</p>
             </div>
+            <BrandingWatermark className="absolute bottom-4 right-6 z-[100]" />
           </div>
 
             {/* Panel 2 - Center (Order of Service) */}
@@ -1701,7 +1703,6 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
 
               return renderDraggableSection('page1', 'section3', section3Fields);
             })()}
-            <BrandingWatermark className="absolute bottom-6 right-6 z-[100]" />
           </div>
           {graphics?.filter(g => g.page === 'page1').map(g => (
             <FreeDragGraphic
@@ -2242,7 +2243,6 @@ const EditableClassicLayout: React.FC<EditableClassicLayoutProps> = ({
               </div>
             )}
           </div>
-          <BrandingWatermark className="absolute bottom-6 right-6 z-[100]" />
         </div>
         {graphics?.filter(g => g.page === 'page2').map(g => (
           <FreeDragGraphic

@@ -57,6 +57,7 @@ const TraditionalLayout: React.FC<TrifoldLayoutProps> = ({ content, config, memo
                 <QRCode value={memorialUrl} size={75} style={{ height: "auto", maxWidth: "100%", width: "100%" }} viewBox={`0 0 256 256`} fgColor={colors.brownDark} bgColor="#FFFFFF" />
                 <p style={{ fontSize: '6pt', color: colors.textMedium, marginTop: '0.05in', fontFamily: bodyFont }}>Scan to view</p>
               </div>
+              <BrandingWatermark className="absolute bottom-6 right-6 z-[100]" />
             </div>
 
             <div className="trifold-panel" style={{ padding: '0.5in', backgroundColor: colors.creamOffWhite, border: ornateBorder, borderRight: 'none', textAlign: 'center' }}>
@@ -106,7 +107,6 @@ const TraditionalLayout: React.FC<TrifoldLayoutProps> = ({ content, config, memo
                   </div>
                 )}
               </div>
-              <BrandingWatermark className="absolute bottom-6 right-6 z-[100]" />
             </div>
           </div>
         </div>
@@ -195,7 +195,6 @@ const TraditionalLayout: React.FC<TrifoldLayoutProps> = ({ content, config, memo
                 </div>
               )}
             </div>
-            <BrandingWatermark className="absolute bottom-6 right-6 z-[100]" />
         </div>
         </div>
       )}

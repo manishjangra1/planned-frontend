@@ -111,7 +111,7 @@ const ForgotPasswordPage = () => {
                                     <Image
                                         alt="Logo"
                                         className="logo mb-3"
-                                        src="/img/logo.png"
+                                        src="/img/logo1.png"
                                         width={150}
                                         height={80}
                                     />

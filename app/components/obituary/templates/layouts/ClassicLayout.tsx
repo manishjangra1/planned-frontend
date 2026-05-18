@@ -41,7 +41,8 @@ const ClassicLayout: React.FC<TrifoldLayoutProps> = ({ content, config, memorial
                 flexDirection: 'column',
                 justifyContent: 'center',
                 alignItems: 'center',
-                textAlign: 'center'
+                textAlign: 'center',
+                position: 'relative'
               }}
             >
               <div style={{ width: '100%', maxWidth: '90%' }}>
@@ -134,6 +135,7 @@ const ClassicLayout: React.FC<TrifoldLayoutProps> = ({ content, config, memorial
                 </div>
                 <p style={{ fontSize: '7pt', color: elegantColors.textMedium, marginTop: '0.05in', fontFamily: bodyFont }}>Scan to view online</p>
               </div>
+              <BrandingWatermark className="absolute bottom-6 right-6 z-[100]" />
             </div>
 
             {/* Panel 2 - Center (Order of Service) - Centered layout */}
@@ -289,7 +291,6 @@ const ClassicLayout: React.FC<TrifoldLayoutProps> = ({ content, config, memorial
                   </div>
                 )}
               </div>
-              <BrandingWatermark className="absolute bottom-6 right-6 z-[100]" />
             </div>
           </div>
         </div>
@@ -474,7 +475,6 @@ const ClassicLayout: React.FC<TrifoldLayoutProps> = ({ content, config, memorial
               </div>
             </div>
           </div>
-          <BrandingWatermark className="absolute bottom-6 right-6 z-[100]" />
         </div>
       )}
 

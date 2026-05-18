@@ -547,7 +547,6 @@ const TrifoldTemplateRenderer: React.FC<TrifoldTemplateRendererProps> = ({
       <TrifoldGlobalStyles />
       <div style={containerStyle} className="relative">
         {templateComponent}
-        <BrandingWatermark className="absolute bottom-6 right-6 z-[100]" />
       </div>
     </>
   );

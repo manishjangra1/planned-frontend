@@ -109,7 +109,7 @@ const Footer = () => {
           <div className="mb-4 md:mb-0">
             <div className="rounded-full overflow-hidden">
               <Image
-                src="/img/logo.png"
+                src="/img/logo1.png"
                 width={80}
                 height={100}
                 alt="My Life My Story Logo"

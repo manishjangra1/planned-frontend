@@ -48,7 +48,7 @@ const Page = () => {
         <div className="max-w-xl w-full bg-white rounded-lg shadow-lg p-8 text-center flex flex-col gap-4">
           <div className="mb-2 flex justify-center">
             <Image
-              src="/img/logo.png"
+              src="/img/logo1.png"
               alt="My Life My Story Logo"
               width={300}
               height={50}

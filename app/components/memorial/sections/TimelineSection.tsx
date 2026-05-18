@@ -152,9 +152,26 @@ function EventCard({
   onPopupOpen: (state: Partial<PopupState>) => void;
 }) {
   const [descriptionExpanded, setDescriptionExpanded] = React.useState(false)
+  const [isTruncated, setIsTruncated] = React.useState(false)
+  const textRef = React.useRef<HTMLParagraphElement>(null)
   const description = item.description ?? ''
-  // Show "Read more" when description likely exceeds two lines (~120 chars ≈ 2 lines at typical width)
-  const needsReadMore = description.length > 120
+
+  React.useEffect(() => {
+    if (descriptionExpanded) return
+    const checkTruncation = () => {
+      if (textRef.current) {
+        setIsTruncated(textRef.current.scrollHeight > textRef.current.clientHeight)
+      }
+    }
+    const handle = requestAnimationFrame(checkTruncation)
+    window.addEventListener('resize', checkTruncation)
+    return () => {
+      cancelAnimationFrame(handle)
+      window.removeEventListener('resize', checkTruncation)
+    }
+  }, [description, descriptionExpanded])
+
+  const showReadMore = isTruncated || descriptionExpanded
 
   return (
     <div
@@ -189,16 +206,17 @@ function EventCard({
         {description && (
           <div className="mb-2">
             <p
+              ref={textRef}
               className={`text-[13px] sm:text-sm leading-relaxed ${!descriptionExpanded ? 'line-clamp-2' : ''}`}
               style={{ color: 'var(--color-text-secondary)' }}
             >
               {description}
             </p>
-            {needsReadMore && (
+            {showReadMore && (
               <button
                 type="button"
                 onClick={() => setDescriptionExpanded((e) => !e)}
-                className="text-[13px] sm:text-sm font-medium mt-0.5 focus:outline-none focus:ring-2 focus:ring-offset-1 rounded"
+                className="text-[13px] sm:text-sm font-medium mt-0.5 focus:outline-none focus:ring-2 focus:ring-offset-1 rounded hover:underline"
                 style={{ color: '#425586' }}
               >
                 {descriptionExpanded ? 'Read less' : 'Read more'}

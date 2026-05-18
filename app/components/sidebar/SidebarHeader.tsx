@@ -30,11 +30,11 @@ const SidebarHeader: React.FC<SidebarHeaderProps> = ({
       <Link href="/dashboard" className={getHeaderContainerClasses(isCollapsed)}>
         <div className={getLogoContainerClasses(isCollapsed)}>
           <Image
-            src="/img/logo.png"
-            width={80}
-            height={80}
+            src="/img/logo1.png"
+            fill
             alt="My Life My Story Logo"
             priority
+            className="object-cover w-full h-full"
           />
         </div>
 

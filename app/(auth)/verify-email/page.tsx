@@ -59,7 +59,7 @@ const VerifyEmailPage = () => {
 
         <div className="mb-6 flex justify-center">
           <Image
-            src="/img/logo.png"
+            src="/img/logo1.png"
             alt="My Life My Story Logo"
             width={350}
             height={50}

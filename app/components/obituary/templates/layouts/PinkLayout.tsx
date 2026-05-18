@@ -10,6 +10,7 @@ import Image from 'next/image';
 import QRCode from '@/app/components/shared/LazyQRCode';
 import { TrifoldLayoutProps } from './types';
 import { createThemedColors } from './utils';
+import { BrandingWatermark } from '../../../shared/Watermark';
 
 const PinkLayout: React.FC<TrifoldLayoutProps> = ({ content, config, memorialUrl, showPage = 'both' }) => {
   const showOutside = showPage === 'both' || showPage === 'outside';
@@ -50,7 +51,8 @@ const PinkLayout: React.FC<TrifoldLayoutProps> = ({ content, config, memorialUrl
                 backgroundColor: improvedColors.background,
                 borderRadius: '16px',
                 border: `1px solid ${improvedColors.cardBorder}`,
-                margin: '0.25rem'
+                margin: '0.25rem',
+                position: 'relative'
               }}
             >
               {content.page1.section1.intermentTitle && (
@@ -141,6 +143,7 @@ const PinkLayout: React.FC<TrifoldLayoutProps> = ({ content, config, memorialUrl
                 <QRCode value={memorialUrl} size={75} style={{ height: "auto", maxWidth: "100%", width: "100%" }} viewBox={`0 0 256 256`} fgColor={improvedColors.primaryText} bgColor="#FFFFFF" />
                 <p style={{ fontSize: '6pt', color: improvedColors.secondaryText, marginTop: '0.05in', fontFamily: bodyFont }}>Scan to view</p>
               </div>
+              <BrandingWatermark className="absolute bottom-6 right-6 z-[100]" />
             </div>
 
             {/* Panel 2 - Center: Timeline-style Order of Service (WIDER COLUMN) */}

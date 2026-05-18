@@ -10,6 +10,7 @@ import Image from 'next/image';
 import QRCode from '@/app/components/shared/LazyQRCode';
 import { TrifoldLayoutProps } from './types';
 import { createThemedColors, getPhotoSizes, getPhotoBorderStyle } from './utils';
+import { BrandingWatermark } from '../../../shared/Watermark';
 
 const ReligiousLayout: React.FC<TrifoldLayoutProps> = ({ content, config, memorialUrl, showPage = 'both' }) => {
   const showOutside = showPage === 'both' || showPage === 'outside';
@@ -154,6 +155,7 @@ const ReligiousLayout: React.FC<TrifoldLayoutProps> = ({ content, config, memori
                   Scan to view
                 </p>
               </div>
+              <BrandingWatermark className="absolute bottom-6 right-6 z-[100]" />
             </div>
 
             {/* Order of Service - Scripture-focused */}

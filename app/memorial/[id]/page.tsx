@@ -101,7 +101,7 @@ const MemorialVideoPlayer = ({ videoObituary, showLogo }: { videoObituary: Video
                 {showLogo && (
                     <div className="absolute top-4 right-4 z-10 opacity-80">
                         <img
-                            src="/img/logo.png"
+                            src="/img/logo1.png"
                             alt="My Life My Story"
                             className="h-12 w-auto drop-shadow-lg"
                         />
@@ -362,7 +362,7 @@ export default function MemorialPage() {
                 <div className="max-w-7xl mx-auto px-4 py-4">
                     <div className="flex items-center justify-between">
                         <div className="flex items-center gap-3">
-                            <img src="/img/logo.png" alt="My Life My Story" className="h-10" />
+                            <img src="/img/logo1.png" alt="My Life My Story" className="h-10" />
                             <div>
                                 <h1 className="text-lg font-semibold text-gray-800">Memorial Video</h1>
                                 <p className="text-xs text-gray-600">My Life, My Story</p>

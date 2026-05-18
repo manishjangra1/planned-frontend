@@ -56,7 +56,7 @@ export const clientRouteRoles: Record<string, string[]> = {
   "/template-builder": ["admin", "sub_admin", "subadmin"],
   "/template-builder/create": ["admin", "sub_admin", "subadmin"],
   "/template-builder/edit": ["admin", "sub_admin", "subadmin"],
-  "/obituary/death-notice": ["legacy_creator"],
+  "/death-notice": ["legacy_creator"],
 };
 
 // Legacy Creator sidebar items
@@ -158,7 +158,7 @@ export const legacyCreatorItems: SidebarItem[] = [
     id: "death-notice",
     label: "Death Notice",
     icon: Map,
-    url: "/obituary/death-notice",
+    url: "/death-notice",
     requiredFeature: "death_notice",
       },
   {

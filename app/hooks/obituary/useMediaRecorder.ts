@@ -217,6 +217,14 @@ export function useMediaRecorder({
     return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
   }, []);
 
+  const stopPreview = useCallback(() => {
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((track) => track.stop());
+      streamRef.current = null;
+      setStream(null);
+    }
+  }, []);
+
   return {
     isRecording,
     recordedBlob,
@@ -229,6 +237,7 @@ export function useMediaRecorder({
     stopRecording,
     deleteRecording,
     formatTime,
+    stopPreview,
     /** Swap the active MediaRecorder to record from a different stream
      * (e.g. a canvas stream with virtual background).
      * Call this after startRecording, once the composited stream is ready. */

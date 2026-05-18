@@ -225,17 +225,15 @@ const VideoPreview = ({ videoObituary, getThemeColors, getSegmentIcon, isMobile,
     useEffect(() => {
         const vid = segmentVideoRef.current;
         if (!vid || !currentSegment || currentSegment.type !== 'video') {
-            seekingRef.current = false;
             return;
         }
 
-        if (seekingRef.current || Math.abs(vid.currentTime - currentLocalTime) > 0.3) {
+        // Only programmatically seek the video when the user is actively scrubbing
+        if (seekingRef.current) {
             vid.currentTime = currentLocalTime;
-            if (seekingRef.current) {
-                const onSeeked = () => { seekingRef.current = false; };
-                vid.addEventListener('seeked', onSeeked, { once: true });
-                setTimeout(() => { seekingRef.current = false; }, 500);
-            }
+            const onSeeked = () => { seekingRef.current = false; };
+            vid.addEventListener('seeked', onSeeked, { once: true });
+            setTimeout(() => { seekingRef.current = false; }, 500);
         }
 
         if (isPlaying) {
@@ -695,6 +693,7 @@ const VideoObituaryPage = () => {
 
     // ─── Virtual background for recording ─────────────────────────────
     const [selectedRecordingBg, setSelectedRecordingBg] = useState<string>('none');
+    const [isCameraActive, setIsCameraActive] = useState(false);
 
     const {
         isRecording,
@@ -709,6 +708,7 @@ const VideoObituaryPage = () => {
         stopRecording,
         deleteRecording,
         swapRecordStream,
+        stopPreview,
     } = useMediaRecorder({
         constraints: { video: true, audio: true },
         videoBitsPerSecond: 1500000,
@@ -757,7 +757,6 @@ const VideoObituaryPage = () => {
     const [musicDialogOpen, setMusicDialogOpen] = useState(false);
     const [musicViewMode, setMusicViewMode] = useState<'list' | 'cards'>('list');
     const [isRecordingExpanded, setIsRecordingExpanded] = useState(false);
-    const [isPreparingGraphics, setIsPreparingGraphics] = useState(false);
     const musicFileRef = useRef<HTMLInputElement>(null);
 
     const { isMobile, isTablet, isDesktop } = useResponsive();
@@ -906,21 +905,43 @@ const VideoObituaryPage = () => {
         finally { setIsLoading(false); }
     };
 
+    useEffect(() => {
+        if (!recordingStream && !isRecording) {
+            setIsCameraActive(false);
+        }
+    }, [recordingStream, isRecording]);
+
+    const handleEnableCamera = async () => {
+        try {
+            setIsCameraActive(true);
+            await getStreamOnly();
+            toast.success('Camera preview enabled');
+        } catch (err) {
+            setIsCameraActive(false);
+            console.error('Failed to enable camera:', err);
+            toast.error('Failed to enable camera. Please check your browser camera permissions.');
+        }
+    };
+
+    const handleDisableCamera = () => {
+        stopPreview();
+        setIsCameraActive(false);
+        toast.info('Camera preview disabled');
+    };
+
     const startRecording = async () => {
         try {
-            setIsRecordingExpanded(true);
-            const stream = await getStreamOnly();
+            let activeStream = recordingStream;
+            if (!activeStream) {
+                activeStream = await getStreamOnly();
+                setIsCameraActive(true);
+            }
             if (selectedRecordingBg === 'none') {
                 startedWithVBStreamRef.current = false;
-                startRecordingWithStream(stream);
+                startRecordingWithStream(activeStream);
                 toast.success('Recording started');
                 return;
             }
-            setIsPreparingGraphics(true);
-            const loadingToast = toast.loading('Preparing graphics…');
-            await vbWaitUntilReady(15000);
-            toast.dismiss(loadingToast);
-            setIsPreparingGraphics(false);
             const compositeStream = vbOutputStreamRef.current;
             if (compositeStream) {
                 startedWithVBStreamRef.current = true;
@@ -928,12 +949,11 @@ const VideoObituaryPage = () => {
                 toast.success('Recording started');
             } else {
                 startedWithVBStreamRef.current = false;
-                startRecordingWithStream(stream);
-                toast.warning('Graphics not ready in time. Recording with camera only.');
+                startRecordingWithStream(activeStream);
+                toast.warning('Virtual background not fully loaded. Recording with camera only.');
             }
-        } catch {
-            setIsPreparingGraphics(false);
-            /* Error handled by onError callback */
+        } catch (err) {
+            console.error('Recording start failed:', err);
         }
     };
 
@@ -1448,7 +1468,14 @@ const VideoObituaryPage = () => {
 
             {/* Recording — more prominent collapsible */}
             <div className="bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-sm hover:shadow-md transition-shadow">
-                <button onClick={() => setIsRecordingExpanded(prev => !prev)}
+                <button onClick={() => setIsRecordingExpanded(prev => {
+                    const next = !prev;
+                    if (!next && !isRecording) {
+                        stopPreview();
+                        setIsCameraActive(false);
+                    }
+                    return next;
+                })}
                     className="w-full flex items-center justify-between px-6 py-5 cursor-pointer hover:bg-stone-50/50 transition-colors">
                     <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded-full bg-red-50 flex items-center justify-center">
@@ -1501,7 +1528,17 @@ const VideoObituaryPage = () => {
                                 {VIRTUAL_BACKGROUNDS.map((bg) => (
                                     <button
                                         key={bg.path}
-                                        onClick={() => setSelectedRecordingBg(bg.path)}
+                                        onClick={async () => {
+                                            setSelectedRecordingBg(bg.path);
+                                            if (!isCameraActive) {
+                                                setIsCameraActive(true);
+                                                try {
+                                                    await getStreamOnly();
+                                                } catch {
+                                                    setIsCameraActive(false);
+                                                }
+                                            }
+                                        }}
                                         className={`relative rounded-xl overflow-hidden border-2 transition-all duration-200 group ${selectedRecordingBg === bg.path
                                             ? 'border-indigo-500 ring-2 ring-indigo-300 scale-105 shadow-lg'
                                             : 'border-stone-200 hover:border-indigo-300 hover:shadow-md'
@@ -1583,6 +1620,24 @@ const VideoObituaryPage = () => {
                                 >
                                     <source src={recordedVideoUrl} type={recordedVideoBlob?.type || 'video/webm'} />
                                 </video>
+                            ) : !isCameraActive ? (
+                                <div className="absolute inset-0 bg-stone-950 flex flex-col items-center justify-center p-6 text-center space-y-4">
+                                    <div className="w-16 h-16 rounded-full bg-stone-900 border border-stone-800 flex items-center justify-center shadow-inner">
+                                        <CameraOff className="w-8 h-8 text-stone-600 animate-pulse" />
+                                    </div>
+                                    <div className="space-y-1">
+                                        <h4 className="text-white text-base font-bold">Camera is Turned Off</h4>
+                                        <p className="text-stone-500 text-xs max-w-sm">
+                                            Your camera and microphone are inactive. Click below to enable preview before recording.
+                                        </p>
+                                    </div>
+                                    <button
+                                        onClick={handleEnableCamera}
+                                        className="px-5 py-2.5 bg-indigo-600 text-white rounded-xl text-xs font-bold hover:bg-indigo-700 active:scale-95 transition-all shadow-lg hover:shadow-indigo-500/20"
+                                    >
+                                        Enable Camera Preview
+                                    </button>
+                                </div>
                             ) : (
                                 <>
                                     {/* Canvas for virtual background composited preview */}
@@ -1634,7 +1689,7 @@ const VideoObituaryPage = () => {
                                 </div>
                             )}
 
-                            {!recordedVideoUrl && !isRecording && !isVBModelLoading && (
+                            {!recordedVideoUrl && !isRecording && !isVBModelLoading && isCameraActive && (
                                 <div className="absolute inset-0 flex items-center justify-center bg-black/40 backdrop-blur-[2px]">
                                     <p className="text-white text-sm font-medium">
                                         {selectedRecordingBg !== 'none' ? 'Virtual background active — Camera preview' : 'Camera preview active'}
@@ -1659,20 +1714,7 @@ const VideoObituaryPage = () => {
                         )}
 
                         <div className="flex justify-center items-center gap-4">
-                            {!isRecording ? (
-                                <button onClick={startRecording}
-                                    disabled={(isVBModelLoading && selectedRecordingBg !== 'none') || isPreparingGraphics}
-                                    className="px-8 py-3.5 bg-red-600 text-white rounded-2xl font-bold hover:bg-red-700 shadow-lg hover:shadow-red-600/20 transition-all flex items-center gap-2 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed">
-                                    <div className="w-3 h-3 bg-white rounded-full animate-pulse" /> Start Recording
-                                </button>
-                            ) : (
-                                <button onClick={stopRecording}
-                                    className="px-8 py-3.5 bg-stone-800 text-white rounded-2xl font-bold hover:bg-stone-950 shadow-lg transition-all flex items-center gap-2 active:scale-95">
-                                    <Square className="w-4 h-4 fill-current" /> Finish Recording
-                                </button>
-                            )}
-
-                            {recordedVideoUrl && (
+                            {recordedVideoUrl ? (
                                 <div className="flex items-center gap-3">
                                     <button onClick={deleteRecording}
                                         className="px-6 py-3.5 bg-white text-stone-600 border-2 border-stone-200 rounded-2xl font-bold hover:bg-stone-50 transition-all flex items-center gap-2">
@@ -1683,6 +1725,32 @@ const VideoObituaryPage = () => {
                                         <Save className="w-4 h-4" /> Use this recording
                                     </button>
                                 </div>
+                            ) : !isRecording ? (
+                                <div className="flex gap-3">
+                                    {!isCameraActive ? (
+                                        <button onClick={handleEnableCamera}
+                                            className="px-8 py-3.5 bg-indigo-600 text-white rounded-2xl font-bold hover:bg-indigo-700 shadow-lg hover:shadow-indigo-600/20 transition-all flex items-center gap-2 active:scale-95">
+                                            <Camera className="w-4 h-4" /> Enable Camera Preview
+                                        </button>
+                                    ) : (
+                                        <>
+                                            <button onClick={handleDisableCamera}
+                                                className="px-6 py-3.5 bg-white text-stone-600 border-2 border-stone-200 rounded-2xl font-bold hover:bg-stone-50 transition-all flex items-center gap-2 active:scale-95">
+                                                <CameraOff className="w-4 h-4" /> Turn Off Camera
+                                            </button>
+                                            <button onClick={startRecording}
+                                                disabled={isVBModelLoading && selectedRecordingBg !== 'none'}
+                                                className="px-8 py-3.5 bg-red-600 text-white rounded-2xl font-bold hover:bg-red-700 shadow-lg hover:shadow-red-600/20 transition-all flex items-center gap-2 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed">
+                                                <div className="w-3 h-3 bg-white rounded-full animate-pulse" /> Start Recording
+                                            </button>
+                                        </>
+                                    )}
+                                </div>
+                            ) : (
+                                <button onClick={stopRecording}
+                                    className="px-8 py-3.5 bg-stone-800 text-white rounded-2xl font-bold hover:bg-stone-950 shadow-lg transition-all flex items-center gap-2 active:scale-95">
+                                    <Square className="w-4 h-4 fill-current" /> Finish Recording
+                                </button>
                             )}
                         </div>
                     </div>

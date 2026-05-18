@@ -211,25 +211,31 @@ export function useVirtualBackground({
         }
 
         // If background is 'none', just pass through the raw stream
-        if (bgPathRef.current === 'none') {
-            // Simple draw loop without segmentation
+        const startRawDrawLoop = () => {
             const drawLoop = () => {
                 if (!activeRef.current) return;
                 drawRawFrame();
                 animFrameRef.current = requestAnimationFrame(drawLoop);
             };
+            drawLoop();
+            // Capture canvas output as a MediaStream
+            if (canvas) {
+                const audioTracks = stream.getAudioTracks();
+                const canvasStream = canvas.captureStream(30);
+                // Add the audio tracks from the original stream
+                audioTracks.forEach(track => canvasStream.addTrack(track));
+                setOutputStream(canvasStream);
+            }
+        };
 
-            video.onloadeddata = () => {
-                drawLoop();
-                // Capture canvas output as a MediaStream
-                if (canvas) {
-                    const audioTracks = stream.getAudioTracks();
-                    const canvasStream = canvas.captureStream(30);
-                    // Add the audio tracks from the original stream
-                    audioTracks.forEach(track => canvasStream.addTrack(track));
-                    setOutputStream(canvasStream);
-                }
-            };
+        if (bgPathRef.current === 'none') {
+            if (video.readyState >= 2) {
+                startRawDrawLoop();
+            } else {
+                video.onloadeddata = () => {
+                    startRawDrawLoop();
+                };
+            }
 
             return () => {
                 activeRef.current = false;
@@ -271,9 +277,83 @@ export function useVirtualBackground({
             });
         };
 
+        const startSegmentationLoop = async () => {
+            try {
+                // Warm up the model
+                if (video.readyState >= 2 && selfieSegmentation) {
+                    await selfieSegmentation.send({ image: video });
+                }
+                setIsModelLoading(false);
+
+                // Start the processing loop
+                processFrame(0);
+
+                // Capture canvas output as a MediaStream
+                if (canvas) {
+                    const audioTracks = stream.getAudioTracks();
+                    const canvasStream = canvas.captureStream(30);
+                    audioTracks.forEach(track => canvasStream.addTrack(track));
+                    setOutputStream(canvasStream);
+                }
+            } catch (err: any) {
+                console.error('Error initializing segmentation model:', err);
+                setError('Failed to load background model. Recording without virtual background.');
+                setIsModelLoading(false);
+
+                // Fallback to raw frame drawing
+                const fallbackLoop = () => {
+                    if (!activeRef.current) return;
+                    drawRawFrame();
+                    animFrameRef.current = requestAnimationFrame(fallbackLoop);
+                };
+                fallbackLoop();
+
+                if (canvas) {
+                    const audioTracks = stream.getAudioTracks();
+                    const canvasStream = canvas.captureStream(30);
+                    audioTracks.forEach(track => canvasStream.addTrack(track));
+                    setOutputStream(canvasStream);
+                }
+            }
+        };
+
+        let lastFrameTime = 0;
+        const targetFPS = 24; // Process at ~24fps to balance quality and performance
+        const frameInterval = 1000 / targetFPS;
+
+        const processFrame = async (timestamp: number) => {
+            if (!activeRef.current) return;
+
+            if (timestamp - lastFrameTime >= frameInterval) {
+                lastFrameTime = timestamp;
+
+                if (video.readyState >= 2 && segmentationRef.current) {
+                    try {
+                        // If user switched to 'none' mid-loop, just draw raw frame
+                        if (bgPathRef.current === 'none') {
+                            drawRawFrame();
+                        } else {
+                            await segmentationRef.current.send({ image: video });
+                        }
+                    } catch (err) {
+                        // Segmentation may fail intermittently – skip frame
+                        console.warn('Segmentation frame error:', err);
+                    }
+                }
+            }
+
+            animFrameRef.current = requestAnimationFrame(processFrame);
+        };
+
         const initSegmentation = async () => {
             try {
-                await loadScript(`${MP_CDN}/selfie_segmentation.js`, MP_SCRIPT_SRI);
+                // Load script with a 6-second timeout
+                const loadPromise = loadScript(`${MP_CDN}/selfie_segmentation.js`, MP_SCRIPT_SRI);
+                const timeoutPromise = new Promise<never>((_, reject) => 
+                    setTimeout(() => reject(new Error('CDN Script load timeout')), 6000)
+                );
+                
+                await Promise.race([loadPromise, timeoutPromise]);
 
                 // After script loads, SelfieSegmentation is on window
                 const SelfieSegmentation = (window as any).SelfieSegmentation;
@@ -291,73 +371,13 @@ export function useVirtualBackground({
                 selfieSegmentation.onResults(onResults);
                 segmentationRef.current = selfieSegmentation;
 
-                let lastFrameTime = 0;
-                const targetFPS = 24; // Process at ~24fps to balance quality and performance
-                const frameInterval = 1000 / targetFPS;
-
-                const processFrame = async (timestamp: number) => {
-                    if (!activeRef.current) return;
-
-                    if (timestamp - lastFrameTime >= frameInterval) {
-                        lastFrameTime = timestamp;
-
-                        if (video.readyState >= 2 && segmentationRef.current) {
-                            try {
-                                // If user switched to 'none' mid-loop, just draw raw frame
-                                if (bgPathRef.current === 'none') {
-                                    drawRawFrame();
-                                } else {
-                                    await segmentationRef.current.send({ image: video });
-                                }
-                            } catch (err) {
-                                // Segmentation may fail intermittently – skip frame
-                                console.warn('Segmentation frame error:', err);
-                            }
-                        }
-                    }
-
-                    animFrameRef.current = requestAnimationFrame(processFrame);
-                };
-
-                video.onloadeddata = async () => {
-                    try {
-                        // Warm up the model
-                        if (video.readyState >= 2) {
-                            await selfieSegmentation.send({ image: video });
-                        }
-                        setIsModelLoading(false);
-
-                        // Start the processing loop
-                        processFrame(0);
-
-                        // Capture canvas output as a MediaStream
-                        if (canvas) {
-                            const audioTracks = stream.getAudioTracks();
-                            const canvasStream = canvas.captureStream(30);
-                            audioTracks.forEach(track => canvasStream.addTrack(track));
-                            setOutputStream(canvasStream);
-                        }
-                    } catch (err: any) {
-                        console.error('Error initializing segmentation model:', err);
-                        setError('Failed to load background model. Recording without virtual background.');
-                        setIsModelLoading(false);
-
-                        // Fallback to raw frame drawing
-                        const fallbackLoop = () => {
-                            if (!activeRef.current) return;
-                            drawRawFrame();
-                            animFrameRef.current = requestAnimationFrame(fallbackLoop);
-                        };
-                        fallbackLoop();
-
-                        if (canvas) {
-                            const audioTracks = stream.getAudioTracks();
-                            const canvasStream = canvas.captureStream(30);
-                            audioTracks.forEach(track => canvasStream.addTrack(track));
-                            setOutputStream(canvasStream);
-                        }
-                    }
-                };
+                if (video.readyState >= 2) {
+                    await startSegmentationLoop();
+                } else {
+                    video.onloadeddata = async () => {
+                        await startSegmentationLoop();
+                    };
+                }
             } catch (importErr: any) {
                 console.error('Failed to import @mediapipe/selfie_segmentation:', importErr);
                 setError('Failed to load background AI. Recording without virtual background.');
@@ -369,7 +389,8 @@ export function useVirtualBackground({
                     drawRawFrame();
                     animFrameRef.current = requestAnimationFrame(fallbackLoop);
                 };
-                video.onloadeddata = () => {
+                
+                if (video.readyState >= 2) {
                     fallbackLoop();
                     if (canvas) {
                         const audioTracks = stream.getAudioTracks();
@@ -377,7 +398,17 @@ export function useVirtualBackground({
                         audioTracks.forEach(track => canvasStream.addTrack(track));
                         setOutputStream(canvasStream);
                     }
-                };
+                } else {
+                    video.onloadeddata = () => {
+                        fallbackLoop();
+                        if (canvas) {
+                            const audioTracks = stream.getAudioTracks();
+                            const canvasStream = canvas.captureStream(30);
+                            audioTracks.forEach(track => canvasStream.addTrack(track));
+                            setOutputStream(canvasStream);
+                        }
+                    };
+                }
             }
         };
 

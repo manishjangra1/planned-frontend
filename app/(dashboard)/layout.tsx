@@ -20,7 +20,7 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
 
   const title = useMemo(() => {
     const t = (pathname.split('/')[1] || 'Dashboard').replace(/-/g, ' ');
-    return t.charAt(0).toUpperCase() + t.slice(1);
+    return t.split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
   }, [pathname]);
 
   const role = useAppSelector(getRole);
@@ -82,7 +82,7 @@ const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
 
           <div className="flex items-center gap-2.5 shrink-0">
             <div id="topbar-portal-root" className="flex items-center gap-2" />
-            {role === 'legacy_creator' && canUse('memorial_page') && (
+            {role === 'legacy_creator' && (
               <Tooltip title="Preview Profile">
                 <div
                   className="bg-gradient-to-r cursor-pointer from-blue-50 to-indigo-50 hover:from-blue-100 hover:to-indigo-100 px-3 py-1.5 rounded-lg transition duration-200"

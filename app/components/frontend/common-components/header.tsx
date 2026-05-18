@@ -81,7 +81,7 @@ const Nav = ({ className = '', menuColorClass = '' }: NavProps) => {
             <div className="flex items-center rounded-full overflow-hidden">
               <Link href="/">
                 <Image
-                  src="/img/logo.png"
+                  src="/img/logo1.png"
                   width={80}
                   height={100}
                   alt="My Life My Story Logo"

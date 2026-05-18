@@ -1018,7 +1018,7 @@ const renderEditablePanel = (
       }}
     >
       <div className="relative w-full flex-1 min-h-0 overflow-y-auto overflow-x-hidden" style={{ padding: normalizedPanel.styles?.padding || '24px' }}>
-        {sortedElements && sortedElements.length > 0 ? (
+        {sortedElements && sortedElements.length > 0 && (
           <DndContext
             sensors={props.sensors}
             collisionDetection={closestCenter}
@@ -1036,12 +1036,11 @@ const renderEditablePanel = (
               />
             ))}
           </DndContext>
-        ) : (
-          <div className="flex items-center justify-center h-full text-gray-400 text-sm">
-            No elements in this panel
-          </div>
         )}
       </div>
+      {panelKey === 'backCover' && (
+        <BrandingWatermark className="absolute bottom-6 right-6 z-[100]" />
+      )}
     </div>
   );
 };
@@ -1178,7 +1177,6 @@ const EditableCustomTemplate: React.FC<EditableCustomTemplateProps> = ({
                 {renderEditablePanel('orderOfService', template.panels.orderOfService, template, content, sharedProps)}
                 {renderEditablePanel('frontCover', template.panels.frontCover, template, content, sharedProps)}
               </div>
-              <BrandingWatermark className="absolute bottom-6 right-6 z-[100]" />
             </div>
           </div>
         </div>
@@ -1199,7 +1197,6 @@ const EditableCustomTemplate: React.FC<EditableCustomTemplateProps> = ({
                 {renderEditablePanel('familyAcknowledgments', template.panels.familyAcknowledgments, template, content, sharedProps)}
                 {renderEditablePanel('poemScripture', template.panels.poemScripture, template, content, sharedProps)}
               </div>
-              <BrandingWatermark className="absolute bottom-6 right-6 z-[100]" />
             </div>
           </div>
         </div>

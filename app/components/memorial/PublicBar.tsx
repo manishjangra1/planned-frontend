@@ -20,7 +20,7 @@ const PublicBar = () => {
         {/* Left: Logo */}
         <Link href="/" className="flex items-center gap-2">
           <Image
-            src="/img/logo.png"
+            src="/img/logo1.png"
             width={36}
             height={36}
             alt="My Life My Story"

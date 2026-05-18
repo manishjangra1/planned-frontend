@@ -161,6 +161,7 @@ const ElegantLayout: React.FC<TrifoldLayoutProps> = ({ content, config, memorial
                 </div>
                 <p style={{ fontSize: '6pt', color: elegantColors.textMedium, marginTop: '0.05in', fontFamily: bodyFont }}>Scan to view</p>
               </div>
+              <BrandingWatermark className="absolute bottom-6 right-6 z-[100]" />
             </div>
 
             {/* Panel 2 - Center - Asymmetric right-aligned */}

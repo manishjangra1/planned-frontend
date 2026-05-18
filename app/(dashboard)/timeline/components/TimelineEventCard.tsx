@@ -1,5 +1,6 @@
 'use client';
 
+import React, { useState, useRef, useEffect } from 'react';
 import { Edit, Trash, Star, ImagePlus } from 'lucide-react';
 import { motion } from 'framer-motion';
 import {
@@ -26,6 +27,48 @@ interface TimelineEventCardProps {
   onImageClick: (itemId: string, slideIndex: number) => void;
 }
 
+function DescriptionBlock({ text }: { text: string }) {
+  const [expanded, setExpanded] = useState(false);
+  const [isTruncated, setIsTruncated] = useState(false);
+  const textRef = useRef<HTMLParagraphElement>(null);
+
+  useEffect(() => {
+    if (expanded) return;
+    const checkTruncation = () => {
+      if (textRef.current) {
+        setIsTruncated(textRef.current.scrollHeight > textRef.current.clientHeight);
+      }
+    };
+    const handle = requestAnimationFrame(checkTruncation);
+    window.addEventListener('resize', checkTruncation);
+    return () => {
+      cancelAnimationFrame(handle);
+      window.removeEventListener('resize', checkTruncation);
+    };
+  }, [text, expanded]);
+
+  return (
+    <div className="relative mt-1">
+      <p
+        ref={textRef}
+        className={`text-xs leading-relaxed ${!expanded ? 'line-clamp-2' : ''}`}
+        style={{ color: 'var(--color-text-secondary)' }}
+      >
+        {text}
+      </p>
+      {(isTruncated || expanded) && (
+        <button
+          type="button"
+          onClick={() => setExpanded((e) => !e)}
+          className="text-[11px] font-semibold mt-0.5 text-[#425586] hover:underline focus:outline-none"
+        >
+          {expanded ? 'Read less' : 'Read more'}
+        </button>
+      )}
+    </div>
+  );
+}
+
 export default function TimelineEventCard({
   item,
   index,
@@ -46,6 +89,7 @@ export default function TimelineEventCard({
   const mediaItems = getMediaItemsFromTimelineItem(item);
   const isHighlight = item.isHighlight;
   const hasMedia = mediaItems.length > 0;
+  const descriptionText = item.description || item.title || '';
 
   return (
     <motion.div
@@ -99,10 +143,8 @@ export default function TimelineEventCard({
                 <h3 className="text-sm sm:text-[15px] font-semibold leading-snug mt-0.5" style={{ color: 'var(--color-text-primary)' }}>
                   {item.heading || 'Life Event'}
                 </h3>
-                {(item.description || item.title) && (
-                  <p className="text-xs leading-relaxed mt-1 line-clamp-2" style={{ color: 'var(--color-text-secondary)' }}>
-                    {item.description || item.title}
-                  </p>
+                {descriptionText && (
+                  <DescriptionBlock text={descriptionText} />
                 )}
               </div>
               <ActionRow onEdit={onEdit} onDelete={onDelete} />
@@ -116,10 +158,8 @@ export default function TimelineEventCard({
               <h3 className="text-sm sm:text-[15px] font-semibold leading-snug mt-0.5" style={{ color: 'var(--color-text-primary)' }}>
                 {item.heading || 'Life Event'}
               </h3>
-              {(item.description || item.title) && (
-                <p className="text-xs leading-relaxed mt-1 line-clamp-2" style={{ color: 'var(--color-text-secondary)' }}>
-                  {item.description || item.title}
-                </p>
+              {descriptionText && (
+                <DescriptionBlock text={descriptionText} />
               )}
               <div className="flex items-center gap-2.5 mt-2">
                 <ActionRow onEdit={onEdit} onDelete={onDelete} />

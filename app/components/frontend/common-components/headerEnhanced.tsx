@@ -104,7 +104,7 @@ const NavEnhanced = ({ className = '', menuColorClass = '' }: NavProps) => {
               <Link href="/" className="group">
                 <div className="relative">
                   <Image
-                    src="/img/logo.png"
+                    src="/img/logo1.png"
                     width={isScrolled ? 50 : 70}
                     height={isScrolled ? 50 : 70}
                     alt="My Life My Story Logo"
@@ -274,7 +274,7 @@ const NavEnhanced = ({ className = '', menuColorClass = '' }: NavProps) => {
           <div className="p-6">
             <div className="flex justify-between items-center mb-8">
               <Image
-                src="/img/logo.png"
+                src="/img/logo1.png"
                 width={80}
                 height={80}
                 alt="Logo"

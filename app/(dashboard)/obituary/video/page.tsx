@@ -2114,7 +2114,7 @@ const VideoObituaryPage = () => {
                                 <p className="text-[10px] text-stone-500 mt-0.5">{videoObituary.subtitle || 'A life of kindness, strength, and memories'}</p>
                             </div>
                             <div className="w-12 h-12 bg-stone-50 rounded-xl flex items-center justify-center border border-stone-100 p-2 opacity-50">
-                                <img src="/img/logo.png" alt="Logo" className="max-w-full grayscale" />
+                                <img src="/img/logo1.png" alt="Logo" className="max-w-full grayscale" />
                             </div>
                         </div>
                         <div className="grid grid-cols-2 gap-3">

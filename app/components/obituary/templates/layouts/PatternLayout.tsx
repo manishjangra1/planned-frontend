@@ -83,6 +83,7 @@ const PatternLayout: React.FC<TrifoldLayoutProps & { template: string }> = ({ co
                 <QRCode value={memorialUrl} size={70} style={{ height: "auto", maxWidth: "100%", width: "100%" }} viewBox={`0 0 256 256`} fgColor={colors.primary} bgColor="#FFFFFF" />
                 <p style={{ fontSize: '6pt', color: colors.textMedium, marginTop: '0.05in', fontFamily: bodyFont }}>Scan to view</p>
               </div>
+              <BrandingWatermark className="absolute bottom-6 right-6 z-[100]" />
             </div>
 
             <div 
@@ -157,7 +158,6 @@ const PatternLayout: React.FC<TrifoldLayoutProps & { template: string }> = ({ co
                   </div>
                 )}
               </div>
-              <BrandingWatermark className="absolute bottom-6 right-6 z-[100]" />
             </div>
           </div>
         </div>
@@ -283,7 +283,6 @@ const PatternLayout: React.FC<TrifoldLayoutProps & { template: string }> = ({ co
                 )}
               </div>
             </div>
-            <BrandingWatermark className="absolute bottom-6 right-6 z-[100]" />
         </div>
         </div>
       )}

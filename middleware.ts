@@ -372,7 +372,7 @@ export async function middleware(request: NextRequest) {
   const isProtected = protectedPaths.some(path => pathname === path || pathname.startsWith(`${path}/`));
   const isAdminPath = adminPaths.some(path => pathname === path || pathname.startsWith(`${path}/`));
   const isTrustedPath = trustedContactsPath.some(path => pathname === path || pathname.startsWith(`${path}/`));
-  const isPrivateObituary = pathname === '/obituary' || pathname.startsWith('/obituary/');
+  const isPrivateObituary = pathname === '/obituary' || pathname.startsWith('/obituary/') || pathname === '/death-notice' || pathname.startsWith('/death-notice/');
 
   // Check if any protected path needs authentication
   if ((isProtected || isAdminPath || isTrustedPath || isPrivateObituary) && !token) {

@@ -25,7 +25,7 @@ const MinimalistLayout: React.FC<TrifoldLayoutProps> = ({ content, config, memor
       {showOutside && (
         <div className="print-container trifold-outside-panel trifold-responsive bg-white mx-auto mb-8 shadow-xl">
           <div className="trifold-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', height: '100%', width: '100%' }}>
-            <div className="trifold-panel" style={{ padding: '0.6in', backgroundColor: '#FFFFFF', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+            <div className="trifold-panel" style={{ padding: '0.6in', backgroundColor: '#FFFFFF', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', position: 'relative' }}>
               <div>
                 {content.page1.section1.intermentTitle && (
                   <h3 style={{ fontFamily: headingFont, fontSize: '16pt', color: colors.textDark, marginBottom: '0.4in', fontWeight: '400', letterSpacing: '1px' }}>
@@ -49,6 +49,7 @@ const MinimalistLayout: React.FC<TrifoldLayoutProps> = ({ content, config, memor
                 <QRCode value={memorialUrl} size={60} style={{ height: "auto", maxWidth: "100%", width: "100%" }} viewBox={`0 0 256 256`} fgColor={colors.textDark} bgColor="#FFFFFF" />
                 <p style={{ fontSize: '7pt', color: colors.textMedium, marginTop: '0.1in', fontFamily: bodyFont, fontWeight: '300' }}>View Online</p>
               </div>
+              <BrandingWatermark className="absolute bottom-6 right-6 z-[100]" />
             </div>
 
             <div className="trifold-panel" style={{ padding: '0.6in', backgroundColor: '#FFFFFF', display: 'flex', flexDirection: 'column' }}>
@@ -110,7 +111,6 @@ const MinimalistLayout: React.FC<TrifoldLayoutProps> = ({ content, config, memor
                   </div>
                 )}
               </div>
-              <BrandingWatermark className="absolute bottom-6 right-6 z-[100]" />
             </div>
           </div>
         </div>
@@ -196,7 +196,6 @@ const MinimalistLayout: React.FC<TrifoldLayoutProps> = ({ content, config, memor
               )}
             </div>
           </div>
-          <BrandingWatermark className="absolute bottom-6 right-6 z-[100]" />
         </div>
       )}
 

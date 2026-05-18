@@ -138,7 +138,7 @@ const Footer = () => {
 
                <Link href="/" className="flex-shrink-0">
                   <Image
-                     src="/img/logo.png"
+                     src="/img/logo1.png"
                      width={80}
                      height={80}
                      alt="My Life My Story Logo"

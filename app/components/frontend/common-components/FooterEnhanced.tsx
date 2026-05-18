@@ -153,7 +153,7 @@ export default function FooterEnhanced({ useEnhancedDesign = true }: any) {
               <div className='rounded-full overflow-hidden'>
                 <Link href={"/"}>
                   <Image
-                    src="/img/logo.png"
+                    src="/img/logo1.png"
                     width={113}
                     height={113}
                     alt="My Life My Story Logo"
@@ -208,7 +208,7 @@ export default function FooterEnhanced({ useEnhancedDesign = true }: any) {
         {/* Header */}
         <div className="text-center mb-10">
           <Link href="/" className="inline-block mb-4">
-            <Image src="/img/logo.png" width={80} height={80} alt="My Life My Story Logo" className="hover:opacity-90 transition-opacity" />
+            <Image src="/img/logo1.png" width={80} height={80} alt="My Life My Story Logo" className="hover:opacity-90 transition-opacity" />
           </Link>
           <h3 className="text-xl font-bold mb-2 bg-gradient-to-r from-[#425586] to-blue-600 bg-clip-text text-transparent">
             Preserving Memories, Creating Legacies

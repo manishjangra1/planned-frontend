@@ -189,7 +189,7 @@ export default function TriFoldObituary({ data, loading, isPublic = false }: any
                   {/* Platform Branding */}
                   <div className="mt-4 sm:mt-6 pt-3 sm:pt-4 border-t border-gray-300 text-center">
                     <Image
-                      src="/img/logo.png"
+                      src="/img/logo1.png"
                       alt="My Life My Story"
                       width={40}
                       height={40}
@@ -279,7 +279,7 @@ export default function TriFoldObituary({ data, loading, isPublic = false }: any
         <div className="max-w-[1100px] mx-auto px-3 sm:px-4 pb-6 sm:pb-8">
           <div className="bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg p-6 sm:p-8 text-center">
             <Image
-              src="/img/logo.png"
+              src="/img/logo1.png"
               alt="My Life My Story"
               width={60}
               height={60}

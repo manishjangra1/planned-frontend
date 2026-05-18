@@ -291,7 +291,7 @@ export default function LoginSignupLayout({ children }: { children: React.ReactN
                                         {/* Logo for mobile */}
                                         <div className="lg:hidden mb-6 text-center">
                                             <Image
-                                                src="/img/logo.png"
+                                                src="/img/logo1.png"
                                                 alt="My Life My Story Logo"
                                                 width={120}
                                                 height={80}
@@ -382,7 +382,7 @@ export default function LoginSignupLayout({ children }: { children: React.ReactN
                                             <div className="mb-8">
                                                 <div className="bg-white/20 backdrop-blur-sm rounded-xl p-6">
                                                     <Image
-                                                        src="/img/logo.png"
+                                                        src="/img/logo1.png"
                                                         alt="My Life My Story Logo"
                                                         width={180}
                                                         height={120}

@@ -75,7 +75,7 @@ const ProfilePublicationCard: React.FC<ProfilePublicationCardProps> = ({
       'video': '/obituary/video',
       'audio': '/obituary/voice',
       'voice': '/obituary/voice',
-      'death-notice': '/obituary/death-notice',
+      'death-notice': '/death-notice',
       'professional': '/obituary/booklet/page-professional'
     };
 

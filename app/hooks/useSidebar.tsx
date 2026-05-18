@@ -53,6 +53,7 @@ export const useSidebar = (setShowLogoutDialog: (show: boolean) => void) => {
       '/obituary/booklet': { section: 'obituary', subSection: 'booklet' },
       '/obituary/voice': { section: 'obituary', subSection: 'voice-obituary' },
       '/obituary/video': { section: 'obituary', subSection: 'video-obituary' },
+      '/death-notice': { section: 'death-notice' },
       '/trusted-contacts': { section: 'trustee', subSection: 'trusted_contacts' },
       '/legacy-creators': { section: 'trustee', subSection: 'legacy_creators' },
       '/request': { section: 'trustee', subSection: 'requests' },

@@ -39,7 +39,7 @@ const Nav = ({ profileData, loading, login = true }: { profileData?: any, loadin
           <header className="flex items-center justify-between py-2">
             <div className="flex items-center rounded-full overflow-hidden cursor-pointer" onClick={() => router.push('/')}>
               <Image
-                src="/img/logo.png"
+                src="/img/logo1.png"
                 width={80}
                 height={100}
                 alt="My Life My Story Logo"

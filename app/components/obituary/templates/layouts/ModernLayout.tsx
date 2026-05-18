@@ -34,7 +34,7 @@ const ModernLayout: React.FC<TrifoldLayoutProps> = ({ content, config, memorialU
         <div className="print-container trifold-outside-panel trifold-responsive bg-white mx-auto mb-8 shadow-xl">
           <div className="trifold-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', height: '100%', width: '100%', gap: '2px', backgroundColor: '#E0E0E0' }}>
             {/* Panel 1 - Grid layout */}
-            <div className="trifold-panel" style={{ padding: '0.4in', backgroundColor: colors.background, display: 'grid', gridTemplateRows: 'auto 1fr auto', gap: '0.2in' }}>
+            <div className="trifold-panel" style={{ padding: '0.4in', backgroundColor: colors.background, display: 'grid', gridTemplateRows: 'auto 1fr auto', gap: '0.2in', position: 'relative' }}>
               {content.page1.section1.intermentTitle && (
                 <h3 style={{ fontFamily: headingFont, fontSize: '16pt', color: colors.textDark, fontWeight: '700', textTransform: 'uppercase', letterSpacing: '2px', borderBottom: `3px solid ${colors.primary}`, paddingBottom: '0.1in' }}>
                   {content.page1.section1.intermentTitle}
@@ -61,6 +61,7 @@ const ModernLayout: React.FC<TrifoldLayoutProps> = ({ content, config, memorialU
                 <QRCode value={memorialUrl} size={70} style={{ height: "auto", maxWidth: "100%", width: "100%" }} viewBox={`0 0 256 256`} fgColor={colors.primary} bgColor="#FFFFFF" />
                 <p style={{ fontSize: '6pt', color: colors.textMedium, marginTop: '0.05in', fontFamily: bodyFont }}>Scan to view</p>
               </div>
+              <BrandingWatermark className="absolute bottom-6 right-6 z-[100]" />
             </div>
 
             {/* Panel 2 - Grid layout */}
@@ -124,7 +125,6 @@ const ModernLayout: React.FC<TrifoldLayoutProps> = ({ content, config, memorialU
                   </div>
                 )}
               </div>
-              <BrandingWatermark className="absolute bottom-6 right-6 z-[100]" />
             </div>
           </div>
         </div>
@@ -212,7 +212,6 @@ const ModernLayout: React.FC<TrifoldLayoutProps> = ({ content, config, memorialU
                 <p style={{ fontSize: '9pt', fontFamily: bodyFont, color: colors.textDark, lineHeight: '1.8' }}>{content.page2.section2.description}</p>
               )}
             </div>
-            <BrandingWatermark className="absolute bottom-6 right-6 z-[100]" />
         </div>
         </div>
       )}

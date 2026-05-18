@@ -287,6 +287,6 @@ export const getHeaderContainerClasses = (isCollapsed: boolean): string => {
  * Get CSS classes for logo container
  */
 export const getLogoContainerClasses = (isCollapsed: boolean): string => {
-  return `rounded-2xl overflow-hidden flex items-center justify-center backdrop-blur-sm bg-white/10 p-1 shadow-lg hover:shadow-xl transition duration-300 ${isCollapsed ? "w-12 h-12" : "w-16 h-16"
+  return `relative rounded-full overflow-hidden flex items-center justify-center transition duration-300 ${isCollapsed ? "w-12 h-12" : "w-16 h-16"
     }`;
 };

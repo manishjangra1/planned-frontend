@@ -178,6 +178,8 @@ export function useVirtualBackground({
         ctx.restore();
     }, []);
 
+    const isNoneBg = backgroundPath === 'none';
+
     // Initialize segmentation model and start processing loop
     useEffect(() => {
         if (!stream) {
@@ -228,7 +230,7 @@ export function useVirtualBackground({
             }
         };
 
-        if (bgPathRef.current === 'none') {
+        if (isNoneBg) {
             if (video.readyState >= 2) {
                 startRawDrawLoop();
             } else {
@@ -424,7 +426,7 @@ export function useVirtualBackground({
             video.srcObject = null;
             hiddenVideoRef.current = null;
         };
-    }, [stream, width, height, drawRawFrame, onResults]);
+    }, [stream, width, height, drawRawFrame, onResults, isNoneBg]);
 
     // When background changes from/to 'none', we need to restart the processing
     // The stream dependency above handles full restarts. For switching backgrounds

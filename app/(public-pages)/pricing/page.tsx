@@ -125,6 +125,11 @@ const PricingPage = () => {
       features.push(`${pkg.features.gracePeriodDays}-Day Grace Period`);
     }
 
+    // Death Notice Card
+    if (pkg.features.deathNotice) {
+      features.push("Death Notice Card");
+    }
+
     return features;
   };
 
@@ -158,6 +163,11 @@ const PricingPage = () => {
     // Grace period
     if (!pkg.features.gracePeriodDays || pkg.features.gracePeriodDays === 0) {
       missing.push("Grace Period");
+    }
+
+    // Death Notice Card
+    if (!pkg.features.deathNotice) {
+      missing.push("Death Notice Card");
     }
 
     return missing;
@@ -267,6 +277,7 @@ const PricingPage = () => {
                           if (feature.includes('Memorial')) return 'bg-amber-100 text-amber-600';
                           if (feature.includes('Photo')) return 'bg-blue-100 text-blue-600';
                           if (feature.includes('QR')) return 'bg-green-100 text-green-600';
+                          if (feature.includes('Death Notice')) return 'bg-rose-100 text-rose-600';
                           return 'bg-gray-100 text-gray-600';
                         };
                         return (
@@ -364,21 +375,31 @@ const PricingPage = () => {
                 <div className="text-amber-800 text-sm space-y-1">
                   {/* Dynamically show which packages have which features */}
                   {(() => {
+                    const formatList = (names: string[]) => {
+                      if (names.length === 0) return '';
+                      if (names.length === 1) return names[0];
+                      if (names.length === 2) return `${names[0]} and ${names[1]}`;
+                      return `${names.slice(0, -1).join(', ')}, and ${names[names.length - 1]}`;
+                    };
                     const voicePackages = packagesData.filter(p => p.features.voiceRecording).map(p => p.displayName || p.name);
                     const videoPackages = packagesData.filter(p => p.features.videoRecording).map(p => p.displayName || p.name);
                     const extendedMemorial = packagesData.filter(p => p.features.memorialPageYears > 0).map(p => p.displayName || p.name);
+                    const deathNoticePackages = packagesData.filter(p => p.features.deathNotice).map(p => p.displayName || p.name);
                     
                     return (
                       <>
                         <p>• <strong>All Plans Include</strong>: Trifold & Booklet Obituaries, Photo Slideshow, QR Code</p>
                         {voicePackages.length > 0 && (
-                          <p>• <strong>Voice Recording</strong>: Available in {voicePackages.join(' and ')}</p>
+                          <p>• <strong>Voice Recording</strong>: Available in {formatList(voicePackages)}</p>
                         )}
                         {videoPackages.length > 0 && (
-                          <p>• <strong>Video Recording</strong>: Available in {videoPackages.join(' and ')}</p>
+                          <p>• <strong>Video Recording</strong>: Available in {formatList(videoPackages)}</p>
                         )}
                         {extendedMemorial.length > 0 && (
-                          <p>• <strong>5-Year Memorial Page</strong>: Included in {extendedMemorial.join(' and ')}</p>
+                          <p>• <strong>5-Year Memorial Page</strong>: Included in {formatList(extendedMemorial)}</p>
+                        )}
+                        {deathNoticePackages.length > 0 && (
+                          <p>• <strong>Death Notice Card</strong>: Available in {formatList(deathNoticePackages)}</p>
                         )}
                       </>
                     );

@@ -1,11 +1,11 @@
 "use client";
 import React, { useEffect, useState, useRef } from 'react';
-import { 
-  ArrowRight, 
-  Crown, 
-  Star, 
-  Check, 
-  Sparkles, 
+import {
+  ArrowRight,
+  Crown,
+  Star,
+  Check,
+  Sparkles,
   Shield,
   Heart,
   Infinity
@@ -56,7 +56,7 @@ export default function LeagacyPlansEnhanced({ data, useEnhancedDesign = true }:
 
   // Enhanced modern design
   return (
-    <section 
+    <section
       ref={sectionRef}
       className="relative py-8 md:py-10 overflow-hidden bg-gradient-to-b from-slate-100 via-white to-blue-50/50"
     >
@@ -65,7 +65,7 @@ export default function LeagacyPlansEnhanced({ data, useEnhancedDesign = true }:
         {/* Animated gradient orbs */}
         <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-gradient-to-br from-blue-200/20 to-purple-200/20 rounded-full blur-3xl animate-float" />
         <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-gradient-to-tl from-green-200/20 to-blue-200/20 rounded-full blur-3xl animate-float-delayed" />
-        
+
         {/* Decorative elements */}
         <div className="absolute top-10 right-10 opacity-10">
           <Infinity className="w-24 h-24 text-blue-500 animate-pulse" />
@@ -82,28 +82,28 @@ export default function LeagacyPlansEnhanced({ data, useEnhancedDesign = true }:
             <Sparkles className="w-4 h-4 text-blue-600" />
             <span className="text-sm font-medium text-blue-700">Choose Your Plan</span>
           </div>
-          
+
           <h2 className="font-[800] font-custom-playfair text-[28px] md:text-[36px] lg:text-[40px] leading-tight mb-4 text-gray-900">
             {data?.Heading || "Ready to Choose Your Plan?"}
           </h2>
-          
+
           <p className="text-gray-600 text-base md:text-lg max-w-2xl mx-auto leading-relaxed mb-8">
             {data?.description || "Explore our flexible pricing plans designed to preserve your legacy in the way that works best for you."}
           </p>
-          
+
           {/* Call to Action */}
           <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-            <a 
-              href="/pricing" 
+            <a
+              href="/pricing"
               className="group inline-flex items-center gap-3 px-8 py-4 bg-gradient-to-r from-[#425586] to-[#4A90E2] text-white font-semibold text-lg rounded-full shadow-lg hover:shadow-xl transform hover:scale-105 transition duration-300"
             >
               <span>View All Plans & Pricing</span>
               <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
             </a>
-            
+
             <div className="text-sm text-gray-500 flex items-center gap-2">
               <Shield className="w-4 h-4" />
-              <span>Free plan available • No credit card required</span>
+              <span>Free accounts • No credit card required</span>
             </div>
           </div>
         </div>

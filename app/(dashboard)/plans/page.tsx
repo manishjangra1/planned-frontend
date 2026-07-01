@@ -39,6 +39,7 @@ const FEATURES_CONFIG: {
   { key: "videoRecording", label: "Video Obituary" },
   { key: "photoSlideshow", label: (pkg) => `Photo Slideshow (${pkg.features.slideshowPhotos || 0} photos)` },
   { key: "qrCode", label: "QR Code Sharing" },
+  { key: "deathNotice", label: "Death Notice Card" },
   { key: "memorialPageYears", label: (pkg) => `${pkg.features.memorialPageYears}-Year Memorial Page` },
   { key: "downloadLimit", label: (pkg) => `${pkg.features.downloadLimit} PDF Downloads` },
 ];
@@ -686,9 +687,39 @@ const PricingPlans: React.FC = () => {
           <div className="mt-4 bg-amber-50/60 border border-amber-200/50 rounded-xl px-4 py-3">
             <div className="flex items-start gap-2.5">
               <Star className="w-4 h-4 text-amber-500 flex-shrink-0 mt-0.5" />
-              <p className="text-xs text-amber-700 leading-relaxed">
-                All plans include core features. Voice and Video recording, extended memorial pages, and higher download limits are available in premium tiers.
-              </p>
+              <div className="text-xs text-amber-700 leading-relaxed space-y-1">
+                <p className="font-semibold mb-1">Package Features Overview:</p>
+                {(() => {
+                  const formatList = (names: string[]) => {
+                    if (names.length === 0) return '';
+                    if (names.length === 1) return names[0];
+                    if (names.length === 2) return `${names[0]} and ${names[1]}`;
+                    return `${names.slice(0, -1).join(', ')}, and ${names[names.length - 1]}`;
+                  };
+                  const voicePackages = packagesData.filter(p => p.features.voiceRecording).map(p => p.displayName || p.name);
+                  const videoPackages = packagesData.filter(p => p.features.videoRecording).map(p => p.displayName || p.name);
+                  const extendedMemorial = packagesData.filter(p => p.features.memorialPageYears > 0).map(p => p.displayName || p.name);
+                  const deathNoticePackages = packagesData.filter(p => p.features.deathNotice).map(p => p.displayName || p.name);
+                  
+                  return (
+                    <>
+                      <p>• <strong>All Plans Include</strong>: Trifold & Booklet Obituaries, Photo Slideshow, QR Code</p>
+                      {voicePackages.length > 0 && (
+                        <p>• <strong>Voice Recording</strong>: Available in {formatList(voicePackages)}</p>
+                      )}
+                      {videoPackages.length > 0 && (
+                        <p>• <strong>Video Recording</strong>: Available in {formatList(videoPackages)}</p>
+                      )}
+                      {extendedMemorial.length > 0 && (
+                        <p>• <strong>5-Year Memorial Page</strong>: Included in {formatList(extendedMemorial)}</p>
+                      )}
+                      {deathNoticePackages.length > 0 && (
+                        <p>• <strong>Death Notice Card</strong>: Available in {formatList(deathNoticePackages)}</p>
+                      )}
+                    </>
+                  );
+                })()}
+              </div>
             </div>
           </div>
         )}

@@ -111,7 +111,7 @@ const NavEnhanced = ({ className = '', menuColorClass = '' }: NavProps) => {
                     priority
                     placeholder="blur"
                     blurDataURL="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAv/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCdABmX/9k="
-                    className={`transition duration-300 ease-out filter drop-shadow-sm group-hover:drop-shadow-md group-hover:scale-110 ${isScrolled ? 'md:w-[50px] md:h-[50px] w-[40px] h-[40px]' : 'md:w-[70px] md:h-[70px] w-[55px] h-[55px]'
+                    className={`transition duration-300 ease-out filter drop-shadow-sm group-hover:drop-shadow-md group-hover:scale-110 object-cover ${isScrolled ? 'md:w-[50px] md:h-[50px] w-[40px] h-[40px]' : 'md:w-[70px] md:h-[70px] w-[55px] h-[55px]'
                       }`}
                   />
                   <div className={`absolute inset-0 bg-gradient-to-r from-[#4A90E2]/30 to-[#7B68EE]/30 rounded-full blur-2xl transition duration-300 ${isScrolled ? 'opacity-0 scale-0' : 'opacity-0 group-hover:opacity-100 scale-100'

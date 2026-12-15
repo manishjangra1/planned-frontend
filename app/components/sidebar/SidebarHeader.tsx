@@ -32,7 +32,7 @@ const SidebarHeader: React.FC<SidebarHeaderProps> = ({
           <Image
             src="/img/logo1.png"
             fill
-            alt="My Life My Story Logo"
+            alt="Planned Logo"
             priority
             className="object-cover w-full h-full"
           />

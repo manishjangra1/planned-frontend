@@ -6,10 +6,10 @@ import { useRouter } from 'next/navigation';
 import { ChevronRight, Mail, Phone, MapPin, Heart, Shield, Award, Clock, Facebook, Instagram, Linkedin, Twitter, Youtube } from 'lucide-react';
 
 const PinterestIcon = (props: any) => (
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" {...props}><path d="M12 0a12 12 0 0 0-4.37 23.17c-.1-.94-.2-2.4.04-3.44l1.4-5.96s-.36-.72-.36-1.78c0-1.67.97-2.92 2.17-2.92 1.02 0 1.52.77 1.52 1.7 0 1.03-.66 2.58-1 4.01-.28 1.2.6 2.17 1.78 2.17 2.13 0 3.77-2.25 3.77-5.5 0-2.87-2.06-4.88-5.01-4.88-3.41 0-5.42 2.56-5.42 5.2 0 1.03.4 2.13.89 2.73a.36.36 0 0 1 .08.35l-.33 1.36c-.05.22-.18.27-.4.16-1.5-.7-2.43-2.9-2.43-4.67 0-3.8 2.76-7.3 7.96-7.3 4.18 0 7.43 2.98 7.43 6.96 0 4.15-2.62 7.5-6.25 7.5-1.22 0-2.37-.63-2.76-1.38l-.75 2.86c-.27 1.05-1 2.36-1.5 3.16A12 12 0 1 0 12 0z"/></svg>
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" {...props}><path d="M12 0a12 12 0 0 0-4.37 23.17c-.1-.94-.2-2.4.04-3.44l1.4-5.96s-.36-.72-.36-1.78c0-1.67.97-2.92 2.17-2.92 1.02 0 1.52.77 1.52 1.7 0 1.03-.66 2.58-1 4.01-.28 1.2.6 2.17 1.78 2.17 2.13 0 3.77-2.25 3.77-5.5 0-2.87-2.06-4.88-5.01-4.88-3.41 0-5.42 2.56-5.42 5.2 0 1.03.4 2.13.89 2.73a.36.36 0 0 1 .08.35l-.33 1.36c-.05.22-.18.27-.4.16-1.5-.7-2.43-2.9-2.43-4.67 0-3.8 2.76-7.3 7.96-7.3 4.18 0 7.43 2.98 7.43 6.96 0 4.15-2.62 7.5-6.25 7.5-1.22 0-2.37-.63-2.76-1.38l-.75 2.86c-.27 1.05-1 2.36-1.5 3.16A12 12 0 1 0 12 0z" /></svg>
 );
 const TiktokIcon = (props: any) => (
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" {...props}><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1 0-5.78c.27 0 .54.04.8.1V9a6.33 6.33 0 1 0 5.44 6.28V9.87a8.16 8.16 0 0 0 3.86.97V7.39a4.85 4.85 0 0 1-1-.7z"/></svg>
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" {...props}><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1 0-5.78c.27 0 .54.04.8.1V9a6.33 6.33 0 1 0 5.44 6.28V9.87a8.16 8.16 0 0 0 3.86.97V7.39a4.85 4.85 0 0 1-1-.7z" /></svg>
 );
 import appServiceInstance from '@/app/services/AppServices';
 import { useAppSelector } from '@/app/store/hooks';
@@ -156,7 +156,7 @@ export default function FooterEnhanced({ useEnhancedDesign = true }: any) {
                     src="/img/logo1.png"
                     width={113}
                     height={113}
-                    alt="My Life My Story Logo"
+                    alt="Planned Logo"
                     className="md:w-[113px] md:h-[113px] w-[90px] h-[90px] transition duration-200"
                   />
                 </Link>
@@ -208,7 +208,7 @@ export default function FooterEnhanced({ useEnhancedDesign = true }: any) {
         {/* Header */}
         <div className="text-center mb-10">
           <Link href="/" className="inline-block mb-4">
-            <Image src="/img/logo1.png" width={80} height={80} alt="My Life My Story Logo" className="hover:opacity-90 transition-opacity" />
+            <Image src="/img/logo1.png" width={80} height={80} alt="Planned Logo" className="hover:opacity-90 transition-opacity" />
           </Link>
           <h3 className="text-xl font-bold mb-2 bg-gradient-to-r from-[#425586] to-blue-600 bg-clip-text text-transparent">
             Preserving Memories, Creating Legacies
@@ -254,7 +254,7 @@ export default function FooterEnhanced({ useEnhancedDesign = true }: any) {
             <div className="space-y-3">
               <div className="flex items-center gap-2 text-sm text-gray-600 min-w-0">
                 <Mail size={16} className="text-[#425586] flex-shrink-0" />
-                <span className="break-all">hello@mylifemystory.com</span>
+                <span className="break-all">hello@planned.com</span>
               </div>
               <div className="flex items-center gap-2 text-sm text-gray-600">
                 <Phone size={16} className="text-green-600 flex-shrink-0" />

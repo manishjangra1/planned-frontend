@@ -21,30 +21,30 @@ import { useResponsive } from '@/app/hooks/obituary/useResponsive';
 export default function EnhancedTrifold({ data, loading }: any) {
     const printRef = useRef<HTMLDivElement>(null);
     const contentRef = useRef<HTMLDivElement>(null);
-    
+
     // State for navigation
     const [currentPage, setCurrentPage] = useState(0); // 0 = outside, 1 = inside
     const [currentPanel, setCurrentPanel] = useState(0); // 0, 1, 2 for panels within a page
     const { isMobile, isTablet } = useResponsive();
     const [customTemplateData, setCustomTemplateData] = useState<CustomTemplateData | null>(null);
     const [isLoadingCustomTemplate, setIsLoadingCustomTemplate] = useState(false);
-    
+
     // Screen size detection handled by useResponsive() hook
-    
+
     // Navigation functions for pages
     const nextPage = () => {
         setCurrentPage((prev) => (prev + 1) % 2);
     };
-    
+
     const prevPage = () => {
         setCurrentPage((prev) => (prev - 1 + 2) % 2);
     };
-    
+
     // Navigation functions for panels (for tablet view)
     const nextPanel = () => {
         setCurrentPanel((prev) => (prev + 1) % 3);
     };
-    
+
     const prevPanel = () => {
         setCurrentPanel((prev) => (prev - 1 + 3) % 3);
     };
@@ -57,7 +57,7 @@ export default function EnhancedTrifold({ data, loading }: any) {
         }
         // Fallback for preview mode
         const publicSlug = data?.publicSlug || 'sample-slug';
-        const baseUrl = typeof window !== 'undefined' ? window.location.origin : 'https://mylifemystory.com';
+        const baseUrl = typeof window !== 'undefined' ? window.location.origin : 'https://planned.com';
         return `${baseUrl}/public/obituary/${publicSlug}`;
     };
 
@@ -68,7 +68,7 @@ export default function EnhancedTrifold({ data, loading }: any) {
     // Get template from data or use default
     const templateId = data?.content?.template || '';
     const isCustom = isCustomTemplate(templateId);
-    
+
     // Fetch custom template if needed
     useEffect(() => {
         let cancelled = false;
@@ -144,7 +144,7 @@ export default function EnhancedTrifold({ data, loading }: any) {
                         console.error('[PREVIEW] Failed to load custom template from API, falling back to snapshot if available');
                         // If API fails, fallback to snapshot
                         if (data?.content?.customTemplateData) {
-                          setCustomTemplateData(data.content.customTemplateData);
+                            setCustomTemplateData(data.content.customTemplateData);
                         }
                     }
                 } catch (error) {
@@ -154,8 +154,8 @@ export default function EnhancedTrifold({ data, loading }: any) {
                     if (!cancelled) setIsLoadingCustomTemplate(false);
                 }
             } else if (data?.content?.customTemplateData) {
-              // Fallback to snapshot if isCustom check is weird but data is present
-              setCustomTemplateData(data.content.customTemplateData);
+                // Fallback to snapshot if isCustom check is weird but data is present
+                setCustomTemplateData(data.content.customTemplateData);
             }
         };
 
@@ -170,9 +170,9 @@ export default function EnhancedTrifold({ data, loading }: any) {
             </div>
         );
 
-    const template: TrifoldTemplateType = (!isCustom && data?.content?.template && 
-        Object.keys(TRIFOLD_TEMPLATES).includes(data.content.template)) 
-        ? data.content.template 
+    const template: TrifoldTemplateType = (!isCustom && data?.content?.template &&
+        Object.keys(TRIFOLD_TEMPLATES).includes(data.content.template))
+        ? data.content.template
         : DEFAULT_TEMPLATE;
 
     // Extract formatting from saved data
@@ -181,7 +181,7 @@ export default function EnhancedTrifold({ data, loading }: any) {
     // Extract fieldOrder from saved data
     const savedFieldOrder = data?.content?.fieldOrder || data?.fieldOrder;
     const defaultFieldOrder = getDefaultFieldOrder(template);
-    const fieldOrder: FieldOrder = savedFieldOrder 
+    const fieldOrder: FieldOrder = savedFieldOrder
         ? validateFieldOrder(savedFieldOrder, defaultFieldOrder)
         : defaultFieldOrder;
 
@@ -299,7 +299,7 @@ export default function EnhancedTrifold({ data, loading }: any) {
                         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#425586]" />
                     </div>
                 )}
-                
+
                 {/* Render custom template if available */}
                 {/* showPage uses 'outside'/'inside' on mobile to visually hide the inactive panel,
                     but the layout components keep both panels in the DOM (positioned off-screen)
@@ -331,81 +331,116 @@ export default function EnhancedTrifold({ data, loading }: any) {
                 ) : null}
                 {/* Legacy rendering for reference - can be removed after testing */}
                 {false && (
-                <div 
-                    ref={printRef}
-                    className={`print-container trifold-outside-panel trifold-responsive bg-white mx-auto mb-8 shadow-xl ${(isMobile || isTablet) && currentPage !== 0 ? 'hidden' : ''}`}
-                style={{
-                    width: '11in',
-                    height: '8.5in',
-                    position: 'relative',
-                    overflow: 'visible'
-                }}
-            >
-                <div className="absolute top-2 left-2 text-xs text-gray-400 no-print">OUTSIDE (when folded)</div>
-                
-                {/* Three Panels Layout - OUTSIDE */}
-                <div 
-                    className="trifold-grid"
-                    style={{
-                        display: 'grid',
-                        gridTemplateColumns: '1fr 1fr 1fr',
-                        height: '100%',
-                        width: '100%'
-                    }}
-                >
-                    {/* Panel 1 - Left (Back Cover) */}
-                    <div 
-                        className="trifold-panel"
+                    <div
+                        ref={printRef}
+                        className={`print-container trifold-outside-panel trifold-responsive bg-white mx-auto mb-8 shadow-xl ${(isMobile || isTablet) && currentPage !== 0 ? 'hidden' : ''}`}
                         style={{
-                            padding: '0.5in 0.4in',
-                            backgroundColor: '#f8f9fa',
-                            display: 'flex',
-                            flexDirection: 'column',
-                            borderRight: '1px dashed #ddd',
-                            background: 'linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%)'
+                            width: '11in',
+                            height: '8.5in',
+                            position: 'relative',
+                            overflow: 'visible'
                         }}
                     >
-                        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-                            {/* Acknowledgments */}
-                            <div>
-                                <h3 style={{
-                                    fontFamily: "'Playfair Display', serif",
-                                    fontSize: '16pt',
-                                    color: '#425586',
-                                    marginBottom: '0.15in',
-                                    textAlign: 'center'
-                                }}>
-                                    Acknowledgments
-                                </h3>
-                                
-                                <p style={{
-                                    fontSize: '9pt',
-                                    lineHeight: '1.4',
-                                    color: '#333',
-                                    textAlign: 'center',
-                                    marginBottom: '0.15in'
-                                }}>
-                                    {content.page1.section2.acknowledgement}
-                                </p>
+                        <div className="absolute top-2 left-2 text-xs text-gray-400 no-print">OUTSIDE (when folded)</div>
 
-                                {/* Tagline */}
-                                {content.page1.section2.tagline && (
-                                    <p style={{
-                                        fontSize: '10pt',
-                                        lineHeight: '1.3',
-                                        color: '#425586',
-                                        textAlign: 'center',
-                                        fontStyle: 'italic',
-                                        marginBottom: '0.15in',
-                                        fontWeight: '500'
-                                    }}>
-                                        "{content.page1.section2.tagline}"
-                                    </p>
-                                )}
+                        {/* Three Panels Layout - OUTSIDE */}
+                        <div
+                            className="trifold-grid"
+                            style={{
+                                display: 'grid',
+                                gridTemplateColumns: '1fr 1fr 1fr',
+                                height: '100%',
+                                width: '100%'
+                            }}
+                        >
+                            {/* Panel 1 - Left (Back Cover) */}
+                            <div
+                                className="trifold-panel"
+                                style={{
+                                    padding: '0.5in 0.4in',
+                                    backgroundColor: '#f8f9fa',
+                                    display: 'flex',
+                                    flexDirection: 'column',
+                                    borderRight: '1px dashed #ddd',
+                                    background: 'linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%)'
+                                }}
+                            >
+                                <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+                                    {/* Acknowledgments */}
+                                    <div>
+                                        <h3 style={{
+                                            fontFamily: "'Playfair Display', serif",
+                                            fontSize: '16pt',
+                                            color: '#425586',
+                                            marginBottom: '0.15in',
+                                            textAlign: 'center'
+                                        }}>
+                                            Acknowledgments
+                                        </h3>
 
-                                {/* Pallbearers */}
-                                {(data?.content?.page1?.section2?.pallbearers?.length > 0 && 
-                                  data.content.page1.section2.pallbearers.some((p: string) => p.trim())) && (
+                                        <p style={{
+                                            fontSize: '9pt',
+                                            lineHeight: '1.4',
+                                            color: '#333',
+                                            textAlign: 'center',
+                                            marginBottom: '0.15in'
+                                        }}>
+                                            {content.page1.section2.acknowledgement}
+                                        </p>
+
+                                        {/* Tagline */}
+                                        {content.page1.section2.tagline && (
+                                            <p style={{
+                                                fontSize: '10pt',
+                                                lineHeight: '1.3',
+                                                color: '#425586',
+                                                textAlign: 'center',
+                                                fontStyle: 'italic',
+                                                marginBottom: '0.15in',
+                                                fontWeight: '500'
+                                            }}>
+                                                "{content.page1.section2.tagline}"
+                                            </p>
+                                        )}
+
+                                        {/* Pallbearers */}
+                                        {(data?.content?.page1?.section2?.pallbearers?.length > 0 &&
+                                            data.content.page1.section2.pallbearers.some((p: string) => p.trim())) && (
+                                                <div style={{
+                                                    backgroundColor: 'white',
+                                                    padding: '0.15in',
+                                                    borderRadius: '8px',
+                                                    marginBottom: '0.15in',
+                                                    boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
+                                                }}>
+                                                    <h4 style={{
+                                                        fontSize: '11pt',
+                                                        color: '#425586',
+                                                        marginBottom: '0.1in',
+                                                        textAlign: 'center'
+                                                    }}>
+                                                        Pallbearers
+                                                    </h4>
+                                                    <p style={{
+                                                        fontSize: '9pt',
+                                                        color: '#666',
+                                                        textAlign: 'center',
+                                                        lineHeight: '1.3'
+                                                    }}>
+                                                        {data.content.page1.section2.pallbearers
+                                                            .filter((p: string) => p.trim())
+                                                            .map((pallbearer: string, index: number) => (
+                                                                <React.Fragment key={index}>
+                                                                    {pallbearer}
+                                                                    {index < data.content.page1.section2.pallbearers.filter((p: string) => p.trim()).length - 1 && <br />}
+                                                                </React.Fragment>
+                                                            ))}
+                                                    </p>
+                                                </div>
+                                            )}
+                                    </div>
+
+                                    {/* Memorial Donations */}
                                     <div style={{
                                         backgroundColor: 'white',
                                         padding: '0.15in',
@@ -413,298 +448,262 @@ export default function EnhancedTrifold({ data, loading }: any) {
                                         marginBottom: '0.15in',
                                         boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
                                     }}>
-                                        <h4 style={{
-                                            fontSize: '11pt',
-                                            color: '#425586',
-                                            marginBottom: '0.1in',
-                                            textAlign: 'center'
-                                        }}>
-                                            Pallbearers
-                                        </h4>
                                         <p style={{
-                                            fontSize: '9pt',
+                                            fontSize: '8pt',
                                             color: '#666',
                                             textAlign: 'center',
+                                            fontStyle: 'italic',
                                             lineHeight: '1.3'
                                         }}>
-                                            {data.content.page1.section2.pallbearers
-                                                .filter((p: string) => p.trim())
-                                                .map((pallbearer: string, index: number) => (
-                                                    <React.Fragment key={index}>
-                                                        {pallbearer}
-                                                        {index < data.content.page1.section2.pallbearers.filter((p: string) => p.trim()).length - 1 && <br/>}
-                                                    </React.Fragment>
-                                                ))}
+                                            {content.page2.section3.description}
                                         </p>
                                     </div>
-                                )}
+
+                                    {/* QR Code Section */}
+                                    <div style={{
+                                        backgroundColor: 'white',
+                                        padding: '0.15in',
+                                        borderRadius: '8px',
+                                        marginBottom: '0.1in',
+                                        boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
+                                        textAlign: 'center'
+                                    }}>
+                                        <p style={{
+                                            fontSize: '9pt',
+                                            color: '#425586',
+                                            fontWeight: 'bold',
+                                            marginBottom: '0.05in'
+                                        }}>
+                                            View Online Memorial
+                                        </p>
+                                        <div style={{
+                                            width: '1.2in',
+                                            height: '1.2in',
+                                            margin: '0 auto',
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
+                                            backgroundColor: 'white',
+                                            padding: '0.05in',
+                                            borderRadius: '4px'
+                                        }}>
+                                            <QRCode
+                                                value={generateMemorialUrl()}
+                                                size={96} // Smaller size
+                                                style={{ height: "auto", maxWidth: "100%", width: "100%" }}
+                                                viewBox={`0 0 256 256`}
+                                                fgColor="#425586"
+                                                bgColor="#FFFFFF"
+                                            />
+                                        </div>
+                                        <p style={{
+                                            fontSize: '7pt',
+                                            color: '#666',
+                                            marginTop: '0.05in'
+                                        }}>
+                                            Scan to view online
+                                        </p>
+                                    </div>
+
+                                    {/* Platform Branding */}
+                                    <div style={{
+                                        textAlign: 'center',
+                                        paddingTop: '0.1in',
+                                        borderTop: '1px solid #ddd'
+                                    }}>
+                                        <Image
+                                            src="/img/logo-new.png"
+                                            alt="My Life, My Story"
+                                            width={50}
+                                            height={25}
+                                            style={{ objectFit: 'contain', margin: '0 auto' }}
+                                        />
+                                        <p style={{ fontSize: '6pt', color: '#999', marginTop: '2pt' }}>
+                                            Created with My Life, My Story
+                                        </p>
+                                    </div>
+                                </div>
                             </div>
 
-                            {/* Memorial Donations */}
-                            <div style={{
-                                backgroundColor: 'white',
-                                padding: '0.15in',
-                                borderRadius: '8px',
-                                marginBottom: '0.15in',
-                                boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
-                            }}>
-                                <p style={{
-                                    fontSize: '8pt',
-                                    color: '#666',
-                                    textAlign: 'center',
-                                    fontStyle: 'italic',
-                                    lineHeight: '1.3'
-                                }}>
-                                    {content.page2.section3.description}
-                                </p>
-                            </div>
-
-                            {/* QR Code Section */}
-                            <div style={{
-                                backgroundColor: 'white',
-                                padding: '0.15in',
-                                borderRadius: '8px',
-                                marginBottom: '0.1in',
-                                boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
-                                textAlign: 'center'
-                            }}>
-                                <p style={{
-                                    fontSize: '9pt',
-                                    color: '#425586',
-                                    fontWeight: 'bold',
-                                    marginBottom: '0.05in'
-                                }}>
-                                    View Online Memorial
-                                </p>
-                                <div style={{
-                                    width: '1.2in',
-                                    height: '1.2in',
-                                    margin: '0 auto',
+                            {/* Panel 2 - Center (Will be folded inside) */}
+                            <div
+                                className="trifold-panel"
+                                style={{
+                                    padding: '0.75in 0.5in',
+                                    backgroundColor: '#fafafa',
+                                    borderRight: '1px dashed #ddd',
                                     display: 'flex',
                                     alignItems: 'center',
+                                    justifyContent: 'center'
+                                }}
+                            >
+                                <div style={{ textAlign: 'center', opacity: 0.3 }}>
+                                    <p style={{ fontSize: '12pt', color: '#999' }}>
+                                        This panel folds inside
+                                    </p>
+                                </div>
+                            </div>
+
+                            {/* Panel 3 - Right (Front Cover) */}
+                            <div
+                                className="trifold-panel"
+                                style={{
+                                    padding: '0.5in 0.4in',
+                                    background: 'linear-gradient(180deg, #425586 0%, #2a3654 100%)',
+                                    color: 'white',
+                                    display: 'flex',
+                                    flexDirection: 'column',
+                                    alignItems: 'center',
                                     justifyContent: 'center',
-                                    backgroundColor: 'white',
-                                    padding: '0.05in',
-                                    borderRadius: '4px'
+                                    position: 'relative',
+                                    overflow: 'hidden'
+                                }}
+                            >
+                                {/* Decorative Elements */}
+                                <div style={{
+                                    position: 'absolute',
+                                    top: '0',
+                                    left: '0',
+                                    width: '100%',
+                                    height: '100%',
+                                    opacity: 0.1,
+                                    backgroundImage: 'url("/img/leaf.png")',
+                                    backgroundSize: '50px',
+                                    backgroundRepeat: 'no-repeat',
+                                    backgroundPosition: 'top right'
+                                }} />
+
+                                {/* "In Loving Memory" text */}
+                                <p style={{
+                                    fontSize: '10pt',
+                                    letterSpacing: '2px',
+                                    marginBottom: '0.15in',
+                                    opacity: 0.9
                                 }}>
-                                    <QRCode 
-                                        value={generateMemorialUrl()}
-                                        size={96} // Smaller size
-                                        style={{ height: "auto", maxWidth: "100%", width: "100%" }}
-                                        viewBox={`0 0 256 256`}
-                                        fgColor="#425586"
-                                        bgColor="#FFFFFF"
+                                    IN LOVING MEMORY OF
+                                </p>
+
+                                {/* Main Photo */}
+                                <div style={{
+                                    width: '2.5in',
+                                    height: '2.5in',
+                                    borderRadius: '8px',
+                                    overflow: 'hidden',
+                                    border: '3px solid rgba(255,255,255,0.3)',
+                                    marginBottom: '0.15in',
+                                    boxShadow: '0 10px 30px rgba(0,0,0,0.3)'
+                                }}>
+                                    <Image
+                                        src={content.page1.section3.bgImg || "https://placehold.co/250x250/png"}
+                                        alt={content.page1.section3.name}
+                                        width={250}
+                                        height={250}
+                                        style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                                     />
                                 </div>
-                                <p style={{
-                                    fontSize: '7pt',
-                                    color: '#666',
-                                    marginTop: '0.05in'
+
+                                {/* Name */}
+                                <h1 style={{
+                                    fontFamily: "'Playfair Display', serif",
+                                    fontSize: '22pt',
+                                    marginBottom: '0.1in',
+                                    textAlign: 'center',
+                                    textShadow: '2px 2px 4px rgba(0,0,0,0.3)'
                                 }}>
-                                    Scan to view online
-                                </p>
-                            </div>
+                                    {content.page1.section3.name}
+                                </h1>
 
-                            {/* Platform Branding */}
-                            <div style={{
-                                textAlign: 'center',
-                                paddingTop: '0.1in',
-                                borderTop: '1px solid #ddd'
-                            }}>
-                                <Image
-                                    src="/img/logo-new.png"
-                                    alt="My Life, My Story"
-                                    width={50}
-                                    height={25}
-                                    style={{ objectFit: 'contain', margin: '0 auto' }}
+                                {/* Dates */}
+                                <div style={{
+                                    fontSize: '11pt',
+                                    marginBottom: '0.15in',
+                                    textAlign: 'center',
+                                    letterSpacing: '1px'
+                                }}>
+                                    <p style={{ margin: 0 }}>{content.page1.section3.DOB}</p>
+                                    <p style={{ margin: '2pt 0', fontSize: '14pt' }}>✦</p>
+                                    <p style={{ margin: 0 }}>{content.page1.section3.DOD}</p>
+                                </div>
+
+                                {/* Quote */}
+                                <div style={{
+                                    marginTop: '0.1in',
+                                    padding: '0.1in 0.2in',
+                                    borderTop: '1px solid rgba(255,255,255,0.3)',
+                                    maxWidth: '85%'
+                                }}>
+                                    <p style={{
+                                        fontSize: '9pt',
+                                        fontStyle: 'italic',
+                                        textAlign: 'center',
+                                        opacity: 0.9,
+                                        lineHeight: '1.3'
+                                    }}>
+                                        "{content.page1.section1.tagQuote}"
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                {/* Instructions for Users */}
+                <div className="no-print max-w-7xl mx-auto mt-4 sm:mt-6 bg-blue-50 rounded-lg p-3 sm:p-4 border border-blue-200">
+                    <h3 className="font-semibold text-blue-900 mb-2 text-sm sm:text-base">Trifold Printing Instructions:</h3>
+                    <div className="text-xs sm:text-sm text-blue-800 space-y-2">
+                        <div>
+                            <strong>For PDF Download:</strong>
+                            <ul className="list-disc list-inside ml-4 mt-1 space-y-1">
+                                <li>Click "Download PDF" button above</li>
+                                <li>In print dialog, select "Save as PDF"</li>
+                                <li>Choose "More settings" → "Two-sided" → "Short edge (flip)"</li>
+                                <li>Select "Actual Size" or "100%" scale (do not fit to page)</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <strong>For Physical Printing:</strong>
+                            <ul className="list-disc list-inside ml-4 mt-1 space-y-1">
+                                <li>Print both pages on 8.5" x 11" (US Letter) paper in landscape orientation</li>
+                                <li>For best results, print double-sided (flip on short edge)</li>
+                                <li>Use heavier paper stock (32 lb or 80 gsm) for a professional feel</li>
+                                <li>Fold into thirds along the panel divisions</li>
+                                <li>The front cover will be on the right panel when properly folded</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Navigation Controls - Bottom */}
+                {(isMobile || isTablet) && (
+                    <div className="no-print flex justify-center items-center gap-2 sm:gap-4 mt-4 sm:mt-6 mb-4 px-4">
+                        <button
+                            onClick={prevPage}
+                            className="flex items-center gap-1 sm:gap-2 px-2 sm:px-4 py-1.5 sm:py-2 bg-gray-600 text-white rounded-md sm:rounded-lg hover:bg-gray-700 transition-colors text-xs sm:text-sm"
+                        >
+                            <ChevronLeft className="w-3 h-3 sm:w-4 sm:h-4" />
+                            <span className="hidden xs:inline">Previous Page</span>
+                            <span className="xs:hidden">Prev</span>
+                        </button>
+                        <div className="flex gap-1 sm:gap-2">
+                            {[0, 1].map((index) => (
+                                <button
+                                    key={index}
+                                    onClick={() => setCurrentPage(index)}
+                                    className={`w-2 h-2 sm:w-3 sm:h-3 rounded-full transition-colors ${currentPage === index ? 'bg-blue-600' : 'bg-gray-300'
+                                        }`}
                                 />
-                                <p style={{ fontSize: '6pt', color: '#999', marginTop: '2pt' }}>
-                                    Created with My Life, My Story
-                                </p>
-                            </div>
+                            ))}
                         </div>
+                        <button
+                            onClick={nextPage}
+                            className="flex items-center gap-1 sm:gap-2 px-2 sm:px-4 py-1.5 sm:py-2 bg-gray-600 text-white rounded-md sm:rounded-lg hover:bg-gray-700 transition-colors text-xs sm:text-sm"
+                        >
+                            <span className="hidden xs:inline">Next Page</span>
+                            <span className="xs:hidden">Next</span>
+                            <ChevronRight className="w-3 h-3 sm:w-4 sm:h-4" />
+                        </button>
                     </div>
-
-                    {/* Panel 2 - Center (Will be folded inside) */}
-                    <div 
-                        className="trifold-panel"
-                        style={{
-                            padding: '0.75in 0.5in',
-                            backgroundColor: '#fafafa',
-                            borderRight: '1px dashed #ddd',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center'
-                        }}
-                    >
-                        <div style={{ textAlign: 'center', opacity: 0.3 }}>
-                            <p style={{ fontSize: '12pt', color: '#999' }}>
-                                This panel folds inside
-                            </p>
-                        </div>
-                    </div>
-
-                    {/* Panel 3 - Right (Front Cover) */}
-                    <div 
-                        className="trifold-panel"
-                        style={{
-                            padding: '0.5in 0.4in',
-                            background: 'linear-gradient(180deg, #425586 0%, #2a3654 100%)',
-                            color: 'white',
-                            display: 'flex',
-                            flexDirection: 'column',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            position: 'relative',
-                            overflow: 'hidden'
-                        }}
-                    >
-                        {/* Decorative Elements */}
-                        <div style={{
-                            position: 'absolute',
-                            top: '0',
-                            left: '0',
-                            width: '100%',
-                            height: '100%',
-                            opacity: 0.1,
-                            backgroundImage: 'url("/img/leaf.png")',
-                            backgroundSize: '50px',
-                            backgroundRepeat: 'no-repeat',
-                            backgroundPosition: 'top right'
-                        }} />
-
-                        {/* "In Loving Memory" text */}
-                        <p style={{
-                            fontSize: '10pt',
-                            letterSpacing: '2px',
-                            marginBottom: '0.15in',
-                            opacity: 0.9
-                        }}>
-                            IN LOVING MEMORY OF
-                        </p>
-
-                        {/* Main Photo */}
-                        <div style={{
-                            width: '2.5in',
-                            height: '2.5in',
-                            borderRadius: '8px',
-                            overflow: 'hidden',
-                            border: '3px solid rgba(255,255,255,0.3)',
-                            marginBottom: '0.15in',
-                            boxShadow: '0 10px 30px rgba(0,0,0,0.3)'
-                        }}>
-                            <Image
-                                src={content.page1.section3.bgImg || "https://placehold.co/250x250/png"}
-                                alt={content.page1.section3.name}
-                                width={250}
-                                height={250}
-                                style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                            />
-                        </div>
-
-                        {/* Name */}
-                        <h1 style={{
-                            fontFamily: "'Playfair Display', serif",
-                            fontSize: '22pt',
-                            marginBottom: '0.1in',
-                            textAlign: 'center',
-                            textShadow: '2px 2px 4px rgba(0,0,0,0.3)'
-                        }}>
-                            {content.page1.section3.name}
-                        </h1>
-
-                        {/* Dates */}
-                        <div style={{
-                            fontSize: '11pt',
-                            marginBottom: '0.15in',
-                            textAlign: 'center',
-                            letterSpacing: '1px'
-                        }}>
-                            <p style={{ margin: 0 }}>{content.page1.section3.DOB}</p>
-                            <p style={{ margin: '2pt 0', fontSize: '14pt' }}>✦</p>
-                            <p style={{ margin: 0 }}>{content.page1.section3.DOD}</p>
-                        </div>
-
-                        {/* Quote */}
-                        <div style={{
-                            marginTop: '0.1in',
-                            padding: '0.1in 0.2in',
-                            borderTop: '1px solid rgba(255,255,255,0.3)',
-                            maxWidth: '85%'
-                        }}>
-                            <p style={{
-                                fontSize: '9pt',
-                                fontStyle: 'italic',
-                                textAlign: 'center',
-                                opacity: 0.9,
-                                lineHeight: '1.3'
-                            }}>
-                                "{content.page1.section1.tagQuote}"
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            )}
-
-            {/* Instructions for Users */}
-            <div className="no-print max-w-7xl mx-auto mt-4 sm:mt-6 bg-blue-50 rounded-lg p-3 sm:p-4 border border-blue-200">
-                <h3 className="font-semibold text-blue-900 mb-2 text-sm sm:text-base">Trifold Printing Instructions:</h3>
-                <div className="text-xs sm:text-sm text-blue-800 space-y-2">
-                    <div>
-                        <strong>For PDF Download:</strong>
-                        <ul className="list-disc list-inside ml-4 mt-1 space-y-1">
-                            <li>Click "Download PDF" button above</li>
-                            <li>In print dialog, select "Save as PDF"</li>
-                            <li>Choose "More settings" → "Two-sided" → "Short edge (flip)"</li>
-                            <li>Select "Actual Size" or "100%" scale (do not fit to page)</li>
-                        </ul>
-                    </div>
-                    <div>
-                        <strong>For Physical Printing:</strong>
-                        <ul className="list-disc list-inside ml-4 mt-1 space-y-1">
-                            <li>Print both pages on 8.5" x 11" (US Letter) paper in landscape orientation</li>
-                            <li>For best results, print double-sided (flip on short edge)</li>
-                            <li>Use heavier paper stock (32 lb or 80 gsm) for a professional feel</li>
-                            <li>Fold into thirds along the panel divisions</li>
-                            <li>The front cover will be on the right panel when properly folded</li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
-
-            {/* Navigation Controls - Bottom */}
-            {(isMobile || isTablet) && (
-                <div className="no-print flex justify-center items-center gap-2 sm:gap-4 mt-4 sm:mt-6 mb-4 px-4">
-                    <button
-                        onClick={prevPage}
-                        className="flex items-center gap-1 sm:gap-2 px-2 sm:px-4 py-1.5 sm:py-2 bg-gray-600 text-white rounded-md sm:rounded-lg hover:bg-gray-700 transition-colors text-xs sm:text-sm"
-                    >
-                        <ChevronLeft className="w-3 h-3 sm:w-4 sm:h-4" />
-                        <span className="hidden xs:inline">Previous Page</span>
-                        <span className="xs:hidden">Prev</span>
-                    </button>
-                    <div className="flex gap-1 sm:gap-2">
-                        {[0, 1].map((index) => (
-                            <button
-                                key={index}
-                                onClick={() => setCurrentPage(index)}
-                                className={`w-2 h-2 sm:w-3 sm:h-3 rounded-full transition-colors ${
-                                    currentPage === index ? 'bg-blue-600' : 'bg-gray-300'
-                                }`}
-                            />
-                        ))}
-                    </div>
-                    <button
-                        onClick={nextPage}
-                        className="flex items-center gap-1 sm:gap-2 px-2 sm:px-4 py-1.5 sm:py-2 bg-gray-600 text-white rounded-md sm:rounded-lg hover:bg-gray-700 transition-colors text-xs sm:text-sm"
-                    >
-                        <span className="hidden xs:inline">Next Page</span>
-                        <span className="xs:hidden">Next</span>
-                        <ChevronRight className="w-3 h-3 sm:w-4 sm:h-4" />
-                    </button>
-                </div>
-            )}
+                )}
             </div>{/* End of contentRef wrapper */}
         </>
     );

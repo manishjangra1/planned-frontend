@@ -28,7 +28,7 @@ export default function EnhancedBooklet({ data, loading }: any) {
             return urlService.getObituaryUrl(data.publicSlug, data.type);
         }
         const publicSlug = data?.publicSlug || 'sample-slug';
-        const baseUrl = typeof window !== 'undefined' ? window.location.origin : 'https://mylifemystory.com';
+        const baseUrl = typeof window !== 'undefined' ? window.location.origin : 'https://planned.com';
         return `${baseUrl}/public/obituary/${publicSlug}`;
     };
 

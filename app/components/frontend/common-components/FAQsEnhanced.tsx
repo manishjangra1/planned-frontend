@@ -3,13 +3,13 @@
 import React, { useEffect, useState, useRef } from "react";
 import { useAppSelector } from "@/app/store/hooks";
 import { getUserInfoData } from "@/app/store/reducers/life.selector";
-import { 
-  Search, 
-  ChevronDown, 
-  ChevronUp, 
-  HelpCircle, 
-  MessageCircle, 
-  ThumbsUp, 
+import {
+  Search,
+  ChevronDown,
+  ChevronUp,
+  HelpCircle,
+  MessageCircle,
+  ThumbsUp,
   ThumbsDown,
   BookOpen,
   Shield,
@@ -121,7 +121,7 @@ const defaultFAQs = {
     },
     {
       question: "How do I report a technical issue?",
-      answer: "If you encounter any technical issues, you can report them through our support center, email support@mylifemystory.com, or use the live chat feature. Please include details about your browser, device, and steps to reproduce the issue for faster resolution.",
+      answer: "If you encounter any technical issues, you can report them through our support center, email support@planned.com, or use the live chat feature. Please include details about your browser, device, and steps to reproduce the issue for faster resolution.",
       helpful: 22,
       notHelpful: 0
     }
@@ -138,11 +138,11 @@ interface FAQItemProps {
   notHelpful?: number;
 }
 
-const FAQItem: React.FC<FAQItemProps> = ({ 
-  question, 
-  answer, 
-  isOpen, 
-  onToggle, 
+const FAQItem: React.FC<FAQItemProps> = ({
+  question,
+  answer,
+  isOpen,
+  onToggle,
   onHelpful,
   helpful = 0,
   notHelpful = 0
@@ -165,26 +165,23 @@ const FAQItem: React.FC<FAQItemProps> = ({
   };
 
   return (
-    <div className={`group border rounded-2xl transition duration-300 ${
-      isOpen 
-        ? 'border-[#425586]/30 bg-gradient-to-br from-blue-50/50 to-purple-50/50 shadow-lg' 
+    <div className={`group border rounded-2xl transition duration-300 ${isOpen
+        ? 'border-[#425586]/30 bg-gradient-to-br from-blue-50/50 to-purple-50/50 shadow-lg'
         : 'border-gray-200 bg-white hover:border-[#425586]/20 hover:shadow-md'
-    }`}>
+      }`}>
       <button
         onClick={onToggle}
         className="w-full flex items-center justify-between p-6 text-left transition-colors duration-300"
       >
         <div className="flex items-start gap-4 flex-1">
-          <div className={`p-2 rounded-full transition duration-300 ${
-            isOpen 
-              ? 'bg-gradient-to-br from-[#425586] to-[#7B68EE] text-white' 
+          <div className={`p-2 rounded-full transition duration-300 ${isOpen
+              ? 'bg-gradient-to-br from-[#425586] to-[#7B68EE] text-white'
               : 'bg-gray-100 text-gray-600 group-hover:bg-blue-100 group-hover:text-[#425586]'
-          }`}>
+            }`}>
             <HelpCircle className="w-5 h-5" />
           </div>
-          <h3 className={`font-semibold text-[18px] md:text-[20px] transition-colors duration-300 ${
-            isOpen ? 'text-[#425586]' : 'text-gray-800'
-          }`}>
+          <h3 className={`font-semibold text-[18px] md:text-[20px] transition-colors duration-300 ${isOpen ? 'text-[#425586]' : 'text-gray-800'
+            }`}>
             {question}
           </h3>
         </div>
@@ -193,7 +190,7 @@ const FAQItem: React.FC<FAQItemProps> = ({
         </div>
       </button>
 
-      <div 
+      <div
         style={{ height: `${height}px` }}
         className="overflow-hidden transition duration-500 ease-in-out"
       >
@@ -203,7 +200,7 @@ const FAQItem: React.FC<FAQItemProps> = ({
               <p className="text-gray-700 text-[16px] leading-relaxed">
                 {answer}
               </p>
-              
+
               {/* Helpful voting */}
               <div className="flex items-center gap-6 pt-4 border-t border-gray-100">
                 <span className="text-sm text-gray-500">Was this helpful?</span>
@@ -211,11 +208,10 @@ const FAQItem: React.FC<FAQItemProps> = ({
                   <button
                     onClick={() => handleVote(true)}
                     disabled={voted !== null}
-                    className={`flex items-center gap-2 px-3 py-1 rounded-full transition duration-300 ${
-                      voted === 'helpful'
+                    className={`flex items-center gap-2 px-3 py-1 rounded-full transition duration-300 ${voted === 'helpful'
                         ? 'bg-green-100 text-green-700'
                         : 'hover:bg-gray-100 text-gray-600'
-                    } ${voted !== null ? 'cursor-not-allowed' : 'cursor-pointer'}`}
+                      } ${voted !== null ? 'cursor-not-allowed' : 'cursor-pointer'}`}
                   >
                     <ThumbsUp className="w-4 h-4" />
                     <span className="text-sm">{helpful + (voted === 'helpful' ? 1 : 0)}</span>
@@ -223,11 +219,10 @@ const FAQItem: React.FC<FAQItemProps> = ({
                   <button
                     onClick={() => handleVote(false)}
                     disabled={voted !== null}
-                    className={`flex items-center gap-2 px-3 py-1 rounded-full transition duration-300 ${
-                      voted === 'not-helpful'
+                    className={`flex items-center gap-2 px-3 py-1 rounded-full transition duration-300 ${voted === 'not-helpful'
                         ? 'bg-red-100 text-red-700'
                         : 'hover:bg-gray-100 text-gray-600'
-                    } ${voted !== null ? 'cursor-not-allowed' : 'cursor-pointer'}`}
+                      } ${voted !== null ? 'cursor-not-allowed' : 'cursor-pointer'}`}
                   >
                     <ThumbsDown className="w-4 h-4" />
                     <span className="text-sm">{notHelpful + (voted === 'not-helpful' ? 1 : 0)}</span>
@@ -249,28 +244,28 @@ const FAQsEnhanced = ({ data }: any) => {
   const [showSearch, setShowSearch] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const userInfo = useAppSelector(getUserInfoData);
-  
+
   // Get user email for mailto link
   const userEmail = userInfo?.email || '';
-  
+
   // Generate mailto link with user's email pre-filled
   const getEmailSupportLink = () => {
-    const supportEmail = 'support@mylifemystory.com';
+    const supportEmail = 'support@planned.com';
     const subject = encodeURIComponent('Support Request');
     let body = 'Hello Support Team,\n\n';
-    
+
     if (userEmail) {
       body += `My Email: ${userEmail}\n\n`;
     }
-    
+
     body += 'I need help with the following:\n\n\n\nThank you!';
-    
+
     return `mailto:${supportEmail}?subject=${subject}&body=${encodeURIComponent(body)}`;
   };
 
   // Use provided data or default FAQs
-  const faqData = data?.faqItems && data.faqItems.length > 0 
-    ? { "FAQs": data.faqItems } 
+  const faqData = data?.faqItems && data.faqItems.length > 0
+    ? { "FAQs": data.faqItems }
     : defaultFAQs;
 
   const categories = ["All", ...Object.keys(faqData)];
@@ -287,7 +282,7 @@ const FAQsEnhanced = ({ data }: any) => {
   // Filter FAQs based on category and search
   const getFilteredFAQs = () => {
     let allFAQs: Array<{ question: string; answer: string; category: string; helpful?: number; notHelpful?: number }> = [];
-    
+
     if (selectedCategory === "All") {
       Object.entries(faqData).forEach(([category, items]) => {
         (items as any[]).forEach(item => {
@@ -341,11 +336,11 @@ const FAQsEnhanced = ({ data }: any) => {
             <HelpCircle className="w-4 h-4 text-blue-600" />
             <span className="text-sm font-semibold text-blue-900">Help Center</span>
           </div>
-          
+
           <h1 className="font-bold font-custom-playfair text-[40px] md:text-[56px] leading-tight text-transparent bg-clip-text bg-gradient-to-r from-[#425586] to-[#7B68EE] mb-4">
             {data?.section1?.heading || "Frequently Asked Questions"}
           </h1>
-          
+
           <p className="text-[18px] text-gray-700 max-w-3xl mx-auto mb-8">
             {data?.section1?.subHeading || "Find answers to common questions about our platform, features, and services"}
           </p>
@@ -387,20 +382,18 @@ const FAQsEnhanced = ({ data }: any) => {
             <button
               key={category}
               onClick={() => setSelectedCategory(category)}
-              className={`flex items-center gap-2 px-5 py-2.5 rounded-full font-medium transition duration-300 ${
-                selectedCategory === category
+              className={`flex items-center gap-2 px-5 py-2.5 rounded-full font-medium transition duration-300 ${selectedCategory === category
                   ? 'bg-gradient-to-r from-[#425586] to-[#7B68EE] text-white shadow-lg scale-105'
                   : 'bg-white border border-gray-200 text-gray-700 hover:border-[#425586]/30 hover:bg-blue-50/50'
-              }`}
+                }`}
             >
               {categoryIcons[category]}
               <span>{category}</span>
               {category !== "All" && (
-                <span className={`ml-1 px-2 py-0.5 rounded-full text-xs ${
-                  selectedCategory === category
+                <span className={`ml-1 px-2 py-0.5 rounded-full text-xs ${selectedCategory === category
                     ? 'bg-white/20 text-white'
                     : 'bg-gray-100 text-gray-600'
-                }`}>
+                  }`}>
                   {faqData[category]?.length || 0}
                 </span>
               )}

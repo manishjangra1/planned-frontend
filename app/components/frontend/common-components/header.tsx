@@ -84,7 +84,7 @@ const Nav = ({ className = '', menuColorClass = '' }: NavProps) => {
                   src="/img/logo1.png"
                   width={80}
                   height={100}
-                  alt="My Life My Story Logo"
+                  alt="Planned Logo"
                   priority
                   className="transition duration-200 md:w-[120px] md:h-[120px] w-[70px] h-[70px]"
                 />

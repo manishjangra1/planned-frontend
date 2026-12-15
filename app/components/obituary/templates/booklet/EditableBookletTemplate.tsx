@@ -666,7 +666,7 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
             }}
           >
             {element.type === 'image' && (!element.content || element.content === '/img/placeholder.png') ? (
-              <div 
+              <div
                 className="w-full h-full bg-green-50 border-2 border-dashed border-green-200 flex flex-col items-center justify-center gap-2 group-hover:bg-green-100 transition-colors"
                 title="Click to upload image"
               >
@@ -700,7 +700,7 @@ const EditableBookletTemplate: React.FC<EditableBookletTemplateProps> = ({
                   ? urlService.getObituaryUrl(data.publicSlug, data.type)
                   : typeof window !== 'undefined'
                     ? `${window.location.origin}/public/obituary?type=booklet`
-                    : 'https://mylifemystory.com');
+                    : 'https://planned.com');
               const size = Math.max(32, Math.min(element.size.width, element.size.height) - 8);
               return (
                 <>

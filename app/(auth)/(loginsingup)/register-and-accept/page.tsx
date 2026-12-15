@@ -150,7 +150,7 @@ const Signup: React.FC = () => {
         setToken(response?.data?.data);
         dispatch(setUserInfo(response.data.data.user));
         dispatch(setRole(response?.data?.data?.user?.role || role));
-        
+
         // Route based on role after successful registration
         if (role === 'legacy_creator') {
           router.push('/dashboard');
@@ -203,7 +203,7 @@ const Signup: React.FC = () => {
           </p>
         )}
       </div>
-      
+
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <div className={isRegistered === 'false' ? 'flex gap-2' : 'block'}>
           {isRegistered === 'false' && (
@@ -285,7 +285,7 @@ const Signup: React.FC = () => {
       </form>
 
       <div className="text-center text-xs text-gray-500 mt-10">
-        © {new Date().getFullYear()} My Life My Story
+        © {new Date().getFullYear()} Planned
       </div>
     </div>
   );

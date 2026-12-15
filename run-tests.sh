@@ -1,11 +1,11 @@
 #!/bin/bash
 
-# My Life My Story - Playwright Test Runner Script
+# Planned - Playwright Test Runner Script
 # This script sets up and runs comprehensive browser tests
 
 set -e  # Exit on any error
 
-echo "🎭 My Life My Story - Playwright Test Runner"
+echo "🎭 Planned - Playwright Test Runner"
 echo "============================================="
 
 # Colors for output

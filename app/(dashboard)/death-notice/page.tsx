@@ -3,7 +3,7 @@ import FeatureGate from '@/app/components/packages/FeatureGate';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Death Notice Card Builder | My Life My Story',
+  title: 'Death Notice Card Builder | Planned',
   description: 'Create a professional 5x7 Death Notice Card with our intuitive design tools.',
 };
 

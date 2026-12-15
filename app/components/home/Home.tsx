@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from 'react'
 import Nav from '../frontend/common-components/headerEnhanced'
 import HeroSection from '../frontend/common-components/HeroSectionModern'
-import MyLifeMyStorySection from '../frontend/common-components/MyLifeMyStorySectionEnhanced'
+import PlannedSection from '../frontend/common-components/PlannedSectionEnhanced'
 import WhyChooseUsSection from '../frontend/common-components/WhyChooseUsEnhanced'
 import TimelineSection from '../frontend/common-components/TimelineSectionEnhanced'
 import Community from '../frontend/common-components/CommunityEnhanced'
@@ -25,14 +25,14 @@ const Home = () => {
     try {
       // Don't set loading to true - let content show immediately
       // Add timeout to prevent endless loading
-      const timeoutPromise = new Promise((_, reject) => 
+      const timeoutPromise = new Promise((_, reject) =>
         setTimeout(() => reject(new Error('Request timeout')), 5000)
       );
-      
+
       const fetchPromise = appServiceInstance.getContentDataBySlug('home-page');
-      
+
       const response = await Promise.race([fetchPromise, timeoutPromise]) as any;
-      
+
       if (response?.status === 200) {
         const fetchedContent = response.data?.data?.page?.content || {};
         setPageData(fetchedContent);
@@ -54,11 +54,11 @@ const Home = () => {
   // Render the components immediately with pageData (empty object initially)
   return (
     <div>
-      
+
       <ScrollToTop />
       {/* Original Navigation */}
       <Nav />
-      
+
       {/* Wrap components in try-catch for safer rendering */}
       {(() => {
         try {
@@ -66,8 +66,8 @@ const Home = () => {
             <>
               {/* Hero Section */}
               <HeroSection data={pageData?.section1 || {}} />
-              {/* My Life My Story Section */}
-              <MyLifeMyStorySection data={pageData?.section2 || {}} />
+              {/* Planned Section */}
+              <PlannedSection data={pageData?.section2 || {}} />
               <WhyChooseUsSection data={pageData?.section3 || {}} />
               <TimelineSection data={pageData?.section4 || {}} />
               <Services data={pageData?.section5 || {}} />
@@ -84,8 +84,8 @@ const Home = () => {
               <div className="text-center p-8">
                 <h2 className="text-2xl font-bold text-gray-800 mb-4">Oops! Something went wrong</h2>
                 <p className="text-gray-600 mb-4">We're having trouble loading the page content.</p>
-                <button 
-                  onClick={() => window.location.reload()} 
+                <button
+                  onClick={() => window.location.reload()}
                   className="px-6 py-2 bg-blue-500 text-white rounded hover:bg-blue-600"
                 >
                   Refresh Page

@@ -33,7 +33,7 @@ const Page = () => {
           response.data?.message || "Failed to resend verification email"
         );
       }
-    } catch (error:any) {
+    } catch (error: any) {
       toast.error(
         error.message || "Failed to resend verification email. Please try again later."
       );
@@ -49,7 +49,7 @@ const Page = () => {
           <div className="mb-2 flex justify-center">
             <Image
               src="/img/logo1.png"
-              alt="My Life My Story Logo"
+              alt="Planned Logo"
               width={300}
               height={50}
               className="h-16 w-auto"

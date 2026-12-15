@@ -23,11 +23,11 @@ const PublicBar = () => {
             src="/img/logo1.png"
             width={36}
             height={36}
-            alt="My Life My Story"
+            alt="Planned"
             className="w-8 h-8 sm:w-9 sm:h-9 rounded-full"
           />
           <span className="hidden sm:inline text-[#425586] font-semibold text-xs">
-            My Life My Story
+            Planned
           </span>
         </Link>
 

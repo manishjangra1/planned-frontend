@@ -1,6 +1,6 @@
 # Playwright End-to-End Testing Guide
 
-This guide explains how to set up and run comprehensive browser tests for the My Life My Story website using Playwright.
+This guide explains how to set up and run comprehensive browser tests for the Planned website using Playwright.
 
 ## Overview
 

@@ -465,7 +465,7 @@ const TrifoldTemplateRenderer: React.FC<TrifoldTemplateRendererProps> = ({
     if (publicSlug && type) {
       return urlService.getObituaryUrl(publicSlug, type);
     }
-    const baseUrl = typeof window !== 'undefined' ? window.location.origin : 'https://mylifemystory.com';
+    const baseUrl = typeof window !== 'undefined' ? window.location.origin : 'https://planned.com';
     return `${baseUrl}/public/obituary/${publicSlug || 'sample-slug'}`;
   };
 

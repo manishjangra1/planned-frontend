@@ -42,7 +42,7 @@ const Nav = ({ profileData, loading, login = true }: { profileData?: any, loadin
                 src="/img/logo1.png"
                 width={80}
                 height={100}
-                alt="My Life My Story Logo"
+                alt="Planned Logo"
                 className={`${isScrolled ? "md:w-[80px] md:h-[80px] w-[40px] h-[40px]" : "md:w-[90px] md:h-[90px] w-[60px] h-[60px]"} transition duration-200`}
               />
             </div>

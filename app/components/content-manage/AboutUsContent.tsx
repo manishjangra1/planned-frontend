@@ -7,11 +7,11 @@ import AdminMediaDialog from "./AdminMediaDialog"
 import { useEffect, useState } from "react"
 import appServiceInstance from "@/app/services/AppServices"
 import { X, Users, FileText, Target, BarChart3 } from 'lucide-react';
-import { 
-  EnhancedSection, 
-  EnhancedInput, 
-  EnhancedTextarea, 
-  EnhancedImageUpload, 
+import {
+  EnhancedSection,
+  EnhancedInput,
+  EnhancedTextarea,
+  EnhancedImageUpload,
   QuickActions,
   EnhancedListManager
 } from './EnhancedFormComponents'
@@ -57,7 +57,7 @@ const AboutUsContent = () => {
 
   const [formData, setFormData] = useState<FormData>({
     section1: {
-      subHeading: 'Welcome to my life my story',
+      subHeading: 'Welcome to planned',
       heading: 'About Us',
       btnText: 'Start Your Journey',
       bgImg: '', // Placeholder for image URL
@@ -121,7 +121,7 @@ const AboutUsContent = () => {
           }
 
           if (isLastPart) {
-            currentPathRef[arrayName][index] = { ...currentPathRef[arrayName][index], ...value as any}; // Merge for objects in array
+            currentPathRef[arrayName][index] = { ...currentPathRef[arrayName][index], ...value as any }; // Merge for objects in array
           } else {
             currentPathRef = currentPathRef[arrayName][index];
           }
@@ -325,12 +325,12 @@ const AboutUsContent = () => {
     <>
       <div className="space-y-3">
         {/* Quick Actions Bar */}
-        <QuickActions 
+        <QuickActions
           onSave={handleSubmit}
           onReset={() => getContentData()}
           isSaving={loading}
         />
-        
+
         {loading && <div className="text-center text-blue-600 text-sm">Loading content...</div>}
         {error && <div className="text-red-500 text-center text-sm">{error}</div>}
 
@@ -391,7 +391,7 @@ const AboutUsContent = () => {
             placeholder="e.g., Preserving Stories. Celebrating Lives."
             fullWidth
           />
-          
+
           <div className="md:col-span-2 lg:col-span-3">
             <label className="text-xs font-medium text-gray-700 mb-2 block">Feature Blocks</label>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">

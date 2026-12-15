@@ -194,7 +194,7 @@ const BookletView: React.FC<BookletProps> = ({ bookletData, obituaryId, publicSl
                 {/* Footer */}
                 <div className={`flex justify-between items-center border-t border-gray-200 ${pageSize === 'A5' ? 'pt-1 mt-2' : 'pt-3 mt-4'
                     }`}>
-                    <div className={`text-gray-500 ${pageSize === 'A5' ? 'text-[7px] sm:text-[9px]' : 'text-[10px]'}`}>© 2025 MLMS Services</div>
+                    <div className={`text-gray-500 ${pageSize === 'A5' ? 'text-[7px] sm:text-[9px]' : 'text-[10px]'}`}>© 2025 PLANNED Services</div>
                     <div className={`font-medium text-gray-600 ${pageSize === 'A5' ? 'text-[8px] sm:text-[9px]' : 'text-xs'}`}>Page {pageNum} of {totalPages}</div>
                 </div>
                 {pageNum === totalPages && <BrandingWatermark className="absolute bottom-6 right-6 z-[50]" />}
@@ -527,7 +527,7 @@ const BookletView: React.FC<BookletProps> = ({ bookletData, obituaryId, publicSl
 
                     // Use createRoot to render the page content exactly like the preview
                     const root = createRoot(tempContainer);
-                    
+
                     root.render(
                         <div style={{ position: 'relative', width: '100%', height: '100%' }}>
                             {/* Background Image */}
@@ -545,7 +545,7 @@ const BookletView: React.FC<BookletProps> = ({ bookletData, obituaryId, publicSl
                                     }}
                                 />
                             )}
-                            
+
                             {/* Content container */}
                             <div style={{ position: 'relative', width: '100%', height: '100%', zIndex: 1 }}>
                                 {page.type === 'order_of_service' && page.orderOfServiceData && (

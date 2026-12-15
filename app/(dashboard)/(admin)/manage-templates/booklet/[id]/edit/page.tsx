@@ -130,7 +130,7 @@ export default function EditBookletTemplatePage() {
         type === 'heading' ? 'Double-click to edit heading' :
           type === 'name' ? 'Full Name' :
             type === 'date' ? 'Date' :
-              type === 'qrcode' ? 'https://mylifemystory.com' : '',
+              type === 'qrcode' ? 'https://planned.com' : '',
       position: { x: 50, y: 50 }, // Default position
       size: {
         width: type === 'image' || type === 'graphic' ? 200 : 300,

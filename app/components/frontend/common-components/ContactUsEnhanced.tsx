@@ -1,13 +1,13 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import { 
-  Mail, 
-  Phone, 
-  MapPin, 
-  Clock, 
-  Send, 
-  MessageCircle, 
+import {
+  Mail,
+  Phone,
+  MapPin,
+  Clock,
+  Send,
+  MessageCircle,
   HeadphonesIcon,
   CheckCircle,
   AlertCircle,
@@ -101,7 +101,7 @@ const ContactUsEnhanced: React.FC<ContactUsEnhancedProps> = ({ useEnhancedDesign
     {
       icon: Mail,
       title: 'Email Support',
-      value: 'hello@mylifemystory.com',
+      value: 'hello@planned.com',
       description: 'Get detailed help via email',
       color: 'text-coral-600 bg-coral-50',
       available: '24/7 Response'
@@ -134,11 +134,11 @@ const ContactUsEnhanced: React.FC<ContactUsEnhancedProps> = ({ useEnhancedDesign
 
   // Social media links
   const socialLinks: SocialLink[] = [
-    { icon: Facebook, name: 'Facebook', url: 'https://facebook.com/mylifemystory', color: 'hover:text-blue-600' },
-    { icon: Twitter, name: 'Twitter', url: 'https://twitter.com/mylifemystory', color: 'hover:text-sky-500' },
-    { icon: Instagram, name: 'Instagram', url: 'https://instagram.com/mylifemystory', color: 'hover:text-pink-600' },
-    { icon: Linkedin, name: 'LinkedIn', url: 'https://linkedin.com/company/mylifemystory', color: 'hover:text-blue-700' },
-    { icon: Youtube, name: 'YouTube', url: 'https://youtube.com/mylifemystory', color: 'hover:text-red-600' }
+    { icon: Facebook, name: 'Facebook', url: 'https://facebook.com/planned', color: 'hover:text-blue-600' },
+    { icon: Twitter, name: 'Twitter', url: 'https://twitter.com/planned', color: 'hover:text-sky-500' },
+    { icon: Instagram, name: 'Instagram', url: 'https://instagram.com/planned', color: 'hover:text-pink-600' },
+    { icon: Linkedin, name: 'LinkedIn', url: 'https://linkedin.com/company/planned', color: 'hover:text-blue-700' },
+    { icon: Youtube, name: 'YouTube', url: 'https://youtube.com/planned', color: 'hover:text-red-600' }
   ];
 
   // Office hours
@@ -228,7 +228,7 @@ const ContactUsEnhanced: React.FC<ContactUsEnhancedProps> = ({ useEnhancedDesign
   // Handle form submission
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!validateForm()) {
       toast.error('Please fix the errors in the form');
       return;
@@ -240,13 +240,13 @@ const ContactUsEnhanced: React.FC<ContactUsEnhancedProps> = ({ useEnhancedDesign
     try {
       // Simulate API call
       await new Promise(resolve => setTimeout(resolve, 2000));
-      
+
       // Here you would make the actual API call
       // const response = await appServiceInstance.submitContactForm(formData);
-      
+
       setSubmitStatus('success');
       toast.success('Message sent successfully! We\'ll get back to you within 24 hours.');
-      
+
       // Reset form
       setFormData({
         name: '',
@@ -258,7 +258,7 @@ const ContactUsEnhanced: React.FC<ContactUsEnhancedProps> = ({ useEnhancedDesign
         priority: 'medium',
         department: 'general'
       });
-      
+
       // Scroll to success message
       if (formRef.current) {
         formRef.current.scrollIntoView({ behavior: 'smooth' });
@@ -274,7 +274,7 @@ const ContactUsEnhanced: React.FC<ContactUsEnhancedProps> = ({ useEnhancedDesign
   // Handle input changes
   const handleInputChange = (field: keyof FormData, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
-    
+
     // Clear error when user starts typing
     if (errors[field]) {
       setErrors(prev => ({ ...prev, [field]: '' }));
@@ -285,7 +285,7 @@ const ContactUsEnhanced: React.FC<ContactUsEnhancedProps> = ({ useEnhancedDesign
   const FloatingParticles = () => {
     const width = typeof window !== 'undefined' ? window.innerWidth : 1000;
     const height = typeof window !== 'undefined' ? window.innerHeight : 800;
-    
+
     return (
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         {[...Array(8)].map((_, i) => (
@@ -616,9 +616,8 @@ const ContactUsEnhanced: React.FC<ContactUsEnhancedProps> = ({ useEnhancedDesign
                           onChange={(e) => handleInputChange('name', e.target.value)}
                           onFocus={() => setFocusedField('name')}
                           onBlur={() => setFocusedField(null)}
-                          className={`w-full p-4 border-2 rounded-xl transition duration-300 input-focus-glow ${
-                            errors.name ? 'border-red-400' : 'border-gray-200'
-                          } ${focusedField === 'name' ? 'bg-[#FFF8F3]' : 'bg-white'}`}
+                          className={`w-full p-4 border-2 rounded-xl transition duration-300 input-focus-glow ${errors.name ? 'border-red-400' : 'border-gray-200'
+                            } ${focusedField === 'name' ? 'bg-[#FFF8F3]' : 'bg-white'}`}
                           placeholder="Your full name"
                         />
                         {focusedField === 'name' && (
@@ -656,9 +655,8 @@ const ContactUsEnhanced: React.FC<ContactUsEnhancedProps> = ({ useEnhancedDesign
                           onChange={(e) => handleInputChange('email', e.target.value)}
                           onFocus={() => setFocusedField('email')}
                           onBlur={() => setFocusedField(null)}
-                          className={`w-full p-4 border-2 rounded-xl transition duration-300 input-focus-glow ${
-                            errors.email ? 'border-red-400' : 'border-gray-200'
-                          } ${focusedField === 'email' ? 'bg-[#FFF8F3]' : 'bg-white'}`}
+                          className={`w-full p-4 border-2 rounded-xl transition duration-300 input-focus-glow ${errors.email ? 'border-red-400' : 'border-gray-200'
+                            } ${focusedField === 'email' ? 'bg-[#FFF8F3]' : 'bg-white'}`}
                           placeholder="your@email.com"
                         />
                         {focusedField === 'email' && (
@@ -698,9 +696,8 @@ const ContactUsEnhanced: React.FC<ContactUsEnhancedProps> = ({ useEnhancedDesign
                           onChange={(e) => handleInputChange('phone', e.target.value)}
                           onFocus={() => setFocusedField('phone')}
                           onBlur={() => setFocusedField(null)}
-                          className={`w-full p-4 border-2 rounded-xl transition duration-300 input-focus-glow ${
-                            errors.phone ? 'border-red-400' : 'border-gray-200'
-                          } ${focusedField === 'phone' ? 'bg-[#FFF8F3]' : 'bg-white'}`}
+                          className={`w-full p-4 border-2 rounded-xl transition duration-300 input-focus-glow ${errors.phone ? 'border-red-400' : 'border-gray-200'
+                            } ${focusedField === 'phone' ? 'bg-[#FFF8F3]' : 'bg-white'}`}
                           placeholder="+1 (555) 123-4567"
                         />
                         {focusedField === 'phone' && (
@@ -755,11 +752,10 @@ const ContactUsEnhanced: React.FC<ContactUsEnhancedProps> = ({ useEnhancedDesign
                           key={value}
                           whileHover={{ scale: 1.05 }}
                           whileTap={{ scale: 0.95 }}
-                          className={`flex items-center gap-2 p-3 rounded-xl border-2 cursor-pointer transition duration-300 ${
-                            formData.contactMethod === value
+                          className={`flex items-center gap-2 p-3 rounded-xl border-2 cursor-pointer transition duration-300 ${formData.contactMethod === value
                               ? 'border-[#FF9B85] bg-[#FF9B85]/10 text-[#FF9B85]'
                               : 'border-gray-200 bg-white text-gray-700 hover:border-[#FF9B85]/50'
-                          }`}
+                            }`}
                         >
                           <input
                             type="radio"
@@ -792,11 +788,10 @@ const ContactUsEnhanced: React.FC<ContactUsEnhancedProps> = ({ useEnhancedDesign
                           key={value}
                           whileHover={{ scale: 1.05 }}
                           whileTap={{ scale: 0.95 }}
-                          className={`px-4 py-2 rounded-full border-2 cursor-pointer transition duration-300 ${
-                            formData.priority === value
+                          className={`px-4 py-2 rounded-full border-2 cursor-pointer transition duration-300 ${formData.priority === value
                               ? `${color} bg-current/10`
                               : 'border-gray-200 text-gray-700 hover:border-gray-300'
-                          }`}
+                            }`}
                         >
                           <input
                             type="radio"
@@ -828,9 +823,8 @@ const ContactUsEnhanced: React.FC<ContactUsEnhancedProps> = ({ useEnhancedDesign
                         onChange={(e) => handleInputChange('subject', e.target.value)}
                         onFocus={() => setFocusedField('subject')}
                         onBlur={() => setFocusedField(null)}
-                        className={`w-full p-4 border-2 rounded-xl transition duration-300 input-focus-glow ${
-                          errors.subject ? 'border-red-400' : 'border-gray-200'
-                        } ${focusedField === 'subject' ? 'bg-[#FFF8F3]' : 'bg-white'}`}
+                        className={`w-full p-4 border-2 rounded-xl transition duration-300 input-focus-glow ${errors.subject ? 'border-red-400' : 'border-gray-200'
+                          } ${focusedField === 'subject' ? 'bg-[#FFF8F3]' : 'bg-white'}`}
                         placeholder="What can we help you with?"
                       />
                       {focusedField === 'subject' && (
@@ -868,9 +862,8 @@ const ContactUsEnhanced: React.FC<ContactUsEnhancedProps> = ({ useEnhancedDesign
                         onFocus={() => setFocusedField('message')}
                         onBlur={() => setFocusedField(null)}
                         rows={6}
-                        className={`w-full p-4 border-2 rounded-xl transition duration-300 resize-none input-focus-glow ${
-                          errors.message ? 'border-red-400' : 'border-gray-200'
-                        } ${focusedField === 'message' ? 'bg-[#FFF8F3]' : 'bg-white'}`}
+                        className={`w-full p-4 border-2 rounded-xl transition duration-300 resize-none input-focus-glow ${errors.message ? 'border-red-400' : 'border-gray-200'
+                          } ${focusedField === 'message' ? 'bg-[#FFF8F3]' : 'bg-white'}`}
                         placeholder="Please describe your question or concern in detail..."
                       />
                       {focusedField === 'message' && (
@@ -901,11 +894,10 @@ const ContactUsEnhanced: React.FC<ContactUsEnhancedProps> = ({ useEnhancedDesign
                     disabled={isSubmitting}
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}
-                    className={`w-full py-4 px-8 rounded-xl font-semibold text-lg transition duration-300 flex items-center justify-center gap-3 ${
-                      isSubmitting
+                    className={`w-full py-4 px-8 rounded-xl font-semibold text-lg transition duration-300 flex items-center justify-center gap-3 ${isSubmitting
                         ? 'bg-gray-400 cursor-not-allowed'
                         : 'bg-gradient-to-r from-[#FF9B85] to-[#FFB5A0] hover:from-[#FFB5A0] hover:to-[#FF9B85] hover:shadow-lg transform hover:scale-105'
-                    } text-white shadow-lg`}
+                      } text-white shadow-lg`}
                   >
                     {isSubmitting ? (
                       <>

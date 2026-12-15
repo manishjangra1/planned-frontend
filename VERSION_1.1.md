@@ -19,7 +19,7 @@ This version includes a complete redesign of the memorial page (`/my-preview`) w
 ### 2. Homepage Components
 - Enhanced header navigation
 - Modern hero section with animations
-- Enhanced "My Life My Story" section
+- Enhanced "Planned" section
 - All using the enhanced component versions
 
 ### 3. Error Boundaries
@@ -60,7 +60,7 @@ This version includes a complete redesign of the memorial page (`/my-preview`) w
 ### Components Used
 - `headerEnhanced.tsx` - Enhanced navigation header
 - `HeroSectionModern.tsx` - Modern hero section
-- `MyLifeMyStorySectionEnhanced.tsx` - Enhanced content section
+- `PlannedSectionEnhanced.tsx` - Enhanced content section
 
 ## Color Scheme
 - Primary: #425586 (Blue-gray)

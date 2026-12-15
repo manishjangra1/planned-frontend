@@ -135,7 +135,7 @@ export function BrandingWatermark({
         {/* <div className="flex items-center gap-2.5 bg-white/80 backdrop-blur-md px-3 py-2 rounded-xl shadow-lg border border-white/50"> */}
         <img src="/img/logo1.png" alt="Logo" className="w-10 h-10 object-contain" aria-hidden="true" />
         {/* <div className="flex flex-col items-start leading-none">
-            <span className="text-[10px] font-black tracking-[0.2em] text-[#425586] uppercase whitespace-nowrap">My Life My Story</span>
+            <span className="text-[10px] font-black tracking-[0.2em] text-[#425586] uppercase whitespace-nowrap">Planned</span>
             <span className="text-[8px] font-medium text-[#425586] opacity-60 uppercase mt-0.5">Legacy Preserved</span>
           </div> */}
         {/* </div> */}

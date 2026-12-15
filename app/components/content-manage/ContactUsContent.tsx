@@ -7,11 +7,11 @@ import AdminMediaDialog from "./AdminMediaDialog"
 import { useEffect, useState } from "react"
 import appServiceInstance from "@/app/services/AppServices"
 import { X, MessageSquare, Phone, Mail, MapPin, Clock, Shield } from 'lucide-react';
-import { 
-  EnhancedSection, 
-  EnhancedInput, 
-  EnhancedTextarea, 
-  EnhancedImageUpload, 
+import {
+  EnhancedSection,
+  EnhancedInput,
+  EnhancedTextarea,
+  EnhancedImageUpload,
   QuickActions,
   EnhancedListManager
 } from './EnhancedFormComponents'
@@ -52,7 +52,7 @@ const ContactUsContent = () => {
 
   const [formData, setFormData] = useState<FormData>({
     section1: {
-      subHeading: 'Welcome to my life my story',
+      subHeading: 'Welcome to planned',
       heading: 'Contact Us',
       btnText: 'Start Your Journey',
       bgImg: '',
@@ -119,7 +119,7 @@ const ContactUsContent = () => {
             // For array elements that are objects, merge the value
             // This assumes 'value' will be an object when updating an array element's property
             currentPathRef[arrayName][index] = { ...currentPathRef[arrayName][index], [arrayMatch[2]]: value }; // This part needs refinement if 'value' is a simple string for a nested property
-             // Corrected logic for updating nested properties in an array
+            // Corrected logic for updating nested properties in an array
             const lastPathPart = pathParts[pathParts.length - 1];
             currentPathRef[arrayName][index] = {
               ...currentPathRef[arrayName][index],
@@ -289,12 +289,12 @@ const ContactUsContent = () => {
     <>
       <div className="space-y-3">
         {/* Quick Actions Bar */}
-        <QuickActions 
+        <QuickActions
           onSave={handleSubmit}
           onReset={() => getContentData()}
           isSaving={loading}
         />
-        
+
         {loading && <div className="text-center text-blue-600 text-sm">Loading content...</div>}
         {error && <div className="text-red-500 text-center text-sm">{error}</div>}
 
@@ -438,7 +438,7 @@ const ContactUsContent = () => {
             <div className="space-y-2">
               {formData.section4.contactMethods.map((method, index) => {
                 const getIcon = () => {
-                  switch(method.type) {
+                  switch (method.type) {
                     case 'email': return Mail;
                     case 'phone': return Phone;
                     case 'address': return MapPin;

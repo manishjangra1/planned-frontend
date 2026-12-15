@@ -54,8 +54,8 @@ Replace `HeroSection.tsx` with `HeroSectionEnhanced.tsx`
 - Gradient text effects on heading
 - Enhanced play button with coral gradient
 
-#### Step 3: Update My Life My Story Section
-Replace `MyLifeMyStorySection.tsx` with `MyLifeMyStorySectionEnhanced.tsx`
+#### Step 3: Update Planned Section
+Replace `PlannedSection.tsx` with `PlannedSectionEnhanced.tsx`
 
 **Changes:**
 - Cream gradient background
@@ -141,7 +141,7 @@ background: linear-gradient(180deg,
    # If using git
    git checkout -- app/components/frontend/ButtonHoverEffect.tsx
    git checkout -- app/components/frontend/common-components/HeroSection.tsx
-   git checkout -- app/components/frontend/common-components/MyLifeMyStorySection.tsx
+   git checkout -- app/components/frontend/common-components/PlannedSection.tsx
    git checkout -- app/components/frontend/common-components/WhyChooseUsSection.tsx
    ```
 
@@ -247,5 +247,5 @@ After deployment, gather user feedback on:
 
 ## Version History
 - v1.0.0 - Initial warm pastel design implementation
-- Components enhanced: Hero, MyLifeMyStory, WhyChooseUs, Button
+- Components enhanced: Hero, Planned, WhyChooseUs, Button
 - Created: December 2024

@@ -398,7 +398,7 @@ Sidebar content is driven by **`app/config/sidebar.config.ts`**: `legacyCreatorI
 | **HowItsWorkEnhanced** | `components/frontend/common-components/HowItsWorkEnhanced.tsx` | How it works. |
 | **HowItsWorkAccordian** | `components/frontend/common-components/HowItsWorkAccordian.tsx` | Accordion. |
 | **LeagacyPlansEnhanced** | `components/frontend/common-components/LeagacyPlansEnhanced.tsx` | Plans. |
-| **MyLifeMyStorySectionEnhanced** | `components/frontend/common-components/MyLifeMyStorySectionEnhanced.tsx` | Story section. |
+| **PlannedSectionEnhanced** | `components/frontend/common-components/PlannedSectionEnhanced.tsx` | Story section. |
 | **TimelineSectionEnhanced** | `components/frontend/common-components/TimelineSectionEnhanced.tsx` | Timeline. |
 | **ClientStories** / **ClientStoriesEnhanced** | `components/frontend/common-components/` | Testimonials. |
 | **FAQsEnhanced** | `components/frontend/common-components/FAQsEnhanced.tsx` | FAQs. |

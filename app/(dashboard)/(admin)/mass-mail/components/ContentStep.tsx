@@ -48,10 +48,10 @@ const emailTemplates: EmailTemplate[] = [
     name: "Welcome Email",
     description: "Welcome new users to your platform",
     icon: Mail,
-    subject: "Welcome to My Life My Story!",
+    subject: "Welcome to Planned!",
     body: `<h2 style="color: #333; font-size: 24px; margin-bottom: 20px;">🎉 Welcome!</h2>
 <p>Dear [Name],</p>
-<p>We're thrilled to have you join our community! Thank you for choosing My Life My Story to preserve your precious memories.</p>
+<p>We're thrilled to have you join our community! Thank you for choosing Planned to preserve your precious memories.</p>
 
 <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #425586;">
   <h3 style="margin-top: 0; color: #425586; font-size: 18px;">Getting Started</h3>
@@ -65,7 +65,7 @@ const emailTemplates: EmailTemplate[] = [
 </div>
 
 <p>If you have any questions, feel free to reach out to our support team.</p>
-<p>Best regards,<br>The My Life My Story Team</p>`,
+<p>Best regards,<br>The Planned Team</p>`,
     isHtml: true,
     color: "bg-blue-500",
   },
@@ -90,7 +90,7 @@ const emailTemplates: EmailTemplate[] = [
 </div>
 
 <p>Thank you for being part of our community!</p>
-<p>Best regards,<br>The My Life My Story Team</p>`,
+<p>Best regards,<br>The Planned Team</p>`,
     isHtml: true,
     color: "bg-green-500",
   },
@@ -110,7 +110,7 @@ const emailTemplates: EmailTemplate[] = [
 </div>
 
 <p>If you have any questions or concerns, please don't hesitate to contact our support team.</p>
-<p>Best regards,<br>The My Life My Story Team</p>`,
+<p>Best regards,<br>The Planned Team</p>`,
     isHtml: true,
     color: "bg-yellow-500",
   },
@@ -131,7 +131,7 @@ const emailTemplates: EmailTemplate[] = [
 </div>
 
 <p>Don't miss out on this exclusive opportunity!</p>
-<p>Best regards,<br>The My Life My Story Team</p>`,
+<p>Best regards,<br>The Planned Team</p>`,
     isHtml: true,
     color: "bg-purple-500",
   },
@@ -140,7 +140,7 @@ const emailTemplates: EmailTemplate[] = [
     name: "Notification",
     description: "General notifications and alerts",
     icon: Bell,
-    subject: "Notification from My Life My Story",
+    subject: "Notification from Planned",
     body: `<h2 style="color: #333; font-size: 24px; margin-bottom: 20px;">Notification</h2>
 <p>Dear [Name],</p>
 <p>This is to inform you that:</p>
@@ -150,7 +150,7 @@ const emailTemplates: EmailTemplate[] = [
 </div>
 
 <p>If you have any questions, please contact our support team.</p>
-<p>Best regards,<br>The My Life My Story Team</p>`,
+<p>Best regards,<br>The Planned Team</p>`,
     isHtml: true,
     color: "bg-indigo-500",
   },
@@ -365,7 +365,7 @@ const ContentStep: React.FC<ContentStepProps> = ({ formData, setFormData }) => {
           let height = img.naturalHeight
           const maxWidth = 400
           const maxHeight = 300
-          
+
           if (width > maxWidth) {
             height = (height * maxWidth) / width
             width = maxWidth
@@ -374,9 +374,9 @@ const ContentStep: React.FC<ContentStepProps> = ({ formData, setFormData }) => {
             width = (width * maxHeight) / height
             height = maxHeight
           }
-          
+
           // Insert image with size constraints
-          editor.chain().focus().setImage({ 
+          editor.chain().focus().setImage({
             src: base64,
             width: Math.round(width),
             height: Math.round(height)
@@ -445,7 +445,7 @@ const ContentStep: React.FC<ContentStepProps> = ({ formData, setFormData }) => {
   // Insert variable into editor
   const insertVariable = (variableKey: string) => {
     if (!editor) return
-    
+
     const variableText = `{{${variableKey}}}`
     editor.chain().focus().insertContent(variableText).run()
     setShowVariables(false)
@@ -456,12 +456,12 @@ const ContentStep: React.FC<ContentStepProps> = ({ formData, setFormData }) => {
     const variableText = `{{${variableKey}}}`
     const currentSubject = formData.subject || ''
     const cursorPosition = (document.activeElement as HTMLInputElement)?.selectionStart || currentSubject.length
-    
-    const newSubject = 
-      currentSubject.slice(0, cursorPosition) + 
-      variableText + 
+
+    const newSubject =
+      currentSubject.slice(0, cursorPosition) +
+      variableText +
       currentSubject.slice(cursorPosition)
-    
+
     setFormData({ ...formData, subject: newSubject })
     setShowVariables(false)
   }
@@ -541,11 +541,10 @@ const ContentStep: React.FC<ContentStepProps> = ({ formData, setFormData }) => {
                 <button
                   key={template.id}
                   onClick={() => handleTemplateSelect(template)}
-                  className={`p-4 border-2 rounded-lg text-left transition hover:shadow-md ${
-                    selectedTemplate === template.id
+                  className={`p-4 border-2 rounded-lg text-left transition hover:shadow-md ${selectedTemplate === template.id
                       ? "border-[#425586] bg-blue-50"
                       : "border-gray-200 hover:border-gray-300"
-                  }`}
+                    }`}
                 >
                   <div className="flex items-start gap-3">
                     <div
@@ -742,7 +741,7 @@ const ContentStep: React.FC<ContentStepProps> = ({ formData, setFormData }) => {
                     Click to insert. Variables will be replaced with user data.
                   </p>
                 </div>
-                
+
                 <div className="p-2">
                   {Object.entries(groupedVariables).map(([category, variables]) => (
                     <div key={category} className="mb-3 last:mb-0">
@@ -781,7 +780,7 @@ const ContentStep: React.FC<ContentStepProps> = ({ formData, setFormData }) => {
             )}
           </div>
         </div>
-        
+
         {/* Ribbon Toolbar */}
         <div className="bg-gray-50 border border-gray-300 rounded-t-lg">
           {/* Clipboard Section */}
@@ -929,9 +928,8 @@ const ContentStep: React.FC<ContentStepProps> = ({ formData, setFormData }) => {
               <button
                 type="button"
                 onClick={() => editor.chain().focus().toggleBold().run()}
-                className={`p-1.5 rounded transition-colors ${
-                  editor.isActive('bold') ? 'bg-gray-300' : 'hover:bg-gray-200'
-                }`}
+                className={`p-1.5 rounded transition-colors ${editor.isActive('bold') ? 'bg-gray-300' : 'hover:bg-gray-200'
+                  }`}
                 title="Bold"
               >
                 <Bold className="w-4 h-4" />
@@ -939,9 +937,8 @@ const ContentStep: React.FC<ContentStepProps> = ({ formData, setFormData }) => {
               <button
                 type="button"
                 onClick={() => editor.chain().focus().toggleItalic().run()}
-                className={`p-1.5 rounded transition-colors ${
-                  editor.isActive('italic') ? 'bg-gray-300' : 'hover:bg-gray-200'
-                }`}
+                className={`p-1.5 rounded transition-colors ${editor.isActive('italic') ? 'bg-gray-300' : 'hover:bg-gray-200'
+                  }`}
                 title="Italic"
               >
                 <Italic className="w-4 h-4" />
@@ -949,9 +946,8 @@ const ContentStep: React.FC<ContentStepProps> = ({ formData, setFormData }) => {
               <button
                 type="button"
                 onClick={() => editor.chain().focus().toggleUnderline().run()}
-                className={`p-1.5 rounded transition-colors ${
-                  editor.isActive('underline') ? 'bg-gray-300' : 'hover:bg-gray-200'
-                }`}
+                className={`p-1.5 rounded transition-colors ${editor.isActive('underline') ? 'bg-gray-300' : 'hover:bg-gray-200'
+                  }`}
                 title="Underline"
               >
                 <Underline className="w-4 h-4" />
@@ -959,9 +955,8 @@ const ContentStep: React.FC<ContentStepProps> = ({ formData, setFormData }) => {
               <button
                 type="button"
                 onClick={() => editor.chain().focus().toggleStrike().run()}
-                className={`p-1.5 rounded transition-colors ${
-                  editor.isActive('strike') ? 'bg-gray-300' : 'hover:bg-gray-200'
-                }`}
+                className={`p-1.5 rounded transition-colors ${editor.isActive('strike') ? 'bg-gray-300' : 'hover:bg-gray-200'
+                  }`}
                 title="Strikethrough"
               >
                 <Strikethrough className="w-4 h-4" />
@@ -973,9 +968,8 @@ const ContentStep: React.FC<ContentStepProps> = ({ formData, setFormData }) => {
               <button
                 type="button"
                 onClick={() => editor.chain().focus().toggleSubscript().run()}
-                className={`p-1.5 rounded transition-colors ${
-                  editor.isActive('subscript') ? 'bg-gray-300' : 'hover:bg-gray-200'
-                }`}
+                className={`p-1.5 rounded transition-colors ${editor.isActive('subscript') ? 'bg-gray-300' : 'hover:bg-gray-200'
+                  }`}
                 title="Subscript"
               >
                 <span className="text-xs font-semibold">x₂</span>
@@ -983,9 +977,8 @@ const ContentStep: React.FC<ContentStepProps> = ({ formData, setFormData }) => {
               <button
                 type="button"
                 onClick={() => editor.chain().focus().toggleSuperscript().run()}
-                className={`p-1.5 rounded transition-colors ${
-                  editor.isActive('superscript') ? 'bg-gray-300' : 'hover:bg-gray-200'
-                }`}
+                className={`p-1.5 rounded transition-colors ${editor.isActive('superscript') ? 'bg-gray-300' : 'hover:bg-gray-200'
+                  }`}
                 title="Superscript"
               >
                 <span className="text-xs font-semibold">x²</span>
@@ -1008,7 +1001,7 @@ const ContentStep: React.FC<ContentStepProps> = ({ formData, setFormData }) => {
                     <Type className="w-4 h-4" />
                     <div
                       className="absolute bottom-0 left-0 right-0 h-1 rounded-sm"
-                      style={{ 
+                      style={{
                         backgroundColor: editor.getAttributes('textStyle').color || '#000000',
                         borderTop: '1px solid rgba(0,0,0,0.1)'
                       }}
@@ -1029,9 +1022,8 @@ const ContentStep: React.FC<ContentStepProps> = ({ formData, setFormData }) => {
                               editor.chain().focus().setColor(color).run()
                               setShowTextColor(false)
                             }}
-                            className={`w-7 h-7 rounded border-2 transition hover:scale-110 ${
-                              isActive ? 'border-blue-500 ring-2 ring-blue-200' : 'border-gray-300 hover:border-gray-400'
-                            }`}
+                            className={`w-7 h-7 rounded border-2 transition hover:scale-110 ${isActive ? 'border-blue-500 ring-2 ring-blue-200' : 'border-gray-300 hover:border-gray-400'
+                              }`}
                             style={{ backgroundColor: color }}
                             title={color}
                           />
@@ -1079,7 +1071,7 @@ const ContentStep: React.FC<ContentStepProps> = ({ formData, setFormData }) => {
                     <Paintbrush className="w-4 h-4" />
                     <div
                       className="absolute bottom-0 left-0 right-0 h-1 rounded-sm"
-                      style={{ 
+                      style={{
                         backgroundColor: editor.getAttributes('highlight').color || 'transparent',
                         borderTop: editor.getAttributes('highlight').color ? '1px solid rgba(0,0,0,0.1)' : 'none'
                       }}
@@ -1100,9 +1092,8 @@ const ContentStep: React.FC<ContentStepProps> = ({ formData, setFormData }) => {
                               editor.chain().focus().toggleHighlight({ color }).run()
                               setShowHighlightColor(false)
                             }}
-                            className={`w-7 h-7 rounded border-2 transition hover:scale-110 ${
-                              isActive ? 'border-blue-500 ring-2 ring-blue-200' : 'border-gray-300 hover:border-gray-400'
-                            }`}
+                            className={`w-7 h-7 rounded border-2 transition hover:scale-110 ${isActive ? 'border-blue-500 ring-2 ring-blue-200' : 'border-gray-300 hover:border-gray-400'
+                              }`}
                             style={{ backgroundColor: color }}
                             title={color}
                           />
@@ -1144,9 +1135,8 @@ const ContentStep: React.FC<ContentStepProps> = ({ formData, setFormData }) => {
               <button
                 type="button"
                 onClick={() => editor.chain().focus().toggleBulletList().run()}
-                className={`p-1.5 rounded transition-colors ${
-                  editor.isActive('bulletList') ? 'bg-gray-300' : 'hover:bg-gray-200'
-                }`}
+                className={`p-1.5 rounded transition-colors ${editor.isActive('bulletList') ? 'bg-gray-300' : 'hover:bg-gray-200'
+                  }`}
                 title="Bullet List"
               >
                 <List className="w-4 h-4" />
@@ -1154,9 +1144,8 @@ const ContentStep: React.FC<ContentStepProps> = ({ formData, setFormData }) => {
               <button
                 type="button"
                 onClick={() => editor.chain().focus().toggleOrderedList().run()}
-                className={`p-1.5 rounded transition-colors ${
-                  editor.isActive('orderedList') ? 'bg-gray-300' : 'hover:bg-gray-200'
-                }`}
+                className={`p-1.5 rounded transition-colors ${editor.isActive('orderedList') ? 'bg-gray-300' : 'hover:bg-gray-200'
+                  }`}
                 title="Numbered List"
               >
                 <ListOrdered className="w-4 h-4" />
@@ -1168,9 +1157,8 @@ const ContentStep: React.FC<ContentStepProps> = ({ formData, setFormData }) => {
               <button
                 type="button"
                 onClick={() => editor.chain().focus().setTextAlign('left').run()}
-                className={`p-1.5 rounded transition-colors ${
-                  editor.isActive({ textAlign: 'left' }) ? 'bg-gray-300' : 'hover:bg-gray-200'
-                }`}
+                className={`p-1.5 rounded transition-colors ${editor.isActive({ textAlign: 'left' }) ? 'bg-gray-300' : 'hover:bg-gray-200'
+                  }`}
                 title="Align Left"
               >
                 <AlignLeft className="w-4 h-4" />
@@ -1178,9 +1166,8 @@ const ContentStep: React.FC<ContentStepProps> = ({ formData, setFormData }) => {
               <button
                 type="button"
                 onClick={() => editor.chain().focus().setTextAlign('center').run()}
-                className={`p-1.5 rounded transition-colors ${
-                  editor.isActive({ textAlign: 'center' }) ? 'bg-gray-300' : 'hover:bg-gray-200'
-                }`}
+                className={`p-1.5 rounded transition-colors ${editor.isActive({ textAlign: 'center' }) ? 'bg-gray-300' : 'hover:bg-gray-200'
+                  }`}
                 title="Center"
               >
                 <AlignCenter className="w-4 h-4" />
@@ -1188,9 +1175,8 @@ const ContentStep: React.FC<ContentStepProps> = ({ formData, setFormData }) => {
               <button
                 type="button"
                 onClick={() => editor.chain().focus().setTextAlign('right').run()}
-                className={`p-1.5 rounded transition-colors ${
-                  editor.isActive({ textAlign: 'right' }) ? 'bg-gray-300' : 'hover:bg-gray-200'
-                }`}
+                className={`p-1.5 rounded transition-colors ${editor.isActive({ textAlign: 'right' }) ? 'bg-gray-300' : 'hover:bg-gray-200'
+                  }`}
                 title="Align Right"
               >
                 <AlignRight className="w-4 h-4" />
@@ -1198,9 +1184,8 @@ const ContentStep: React.FC<ContentStepProps> = ({ formData, setFormData }) => {
               <button
                 type="button"
                 onClick={() => editor.chain().focus().setTextAlign('justify').run()}
-                className={`p-1.5 rounded transition-colors ${
-                  editor.isActive({ textAlign: 'justify' }) ? 'bg-gray-300' : 'hover:bg-gray-200'
-                }`}
+                className={`p-1.5 rounded transition-colors ${editor.isActive({ textAlign: 'justify' }) ? 'bg-gray-300' : 'hover:bg-gray-200'
+                  }`}
                 title="Justify"
               >
                 <AlignJustify className="w-4 h-4" />

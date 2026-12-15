@@ -38,7 +38,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "My Life My Story",
+  title: "Planned",
   description: "",
   icons: {
     icon: [

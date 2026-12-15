@@ -13,7 +13,7 @@ interface ServiceCard {
   iconComponent: any;
 }
 
-export default function MyLifeMyStorySectionEnhanced({ data, useEnhancedDesign = true }: any) {
+export default function PlannedSectionEnhanced({ data, useEnhancedDesign = true }: any) {
   const [isVisible, setIsVisible] = useState(false);
   const [hoveredCard, setHoveredCard] = useState<number | null>(null);
   const [activeCard, setActiveCard] = useState<number>(0);
@@ -250,8 +250,8 @@ export default function MyLifeMyStorySectionEnhanced({ data, useEnhancedDesign =
                         <div className="relative">
                           {/* Icon */}
                           <div className={`mb-4 inline-block p-3 rounded-xl transition duration-300 ${isActive || hoveredCard === index
-                              ? `bg-gradient-to-br ${service.gradient} bg-opacity-10`
-                              : 'bg-gray-50'
+                            ? `bg-gradient-to-br ${service.gradient} bg-opacity-10`
+                            : 'bg-gray-50'
                             }`}>
                             <Image
                               src={service.icon}
@@ -288,8 +288,8 @@ export default function MyLifeMyStorySectionEnhanced({ data, useEnhancedDesign =
                     key={index}
                     onClick={() => setActiveCard(index)}
                     className={`h-2 rounded-full transition duration-300 ${index === activeCard
-                        ? 'w-8 bg-[#425586]'
-                        : 'w-2 bg-gray-300 hover:bg-gray-400'
+                      ? 'w-8 bg-[#425586]'
+                      : 'w-2 bg-gray-300 hover:bg-gray-400'
                       }`}
                   />
                 ))}

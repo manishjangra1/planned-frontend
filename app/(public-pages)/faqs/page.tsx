@@ -28,7 +28,7 @@ export default async function Page() {
 
       <HeroBanner
         headline="Frequently Asked Questions"
-        subheadline="Welcome to my life my story"
+        subheadline="Welcome to planned"
         buttonText={pageData?.section1?.btnText || "Start Your Journey"}
         backgroundSrc={pageData?.section1?.bgImg || "/img/old-photos.jpg"}
       />
